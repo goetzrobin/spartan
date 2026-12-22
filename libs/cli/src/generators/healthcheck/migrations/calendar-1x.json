@@ -145,7 +145,7 @@
 			"to": "such an adapter needs supportedDates(), the first and last date its calendar supports",
 			"by": "agent",
 			"step": "Add supportedDates() to an adapter with such limits, for example a Hijri one with a table. Return { first, last }, both at the start of the day. An adapter without limits can leave it out or return null. None of the methods may throw for a date outside them. A step of days goes on past the ends, because the calendar shows whole weeks. A step of months or years, set, startOfMonth and endOfMonth count from the nearest supported day when the date lies outside them, and return a supported day. A set of only a time keeps the day.",
-			"note": "The adapters of spartan have it. The calendar does not go before the month of first or after the month of last, also when startMonth or endMonth lies outside. It closes the other days of these two months, and a date picker refuses to take them as text. The year select then lists every year between them: yearsBefore and yearsAfter count only for a calendar without a limit."
+			"note": "The adapters of spartan have it. The calendar does not go before the month of first or after the month of last, also when startMonth or endMonth lies outside. It closes the other days of these two months, and a date picker refuses to take them as text. The year select lists yearsBefore and yearsAfter around today, as on every calendar, but no year that the adapter does not support; startMonth and endMonth replace these two settings, each on its side."
 		}
 	]
 }

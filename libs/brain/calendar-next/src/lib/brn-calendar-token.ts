@@ -16,6 +16,8 @@ export interface BrnCalendarRef<D> {
 	readonly state: Signal<BrnCalendarState<D>>;
 	readonly context: Signal<BrnCalendarContext<D>>;
 	readonly place: Signal<BrnCalendarPlace<D>>;
+	readonly startMonth: Signal<D | undefined>;
+	readonly endMonth: Signal<D | undefined>;
 	readonly months: Signal<readonly D[]>;
 	readonly rootId: Signal<string>;
 	readonly daysMark: string;

@@ -20,3 +20,13 @@ values.
 - A value of your own is shown and submitted as you give it: two swapped ends stay swapped. Typed ends are put in order.
 - `excludeDisabled` on the calendar holds for presses only. A typed range may still have disabled days between its ends;
   the ends themselves are always checked.
+
+## Time zone
+
+Set `timeZone` on the date picker, not on its calendar. The dates and functions you pass use two kinds of date:
+
+- `displayFormat` and `editFormat` get the day and time of the zone in the app's own time zone, so `getDate()` is right,
+  and `parse` returns its date the same way. A format that converts to the zone itself would convert twice.
+- `value`, `min`, `max` and `dateDisabled` work with the real instant. `min` and `max` are compared by their day in the zone, so
+  `new Date(2025, 5, 25)` can be the 24th there. `(day) => day.getDay() === 0` reads the weekday in the
+  browser's zone, which can be another day. Use a matcher such as `{ dayOfWeek: [0] }`, or read the day in the zone.

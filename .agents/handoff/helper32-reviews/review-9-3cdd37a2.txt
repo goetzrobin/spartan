@@ -1,0 +1,85 @@
+explicit-state: pass
+
+All seven checklist items are "none found". The findings below fall outside the checklist (trace notes, migration rows, a sibling bug). None is a blocker. I ran nothing: no tests, ratchet, lint, typecheck or build. "Confirmed" means I read the code path end to end. "Suspected" means I did not.
+
+## Findings, most severe first
+
+**1. should fix. The reason given for `ngsel-132` is wrong.** `libs/brain/select/parity/select-traces.md:1951`. Confirmed.
+- The note says the recorded difference exists because "an output of a destroyed directive cannot emit, it is Angular's NG0953 error". That is not why our select stays silent.
+- `BrnPopover` tears down in `ngOnDestroy` (`libs/brain/popover-next/src/lib/brn-popover.ts:241-243`). Angular's `cleanUpView` runs `executeOnDestroys` (the `ngOnDestroy` hooks) before `processCleanups`, and only the latter marks the output destroyed and detaches the template listener. An emit from that `ngOnDestroy` would therefore reach the parent.
+- ng-primitives relies on exactly this order and says so in `packages/ng-primitives/select/src/select-portal/select-portal-state.ts` (doc comment on `destroy()`, called from `ngOnDestroy` in `select-portal.ts:27`).
+- The note also contradicts itself: it ends with "Fails when the destroy emits", which needs an emit to be possible.
+- Scenario: a maintainer deciding whether to match ng-primitives reads that Angular forbids it. The real position is a choice: a removed select reports no change, and the parent keeps its `open` value. That second half is true and is tested by "comes back open when a parent that kept its open value renders it again".
+- Proposed: record it as a deliberate choice and drop the "cannot emit" claim. The cited popover trace `ngp-24` (`libs/brain/popover-next/parity/popover-traces.md:961`) uses the same reasoning.
+
+**2. should fix. Two changed migration rows are not true for a touch.** `libs/cli/src/generators/healthcheck/migrations/select-1x.json:499` (`modal-default`) and `:480` (`scroll-strategy`), mirrored in `migrating-to-2.data.ts:6075` and `:6319`. Confirmed.
+- `modal-default` says an open select "locks its scrolling". `scroll-strategy` says to remove a block strategy because "that is the default".
+- For a modal select opened by touch, the lock is `when-covering` (`libs/brain/popover-next/src/lib/model/brn-popover-scroll-lock.ts`). The page is locked only if the popup is at least as wide as the viewport minus 20px. The repo's own test asserts this: `brn-select-scroll-lock.spec.ts`, "does not apply scroll lock when a touch-opened popup is narrower than the viewport [sel-228]".
+- Scenario: an app has `[scrollStrategy]="blockStrategy"` on a 200px select on a phone. The developer follows the step and removes it. The page now scrolls behind the open select.
+- Proposed: add "after a touch, only when the popup is about as wide as the screen" to both rows.
+- Same row, a gap older than this diff: 1.x also accepts `scrollStrategy="close"` (`libs/brain/overlay/src/lib/brn-overlay.ts:80, 230-235`). The step covers only blocking and a page that keeps scrolling, so someone using `close` gets no instruction. The select does not expose `scrollBehavior`.
+
+**3. should fix. The new `ngsel-19` note points to a trace whose own note is false.** `select-traces.md:1661` refers to `ngsel-28` (`:1685`). Confirmed.
+- `ngsel-28` says "No container input: the content always moves to the CDK overlay container."
+- select-next has a container input, `brnSelectPortalContainer` (`libs/brain/select-next/src/lib/brn-select-popup.ts`, `BrnSelectPortal`; in helm `hlmSelectPortalContainer`).
+- The new `ngsel-19` text names the real missing feature: keys typed in a text field inside the popup go to the list.
+- Scenario: someone closes `ngsel-28` as "container input exists" while a text field in the popup is still unusable.
+- Proposed: give `ngsel-28` the reason that `ngsel-19` now states. The same "No container input" sentence appears five times in the file, so check the others too.
+
+**4. note. The new `sel-121` test duplicates an existing one.** `brn-select-listbox.ngp.spec.ts:121`. Confirmed.
+- `brn-select-item.spec.ts:362` already has the same title, the same `[sel-121]` tag and the same steps: pick, reopen, check `data-selected` on both items.
+- The old trace note ("No `data-selected` attribute") was stale, not an open gap. This explains the baseline: six traces changed to "covered", but `done` rose by five (624 to 629). The number is consistent.
+- Proposed: drop the new test and point the trace to `brn-select-item.spec.ts`.
+
+**5. note. The same duplicate id remains in combobox-next and autocomplete-next.** `libs/brain/combobox-next/src/lib/brn-combobox.ts:174-199` and `libs/brain/autocomplete-next/src/lib/brn-autocomplete.ts:116-132`. Confirmed by reading; outside this diff.
+- Both roots take `id` as an input and do not clear the static attribute. The input (or, in the combobox, the trigger when the input is in the popup) gets the same id through `controlId()`.
+- Scenario: `<label for="city">` with `<div brnCombobox id="city"><input brnComboboxInput /></div>` puts `id="city"` on two elements. The label resolves to the first one, the div, so it names nothing.
+
+**6. note. `[attr.id]` on the root behaves unevenly.** `libs/brain/select-next/src/lib/brn-select.ts:88`. Confirmed from Angular's binding order.
+- `[attr.id]="x()"` on `brnSelect` is not the `id` input, so it never reaches the trigger.
+- The host binding `null` runs after the template binding on the first pass and removes the attribute. It never changes again, so a later change of `x()` does put an id on the root.
+- This is an unusual way to write it. `id="..."`, `id="{{ }}"` and `[id]` all work as documented.
+
+**7. note. No server-rendering test covers the root id.** `brn-select-root-id.spec.ts` runs in the browser only. From the code I expect the server output to be right: the host binding calls `removeAttribute` through the renderer in the first update pass. That is reading, not a run.
+
+## Does removing the root id break a reader? No, confirmed
+
+- **Form control:** `controlId` comes from the `id` input, not from the DOM. `brnLabelOf` uses `host.closest('label')` or `label[for=controlId]` and never looks up the root by id.
+- **Field:** `brnFieldControlById` uses `getElementById`. With a duplicate id it found the root div first; it now finds the trigger, which is an improvement.
+- **Label, trigger, hidden inputs:** `BrnSelectLabel`, `BrnSelectTrigger` and `BrnSelectInputs` derive their ids from `controlId()`.
+- **Helm:** `HlmSelect` forwards `id` to `BrnSelect` and reads no DOM id.
+- **combobox-next and autocomplete-next:** they import models and helpers from select-next. They do not put `BrnSelect` on their roots, so they are unaffected.
+- **Test pages and e2e:** the select-next pages I searched put their ids on triggers, contents and items, not on a root.
+- **`ng-container` as root:** Angular does not allow this host binding on an `ng-container`. That is no regression, because the form control already calls `closest` on its host, which a comment node lacks. I found no such use in the repo.
+
+## Migration rows
+
+I compared the rows of every migration JSON with the docs data file. All of them match.
+
+| Select row | True for the code? |
+|---|---|
+| `root-id` | Yes. 1.x `BrnSelect` has no `id` input, so the id stayed on the root. In 2.0 it goes to the trigger, and an id on the trigger wins. |
+| `modal-default` | Yes, except after a touch (finding 2). Setting both `[modal]="false"` and `[alignItemWithTrigger]="false"` is right: an aligned popup locks scrolling even when non-modal. |
+| `scroll-strategy` | Yes, except after a touch and for `close` (finding 2). |
+| `scroll-up`, `scroll-down` | Yes. |
+| `helm-values-content` | Yes. The 1.x part was `flex` plus `gap-2` from the style sheets, and `hlm-select-value` projects its content. |
+
+The diff also carries autocomplete, popover and tooltip rows in the docs data file. For those I checked only that they equal their JSON, not that they are true.
+
+## Trace notes
+
+- **Assertions:** the named tests assert what the changed notes say, apart from findings 1 and 3. This covers `sel-121`, `ngsel-17`, `18`, `19`, `46`, `47`, `48`, `53`, `65`, `66`, `97`, `103`, `104`, and `nglb-3`, `18`, `26`, `27`, `44`, `56`, `64`, `77`, `79`. I did not verify the "Fails when/without ..." statements by mutation.
+- **Cited Base UI lines:** all correct at the checked-out commit 37df60d9: `SelectPositioner.tsx:266`, `SelectItem.test.tsx:243`, `SelectRoot.tsx:247` and `:382`, `useTypeahead.ts:112`.
+- **`nglb-56`:** the cited line sets empty disabled indices. The hover itself comes from `useListNavigation.ts` `onMouseMove`, whose handler has no disabled check. The conclusion holds.
+- **`nglb-64`:** the test records a real difference instead of avoiding it, and matches `brnSelectRelistedHighlight` (it follows the opening rule while `anchored`). The claim about Base UI is marked "read, not run" in the note. I agree with it from the index-based state, but it is suspected, not confirmed.
+- **`ngsel-66`:** stronger than before. It counts real scroll events, and `ngsel-65` shows that the counter works.
+
+## Checklist
+
+1. Stored state outside the model: none found. The one production line is a constant host binding, `'[attr.id]': 'null'`; nothing reads it back.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. This diff adds no state kind or event type.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The branch does not change `tools/ratchet`, and the diff has no new `eslint-disable`, allowlist entry or weakened check. The parity baseline rose from 624 to 629, which is an increase in covered traces.

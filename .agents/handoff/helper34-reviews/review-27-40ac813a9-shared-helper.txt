@@ -1,0 +1,71 @@
+explicit-state: changes needed
+
+Nothing blocks this commit, and I found no regression. The verdict is not `pass` because the skill allows `pass` only when every checklist item is "none found", and item 2 still applies to a condition that this commit touches (finding 1, older than the commit).
+
+Reviewed: `40ac813a9`.
+
+## Findings
+
+### 1. NOTE (verified, existed before): "in its own popup" is still worked out in a compound condition
+`libs/brain/date-picker-next/src/lib/brn-date-picker-parts.ts:73-76`. Checklist item 2, and item 1 for reading the DOM back.
+
+- **Hidden state:** where the calendar is placed. `isOpen() || popup === null || !brnComposedContains(...)` derives it at each call. The commit moves the null check into this line and does not change the rule.
+- **Explicit form:** name the place (`in-own-popup` or `outside`) and decide from the place and the popover state.
+- **Severity:** note. It need not hold up this commit.
+
+### 2. NOTE (verified): the drawer differs from before in one extreme case, for the better
+`libs/brain/core/src/helpers/composed-contains.ts:1-5`, against the removed `brnDrawerContains`.
+
+- **Case:** a field in a shadow root sits inside a `<form>` that has a control named `parentNode`. That control replaces `form.parentNode`, so the old loop goes form, input, form and never ends. The new helper does not read `parentNode` and answers correctly.
+- **Evidence:** in Chromium, a copy of the old function was still looping after 5,000 steps, both for a field inside the outer element and for one outside it. The new one returned `true` and `false`.
+- **Fix:** none in the code. Strictly, "the drawer's behaviour must not change in any case" is false here: a hang became a right answer.
+
+### 3. NOTE (verified): two case names do not say what the case builds
+`libs/brain/core/src/helpers/composed-contains.spec.ts`
+
+- **Line 65,** "a child when both are detached": the inner element is not a child. It is in a shadow root below the outer one. Proposed: "an element in a shadow root when both are detached".
+- **Line 54,** "an element slotted into a shadow root that holds it": "it" is the outer element, which holds the `<slot>`. Proposed: "an element slotted into it from outside its shadow root". This is also a limit (the helper does not follow slots), so it could be named that way, like line 111.
+
+### 4. NOTE (verified): nothing stops the next copy
+`.agents/agents/duplicate-hunter.md`, step 3 ("Lock it"), says a moved helper needs a lint rule that fails on the next copy. The commit adds none. `shared-vocabulary.json` holds only unions, so it does not fit a function.
+
+- **Fix:** the owner's decision. Either add a small `overlay-*` rule or accept the move without a lock. That process is written for the duplicate-hunter agent, so I do not count this as a broken rule of the commit.
+
+## Answers to your questions
+
+**1. Is the helper equal to `brnDrawerContains`?** Yes, except for finding 2.
+- **By reading:** both start with `contains`, and both stop at a root that is not a `ShadowRoot` of the main window. `contains` on each host covers the same nodes as the old parent walk.
+- **By running:** I compared copies of both on 541,500 pairs in 1,500 random trees in Chromium and found 0 differences. The trees had nested open and closed roots, slots, detached and moved nodes, and elements and roots made by the page and by a frame. 7,719 pairs were inside only across a shadow root.
+- **Callers:** all pass non-null HTML elements (`brn-drawer-keyboard-dom.ts:64`, `brn-drawer-keyboard-runner.ts:54`, `brn-drawer-keyboard-tap.ts:69`).
+
+**2. Is `takesFocus` the same rule?** Yes. Before: `isOpen || !(popup !== null && contains)`. Now: `isOpen || popup === null || !contains`. These are equal, and a null popup still gives `true`. `parts.content()` is now also read while the popover is open. The one production caller wraps the call in `untracked` (`brn-calendar-root.ts:220`), so this adds no dependency.
+
+**3. Place, export and server.** All right.
+- It is in `libs/brain/core/src/helpers`, exported from `core/src/index.ts:11`, and not in `core/pure`. It has the `Brn` prefix. It becomes public API of `@spartan-ng/brain/core`, like its neighbours.
+- Neither removed function was exported from its library's `index.ts`, so no public name is lost.
+- Loading the module touches no DOM global. `ShadowRoot` is read only during a call, as in both old copies. The date picker calls it only inside `afterNextRender`, which does not run on the server.
+
+**4. Does the table test prove what it says?** By reading, yes, apart from the two names in finding 3.
+- **Each row can fail.** The `true` rows across roots fail with plain `contains`. The nested row fails without the recursion. The closed rows fail for a version that uses `host.shadowRoot`. The detached `true` row fails for a version that requires `isConnected`. The `false` rows fail for a version that is too generous, and the slot row for one that follows `assignedSlot`.
+- **The "limit" case is true:** a frame's shadow root is not an instance of the main window's `ShadowRoot`. It is harmless to pin, because both old copies had the same limit. Whoever lifts the limit later must flip this assertion on purpose.
+
+**5. Is anything else changed?** No behaviour.
+- The drawer has only the removed function, its three call sites and the imports. Core has the new file, its spec and one export line.
+- The names in `brn-drawer-keyboard-runner.ts:1` were also reordered. That changes nothing at run time.
+- The commit also removes a handoff line that is now settled and adds the text of the earlier review.
+- The commit message's claim that both copies gave the same answer in every table case agrees with my comparison.
+
+## Checklist
+1. **Stored state outside the model:** nothing stored. DOM containment is read back at `brn-date-picker-parts.ts:75`, as before (finding 1).
+2. **Re-derived modes:** `brn-date-picker-parts.ts:75` (finding 1, existed before).
+3. **Untrue events:** none found.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No state kind or event type was added.
+6. **Coordination outside a model:** none new.
+7. **Ratchet:** none found. Nothing under `tools/` changed, and no disable, cast or allowlist entry was added.
+
+## Not checked
+- I ran no repo tests, type check, lint, format check, ratchet or build, as asked. That the table rows pass and can fail is from reading. The reordered import was not checked with prettier.
+- My only run was a standalone page with copies of the two functions: `/tmp/claude-0/s/222656531722/scratchpad/composed-check/a.html`, in Chrome only. Firefox and Safari were not checked.
+- The earlier review's text is part of the commit, so I had read its conclusions. I did not check its claims again beyond what is stated here.
+- Other libraries contain similar walks to the parent across shadow roots (for example `popover-next/src/lib/overlay-tree/brn-overlay-focus-out.ts:20-24`). They existed before and return lists or parents, not this yes/no answer. I did not check whether they could share code.

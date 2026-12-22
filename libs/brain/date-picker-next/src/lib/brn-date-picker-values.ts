@@ -20,7 +20,7 @@ import {
 	brnDatePickerParsed,
 	brnDatePickerSeparatorClashes,
 } from './brn-date-picker-selection';
-import { brnSameWallDay, brnSameWallTime } from './brn-date-picker-wall';
+import { brnSameWallDate, brnSameWallDay, brnSameWallTime } from './brn-date-picker-wall';
 import type { BrnDatePickerTextContext } from './model/brn-date-picker-text-model';
 
 export class BrnDatePickerValues<D> {
@@ -113,7 +113,8 @@ export class BrnDatePickerValues<D> {
 		if (typed === null || Number.isNaN(this._plain.getTime(typed))) return null;
 		const dates = this._dates();
 		const date = dates === this._plain ? typed : brnSameWallDay(this._plain, dates, typed);
-		return brnCalendarSupports({ dates, supported: this._limits().supported }, date) ? date : null;
+		const kept = brnSameWallDate(this._plain, typed, dates, date);
+		return kept && brnCalendarSupports({ dates, supported: this._limits().supported }, date) ? date : null;
 	}
 
 	private _formatted(format: BrnDatePickerFormat<D>): BrnDatePickerFormat<D> {

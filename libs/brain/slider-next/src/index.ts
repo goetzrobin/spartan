@@ -1,5 +1,6 @@
 export * from './lib/brn-slider-config';
 export * from './lib/brn-slider-control';
+export type { BrnSliderThumbFocus } from './lib/brn-slider-focus';
 export * from './lib/brn-slider-indicator';
 export * from './lib/brn-slider-label';
 export * from './lib/brn-slider-root';

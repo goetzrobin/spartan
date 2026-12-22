@@ -1,8 +1,8 @@
-import { brnPx } from '@spartan-ng/brain/core';
+import { brnComposedContains, brnPx } from '@spartan-ng/brain/core';
+import type { BrnPxPoint } from '@spartan-ng/brain/core/pure';
 import type {
 	BrnDrawerKeyboardFocusTarget,
 	BrnDrawerKeyboardInlineStyle,
-	BrnDrawerKeyboardPoint,
 	BrnDrawerKeyboardScroller,
 } from './model/brn-drawer-keyboard-model';
 import type { BrnDrawerKeyboardViewportReading } from './model/brn-drawer-keyboard-viewport';
@@ -18,15 +18,6 @@ export function brnDrawerIsHTMLElement(value: unknown): value is HTMLElement {
 
 export function brnDrawerEventTarget(event: Event): EventTarget | null {
 	return event.composedPath()[0] ?? event.target;
-}
-
-export function brnDrawerContains(parent: Element, child: Element): boolean {
-	if (parent.contains(child)) return true;
-	if (!(child.getRootNode() instanceof ShadowRoot)) return false;
-	for (let node: Node | null = child; node !== null; node = node instanceof ShadowRoot ? node.host : node.parentNode) {
-		if (node === parent) return true;
-	}
-	return false;
 }
 
 export function brnDrawerClosest(node: Node | null, selector: string): Element | null {
@@ -70,7 +61,7 @@ export function brnDrawerKeyboardField(target: EventTarget | null): HTMLElement 
 
 export function brnDrawerContainedField(root: HTMLElement, target: EventTarget | null): HTMLElement | null {
 	const field = brnDrawerKeyboardField(target);
-	return field !== null && brnDrawerContains(root, field) ? field : null;
+	return field !== null && brnComposedContains(root, field) ? field : null;
 }
 
 export function brnDrawerKeyboardViewport(view: Window): BrnDrawerKeyboardViewportReading {
@@ -92,7 +83,7 @@ export function brnDrawerKeyboardViewport(view: Window): BrnDrawerKeyboardViewpo
 	};
 }
 
-export function brnDrawerPageScroll(view: Window): BrnDrawerKeyboardPoint {
+export function brnDrawerPageScroll(view: Window): BrnPxPoint {
 	return { x: brnPx(view.scrollX), y: brnPx(view.scrollY) };
 }
 
@@ -180,7 +171,7 @@ export function brnDrawerFocusWithoutScroll(field: HTMLElement): void {
 	}
 }
 
-export function brnDrawerDispatchKeyboardClick(target: HTMLElement, point: BrnDrawerKeyboardPoint): void {
+export function brnDrawerDispatchKeyboardClick(target: HTMLElement, point: BrnPxPoint): void {
 	const view = target.ownerDocument.defaultView;
 	const Click = view?.PointerEvent ?? view?.MouseEvent ?? MouseEvent;
 	target.dispatchEvent(

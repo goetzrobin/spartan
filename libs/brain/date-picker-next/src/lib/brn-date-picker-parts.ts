@@ -9,6 +9,7 @@ import {
 	type OnInit,
 } from '@angular/core';
 import { BRN_CALENDAR_OWNER, type BrnCalendarOwner, type BrnCalendarValue } from '@spartan-ng/brain/calendar-next';
+import { brnComposedContains } from '@spartan-ng/brain/core';
 import { BRN_FIELD, BRN_FIELD_ITEM, BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -40,6 +41,7 @@ import type { BrnDatePickerRequest } from './model/brn-date-picker-text-model';
 export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormControlGovernor<BrnCalendarValue<D>> {
 	private readonly _store = inject<BrnDatePickerStore<D>>(BrnDatePickerStore);
 	private readonly _popover = inject(BrnPopover);
+	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	public readonly mode = this._store.options.mode;
 	public readonly minSelected = this._store.options.minSelected;
@@ -63,7 +65,8 @@ export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormCon
 	}
 
 	public takesFocus(): boolean {
-		return this._popover.isOpen();
+		const popup = this._popover.parts.content();
+		return this._popover.isOpen() || popup === null || !brnComposedContains(popup, this._element);
 	}
 
 	public selectionKept(cause: Event): void {

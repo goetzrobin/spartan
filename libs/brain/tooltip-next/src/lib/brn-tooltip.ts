@@ -22,6 +22,7 @@ import {
 	type BrnPopoverAnchorSource,
 	type BrnPopoverAnnouncement,
 	type BrnTriggerId,
+	brnDragOutsidePress,
 	injectBrnPopover,
 	provideBrnPopoverConfigLayer,
 	provideBrnPopoverInstantRule,
@@ -137,6 +138,7 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverA
 	constructor() {
 		TOOLTIPS.set(this._popover, this);
 		this._popover.behavior.use({
+			outsidePress: brnDragOutsidePress,
 			closeOnFocusOut: () => false,
 			programPinReleasedBy: () => 'any-leave',
 			opensByDefault: () => !this.disabled(),

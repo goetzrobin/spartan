@@ -30,8 +30,15 @@ interface DragStart {
 
 const START: DragStart = { baseline: 'first-move', firstMoves: [[0, 0]], popup: 200 };
 
+function at([x, y]: Point, time: number) {
+	return { clientX: brnPx(x), clientY: brnPx(y), time: brnMs(time) };
+}
+
+function moved(point: Point, time: number): BrnDrawerEvent {
+	return { type: 'swipe-moved', source: mouse, pointer: at(point, time) };
+}
+
 function dragged(context: BrnDrawerContext, path: readonly Point[], start: DragStart = START): BrnDrawerState {
-	const at = ([x, y]: Point, time: number) => ({ clientX: brnPx(x), clientY: brnPx(y), time: brnMs(time) });
 	const events: readonly BrnDrawerEvent[] = [
 		{
 			type: 'measured',
@@ -43,11 +50,7 @@ function dragged(context: BrnDrawerContext, path: readonly Point[], start: DragS
 			},
 		},
 		{ type: 'swipe-pressed', baseline: start.baseline, source: mouse, pointer: at([0, 0], 10) },
-		...[...start.firstMoves, ...path].map<BrnDrawerEvent>((point, index) => ({
-			type: 'swipe-moved',
-			source: mouse,
-			pointer: at(point, 1000 * (index + 1)),
-		})),
+		...[...start.firstMoves, ...path].map((point, index) => moved(point, 1000 * (index + 1))),
 	];
 	return events.reduce<BrnDrawerState>(
 		(state, event) => nextBrnDrawerState(state, event, context).state,
@@ -121,6 +124,43 @@ describe('BrnDrawer drags decided by their travel, from Base UI useSwipeDismiss.
 		expect(released(invalid, [[150, 41]])).toBe('dismissing');
 		expect(released(invalid, [[150, -41]])).toBe('dismissing');
 		expect(released(invalid, [[150, 40]])).toBe('resting');
+	});
+
+	describe('when the popup is resized during the drag', () => {
+		const grown = (context: BrnDrawerContext, path: readonly Point[], later?: Point): string => {
+			const layout = {
+				popupHeight: brnPx(300),
+				popupWidth: brnPx(300),
+				viewportHeight: brnPx(400),
+				rootFontSize: brnPx(16),
+			};
+			const resized = nextBrnDrawerState(dragged(context, path), { type: 'measured', layout }, context).state;
+			const events: readonly BrnDrawerEvent[] = [
+				...(later === undefined ? [] : [moved(later, 8000)]),
+				{ type: 'swipe-released', source: mouse, time: brnMs(9000) },
+			];
+			return events.reduce((state, event) => nextBrnDrawerState(state, event, context).state, resized).kind;
+		};
+		const plain: BrnDrawerContext = { ...base, snapPoints: [], defaultSnapPoint: null };
+
+		it('keeps the threshold from the moment the drag took its axis', () => {
+			expect(grown(right, [[120, 0]])).toBe('dismissing');
+			expect(grown(invalid, [[0, 120]])).toBe('dismissing');
+		});
+
+		it('fixes the threshold again when the drag takes its axis', () => {
+			expect(grown(right, [], [120, 0])).toBe('resting');
+			expect(grown(right, [], [151, 0])).toBe('dismissing');
+		});
+
+		it('keeps the threshold from the press for a drag that never took its axis', () => {
+			expect(grown(plain, [[150, 120]])).toBe('dismissing');
+		});
+
+		it('measures an owned drag without snap points against the size at the release', () => {
+			expect(grown(plain, [[0, 120]])).toBe('resting');
+			expect(grown(plain, [[0, 151]])).toBe('dismissing');
+		});
 	});
 
 	it('resists an overdrag of a down drawer only', () => {

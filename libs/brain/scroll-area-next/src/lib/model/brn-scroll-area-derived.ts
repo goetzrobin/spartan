@@ -98,3 +98,14 @@ export function brnScrollAreaFocusable<Part>(state: BrnScrollAreaState<Part>): b
 export function brnScrollAreaTrackHidden<Part>(state: BrnScrollAreaState<Part>, orientation: BrnOrientation): boolean {
 	return !brnScrollAreaMeasuredOnce(state) && !brnScrollAreaKeepMounted(state, orientation);
 }
+
+export interface BrnScrollAreaCapturing<Part> {
+	readonly thumb: Part;
+	readonly pointerId: number;
+}
+
+export function brnScrollAreaCapturing<Part>(state: BrnScrollAreaState<Part>): BrnScrollAreaCapturing<Part> | null {
+	if (state.kind !== 'dragging' || state.capture.kind === 'not-requested') return null;
+	const thumb = state.parts.thumbs[state.orientation];
+	return thumb === null ? null : { thumb: thumb.part, pointerId: state.pointerId };
+}

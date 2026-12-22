@@ -12,8 +12,8 @@ function zoneOf<D>(own: string | undefined, owner: BrnCalendarOwner<D> | null): 
 	if (owner === null) return own;
 	if (own === undefined) return owner.timeZone();
 	throw new Error(
-		`The calendar of a date picker has its own time zone (${own}), so the date picker would show and submit another day. ` +
-			'Fix: set timeZone on the date picker, not on its calendar.',
+		`The calendar of a date picker has its own time zone (${own}). The date picker could show and submit another day than the calendar. ` +
+			'Fix: set `timeZone` on the date picker, not on its calendar.',
 	);
 }
 

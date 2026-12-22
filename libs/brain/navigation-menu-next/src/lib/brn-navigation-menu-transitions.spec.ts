@@ -300,15 +300,16 @@ describe('BrnNavigationMenu content transitions', () => {
 	});
 
 	it('a content shown again before its exit ends stays mounted, ending for one more frame, then shown [navsrc-6]', async () => {
-		addStyle(fadingContent);
+		addStyle(slowContent);
 		await openProducts();
-		await settle(fixture, 450);
 		const products = get('products-content');
+		transitionOf(products).finish();
 		expect(getComputedStyle(products).opacity).toBe('1');
 		await userEvent.click(get('docs'));
 		await settle(fixture, 100);
+		transitionOf(get('docs-content')).currentTime = SLOW_MS / 2;
 		expect(products.hasAttribute('data-ending-style')).toBe(true);
-		await userEvent.click(get('products'));
+		get('products').click();
 		fixture.detectChanges();
 		expect(get('products-content')).toBe(products);
 		expect(products.hasAttribute('data-ending-style')).toBe(true);
