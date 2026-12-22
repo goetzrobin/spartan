@@ -34940,18 +34940,16 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input-initial': [
 			'open/pinned/program/free/none/untracked',
 			'withdraw-report',
-			'start-positioning',
 			'enter-tree',
 			'focus',
-			'owner-changed/unowned-open',
+			'owner-changed/moved',
 		],
 		'open-input-initial/with-parent': [
 			'open/pinned/program/free/none/untracked',
 			'withdraw-report',
-			'start-positioning',
 			'enter-tree',
 			'focus',
-			'owner-changed/unowned-open',
+			'owner-changed/moved',
 		],
 		'open-input-initial/false': ['closing/hover-ended'],
 		'suspended-input': ['closing/hover-ended'],
@@ -35110,18 +35108,16 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'open-input-initial': [
 			'open/pinned/program/free/none/untracked',
 			'withdraw-report',
-			'start-positioning',
 			'enter-tree',
 			'focus',
-			'owner-changed/unowned-open',
+			'owner-changed/moved',
 		],
 		'open-input-initial/with-parent': [
 			'open/pinned/program/free/none/untracked',
 			'withdraw-report',
-			'start-positioning',
 			'enter-tree',
 			'focus',
-			'owner-changed/unowned-open',
+			'owner-changed/moved',
 		],
 		'open-input-initial/false': ['closing/dismissed'],
 		'suspended-input': ['closing/dismissed'],
@@ -40306,7 +40302,7 @@ const CLOSE_REQUESTED_AT_ONCE: OpenState = {
 };
 const REOPENED: OpenState = {
 	kind: 'open',
-	owner: { kind: 'program', trigger: null, fallback: T1, removed: null },
+	owner: { kind: 'program', trigger: T1, fallback: T1, removed: null },
 	closeRequested: null,
 	entering: { kind: 'none' },
 	switchedFrom: null,
@@ -40357,9 +40353,8 @@ const UNMOUNT_AT_ONCE: readonly BrnPopoverCommand[] = [
 	{ type: 'complete-after-render', open: false },
 ];
 const REOPEN: readonly BrnPopoverCommand[] = [
-	{ type: 'start-positioning', anchor: null },
 	{ type: 'enter-tree' },
-	{ type: 'focus', target: 'popup-initial', when: 'always', trigger: null, source: null },
+	{ type: 'focus', target: 'popup-initial', when: 'always', trigger: T1, source: null },
 ];
 const LEAVE_TO_BEFORE_OPEN: readonly BrnPopoverCommand[] = [
 	{ type: 'leave-tree' },
@@ -40370,7 +40365,7 @@ const LEAVE_TO_BEFORE_OPEN: readonly BrnPopoverCommand[] = [
 
 const OWNER_CLOSED: BrnPopoverCommand = { type: 'owner-changed', change: { kind: 'closed' } };
 const OWNER_CLOSING: BrnPopoverCommand = { type: 'owner-changed', change: { kind: 'closing' } };
-const OWNER_UNOWNED_OPEN: BrnPopoverCommand = { type: 'owner-changed', change: { kind: 'unowned-open' } };
+const OWNER_BACK: BrnPopoverCommand = { type: 'owner-changed', change: { kind: 'moved', from: null, to: T1 } };
 
 function stays(state: BrnPopoverState): FullOutcome {
 	return { state, commands: [] };
@@ -40415,7 +40410,7 @@ function heldClosingCells(closing: ClosingState): { readonly [Key in HeldColumn]
 		hold: stays(closing),
 		'hold/stale': stays(closing),
 		'open-input': stays(closing),
-		'open-input/open': { state: REOPENED, commands: [{ type: 'withdraw-report' }, ...REOPEN, OWNER_UNOWNED_OPEN] },
+		'open-input/open': { state: REOPENED, commands: [{ type: 'withdraw-report' }, ...REOPEN, OWNER_BACK] },
 	};
 }
 

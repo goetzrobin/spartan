@@ -13,7 +13,7 @@ import type {
 	BrnPopoverOwnerCloseReason,
 	BrnPopoverOwnerOpenReason,
 } from './brn-popover-reason-model';
-import type { BrnCloseBy, BrnCloseRequest, BrnLastClose, BrnPendingOpen } from './brn-popover-request-model';
+import type { BrnCloseRequest, BrnLastClose, BrnPastClose, BrnPendingOpen } from './brn-popover-request-model';
 
 declare const brand: unique symbol;
 type Brand<T, Name extends string> = T & { readonly [brand]: Name };
@@ -160,7 +160,7 @@ export type BrnPopoverState =
 			pressed: BrnPressedControl | null;
 			reason: BrnPopoverChangeReason;
 			cause: BrnCloseCause;
-			by: BrnCloseBy;
+			by: BrnCloseRequest['by'];
 			exit: BrnCloseExit;
 			placedBy: BrnPopoverPlacedBy;
 			closes: number;
@@ -170,7 +170,7 @@ export type BrnPopoverState =
 	  }
 	| {
 			kind: 'suspended';
-			lastClose: BrnLastClose | null;
+			lastClose: BrnPastClose | null;
 			lastTrigger: BrnTriggerId | null;
 			kept: boolean;
 			closes: number;

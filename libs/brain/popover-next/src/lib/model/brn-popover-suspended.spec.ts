@@ -1,5 +1,6 @@
 import { brnMs } from '@spartan-ng/brain/core';
 import { brnDefaultContext } from './brn-popover-context';
+import { brnPopoverInstant } from './brn-popover-derived';
 import {
 	type BrnPopoverChange,
 	type BrnPopoverContext,
@@ -422,6 +423,17 @@ describe('who owns a popover that opens again when its suspension ends', () => {
 		expect(after(named, ...hovered, suspendOpen, ...during, resumeOpen)).toMatchObject(programAt(T2));
 	});
 
+	it('is the parent, without a trigger, when no trigger had opened it', () => {
+		expect(after(controlled, openInput(true), suspendOpen, resumeOpen)).toMatchObject(programAt(null));
+		expect(after(controlled, openInput(true), suspendOpen, exit, resumeOpen)).toMatchObject(programAt(null));
+	});
+
+	it('still follows a trigger that was made again under its id', () => {
+		const recycled: BrnPopoverEvent = { type: 'trigger-removed', trigger: T1 };
+		const resumed = after(controlled, press, openInput(true), recycled, suspendOpen, resumeOpen);
+		expect(resumed).toMatchObject({ kind: 'open', owner: { kind: 'program', trigger: null, removed: T1 } });
+	});
+
 	const closedThenSuspended = [
 		['in the render after the one that closed it', [openInput(false), suspendClosed]],
 		['in the render that closed it', [suspendClosed]],
@@ -430,15 +442,38 @@ describe('who owns a popover that opens again when its suspension ends', () => {
 
 	describe.each(closedThenSuspended)('after the parent closed it and it was suspended %s', (_when, closed) => {
 		it.each([
-			['with the end of the suspension', [exit, resumeOpen]],
-			['after the end of the suspension', [exit, resumeClosed, openInput(true)]],
-			['after the end of the suspension, during its exit', [resumeClosed, openInput(true)]],
-		] as const)('is the parent when it opens again %s', (_how, opened) => {
-			expect(after(controlled, ...hovered, ...closed, ...opened)).toMatchObject({
-				kind: 'open',
-				owner: { kind: 'program' },
-				mode: { kind: 'pinned' },
-			});
+			['with the end of the suspension', [exit, resumeOpen], null],
+			['after the end of the suspension', [exit, resumeClosed, openInput(true)], null],
+		] as const)('is the parent when it opens again %s', (_how, opened, trigger) => {
+			expect(after(controlled, ...hovered, ...closed, ...opened)).toMatchObject(programAt(trigger));
 		});
+	});
+
+	it.each([
+		['with the end of the suspension', [resumeOpen]],
+		['after the end of the suspension', [resumeClosed, openInput(true)]],
+	] as const)(
+		'is the parent, and the popup stays at its trigger, when it opens again during its exit %s',
+		(_how, opened) => {
+			expect(after(controlled, ...hovered, openInput(false), suspendClosed, ...opened)).toMatchObject(programAt(T1));
+			expect(after(controlled, ...hovered, suspendClosed, ...opened)).toMatchObject(programAt(T1));
+		},
+	);
+});
+
+describe('the instant close of a popover that is suspended', () => {
+	const keyboard: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'keyboard', action: 'activate' };
+
+	it('is kept when the suspension comes during the exit', () => {
+		expect(brnPopoverInstant(after(free, press, keyboard), 'press-popup')).toBe('click');
+		expect(brnPopoverInstant(after(free, press, keyboard, suspend), 'press-popup')).toBe('click');
+		expect(brnPopoverInstant(after(free, press, keyboard, suspend, exit), 'press-popup')).toBe(
+			brnPopoverInstant(after(free, press, keyboard, exit), 'press-popup'),
+		);
+	});
+
+	it('is kept when the parent answers a close and suspends it in one render', () => {
+		const state = after(controlled, press, openInput(true), keyboard, suspendClosed);
+		expect(brnPopoverInstant(state, 'press-popup')).toBe('click');
 	});
 });
