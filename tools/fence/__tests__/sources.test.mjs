@@ -59,6 +59,8 @@ const DYNAMIC = {
 	'libs/cli/src/generators/healthcheck/healthchecks/removed-names-2.ts describeFinding(REMOVED_NAMES_MAPS[map], file, finding)':
 		'describeFinding; migration-findings.test.mjs checks the text of every row it reports',
 	'libs/cli/src/generators/healthcheck/healthchecks/resizable-2.ts describeResizableFinding(file, finding)': MAP_ROW,
+	'libs/cli/src/generators/healthcheck/healthchecks/select-2.ts describeFinding(rows, file, finding)':
+		'describeFinding; migration-findings.test.mjs checks the text of every map row',
 	'libs/cli/src/generators/healthcheck/healthchecks/sheet-2.ts describeSheetFinding(file, finding)': MAP_ROW,
 	'libs/cli/src/generators/healthcheck/healthchecks/tooltip-2.ts describeFinding(rows, file, finding)':
 		'describeFinding; migration-findings.test.mjs checks the text of every row it reports',
