@@ -1,3 +1,4 @@
+import type { DestroyRef } from '@angular/core';
 import type { BrnSelectItemRef, BrnSelectListHandle } from './brn-select-runner';
 import type { BrnSelectListSource } from './model/brn-select-list-part';
 import type { BrnSelectEntry } from './model/brn-select-model';
@@ -22,4 +23,21 @@ export function brnSelectScroller(
 			return source.ref.element;
 		}
 	}
+}
+
+export function brnSelectAwaitNextPress(page: Document, destroyRef: DestroyRef, began: () => void): void {
+	if (destroyRef.destroyed) return;
+	const listening = new AbortController();
+	const forget = destroyRef.onDestroy(() => {
+		listening.abort();
+	});
+	page.addEventListener(
+		'pointerdown',
+		() => {
+			listening.abort();
+			forget();
+			began();
+		},
+		{ capture: true, signal: listening.signal },
+	);
 }

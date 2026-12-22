@@ -41,11 +41,12 @@ function moved(x: number, y: number, time: number, atScrollEdge = true): BrnDraw
 	};
 }
 
-function after(events: readonly BrnDrawerSwipeAreaEvent[], context = closed): BrnDrawerSwipeAreaState {
-	return events.reduce(
-		(state, event) => nextBrnDrawerSwipeArea(state, event, context).state,
-		brnInitialDrawerSwipeArea(),
-	);
+function after(
+	events: readonly BrnDrawerSwipeAreaEvent[],
+	context = closed,
+	from = brnInitialDrawerSwipeArea(),
+): BrnDrawerSwipeAreaState {
+	return events.reduce((state, event) => nextBrnDrawerSwipeArea(state, event, context).state, from);
 }
 
 type Row =
@@ -54,6 +55,7 @@ type Row =
 	| 'swiping/open-axis'
 	| 'swiping/cross-axis'
 	| 'swiping/unlocked/scroller-in-control'
+	| 'swiping/open-axis/scroller-in-control'
 	| 'swiping/open-axis/scroller-yielded';
 type Column =
 	| 'area-pressed'
@@ -70,6 +72,7 @@ type Column =
 	| 'area-moved-other-button'
 	| 'area-moved-other-button/other-source'
 	| 'area-cancelled'
+	| 'area-cancelled/flick'
 	| 'area-cancelled/other-source'
 	| 'area-disabled'
 	| 'area-disabled/other-area'
@@ -81,6 +84,7 @@ const rows: Record<Row, BrnDrawerSwipeAreaState> = {
 	'swiping/open-axis': after([pressed, moved(10, 280, 16)]),
 	'swiping/cross-axis': after([pressed, moved(40, 298, 16)]),
 	'swiping/unlocked/scroller-in-control': after([pressedOnScroller]),
+	'swiping/open-axis/scroller-in-control': after([pressedOnScroller, moved(10, 150, 16, false)]),
 	'swiping/open-axis/scroller-yielded': after([pressedOnScroller, moved(10, 280, 16)]),
 };
 
@@ -108,8 +112,9 @@ const columns: Record<Column, BrnDrawerSwipeAreaEvent> = {
 	'area-moved-unpressed/other-source': { type: 'area-moved-unpressed', source: other, pointer: at(10, 150, 500) },
 	'area-moved-other-button': { type: 'area-moved-other-button', source: mouse },
 	'area-moved-other-button/other-source': { type: 'area-moved-other-button', source: other },
-	'area-cancelled': { type: 'area-cancelled', source: mouse },
-	'area-cancelled/other-source': { type: 'area-cancelled', source: other },
+	'area-cancelled': { type: 'area-cancelled', source: mouse, time: brnMs(500) },
+	'area-cancelled/flick': { type: 'area-cancelled', source: mouse, time: brnMs(20) },
+	'area-cancelled/other-source': { type: 'area-cancelled', source: other, time: brnMs(500) },
 	'area-disabled': { type: 'area-disabled', area: 'area' },
 	'area-disabled/other-area': { type: 'area-disabled', area: 'sibling' },
 	'area-popup-mounted': {
@@ -134,6 +139,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-moved-other-button': 'idle | ',
 		'area-moved-other-button/other-source': 'idle | ',
 		'area-cancelled': 'idle | ',
+		'area-cancelled/flick': 'idle | ',
 		'area-cancelled/other-source': 'idle | ',
 		'area-disabled': 'idle | ',
 		'area-disabled/other-area': 'idle | ',
@@ -154,6 +160,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-moved-other-button': 'idle | guard-swipe-finished',
 		'area-moved-other-button/other-source': 'swiping/unlocked | ',
 		'area-cancelled': 'idle | guard-swipe-finished',
+		'area-cancelled/flick': 'idle | guard-swipe-finished',
 		'area-cancelled/other-source': 'swiping/unlocked | ',
 		'area-disabled': 'idle | guard-swipe-finished',
 		'area-disabled/other-area': 'swiping/unlocked | ',
@@ -173,7 +180,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-moved-unpressed/other-source': 'swiping/open-axis | ',
 		'area-moved-other-button': 'idle | guard-swipe-finished',
 		'area-moved-other-button/other-source': 'swiping/open-axis | ',
-		'area-cancelled': 'idle | guard-swipe-finished',
+		'area-cancelled': 'idle | close-drawer guard-swipe-finished',
+		'area-cancelled/flick': 'idle | guard-swipe-finished',
 		'area-cancelled/other-source': 'swiping/open-axis | ',
 		'area-disabled': 'idle | guard-swipe-finished',
 		'area-disabled/other-area': 'swiping/open-axis | ',
@@ -194,6 +202,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-moved-other-button': 'idle | guard-swipe-finished',
 		'area-moved-other-button/other-source': 'swiping/cross-axis | ',
 		'area-cancelled': 'idle | guard-swipe-finished',
+		'area-cancelled/flick': 'idle | guard-swipe-finished',
 		'area-cancelled/other-source': 'swiping/cross-axis | ',
 		'area-disabled': 'idle | guard-swipe-finished',
 		'area-disabled/other-area': 'swiping/cross-axis | ',
@@ -214,10 +223,32 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-moved-other-button': 'idle | guard-swipe-finished',
 		'area-moved-other-button/other-source': 'swiping/unlocked/scroller-in-control | ',
 		'area-cancelled': 'idle | guard-swipe-finished',
+		'area-cancelled/flick': 'idle | guard-swipe-finished',
 		'area-cancelled/other-source': 'swiping/unlocked/scroller-in-control | ',
 		'area-disabled': 'idle | guard-swipe-finished',
 		'area-disabled/other-area': 'swiping/unlocked/scroller-in-control | ',
 		'area-popup-mounted': 'swiping/unlocked/scroller-in-control | ',
+	},
+	'swiping/open-axis/scroller-in-control': {
+		'area-pressed': 'swiping/open-axis/scroller-in-control | ',
+		'area-pressed/on-scroller': 'swiping/open-axis/scroller-in-control | ',
+		'area-moved': 'swiping/open-axis/scroller-in-control | ',
+		'area-moved/away-from-scroll-edge': 'swiping/open-axis/scroller-in-control | ',
+		'area-moved/edge-not-observed': 'swiping/open-axis/scroller-in-control | ',
+		'area-moved/other-source': 'swiping/open-axis/scroller-in-control | ',
+		'area-released': 'idle | guard-swipe-finished',
+		'area-released/short': 'idle | guard-swipe-finished',
+		'area-released/other-source': 'swiping/open-axis/scroller-in-control | ',
+		'area-moved-unpressed': 'idle | guard-swipe-finished',
+		'area-moved-unpressed/other-source': 'swiping/open-axis/scroller-in-control | ',
+		'area-moved-other-button': 'idle | guard-swipe-finished',
+		'area-moved-other-button/other-source': 'swiping/open-axis/scroller-in-control | ',
+		'area-cancelled': 'idle | guard-swipe-finished',
+		'area-cancelled/flick': 'idle | guard-swipe-finished',
+		'area-cancelled/other-source': 'swiping/open-axis/scroller-in-control | ',
+		'area-disabled': 'idle | guard-swipe-finished',
+		'area-disabled/other-area': 'swiping/open-axis/scroller-in-control | ',
+		'area-popup-mounted': 'swiping/open-axis/scroller-in-control | ',
 	},
 	'swiping/open-axis/scroller-yielded': {
 		'area-pressed': 'swiping/open-axis/scroller-yielded | ',
@@ -233,7 +264,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-moved-unpressed/other-source': 'swiping/open-axis/scroller-yielded | ',
 		'area-moved-other-button': 'idle | guard-swipe-finished',
 		'area-moved-other-button/other-source': 'swiping/open-axis/scroller-yielded | ',
-		'area-cancelled': 'idle | guard-swipe-finished',
+		'area-cancelled': 'idle | close-drawer guard-swipe-finished',
+		'area-cancelled/flick': 'idle | guard-swipe-finished',
 		'area-cancelled/other-source': 'swiping/open-axis/scroller-yielded | ',
 		'area-disabled': 'idle | guard-swipe-finished',
 		'area-disabled/other-area': 'swiping/open-axis/scroller-yielded | ',
@@ -275,6 +307,26 @@ describe('BrnDrawer swipe area transition table', () => {
 			'area-pressed',
 			'area-released',
 		]);
+	});
+
+	it.each<readonly [string, BrnDrawerSwipeAreaState, BrnDrawerSwipeAreaContext, string]>([
+		['past the threshold', after([pressed, moved(10, 150, 16)]), opened, 'guard-swipe-finished'],
+		['of a refused opening, short', after([pressed, moved(10, 280, 16)]), closed, 'guard-swipe-finished'],
+		[
+			'of a refused opening, past the threshold',
+			after([pressed, moved(10, 150, 16)]),
+			closed,
+			'open-drawer guard-swipe-finished',
+		],
+		[
+			'of a drawer that something else opened',
+			after([moved(10, 280, 16)], opened, after([pressed])),
+			opened,
+			'guard-swipe-finished',
+		],
+	])('decides a cancel %s', (_, state, context, commands) => {
+		const step = nextBrnDrawerSwipeArea(state, columns['area-cancelled'], context);
+		expect([step.state.kind, step.commands.map((command) => command.type).join(' ')]).toEqual(['idle', commands]);
 	});
 
 	it('ignores a press while the drawer is already open', () => {

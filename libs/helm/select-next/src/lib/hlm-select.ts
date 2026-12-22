@@ -10,6 +10,7 @@ import { provideHlmSelectConfigLayer } from './hlm-select.token';
 		{
 			directive: BrnSelect,
 			inputs: [
+				'id',
 				'autoComplete',
 				'forceInvalid',
 				'hiddenInputFocusable',

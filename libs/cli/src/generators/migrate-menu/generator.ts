@@ -1,6 +1,6 @@
 import { formatFiles, type Tree } from '@nx/devkit';
 import { helmImport } from '../../utils/import-alias';
-import { visitFiles } from '../../utils/visit-files';
+import { visitCodeOf1x } from '../healthcheck/utils/code-of-1x';
 import type { MigrateMenuGeneratorSchema } from './schema';
 
 export const ignoreMenuFiles = [
@@ -21,9 +21,15 @@ export const ignoreMenuFiles = [
 	'menu/src/index.ts',
 ];
 
+/** What code with the 1.x menu had and 2.0 never had. */
+export const menuOnlyIn1x = (importAlias: string) =>
+	new RegExp(
+		`brnMenuTriggerFor|brnCtxMenuTrigger(?:For|Data)|<hlm-(?:sub-)?menu\\b|hlmMenu(?:Bar)?Item|'(?:@spartan-ng/helm|${importAlias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})/menu'`,
+	);
+
 export async function migrateMenuGenerator(tree: Tree, { skipFormat, importAlias }: MigrateMenuGeneratorSchema) {
 	updateImports(tree, importAlias);
-	replaceSelector(tree);
+	replaceSelector(tree, importAlias);
 
 	if (!skipFormat) {
 		await formatFiles(tree);
@@ -34,7 +40,7 @@ export async function migrateMenuGenerator(tree: Tree, { skipFormat, importAlias
  * Update imports, removes '@spartan-ng/brain/menu' and '@spartan-ng/helm/menu'
  */
 function updateImports(tree: Tree, importAlias: string) {
-	visitFiles(tree, '/', (path) => {
+	visitCodeOf1x(tree, menuOnlyIn1x(importAlias), (path) => {
 		if (!path.endsWith('.ts')) {
 			return;
 		}
@@ -114,8 +120,8 @@ function updateImports(tree: Tree, importAlias: string) {
 	});
 }
 
-function replaceSelector(tree: Tree) {
-	visitFiles(tree, '.', (path) => {
+function replaceSelector(tree: Tree, importAlias: string) {
+	visitCodeOf1x(tree, menuOnlyIn1x(importAlias), (path) => {
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}

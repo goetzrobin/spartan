@@ -92,6 +92,9 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'change-answered': 'live/pressed/touch-started/moves-0 | ignored | []',
 		'change-answered/stale': 'live/pressed/touch-started/moves-0 | ignored | []',
 		'change-settled': 'live/pressed/touch-started/moves-0 | accepted | []',
+		'change-settled/repeated': 'live/pressed/touch-started/moves-0 | ignored | []',
+		'change-settled/equal': 'live/pressed/touch-started/moves-0 | ignored | []',
+		'change-settled/refused': 'live/pressed/touch-started/moves-0 | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-started/moves-1': {
@@ -175,6 +178,9 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'change-answered': 'live/pressed/touch-started/moves-1 | ignored | []',
 		'change-answered/stale': 'live/pressed/touch-started/moves-1 | ignored | []',
 		'change-settled': 'live/pressed/touch-started/moves-1 | accepted | []',
+		'change-settled/repeated': 'live/pressed/touch-started/moves-1 | ignored | []',
+		'change-settled/equal': 'live/pressed/touch-started/moves-1 | ignored | []',
+		'change-settled/refused': 'live/pressed/touch-started/moves-1 | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-started/moves-2': {
@@ -258,6 +264,9 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'change-answered': 'live/pressed/touch-started/moves-2 | ignored | []',
 		'change-answered/stale': 'live/pressed/touch-started/moves-2 | ignored | []',
 		'change-settled': 'live/pressed/touch-started/moves-2 | accepted | []',
+		'change-settled/repeated': 'live/pressed/touch-started/moves-2 | ignored | []',
+		'change-settled/equal': 'live/pressed/touch-started/moves-2 | ignored | []',
+		'change-settled/refused': 'live/pressed/touch-started/moves-2 | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-started/moves-0/asking': {
@@ -343,6 +352,9 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 			'live/pressed/touch-started/moves-0 | accepted | [{"type":"propose-change","cause":"key","value":[40,60],"reason":"drag","thumbIndex":0,"swapped":false}]',
 		'change-answered/stale': 'live/pressed/touch-started/moves-0/asking | ignored | []',
 		'change-settled': 'live/pressed/touch-started/moves-0/asking | accepted | []',
+		'change-settled/repeated': 'live/pressed/touch-started/moves-0/asking | ignored | []',
+		'change-settled/equal': 'live/pressed/touch-started/moves-0/asking | ignored | []',
+		'change-settled/refused': 'live/pressed/touch-started/moves-0/asking | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-started/moves-1/asking': {
@@ -428,6 +440,9 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 			'live/pressed/touch-started/moves-1 | accepted | [{"type":"propose-change","cause":"key","value":[40,60],"reason":"drag","thumbIndex":0,"swapped":false}]',
 		'change-answered/stale': 'live/pressed/touch-started/moves-1/asking | ignored | []',
 		'change-settled': 'live/pressed/touch-started/moves-1/asking | accepted | []',
+		'change-settled/repeated': 'live/pressed/touch-started/moves-1/asking | ignored | []',
+		'change-settled/equal': 'live/pressed/touch-started/moves-1/asking | ignored | []',
+		'change-settled/refused': 'live/pressed/touch-started/moves-1/asking | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-started/moves-2/asking': {
@@ -513,6 +528,9 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 			'live/pressed/touch-started/moves-2 | accepted | [{"type":"propose-change","cause":"key","value":[40,60],"reason":"drag","thumbIndex":0,"swapped":false}]',
 		'change-answered/stale': 'live/pressed/touch-started/moves-2/asking | ignored | []',
 		'change-settled': 'live/pressed/touch-started/moves-2/asking | accepted | []',
+		'change-settled/repeated': 'live/pressed/touch-started/moves-2/asking | ignored | []',
+		'change-settled/equal': 'live/pressed/touch-started/moves-2/asking | ignored | []',
+		'change-settled/refused': 'live/pressed/touch-started/moves-2/asking | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-dragged': {
@@ -595,6 +613,9 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 		'change-answered': 'live/pressed/touch-dragged | ignored | []',
 		'change-answered/stale': 'live/pressed/touch-dragged | ignored | []',
 		'change-settled': 'live/pressed/touch-dragged | accepted | []',
+		'change-settled/repeated': 'live/pressed/touch-dragged | ignored | []',
+		'change-settled/equal': 'live/pressed/touch-dragged | ignored | []',
+		'change-settled/refused': 'live/pressed/touch-dragged | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-dragged/asking': {
@@ -680,6 +701,9 @@ export const BRN_SLIDER_TOUCH_ROWS: Record<Rows, Record<keyof typeof BRN_SLIDER_
 			'live/pressed/touch-dragged | accepted | [{"type":"propose-change","cause":"key","value":[40,60],"reason":"drag","thumbIndex":0,"swapped":false}]',
 		'change-answered/stale': 'live/pressed/touch-dragged/asking | ignored | []',
 		'change-settled': 'live/pressed/touch-dragged/asking | accepted | []',
+		'change-settled/repeated': 'live/pressed/touch-dragged/asking | ignored | []',
+		'change-settled/equal': 'live/pressed/touch-dragged/asking | ignored | []',
+		'change-settled/refused': 'live/pressed/touch-dragged/asking | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 };

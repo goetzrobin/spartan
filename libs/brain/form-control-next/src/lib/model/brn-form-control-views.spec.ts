@@ -68,7 +68,7 @@ describe('form control views', () => {
 		expect(
 			brnFormControlBound({ ...ready, owner: { kind: 'form', listener: CHANGE_LISTENER, touchListener: null } }),
 		).toBe(true);
-		expect(brnFormControlBound({ ...ready, owner: { kind: 'input' } })).toBe(false);
+		expect(brnFormControlBound({ ...ready, owner: { kind: 'input', answer: { kind: 'settled' } } })).toBe(false);
 	});
 
 	it('merges the ids of the control and of its field once each, the own ids first', () => {

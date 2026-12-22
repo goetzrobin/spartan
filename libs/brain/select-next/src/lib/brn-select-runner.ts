@@ -1,4 +1,4 @@
-import { type DestroyRef, type Injector, afterNextRender, isDevMode } from '@angular/core';
+import { DOCUMENT, type DestroyRef, type Injector, afterNextRender, isDevMode } from '@angular/core';
 import type { BrnHighlightReason, BrnMs, BrnTimeEnded, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnPx } from '@spartan-ng/brain/core';
 import {
@@ -13,7 +13,7 @@ import {
 	brnResizeAlignedSelect,
 	brnSizeAlignedSelect,
 } from './brn-select-align-dom';
-import { brnSelectScroller } from './brn-select-run-dom';
+import { brnSelectAwaitNextPress, brnSelectScroller } from './brn-select-run-dom';
 import type { BrnSelectListSource } from './model/brn-select-list-part';
 import type {
 	BrnSelectCommand,
@@ -188,6 +188,12 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 		}
 		case 'report-highlight': {
 			target.highlighted(command.key, command.index, command.reason);
+			return;
+		}
+		case 'await-next-press': {
+			brnSelectAwaitNextPress(target.injector.get(DOCUMENT), target.destroyRef, () => {
+				target.send({ type: 'trigger-press-ended' });
+			});
 			return;
 		}
 		case 'scroll-into-view': {

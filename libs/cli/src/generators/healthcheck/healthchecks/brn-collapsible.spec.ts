@@ -41,4 +41,15 @@ describe('brain collapsible healthcheck', () => {
 
 		expect(report.status).toBe(HealthcheckStatus.Success);
 	});
+
+	it('should not flag the css variable of the collapsible content', async () => {
+		tree.write(
+			'libs/my-lib/src/panel.html',
+			`<hlm-collapsible-content class="h-(--brn-collapsible-content-height)"></hlm-collapsible-content>`,
+		);
+
+		const report = await runHealthcheck(tree, brainCollapsibleHealthcheck, '@spartan-ng/helm');
+
+		expect(report.status).toBe(HealthcheckStatus.Success);
+	});
 });

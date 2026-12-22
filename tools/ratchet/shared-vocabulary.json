@@ -108,6 +108,12 @@
 		"members": ["ignored", "closes"]
 	},
 	{
+		"name": "BrnFormControlOutcome",
+		"importFrom": "@spartan-ng/brain/form-control-next",
+		"home": "/libs/brain/form-control-next/src/lib/model/brn-form-control-model\\.ts$",
+		"members": ["emitted", "repeated", "equal", "refused"]
+	},
+	{
 		"name": "BrnFilterValueChangeReason",
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/pure/src/filter-model\\.ts$",
