@@ -86,8 +86,45 @@ describe.each(['Combobox', 'Autocomplete'])('the popover template of a 1.x brain
 			`on the element with ${content}, in place of that and of brnPopoverContent, import Brn${name}Portal and Brn${name}Popup,`,
 		);
 		expect(step?.includes('put the class of the template on that element')).toBe(hasClass);
+		expect(step?.includes('remove the ng-template')).toBe(template.startsWith('<ng-template'));
 		expect(report.details.join()).not.toMatch(/PopoverPopup|PopoverPortal/);
 		expect(await fix()).toBe(text);
+	});
+
+	it.each([
+		['with a helm portal inside', `<div brnPopover brn${name}><b ${content} *hlmPopoverPortal></b></div>`],
+		['without a template inside', `<div brn${name}><b ${content}></b></div>`],
+		['of helm', `<hlm-${name.toLowerCase()}><b ${content}></b></hlm-${name.toLowerCase()}>`],
+	])('gives a popover around a whole one its own parts, %s', async (_, inner) => {
+		tree.write(PAGE, page('BrnPopoverContent', `<div *brnPopoverContent>${inner}</div>`));
+
+		expect((await detailsOf()).fixable).toBe(true);
+		expect(await fix()).toContain(`template: '<div brnPopoverPopup *brnPopoverPortal>${inner}</div>'`);
+	});
+
+	it('is one for a person inside its own root, and beside a popover before it', async () => {
+		const root = `<div brnPopover brn${name}><ng-template brnPopoverContent><b ${content}></b></ng-template></div>`;
+		const html = `import { BrnPopoverContent } from '@spartan-ng/brain/popover';\n@Component({ imports: [BrnPopoverContent], template: '${root}' })\nexport class Page {}\n`;
+		tree.write(PAGE, html);
+
+		expect((await detailsOf()).fixable).toBe(false);
+		expect(await fix()).toBe(html);
+
+		tree.write(PAGE, page('BrnPopoverContent', `<div *brnPopoverContent></div><div ${content}></div>`));
+
+		expect(await fix()).toContain(`'<div brnPopoverPopup *brnPopoverPortal></div><div ${content}></div>'`);
+	});
+
+	it('says nothing about the dialog around it', async () => {
+		tree.write(
+			PAGE,
+			`import { BrnDialogContent } from '@spartan-ng/brain/dialog';\nimport { BrnPopoverContent } from '@spartan-ng/brain/popover';\n@Component({ imports: [BrnDialogContent, BrnPopoverContent], template: '<div *brnDialogContent><b ${content} *brnPopoverContent></b></div>' })\nexport class Page {}\n`,
+		);
+
+		const fixed = await fix();
+
+		expect(fixed).toContain('imports: [BrnDialogPopup, BrnDialogPortal, BrnPopoverContent]');
+		expect(fixed).toContain(`<div brnDialogPopup *brnDialogPortal><b ${content} *brnPopoverContent></b></div>`);
 	});
 
 	it('counts only for the nearest popover template', async () => {

@@ -208,6 +208,7 @@ function templateParts(
 					`write *brn${other}Portal and brn${other}Popup on the element with brn${other}Content, in place of that and of ` +
 						`brn${part.from}, import Brn${other}Portal and Brn${other}Popup, ` +
 						(hasClass ? 'put the class of the template on that element, because the portal takes none, ' : '') +
+						(tag.name === 'ng-template' ? 'remove the ng-template, ' : '') +
 						`and remove brnPopover beside brn${other}, which brings its own`,
 				);
 			}

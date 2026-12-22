@@ -98,6 +98,10 @@ const OWN_PORTALS = ['Combobox', 'Autocomplete'];
 const isOwnContent = (tag: TemplateTag, name: string) =>
 	tag.attributes.some((attribute) => attribute.name === `brn${name}Content` && attribute.kind !== 'ref');
 
+const OWN_ROOT = /^(?:brn|hlm)-?(?:combobox|autocomplete)(?:-?multiple)?$/i;
+const isOwnRoot = (tag: TemplateTag) =>
+	OWN_ROOT.test(tag.name) || tag.attributes.some(({ name, kind }) => kind !== 'ref' && OWN_ROOT.test(name));
+
 /** Whether an element carries the 1.x template of a popover: `*brnPopoverContent`, or an `ng-template` with it. */
 export const isPopoverTemplate = (tag: TemplateTag) =>
 	tag.attributes.some(
@@ -108,21 +112,28 @@ export const isPopoverTemplate = (tag: TemplateTag) =>
 /**
  * The 1.x popover templates of a text that hold the brain content of another library, on their element or inside it,
  * each with the name of that library. They must not get the portal and the popup of the popover. A content in a popover
- * template further inside belongs to that one.
+ * template or a root further inside belongs to that one.
  */
 export function ownPortalsIn(text: string, tags: readonly TemplateTag[]): ReadonlyMap<TemplateTag, string> {
 	const popover = BRAIN_PARTS[0];
-	const templates = tags.filter(isPopoverTemplate).map((tag) => {
-		const close = closeTagStart(text, tag);
-		return { tag, end: close === -1 ? tag.start : close };
-	});
-	const nearest = (content: TemplateTag) =>
-		templates.filter(({ tag, end }) => tag === content || (tag.start < content.start && content.start < end)).at(-1)
-			?.tag;
+	const rangeOf = (tag: TemplateTag) => ({ tag, end: closeTagStart(text, tag) });
+	const holds = ({ tag, end }: { tag: TemplateTag; end: number }, inner: TemplateTag) =>
+		tag.start < inner.start && inner.start < end;
+	const templates = tags.filter(isPopoverTemplate).map(rangeOf);
+	const roots = tags.filter(isOwnRoot).map(rangeOf);
+	const templateOf = (content: TemplateTag) => {
+		if (isPopoverTemplate(content)) return content;
+		const template = templates.filter((each) => holds(each, content)).at(-1)?.tag;
+		// a popover around a whole combobox is a popover
+		const isAround = roots.some(
+			(root) => template !== undefined && template.start < root.tag.start && holds(root, content),
+		);
+		return isAround ? undefined : template;
+	};
 	const found = new Map<TemplateTag, string>();
 	for (const content of tags) {
 		const name = OWN_PORTALS.find((each) => isOwnContent(content, each));
-		const template = name === undefined ? undefined : nearest(content);
+		const template = name === undefined ? undefined : templateOf(content);
 		if (name !== undefined && template !== undefined && !isHelmContent(template, popover)) found.set(template, name);
 	}
 	return found;
