@@ -144,6 +144,20 @@ describe('the months of a date adapter with a first and a last date', () => {
 		]);
 	});
 
+	it('are searched inward when every day from the target to the end is closed', () => {
+		const reached = (date: Date, key: string, closed: BrnCalendarMatchers<Date>, min: Date | null = null) => {
+			const limited = { ...context(), dateDisabled: closed, min };
+			const move = brnCalendarKeyMove(limited, key, [], date, 'ltr');
+			return iso(move === null ? null : brnCalendarResolve(move.limits, move.target, move.step));
+		};
+		const secondOfNext = hijri.add(FIRST, { months: 1, days: 1 });
+		expect(reached(secondOfNext, 'PageUp', { dayOfWeek: [5, 6] })).toBe('1924-08-03');
+		expect(reached(secondOfNext, 'PageUp', { before: secondOfNext })).toBe(iso(secondOfNext));
+		const inside = hijri.add(FIRST, { days: 14 });
+		expect(reached(inside, 'PageUp', { before: hijri.add(inside, { days: 3 }) })).toBe('none');
+		expect(reached(secondOfNext, 'PageUp', { dayOfWeek: [5, 6] }, hijri.add(FIRST, { days: 1 }))).toBe('none');
+	});
+
 	it('are where the page keys end from the month or year before a closed last date', () => {
 		const last = utc(2077, 11, 1);
 		const dates: BrnDateAdapter<Date> = Object.assign(Object.create(hijri), {

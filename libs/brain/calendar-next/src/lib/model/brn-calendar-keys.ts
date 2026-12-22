@@ -1,7 +1,15 @@
 import type { BrnModifierKey, BrnTextDirection } from '@spartan-ng/brain/core';
-import { type BrnCalendarLimits, type BrnCalendarSearchStep, brnCalendarWithin } from './brn-calendar-availability';
+import {
+	brnCalendarEarliest,
+	brnCalendarLatest,
+	type BrnCalendarLimits,
+	brnCalendarResolve,
+	type BrnCalendarSearchStep,
+	brnCalendarWithin,
+} from './brn-calendar-availability';
 import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
+	brnCalendarCompareDays,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
 	brnCalendarSameDay,
@@ -43,25 +51,31 @@ function homeEndEnd<D>(context: BrnCalendarContext<D>, date: D): D {
 }
 
 function endedAt<D>(
-	{ dates, supported }: BrnCalendarContext<D>,
+	context: BrnCalendarContext<D>,
+	from: D,
 	target: D,
 	missed: boolean,
 	step: BrnCalendarSearchStep,
 ): D {
+	const { dates, supported } = context;
 	if (supported === null) return target;
 	const end = step < 0 ? supported.first : supported.last;
-	return missed || brnCalendarSameDay(dates, target, end) ? brnCalendarShiftDays(dates, end, step) : target;
+	const limit = step < 0 ? brnCalendarEarliest(context) : brnCalendarLatest(context);
+	const ends = limit !== null && brnCalendarSameDay(dates, limit, end);
+	if (!missed && (!ends || brnCalendarResolve(context, target, step) !== null)) return target;
+	const inward = brnCalendarResolve(context, brnCalendarShiftDays(dates, end, step), step);
+	return inward !== null && brnCalendarCompareDays(dates, inward, from) * step > 0 ? inward : from;
 }
 
 function shiftedMonths<D>(context: BrnCalendarContext<D>, date: D, step: BrnCalendarSearchStep): D {
 	const target = brnCalendarShiftMonths(context.dates, date, step);
-	return endedAt(context, target, brnCalendarSameMonth(context.dates, target, date), step);
+	return endedAt(context, date, target, brnCalendarSameMonth(context.dates, target, date), step);
 }
 
 function shiftedYears<D>(context: BrnCalendarContext<D>, date: D, step: BrnCalendarSearchStep): D {
 	const { dates } = context;
 	const target = brnCalendarShiftYears(dates, date, step);
-	return endedAt(context, target, dates.getYear(target) !== dates.getYear(date) + step, step);
+	return endedAt(context, date, target, dates.getYear(target) !== dates.getYear(date) + step, step);
 }
 
 function shiftedKeyMove<D>(

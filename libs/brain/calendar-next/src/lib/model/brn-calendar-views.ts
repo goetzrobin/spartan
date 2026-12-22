@@ -14,6 +14,7 @@ import {
 import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
 	brnCalendarCompareMonths,
+	type BrnCalendarDates,
 	brnCalendarInYear,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
