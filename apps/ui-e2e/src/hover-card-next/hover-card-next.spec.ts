@@ -1,5 +1,11 @@
 import { checkA11y, expect, gotoStory, test } from '../support';
-import { measureAdding, measureClosing, measureOpening, measureRemoval } from '../support/pointer-timing';
+import {
+	measureAdding,
+	measureClosing,
+	measureOpening,
+	measureRemoval,
+	watchStaysOpen,
+} from '../support/pointer-timing';
 
 const a11yRules = {
 	rules: {
@@ -22,8 +28,9 @@ test.describe('hover-card-next', () => {
 		await expect(card).toBeVisible();
 		await checkA11y(page, undefined, a11yRules);
 
+		const closed = await watchStaysOpen(page, '#profile-link', '#profile-card', 500);
 		await page.locator('#card-link').hover();
-		await page.waitForTimeout(500);
+		expect(await closed(), 'the card stays open').toBe(Infinity);
 		await expect(card).toBeVisible();
 
 		await page.mouse.move(5, 5);
