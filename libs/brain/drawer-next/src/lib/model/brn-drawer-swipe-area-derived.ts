@@ -63,7 +63,7 @@ export function brnDrawerSwipeAreaVisual(
 	state: BrnDrawerSwipeAreaState,
 	context: BrnDrawerSwipeAreaContext,
 ): BrnDrawerSwipeAreaVisual | null {
-	if (state.kind === 'idle' || !context.open || state.axis !== 'open-axis') {
+	if (state.kind !== 'swiping' || !context.open || state.axis !== 'open-axis') {
 		return null;
 	}
 	const closedOffset = brnDrawerSwipeAreaClosedDistance(

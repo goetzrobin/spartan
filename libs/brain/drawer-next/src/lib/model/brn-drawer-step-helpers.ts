@@ -74,6 +74,10 @@ export function brnDrawerSameSource(a: BrnDrawerSwipeSource, b: BrnDrawerSwipeSo
 	}
 }
 
+export function brnDrawerEndsSwipe(tracked: BrnDrawerSwipeSource, ended: BrnDrawerSwipeSource): boolean {
+	return tracked.kind === 'touch' ? ended.kind === 'touch' : brnDrawerSameSource(tracked, ended);
+}
+
 export function brnDrawerParentReport(state: BrnDrawerDragging, context: BrnDrawerContext): BrnDrawerParentReport {
 	if (brnDrawerSwipeProgress(state, context) <= 0) return 'quiet';
 	const along = brnDrawerDisplacement(context.swipeDirection, state.offset.x, state.offset.y);

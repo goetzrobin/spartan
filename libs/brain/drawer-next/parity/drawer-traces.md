@@ -196,6 +196,21 @@ Added upstream in v1.10.0 (64e6cdf, #6426): `packages/react/test/dialogPopupKeyT
 
 The swipe area is an element at the edge of the page that opens the drawer when swiped.
 
+How a swipe is tracked follows Base UI. The tests are in `brn-drawer-swipe-area-tracking.spec.ts`,
+`brn-drawer-swipe-area-cancel.spec.ts` and the transition table of the swipe area:
+
+- The swipe opens at 1px (`DrawerSwipeArea.tsx:339`) and takes its direction from the longer axis, looked at again on
+  every move until it is the opening one (`useSwipeDismiss.ts:680-691`).
+- A touch that starts over a cross-axis scroller, or over an ignore marker for that axis, waits: from 6px along the swipe
+  axis it is a swipe, and from 6px across it, leading by more than 2px, it is the browser's for good
+  (`useSwipeDismiss.ts:509-542`, `1197-1229`). A touch over a scroller of the swipe axis waits for its edge
+  (`useSwipeDismiss.ts:550-599`). Until then the area is not swiping (`useSwipeDismiss.ts:1185-1190`).
+- A second finger restarts the swipe (`useSwipeDismiss.ts:601-633`, `DrawerSwipeArea.tsx:316-323`), and the end of any
+  finger ends it (`useSwipeDismiss.ts:756`, `1046-1047`). So the drawer that the first finger opened stays open.
+- A release and a cancel are decided from the last move (`useSwipeDismiss.ts:761-764`). A move without a held button is
+  a move and then a release (`useSwipeDismiss.ts:869-879`, `937-943`), so a short one opens the drawer and closes it.
+- Pointers are told apart by their id, where Base UI takes the move and the end of any mouse or pen.
+
 1. `drw-74` **opens the drawer when swiped in the open direction** (browser)
 2. `drw-75` **does not open when the swipe direction never locks to the open direction** (browser)
 3. `drw-76` **prevents default pointer down for non-touch swipes** (browser)

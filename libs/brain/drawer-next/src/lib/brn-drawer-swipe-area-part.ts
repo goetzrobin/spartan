@@ -29,6 +29,7 @@ import {
 	brnDrawerTouchScroller,
 	brnDrawerTouchSource,
 } from './brn-drawer-dom';
+import { brnDrawerSwipeAreaCrossTarget } from './brn-drawer-swipe-area-dom';
 import { injectBrnDrawerRoot } from './brn-drawer-token';
 import type { BrnDrawerSwipeDirection, BrnDrawerSwipeSource } from './model/brn-drawer-model';
 import type { BrnDrawerSwipeAreaCommand } from './model/brn-drawer-swipe-area';
@@ -179,7 +180,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		this._drawer.sendSwipeArea({
 			type: 'area-released',
 			source: brnDrawerPointerSource(event),
-			pointer: brnDrawerPointerSample(event),
+			time: brnMs(event.timeStamp),
 		});
 	}
 
@@ -194,7 +195,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 
 	protected _touchStart(event: TouchEvent): void {
 		const touch = event.touches.item(0);
-		if (touch === null || event.touches.length > 1 || !this._enabled()) return;
+		if (touch === null || !this._enabled()) return;
 		const trigger = this._cell.id();
 		if (trigger === null) return;
 		this._drawer.sendSwipeArea({
@@ -208,6 +209,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 			scroller: {
 				kind: 'observed',
 				overflowing: brnDrawerTouchScroller(event.target, this._direction()).kind === 'overflowing',
+				crossAxisTarget: brnDrawerSwipeAreaCrossTarget(event, touch, this._element, this._direction()),
 			},
 		});
 	}
@@ -230,7 +232,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		this._drawer.sendSwipeArea({
 			type: 'area-released',
 			source: brnDrawerTouchSource(touch),
-			pointer: brnDrawerTouchSample(touch, event),
+			time: brnMs(event.timeStamp),
 		});
 	}
 

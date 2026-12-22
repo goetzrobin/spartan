@@ -91,6 +91,7 @@ export function touch(element: HTMLElement, type: string, point: Point): void {
 		new TouchEvent(type, {
 			bubbles: true,
 			cancelable: true,
+			composed: true,
 			touches: ended ? [] : [item],
 			changedTouches: [item],
 		}),
