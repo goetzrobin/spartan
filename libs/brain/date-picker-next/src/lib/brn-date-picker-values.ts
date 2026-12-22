@@ -37,8 +37,9 @@ export class BrnDatePickerValues<D> {
 		dateHidden: false,
 	}));
 	public readonly selection = computed(() => this._selectionOf(this.control.value()));
+	public readonly dates = computed(() => brnDatePickerDates(this.selection()));
 	public readonly context = computed<BrnDatePickerTextContext<BrnCalendarValue<D>>>(() => ({
-		value: brnDatePickerDates(this.selection()).length === 0 ? null : this.control.value(),
+		value: this.dates().length === 0 ? null : this.control.value(),
 		outOfRange: this.options.outOfRange(),
 		disabled: this.control.disabled(),
 		readOnly: this.control.readonly(),
@@ -76,7 +77,9 @@ export class BrnDatePickerValues<D> {
 	}
 
 	public checkEditFormat(): void {
-		untracked(() => this._editDate(this._dates().now()));
+		untracked(() => {
+			if (this.options.mode() !== 'single') this._editDate(this._dates().now());
+		});
 	}
 
 	public parses(): boolean {

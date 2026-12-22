@@ -1,9 +1,11 @@
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import type { BrnCalendarValue } from '@spartan-ng/brain/calendar-next';
 import { BrnFieldImports, BrnForm } from '@spartan-ng/brain/field-next';
 import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { render, screen } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
-import { BRN_DATE_PICKER_SEPARATOR_IN_DATE, provideBrnDatePickerConfig } from '../index';
+import { BRN_DATE_PICKER_SEPARATOR_IN_DATE, BrnDatePicker, provideBrnDatePickerConfig } from '../index';
 import { at, datePickerImports, dayOf, editFormat, field, parse } from './brn-date-picker-host.test';
 
 const june = (day: number): Date => at(2024, 6, day);
@@ -62,6 +64,52 @@ describe('a date picker of several dates', () => {
 		await vi.waitFor(() => expect(changed).toHaveBeenLastCalledWith([]));
 		await vi.waitFor(() => expect(screen.getByTestId('trigger')).toHaveTextContent('Pick dates'));
 		expect(submitted()).toEqual([]);
+	});
+
+	it('stays open with closeOnSelect when a press adds no date to a full list', async () => {
+		await picker('closeOnSelect minSelected="2" maxSelected="2" [defaultValue]="dates"', {
+			dates: [june(15), june(17), june(18)],
+		});
+		await open();
+		for (const day of [18, 15]) {
+			await userEvent.click(dayOf(june(day)));
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			expect(screen.getByTestId('popup')).toBeInTheDocument();
+		}
+		expect(submitted()).toEqual(['2024-06-15', '2024-06-17']);
+	});
+
+	it('gives its dates as a list, empty before the first one', async () => {
+		const { view } = await picker();
+		const { dates } = view.fixture.debugElement
+			.query(By.directive(BrnDatePicker))
+			.injector.get<BrnDatePicker<Date>>(BrnDatePicker);
+		expect(dates()).toEqual([]);
+		await open();
+		await userEvent.click(dayOf(june(15)));
+		await vi.waitFor(() => expect(dates()).toEqual([june(15)]));
+	});
+
+	it('follows a form control: its list, a reset and disabled', async () => {
+		const days = new FormControl<Date[]>([june(15), june(17)], { nonNullable: true });
+		await render(
+			`<form><div brnDatePicker mode="multiple" name="days" [formControl]="days">
+				<button brnDatePickerTrigger data-testid="trigger"><brn-date-picker-value placeholder="Pick dates" /></button>
+				<brn-date-picker-inputs /><brn-test-date-popup />
+			</div></form>`,
+			{ imports: [...datePickerImports, ReactiveFormsModule], componentProperties: { days } },
+		);
+		await open();
+		await userEvent.click(dayOf(june(17)));
+		await vi.waitFor(() => expect(days.value).toEqual([june(15)]));
+		await vi.waitFor(() => expect(submitted()).toEqual(['2024-06-15']));
+		days.reset();
+		await vi.waitFor(() => expect(submitted()).toEqual(['2024-06-15', '2024-06-17']));
+		days.disable();
+		await vi.waitFor(() => expect(submitted()).toEqual([]));
+		days.enable();
+		days.setValue([]);
+		await vi.waitFor(() => expect(screen.getByTestId('trigger')).toHaveTextContent('Pick dates'));
 	});
 
 	it('gives a brnForm the list of its days', async () => {

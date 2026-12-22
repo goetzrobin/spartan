@@ -131,6 +131,7 @@ export class BrnDatePicker<D> implements OnChanges {
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
 	public readonly value = this._control.value;
+	public readonly dates = computed(() => this._injector.get<BrnDatePickerStore<D>>(BrnDatePickerStore).values.dates());
 
 	ngOnChanges(changes: SimpleChanges<BrnDatePicker<D>>): void {
 		if (changes.timeZone !== undefined && !changes.timeZone.firstChange) {

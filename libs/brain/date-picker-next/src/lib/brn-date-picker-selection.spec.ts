@@ -74,6 +74,16 @@ describe('a text typed for a date picker', () => {
 		expect(typed('multiple', '', ', ')).toEqual({ kind: 'empty' });
 	});
 
+	it('multiple: takes stray spaces, also when spaces are the separator', () => {
+		expect(typed('multiple', ' 15/06/2024 , 17/06/2024 ', ', ')).toEqual(parsed([june(15), june(17)]));
+		expect(typed('multiple', ' 15/06/2024  17/06/2024 ', ' ')).toEqual(parsed([june(15), june(17)]));
+		expect(typed('multiple', '15/06/2024 nope', ' ')).toEqual(invalid);
+	});
+
+	it('single: gives the text to the parse function as it was typed', () => {
+		expect(typed('single', ' 15/06/2024', '')).toEqual(invalid);
+	});
+
 	it('multiple: is refused as a whole when one part is not a date', () => {
 		expect(typed('multiple', '15/06/2024, nope', ', ')).toEqual(invalid);
 		expect(typed('multiple', '15/06/2024, ', ', ')).toEqual(invalid);
@@ -146,6 +156,12 @@ describe('a pick that completes the value', () => {
 		expect(completes('multiple', [june(15)], [june(15), june(17)], 2)).toBe(true);
 		expect(completes('multiple', [june(15), june(17)], [june(15)], 2)).toBe(false);
 		expect(completes('multiple', [june(15)], [june(15), june(17)])).toBe(false);
+		expect(completes('multiple', [june(15)], [june(17)], 1)).toBe(true);
+	});
+
+	it('multiple: is no press that takes a date away or keeps the dates, also when the list is full', () => {
+		expect(completes('multiple', [june(15), june(17), june(18)], [june(15), june(17)], 2)).toBe(false);
+		expect(completes('multiple', [june(15), june(17)], [june(15), june(17)], 2)).toBe(false);
 	});
 
 	it('range: is the pick that sets the end of a range with a start', () => {

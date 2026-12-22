@@ -2568,8 +2568,8 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: '<hlm-date-picker-multi>',
 				to: '<hlm-date-picker mode="multiple">',
 				by: 'agent',
-				note: 'The value is a list of dates, as before, and an empty list when nothing is picked. The rows for hlm-date-picker hold for it too.',
-				step: 'Rename the element and add mode="multiple". Then follow the rows for hlm-date-picker: write the popup and the calendar, move date to value and minDate and maxDate to min and max.',
+				note: 'The value is a list of dates, as before. It is null until a date is given or picked, and an empty list after the last one is taken away; picker.dates() is always a list. The class HlmDatePickerMulti becomes HlmDatePicker, its export name hlmDatePickerMulti becomes hlmDatePicker, and HLM_DATE_PICKER_MULTI_VALUE_ACCESSOR is gone, because the picker is a form control itself. The rows for hlm-date-picker hold for it too.',
+				step: 'Rename the element, the class in imports and queries, and the export name in template variables, and add mode="multiple". Then follow the rows for hlm-date-picker: write the popup and the calendar, move date to value and minDate and maxDate to min and max.',
 			},
 			{
 				id: 'multi-input-component',
@@ -2578,7 +2578,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: '<hlm-date-multi-input>',
 				to: 'the parts in <hlm-date-picker-input-group>, as for hlm-date-picker-input',
 				by: 'agent',
-				note: 'One field serves every mode.',
+				note: 'One field serves every mode. This also replaces the class HlmDateMultiInput and its export name hlmDateMultiInput.',
 				step: 'Replace it as the row for hlm-date-picker-input says.',
 			},
 			{
@@ -2588,7 +2588,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'minSelection and maxSelection',
 				to: 'minSelected and maxSelected on hlm-date-picker',
 				by: 'agent',
-				note: 'They limit the picked and the typed dates. In 1.x a typed list could be shorter or longer.',
+				note: 'They limit the typed dates too. In 1.x a typed list could be shorter or longer. As in 1.x, a user who picks can stop below minSelected, so validate the number where it matters.',
 				step: 'Rename the two inputs.',
 			},
 			{
@@ -2598,7 +2598,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'autoCloseOnMaxSelection, also as a config key',
 				to: 'closeOnSelect',
 				by: 'agent',
-				note: 'With mode="multiple" the popup closes at the pick that reaches maxSelected.',
+				note: 'With mode="multiple" the popup closes at the pick that adds the last date maxSelected allows.',
 				step: 'Rename the input. The config key becomes closeOnSelect, which holds for every mode, so set it on the element where only this picker closes.',
 			},
 			{
@@ -2608,7 +2608,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'formatDates and formatInputDates: functions of the whole list',
 				to: 'displayFormat and editFormat: functions of ONE date, joined with displaySeparator and editSeparator (default ", ")',
 				by: 'agent',
-				note: 'Before: formatDates = (dates) => dates.map(short).join(" + "). After: [displayFormat]="short" displaySeparator=" + ". A text about the whole list, such as "3 days", is not possible in the field any more; write it in the trigger from picker.value(). The 1.x edit format was dd/MM/yyyy, the 2.x one is toDateString().',
+				note: 'Before: formatDates = (dates) => dates.map(short).join(" + "). After: [displayFormat]="short" displaySeparator=" + ". A text about the whole list, such as "3 days", is not possible in the field any more; write it in the trigger from picker.dates(). The 1.x edit format was dd/MM/yyyy, the 2.x one is toDateString().',
 				step: 'Take the function of one date out of formatDates and formatInputDates, and move what join gets to the separators. Set editFormat and parse where the default dd/MM/yyyy was used.',
 			},
 			{

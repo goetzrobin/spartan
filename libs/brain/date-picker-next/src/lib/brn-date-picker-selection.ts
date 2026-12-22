@@ -90,8 +90,24 @@ export function brnDatePickerSeparatorClashes(mode: BrnCalendarMode, text: strin
 	}
 }
 
+function textsOf(mode: BrnCalendarMode, text: string, separator: string): readonly string[] {
+	switch (mode) {
+		case 'single': {
+			return [text];
+		}
+		case 'multiple':
+		case 'range': {
+			const parts = text
+				.trim()
+				.split(splitAt(separator))
+				.map((part) => part.trim());
+			return separator.trim() === '' ? parts.filter((part) => part !== '') : parts;
+		}
+	}
+}
+
 function parsedDates<D>(texts: readonly string[], parse: BrnDatePickerDateParse<D>): readonly D[] | null {
-	const dates = texts.map((text) => parse(text.trim())).filter((date) => date !== null);
+	const dates = texts.map((text) => parse(text)).filter((date) => date !== null);
 	return dates.length === texts.length ? dates : null;
 }
 
@@ -130,7 +146,7 @@ export function brnDatePickerParsed<D>(
 	separator: string,
 ): BrnDatePickerParsed<BrnCalendarValue<D>> {
 	if (text === '') return { kind: 'empty' };
-	const typed = parsedDates(mode === 'single' ? [text] : text.split(splitAt(separator)), parse);
+	const typed = parsedDates(textsOf(mode, text, separator), parse);
 	const value = typed === null ? null : valueOf(limits, mode, typed);
 	return value === null ? { kind: 'invalid' } : { kind: 'parsed', value };
 }
@@ -169,7 +185,8 @@ export function brnDatePickerCompletes<D>(
 			return true;
 		}
 		case 'multiple': {
-			return after.max !== null && after.value.length >= after.max;
+			if (before.mode !== 'multiple' || after.max === null || after.value.length < after.max) return false;
+			return after.value.some((date) => !before.value.some((other) => brnCalendarSameDay(limits.dates, other, date)));
 		}
 		case 'range': {
 			if (after.value.kind !== 'complete' || before.mode !== 'range') return false;
