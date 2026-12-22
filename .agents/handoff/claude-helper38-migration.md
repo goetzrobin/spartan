@@ -1908,7 +1908,7 @@ The existing tests pass: 200 in the select, collapsible and `code-of-1x` spec fi
 
 ## Third review by the same agent of 044a376a, unedited
 
-MEDIUM 1 is handled in `22f1bb33`, with a test that failed first. Nobody has reviewed that commit. The low findings are open.
+MEDIUM 1 is handled in `22f1bb33`, with a test that failed first. The next review approves that commit. The low findings are open.
 Two of them matter for the release of 2.0: `select-next` calls the input `itemToStringLabel`, and it has the trigger only
 as the attribute `hlmSelectTrigger`, so on brain 2.x the message and the converted template do not fit it yet.
 
@@ -2021,6 +2021,100 @@ All 214 tests in the select and `code-of-1x` spec files I ran pass with that cha
 - Lint, type check and build of the commit.
 - The other changes that reached the branch between the two commits, such as the slider.
 - The points named as known and accepted.
+```
+
+## Independent review of 22f1bb33, unedited
+
+By a new agent. Verdict: approve. LOW 1 is the test in `42fd0b73`. LOW 2 and LOW 3 are open.
+
+```text
+# Review of 22f1bb33
+
+**Verdict: approve.** The commit fixes a real mismatch, and I found no regression in realistic code. The three LOW findings are one missing test and two limits that existed before.
+
+## Findings
+
+No BLOCKER, HIGH or MEDIUM.
+
+### LOW 1: the position of the moved line is not tested
+- **Where:** `libs/cli/src/generators/migrate-brn-select/convert-select.ts:170`, `healthcheck/healthchecks/code-of-1x-serves.spec.ts:915`
+- **Input:** a test file whose only select element is `<brn-select-value />`, with `BrnSelectImports` in `imports`. It has no `<brn-select>` root and no `<hlm-option>`.
+- **What happens:** the code is right: the file is named and left whole. But if line 170 moves below `if (!CHANGED_SELECT.test(content)) return content;`, all 154 tests in the two spec files still pass. With that order, `convertSelectTemplates` returns the content instead of null, and `convertSelect` can then strip the brain import and leave the element. The parent did exactly this to a test file.
+- **What should happen:** a test should cover a file with only `<brn-select-value />`, once as `app/a.spec.ts` and once as a component.
+- **Evidence:** ran (the surviving mutation, and the parent's output). The effect of the mutation on such a file is read.
+- **Regression:** no, a test gap.
+
+### LOW 2: `<brn-select-` in a comment counts as a part that no script converts
+- **Where:** `convert-select.ts:170`. The line tests the raw content, while the root check three lines below ignores comments.
+- **Input:** brain `^1.11.3`, `app/a.html` with `<!-- <brn-select-value /> --><p></p>`, and an `NgModule` file that lists `BrnSelectImports, HlmSelectImports`.
+- **What happens:** `a.html` is reported as "a template has a 1.x select that no script converts". The module is held back too and reported as work by hand. A component that lists its own imports still converts.
+- **What should happen:** a comment should be ignored, as it already is for `<!-- <brn-select> -->`. Nothing is broken silently, and deleting the comment clears it.
+- **Evidence:** ran, same result on the parent.
+- **Regression:** no for components, modules and `.html`. For test files the message is the same, but the fix no longer converts them (see question 2).
+
+### LOW 3: a test that is left whole can lose the shared array it uses
+- **Where:** `healthcheck/utils/brain-parts-served.ts`, the `!isTest(file)` condition in `lookAt`
+- **Input:** `s.ts` exports `SEL = [BrnSelectImports, HlmSelectImports] as const`. `a.spec.ts` uses `imports: [SEL]` with `<brn-select>…<brn-select-value />…`.
+- **What happens:** `s.ts` becomes `[HlmSelectImports]`, and the test keeps its brain elements without the brain import. The report names the test as work by hand, so this is not silent.
+- **What should happen:** acceptable as it is, because it follows from the decision that a test does not hold back other files. The parent also left this test broken, half converted.
+- **Evidence:** ran on both commits.
+- **Regression:** no.
+
+## Answers
+
+### 1. Can the check and the fix still disagree?
+Not within this check, as far as I could find.
+
+- **By reading:** `needsPerson` is now exactly "the conversion returned null", and `convertSelect` returns the content unchanged on null. The check and the fix also share the file list, the 2.0 test and `usesBrainSelectParts`, which the fix evaluates before its first write.
+- **By running:** I ran 21 workspaces, each with brain `^1.11.3`, `^2.0.0` and `catalog:`. For every file I compared "offered as a fix" with "was written".
+
+| Commit | Mismatches |
+|---|---|
+| 22f1bb33 | 0 |
+| parent | 8, all test files on `^1.11.3` |
+
+The workspaces covered:
+- components, modules, test files and stories
+- shared arrays
+- `.html` files with two owners, one of them a component or test that is left
+- comments in TypeScript and in HTML
+- a test title that contains the element
+
+On `^2.0.0` and `catalog:`, only files tied to `<hlm-option>` or `<hlm-select-scroll-…>` are looked at. Few of my workspaces had those, so coverage there is thinner.
+
+Other fixes can still write a file that this check calls work by hand. For example, the Helm Select fix renames `(openedChange)` to `(openChange)` in it. That is a separate offer. In the two cases I ran, the select fix still left the file to a person afterwards.
+
+### 2. What does the moved condition change against the parent?
+Only test files (`.spec`, `.test`, `.cy`, `.e2e`, `.e2e-spec`) change behaviour. Every other file with `<brn-select-` was already held back through `isUnreadable`. The report was the same on both commits in every workspace; only what the fix writes differs. Results on `^1.11.3`:
+
+| Test file contains | Parent | 22f1bb33 |
+|---|---|---|
+| only `<brn-select-value />`, with the brain import | import removed, element kept: broken | left whole |
+| only `<brn-select-value />`, no import | unchanged | unchanged |
+| `<brn-select>` with `<brn-select-value />` inside | half converted: broken | left whole |
+| the element in a comment, beside a select that converts | converted correctly | left whole |
+| the element in a comment, only the brain import beside it | import removed, correct | left whole |
+| the element in a test title, beside a select that converts | left whole | left whole |
+
+The two comment rows are the only loss. The parent already named those files as work by hand, so the fix now does what the report says.
+
+### 3. Does the new test prove the fix?
+Yes.
+
+| Source under the new test | Result |
+|---|---|
+| parent source | the new test fails, and only that one |
+| line 170 deleted | the new test and two existing ones fail |
+| line 170 moved below the `CHANGED_SELECT` check | all pass (LOW 1) |
+| comments ignored in line 170 | all pass, so the comment behaviour is not pinned |
+
+The missing test is the one in LOW 1. The new test also does not assert that the report names `app/a.spec.ts`. One more assertion would cover the "check and fix agree" half of the commit.
+
+## Not checked
+- The full `healthcheck` generator from start to end, and formatting (I ran the checks and fixes directly, without it).
+- The whole CLI test suite, lint, type check and build. I ran only `code-of-1x-serves.spec.ts` and the `migrate-brn-select` spec.
+- Compiling the converted output with Angular.
+- The Angular CLI variant, Windows line endings, and helm copies recorded in `components.json`.
 ```
 
 ## Next
