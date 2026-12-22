@@ -88,16 +88,6 @@ const REWRITTEN: [string, string, string][] = [
 			` *ngIf="on" [disabled]="!(day?.at | date: 'medium')"`,
 		),
 	],
-	[
-		'a button that is disabled without a helm button, where the trigger would take the input',
-		'<button [disabled]="off || on" hlmTooltip="Save">x</button>',
-		wrapped('<button [attr.disabled]="(off || on) || null" hlmTooltipTrigger delay="0">x</button>'),
-	],
-	[
-		'a button that opens a 2.0 menu too',
-		'<ng-container hlmDropdownMenu><button hlmDropdownMenuTrigger hlmTooltip="Save">x</button></ng-container>',
-		`<ng-container hlmDropdownMenu>${wrapped('<button hlmDropdownMenuTrigger hlmTooltipTrigger delay="0">x</button>')}</ng-container>`,
-	],
 ];
 
 /** What stays a finding, because nothing in the template says that a rewrite keeps it working. */
@@ -123,6 +113,7 @@ const LEFT: [string, string][] = [
 	['an entity beside an expression', '<b hlmTooltip="{{ name }}&nbsp;">x</b>'],
 	['an expression with syntax in it', '<b hlmTooltip="Save {{ a < b }}">x</b>'],
 	['an expression that does not end', '<b hlmTooltip="Save {{ name">x</b>'],
+	['the trigger of a 2.0 menu', '<button hlmDropdownMenuTrigger hlmTooltip="Save">x</button>'],
 	['the trigger of a 1.x menu', '<button [hlmDropdownMenuTrigger]="menu" hlmTooltip="Save">x</button>'],
 	['a text that is syntax in content', '<b hlmTooltip="me@home">x</b>'],
 	['a translated text', '<b i18n-hlmTooltip hlmTooltip="Save">x</b>'],
@@ -131,8 +122,9 @@ const LEFT: [string, string][] = [
 	['an output 2.0 has no name for', '<b hlmTooltip="Save" (show)="a()">x</b>'],
 	['an element without its closing tag', '<b hlmTooltip="Save">x'],
 	['a structural directive that needs its element', '<b *hlmDialogPortal hlmTooltip="Save">x</b>'],
-	['a two-way disabled', '<button hlmTooltip="Save" [(disabled)]="off">x</button>'],
-	['a disabled of a component', '<ng-icon hlmTooltip="Save" [disabled]="off" />'],
+	['a disabled that the trigger would take from the element', '<button hlmTooltip="Save" [disabled]="off">x</button>'],
+	['the same on an input group button', '<button hlmInputGroupButton hlmTooltip="Save" [disabled]="off">x</button>'],
+	['the same on a field', '<input [(ngModel)]="v" [disabled]="off" hlmTooltip="Save" />'],
 	['an input the trigger has too', '<b hlmTooltip="Save" [payload]="p">x</b>'],
 	['another popup trigger on the element', '<button hlmDialogTrigger hlmTooltip="Save">x</button>'],
 	['a close button, which looks for its popup', '<button hlmDialogClose hlmTooltip="Save">x</button>'],
@@ -204,6 +196,15 @@ describe('the rewrite of the 1.x tooltip', () => {
 		expect(applyEdits(text, findTooltipMigrations(text, 'a.ts', text))).toBe(
 			file(wrapped('<b hlmTooltipTrigger delay="0">x</b>')),
 		);
+	});
+
+	it.each([
+		['joins from strings', `'<b hlmTooltip="Hi ' + TEXT + '">x</b>'`],
+		['puts a value into', '`<b hlmTooltip="Hi">${TEXT}</b>`'],
+	])('leaves a template that the file %s, whose text is not all there', (_, template) => {
+		const text = `@Component({ imports: [HlmTooltipImports], template: ${template} })\nexport class A {}\n`;
+
+		expect(applyEdits(text, findTooltipMigrations(text, 'a.ts', text))).toBe(text);
 	});
 
 	it('says in the finding of a bound text how to keep a text that can be null', async () => {
@@ -312,9 +313,8 @@ describe('the rewrite of the 1.x tooltip', () => {
 					"import { NgIcon } from '@ng-icons/core';",
 					"import { HlmButton } from '@spartan-ng/helm/button-next';",
 					"import { HlmCardImports } from '@spartan-ng/helm/card';",
-					"import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu-next';",
 					"import { HlmTooltipImports } from '@spartan-ng/helm/tooltip-next';",
-					`@Component({ selector: 'app-page', imports: [DatePipe, NgIf, NgIcon, HlmButton, HlmCardImports, HlmDropdownMenuImports, HlmTooltipImports], template: ${JSON.stringify(templates.join('\n'))} })`,
+					`@Component({ selector: 'app-page', imports: [DatePipe, NgIf, NgIcon, HlmButton, HlmCardImports, HlmTooltipImports], template: ${JSON.stringify(templates.join('\n'))} })`,
 					'export class Page { protected off = false; protected on = true; protected name = String(1); protected day: { at: Date } | null = null; protected go(): void {} }',
 				].join('\n'),
 			);

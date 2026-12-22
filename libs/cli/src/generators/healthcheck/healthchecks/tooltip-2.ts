@@ -76,7 +76,11 @@ export function findTooltipMigrations(
 	const canRewrite = (offset: number) =>
 		!isClosed &&
 		importsTooltipParts(
-			owner ?? inline.find(({ template }) => template !== null && template.start <= offset && offset < template.end),
+			owner ??
+				inline.find(
+					({ template, hasOpaqueTemplate }) =>
+						!hasOpaqueTemplate && template !== null && template.start <= offset && offset < template.end,
+				),
 		);
 
 	for (const template of templateTextsOf(file, text)) {
