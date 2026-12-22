@@ -1,4 +1,14 @@
-import { afterNextRender, computed, DestroyRef, inject, Injector, NgZone, type Signal, untracked } from '@angular/core';
+import {
+	afterNextRender,
+	computed,
+	DestroyRef,
+	ErrorHandler,
+	inject,
+	Injector,
+	NgZone,
+	type Signal,
+	untracked,
+} from '@angular/core';
 import { brnMs, type BrnProgram, brnProgram, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnFieldBinders } from './brn-field-binders';
 import { injectBrnFieldSettings } from './brn-field-config';
@@ -52,6 +62,18 @@ function errorsOf(result: BrnFieldValidateResult): readonly string[] {
 	return (typeof result === 'string' ? [result] : result).filter((message) => message.length > 0);
 }
 
+type BrnFieldAttempt =
+	| { readonly kind: 'returned'; readonly result: ReturnType<BrnFieldValidateFn> }
+	| { readonly kind: 'threw'; readonly error: unknown };
+
+function attempted(validate: () => ReturnType<BrnFieldValidateFn>): BrnFieldAttempt {
+	try {
+		return { kind: 'returned', result: validate() };
+	} catch (error) {
+		return { kind: 'threw', error };
+	}
+}
+
 function deferred(result: unknown): result is Promise<BrnFieldValidateResult> {
 	return typeof result === 'object' && result !== null && 'then' in result;
 }
@@ -61,6 +83,7 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 	const fieldset = inject(BRN_FIELDSET, { optional: true });
 	const destroyRef = inject(DestroyRef);
 	const injector = inject(Injector);
+	const appErrors = inject(ErrorHandler);
 
 	const name: Signal<string | null> = computed(() => brnFieldNameOf(program.state()));
 	const formErrors = computed(() => brnFieldFormErrorsOf(program.state()));
@@ -135,9 +158,17 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 			}
 			case 'run-validator': {
 				const handle = brnFieldHandleOf(command.control);
-				const own = untracked(name);
-				const values = form?.values() ?? (own === null ? {} : { [own]: command.value });
-				const result = options.validate()?.(command.value, values) ?? null;
+				const attempt = attempted(() => {
+					const own = untracked(name);
+					const values = form?.values() ?? (own === null ? {} : { [own]: command.value });
+					return options.validate()?.(command.value, values) ?? null;
+				});
+				if (attempt.kind === 'threw') {
+					program.send({ type: 'validator-failed', id: command.id });
+					appErrors.handleError(attempt.error);
+					return;
+				}
+				const { result } = attempt;
 				if (!deferred(result)) {
 					program.send({
 						type: 'validator-returned',
@@ -158,9 +189,9 @@ export function brnFieldCell(options: BrnFieldCellOptions): BrnFieldCell {
 							native: brnFieldReadNative(handle),
 						});
 					},
-					() => {
-						if (destroyRef.destroyed) return;
-						program.send({ type: 'validator-failed', id: command.id });
+					(error: unknown) => {
+						if (!destroyRef.destroyed) program.send({ type: 'validator-failed', id: command.id });
+						appErrors.handleError(error);
 					},
 				);
 				return;
