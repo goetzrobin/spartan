@@ -36,8 +36,8 @@ This file records the state of the select work for whoever continues it. `pnpm p
   - `4874c0fe`: the initial value keeps its shape (single or multiple) across a mode change.
   - `924fd645`, `4aa73f6a`: `created` is sent from `BrnSelect.ngOnInit`; from the store's constructor it threw when
     `aligned()` was read before a part existed.
-- Select round 7, after round 6 (pull request 174, merged), on main c573d230. The gate of its head is running;
-  the report to the lead names the gated sha.
+- Select round 7, after round 6 (pull request 174, merged), on main c573d230. Gated at `7daec1be`: every
+  static check and every suite passed. The four review texts, unedited, are in `helper32-reviews/`.
   - form-control-next: the steps return the source of a value (kept, written, proposed), a settings change names its
     kind. Output identical to main in 14,144 table cells and 749,632 runs of one and two events.
   - `BrnSelectGovernor` split out of the store; `forceInvalid` on the root; content in `brn-select-value` and
