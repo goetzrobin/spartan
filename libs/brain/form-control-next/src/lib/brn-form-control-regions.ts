@@ -18,7 +18,7 @@ import {
 } from './model/brn-form-control-region-focus';
 
 export const BRN_FORM_CONTROL_NO_REGION =
-	"BrnFormControl: no focus region is registered. The control was provided with `focusScope: 'registered'`, so it notices no focus, and the field is neither touched nor blurred, until one is registered. Nothing is wrong when its parts only render later. Fix: register each element that belongs to the control with `focusRegions.register(element)`, or provide `focusScope: 'host'`.";
+	"BrnFormControl: no focus region is registered. The control was provided with `focusScope: 'registered'`, so it notices no focus, and the field is neither touched nor blurred, until a part that registers one renders. Fix: register each element that belongs to the control with `focusRegions.register(element)`, or provide `focusScope: 'host'`.";
 
 export const BRN_FORM_CONTROL_REGION_OUTSIDE =
 	"BrnFormControl: the registered element is outside the control. With `focusScope: 'registered'` the control hears the focus on its host only, so it would never notice this element. Fix: register an element inside the control, or provide `focusScope: 'host'`.";
