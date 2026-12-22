@@ -101,7 +101,7 @@ function settledByLabels<Key, Value, Cause>(
 	}
 }
 
-function settledByItem<Key, Value, Cause>(
+function settledAwaitingRender<Key, Value, Cause>(
 	step: Step<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
@@ -144,10 +144,10 @@ export function brnComboboxAutofillSettled<Key, Value, Cause>(
 ): Step<Key, Value, Cause> {
 	switch (event.type) {
 		case 'item-added':
-		case 'item-changed': {
-			return settledByItem(step, context);
+		case 'item-changed':
+		case 'labels-changed': {
+			return settledAwaitingRender(step, context);
 		}
-		case 'labels-changed':
 		case 'added-items-rendered': {
 			return settledByLabels(step, context);
 		}

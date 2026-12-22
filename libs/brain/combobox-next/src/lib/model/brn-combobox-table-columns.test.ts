@@ -3,7 +3,6 @@ import type { BrnComboboxChipsAround } from './brn-combobox-model';
 import {
 	type Context,
 	type Event,
-	type Row,
 	added,
 	describeCommand,
 	describeRequest,
@@ -12,9 +11,9 @@ import {
 	entry,
 	multiple,
 	single,
-	starts,
 	step,
 } from './brn-combobox-table-fixture.test';
+import { type Row, starts } from './brn-combobox-table-starts.test';
 
 interface Sent<Sending extends Event> {
 	readonly event: Sending;
@@ -216,6 +215,10 @@ export const columns = {
 	'list-rendered': sent({ type: 'list-rendered' }),
 	'list-removed': sent({ type: 'list-removed' }),
 	'added-items-rendered': sent({ type: 'added-items-rendered' }),
+	'added-items-rendered/label-match': sent(
+		{ type: 'added-items-rendered' },
+		{ itemToStringLabel: (value) => (value === 'Date' ? 'Elderberry' : value) },
+	),
 	'popup-opened': sent({ type: 'popup-opened', modality: 'pointer' }),
 	'popup-opened/keyboard': sent({ type: 'popup-opened', modality: 'keyboard' }),
 	'popup-closed': sent({ type: 'popup-closed' }),

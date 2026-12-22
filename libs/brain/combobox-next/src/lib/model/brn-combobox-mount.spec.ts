@@ -98,6 +98,19 @@ describe('combobox autofill while the list renders', () => {
 		expect(step(adding, second, context).commands.map(describeCommand)).toEqual(['propose b none by none']);
 	});
 
+	it('waits for the render after the labels changed in a rendered list', () => {
+		const plain = after(
+			autofilled('bob'),
+			[{ type: 'list-rendered' }, first, { type: 'added-items-rendered' }],
+			context,
+		);
+		const relabelled = { itemToStringLabel: (value: string) => (value === 'a' ? 'Bob' : value) };
+		const changed = step(plain, { type: 'labels-changed', entries: [] }, relabelled);
+		expect(changed.commands.map(describeCommand)).toEqual(['await items render']);
+		const better = added({ ...entry('bob', 'Bob'), value: 'bob' });
+		expect(step(changed.state, better, relabelled).commands.map(describeCommand)).toEqual(['propose bob none by none']);
+	});
+
 	it('ignores the render of added items once the list was removed', () => {
 		const events = [{ type: 'list-rendered' }, first, second, { type: 'list-removed' }] as const;
 		const removed = after(autofilled('bob'), events, context);

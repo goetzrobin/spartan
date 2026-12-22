@@ -100,6 +100,7 @@ export const DESTROYED_ROWS: Record<'destroyed', Record<ColumnName, string>> = {
 		'list-rendered': 'same | - | -',
 		'list-removed': 'same | - | -',
 		'added-items-rendered': 'same | - | -',
+		'added-items-rendered/label-match': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed': 'same | - | -',

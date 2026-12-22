@@ -22,24 +22,6 @@ export type Step = BrnComboboxStep<Key, Value, Cause>;
 export type Command = BrnComboboxCommand<Key, Value, Cause>;
 export type Context = BrnComboboxContext<Key, Value>;
 export type Entry = BrnComboboxEntry<Key, Value>;
-export type Row =
-	| State['kind']
-	| 'open/typed'
-	| 'open/picking'
-	| 'open/awaiting-items'
-	| 'closed/proposing'
-	| 'closed/arrow-opening'
-	| 'closed/in-popup'
-	| 'closed/multiple'
-	| 'open/multiple'
-	| 'open/multiple-picking'
-	| 'closing/proposing'
-	| 'closing/arrow-opening'
-	| 'closed/list-rendered'
-	| 'open/list-rendered'
-	| 'closing/list-rendered'
-	| 'closed/awaiting-autofill';
-
 function contains(entries: readonly Entry[], query: string): BrnFilterResult<Key> {
 	const lower = query.toLocaleLowerCase();
 	const keys = entries.filter((entry) => entry.label.toLocaleLowerCase().includes(lower)).map((entry) => entry.key);
@@ -109,54 +91,6 @@ export function listed(value: BrnSelectedValue<Value>, context: Partial<Context>
 export function opened(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
 	return after(listed(value, context), [{ type: 'popup-opened', modality: 'pointer' }], context);
 }
-
-const ARROW_DOWN: Event = {
-	type: 'key-pressed',
-	press: { key: 'ArrowDown', modifiers: [], composing: false, caret: { kind: 'field', start: 0, end: 0, length: 0 } },
-	direction: 'ltr',
-	chips: { kind: 'outside' },
-	cause: 'key',
-};
-
-const LIST_RENDERED: Event = { type: 'list-rendered' };
-const ENTER: Event = { ...ARROW_DOWN, press: { ...ARROW_DOWN.press, key: 'Enter' } };
-
-const open = opened(single('Banana'));
-const openMultiple = opened(multiple('Banana', 'Cherry'));
-
-export const starts: Record<Row, State> = {
-	closed: listed(single('Banana')),
-	'closed/proposing': after(listed(single('Banana')), [{ type: 'clear-pressed', cause: 'click' }]),
-	open,
-	'open/awaiting-items': after(brnInitialComboboxState<Key, Value, Cause>(single('Banana'), null, CONTEXT), [
-		BESIDE,
-		{ type: 'popup-opened', modality: 'pointer' },
-	]),
-	'open/picking': after(open, [ENTER]),
-	'open/typed': after(open, [{ type: 'input-value-changed', value: 'an', reason: 'input-change', typed: true }]),
-	'open/multiple': openMultiple,
-	'open/multiple-picking': after(openMultiple, [
-		{ type: 'input-value-changed', value: 'a', reason: 'input-change', typed: true },
-		{ type: 'item-pressed', key: 'a', cause: 'click' },
-	]),
-	'closed/arrow-opening': after(listed(single(null)), [ARROW_DOWN]),
-	'closed/multiple': listed(multiple('Banana', 'Cherry')),
-	'closed/in-popup': after(
-		brnInitialComboboxState<Key, Value, Cause>(single('Banana'), null, CONTEXT),
-		ENTRIES.map((item) => added(item)),
-	),
-	closing: after(open, [{ type: 'popup-closed' }]),
-	'closing/proposing': after(open, [{ type: 'item-pressed', key: 'c', cause: 'click' }, { type: 'popup-closed' }]),
-	'closing/arrow-opening': after(open, [{ type: 'popup-closed' }, ARROW_DOWN]),
-	'closed/list-rendered': after(listed(single('Banana')), [LIST_RENDERED]),
-	'open/list-rendered': after(open, [LIST_RENDERED]),
-	'closing/list-rendered': after(open, [LIST_RENDERED, { type: 'popup-closed' }]),
-	'closed/awaiting-autofill': after(listed(single('Banana')), [
-		LIST_RENDERED,
-		{ type: 'hidden-input-autofilled', value: 'elderberry', cause: 'input' },
-	]),
-	destroyed: { kind: 'destroyed' },
-};
 
 export const stateKinds = ['closed', 'open', 'closing', 'destroyed'] as const satisfies readonly State['kind'][];
 export const everyKindIsListed: [State['kind']] extends [(typeof stateKinds)[number]] ? true : never = true;
@@ -267,22 +201,4 @@ export function describeResult(result: Step['result']): string {
 	if (result.preventDefault && result.stopPropagation) return 'consumed';
 	if (result.preventDefault) return 'handled';
 	return result.stopPropagation ? 'stopped' : '-';
-}
-
-export function rowOf(state: State): Row {
-	if (state.kind === 'closed' && state.autofill.kind === 'awaiting') return 'closed/awaiting-autofill';
-	if (state.kind !== 'destroyed' && state.list === 'rendered') return `${state.kind}/list-rendered`;
-	if (state.kind === 'open' && state.pick.kind === 'clicking') return 'open/picking';
-	if (state.kind === 'open' && state.value.kind === 'multiple') {
-		return state.pending.kind === 'proposed' ? 'open/multiple-picking' : 'open/multiple';
-	}
-	if (state.kind === 'open' && state.inputMode === 'user-query') return 'open/typed';
-	if (state.kind === 'open' && state.opening.kind === 'awaiting-items') return 'open/awaiting-items';
-	if (state.kind === 'closed' && state.value.kind === 'multiple') return 'closed/multiple';
-	if (state.kind === 'closed' && state.inputPlacement === 'in-popup') return 'closed/in-popup';
-	if (state.kind === 'closed' && state.pending.kind === 'proposed') return 'closed/proposing';
-	if (state.kind === 'closed' && state.opening !== 'none') return 'closed/arrow-opening';
-	if (state.kind === 'closing' && state.opening !== 'none') return 'closing/arrow-opening';
-	if (state.kind === 'closing' && state.pending.kind === 'proposed') return 'closing/proposing';
-	return state.kind;
 }

@@ -108,6 +108,7 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'list-rendered': 'open "Banana" value=Banana [] list-rendered pointer awaiting-items=none | - | -',
 		'list-removed': 'same | - | -',
 		'added-items-rendered': 'same | - | -',
+		'added-items-rendered/label-match': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [] close-query="" | - | -',
