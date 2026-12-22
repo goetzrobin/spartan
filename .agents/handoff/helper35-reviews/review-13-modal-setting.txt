@@ -1,0 +1,49 @@
+explicit-state: changes needed
+
+The verdict follows from the skill's rule that `pass` needs "none found" on every item. Item 2 has one finding. I found no case where the code gives a wrong answer today, and the author's claim held.
+
+## Findings
+
+**1. `libs/brain/popover-next/src/lib/model/brn-popover-outside-press.ts:20-23` (used at `libs/brain/popover-next/src/lib/brn-popover-runner.ts:56`): checklist item 2, re-derived mode**
+- Hidden state: "the `modal` setting this overlay opened with". `brnModality` (`model/brn-popover-steps.ts:92-98`) turns `context.modal` into `blocksPage` and `focus`. `brnConfiguredModal` then works the setting back out of those two fields.
+- Why it matters: the reversal is correct only because of a rule the state type does not express. When `blocksPage` is false, `focus` must still be the value set at open. That rule lives in another file, in the early return of `focusWithCloseParts` (`model/brn-popover-moves.ts:95`).
+- Concrete case: nothing goes wrong at this commit. Suppose a later change lets a missing close part set `focus` to `free` for `trap-focus` too, as it already does for `modal: true`. A `trap-focus` overlay without a close part would then be reported to its policy as `modal: false`. No type error would show it, and neither would the new unit test (finding 3).
+- Explicit form: record the setting at open, as a `modal: BrnPopoverContext['modal']` field on `BrnPopoverModality` or on the `open` state. The runner then reads that field and `brnConfiguredModal` goes away. Preferably `blocksPage` is then derived from it, so the two cannot disagree.
+- Severity: should fix. It is a pure, total function over model state, so it does not meet the bar for a blocker.
+- There before this diff: no. The old scene passed `state.modality` through unchanged. The setting was already missing from the state, but nothing worked it out backwards.
+
+**2. `libs/brain/popover-next/src/lib/model/brn-popover-outside-press.ts:14,20`: naming of a snapshot**
+- Hidden state: "whether `modal` is the value at open or the value now". Neither `BrnOutsidePressScene.modal` nor the name `brnConfiguredModal` says that it is the value at open.
+- Concrete case: an overlay opens with `[modal]="false"` and the app sets it to `true` while it is open. `activeModal()` is now `true`, and the popup renders `aria-modal="true"` (`brn-popover-parts.ts:36`). The policy is still asked with `modal: false`. That fits the page, which has no backdrop, but a policy author who reads "configured" would expect `true`.
+- Explicit form: a name such as `openedModal`, or the recorded field from finding 1.
+- Severity: note.
+- There before this diff: the snapshot behaviour was. The ambiguous name is new, because the old field was called `modality`, the same as the state field it came from.
+
+**3. `libs/brain/popover-next/src/lib/model/brn-popover-outside-press.spec.ts:29-36`: the test covers less than its title**
+- The title says "is the setting the overlay opened with", but the test only converts a fresh `brnModality(...)` result. It never runs a transition, so it does not cover the two that rewrite `modality` while open: `close-parts-changed` and `behavior-placement-changed`.
+- Concrete case: the regression described in finding 1 would leave this test green.
+- Partial cover elsewhere: `model/brn-popover-open-mode.spec.ts:508-514` checks the commands after `close-parts-changed` with a changed context, for all three settings. It does not call `brnConfiguredModal`.
+- Proposed form: send both events with a changed context, then check `brnConfiguredModal(state.modality)`. With the recorded field from finding 1, check the field instead.
+- Severity: note.
+- There before this diff: no, the test is new.
+
+## The author's claim: not disproved
+
+- **Every setting maps back to itself.** `true` gives `blocksPage: true` with either focus value. `'trap-focus'` gives `blocksPage: false, focus: 'trapped'`. `false` gives `blocksPage: false, focus: 'free'`. A close part changes `focus` only for `true`, where the function has already returned.
+- **Every way to open goes through `openState`.** The callers are `brn-popover-initial.ts:19`, `brn-popover-closed.ts:49` and `brn-popover-reopen.ts:24`. A reopen from `closing` takes the setting at that moment, which is the setting of the new open.
+- **Only two places rewrite `modality` while open.** `brn-popover-moves.ts:101` replaces `focus`, and returns it unchanged when `blocksPage` is false. `brn-popover-placed-by.ts:50` replaces only `scrollLock`. Neither touches `blocksPage`. The other open-state steps I read (trigger change, program move, press) spread the state and keep `modality`.
+- **Changing `modal` while open does not break it.** The later `close-parts-changed` reads `blocksPage` from the state and only `closePart` from the context.
+- **No fourth value gets in through the `modal` input.** `brnModalInput` (`brn-popover-inputs.ts:107-118`) throws on anything other than `true`, `false`, `'trap-focus'` or an unset value. An unset value falls back to the family default (`brn-popover-positioning.ts:55-59`).
+- **Hover opens.** With `modal: true` and a hover open, the policy gets `modal: true, cover: 'none'`. That is the setting, although the page is not blocked yet. The old scene reported `blocksPage: true` in the same case.
+
+## Checklist
+
+1. Stored state outside the model: none found. The diff adds no field, container, timer or flag. `cover` is still read from `this._page.backdrop` (`brn-popover-runner.ts:55`), an unchanged line from before this diff.
+2. Re-derived modes: `model/brn-popover-outside-press.ts:20-23`, finding 1.
+3. Untrue events: none found. The diff sends no event.
+4. Intercepted outputs: none found. The diff does not touch `openChange`, `openChangeDetails` or `openChangeComplete`.
+5. Undecided pairs: none found. There is no new state kind, event type, `default:` branch or optional field.
+6. Coordination outside a model: none found. The runner still asks only its own overlay's policy.
+7. Ratchet: none found. No file under `tools/` changed and there is no new suppression. The scene spec now uses `toEqual` where it used `toMatchObject`, which is stricter. The `focus` and `blocksPage` checks it dropped are still made for hover opens in `model/brn-popover-open-mode.spec.ts:525-528`.
+
+Not run, because heavy commands were ruled out: `pnpm ratchet --only explicitState --report`, tests, typecheck and lint. This review is from reading only.
