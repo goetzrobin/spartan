@@ -13,7 +13,7 @@ import {
 	output,
 	untracked,
 } from '@angular/core';
-import { type BrnHighlightReason, brnBooleanOrTrue } from '@spartan-ng/brain/core';
+import { type BrnHighlightReason, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -29,8 +29,9 @@ import {
 	brnSelectStringLabel,
 } from '@spartan-ng/brain/select-next';
 import { BrnComboboxChip } from './brn-combobox-chips';
+import { injectBrnComboboxConfig } from './brn-combobox-config';
 import { BrnComboboxInputs } from './brn-combobox-inputs';
-import { BRN_COMBOBOX_CONTAINS, type BrnComboboxMatching } from './brn-combobox-matching';
+import { BRN_COMBOBOX_CONTAINS, type BrnComboboxFilter, type BrnComboboxMatching } from './brn-combobox-matching';
 import { provideBrnComboboxMembers } from './brn-combobox-members';
 import {
 	type BrnComboboxInputValueChangeDetails,
@@ -47,7 +48,6 @@ import {
 } from './model/brn-combobox-items';
 import type { BrnComboboxAutoHighlight } from './model/brn-combobox-model';
 
-export type BrnComboboxFilter = (itemValue: never, query: string, itemToString: (value: unknown) => string) => boolean;
 export type BrnComboboxAutoHighlightInput = boolean | 'always' | null | undefined;
 
 export interface BrnComboboxHighlightDetails {
@@ -112,31 +112,38 @@ function matchingOf(
 
 function brnComboboxOptions(): BrnComboboxOptions {
 	const combobox = inject(BrnCombobox);
+	const config = injectBrnComboboxConfig();
+	const filter = (): BrnComboboxFilter | null | undefined => {
+		const own = combobox.filter();
+		return own === undefined ? config.filter : own;
+	};
+	const isItemEqualToValue = (): BrnSelectItemEquality | undefined =>
+		combobox.isItemEqualToValue() ?? config.isItemEqualToValue;
 	return {
 		multiple: combobox.multiple,
 		inputValue: combobox.inputValue,
 		defaultInputValue: combobox.defaultInputValue,
-		autoHighlight: () => brnComboboxAutoHighlightOf(combobox.autoHighlight()),
-		highlightItemOnHover: combobox.highlightItemOnHover,
-		keepHighlight: combobox.keepHighlight,
-		loopFocus: combobox.loopFocus,
-		openOnInputClick: combobox.openOnInputClick,
+		autoHighlight: () => brnComboboxAutoHighlightOf(combobox.autoHighlight() ?? config.autoHighlight),
+		highlightItemOnHover: () => combobox.highlightItemOnHover() ?? config.highlightItemOnHover,
+		keepHighlight: () => combobox.keepHighlight() ?? config.keepHighlight,
+		loopFocus: () => combobox.loopFocus() ?? config.loopFocus,
+		openOnInputClick: () => combobox.openOnInputClick() ?? config.openOnInputClick,
 		limit: () => {
-			const limit = combobox.limit();
-			return limit === null || limit === undefined || limit < 0 ? null : limit;
+			const limit = combobox.limit() ?? config.limit;
+			return limit === null || limit < 0 ? null : limit;
 		},
 		matching: () =>
 			matchingOf(
-				combobox.filter(),
+				filter(),
 				combobox.itemToStringLabel(),
 				brnComboboxItemsOf(combobox.items()),
-				brnComboboxEqualityOf(combobox.isItemEqualToValue()),
+				brnComboboxEqualityOf(isItemEqualToValue()),
 			),
-		isItemEqualToValue: combobox.isItemEqualToValue,
+		isItemEqualToValue,
 		itemToStringLabel: combobox.itemToStringLabel,
 		itemToStringValue: combobox.itemToStringValue,
 		autoComplete: combobox.autoComplete,
-		hiddenInputFocusable: combobox.hiddenInputFocusable,
+		hiddenInputFocusable: () => combobox.hiddenInputFocusable() ?? config.hiddenInputFocusable,
 		chips: combobox.chipElements,
 		items: () => brnComboboxItemsOf(combobox.items()),
 		trigger: () => untracked(combobox.triggers)[0]?.element ?? null,
@@ -193,17 +200,21 @@ function brnComboboxOptions(): BrnComboboxOptions {
 })
 export class BrnCombobox implements OnChanges, OnInit {
 	public readonly autoComplete = input<string | undefined>(undefined);
-	public readonly hiddenInputFocusable = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly hiddenInputFocusable = input<boolean | undefined, unknown>(undefined, {
+		transform: brnOptionalBoolean,
+	});
 	public readonly multiple = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly inputValue = input<string | undefined>(undefined);
 	public readonly defaultInputValue = input<string | undefined>(undefined);
 	public readonly autoHighlight = input<BrnComboboxAutoHighlightInput, unknown>(undefined, {
 		transform: brnComboboxAutoHighlightInput,
 	});
-	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
-	public readonly keepHighlight = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
-	public readonly openOnInputClick = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
+	public readonly highlightItemOnHover = input<boolean | undefined, unknown>(undefined, {
+		transform: brnOptionalBoolean,
+	});
+	public readonly keepHighlight = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly loopFocus = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly openOnInputClick = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly limit = input<number | null | undefined>(undefined);
 	public readonly filter = input<BrnComboboxFilter | null | undefined>(undefined);
 	public readonly isItemEqualToValue = input<BrnSelectItemEquality | undefined>(undefined);
