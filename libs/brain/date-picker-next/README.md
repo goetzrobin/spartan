@@ -16,6 +16,6 @@ Set `timeZone` on the date picker, not on its calendar. The dates and functions 
 
 - `displayFormat` and `editFormat` get the day and time of the zone in the app's own time zone, so `getDate()` is right,
   and `parse` returns its date the same way. A format that converts to the zone itself would convert twice.
-- `min`, `max` and `dateDisabled` work with the real instant. `min` and `max` are compared by their day in the zone, so
+- `value`, `min`, `max` and `dateDisabled` work with the real instant. `min` and `max` are compared by their day in the zone, so
   `new Date(2025, 5, 25)` can be the 24th there. `(day) => day.getDay() === 0` reads the weekday in the
   browser's zone, which can be another day. Use a matcher such as `{ dayOfWeek: [0] }`, or read the day in the zone.
