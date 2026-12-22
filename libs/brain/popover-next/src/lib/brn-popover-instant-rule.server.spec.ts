@@ -158,6 +158,7 @@ describe('the instant rule of every popover family', () => {
 			BrnAutocomplete: 'press-popup',
 			BrnCombobox: 'press-popup',
 			BrnContextMenu: 'press-popup',
+			BrnDatePicker: 'press-popup',
 			BrnDialog: 'press-popup',
 			BrnHoverCard: 'hover-popup',
 			BrnMenu: 'press-popup',

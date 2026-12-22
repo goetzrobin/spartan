@@ -27,10 +27,11 @@ export interface BrnProgramDefinition<State, Event, Command, Result> {
 	run(command: Command): void;
 }
 
-function throwAll(errors: readonly unknown[]): void {
-	if (errors.length === 0) return;
-	if (errors.length === 1) throw errors[0];
-	throw new AggregateError(
+type BrnProgramAttempt<Result> = { kind: 'stepped'; result: Result } | { kind: 'failed'; error: unknown };
+
+function thrownTogether(errors: readonly unknown[]): unknown {
+	if (errors.length === 1) return errors[0];
+	return new AggregateError(
 		errors,
 		`${errors.length} errors were thrown while a program handled one event. An error stops the commands behind it in the same step, not the events that wait. Fix: read each error in the \`errors\` property.`,
 	);
@@ -51,13 +52,17 @@ export function brnProgram<State, Event, Command, Result>(
 		}
 		return next.result;
 	};
+	const attempt = (event: Event, errors: unknown[]): BrnProgramAttempt<Result> => {
+		try {
+			return { kind: 'stepped', result: step(event, errors) };
+		} catch (error) {
+			return { kind: 'failed', error };
+		}
+	};
 	const stepQueued = (errors: unknown[]): void => {
 		for (let queued = queue[0]; queued !== undefined && !untracked(cell).disposed; queued = queue[0]) {
-			try {
-				step(queued, errors);
-			} catch (error) {
-				errors.push(error);
-			}
+			const next = attempt(queued, errors);
+			if (next.kind === 'failed') errors.push(next.error);
 			queue.shift();
 		}
 	};
@@ -73,11 +78,12 @@ export function brnProgram<State, Event, Command, Result>(
 			if (queue.length > 1) return { kind: 'queued' };
 			const errors: unknown[] = [];
 			try {
-				const result = step(event, errors);
+				const first = attempt(event, errors);
 				queue.shift();
 				stepQueued(errors);
-				throwAll(errors);
-				return { kind: 'stepped', result };
+				if (first.kind === 'failed') throw thrownTogether([first.error, ...errors]);
+				if (errors.length > 0) throw thrownTogether(errors);
+				return first;
 			} finally {
 				queue.length = 0;
 			}

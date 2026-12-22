@@ -27,6 +27,7 @@ function key(
 ) {
 	return {
 		type: 'key-pressed',
+		repeat: false,
 		key: name,
 		modifiers,
 		direction: 'ltr',

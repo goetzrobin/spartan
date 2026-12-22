@@ -63,6 +63,11 @@ export function brnScrollAreaScrollbarAttached<Part, Source>(
 	return withParts(state, { ...state.parts, scrollbars });
 }
 
+function withoutThumb<Part>(state: BrnScrollAreaLive<Part>, orientation: BrnOrientation): BrnScrollAreaLive<Part> {
+	if (state.kind !== 'dragging' || state.orientation !== orientation) return state;
+	return state.capture.kind === 'not-requested' ? state : { ...state, capture: { kind: 'lost' } };
+}
+
 function holding<Part>(pair: BrnScrollAreaPair<{ readonly part: Part } | null>, part: Part): BrnOrientation | null {
 	if (pair.horizontal?.part === part) return 'horizontal';
 	if (pair.vertical?.part === part) return 'vertical';
@@ -82,7 +87,7 @@ export function brnScrollAreaScrollbarChanged<Part, Source>(
 	const thumb = state.parts.thumbs[before];
 	const moved = thumb?.scrollbar === part && before !== orientation;
 	const thumbs = moved ? { ...state.parts.thumbs, [before]: null, [orientation]: thumb } : state.parts.thumbs;
-	return withParts(state, { ...state.parts, scrollbars, thumbs });
+	return withParts(moved ? withoutThumb(state, before) : state, { ...state.parts, scrollbars, thumbs });
 }
 
 export function brnScrollAreaScrollbarDetached<Part, Source>(
@@ -111,5 +116,5 @@ export function brnScrollAreaThumbDetached<Part, Source>(
 	const orientation = holding(state.parts.thumbs, part);
 	if (orientation === null) return brnScrollAreaUnchanged(state);
 	const thumbs = { ...state.parts.thumbs, [orientation]: null };
-	return { state: { ...state, parts: { ...state.parts, thumbs } }, commands: [] };
+	return { state: { ...withoutThumb(state, orientation), parts: { ...state.parts, thumbs } }, commands: [] };
 }

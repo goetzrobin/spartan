@@ -1,0 +1,75 @@
+explicit-state: pass
+
+There are no blockers and no "should fix" findings. Every call site passes the outcome it means, and the commit missed none in `libs/brain/date-picker-next` or `libs/brain/calendar-next`. I have three notes: a gap in the tests, a wording point, and an older limit this commit did not cause. I only read code; nothing was run. "Confirmed" below means traced through the committed code.
+
+## Call sites
+
+| Where (`libs/brain/date-picker-next/src/lib/`) | Verdict |
+|---|---|
+| `brn-date-picker-parts.ts:78`, locked picker: `'refused'` | Correct. Disabled or read-only is what `refused` means, and pagination and toggle-group answer the same. |
+| `brn-date-picker-parts.ts:82`, passes the picker's outcome on to the calendar | Correct. The calendar's control emits only on `emitted` (`brn-form-control-changes.ts`, `brnChangeGoverned`). |
+| `brn-date-picker-parts.ts:83`, `pick-settled` with `brnFormControlTaken(outcome)` | Correct. `repeated` means the date is already with the owner, so `closeOnSelect` should close. `equal` can hardly occur here: the calendar compares by day and answers it itself, while the native adapter compares exact times. |
+| `brn-date-picker-runner.ts:22`, `proposal-settled` with `brnFormControlTaken(outcome)` | Correct, same form as combobox and input-otp. `repeated` leads to `awaiting-owner`. `equal` and `refused` lead to the "not taken" branch, as `false` did before. |
+| `brn-date-picker-store.ts:202`: `'refused'` | Correct. It is not reached while `governance` is `BRN_FORM_CONTROL_OWN`. Autocomplete, combobox, select and others do the same. |
+
+- **Calendar:** `brn-calendar-runner.ts:92` is its only `propose` call. It passes no settle callback and reads no outcome, so there is nothing to adopt.
+- **Rest of the repo:** I found no boolean settle call left in `libs` or `apps`.
+- **Why the change was needed:** all four outcomes are non-empty strings, so the old `taken` callback would have treated `refused` and `equal` as taken.
+
+## Findings
+
+### 1. Note: no date picker test shows that the calendar gets `emitted`
+**Where:** `brn-date-picker-repeated.spec.ts:50-64`, for `brn-date-picker-parts.ts:82`. Confirmed by reading; I did not run a mutation.
+
+- The only assertion on the calendar's own output is `expect(calendarChanged).not.toHaveBeenCalled()`, for a repeated date.
+- **What goes wrong:** change line 82 to `settle('refused')`. Clicking a day still emits on the picker and closes the popup, but the calendar's `valueChange` goes silent. From reading, no date picker spec would fail.
+- The test does catch the opposite mistake, answering `emitted` for a repeated date.
+- **Fix:** add a normal pick that expects the calendar's `valueChange` exactly once with the date. A canceled pick expecting none would complete it.
+
+### 2. Note: the commit message is broader than the behaviour
+**Where:** commit body, "is not reported by the calendar a second time". Confirmed.
+
+- **Sequence:** the field proposes 15 June, then the user clicks 15 June before the render. The calendar's `valueChange` stays silent, but its `valueChangeDetails` still fires, because the calendar announces before it asks the picker.
+- In the new test the first proposal comes from the field, so the calendar's `valueChange` never reports that date at all.
+- This is the documented form control behaviour (`.agents/handoff/helper31-form-control.md`, "The outcome of a proposal"), so no code change is needed.
+- **Fix:** say `valueChange` if the text is reused in the pull request.
+
+### 3. Note, older than this commit: some actions never reach `propose` while the owner's answer is pending
+Confirmed by reading. These paths compare with the rendered value, so no outcome exists for them.
+
+- **Clear button** (`model/brn-date-picker-text-steps.ts`, `clear-pressed`):
+  1. The picker has `[value]="null"`, and 20 May has been proposed. The parent has not applied it yet, for example because it waits for a request.
+  2. The user presses clear. `context.value` is still `null`, so nothing is proposed.
+  3. The parent then applies 20 May, and the clear is lost.
+- **Emptied or invalid text** (`committed` in the same file) has the same gap.
+- **Required picker** (`brn-calendar-selection.ts`, `brnCalendarSelect`):
+  1. The picker shows A, and B is pending.
+  2. The user clicks A. The calendar reports it as kept, so `closeOnSelect` closes the popup.
+  3. A is not proposed, and the owner moves to B.
+- **Fix:** the form control handoff already plans to expose the latest value on `BrnFormControlRef`. That covers these cases before a render. A parent that answers after the render needs its own decision, because the control stops waiting after one render. The handoff's "Open" list names the calendar but not the date picker's clear and text commit, so add those. This should not hold up the commit.
+
+## What the tests prove
+
+- **`emitted`, `equal` and `refused` from the picker's control:** the table in `brn-date-picker-text.spec.ts:394-409` now checks the exact names and is stricter than the old booleans.
+- **`repeated`:** `brn-date-picker-repeated.spec.ts:29` checks the name and that the picker emits once.
+- **Field, `repeated` counts as taken:** the Enter test at line 38 would fail otherwise, because the field would keep "nope".
+- **Popup, `repeated` counts as taken:** the test at line 50 would fail otherwise, because the popup would stay open.
+- **Popup, `refused` keeps it open:** the canceled pick in `brn-date-picker-popup.spec.ts:104` covers it.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. No fields, timers, containers or signals were added; the two callbacks only turn an outcome into an event.
+2. **Re-derived modes:** none found. The outcome is mapped by the shared `brnFormControlTaken`, a full switch without `default:`.
+3. **Untrue events:** none found. `proposal-settled` and `pick-settled` are sent only when the control settles, and `taken` is true only when the change is with the owner.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No state kind, event type or optional field was added, and the transition table already covers both values of `taken` for both events.
+6. **Coordination outside a model:** none found. Closing after a pick is still decided by the text model through `close-after-pick`.
+7. **Ratchet:** none found. The commit changes nothing under `tools/`, adds no suppression or `any`, and weakens no test.
+
+## Not checked
+
+- I ran no tests, type check, lint, ratchet, build or commitlint, so the new specs are not confirmed to pass.
+- I did not run the mutation in finding 1 or reproduce finding 3 in a browser.
+- I did not review the wider form control change (`75a52ae4`), only the parts this commit depends on.
+- I checked the `equal` reasoning against the native date adapter only.
+- `HEAD` moved to merge `8164b007` on top of this commit. The three libraries are identical there; I did not review the rest of the merge.

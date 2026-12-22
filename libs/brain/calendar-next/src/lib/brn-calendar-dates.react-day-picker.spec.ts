@@ -19,6 +19,7 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		max: null,
 		navStart: null,
 		navEnd: null,
+		supported: null,
 		dateHidden: () => false,
 		showOutsideDays: true,
 		modifiers: {},
@@ -52,7 +53,7 @@ function moved(
 	const settings = context(overrides);
 	const step = nextBrnCalendarState<Date, string>(
 		BRN_CALENDAR_INITIAL,
-		{ type: 'key-pressed', key, modifiers, direction: 'ltr', date: from, cause: 'key' },
+		{ type: 'key-pressed', repeat: false, key, modifiers, direction: 'ltr', date: from, cause: 'key' },
 		settings,
 	);
 	return brnCalendarPlace(step.state, settings).focused;

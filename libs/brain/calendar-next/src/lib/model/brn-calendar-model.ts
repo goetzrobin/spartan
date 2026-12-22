@@ -9,10 +9,18 @@ export type BrnCalendarState<D> =
 	| { readonly kind: 'resting'; readonly focused: D; readonly month: D }
 	| { readonly kind: 'active'; readonly focused: D; readonly month: D }
 	| { readonly kind: 'arriving'; readonly focused: D; readonly month: D }
+	| { readonly kind: 'beyond'; readonly focused: D; readonly month: D; readonly on: D }
 	| { readonly kind: 'moving'; readonly focused: D; readonly month: D; readonly from: D }
 	| { readonly kind: 'resting-asking'; readonly focused: D; readonly month: D; readonly asked: D }
 	| { readonly kind: 'active-asking'; readonly focused: D; readonly month: D; readonly asked: D }
 	| { readonly kind: 'arriving-asking'; readonly focused: D; readonly month: D; readonly asked: D }
+	| {
+			readonly kind: 'beyond-asking';
+			readonly focused: D;
+			readonly month: D;
+			readonly asked: D;
+			readonly on: D;
+	  }
 	| {
 			readonly kind: 'moving-asking';
 			readonly focused: D;
@@ -27,14 +35,14 @@ export type BrnCalendarState<D> =
 
 export type BrnCalendarDaysState<D> = Extract<
 	BrnCalendarState<D>,
-	{ kind: 'pristine' | 'resting' | 'active' | 'arriving' | 'moving' }
+	{ kind: 'pristine' | 'resting' | 'active' | 'arriving' | 'beyond' | 'moving' }
 >;
 
 export type BrnCalendarPlacedDaysState<D> = Exclude<BrnCalendarDaysState<D>, { kind: 'pristine' }>;
 
 export type BrnCalendarAskingState<D> = Extract<
 	BrnCalendarState<D>,
-	{ kind: 'resting-asking' | 'active-asking' | 'arriving-asking' | 'moving-asking' }
+	{ kind: 'resting-asking' | 'active-asking' | 'arriving-asking' | 'beyond-asking' | 'moving-asking' }
 >;
 
 export type BrnCalendarSettledPickingState<D> = Extract<BrnCalendarState<D>, { kind: 'months' | 'years' }>;
@@ -73,6 +81,7 @@ export type BrnCalendarEvent<D, Cause> =
 	| {
 			readonly type: 'key-pressed';
 			readonly key: string;
+			readonly repeat: boolean;
 			readonly modifiers: readonly BrnModifierKey[];
 			readonly direction: BrnTextDirection;
 			readonly date: D;
@@ -91,6 +100,7 @@ export type BrnCalendarEvent<D, Cause> =
 	| {
 			readonly type: 'cell-key-pressed';
 			readonly key: string;
+			readonly repeat: boolean;
 			readonly modifiers: readonly BrnModifierKey[];
 			readonly direction: BrnTextDirection;
 			readonly cell: D;
@@ -111,6 +121,7 @@ export type BrnCalendarCommand<D, Cause> =
 			readonly reason: BrnCalendarChangeReason;
 			readonly cause: Cause;
 	  }
+	| { readonly type: 'report-kept'; readonly cause: Cause }
 	| { readonly type: 'prevent-default'; readonly cause: Cause }
 	| { readonly type: 'emit-focused-change'; readonly date: D }
 	| { readonly type: 'emit-month-change'; readonly month: D }

@@ -5,49 +5,73 @@ they are open and what comes next.
 
 ## Scope
 
-- Allowed: `libs/brain/calendar-next`, `libs/helm/calendar-next`, `libs/brain/date-picker-next` (helm
-  later), `libs/brain/date-picker/parity`, `PARITY.md` (generated), the calendar-next story and test
-  pages, a new page at 0 in `tools/ratchet/a11y-baseline.json`, new entries in the ui docs snapshot
-  (own commit), and rows in `calendar-1x.json` with the docs data made from it.
+- Allowed: `libs/brain/calendar-next`, `libs/helm/calendar-next`, `libs/brain/date-picker-next`,
+  `libs/helm/date-picker-next`, `libs/brain/date-picker/parity`, `PARITY.md` (generated), the story and test
+  pages of both, a new page at 0 in `tools/ratchet/a11y-baseline.json`, new entries in the ui docs snapshot
+  (own commit), and rows in `calendar-1x.json` and `date-picker-1x.json` with the docs data made from them.
 - Not allowed: every 1.x library, the rest of `tools/`, `.github`, the other `-next` libraries,
-  `libs/brain/date-time`. A change one of them needs goes to the lead as a note.
+  `libs/brain/date-time` (the lead allowed one exception, the required `monthsInYear` of 6be5ce1f). A change one
+  of them needs goes to the lead as a note.
 
 ## State
 
-- Round 1 is merged (pull request 172, `50c6206f`). Round 2 is everything after it, with main
-  `fe0627fc` merged in. The gated sha is in the last report to the lead.
-- Not run here: the Playwright suite. A `RangeExtending` story, page and e2e test are new.
-- Parity on this branch: 673 of 1,038 (react-day-picker 491 of 815, ng-primitives 89 of 89, 1.x 61 of 102).
+- Rounds 1 and 2 are merged. Rounds 3 and 4 go in as one pull request (189) from the head of this branch. The
+  gated sha is in the last report to the lead.
+- Parity on this branch: 924 of 1,035 (react-day-picker 719 of 812, ng-primitives 89 of 89, 1.x 84 of 102,
+  own 32 of 32).
+- The reviews of rounds 3 and 4 are in `helper34-reviews/`, unedited, named after the commit each one read.
 
 ## Done
 
-- Round 1: Shift with the arrow keys, `resetOnSelect` (off by default, as upstream), and the Keyboard,
-  Range, Input, CustomWeek, ModifiersToday, MultipleMonthsWithEndMonth, Disabled and
-  DisabledSelectedDate examples, addToRange, useRange, getFocusableDate, `ngdp-62`, `ngdp-63`.
-- Round 2: `monthPickFocus` (`old-cal-49`), focus stays on the month and year selects, the press on a
-  range decided once in `brnCalendarRangePressOf`, a mouse press on a day outside the shown
-  month (it selected nothing before), the calendar tested inside another form control, and the text model
-  of the date picker (`libs/brain/date-picker-next/src/lib/model`, no directives).
+- Round 1: Shift with the arrow keys, `resetOnSelect`, and the Keyboard, Range, Input, CustomWeek,
+  ModifiersToday, MultipleMonthsWithEndMonth, Disabled and DisabledSelectedDate examples.
+- Round 2: `monthPickFocus`, focus on the month and year selects, a mouse press on a day outside the shown
+  month (it selected nothing before), the text model of the date picker.
+- Round 3: `monthsInYear` on `BrnDateAdapter` (6be5ce1f, helper37 builds on it), the calendar state
+  `beyond`, and the date picker in single mode: brain, helm, stories, e2e, `date-picker-1x.json`.
+- Round 4: the review findings of round 3, a press on the chosen day closes with `closeOnSelect`, the Gregorian
+  day in forms (`getIsoDay`), `supportedDates`, held keys decided in the model, and the named outcome of
+  `BrnFormControlSettle` (`brn-date-picker-repeated.spec.ts`).
 
-## Open point of the review
+## How the date picker is built
 
-The text model waits for the owner's answer to a proposed clear (`clearing`, then
-`awaiting-owner` until `owner-rendered`). The order is only proved in the model: the directives need a test with a
-one-way owner, a two-way owner and a real form control.
+- `BrnDatePickerStore` is the governor of the picker's form control and holds the text model. The calendar in
+  the popup gets both from `BrnDatePickerCalendar`, on its own element.
+- A proposed date is answered before `propose` returns (tested). Its owner is asked once more after the next
+  render, because a parent that binds `[value]` writes the new value there.
+- The field never shows a text over another date. A text stays only while there is no date. A refused text is
+  marked invalid until it is edited, also when the field is visited again.
+- The model answers an event with a request (`open`, `close`, `propose-pick`, `close-after-pick`) and the directive
+  that saw the event sends it to the popover. `BrnDatePickerCalendar` is the owner and governor of the calendar.
+- The form input is a visually hidden one, so a required date blocks a native form too, and a blocked form
+  focuses the text field, or the trigger when there is none (`brn-date-picker-members.ts`).
+
+## Date adapters of an app
+
+The owner decided that `monthsInYear`, `getIsoDay` and `supportedDates` are optional on `BrnDateAdapter`. The
+defaults and the error for an adapter that is not Gregorian and has no `getIsoDay` are in
+`libs/brain/core/pure/src/date-adapter-defaults.ts`. Call the three functions there, never the members.
 
 ## Queue
 
-1. Date picker, single mode: the test above, directives, helm, stories (closing variants set
-   `closeOnSelect`), e2e, config, migration rows, "Enter does not submit the form". The calendar in the
-   popup needs `BRN_FIELD`, `BRN_FIELD_ITEM` and `BRN_LABELABLE` provided as null on its element.
-2. When it is gated, send the lead the design note for the four calendar adapters; build after the answer.
-3. Date picker, multiple and range modes. `date-picked` must then say whether the pick is complete.
-4. Day names as upstream (`rdp-194`, `195`, `199`), with labels that can be translated.
-5. Month animation (`rdp-232` to `rdp-286`).
-6. Differences recorded as tests: `rdp-67`, `68` (Spanish caption), `rdp-138`, `139`, `203`, `211` and
-   the Persian and Amharic labels (no language packs).
-7. `rdp-655` (a focused day that becomes disabled keeps focus, `DayPicker.tsx:770-780`), `rdp-71`, `72`
+Before the list: the three LOW findings of `helper34-reviews/review-09-33cd1ede.txt`. Finding 3 of
+`review-10-8a0fb7e7.txt` (a clear is lost while the owner has not applied a date) waits for the form control.
+
+1. The date picker's multiple and range modes: `old-dp-22` to `31`, `38`, `39`. The lead accepted the design:
+   `mode`, `minSelected`, `maxSelected`, values as the calendar has them, formats and `parse` of ONE date in every
+   mode, joined with `displaySeparator` and `editSeparator`.
+   The alternative, so it can be reversed: `displayFormat`, `editFormat` and `parse` take the whole value.
+   It allows a text such as "next week" for a range and keeps the 1.x functions as they are.
+   It needs a function per mode, so one config can not serve all modes.
+2. Day names as upstream (`rdp-194`, `195`, `199`), with labels that can be translated.
+3. Month animation (`rdp-232` to `rdp-286`).
+4. Differences recorded as tests: `rdp-67`, `68` (Spanish caption), `rdp-138`, `139`, `203`, `211` and the
+   Persian and Amharic labels (no language packs).
+5. `rdp-655` (a focused day that becomes disabled keeps focus, `DayPicker.tsx:770-780`), `rdp-71`, `72`
    (short month names), `rdp-134`, `135`, `204` (label functions), `rdp-908`, `rdp-508`.
+6. Open on purpose: the month-year picker (`old-dp-32` to `35`, `40`, `41`).
+
+helper37 builds the Ethiopic, Hijri, Hebrew and Buddhist adapters and must not touch calendar-next.
 
 ## Decisions of the owner
 
@@ -65,6 +89,12 @@ one-way owner, a two-way owner and a real form control.
   `pnpm helm-baseline` when `nx test cli` asks for it.
 - After a change of a migration map run `pnpm migration-docs`.
 - A new public input needs its entry in the ui docs snapshot: `pnpm nx test tools -- -u`, alone in a commit.
+- Playwright here: `TEST_PAGES=1 pnpm nx serve app`, then `TEST_BASE_URL=http://localhost:4200 pnpm exec
+playwright test -c apps/ui-e2e/playwright.config.ts date-picker-next --trace off`, with
+  `PLAYWRIGHT_BROWSERS_PATH` pointing at a folder that maps the wanted Chromium build to the installed one.
+- The docs app gives `.spartan-date-picker-trigger` the width of a calendar. An icon button must not have it.
+- `_pages/explorer.spec.ts` needs `--workers=1` against `nx serve`: with three pages loading at once the preview
+  takes over 6 s, and the test allows 5 s. Stop the dev server afterwards, it holds port 4200 and up to 4 GB.
 - Do not run the gate beside vitest: 15 GB is not enough, processes get killed.
 - `.click()` moves no focus. Test a press with `userEvent` of `vitest/browser` and a `delay`: focus comes
   with the mouse down, before the click.

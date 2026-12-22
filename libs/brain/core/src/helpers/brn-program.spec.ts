@@ -327,6 +327,30 @@ describe('brnProgram', () => {
 			});
 		});
 
+		it('steps the events that the first update sent before it threw, and throws its error first', () => {
+			TestBed.runInInjectionContext(() => {
+				const box: { program: BrnProgram<readonly string[], string, null> | null } = { program: null };
+				const sent: unknown[] = [];
+				const program = brnProgram<readonly string[], string, string, null>({
+					initial: [],
+					update: (state, event) => {
+						if (event === 'a') {
+							sent.push(box.program?.send('b'), box.program?.send('c'));
+							throw new Error('update of a');
+						}
+						return { state: [...state, event], commands: [event], result: null };
+					},
+					run: (command) => {
+						if (command === 'b') throw new Error('command of b');
+					},
+				});
+				box.program = program;
+				expect(messages(thrownBy(() => program.send('a')))).toEqual(['update of a', 'command of b']);
+				expect(sent).toEqual([{ kind: 'queued' }, { kind: 'queued' }]);
+				expect(program.state()).toEqual(['b', 'c']);
+			});
+		});
+
 		it('throws undefined when a command throws undefined', () => {
 			TestBed.runInInjectionContext(() => {
 				const program = brnProgram<number, number, number, number>({
