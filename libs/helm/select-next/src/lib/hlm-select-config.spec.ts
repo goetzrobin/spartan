@@ -23,7 +23,14 @@ class ReadSettings {
 	private readonly _options = inject(BRN_SELECT_OPTIONS);
 	protected _text(): string {
 		const { side, align, sideOffset, alignOffset } = this._settings;
-		return [side(), align(), sideOffset(), alignOffset(), this._options.itemsMounted()].join(' ');
+		return [
+			side(),
+			align(),
+			sideOffset(),
+			alignOffset(),
+			this._options.itemsMounted(),
+			this._options.hiddenInputFocusable(),
+		].join(' ');
 	}
 }
 
@@ -31,14 +38,22 @@ class ReadSettings {
 	selector: '[hlmTestBrain]',
 	providers: [
 		provideBrnPopoverConfig({ side: 'left', align: 'end', sideOffset: 10, alignOffset: 9 }),
-		provideBrnSelectConfig({ itemsMounted: 'always' }),
+		provideBrnSelectConfig({ itemsMounted: 'always', hiddenInputFocusable: true }),
 	],
 })
 class BrainConfig {}
 
 @Directive({
 	selector: '[hlmTestHelm]',
-	providers: [provideHlmSelectConfig({ side: 'top', sideOffset: 20, alignOffset: 7, itemsMounted: 'on-open' })],
+	providers: [
+		provideHlmSelectConfig({
+			side: 'top',
+			sideOffset: 20,
+			alignOffset: 7,
+			itemsMounted: 'on-open',
+			hiddenInputFocusable: false,
+		}),
+	],
 })
 class HelmConfig {}
 
@@ -59,7 +74,7 @@ class HelmInnerConfig {}
 			<div hlmSelect hlmTestRead data-testid="brain"></div>
 			<div hlmTestHelm>
 				<div hlmSelect hlmTestRead data-testid="helm"></div>
-				<div hlmSelect hlmTestRead sideOffset="30" itemsMounted="always" data-testid="input"></div>
+				<div hlmSelect hlmTestRead sideOffset="30" itemsMounted="always" hiddenInputFocusable data-testid="input"></div>
 				<div hlmTestBrain><div hlmSelect hlmTestRead data-testid="by-layer"></div></div>
 				<div hlmTestHelmInner><div hlmSelect hlmTestRead data-testid="helm-inner"></div></div>
 			</div>
@@ -85,19 +100,27 @@ describe.each([
 	{ mode: 'zone', detection: provideZoneChangeDetection() },
 ])('HlmSelect config ($mode)', ({ detection }) => {
 	it.each([
-		{ id: 'default', settings: 'bottom center 4 0 on-focus', rule: 'puts the helm defaults over the brain defaults' },
+		{
+			id: 'default',
+			settings: 'bottom center 4 0 on-focus false',
+			rule: 'puts the helm defaults over the brain defaults',
+		},
 		{
 			id: 'nested',
-			settings: 'bottom center 0 0 on-focus',
+			settings: 'bottom center 0 0 on-focus false',
 			rule: 'does not pass its position defaults on to a nested brain popover',
 		},
-		{ id: 'brain', settings: 'left end 10 9 always', rule: 'puts the brain config over the helm defaults' },
-		{ id: 'helm', settings: 'top end 20 7 on-open', rule: 'puts the helm config over the brain config' },
-		{ id: 'input', settings: 'top end 30 7 always', rule: 'puts the input over the helm config' },
-		{ id: 'by-layer', settings: 'top end 20 7 on-open', rule: 'keeps the helm config over a nearer brain config' },
+		{ id: 'brain', settings: 'left end 10 9 always true', rule: 'puts the brain config over the helm defaults' },
+		{ id: 'helm', settings: 'top end 20 7 on-open false', rule: 'puts the helm config over the brain config' },
+		{ id: 'input', settings: 'top end 30 7 always true', rule: 'puts the input over the helm config' },
+		{
+			id: 'by-layer',
+			settings: 'top end 20 7 on-open false',
+			rule: 'keeps the helm config over a nearer brain config',
+		},
 		{
 			id: 'helm-inner',
-			settings: 'top end 21 7 on-open',
+			settings: 'top end 21 7 on-open false',
 			rule: 'inherits each key that a nested helm config does not set',
 		},
 	])('$rule', async ({ id, settings }) => {
@@ -117,7 +140,7 @@ describe.each([
 		const host = document.body.appendChild(document.createElement('div'));
 		const component = createComponent(ConfigHost, { environmentInjector: route, hostElement: host });
 		component.changeDetectorRef.detectChanges();
-		expect(get('default').getAttribute('data-settings')).toBe('left center 40 0 always');
+		expect(get('default').getAttribute('data-settings')).toBe('left center 40 0 always false');
 		component.destroy();
 		route.destroy();
 		host.remove();

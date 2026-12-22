@@ -88,6 +88,8 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
 			'open "Banana" value=Banana [] forced autofill="cherry" pointer awaiting-items=none | - | keep mounted true',
+		'hidden-input-autofilled/in-collection':
+			'open "Banana" value=Banana [] pending=none pointer awaiting-items=none | - | propose Elderberry none by input',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'open "" value=Banana [] pending=clear-press pointer | - | input "" clear-press, propose null clear-press by click, focus input',
@@ -103,6 +105,10 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'chip-key-pressed/open': 'same | consumed | focus input',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',
+		'list-rendered': 'open "Banana" value=Banana [] list-rendered pointer awaiting-items=none | - | -',
+		'list-removed': 'same | - | -',
+		'added-items-rendered': 'same | - | -',
+		'added-items-rendered/label-match': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [] close-query="" | - | -',
