@@ -40,7 +40,15 @@ describe('the next day an arrow key lands on (react-day-picker getNextFocus)', (
 		const settings = nativeContext({ defaultFocused: focusedDay, ...overrides });
 		const step = nextBrnCalendarState<Date, string>(
 			BRN_CALENDAR_INITIAL,
-			{ type: 'key-pressed', key: 'ArrowRight', modifiers: [], direction: 'ltr', date: focusedDay, cause: 'key' },
+			{
+				type: 'key-pressed',
+				repeat: false,
+				key: 'ArrowRight',
+				modifiers: [],
+				direction: 'ltr',
+				date: focusedDay,
+				cause: 'key',
+			},
 			settings,
 		);
 		return brnCalendarPlace(step.state, settings).focused;

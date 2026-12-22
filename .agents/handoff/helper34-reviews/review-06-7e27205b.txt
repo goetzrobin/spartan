@@ -1,0 +1,89 @@
+explicit-state: changes needed
+
+There are no blockers. No untrue events, no intercepted outputs, and no raised baselines in the diff. The verdict is not "pass" because of finding 4 (item 2 of the checklist) and the note in finding 6. The findings that matter most are behaviour bugs around `supportedDates`. Everything below comes from reading code; I ran nothing. "Confirmed" means I followed the code path to its end.
+
+Path shorthand: `cal/` = `/home/user/spartan/libs/brain/calendar-next/src/lib/`, `dp/` = `/home/user/spartan/libs/brain/date-picker-next/src/lib/`.
+
+# Fix before the merge
+
+**1. HIGH: the date picker accepts a typed date the calendar cannot show. `dp/brn-date-picker-store.ts:90-98`. Confirmed.**
+- The store builds its own limits with `navStart: null, navEnd: null`, so `inRange` never sees `supportedDates`.
+- Sequence: Hijri adapter, default `outOfRange: 'refuse'`, type 1 January 1900 and leave the field. The value is taken and submitted. In the popup that day is hidden and disabled.
+- Fix: spread `...brnCalendarNavMonths(this._dates, null, null)` into `limits` (it is already exported). Add a text test with the Hijri adapter for a date before the first day and one after the last.
+
+**2. MEDIUM: `yearsBefore` and `yearsAfter` are ignored with a limited adapter. `cal/model/brn-calendar-views.ts`, `brnCalendarYearOptions`; cause in `cal/model/brn-calendar-availability.ts:31-47`. Confirmed.**
+- `navStart` and `navEnd` are now always set for Hijri, so the `today ± span` branch is never reached.
+- Sequence: helm Hijri calendar with a year dropdown. It used to list 100 years back to this year (the default). Now it always lists 1343 to 1500, about 50 years ahead, and `[yearsBefore]`, `[yearsAfter]` and `provideHlmCalendarConfig` do nothing.
+- The new test in `cal/brn-calendar-supported-dates.spec.ts` ("list every supported year in the year select") locks this in: it passes `{ before: 1, after: 1 }` and expects 158 options.
+- Fix: use the span unless the app set `startMonth` / `endMonth`, then clamp it to the supported years. The context has to say whether a limit came from the app or the adapter. If listing everything is wanted, record it as a difference and document that the two settings have no effect.
+
+**3. MEDIUM: days outside the limits can be picked when a limit falls mid-month. `cal/model/brn-calendar-availability.ts:43-46`. Confirmed by reading; no shipped adapter triggers it.**
+- `navStart` is the start of the month of `first`, `navEnd` the end of the month of `last`. `brnCalendarUnavailable` never checks `supportedDates`.
+- The new migration row asks app authors to return any `{ first, last }`. With `first` on the 15th, days 1 to 14 get `data-outside` and a `beyond-` key, but stay enabled, clickable and pickable. Focus on one of them also has no tab stop, because `tabStop` needs `!outside`.
+- Hijri hides this because its table starts and ends on whole months.
+- Fix: clamp the results too, for example `navStart: supportedDate(dates, supported, brnCalendarMonthStart(...))`, and the same for `navEnd`. Add a test with a mid-month fake adapter.
+
+# Can be a follow-up
+
+**4. SHOULD FIX (checklist item 2, accessibility): "the text field is disabled by a fieldset" has two answers. `dp/brn-date-picker-store.ts:164-174` and `triggerRole`. Confirmed.**
+- `focusTarget()` reads `:disabled` from the DOM. `takesLabel()` and `triggerRole` only read the `disabled` input.
+- Sequence: field inside `<fieldset disabled>`, trigger outside it, blocked submit. Focus goes to the trigger, but the label still points at the disabled field, and the trigger stays `beside-the-field`: no field label, no error description, no `aria-invalid`. A screen reader user lands on a control that does not say what is wrong.
+- Fix: one derived "usable control" for focus, label and role, fed by an observed "natively disabled" fact.
+
+**5. MEDIUM: no tab stop when the value is more than about ten years outside the limits, with `tabStop="next-enabled-day"`. `brnCalendarSettle`, `cal/model/brn-calendar-availability.ts`. Confirmed.**
+- Sequence: Hijri, value 1 January 1900. The forward search stops after 3660 days (1910), the backward search returns null at once, so `settle` returns 1900 itself. No shown day has `tabindex=0`, so the keyboard cannot enter the grid. The same happens far after 2077.
+- The default `first-day` is safe unless the whole edge month is disabled. The flaw is older (a far `min` does it too), but adapter limits now reach it.
+- Fix: start the search from the earliest or latest date when outside them, as `brnCalendarResolve` does.
+
+**6. MEDIUM (cost, plus a model purity note): `supportedDates()` is recomputed for every day. `brnCalendarSupports` in `cal/model/brn-calendar-dates.ts`, used by `brnCalendarDayKey` and `brnCalendarDayMarks`. Path confirmed, cost estimated, not measured.**
+- Each call builds both dates from `now()`. With `provideHijriDateAdapter` and a `timeZone`, I count roughly 45 to 50 `formatToParts` calls per check, and about five checks per helm day cell. That is around 10,000 per month render, and several thousand on each arrow key.
+- It also makes the pure model read the clock through the adapter, though the result does not depend on it.
+- Fix: compute it once in `brnCalendarContextOf` as a `supported` field, or cache it in `BrnCalendarSystemDateAdapter`.
+
+**7. LOW: wrong week number at the last date for some week rules. `cal/model/brn-calendar-week-number.ts`, `brnCalendarWeekYearStart`. Confirmed.**
+- The year before the first is checked for clamping; the year after the last is not. Its first-week date clamps to 16 November 2077 (a Tuesday), so the week holding that day always becomes week 1.
+- Example: `weekStartsOn: 6, firstWeekContainsDate: 4`. The week of 13 November has only three days of the new year, so it belongs to the old year, but gets 1. `weekStartsOn: 3` is wrong with both rules.
+- The two tested rules (ISO and Sunday/1) happen to be right.
+- Fix: when `next` clamps, anchor on the last supported day plus `firstWeekContainsDate` days.
+
+**8. LOW: keys in the month and year views jump at the ends. `cal/model/brn-calendar-view-keys.ts` with `cellKeyPressed` in `brn-calendar-view-steps.ts`. Confirmed.**
+- In the month view of 1343 on month 6, PageUp moves to month 1, although the previous button is disabled. PageDown in 1500 moves to month 12. In the year view, ArrowUp on 1344 moves to 1343.
+- With `min` / `max` the same keys do nothing. The clamped target looks in range, so the guard misses it. The new tests cover the buttons, not these keys.
+- Fix: ignore a target whose year is not the requested one, as `brnCalendarViewStepTarget` now does.
+
+**9. LOW: the picker's `id` can end up on no element. `dp/brn-date-picker-trigger.ts:83, 98-101`. Confirmed.**
+- Sequence: `<div brnDatePicker id="day">` with two triggers and a plain `<label for="day">`. Remove the first trigger: the second keeps its generated id, and a re-added first trigger also gets a generated one. The label is dead.
+- Labels inside a spartan field are not affected. Keeping ids stable is a fair trade; document it or let an app set `id` on the trigger.
+
+**10. LOW: holding Enter may open and close the popup repeatedly. Suspected.**
+- With `required closeOnSelect` and a date, Enter opens the popup. If focus lands on the chosen day, the repeated keydown is a kept pick and closes it; focus returns to the trigger and the next repeat opens it again. Before this change the repeat did nothing for a required picker.
+- `_keyPressed` in `cal/brn-calendar-day.ts` does not look at `event.repeat`. Please check in a browser.
+
+**11. LOW: test gaps.**
+- `dp/brn-date-picker-popup.spec.ts`, "closes with closeOnSelect on the day a required picker has already", does not check that focus returns to the trigger. The normal pick test does. It matters because `focus-day` runs after `report-kept`.
+- There is no `pick-kept/disabled` column, while `date-picked` has one.
+- Nothing tests a value, `today`, `min` or `max` outside the supported dates, or a date picker with a limited adapter.
+
+**12. LOW: stale notes and a duplicate type.**
+- `libs/brain/date-picker/parity/date-picker-traces.md:3722-3732` (six lines) still says calendar-next "does not limit its months with it yet". `.agents/handoff/claude-helper37-calendars.md:30-45` says the same.
+- `BrnCalendarSupportedDates` repeats `BrnSupportedDates` from date-time.
+- `BrnDateAdapter` does not say what `getYear`, `add` or `set` return beyond the limits, yet the calendar relies on clamping there.
+
+# Checklist
+
+1. Stored state outside the model: none found. `_laterId` is a readonly value fixed at construction.
+2. Re-derived modes: finding 4.
+3. Untrue events: none found. `pick-kept` follows a real press, and `item-press` goes to the picker's own popover.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. `pick-kept` has a row for every state; see finding 11 for the missing context column.
+6. Coordination outside a model: none found.
+7. Ratchet: no baseline changed in this range, and no new disable or allowlist entry in the reviewed diff. I did not run the ratchet.
+
+Changed assertions: the ones I read add `report-kept`, or follow the intended change of `value-changed/cleared`. I found none weakened.
+
+# Not checked
+
+- No tests, lint, type check, ratchet or browser run.
+- I sampled the generated calendar tables. I read the changed rows of the date picker table, not the whole file.
+- From the wider base-to-head range (popover, select, slider and others) I read only what these libraries use.
+- I did not compare with upstream react-day-picker source, and did not review docs pages or the `skills/` texts beyond a search.

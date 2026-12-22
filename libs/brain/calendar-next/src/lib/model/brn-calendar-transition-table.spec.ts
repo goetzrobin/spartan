@@ -4,6 +4,8 @@ import { BRN_CALENDAR_TABLE_ACTIVE_ASKING } from './brn-calendar-table-active-as
 import { BRN_CALENDAR_TABLE_ACTIVE } from './brn-calendar-table-active.test';
 import { BRN_CALENDAR_TABLE_ARRIVING_ASKING } from './brn-calendar-table-arriving-asking.test';
 import { BRN_CALENDAR_TABLE_ARRIVING } from './brn-calendar-table-arriving.test';
+import { BRN_CALENDAR_TABLE_BEYOND_ASKING } from './brn-calendar-table-beyond-asking.test';
+import { BRN_CALENDAR_TABLE_BEYOND } from './brn-calendar-table-beyond.test';
 import { BRN_CALENDAR_TABLE_COLUMNS, type CalendarColumn, calendarOutcomeOf } from './brn-calendar-table-columns.test';
 import { BRN_CALENDAR_TABLE_EXTEND } from './brn-calendar-table-extend.test';
 import { BRN_CALENDAR_TABLE_STARTS, type CalendarRow, calendarRowOf } from './brn-calendar-table-fixture.test';
@@ -31,6 +33,7 @@ const table: Record<CalendarRow, Record<CalendarColumn, string>> = {
 	resting: { ...BRN_CALENDAR_TABLE_RESTING, ...reach.resting, ...BRN_CALENDAR_TABLE_EXTEND.resting },
 	active: { ...BRN_CALENDAR_TABLE_ACTIVE, ...reach.active, ...BRN_CALENDAR_TABLE_EXTEND.active },
 	arriving: { ...BRN_CALENDAR_TABLE_ARRIVING, ...reach.arriving, ...BRN_CALENDAR_TABLE_EXTEND.arriving },
+	beyond: BRN_CALENDAR_TABLE_BEYOND,
 	moving: { ...BRN_CALENDAR_TABLE_MOVING, ...reach.moving, ...BRN_CALENDAR_TABLE_EXTEND.moving },
 	'resting-asking': {
 		...BRN_CALENDAR_TABLE_RESTING_ASKING,
@@ -47,6 +50,7 @@ const table: Record<CalendarRow, Record<CalendarColumn, string>> = {
 		...reach['arriving-asking'],
 		...BRN_CALENDAR_TABLE_EXTEND['arriving-asking'],
 	},
+	'beyond-asking': BRN_CALENDAR_TABLE_BEYOND_ASKING,
 	'moving-asking': {
 		...BRN_CALENDAR_TABLE_MOVING_ASKING,
 		...reach['moving-asking'],

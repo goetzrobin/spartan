@@ -55,7 +55,16 @@ describe('BrnCalendarRoot in range mode with resetOnSelect false (react-day-pick
 		const from = at(2022, 1, 1);
 		const date = at(2022, 1, 2);
 		const range = brnCalendarRangeAfterPress(
-			{ dates, min: null, max: null, navStart: null, navEnd: null, dateDisabled: false, dateHidden: false },
+			{
+				dates,
+				min: null,
+				max: null,
+				navStart: null,
+				navEnd: null,
+				supported: null,
+				dateDisabled: false,
+				dateHidden: false,
+			},
 			{ required: false, min: 0, max: null, excludeDisabled: false, resetOnSelect: false },
 			{ kind: 'started', start: from },
 			date,

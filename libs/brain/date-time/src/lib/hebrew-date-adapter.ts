@@ -5,7 +5,7 @@ import { brnHebrewCalendar } from './hebrew-calendar';
 import { BrnNativeDateAdapter } from './native-date-adapter';
 import { BrnZonedDateAdapter, provideDateAdapterInZone } from './zoned-date-adapter';
 
-export function brnHebrewDateAdapter(civil: BrnDateAdapter<Date>): BrnDateAdapter<Date> {
+export function brnHebrewDateAdapter(civil: BrnDateAdapter<Date>): Required<BrnDateAdapter<Date>> {
 	return new BrnCalendarSystemDateAdapter(civil, brnHebrewCalendar);
 }
 
