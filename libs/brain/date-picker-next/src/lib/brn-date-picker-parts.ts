@@ -56,6 +56,14 @@ export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormCon
 		() => ({ kind: 'governed', value: this._store.control.value(), locked: this._store.locked() }) as const,
 	);
 
+	public timeZone(): string | undefined {
+		return this._store.options.timeZone();
+	}
+
+	public watchTimeZone(changed: (previous: string | undefined) => void): () => void {
+		return this._store.attach({ kind: 'calendar', item: { zoneChanged: changed } });
+	}
+
 	public mode(): BrnCalendarMode {
 		return 'single';
 	}
