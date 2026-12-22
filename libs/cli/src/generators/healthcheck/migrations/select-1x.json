@@ -55,7 +55,7 @@
 			"aliases": ["hlmSelectMultiple", "hlm-select-multiple", "HlmSelectMultiple"],
 			"toAliases": ["hlmSelect", "hlm-select", "HlmSelect"],
 			"step": "Replace <hlm-select-multiple> with <hlm-select multiple> (closing tag too), and the attribute brnSelectMultiple or hlmSelectMultiple with brnSelect or hlmSelect plus `multiple`. Replace the class names in imports and queries.",
-			"note": "One root serves both. selected.value() of the value part is a list, [] while nothing is selected, but a value that you or a form set to null stays null until the first change."
+			"note": "One root serves both. A value binding or form control that holds null stays null until the first pick; selected.value() of the value part is always a list."
 		},
 		{
 			"id": "brain-popover-attribute",
@@ -74,7 +74,7 @@
 			"from": "<hlm-select-trigger>",
 			"to": "<button hlmSelectTrigger> with <hlm-select-trigger-icon />",
 			"by": "script",
-			"step": "Replace <hlm-select-trigger ...>content</hlm-select-trigger> with <button hlmSelectTrigger ...>content<hlm-select-trigger-icon /></button>. Keep `size` and `class`.",
+			"step": "Replace <hlm-select-trigger ...>content</hlm-select-trigger> with <button hlmSelectTrigger ...>content<hlm-select-trigger-icon /></button>. All attributes and bindings stay on the button, except buttonId and forceInvalid, which have rows of their own. A component that lists the parts in its imports, not HlmSelectImports, also needs HlmSelectTriggerIcon.",
 			"note": "The trigger is your own button, so its attributes and events need no input. The chevron is a part of its own."
 		},
 		{
@@ -131,27 +131,28 @@
 			"from": "brnSelectContent on *brnPopoverContent, class BrnSelectContent",
 			"to": "brnSelectPopup on *brnSelectPortal, classes BrnSelectPopup and BrnSelectPortal",
 			"by": "script",
-			"step": "On the content element, replace brnSelectContent with brnSelectPopup and *brnPopoverContent with *brnSelectPortal. Replace the class BrnSelectContent with BrnSelectPopup and BrnSelectPortal in imports.",
+			"step": "On the content element, replace brnSelectContent with brnSelectPopup and *brnPopoverContent with *brnSelectPortal. Replace the class BrnSelectContent with BrnSelectPopup and BrnSelectPortal in imports. For its context and class inputs, see the rows portal-context and portal-class.",
 			"note": "The popup is the element that carries brnSelectPopup, and the structural directive is the portal. Helm keeps hlm-select-content and *hlmSelectPortal."
 		},
 		{
-			"id": "helm-portal-context",
+			"id": "portal-context",
 			"kind": "input",
-			"lib": "helm",
-			"from": "context on hlmSelectPortal",
-			"to": "hlmSelectPortalContext",
+			"lib": "both",
+			"from": "context on *brnPopoverContent or hlmSelectPortal",
+			"to": "brnSelectPortalContext",
 			"by": "script",
-			"step": "[context]=\"x\" on the template becomes [hlmSelectPortalContext]=\"x\", or *hlmSelectPortal=\"let ctx; context: x\".",
-			"note": "Renamed, on the portal. In the star form it is `context:`."
+			"step": "[context]=\"x\" on the template becomes [brnSelectPortalContext]=\"x\", in helm [hlmSelectPortalContext]=\"x\". In the star form it stays `context: x`.",
+			"note": "Renamed, on the portal. In the star form it is `context:`.",
+			"toAliases": ["hlmSelectPortalContext"]
 		},
 		{
-			"id": "helm-portal-class",
+			"id": "portal-class",
 			"kind": "input",
-			"lib": "helm",
-			"from": "class on hlmSelectPortal",
-			"to": "class on hlm-select-content",
+			"lib": "both",
+			"from": "class on *brnPopoverContent or hlmSelectPortal",
+			"to": "class on the popup element",
 			"by": "agent",
-			"step": "Move the classes to the hlm-select-content element.",
+			"step": "Move the classes to the element with brnSelectPopup, in helm to hlm-select-content.",
 			"note": "The portal has no element of its own."
 		},
 		{
@@ -293,7 +294,7 @@
 			"to": "content of brn-select-value",
 			"by": "agent",
 			"aliases": ["hlmSelectValueTemplate", "HlmSelectValueTemplate"],
-			"step": "Move the content of the template into <brn-select-value #selected=\"brnSelectValue\">...</brn-select-value> and read selected.value() where the template read its variable. Put it in @if (selected.value() !== null) { ... } @else { ... }, with the placeholder in the else; do not test the value itself, or 0 and false show the placeholder. In helm, put that element inside <hlm-select-value>. selected.value() is unknown: narrow it in a method of your component.",
+			"step": "Move the content of the template into <brn-select-value #selected=\"brnSelectValue\">...</brn-select-value> and read selected.value() where the template read its variable. Put it in @if (selected.value() !== null) { ... } @else { ... }, with the placeholder in the else; do not test the value itself, or 0 and false show the placeholder. In helm, put that element inside <hlm-select-value>. selected.value() is unknown: narrow it in a method of your component. HlmSelectImports does not hold BrnSelectValue: import it from @spartan-ng/brain/select-next.",
 			"note": "The content replaces the label and the placeholder, and is also rendered while nothing is selected."
 		},
 		{
@@ -304,7 +305,7 @@
 			"to": "content of brn-select-value",
 			"by": "agent",
 			"aliases": ["hlmSelectValues", "HlmSelectValues"],
-			"step": "Move the content of the template into <brn-select-value #selected=\"brnSelectValue\">...</brn-select-value> and read selected.value() where the template read the list. Show the placeholder while the list is empty. In helm, put that element inside <hlm-select-value>. selected.value() is unknown: turn it into your list type in a method of your component.",
+			"step": "Move the content of the template into <brn-select-value #selected=\"brnSelectValue\">...</brn-select-value> and read selected.value() where the template read the list. Show the placeholder while the list is empty. In helm, put that element inside <hlm-select-value>. selected.value() is unknown: turn it into your list type in a method of your component. HlmSelectImports does not hold BrnSelectValue: import it from @spartan-ng/brain/select-next.",
 			"note": "For a multiple select selected.value() is always a list, [] while nothing is selected."
 		},
 		{
@@ -314,7 +315,7 @@
 			"from": "<hlm-select-values-content>, hlmSelectValuesContent",
 			"to": "class=\"flex gap-2\" on an element of your own",
 			"by": "agent",
-			"step": "Replace <hlm-select-values-content> with <span class=\"flex gap-2\"> inside the brn-select-value.",
+			"step": "Replace <hlm-select-values-content> with <span class=\"flex gap-2\"> inside the brn-select-value of the row values-template.",
 			"note": "It laid out the values in a row with a gap.",
 			"aliases": ["HlmSelectValuesContent"]
 		},
@@ -344,9 +345,9 @@
 			"lib": "both",
 			"from": "itemToString",
 			"to": "itemToStringLabel",
-			"by": "script",
-			"step": "Rename itemToString to itemToStringLabel on the root. Where the content of an item does not start with that text, also set label on the item, see the row item.",
-			"note": "Renamed. It gives the text of the select value, but no longer the text that typeahead matches: that is the label input of the item, or its text content. itemToStringValue is new and gives the text a form submits."
+			"by": "agent",
+			"step": "Rename itemToString to itemToStringLabel on the root. A function of a multiple select that took the list takes one value now; for a text about the whole list use the content of the value, see the row values-template. Where the content of an item does not start with its text, set label on the item, see the row item.",
+			"note": "Renamed. It gives the text of the select value, but no longer the text that typeahead matches: that is the label input of the item, or its text content. itemToStringValue is new and gives the text a form submits. In a multiple select it is called for each value and the texts are joined with a comma, where 1.x passed it the whole list."
 		},
 		{
 			"id": "is-item-equal",
@@ -382,9 +383,9 @@
 			"kind": "output",
 			"lib": "both",
 			"from": "valueChange",
-			"to": "valueChange, for the picks of the user only",
+			"to": "valueChange, for a pick and for the reset of a removed item",
 			"by": "notice",
-			"note": "Two changes. Picking the selected item again emits too, as in Base UI. A value that a form writes no longer emits: listen to valueChanges of the control. valueChangeDetails is new: it gives the reason and can cancel the change."
+			"note": "Three changes. Picking the selected item again emits too, as in Base UI. Removing the selected item can emit, see the row removed-item-resets. A value that a form writes no longer emits: listen to valueChanges of the control. valueChangeDetails is new: it gives the reason and can cancel the change."
 		},
 		{
 			"id": "disabled",
@@ -462,8 +463,8 @@
 			"from": "closeOnOutsidePointerEvents",
 			"to": null,
 			"by": "agent",
-			"step": "Listen to (openChangeDetails) and call cancel() when details.open is false and details.reason is 'outside-press'.",
-			"note": "Removed. An outside press is a close request that the app can cancel."
+			"step": "Remove closeOnOutsidePointerEvents where it is true. Where it is false, listen to (openChangeDetails) and call cancel() when details.open is false and details.reason is 'outside-press'. For a bound value, add that value to the condition.",
+			"note": "Removed. An outside press closes the select, unless the app cancels it."
 		},
 		{
 			"id": "scroll-strategy",
@@ -500,7 +501,16 @@
 			"from": "an item is selected by a click on it",
 			"to": "an item is also selected when the press that opened the select is dragged to it and released",
 			"by": "notice",
-			"note": "As Base UI and native selects. The release fires one click on the item, so (click) handlers run once."
+			"note": "As native selects. The release fires no click on the item: use (valueChange) for what should follow a selection, not (click) on an item."
+		},
+		{
+			"id": "removed-item-resets",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "the value stays when the selected item leaves the list",
+			"to": "when the selected item is removed from a list that still has items, the value becomes the initial value if that has an item, else null; a multiple value loses the removed items",
+			"by": "notice",
+			"note": "As Base UI. The change is written to the form and emits valueChange. A list that is filtered or loaded in pages must keep the selected item in it."
 		},
 		{
 			"id": "keyboard",
