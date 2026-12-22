@@ -52,17 +52,14 @@ export function brnDrawerSnapPointOffset(state: BrnDrawerState, context: BrnDraw
 	return state.kind === 'destroyed' ? null : (brnDrawerActiveResolved(state, context)?.offset ?? null);
 }
 
-export function brnDrawerSwiping(state: BrnDrawerState): boolean {
+export type BrnDrawerDragging = Extract<BrnDrawerLive, { readonly kind: 'drifting' | 'swiping' }>;
+
+export function brnDrawerSwiping(state: BrnDrawerState): state is BrnDrawerDragging {
 	return state.kind === 'swiping' || state.kind === 'drifting';
 }
 
 export function brnDrawerSwipeMovement(state: BrnDrawerState, context: BrnDrawerContext): BrnDrawerPoint {
-	if (
-		state.kind !== 'drifting' &&
-		state.kind !== 'swiping' &&
-		state.kind !== 'dismissing' &&
-		state.kind !== 'dismissed'
-	) {
+	if (!brnDrawerSwiping(state) && state.kind !== 'dismissing' && state.kind !== 'dismissed') {
 		return STILL;
 	}
 	const vertical = context.swipeDirection === 'down' || context.swipeDirection === 'up';
@@ -106,9 +103,9 @@ export function brnDrawerRestingProgress(state: BrnDrawerState, context: BrnDraw
 	return range === null || active === null ? 0 : clampUnit((active.offset - range.minOffset) / range.range);
 }
 
-function snapPointSwipeProgress(live: BrnDrawerLive, context: BrnDrawerContext): number | null {
+function snapPointSwipeProgress(live: BrnDrawerDragging, context: BrnDrawerContext): number | null {
 	const range = brnDrawerSnapPointRange(live, context);
-	if (range === null || live.layout.popupHeight <= 0 || (live.kind !== 'swiping' && live.kind !== 'drifting')) {
+	if (range === null || live.layout.popupHeight <= 0) {
 		return null;
 	}
 	const base = brnDrawerActiveResolved(live, context)?.offset ?? range.minOffset;
@@ -189,7 +186,6 @@ export function brnDrawerMeasuredHeight(state: BrnDrawerState, ending: boolean):
 	}
 }
 
-export function brnDrawerSwipingWithProgress(state: BrnDrawerState, context: BrnDrawerContext): boolean {
-	if (state.kind !== 'swiping' && state.kind !== 'drifting') return false;
-	return state.parentReport === 'reported' && brnDrawerSwipeProgress(state, context) > 0;
+export function brnDrawerSwipingWithProgress(state: BrnDrawerState): boolean {
+	return brnDrawerSwiping(state) && state.parentReport === 'reported';
 }

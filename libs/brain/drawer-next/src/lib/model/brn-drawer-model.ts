@@ -36,12 +36,15 @@ export type BrnDrawerSwipeBaseline = 'first-move' | 'press';
 
 export type BrnDrawerParentReport = 'quiet' | 'reported';
 
-export interface BrnDrawerSwipe {
+export interface BrnDrawerPress {
 	readonly source: BrnDrawerSwipeSource;
 	readonly origin: BrnDrawerPoint;
 	readonly startTime: BrnMs;
-	readonly offset: BrnDrawerPoint;
 	readonly track: BrnDrawerTrack;
+}
+
+export interface BrnDrawerSwipe extends BrnDrawerPress {
+	readonly offset: BrnDrawerPoint;
 	readonly parentReport: BrnDrawerParentReport;
 }
 
@@ -58,7 +61,7 @@ export interface BrnDrawerDismissed {
 
 export type BrnDrawerPhase =
 	| { readonly kind: 'resting' }
-	| ({ readonly kind: 'pressed'; readonly baseline: BrnDrawerSwipeBaseline } & BrnDrawerSwipe)
+	| ({ readonly kind: 'pressed'; readonly baseline: BrnDrawerSwipeBaseline } & BrnDrawerPress)
 	| ({ readonly kind: 'drifting' } & BrnDrawerSwipe)
 	| ({ readonly kind: 'swiping' } & BrnDrawerSwipe)
 	| ({ readonly kind: 'dismissing' } & BrnDrawerDismissal)

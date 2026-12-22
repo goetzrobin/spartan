@@ -1,10 +1,6 @@
 import { brnPx } from '@spartan-ng/brain/core/pure';
-import {
-	type BrnDrawerPoint,
-	type BrnDrawerSample,
-	brnDrawerDisplacement,
-	brnDrawerStartTrack,
-} from './brn-drawer-gesture';
+import { type BrnDrawerDragging, brnDrawerSwipeProgress } from './brn-drawer-derived';
+import { type BrnDrawerSample, brnDrawerDisplacement, brnDrawerStartTrack } from './brn-drawer-gesture';
 import type {
 	BrnDrawerChangeReason,
 	BrnDrawerCommand,
@@ -20,9 +16,9 @@ import type {
 	BrnDrawerSnapSelection,
 	BrnDrawerState,
 	BrnDrawerStep,
-	BrnDrawerSwipeDirection,
 	BrnDrawerSwipeSource,
 } from './brn-drawer-model';
+import { BRN_DRAWER_MIN_SWIPE_THRESHOLD } from './brn-drawer-release';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 
 export type Pressed = Extract<BrnDrawerLive, { readonly kind: 'pressed' }>;
@@ -78,16 +74,10 @@ export function brnDrawerSameSource(a: BrnDrawerSwipeSource, b: BrnDrawerSwipeSo
 	}
 }
 
-const PARENT_REPORT_DISTANCE = 10;
-
-export function brnDrawerReportsToParent(
-	direction: BrnDrawerSwipeDirection,
-	offset: BrnDrawerPoint,
-	before: BrnDrawerParentReport,
-): BrnDrawerParentReport {
-	const along = brnDrawerDisplacement(direction, offset.x, offset.y);
-	if (Math.abs(along) >= PARENT_REPORT_DISTANCE) return 'reported';
-	return along <= 0 ? 'quiet' : before;
+export function brnDrawerParentReport(state: BrnDrawerDragging, context: BrnDrawerContext): BrnDrawerParentReport {
+	if (brnDrawerSwipeProgress(state, context) <= 0) return 'quiet';
+	const along = brnDrawerDisplacement(context.swipeDirection, state.offset.x, state.offset.y);
+	return Math.abs(along) >= BRN_DRAWER_MIN_SWIPE_THRESHOLD ? 'reported' : state.parentReport;
 }
 
 export function freed(state: Tracking): readonly BrnDrawerCommand[] {
@@ -251,9 +241,7 @@ export function press(
 			source,
 			origin,
 			startTime: pointer.time,
-			offset: start.offset,
 			track: brnDrawerStartTrack(start),
-			parentReport: 'quiet',
 		},
 		commands: captured(source),
 	};

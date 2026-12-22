@@ -216,7 +216,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 	public readonly frontmostHeight = computed(() =>
 		brnDrawerFrontmostHeight(this._nesting.state(), this.popupHeight(), (child) => child.frontmostHeight()),
 	);
-	public readonly swipingWithProgress = computed(() => brnDrawerSwipingWithProgress(this.state(), this.context()));
+	public readonly swipingWithProgress = computed(() => brnDrawerSwipingWithProgress(this.state()));
 	public readonly visual = computed(() =>
 		brnDrawerOwnVisual(this.state(), this.context(), !this._active(), this.frontmostHeight(), this.swipeDriver()),
 	);

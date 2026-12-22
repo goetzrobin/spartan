@@ -24,6 +24,10 @@ describe('BrnDrawer drag, from Base UI useSwipeDismiss.ts', () => {
 	});
 
 	it.each<readonly [...Row, boolean]>([
+		['down', false, 0, 0, false],
+		['up', false, 0, 0, false],
+		['right', false, 0, 0, false],
+		['left', false, 0, 0, true],
 		['down', false, 5, 6, true],
 		['down', false, 6, 6, false],
 		['down', false, 5, -6, false],

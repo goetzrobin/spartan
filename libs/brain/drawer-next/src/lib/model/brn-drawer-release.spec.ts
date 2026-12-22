@@ -174,6 +174,32 @@ describe('BrnDrawer swipe release', () => {
 		expect(brnDrawerSwipeMovement(moved.state, at)).toEqual({ x: 0, y: 1 });
 	});
 
+	it('dismisses a drag that never belonged to the drawer by its travel alone, without a release strength, as Base UI', () => {
+		const at = context({});
+		const drift = (y: number) =>
+			swipe(at, measured(200, 200, 600), [
+				{ type: 'down', x: 0, y: 0, time: 1000 },
+				{ type: 'move', x: 0, y: 0, time: 1010 },
+				{ type: 'move', x: 150, y: 60, time: 1030 },
+				{ type: 'move', x: 300, y, time: 1050 },
+				{ type: 'up', x: 300, y, time: 1055 },
+			]);
+
+		expect(drift(101).state).toMatchObject({ kind: 'dismissing', scalar: null });
+		expect(drift(100).state.kind).toBe('resting');
+	});
+
+	it('dismisses a horizontal drawer with snap points by its travel, without a release strength, as Base UI', () => {
+		const run = swipe(context({ swipeDirection: 'right', snapPoints: ['100px'] }), measured(200, 200, 600), [
+			{ type: 'down', x: 0, y: 0, time: 1000 },
+			{ type: 'move', x: 0, y: 0, time: 1010 },
+			{ type: 'move', x: 150, y: 0, time: 1110 },
+			{ type: 'up', x: 150, y: 0, time: 1115 },
+		]);
+
+		expect(run.state).toMatchObject({ kind: 'dismissing', scalar: null });
+	});
+
 	it('scales the release animation between 0.1 and 1 by the remaining distance over the velocity', () => {
 		const input = {
 			swipeDirection: 'down' as const,

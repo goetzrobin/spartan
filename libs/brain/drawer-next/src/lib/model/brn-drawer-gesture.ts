@@ -79,11 +79,7 @@ export function brnDrawerAttribute(direction: BrnActivationDirection, x: number,
 	return along >= BRN_DRAWER_AXIS_LOCK_SLOP ? 'drawer-axis' : 'unattributed';
 }
 
-export function brnDrawerTakesDrag(
-	direction: BrnActivationDirection,
-	snaps: boolean,
-	offset: BrnDrawerVelocity,
-): boolean {
+export function brnDrawerTakesDrag(direction: BrnActivationDirection, snaps: boolean, offset: BrnDrawerPoint): boolean {
 	const horizontal = Math.abs(offset.x) >= Math.abs(offset.y);
 	const vertical = direction === 'down' || direction === 'up';
 	if (vertical && snaps) return !horizontal;

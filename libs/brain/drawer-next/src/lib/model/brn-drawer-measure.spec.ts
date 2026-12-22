@@ -133,13 +133,13 @@ describe('BrnDrawer swiping with progress', () => {
 	const first: BrnDrawerEvent = { type: 'swipe-moved', source, pointer: at(0, 10) };
 
 	it('is true only while a swipe moves the popup toward dismissal', () => {
-		expect(brnDrawerSwipingWithProgress(after([measured(100)]), context)).toBe(false);
-		expect(brnDrawerSwipingWithProgress(after([measured(100), pressed]), context)).toBe(false);
+		expect(brnDrawerSwipingWithProgress(after([measured(100)]))).toBe(false);
+		expect(brnDrawerSwipingWithProgress(after([measured(100), pressed]))).toBe(false);
 		const down: BrnDrawerEvent = { type: 'swipe-moved', source, pointer: at(30, 20) };
-		expect(brnDrawerSwipingWithProgress(after([measured(100), pressed, first, down]), context)).toBe(true);
+		expect(brnDrawerSwipingWithProgress(after([measured(100), pressed, first, down]))).toBe(true);
 		const barely: BrnDrawerEvent = { type: 'swipe-moved', source, pointer: at(9, 20) };
-		expect(brnDrawerSwipingWithProgress(after([measured(100), pressed, first, barely]), context)).toBe(false);
+		expect(brnDrawerSwipingWithProgress(after([measured(100), pressed, first, barely]))).toBe(false);
 		const up: BrnDrawerEvent = { type: 'swipe-moved', source, pointer: at(-30, 20) };
-		expect(brnDrawerSwipingWithProgress(after([measured(100), pressed, first, up]), context)).toBe(false);
+		expect(brnDrawerSwipingWithProgress(after([measured(100), pressed, first, up]))).toBe(false);
 	});
 });
