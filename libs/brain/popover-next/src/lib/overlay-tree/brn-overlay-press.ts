@@ -1,5 +1,10 @@
 import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
-import type { BrnOverlayTouchDrag } from '../model/brn-overlay-touch';
+import {
+	type BrnOverlayPressInput,
+	type BrnOverlayPressMoment,
+	brnPressCloses,
+} from '../model/brn-overlay-press-policy';
+import type { BrnOverlayTouchStart } from '../model/brn-overlay-touch';
 import type { BrnPressedControl } from '../model/brn-popover-focus-model';
 import type { BrnOutsideTarget } from '../model/brn-popover-model';
 import type { BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
@@ -84,6 +89,25 @@ export function brnClickedOutside(
 	});
 }
 
+export function brnTakesPress(
+	overlay: BrnOverlayRegistration,
+	input: BrnOverlayPressInput,
+	moment: BrnOverlayPressMoment,
+): boolean {
+	return overlay.takesOutsidePress() && brnPressCloses(overlay.pressPolicy(), input, moment);
+}
+
+export function brnReachedBy(
+	overlays: readonly BrnOverlayRegistration[],
+	event: MouseEvent,
+	input: BrnOverlayPressInput,
+	moment: BrnOverlayPressMoment,
+): readonly BrnOverlayRegistration[] {
+	const path = brnPathElements(event);
+	const place = { press: brnClickPress(path), hit: event.composedPath()[0] ?? null, path, start: null };
+	return brnClickedOutside(overlays, place, () => true).filter((overlay) => brnTakesPress(overlay, input, moment));
+}
+
 export function brnTouchStart(event: TouchEvent): { fingers: number; x: BrnPx; y: BrnPx; path: Element[] } {
 	const [touch] = Array.from(event.touches);
 	return {
@@ -96,10 +120,10 @@ export function brnTouchStart(event: TouchEvent): { fingers: number; x: BrnPx; y
 
 export function brnDraggedOutside(
 	overlays: readonly BrnOverlayRegistration[],
-	start: BrnOverlayTouchDrag<Element, BrnOverlayRegistration>,
+	start: BrnOverlayTouchStart<Element, BrnOverlayRegistration>,
 ): BrnOverlayRegistration[] {
 	return overlays.filter((overlay, index) => {
-		if (!start.open.includes(overlay) || (overlay.backdrop?.() ?? null) !== null) return false;
+		if (!start.open.includes(overlay)) return false;
 		const family = overlays.slice(index);
 		return !family.some((member) => brnOverlayContains(member, start.path));
 	});

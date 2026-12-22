@@ -22,6 +22,15 @@ export const pressedRows: { readonly [R in 'down' | 'down/inside' | 'released' |
 		'touch-moved/far': 'down(x,inside=-) seen=a ignore=- |  | ',
 		'touch-moved/two-fingers': 'down(x,inside=-) seen=a ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
+		'pointer-down/sloppy': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | press(b)',
+		'pointer-down/other-sloppy': 'idle seen=a ignore=- | cancel-timer(press-end) | press(b)',
+		'mouse-down': 'down(x,inside=-) seen=a ignore=- |  | ',
+		'mouse-down/inside': 'down(x,inside=-) seen=a ignore=- |  | ',
+		'touch-started/sloppy':
+			'down(x,inside=-) seen=a ignore=- watched=u(ab,sloppy=b,keeps,short) | start-timer(touch-hold,1000) | ',
+		'touch-ended': 'down(x,inside=-) seen=a ignore=- |  | ',
+		'touch-ended/remaining': 'down(x,inside=-) seen=a ignore=- |  | ',
+		'touch-hold-elapsed': 'down(x,inside=-) seen=a ignore=- |  | ',
 	},
 	'down/inside': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
@@ -45,6 +54,15 @@ export const pressedRows: { readonly [R in 'down' | 'down/inside' | 'released' |
 		'touch-moved/far': 'down(x,inside=a) seen=a ignore=- |  | ',
 		'touch-moved/two-fingers': 'down(x,inside=a) seen=a ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
+		'pointer-down/sloppy': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | press(b)',
+		'pointer-down/other-sloppy': 'idle seen=a ignore=- | cancel-timer(press-end) | press(b)',
+		'mouse-down': 'down(x,inside=a) seen=a ignore=- |  | ',
+		'mouse-down/inside': 'down(x,inside=a) seen=a ignore=- |  | ',
+		'touch-started/sloppy':
+			'down(x,inside=a) seen=a ignore=- watched=u(ab,sloppy=b,keeps,short) | start-timer(touch-hold,1000) | ',
+		'touch-ended': 'down(x,inside=a) seen=a ignore=- |  | ',
+		'touch-ended/remaining': 'down(x,inside=a) seen=a ignore=- |  | ',
+		'touch-hold-elapsed': 'down(x,inside=a) seen=a ignore=- |  | ',
 	},
 	released: {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
@@ -67,6 +85,15 @@ export const pressedRows: { readonly [R in 'down' | 'down/inside' | 'released' |
 		'touch-moved/far': 'released(x,within=-) seen=a ignore=- |  | ',
 		'touch-moved/two-fingers': 'released(x,within=-) seen=a ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
+		'pointer-down/sloppy': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | press(b)',
+		'pointer-down/other-sloppy': 'idle seen=a ignore=- | cancel-timer(press-end) | press(b)',
+		'mouse-down': 'released(x,within=-) seen=a ignore=- |  | ',
+		'mouse-down/inside': 'released(x,within=-) seen=a ignore=- |  | ',
+		'touch-started/sloppy':
+			'released(x,within=-) seen=a ignore=- watched=u(ab,sloppy=b,keeps,short) | start-timer(touch-hold,1000) | ',
+		'touch-ended': 'released(x,within=-) seen=a ignore=- |  | ',
+		'touch-ended/remaining': 'released(x,within=-) seen=a ignore=- |  | ',
+		'touch-hold-elapsed': 'released(x,within=-) seen=a ignore=- |  | ',
 	},
 	'released/within': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
@@ -89,5 +116,14 @@ export const pressedRows: { readonly [R in 'down' | 'down/inside' | 'released' |
 		'touch-moved/far': 'released(x,within=a) seen=a ignore=- |  | ',
 		'touch-moved/two-fingers': 'released(x,within=a) seen=a ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
+		'pointer-down/sloppy': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | press(b)',
+		'pointer-down/other-sloppy': 'idle seen=a ignore=- | cancel-timer(press-end) | press(b)',
+		'mouse-down': 'released(x,within=a) seen=a ignore=- |  | ',
+		'mouse-down/inside': 'released(x,within=a) seen=a ignore=- |  | ',
+		'touch-started/sloppy':
+			'released(x,within=a) seen=a ignore=- watched=u(ab,sloppy=b,keeps,short) | start-timer(touch-hold,1000) | ',
+		'touch-ended': 'released(x,within=a) seen=a ignore=- |  | ',
+		'touch-ended/remaining': 'released(x,within=a) seen=a ignore=- |  | ',
+		'touch-hold-elapsed': 'released(x,within=a) seen=a ignore=- |  | ',
 	},
 };

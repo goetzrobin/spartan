@@ -1,8 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, NgZone, inject } from '@angular/core';
 import { brnPx } from '@spartan-ng/brain/core';
+import type { BrnOverlayPressMoment } from '../model/brn-overlay-press-policy';
 import { brnWithinBranch } from './brn-overlay-branch';
 import { brnFocusLeft } from './brn-overlay-focus-out';
+import { type BrnOverlayListeners, brnListenOn, brnUnlistenOn } from './brn-overlay-listeners';
 import {
 	type BrnLeftOverlay,
 	type BrnOpenOverlay,
@@ -19,10 +21,12 @@ import {
 	brnDraggedOutside,
 	brnPathElements,
 	brnPressedInside,
+	brnReachedBy,
 	brnReleasedWithin,
+	brnTakesPress,
 	brnTouchStart,
 } from './brn-overlay-press';
-import { BrnOverlayPressRunner } from './brn-overlay-press-runner';
+import { type BrnOverlayDrag, BrnOverlayPressRunner } from './brn-overlay-press-runner';
 import type {
 	BrnEscapeClaim,
 	BrnOutsidePress,
@@ -50,7 +54,18 @@ export class BrnOverlayTree {
 		const path = brnPathElements(event);
 		const open = this._overlays();
 		const inside = brnPressedInside(open, path);
-		this._press.send({ type: 'pointer-down', path, button, open, inside, press: event });
+		const input = event.pointerType === 'touch' ? 'touch' : 'mouse';
+		const sloppy = brnReachedBy(this._overlays(), event, input, 'press');
+		this._close(
+			event,
+			this._press.closes({ type: 'pointer-down', path, button, open, inside, press: event, input, sloppy }),
+		);
+	};
+
+	private readonly _onMouseDown = (event: MouseEvent) => {
+		if (this._seenInRoot(event)) return;
+		const outside = brnReachedBy(this._overlays(), event, this._press.input(), 'tap');
+		this._close(event, this._press.closes({ type: 'mouse-down', outside }));
 	};
 
 	private readonly _onPointerEnd = (event: PointerEvent | MouseEvent) => {
@@ -72,17 +87,18 @@ export class BrnOverlayTree {
 		const press = brnClickPress(path);
 		const hit = event.composedPath()[0] ?? null;
 		const sawPress = (overlay: BrnOverlayRegistration) => !fromPointer || seen.includes(overlay);
+		const input = this._press.input();
 		const outside = brnClickedOutside(this._overlays(), { press, hit, path, start }, sawPress).filter((overlay) =>
-			overlay.takesOutsidePress(),
+			brnTakesPress(overlay, input, 'click'),
 		);
-		for (const overlay of [...this._press.click(outside)].reverse()) {
-			overlay.onOutsidePress(this._press.placed(press, overlay), event);
-		}
+		this._close(event, this._press.closes({ type: 'click', outside }));
 	};
 
 	private readonly _onTouchStart = (event: TouchEvent) => {
 		if (this._seenInRoot(event)) return;
-		this._press.send({ type: 'touch-started', ...brnTouchStart(event), open: this._overlays() });
+		const open = this._overlays();
+		const sloppy = open.filter((overlay) => brnTakesPress(overlay, 'touch', 'tap'));
+		this._press.send({ type: 'touch-started', ...brnTouchStart(event), open, sloppy });
 	};
 
 	private readonly _onTouchMove = (event: TouchEvent) => {
@@ -94,11 +110,12 @@ export class BrnOverlayTree {
 			x: brnPx(touch.clientX),
 			y: brnPx(touch.clientY),
 		} as const;
-		const start = this._press.dragged(moved);
-		if (start === null) return;
-		const press: BrnOutsidePress = { target: start.path[0] ?? null, control: null, place: 'page' };
-		const outside = brnDraggedOutside(this._overlays(), start).filter((overlay) => overlay.takesOutsidePress());
-		for (const overlay of outside.reverse()) overlay.onOutsidePress(this._press.placed(press, overlay), event);
+		this._closeFrom(event, this._press.ended(moved), 'drag');
+	};
+
+	private readonly _onTouchEnd = (event: TouchEvent) => {
+		if (this._seenInRoot(event)) return;
+		this._closeFrom(event, this._press.ended({ type: 'touch-ended', remaining: event.touches.length }), 'lift');
 	};
 
 	private readonly _onKeyDown = (event: KeyboardEvent) => {
@@ -142,7 +159,7 @@ export class BrnOverlayTree {
 		this._press.send({ type: 'overlay-registered', overlay, present });
 		for (const root of roots.filter((root) => !this._listensOn(root))) {
 			this._zone.runOutsideAngular(() => {
-				this._listenOn(root);
+				brnListenOn(root, this._listeners());
 			});
 		}
 		this._stack.push({ kind: 'open', overlay, roots, held: null });
@@ -205,10 +222,24 @@ export class BrnOverlayTree {
 		const popup = overlay.popup?.() ?? null;
 		const left: BrnLeftOverlay[] = popup === null ? [] : [{ kind: 'left', popup, holder: brnHolder(overlay) }];
 		this._stack.splice(index, 1, ...left);
-		for (const root of member.roots.filter((root) => !this._listensOn(root))) this._unlistenOn(root);
+		for (const root of member.roots.filter((root) => !this._listensOn(root))) brnUnlistenOn(root, this._listeners());
 		if (this._open().length === 0) {
 			this._unlisten();
 		}
+	}
+
+	private _close(event: MouseEvent, closes: readonly BrnOverlayRegistration[]): void {
+		const press = brnClickPress(brnPathElements(event));
+		for (const overlay of [...closes].reverse()) overlay.onOutsidePress(this._press.placed(press, overlay), event);
+	}
+
+	private _closeFrom(event: TouchEvent, start: BrnOverlayDrag | null, moment: BrnOverlayPressMoment): void {
+		if (start === null) return;
+		const press: BrnOutsidePress = { target: start.path[0] ?? null, control: null, place: 'page' };
+		const outside = brnDraggedOutside(this._overlays(), start).filter((overlay) =>
+			brnTakesPress(overlay, 'touch', moment),
+		);
+		for (const overlay of outside.reverse()) overlay.onOutsidePress(this._press.placed(press, overlay), event);
 	}
 
 	private _overlays(): BrnOverlayRegistration[] {
@@ -244,36 +275,26 @@ export class BrnOverlayTree {
 
 	private _listen(): void {
 		this._zone.runOutsideAngular(() => {
-			this._listenOn(this._document);
+			brnListenOn(this._document, this._listeners());
 		});
 	}
 
 	private _unlisten(): void {
 		this._press.send({ type: 'tree-emptied' });
-		this._unlistenOn(this._document);
+		brnUnlistenOn(this._document, this._listeners());
 	}
 
-	private _listenOn(target: Document | ShadowRoot): void {
-		target.addEventListener('pointerdown', this._onPointerDown as EventListener, true);
-		target.addEventListener('pointerup', this._onPointerEnd as EventListener, true);
-		target.addEventListener('mouseup', this._onPointerEnd as EventListener, true);
-		target.addEventListener('pointercancel', this._onPointerEnd as EventListener, true);
-		target.addEventListener('click', this._onClick as EventListener, true);
-		target.addEventListener('touchstart', this._onTouchStart as EventListener, { capture: true, passive: true });
-		target.addEventListener('touchmove', this._onTouchMove as EventListener, { capture: true, passive: true });
-		target.addEventListener('keydown', this._onKeyDown as EventListener);
-		target.addEventListener('focusin', this._onFocusIn as EventListener);
-	}
-
-	private _unlistenOn(target: Document | ShadowRoot): void {
-		target.removeEventListener('pointerdown', this._onPointerDown as EventListener, true);
-		target.removeEventListener('pointerup', this._onPointerEnd as EventListener, true);
-		target.removeEventListener('mouseup', this._onPointerEnd as EventListener, true);
-		target.removeEventListener('pointercancel', this._onPointerEnd as EventListener, true);
-		target.removeEventListener('click', this._onClick as EventListener, true);
-		target.removeEventListener('touchstart', this._onTouchStart as EventListener, true);
-		target.removeEventListener('touchmove', this._onTouchMove as EventListener, true);
-		target.removeEventListener('keydown', this._onKeyDown as EventListener);
-		target.removeEventListener('focusin', this._onFocusIn as EventListener);
+	private _listeners(): BrnOverlayListeners {
+		return {
+			pointerDown: this._onPointerDown,
+			mouseDown: this._onMouseDown,
+			pointerEnd: this._onPointerEnd,
+			click: this._onClick,
+			touchStart: this._onTouchStart,
+			touchMove: this._onTouchMove,
+			touchEnd: this._onTouchEnd,
+			keyDown: this._onKeyDown,
+			focusIn: this._onFocusIn,
+		};
 	}
 }

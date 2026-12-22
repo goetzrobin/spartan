@@ -23,6 +23,15 @@ export const touchingRows: {
 		'touch-moved/far': 'canceled seen=- ignore=- |  | ',
 		'touch-moved/two-fingers': 'canceled seen=- ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
+		'pointer-down/sloppy': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | press(b)',
+		'pointer-down/other-sloppy': 'idle seen=- ignore=- | cancel-timer(press-end) | press(b)',
+		'mouse-down': 'canceled seen=- ignore=- |  | ',
+		'mouse-down/inside': 'canceled seen=- ignore=- |  | ',
+		'touch-started/sloppy':
+			'canceled seen=- ignore=- watched=u(ab,sloppy=b,keeps,short) | start-timer(touch-hold,1000) | ',
+		'touch-ended': 'canceled seen=- ignore=- |  | ',
+		'touch-ended/remaining': 'canceled seen=- ignore=- |  | ',
+		'touch-hold-elapsed': 'canceled seen=- ignore=- |  | ',
 	},
 	'down/touching': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | ',
@@ -48,6 +57,15 @@ export const touchingRows: {
 		'touch-moved/far': 'down(x,inside=-) seen=a ignore=- |  | dragged(t)',
 		'touch-moved/two-fingers': 'down(x,inside=-) seen=a ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
+		'pointer-down/sloppy': 'down(y,inside=-) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | press(b)',
+		'pointer-down/other-sloppy': 'idle seen=a ignore=- touch=t(a) | cancel-timer(press-end) | press(b)',
+		'mouse-down': 'down(x,inside=-) seen=a ignore=- touch=t(a) |  | ',
+		'mouse-down/inside': 'down(x,inside=-) seen=a ignore=- touch=t(a) |  | ',
+		'touch-started/sloppy':
+			'down(x,inside=-) seen=a ignore=- watched=u(ab,sloppy=b,keeps,short) | start-timer(touch-hold,1000) | ',
+		'touch-ended': 'down(x,inside=-) seen=a ignore=- touch=t(a) |  | ',
+		'touch-ended/remaining': 'down(x,inside=-) seen=a ignore=- touch=t(a) |  | ',
+		'touch-hold-elapsed': 'down(x,inside=-) seen=a ignore=- touch=t(a) |  | ',
 	},
 	'released/touching': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | ',
@@ -73,6 +91,15 @@ export const touchingRows: {
 		'touch-moved/far': 'released(x,within=-) seen=a ignore=- |  | dragged(t)',
 		'touch-moved/two-fingers': 'released(x,within=-) seen=a ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
+		'pointer-down/sloppy': 'down(y,inside=-) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | press(b)',
+		'pointer-down/other-sloppy': 'idle seen=a ignore=- touch=t(a) | cancel-timer(press-end) | press(b)',
+		'mouse-down': 'released(x,within=-) seen=a ignore=- touch=t(a) |  | ',
+		'mouse-down/inside': 'released(x,within=-) seen=a ignore=- touch=t(a) |  | ',
+		'touch-started/sloppy':
+			'released(x,within=-) seen=a ignore=- watched=u(ab,sloppy=b,keeps,short) | start-timer(touch-hold,1000) | ',
+		'touch-ended': 'released(x,within=-) seen=a ignore=- touch=t(a) |  | ',
+		'touch-ended/remaining': 'released(x,within=-) seen=a ignore=- touch=t(a) |  | ',
+		'touch-hold-elapsed': 'released(x,within=-) seen=a ignore=- touch=t(a) |  | ',
 	},
 	'canceled/touching': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | ',
@@ -95,5 +122,14 @@ export const touchingRows: {
 		'touch-moved/far': 'canceled seen=- ignore=- |  | dragged(t)',
 		'touch-moved/two-fingers': 'canceled seen=- ignore=- |  | ',
 		'tree-emptied': 'idle seen=- ignore=- | cancel-timer(press-end) | ',
+		'pointer-down/sloppy': 'down(y,inside=-) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | press(b)',
+		'pointer-down/other-sloppy': 'idle seen=- ignore=- touch=t(a) | cancel-timer(press-end) | press(b)',
+		'mouse-down': 'canceled seen=- ignore=- touch=t(a) |  | ',
+		'mouse-down/inside': 'canceled seen=- ignore=- touch=t(a) |  | ',
+		'touch-started/sloppy':
+			'canceled seen=- ignore=- watched=u(ab,sloppy=b,keeps,short) | start-timer(touch-hold,1000) | ',
+		'touch-ended': 'canceled seen=- ignore=- touch=t(a) |  | ',
+		'touch-ended/remaining': 'canceled seen=- ignore=- touch=t(a) |  | ',
+		'touch-hold-elapsed': 'canceled seen=- ignore=- touch=t(a) |  | ',
 	},
 };
