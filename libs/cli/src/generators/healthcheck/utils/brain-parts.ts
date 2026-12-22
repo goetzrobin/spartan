@@ -110,6 +110,12 @@ export const isPopoverTemplate = (tag: TemplateTag) =>
 			name === 'brnPopoverContent' && (kind === 'star' || (tag.name === 'ng-template' && kind !== 'ref')),
 	);
 
+/** The tags of a text that do not stand in an HTML comment. An open mark in a string of TypeScript starts none. */
+export function outsideComments(text: string, tags: readonly TemplateTag[]): TemplateTag[] {
+	const comments = [...text.matchAll(/<!--[\s\S]*?-->/g)].map(({ 0: { length }, index }) => [index, index + length]);
+	return tags.filter((tag) => !comments.some(([start, end]) => start < tag.start && tag.start < end));
+}
+
 /**
  * The 1.x popover templates of a text that hold the brain content of another library, on their element or inside it,
  * each with the name of that library. They must not get the portal and the popup of the popover. A content in a popover
@@ -120,9 +126,7 @@ export function ownPortalsIn(text: string, tags: readonly TemplateTag[]): Readon
 	const rangeOf = (tag: TemplateTag) => ({ tag, end: closeTagStart(text, tag) });
 	const holds = ({ tag, end }: { tag: TemplateTag; end: number }, inner: TemplateTag) =>
 		tag.start < inner.start && inner.start < end;
-	const comments = [...text.matchAll(/<!--[\s\S]*?-->/g)].map(({ 0: { length }, index }) => [index, index + length]);
-	const isComment = (tag: TemplateTag) => comments.some(([start, end]) => start < tag.start && tag.start < end);
-	const written = tags.filter((tag) => !isComment(tag));
+	const written = outsideComments(text, tags);
 	const templates = written.filter(isPopoverTemplate).map(rangeOf);
 	const roots = written.filter(isOwnRoot).map(rangeOf);
 	const templateOf = (content: TemplateTag) => {

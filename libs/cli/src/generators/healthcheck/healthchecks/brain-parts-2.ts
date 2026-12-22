@@ -23,6 +23,7 @@ import {
 	isHelmContent,
 	isOwnRoot,
 	isPopoverTemplate,
+	outsideComments,
 	ownPortalsIn,
 	rewritten,
 } from '../utils/brain-parts';
@@ -94,8 +95,9 @@ export function findBrainParts(
 		...unquotedParts(text, parts),
 	].map((finding) => (isUnclear(component, finding, context.released) ? withoutEdits(finding) : finding));
 	if (typescript) {
-		const inline = scanTemplateTags(text);
-		const files = context.templates.map((template) => ({ ...template, tags: scanTemplateTags(template.text) }));
+		const tagsIn = (template: string) => outsideComments(template, scanTemplateTags(template));
+		const inline = tagsIn(text);
+		const files = context.templates.map((template) => ({ ...template, tags: tagsIn(template.text) }));
 		const tagsOf = (component: ComponentScope | null) =>
 			component === null
 				? [...inline, ...files.flatMap(({ tags }) => tags)]
