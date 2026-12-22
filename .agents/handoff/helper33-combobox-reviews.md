@@ -709,3 +709,87 @@ Commits reviewed: 2de1d7235, 3a5bd95b0 (anchor), c3733656e (migration). No block
 - **Nested combobox in a field:** its input now looks up `BRN_FIELD` above it, where it used to get `null`. If the outer combobox sits in a field, the inner input may pick up that field. I did not trace this further.
 - **Nested chips:** the outer root's `contentChildren` for chips and triggers uses `descendants: true`, so it may also collect the inner combobox's parts. This predates these commits and is untested.
 ```
+
+## Review of `60c2aef7e`
+
+```text
+explicit-state: changes needed
+
+Commit reviewed: `60c2aef7e`. There are no blockers: 2 "should fix" and 4 notes. The main change, `asked` replaced by `text: released`, is right and matches Base UI for an open the parent does not follow.
+
+I bundled the pure model before and after the commit with esbuild and ran event sequences through both. I also ran one small Angular/jsdom script for directive creation order. I did not run vitest, Playwright, nx or ratchet, and the repo is unchanged. Paths are under `/home/user/spartan/libs/brain/combobox-next/src/lib/` unless noted.
+
+## Findings
+
+**1. `model/brn-combobox-closing-text.ts:23-25` with `model/brn-combobox-query.ts:63-65`: `released` does not release the frozen filter. Item 2. Should fix, or record as a difference.**
+- **Hidden state:** whether the close query still applies. After the release the state says `released`, but it still holds `closeQuery: "an"` and filters with it.
+- **Base UI:** it has one field for both. `handleInterruptedReopen` runs `setCloseQuery(null)`. Line 453 (`!open && closeQuery !== null ? closeQuery : inputValue`) then filters the still-closing list with the live text.
+- **Scenario (run in the model):** the popup input holds "an" and the popup is closing. The user types "ch" and the parent does not follow the open.
+  - Ours: `closing "ch" [b] close-query="an" released`, so Banana stays listed.
+  - Base UI, by its source: Cherry.
+- **Reachable:** yes by code reading, with a controlled `[open]` that ignores or delays the open during the exit animation. An uncontrolled popup reopens in the same call.
+- **Not a regression:** the filter behaved the same before. But the commit says it follows Base UI's rule, and the cbx-297 note in `combobox-traces.md:843` does not mention this gap.
+- **Explicit form:** end the frozen query together with the text, for example by moving `closeQuery` into the `untouched` and `left` variants. `released` would then filter with the live text. Composition needs its own check, because Base UI does not write the input value while composing.
+
+**2. `model/brn-combobox-anchor-elements.ts:36, 44-46, 52, 59`: "last registered" is not always "the inner one". Item 2. Should fix the claim or the rule.**
+- **Hidden state:** which element contains which. It is guessed from registration order.
+- **Scenario:** a wrapper component has `<div brnComboboxAnchor><ng-content/></div>` in its template, and the app projects another `brnComboboxAnchor` into it. The script printed this creation order: `outer-plain -> inner-plain -> inner-projected -> outer-in-wrapper`. The outer anchor registers last and wins.
+- **Second case (by reading):** with two sibling anchors, an `@if` that recreates the first one moves the popup to it, although the markup is the same.
+- **Reachable:** yes, from templates. The spec at `brn-combobox-default-anchor.spec.ts:155` covers only two anchors in one template.
+- **Wrong claims:** the test title at `model/brn-combobox-anchor-elements.spec.ts:46`, and "of two nested ones the inner one wins, as before" in `libs/cli/src/generators/healthcheck/migrations/combobox-1x.json:65` and in `migrating-to-2.data.ts:1411` (docs app).
+- **1.x:** it also takes the last anchor created (`setOrigin` in the constructor), so "as before" holds but "inner" does not.
+- **Fix:** say "the one created last", or have the directive report its parent anchor and let the model pick the innermost.
+
+**3. `model/brn-combobox-input.ts:71, 98`: a canceled typing request now loses the clear in more cases. Item 2. Note; engine change needed.**
+- **Hidden state:** whether the request was canceled.
+- **Scenario (run in the model, with the later trigger press):** the parent keeps the text at "an", the user types "ana", and an `openChangeDetails` listener cancels that open. Then the user presses the trigger.
+  - Before the commit: the text was cleared, as in Base UI.
+  - Now: "an" stays and the list stays filtered.
+  - An IME composition that is canceled and then abandoned leaves the same state.
+- **Reachable:** yes by code reading, with a canceling listener and text that still equals the left text or the selected label.
+- **Recorded:** `combobox-traces.md:843` covers it with "a later open", and its reference to `AriaCombobox.tsx:822-836` is right. It no longer says that the text must still be the left text. With "ana" accepted, Base UI keeps it too.
+- **Explicit form:** the popover reports a canceled open request back to the combobox, and only an uncanceled one releases the text.
+
+**4. `model/brn-combobox-anchor-elements.ts:59`: of two input groups, the last now wins instead of the first. Note.**
+- The commit message does not mention this change, and no Base UI line is given for it.
+- **Scenario:** nested `brnComboboxInputGroup` elements used to anchor to the outer one and now anchor to the inner one.
+- **Reachable:** yes, but unusual. No directive spec has two groups.
+- `ComboboxInputGroup.tsx` is not in the `up` folder, so I could not check which one upstream uses.
+
+**5. `model/brn-combobox-table-starts.test.ts:126-127`: `rowOf` puts two different states in one row. Item 5. Note.**
+- `left` plus an arrow and `released` plus an arrow are both `closing/in-popup-arrow`, but they reopen differently: the first clears the text, the second keeps it.
+- The table row starts only from `left`. The reopening spec checks that there is no clear for `released` plus an arrow, but not the highlight.
+- In the model that highlight is correct: the first filtered item, reason `keyboard`. A separate row would pin it.
+
+**6. `model/brn-combobox-reopening.spec.ts:190-221`: no spec takes the new rule through the directives. Note.**
+- The changed behaviour needs a controlled `[open]` that ignores the typed open and accepts a later one. It is tested only with hand-written model events.
+- The hosts in `brn-combobox-reopen-popup-input.spec.ts` always follow the open.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. The anchor list is in a `brnProgram`, and `anchor()` only derives from it.
+2. **Re-derived modes:** findings 1, 2 and 3. The old event-type guess `asksAnotherWay` is gone.
+3. **Untrue events:** none found. `element-registered` now fits both roles.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** finding 5. The new switches list every kind, with no `default:` and no optional state fields.
+6. **Coordination outside a model:** none found. `positioningAnchor()` keeps a plain fallback order.
+7. **Ratchet:** the commit touches nothing under `tools/`, and I saw no `eslint-disable` in the hunks I read. Three reopening tests were removed or turned around. Their new expectations match Base UI for an open that is not followed, so I do not count that as weakening.
+
+## Checked and fine
+
+- **Not followed, then arrow key, trigger mousedown, input press or autofill:** the text stays, as `setCloseQuery(null)` implies.
+- **An edit that asks for no open** (emptied, or autofill): it still leaves `left`, so a reopen still clears.
+- **Typed, then emptied, then reopened:** this gives `query-changed` with empty text. Base UI's flag also stays true there, and the next close freezes `""` in both. The empty-text note in the earlier review does not apply on this path.
+- **Next close and full hide:** the next close freezes the text again, and a full hide resets it.
+- **Input beside the trigger:** opening and filtering are unchanged. Only the open state's `query` can differ, and it is read only to build the closing text, which matters only for a popup input.
+- **`[anchor]`** still wins over a registered anchor, and an anchor inside the popup is still ignored.
+- **Leftovers:** no use of `asked`, `by-typing` or `anchor-registered` remains in the library or the parity files.
+
+## Not verified
+
+- Base UI was read, not run. That covers the filter result in finding 1 and the cancel case in finding 3.
+- "Reachable" for findings 1 and 3 comes from reading the directives and the popover's controlled branch (`popover-next/src/lib/model/brn-popover-closing.ts:243-250`). I ran no browser.
+- For finding 2 I ran only Angular's creation order with stand-in directives, not the real combobox or its popup position.
+- I did not run the changed specs, typecheck, lint, commitlint or the ratchet report.
+- I read the table test changes only in part (the diff output was cut), so I did not check every changed cell.
+```

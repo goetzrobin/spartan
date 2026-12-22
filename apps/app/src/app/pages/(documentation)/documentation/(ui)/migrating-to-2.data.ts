@@ -1408,7 +1408,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'BrnComboboxAnchor',
 				to: 'BrnComboboxAnchor',
 				by: 'nothing',
-				note: 'Same name and selector (`brnComboboxAnchor`). It places the popup and sets its width; of two nested ones the inner one wins, as before. Without it the popup follows the input group, or the input. The helm chips box is an anchor by itself, so no ref is passed to the content as in shadcn: Angular parts register with their combobox.',
+				note: 'Same name and selector (`brnComboboxAnchor`). It places the popup and sets its width; of two, the one created last wins, as before. Without it the popup follows the input group, or the input. The helm chips box is an anchor by itself, so no ref is passed to the content as in shadcn: Angular parts register with their combobox.',
 			},
 			{
 				id: 'config-auto-highlight',
