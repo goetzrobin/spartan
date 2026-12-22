@@ -61,6 +61,7 @@ This file records the state of the select work for whoever continues it. `pnpm p
 - Round 8 is on main (pull request 198). After it, not yet reviewed: `11917fc3` (selng-22, a controlled sel-353, the
   event `next-press-began`) and the form value in the one-way test. They go with the next unit.
 - `claude/helper32-select-wheel-test` (`dc0ce8fa`): the 1.x wheel test waits for the list to move. For the lead.
+- Round 9: 38 ng-primitives traces that need neither the filter nor virtual scrolling (`*.ngp.spec.ts`), parity 624 of 885. Left open on purpose: typing in a text field inside the popup is taken by the typeahead, as in Base UI (ngsel-28).
 - Next, each waits for something on main:
   1. Trigger rename (engine part included), after helper30's root-102 + B + A. `BrnHandleTrigger.ownerRenamed`,
      `parts.ownerRenamed()`; two or more renames in one go must not count as a reused list. The diff goes to helper30
