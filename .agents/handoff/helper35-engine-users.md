@@ -5,8 +5,8 @@ card, and the popover tests that need no engine change. Popover source is off li
 
 ## Shas
 
-- Last fully gated sha: `efb595a3d`, Playwright included. Pull request 194 merged with main `3272f20d` passed the
-  same checks without Playwright. Item 1 below (`523a5d3ff`) passed its review; its full gate is still running.
+- Last fully gated sha: `c71b081df` (item 1 merged with main `c07c7fcc`), without Playwright. The last Playwright run
+  was on `efb595a3d`.
 - The review texts, unedited: `.agents/handoff/helper35-reviews/`.
 
 ## Sort of the open traces (at main f6574b27, 119 open)
@@ -82,8 +82,13 @@ then "drag".
 
 1. Done: a component that names no policy has the value `'unnamed'`, and `'by-backdrop'` always follows the
    backdrop (`brnRegisteredPressPolicy`). No behaviour change.
-2. Each component names its policy from the table above, with a migration row where a touch user sees a change.
-   "drag" leaves the union with the last one.
+2. Step A, done: `behavior.use` requires `outsidePress` and may be called once per overlay, a second call throws.
+   `behavior.add` is for directives that only add. The policy gets `{ modality, cover }`. Every library names
+   `brnDragOutsidePress`, as before. `brn-popover-library-policies.server.spec.ts` reads the libraries from disk.
+   Step B, next: one commit per group with the policy from the table above, ported tests and a migration row that
+   names `outsidePress: 'intentional'`. Tell the owner of each library first. helper30 asks for three orders: a
+   press outside a select and its popover, a press inside the popover but outside the select, and a trigger that
+   opens on the press. Step C: "drag", `'unnamed'` and `'by-backdrop'` leave the types.
 3. The helm popover forwards `outsidePress`.
 4. A Playwright test that presses a real scrollbar beside an overlay under "sloppy".
 
