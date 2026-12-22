@@ -202,3 +202,11 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
 - **Parity after a merge:** run `pnpm parity --all --update` and `pnpm parity --map`, then commit `PARITY.md`. Taking either side of a `PARITY.md` conflict can bring back a stale autocomplete row, and `pnpm parity --map --check` then fails.
 - **CLI templates from the commit hook:** when helm files change, the commit hook regenerates the CLI templates. Keep that regeneration out of autocomplete commits.
 - **Table cell format:** cells are `state | result | commands`. The fixture prints the reindex as `reordering@N` or `requeried@N`, and an automatic highlight origin as `~auto`.
+
+## The `id` of the root
+
+- `id` on `brnAutocomplete` names the text input. The input alone has it in the page, so `<label for>` reaches the input;
+  the root element has no `id`. Before, a plain `id` was in the page twice.
+- The trigger gets `<id>-trigger`. Both follow an `id` that changes, and an `id` of the input or trigger itself wins.
+- `Element` queries that looked for the root by that `id` now find the input.
+- Same rule as select since pull request 220. Specs: `brn-autocomplete-root-id.spec.ts`.
