@@ -71,6 +71,33 @@ A component that names nothing gets sloppy for both (`utils/popups/interactions/
 - While one open overlay is sloppy for touch and another names "drag", an overlay that reopens during a touch
   is handled in two ways. This ends when "drag" leaves the union.
 
+## Triggers with a `disabled` input
+
+A directive with a `disabled` input takes `[disabled]="x"` away from its element. Where the directive does not
+apply it to the element again, a button stays enabled and nothing reports it. Files are in `libs/brain`,
+`<name>-next/src/lib`. The helm trigger forwards to the brain one.
+
+| Trigger                             | Applied to the element                               | Source                                    | Hole      |
+| ----------------------------------- | ---------------------------------------------------- | ----------------------------------------- | --------- |
+| Tooltip                             | no, only `data-trigger-disabled`                     | `brn-tooltip-trigger.ts:59,72`            | yes       |
+| Hover card                          | no, only `data-disabled`                             | `brn-hover-card-trigger.ts:37,47`         | yes       |
+| Context menu                        | no, only `data-disabled`                             | `brn-context-menu-trigger.ts:73,84`       | yes       |
+| Tabs                                | `aria-disabled`, never `disabled`                    | `brn-tabs-trigger.ts:33,54`               | by design |
+| Popover                             | `disabled` on a button, `aria-disabled` on every one | `brn-popover-trigger.ts:78-79,93`         | no        |
+| Dialog, alert dialog, sheet, drawer | through the popover trigger                          | `brn-dialog.ts:93`                        | no        |
+| Menu                                | `disabled` on a button, else `aria-disabled`         | `brn-menu-trigger.ts:58-59,75`            | no        |
+| Menubar                             | `disabled` on a button, else `aria-disabled`         | `brn-menubar-trigger.ts:36-37,49`         | no        |
+| Navigation menu                     | `disabled` on a button, else `aria-disabled`         | `brn-navigation-menu-trigger.ts:32-33,48` | no        |
+| Select                              | `disabled`, buttons only                             | `brn-select-trigger.ts:55,67`             | no        |
+| Combobox                            | `disabled`, buttons only                             | `brn-combobox-trigger.ts:41,51`           | no        |
+| Autocomplete                        | `disabled`, buttons only                             | `brn-autocomplete-trigger.ts:34,42`       | no        |
+| Accordion                           | `disabled`, buttons only                             | `brn-accordion-trigger.ts:33,49`          | no        |
+| Collapsible                         | `disabled`, buttons only                             | `brn-collapsible-trigger.ts:14,25`        | no        |
+
+Base UI: the tooltip trigger says that it does not disable the element (`TooltipTrigger.tsx:275-279`). The preview
+card trigger has no `disabled` of its own, and the context menu trigger reads only the one of the root
+(`ContextMenuTrigger.tsx:44`).
+
 ## Engine gaps
 
 The red tests are in `.agents/handoff/helper35-engine-tests/`. Gaps 8 to 12 belong to helper30.
