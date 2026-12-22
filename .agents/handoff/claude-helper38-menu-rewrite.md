@@ -24,8 +24,8 @@ Branch `claude/helper38-menu-rewrite`.
 - The list has plain items. A submenu, a checkbox or radio item, a nested menu, `$event` of `(triggered)`, data for the
   template, an output of the trigger, a bound `sideOffset`, a tooltip on the list, a field of a form and a label without a group around it stay
   findings. So does a button with a directive other than `hlmBtn`, `hlmInputGroupButton` and `hlmTooltip`.
-- `hlmTooltip="text"` on the button stays, with its own finding. 2.0 throws for it until a person changes it. The button can
-  then get the tooltip around it, inside the menu.
+- `hlmTooltip="text"` on the button stays, with its own finding. 2.0 throws for it until a person changes it. A tooltip around
+  the button inside the menu works, but both triggers write the `id` of the button, so the open menu loses its accessible name.
 
 ## Proof
 
