@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, type DebugElement, signal, viewChild } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { render } from '@testing-library/angular';
+import { onTestFinished, vi } from 'vitest';
 import { BrnMessageScrollerButton } from './brn-message-scroller-button';
 import { BrnMessageScrollerContent } from './brn-message-scroller-content';
 import { BRN_MESSAGE_SCROLLER_ENGINE, type BrnMessageScrollerEngine } from './brn-message-scroller-engine';
@@ -101,6 +102,13 @@ export function frame(): Promise<void> {
 		requestAnimationFrame(() => {
 			resolve();
 		});
+	});
+}
+
+export function holdTimers(): void {
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
 	});
 }
 

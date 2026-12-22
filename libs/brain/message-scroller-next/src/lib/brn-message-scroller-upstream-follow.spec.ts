@@ -1,6 +1,12 @@
 import { fireEvent } from '@testing-library/angular';
-import { describe, expect, it, vi } from 'vitest';
-import { type FixtureMessage, settle, setup, type SetupOverrides } from './brn-message-scroller-testing.test';
+import { describe, expect, it } from 'vitest';
+import {
+	type FixtureMessage,
+	holdTimers,
+	settle,
+	setup,
+	type SetupOverrides,
+} from './brn-message-scroller-testing.test';
 
 const THREE: readonly FixtureMessage[] = [
 	{ id: 'message-1', height: 80 },
@@ -37,15 +43,13 @@ describe('BrnMessageScroller following against the shadcn message scroller', () 
 	});
 
 	it('follows content growth while autoScroll remains engaged [msc-37]', async () => {
+		holdTimers();
 		const view = await upstream({ autoScroll: true, defaultScrollPosition: 'end' });
 		expect(view.viewport.scrollTop).toBe(140);
 
 		view.host.messages.set(grown(140));
-		view.detectChanges();
-		await vi.waitFor(() => {
-			expect(view.viewport.scrollTop).toBe(200);
-		});
-		view.detectChanges();
+		await settle(view);
+		expect(view.viewport.scrollTop).toBe(200);
 
 		expect(view.getByTestId('root').hasAttribute('data-autoscrolling')).toBe(true);
 	});
