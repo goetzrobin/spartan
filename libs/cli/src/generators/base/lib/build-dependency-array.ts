@@ -1,6 +1,6 @@
 import { type Tree } from '@nx/devkit';
 import { coerce, major } from 'semver';
-import { REWRITE_MAJOR } from '../../../utils/applied-migrations';
+import { majorOfBrain, REWRITE_MAJOR } from '../../../utils/applied-migrations';
 import { getCliPackageVersion, getInstalledPackageVersion } from '../../../utils/version-utils';
 import type { HlmBaseGeneratorSchema } from '../schema';
 import { CN_VERSION, FLOATING_UI_VERSION, NG_ICONS_VERSION, TW_ANIMATE_CSS } from '../versions';
@@ -34,7 +34,8 @@ export function buildDependencyArray(tree: Tree, options: HlmBaseGeneratorSchema
 		dependencies['@ng-icons/lucide'] = NG_ICONS_VERSION;
 	}
 
-	const brainMajor = coerce(dependencies['@spartan-ng/brain'])?.major ?? 0;
+	// The peer range of a library can name an older brain than the workspace has. The higher one stays installed.
+	const brainMajor = Math.max(majorOfBrain(tree) ?? 0, coerce(dependencies['@spartan-ng/brain'])?.major ?? 0);
 	if (brainMajor >= REWRITE_MAJOR && HELM_WITH_FLOATING_UI.includes(options.name)) {
 		dependencies[FLOATING_UI] = FLOATING_UI_VERSION;
 	}

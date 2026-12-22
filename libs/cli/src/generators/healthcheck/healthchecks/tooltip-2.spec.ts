@@ -107,6 +107,19 @@ describe('Names 2.0 does not have', () => {
 		expect(findMultipleSelects(text).map((select) => `\`${select.step}\``)).toEqual([step]);
 	});
 
+	it('says in the health check how to write a multiple select', async () => {
+		const tree: Tree = createTreeWithEmptyWorkspace();
+		writeJson(tree, 'package.json', { dependencies: { '@spartan-ng/brain': '^2.0.0' } });
+		tree.write('app/page.html', '<p></p>\n<hlm-select-multiple></hlm-select-multiple>');
+
+		const { issues, fixable } = await runHealthcheck(tree, removedNames2Healthcheck, '@spartan-ng/helm');
+
+		expect(issues?.map(({ details }) => details)).toEqual([
+			'app/page.html:2 hlm-select-multiple was removed in 2.0. The select has a multiple input, as in Base UI. Fix: write `<hlm-select multiple>` in its place.',
+		]);
+		expect(fixable).toBe(false);
+	});
+
 	it('leaves the code of 2.0 and other elements alone', () => {
 		const templates =
 			'<hlm-sheet [open]="o"></hlm-sheet><hlm-tabs value="a"></hlm-tabs><div brnTabs value="a"></div>' +
