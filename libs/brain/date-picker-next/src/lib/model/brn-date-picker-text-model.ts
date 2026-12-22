@@ -1,5 +1,5 @@
 import type { BrnDecision } from '@spartan-ng/brain/core';
-import type { BrnFormControlChangeReason, BrnFormControlSettle } from '@spartan-ng/brain/form-control-next';
+import type { BrnFormControlChangeReason } from '@spartan-ng/brain/form-control-next';
 import type { BrnPopoverOwnerOpenReason } from '@spartan-ng/brain/popover-next';
 
 export type BrnDatePickerTextState =
@@ -15,10 +15,11 @@ export type BrnDatePickerParsed<Value> =
 
 export type BrnDatePickerOutOfRange = 'refuse' | 'accept';
 
-export type BrnDatePickerTextEvent<Value, Cause> =
+export type BrnDatePickerTextEvent<Cause> =
 	| { readonly type: 'input-focused' }
+	| { readonly type: 'hidden-input-focused' }
 	| { readonly type: 'input-edited'; readonly text: string }
-	| { readonly type: 'input-pressed'; readonly cause: Cause }
+	| { readonly type: 'input-pressed' }
 	| { readonly type: 'arrow-down-pressed'; readonly cause: Cause }
 	| { readonly type: 'enter-pressed'; readonly cause: Cause }
 	| { readonly type: 'input-blurred'; readonly cause: Cause }
@@ -26,13 +27,8 @@ export type BrnDatePickerTextEvent<Value, Cause> =
 	| { readonly type: 'value-changed' }
 	| { readonly type: 'proposal-settled'; readonly taken: boolean }
 	| { readonly type: 'render-passed' }
-	| {
-			readonly type: 'date-picked';
-			readonly value: Value | null;
-			readonly cause: Cause;
-			readonly settle: BrnFormControlSettle;
-	  }
-	| { readonly type: 'pick-settled'; readonly taken: boolean; readonly cause: Cause };
+	| { readonly type: 'date-picked' }
+	| { readonly type: 'pick-settled'; readonly taken: boolean };
 
 export type BrnDatePickerTextOutsideEvent = never;
 
@@ -47,19 +43,21 @@ export type BrnDatePickerTextCommand<Value, Cause> =
 			readonly reason: BrnDatePickerChangeReason;
 			readonly cause: Cause;
 	  }
-	| {
-			readonly type: 'propose-pick';
-			readonly value: Value | null;
-			readonly cause: Cause;
-			readonly settle: BrnFormControlSettle;
-	  }
-	| { readonly type: 'refuse-pick'; readonly settle: BrnFormControlSettle }
 	| { readonly type: 'await-owner' }
-	| { readonly type: 'open-popover'; readonly reason: BrnDatePickerOpenReason; readonly cause: Cause }
-	| { readonly type: 'close-popover'; readonly cause: Cause }
-	| { readonly type: 'close-after-pick'; readonly cause: Cause }
-	| { readonly type: 'focus-input' }
+	| { readonly type: 'focus-control' }
 	| { readonly type: 'prevent-default'; readonly cause: Cause };
+
+export type BrnDatePickerRequest =
+	| { readonly kind: 'none' }
+	| { readonly kind: 'open'; readonly reason: BrnDatePickerOpenReason }
+	| { readonly kind: 'close' }
+	| { readonly kind: 'propose-pick' }
+	| { readonly kind: 'close-after-pick' };
+
+export interface BrnDatePickerTextResult {
+	readonly decision: BrnDecision;
+	readonly request: BrnDatePickerRequest;
+}
 
 export interface BrnDatePickerTextContext<Value> {
 	readonly value: Value | null;
@@ -77,7 +75,9 @@ export interface BrnDatePickerTextContext<Value> {
 export interface BrnDatePickerTextStep<Value, Cause> {
 	readonly state: BrnDatePickerTextState;
 	readonly commands: readonly BrnDatePickerTextCommand<Value, Cause>[];
-	readonly result: BrnDecision;
+	readonly result: BrnDatePickerTextResult;
 }
 
 export const BRN_DATE_PICKER_TEXT_INITIAL: BrnDatePickerTextState = { kind: 'showing' };
+
+export const BRN_DATE_PICKER_NO_REQUEST: BrnDatePickerRequest = { kind: 'none' };

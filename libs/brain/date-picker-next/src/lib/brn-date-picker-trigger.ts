@@ -10,6 +10,7 @@ import {
 	type OnInit,
 } from '@angular/core';
 import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
+import { BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
@@ -77,8 +78,11 @@ export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
 
 	protected readonly _store = inject(BrnDatePickerStore);
 	protected readonly _popover = inject(BrnPopover);
+	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
+	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _unregister = this._store.attach({ kind: 'trigger', item: this._element });
 	private readonly _cell = new BrnPopoverTriggerCell({
-		element: inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
+		element: this._element,
 		disabled: () => this._disabled(),
 		payload: () => undefined,
 		closeDelay: () => 0,
@@ -125,21 +129,24 @@ export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), this._ownId());
-		this._targeted();
+		this._labelled();
 	}
 
 	ngDoCheck(): void {
 		this._cell.rename(this._ownId());
-		this._targeted();
+		this._labelled();
 	}
 
 	ngOnDestroy(): void {
 		this._cell.unregister();
-		if (this._store.triggerRole() === 'the-control') this._store.labelTargetGone();
+		this._unregister();
+		if (this._store.triggerRole() !== 'the-control') return;
+		this._labelable?.send({ type: 'control-id-unregistered', source: this._store.labelSource });
 	}
 
-	private _targeted(): void {
-		if (this._store.triggerRole() === 'the-control') this._store.labelTargets(this._ownId());
+	private _labelled(): void {
+		if (this._store.triggerRole() !== 'the-control') return;
+		this._labelable?.send({ type: 'control-id-registered', source: this._store.labelSource, id: this._ownId() });
 	}
 
 	protected onPointerDown(event: PointerEvent): void {

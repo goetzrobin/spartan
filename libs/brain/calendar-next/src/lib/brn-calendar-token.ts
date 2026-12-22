@@ -48,6 +48,7 @@ export interface BrnCalendarOwner<D> {
 	dateDisabled(): BrnCalendarDateDisabled<D> | undefined;
 	disabled(): boolean;
 	readOnly(): boolean;
+	required(): boolean;
 }
 
 export const BRN_CALENDAR_OWNER = new InjectionToken<BrnCalendarOwner<unknown>>('BrnCalendarOwner');

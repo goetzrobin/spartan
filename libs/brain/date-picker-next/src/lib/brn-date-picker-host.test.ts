@@ -43,6 +43,10 @@ export class BrnTestDatePopup {
 }
 
 export const datePickerImports = [...BrnDatePickerImports, BrnTestDatePopup];
-export const field = (): HTMLInputElement => screen.getByRole<HTMLInputElement>('textbox', { hidden: true });
+export const field = (): HTMLInputElement => {
+	const element = document.querySelector('input[brnDatePickerInput]');
+	if (!(element instanceof HTMLInputElement)) throw new Error('no text field');
+	return element;
+};
 export const dayOf = (date: Date): HTMLElement =>
 	within(screen.getByTestId('popup')).getByRole('button', { name: date.toDateString() });

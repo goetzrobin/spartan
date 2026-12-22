@@ -1,11 +1,12 @@
 import { signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { BrnJalaliDateAdapter, provideDateAdapter } from '@spartan-ng/brain/date-time';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { BrnFormControl, type BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { render, screen } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
-import { provideBrnDatePickerConfig } from '../index';
+import { BRN_DATE_PICKER_PARSE_MISSING, provideBrnDatePickerConfig } from '../index';
 import { at, datePickerImports, editFormat, field, parse } from './brn-date-picker-host.test';
 
 const may = at(2024, 5, 20);
@@ -122,6 +123,37 @@ describe('a typed text and a typed time', () => {
 		expect(field()).not.toHaveAttribute('data-rejected');
 	});
 
+	const jalali = (attributes: string) =>
+		render(`<div brnDatePicker ${attributes}><input brnDatePickerInput aria-label="Date" /></div>`, {
+			imports: datePickerImports,
+			providers: [provideDateAdapter(BrnJalaliDateAdapter)],
+			componentProperties: { nothing: () => null },
+		});
+
+	it('asks for a parse function when the date adapter has dates of its own', async () => {
+		await expect(jalali('')).rejects.toThrow(BRN_DATE_PICKER_PARSE_MISSING);
+	});
+
+	it('takes the parse function of such an adapter', async () => {
+		await jalali('[parse]="nothing"');
+		expect(field()).toHaveValue('');
+	});
+
+	it('stays invalid when the field is visited again, until the text changes', async () => {
+		await picker('');
+		await typed('nope');
+		await left();
+		await vi.waitFor(() => expect(field()).toHaveAttribute('data-rejected'));
+		field().focus();
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(field()).toHaveAttribute('aria-invalid', 'true');
+		await userEvent.keyboard('{End}s');
+		await vi.waitFor(() => expect(field()).not.toHaveAttribute('aria-invalid'));
+		await userEvent.keyboard('{Enter}');
+		await vi.waitFor(() => expect(field()).toHaveAttribute('aria-invalid', 'true'));
+		expect(field()).toHaveValue('nopes');
+	});
+
 	it('takes another time on the same day', async () => {
 		const changed = vi.fn();
 		const hours = (date: Date): string => `${date.getHours()}:00`;
@@ -217,6 +249,7 @@ describe('the keys and buttons of the field', () => {
 		const open = signal(false);
 		await picker('[openOnClick]="open()"', { open });
 		await userEvent.click(field());
+		await new Promise((resolve) => setTimeout(resolve, 50));
 		expect(screen.queryByTestId('popup')).toBeNull();
 		await userEvent.keyboard('{ArrowDown}');
 		await screen.findByTestId('popup');
@@ -248,6 +281,7 @@ describe('the keys and buttons of the field', () => {
 		});
 		field().focus();
 		await userEvent.keyboard('{ArrowDown}');
+		await new Promise((resolve) => setTimeout(resolve, 50));
 		expect(screen.queryByTestId('popup')).toBeNull();
 		expect(field()).toHaveAttribute('readonly');
 		expect(screen.getByRole('button', { name: 'Clear date' })).toBeDisabled();

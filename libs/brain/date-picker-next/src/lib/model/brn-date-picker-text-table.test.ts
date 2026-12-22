@@ -1,4 +1,5 @@
 import type {
+	BrnDatePickerRequest,
 	BrnDatePickerTextCommand,
 	BrnDatePickerTextContext,
 	BrnDatePickerTextEvent,
@@ -7,7 +8,7 @@ import type {
 import { nextBrnDatePickerText } from './brn-date-picker-text-steps';
 
 type State = BrnDatePickerTextState;
-type Event = BrnDatePickerTextEvent<string, string>;
+type Event = BrnDatePickerTextEvent<string>;
 
 interface Column {
 	readonly event: Event;
@@ -38,8 +39,7 @@ export function textContext(
 const enter = { type: 'enter-pressed', cause: 'enter' } as const;
 const blur = { type: 'input-blurred', cause: 'blur' } as const;
 const mayHeld = { value: 'may' } as const;
-const settle = (): void => undefined;
-const picked = { type: 'date-picked', value: 'july', cause: 'pick', settle } as const;
+const picked = { type: 'date-picked' } as const;
 
 export const BRN_DATE_PICKER_TEXT_STARTS = {
 	showing: { kind: 'showing' },
@@ -56,17 +56,18 @@ export const BRN_DATE_PICKER_TEXT_STARTS = {
 export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 	'input-focused': { event: { type: 'input-focused' }, context: {} },
 	'input-focused/read-only': { event: { type: 'input-focused' }, context: { readOnly: true } },
+	'hidden-input-focused': { event: { type: 'hidden-input-focused' }, context: {} },
 	'input-edited': { event: { type: 'input-edited', text: 'jun' }, context: {} },
 	'input-edited/disabled': { event: { type: 'input-edited', text: 'jun' }, context: { disabled: true } },
 	'input-edited/read-only': { event: { type: 'input-edited', text: 'jun' }, context: { readOnly: true } },
-	'input-pressed': { event: { type: 'input-pressed', cause: 'click' }, context: {} },
-	'input-pressed/open-on-click': { event: { type: 'input-pressed', cause: 'click' }, context: { openOnClick: true } },
+	'input-pressed': { event: { type: 'input-pressed' }, context: {} },
+	'input-pressed/open-on-click': { event: { type: 'input-pressed' }, context: { openOnClick: true } },
 	'input-pressed/open-on-click-disabled': {
-		event: { type: 'input-pressed', cause: 'click' },
+		event: { type: 'input-pressed' },
 		context: { openOnClick: true, disabled: true },
 	},
 	'input-pressed/open-on-click-read-only': {
-		event: { type: 'input-pressed', cause: 'click' },
+		event: { type: 'input-pressed' },
 		context: { openOnClick: true, readOnly: true },
 	},
 	'arrow-down-pressed': { event: { type: 'arrow-down-pressed', cause: 'down' }, context: {} },
@@ -81,6 +82,7 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 	'enter-pressed/invalid-over-a-value': { event: enter, context: { ...mayHeld, parse: () => ({ kind: 'invalid' }) } },
 	'enter-pressed/out-of-range': { event: enter, context: { inRange: () => false } },
 	'enter-pressed/out-of-range-accepted': { event: enter, context: { inRange: () => false, outOfRange: 'accept' } },
+	'enter-pressed/empty': { event: enter, context: { parse: () => ({ kind: 'empty' }) } },
 	'enter-pressed/read-only': { event: enter, context: { readOnly: true } },
 	'enter-pressed/disabled': { event: enter, context: { disabled: true } },
 	'input-blurred': { event: blur, context: {} },
@@ -107,16 +109,15 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 		context: { ...mayHeld, readOnly: true },
 	},
 	'date-picked': { event: picked, context: {} },
-	'date-picked/none': { event: { ...picked, value: null }, context: { value: 'may' } },
 	'date-picked/disabled': { event: picked, context: { disabled: true } },
 	'date-picked/read-only': { event: picked, context: { readOnly: true } },
-	'pick-settled/taken': { event: { type: 'pick-settled', taken: true, cause: 'pick' }, context: {} },
+	'pick-settled/taken': { event: { type: 'pick-settled', taken: true }, context: {} },
 	'pick-settled/taken-closing': {
-		event: { type: 'pick-settled', taken: true, cause: 'pick' },
+		event: { type: 'pick-settled', taken: true },
 		context: { closeOnSelect: true },
 	},
 	'pick-settled/refused': {
-		event: { type: 'pick-settled', taken: false, cause: 'pick' },
+		event: { type: 'pick-settled', taken: false },
 		context: { closeOnSelect: true },
 	},
 } satisfies Record<string, Column>;
@@ -129,29 +130,30 @@ function told(command: BrnDatePickerTextCommand<string, string>): string {
 		case 'propose-value': {
 			return `propose ${command.value ?? 'none'} by ${command.reason} for ${command.cause}`;
 		}
-		case 'propose-pick': {
-			return `propose picked ${command.value ?? 'none'} for ${command.cause}${settles(command.settle)}`;
-		}
-		case 'refuse-pick': {
-			return `refuse-pick${settles(command.settle)}`;
-		}
-		case 'open-popover': {
-			return `open by ${command.reason} for ${command.cause}`;
-		}
-		case 'close-popover':
-		case 'close-after-pick':
 		case 'prevent-default': {
 			return `${command.type} for ${command.cause}`;
 		}
 		case 'await-owner':
-		case 'focus-input': {
+		case 'focus-control': {
 			return command.type;
 		}
 	}
 }
 
-function settles(answer: (taken: boolean) => void): string {
-	return answer === settle ? ' to the calendar' : ' to nobody';
+function asked(request: BrnDatePickerRequest): string {
+	switch (request.kind) {
+		case 'none': {
+			return '';
+		}
+		case 'open': {
+			return `open by ${request.reason}`;
+		}
+		case 'close':
+		case 'propose-pick':
+		case 'close-after-pick': {
+			return request.kind;
+		}
+	}
 }
 
 export function textRowOf(state: State): string {
@@ -174,5 +176,8 @@ export function textRowOf(state: State): string {
 export function textOutcomeOf(row: TextRow, column: TextColumn): string {
 	const { event, context }: Column = BRN_DATE_PICKER_TEXT_COLUMNS[column];
 	const step = nextBrnDatePickerText(BRN_DATE_PICKER_TEXT_STARTS[row], event, textContext(context));
-	return [textRowOf(step.state), step.result, step.commands.map(told).join(', ')].join(' | ').trimEnd();
+	const commands = step.commands.map(told).join(', ');
+	const request = asked(step.result.request);
+	const shown = [textRowOf(step.state), step.result.decision, commands].join(' | ').trimEnd();
+	return request === '' ? shown : `${shown} | ${request}`;
 }

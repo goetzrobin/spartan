@@ -14,7 +14,7 @@ export class BrnDatePickerValue implements OnDestroy {
 
 	public readonly valueId = inject(BrnIds).next('brn-date-picker-value-');
 	protected readonly _store = inject(BrnDatePickerStore);
-	private readonly _unregister = this._store.registerValue(this.valueId);
+	private readonly _unregister = this._store.attach({ kind: 'value', item: this.valueId });
 
 	ngOnDestroy(): void {
 		this._unregister();

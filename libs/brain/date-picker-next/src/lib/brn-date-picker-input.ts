@@ -6,10 +6,12 @@ import {
 	ElementRef,
 	inject,
 	input,
+	isDevMode,
 	type OnDestroy,
 	type OnInit,
 } from '@angular/core';
 import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
+import { BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
@@ -18,6 +20,12 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { BrnDatePickerStore } from './brn-date-picker-store';
+import type { BrnDatePickerRequest } from './model/brn-date-picker-text-model';
+
+export const BRN_DATE_PICKER_PARSE_MISSING =
+	'BrnDatePickerInput: the text field needs a parse function for your date adapter. ' +
+	'The default one makes a JavaScript Date, which only the native adapter understands. ' +
+	'Fix: set `parse` on the date picker or in provideBrnDatePickerConfig.';
 
 @Directive({
 	selector: 'input[brnDatePickerInput]',
@@ -73,8 +81,9 @@ export class BrnDatePickerInput implements OnInit, DoCheck, OnDestroy {
 
 	protected readonly _store = inject(BrnDatePickerStore);
 	protected readonly _popover = inject(BrnPopover);
+	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
 	private readonly _element: HTMLInputElement = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
-	private readonly _unregister = this._store.registerInput(this._element);
+	private readonly _unregister = this._store.attach({ kind: 'input', item: this._element });
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,
 		disabled: () => this._disabled(),
@@ -97,19 +106,42 @@ export class BrnDatePickerInput implements OnInit, DoCheck, OnDestroy {
 	);
 
 	ngOnInit(): void {
+		if (isDevMode() && !this._store.parses()) throw new Error(BRN_DATE_PICKER_PARSE_MISSING);
 		this._cell.register(this._popover.owner(), this._ownId());
-		this._store.labelTargets(this._ownId());
+		this._labelled();
 	}
 
 	ngDoCheck(): void {
 		this._cell.rename(this._ownId());
-		this._store.labelTargets(this._ownId());
+		this._labelled();
 	}
 
 	ngOnDestroy(): void {
 		this._cell.unregister();
 		this._unregister();
-		this._store.labelTargetGone();
+		this._labelable?.send({ type: 'control-id-unregistered', source: this._store.labelSource });
+	}
+
+	private _labelled(): void {
+		this._labelable?.send({ type: 'control-id-registered', source: this._store.labelSource, id: this._ownId() });
+	}
+
+	private _requested(request: BrnDatePickerRequest, cause: Event): void {
+		switch (request.kind) {
+			case 'none':
+			case 'propose-pick':
+			case 'close-after-pick': {
+				return;
+			}
+			case 'open': {
+				this._popover.send({ type: 'owner-open', reason: request.reason }, cause);
+				return;
+			}
+			case 'close': {
+				this._popover.send({ type: 'owner-close', reason: 'none' }, cause);
+				return;
+			}
+		}
 	}
 
 	protected onFocus(): void {
@@ -121,13 +153,15 @@ export class BrnDatePickerInput implements OnInit, DoCheck, OnDestroy {
 	}
 
 	protected onClick(event: MouseEvent): void {
-		this._store.send({ type: 'input-pressed', cause: event });
+		this._requested(this._store.ask({ type: 'input-pressed' }), event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-		if (event.key === 'ArrowDown') this._store.send({ type: 'arrow-down-pressed', cause: event });
-		if (event.key === 'Enter') this._store.send({ type: 'enter-pressed', cause: event });
+		if (event.key === 'ArrowDown') {
+			this._requested(this._store.ask({ type: 'arrow-down-pressed', cause: event }), event);
+		}
+		if (event.key === 'Enter') this._requested(this._store.ask({ type: 'enter-pressed', cause: event }), event);
 	}
 
 	protected onBlur(event: FocusEvent): void {

@@ -14,6 +14,8 @@ export * from './lib/brn-date-picker-parts';
 export * from './lib/brn-date-picker-runner';
 export * from './lib/brn-date-picker-trigger';
 export * from './lib/brn-date-picker-value';
+export * from './lib/model/brn-date-picker-parts-model';
+export * from './lib/model/brn-date-picker-text-answers';
 export * from './lib/model/brn-date-picker-text-derived';
 export * from './lib/model/brn-date-picker-text-model';
 export * from './lib/model/brn-date-picker-text-steps';

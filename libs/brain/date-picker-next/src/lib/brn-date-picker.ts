@@ -10,6 +10,7 @@ import {
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_POPOVER_ANCHOR_SOURCE, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 import { type BrnDatePickerFormat, type BrnDatePickerParse, injectBrnDatePickerConfig } from './brn-date-picker-config';
+import { provideBrnDatePickerMembers } from './brn-date-picker-members';
 import type { BrnDatePickerOptions } from './brn-date-picker-options';
 import { BrnDatePickerStore, provideBrnDatePickerStore } from './brn-date-picker-store';
 
@@ -51,6 +52,7 @@ function brnDatePickerOptions<D>(): BrnDatePickerOptions<D> {
 			useFactory: brnDatePickerControlOptions,
 		},
 		provideBrnDatePickerStore(brnDatePickerOptions),
+		provideBrnDatePickerMembers(),
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnDatePickerStore },
 		{ provide: BRN_POPOVER_ANCHOR_SOURCE, useExisting: BrnDatePickerStore },
 	],
