@@ -11,7 +11,7 @@ import {
 	type BrnAutocompleteStep,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
-import { brnAutocompleteReindexFlushed } from './brn-autocomplete-reindex';
+import { brnAutocompleteReindexFlushed, brnAutocompleteReindexOwed } from './brn-autocomplete-reindex';
 
 type Inline<Key, Value, Cause> = BrnAutocompleteInline<Key, Value, Cause>;
 type FocusEvent<Key, Value, Cause> = Extract<
@@ -112,7 +112,11 @@ function returned<Key, Value, Cause>(
 			completion: completes ? (rendered[at.index]?.label ?? state.completion) : state.completion,
 			reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED,
 		},
-		brnListHighlightCommands(state.highlight, { ...at, reason: 'none' }, 'none'),
+		brnListHighlightCommands(
+			brnAutocompleteReindexOwed(state.reindex, state.highlight),
+			{ ...at, reason: 'none' },
+			'none',
+		),
 	);
 }
 

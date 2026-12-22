@@ -43,7 +43,10 @@ export function brnAutocompleteRequeried<Key, Value, Cause>(
 	return { ...state, reindex: { kind: 'requeried', reported: reportedIndex(state.reindex, state.highlight) } };
 }
 
-function owedFrom<Key>(pending: BrnAutocompleteReindex, from: BrnListHighlight<Key>): BrnListHighlight<Key> {
+export function brnAutocompleteReindexOwed<Key>(
+	pending: BrnAutocompleteReindex,
+	from: BrnListHighlight<Key>,
+): BrnListHighlight<Key> {
 	return from.kind === 'item' ? { ...from, index: reportedIndex(pending, from) } : from;
 }
 
@@ -54,7 +57,7 @@ export function brnAutocompleteReindexed<Key>(
 	to: BrnListHighlight<Key>,
 	cause: BrnAutocompleteSettleCause,
 ): BrnAutocompleteReindexed<Key> {
-	const owed = owedFrom(pending, from);
+	const owed = brnAutocompleteReindexOwed(pending, from);
 	const settled = { reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED, reportFrom: owed };
 	if (to.kind !== 'item') return settled;
 	switch (cause) {

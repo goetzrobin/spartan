@@ -108,7 +108,7 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 	protected readonly _expanded = computed(() => brnAutocompleteExpanded(this._store.state(), this._popover.isOpen()));
 	protected readonly _focusedEarly = afterNextRender({
 		read: () => {
-			if (this._isActive()) this.onFocus();
+			if (!untracked(this._disabled) && this._isActive()) this.onFocus();
 		},
 	});
 	protected readonly _activeDescendant = computed(() => {
