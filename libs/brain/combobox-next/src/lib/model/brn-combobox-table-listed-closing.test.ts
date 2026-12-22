@@ -40,7 +40,7 @@ export const LISTED_CLOSING_ROWS: Record<'closing/list-rendered', Record<ColumnN
 		'input-value-input-changed': 'closing "Ch" value=Banana [a b*@1/none c d] list-rendered close-query="" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [a b*@1/none c d] user-query list-rendered close-query="" released | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [c] user-query list-rendered close-query="" released | - | input "ch" input-change, report none@-1 none, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [a b*@1/none c d] list-rendered close-query="" | - | input "ch" input-change',
 		'input-edited/empty':
@@ -51,7 +51,7 @@ export const LISTED_CLOSING_ROWS: Record<'closing/list-rendered', Record<ColumnN
 			'closing "Banana" value=Banana [a b*@1/none c d] list-rendered close-query="" released | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [a b*@1/none c d] user-query list-rendered close-query="" released | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [c] user-query list-rendered close-query="" released | - | input "ch" input-change, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] list-rendered close-query="" opening=first | handled | open list-navigation',
 		'key-pressed/up':

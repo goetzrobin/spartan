@@ -244,4 +244,16 @@ describe('combobox reopening before the popup has hidden', () => {
 		const state = after(closing(null, 'Banan'), [typed, picked, left, focused, echoed], given('Banana'));
 		expect(step(state, reopen, given('Banana')).commands).not.toContainEqual(clear);
 	});
+
+	it('filters the closing list by the live text once typing has released the left text', () => {
+		const typed = { type: 'input-edited', value: 'ch', typed: true, composing: false, cause: 'input' } as const;
+		expect(describeState(after(closing(null, 'an'), [typed]))).toContain('[c]');
+	});
+
+	it('highlights the first match when an arrow key reopens after typing released the left text', () => {
+		const typed = { type: 'input-edited', value: 'ch', typed: true, composing: false, cause: 'input' } as const;
+		const { state, commands } = step(after(closing(null, 'an'), [typed, arrowDown]), reopen);
+		expect(brnComboboxHighlighted(state)).toBe('c');
+		expect(commands).not.toContainEqual(clear);
+	});
 });

@@ -61,7 +61,15 @@ export function brnComboboxFilterQuery<Key, Value, Cause>(
 			return brnComboboxTypedQuery(state.value, state.inputValue, state.inputMode, context);
 		}
 		case 'closing': {
-			return state.closeQuery;
+			switch (state.text.kind) {
+				case 'untouched':
+				case 'left': {
+					return state.closeQuery;
+				}
+				case 'released': {
+					return brnComboboxTypedQuery(state.value, state.inputValue, state.inputMode, context);
+				}
+			}
 		}
 	}
 }

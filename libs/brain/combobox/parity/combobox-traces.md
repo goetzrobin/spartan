@@ -1210,7 +1210,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 ### reopening during the close animation
 
 1. `cbx-446` **shows every item when a controlled reopen interrupts a canceled mirrored-selection clear** (browser; covered)
-   `libs/brain/combobox-next/src/lib/brn-combobox-reopen-popup-input.spec.ts`: "shows every item when a controlled reopen interrupts a canceled mirrored-selection clear [cbx-446]".
+   `libs/brain/combobox-next/src/lib/brn-combobox-reopen-parent-input.spec.ts`: "shows every item when a controlled reopen interrupts a canceled mirrored-selection clear [cbx-446]".
    Proof: fails when a mirrored selected label filters the list
    Difference: a text the parent refused while the popup was open does not count as a changed query, so a reopen does not ask to clear the parent's own text; Base UI asks. The query is what filters the list, and a refused text never did.
 2. `cbx-447` **keeps the typed filter when items change afterwards (input outside popup)** (browser; covered)
@@ -1231,10 +1231,10 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 7. `cbx-452` **unfreezes filtering when a controlled open ignores the close request (multiple, input outside popup)** (browser; missing feature)
    No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
 8. `cbx-453` **opens blank when the input only mirrors the selection (single, input inside popup)** (browser; covered)
-   `libs/brain/combobox-next/src/lib/brn-combobox-reopen-popup-input.spec.ts`: "opens blank when the input only mirrors the selection (single, input inside popup) [cbx-453]".
+   `libs/brain/combobox-next/src/lib/brn-combobox-reopen-parent-input.spec.ts`: "opens blank when the input only mirrors the selection (single, input inside popup) [cbx-453]".
    Proof: failed before a reopen cleared the text the interrupted close left in a popup input
 9. `cbx-454` **keeps an input value set in the same batch as a controlled reopen (input inside popup)** (browser; covered)
-   `libs/brain/combobox-next/src/lib/brn-combobox-reopen-popup-input.spec.ts`: "keeps an input value set in the same batch as a controlled reopen (input inside popup) [cbx-454]".
+   `libs/brain/combobox-next/src/lib/brn-combobox-reopen-parent-input.spec.ts`: "keeps an input value set in the same batch as a controlled reopen (input inside popup) [cbx-454]".
    Proof: fails when the reopen is handled before the input value the parent set with it
 10. `cbx-455` **shows every item when selection reopens the popup** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-reopen-closing.spec.ts`: "shows every item when selection reopens the popup [cbx-455]".
@@ -1321,7 +1321,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `libs/brain/combobox-next/src/lib/brn-combobox-reopen-popup-input.spec.ts`: "clears the deferred popup input when reopening during close animation [cbx-486]".
     Proof: failed before a reopen cleared the text the interrupted close left in a popup input
 20. `cbx-487` **does not emit another clear when controlled input is already empty on interrupted close** (browser; covered)
-    `libs/brain/combobox-next/src/lib/brn-combobox-reopen-popup-input.spec.ts`: "does not emit another clear when controlled input is already empty on interrupted close [cbx-487]".
+    `libs/brain/combobox-next/src/lib/brn-combobox-reopen-parent-input.spec.ts`: "does not emit another clear when controlled input is already empty on interrupted close [cbx-487]".
     Proof: fails when every reopen clears the popup input
 21. `cbx-488` **"multiple" clears typed input on close when no selection made** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-multiple-prop.spec.ts`: ""multiple" clears typed input on close when no selection made [cbx-488]".

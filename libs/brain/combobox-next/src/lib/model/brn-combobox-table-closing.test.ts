@@ -30,7 +30,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'input-value-input-changed': 'closing "Ch" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [a b*@1/none c d] user-query close-query="" released | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [c] user-query close-query="" released | - | input "ch" input-change, report none@-1 none, open input-change',
 		'input-edited/autofill': 'closing "ch" value=Banana [a b*@1/none c d] close-query="" | - | input "ch" input-change',
 		'input-edited/empty':
 			'closing "" value=Banana [a b*@1/none c d] pending=input-clear close-query="" | - | input "" input-change, propose null input-clear by input',
@@ -40,7 +40,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 			'closing "Banana" value=Banana [a b*@1/none c d] close-query="" released | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [a b*@1/none c d] user-query close-query="" released | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [c] user-query close-query="" released | - | input "ch" input-change, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] close-query="" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -171,7 +171,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 			'closing "Ch" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) user-query close-query="" released | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [c] pending=item-press(close) user-query close-query="" released | - | input "ch" input-change, report none@-1 none, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" | - | input "ch" input-change',
 		'input-edited/empty':
@@ -182,7 +182,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" released | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) user-query close-query="" released | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [c] pending=item-press(close) user-query close-query="" released | - | input "ch" input-change, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" opening=first | handled | open list-navigation',
 		'key-pressed/up':

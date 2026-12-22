@@ -36,7 +36,7 @@ export const CLOSING_IN_POPUP_UNTOUCHED_ROWS: Record<'closing/in-popup-untouched
 		'input-value-input-changed/same':
 			'closing "Banana" value=Banana [b*@0/none] hidden-in-popup in-popup close-query="an" | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [b*@0/none] user-query in-popup close-query="an" released | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [c] user-query in-popup close-query="an" released | - | input "ch" input-change, report none@-1 none, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [b*@0/none] hidden-in-popup in-popup close-query="an" | - | input "ch" input-change',
 		'input-edited/empty':
@@ -47,7 +47,7 @@ export const CLOSING_IN_POPUP_UNTOUCHED_ROWS: Record<'closing/in-popup-untouched
 			'closing "an" value=Banana [b*@0/none] hidden-in-popup in-popup close-query="an" released | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [b*@0/none] user-query in-popup close-query="an" released | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [c] user-query in-popup close-query="an" released | - | input "ch" input-change, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "an" value=Banana [b*@0/none] hidden-in-popup in-popup close-query="an" opening=first | handled | open list-navigation',
 		'key-pressed/up':

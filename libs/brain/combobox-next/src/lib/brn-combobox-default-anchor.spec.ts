@@ -152,7 +152,7 @@ describe('ComboboxPositioner.test.tsx default anchor on the rewrite', () => {
 		await anchoredTo('trigger');
 	});
 
-	it('uses the inner one of two anchor parts, before the input group around them', async () => {
+	it('uses the last created one of two anchor parts, before the input group around them', async () => {
 		await pressed((host) => {
 			host.layout.set('anchor');
 		});

@@ -43,7 +43,7 @@ describe('combobox anchor elements', () => {
 		expect(brnComboboxAnchorOf({ elements: [a, outer] }, 'in-popup')).toBe('outer');
 	});
 
-	it('takes the anchor part that registered last, so the inner one of two', () => {
+	it('takes the anchor part that was created last, as in 1.x', () => {
 		expect(brnComboboxAnchorOf({ elements: [outer, inner] }, 'beside-trigger')).toBe('inner');
 	});
 
