@@ -67,6 +67,8 @@ type Column =
 	| 'moved/other-finger'
 	| 'released/mouse'
 	| 'released/finger'
+	| 'pointer-cancelled/mouse'
+	| 'moved-unpressed/mouse'
 	| 'cancelled/mouse'
 	| 'cancelled/finger'
 	| 'cancelled/other-finger';
@@ -77,6 +79,8 @@ const columns: Record<Column, BrnDrawerEvent> = {
 	'moved/other-finger': { type: 'swipe-moved', source: otherFinger, pointer: pointer(30, 50) },
 	'released/mouse': { type: 'swipe-released', source: mouse, time: brnMs(2000) },
 	'released/finger': { type: 'swipe-released', source: finger, time: brnMs(2000) },
+	'pointer-cancelled/mouse': { type: 'swipe-pointer-cancelled', source: mouse, time: brnMs(2000) },
+	'moved-unpressed/mouse': { type: 'swipe-moved-unpressed', source: mouse, pointer: pointer(30, 50) },
 	'cancelled/mouse': { type: 'swipe-cancelled', source: mouse },
 	'cancelled/finger': { type: 'swipe-cancelled', source: finger },
 	'cancelled/other-finger': { type: 'swipe-cancelled', source: otherFinger },
@@ -88,6 +92,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'moved/finger': 'pressed | ',
 		'moved/other-finger': 'pressed | ',
 		'released/mouse': 'resting | release-pointer',
+		'pointer-cancelled/mouse': 'resting | release-pointer',
+		'moved-unpressed/mouse': 'resting | release-pointer',
 		'released/finger': 'pressed | ',
 		'cancelled/mouse': 'resting | release-pointer',
 		'cancelled/finger': 'pressed | ',
@@ -98,6 +104,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'moved/finger': 'drifting | ',
 		'moved/other-finger': 'pressed | ',
 		'released/mouse': 'pressed | ',
+		'pointer-cancelled/mouse': 'pressed | ',
+		'moved-unpressed/mouse': 'pressed | ',
 		'released/finger': 'resting | ',
 		'cancelled/mouse': 'pressed | ',
 		'cancelled/finger': 'resting | ',
@@ -108,6 +116,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'moved/finger': 'swiping | ',
 		'moved/other-finger': 'drifting | ',
 		'released/mouse': 'drifting | ',
+		'pointer-cancelled/mouse': 'drifting | ',
+		'moved-unpressed/mouse': 'drifting | ',
 		'released/finger': 'resting | ',
 		'cancelled/mouse': 'drifting | ',
 		'cancelled/finger': 'resting | ',
@@ -118,6 +128,8 @@ const table: Record<Row, Record<Column, string>> = {
 		'moved/finger': 'swiping | ',
 		'moved/other-finger': 'swiping | ',
 		'released/mouse': 'swiping | ',
+		'pointer-cancelled/mouse': 'swiping | ',
+		'moved-unpressed/mouse': 'swiping | ',
 		'released/finger': 'resting | ',
 		'cancelled/mouse': 'swiping | ',
 		'cancelled/finger': 'resting | ',

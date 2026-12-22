@@ -61,7 +61,7 @@ export class BrnDrawerSwipeEvents {
 			return;
 		}
 		this._drawer.send({
-			type: brnPrimaryButtonHeld(event.buttons) ? 'swipe-moved' : 'swipe-moved-released',
+			type: brnPrimaryButtonHeld(event.buttons) ? 'swipe-moved' : 'swipe-moved-unpressed',
 			source: brnDrawerPointerSource(event),
 			pointer: brnDrawerPointerSample(event),
 		});

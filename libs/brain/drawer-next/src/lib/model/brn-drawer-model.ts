@@ -143,7 +143,7 @@ export type BrnDrawerEvent =
 			readonly pointer: BrnDrawerPointerSample;
 	  }
 	| {
-			readonly type: 'swipe-moved-released';
+			readonly type: 'swipe-moved-unpressed';
 			readonly source: BrnDrawerSwipeSource;
 			readonly pointer: BrnDrawerPointerSample;
 	  }

@@ -62,7 +62,7 @@ export function brnDrawerSwipeMovement(state: BrnDrawerState, context: BrnDrawer
 		return BRN_DRAWER_NO_OFFSET;
 	}
 	const vertical = context.swipeDirection === 'down' || context.swipeDirection === 'up';
-	if (!vertical || context.snapPoints.length === 0) {
+	if (!vertical || context.snapPoints.length === 0 || !brnDrawerSwiping(state)) {
 		return state.offset;
 	}
 	const base = brnDrawerActiveResolved(state, context)?.offset ?? 0;

@@ -21,14 +21,17 @@ A family (`it.each`, `describe.for`) is one line.
 
 Differences from Base UI, each with a test of what we do in `brn-drawer-differences.spec.ts`:
 
-- A horizontal drawer with snap points dismisses once the drag ends past half the popup, also when the drag came back
-  by more than 10px. Base UI cancels that dismissal (`useSwipeDismiss.ts:695-702`).
+- A horizontal drawer with snap points dismisses once the drag ends past half the popup. Base UI cancels that dismissal
+  on any backward move, but only when the first move that took the axis was already 10px or more
+  (`useSwipeDismiss.ts:114-124`, `687-702`). The same drag would then close or stay open by how often the pointer
+  reports, so ours goes by where the drag ends.
 - A down or up drawer whose snap points are all invalid dismisses only toward its swipe direction. Base UI takes both
-  directions as soon as snap points are listed (`DrawerViewport.tsx:146-149`), so a drag the other way dismisses too.
+  directions as soon as snap points are listed (`DrawerViewport.tsx:146-149`), so a down drawer closes when it is pulled
+  up. Without a usable snap point ours acts as a drawer without snap points.
 - A drag of such a drawer that never took its axis dismisses past half the popup. Base UI keeps its 40px default there
-  (`useSwipeDismiss.ts:34`).
+  (`useSwipeDismiss.ts:34`, `185-188`, `446-452`). Ours keeps one threshold for every drag of a drawer.
 - An up drawer resists an overdrag past its fully open edge like a down one. Base UI resists it only for down
-  (`DrawerViewport.tsx:300`).
+  (`DrawerViewport.tsx:300`). The two are mirror images, and without it an up drawer leaves its edge.
 
 # Base UI drawer tests
 

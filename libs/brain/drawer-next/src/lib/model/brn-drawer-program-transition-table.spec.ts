@@ -62,7 +62,7 @@ type Column =
 	| 'snap-point-requested'
 	| 'swipe-pressed'
 	| 'swipe-moved'
-	| 'swipe-moved-released'
+	| 'swipe-moved-unpressed'
 	| 'swipe-released'
 	| 'swipe-pointer-cancelled'
 	| 'swipe-cancelled'
@@ -89,7 +89,7 @@ const columns: Record<Column, BrnDrawerProgramEvent> = {
 	'snap-point-requested': { type: 'snap-point-requested', value: 1 },
 	'swipe-pressed': { type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: pointer(0, 10) },
 	'swipe-moved': { type: 'swipe-moved', source: mouse, pointer: pointer(30, 50) },
-	'swipe-moved-released': { type: 'swipe-moved-released', source: mouse, pointer: pointer(30, 50) },
+	'swipe-moved-unpressed': { type: 'swipe-moved-unpressed', source: mouse, pointer: pointer(30, 50) },
 	'swipe-released': { type: 'swipe-released', source: mouse, time: brnMs(2000) },
 	'swipe-pointer-cancelled': { type: 'swipe-pointer-cancelled', source: mouse, time: brnMs(2000) },
 	'swipe-cancelled': { type: 'swipe-cancelled', source: mouse },
@@ -118,7 +118,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'snap-point-requested': 'asking resting | ask-snap-point-change',
 		'swipe-pressed': 'settled pressed | capture-pointer',
 		'swipe-moved': 'settled resting | ',
-		'swipe-moved-released': 'settled resting | ',
+		'swipe-moved-unpressed': 'settled resting | ',
 		'swipe-released': 'settled resting | ',
 		'swipe-pointer-cancelled': 'settled resting | ',
 		'swipe-cancelled': 'settled resting | ',
@@ -145,7 +145,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'snap-point-requested': 'asking resting | ',
 		'swipe-pressed': 'asking resting | ',
 		'swipe-moved': 'asking resting | ',
-		'swipe-moved-released': 'asking resting | ',
+		'swipe-moved-unpressed': 'asking resting | ',
 		'swipe-released': 'asking resting | ',
 		'swipe-pointer-cancelled': 'asking resting | ',
 		'swipe-cancelled': 'asking resting | ',
@@ -172,7 +172,7 @@ const table: Record<Row, Record<Column, string>> = {
 		'snap-point-requested': 'asking resting | ',
 		'swipe-pressed': 'asking resting | ',
 		'swipe-moved': 'asking resting | ',
-		'swipe-moved-released': 'asking resting | ',
+		'swipe-moved-unpressed': 'asking resting | ',
 		'swipe-released': 'asking resting | ',
 		'swipe-pointer-cancelled': 'asking resting | ',
 		'swipe-cancelled': 'asking resting | ',
@@ -271,7 +271,7 @@ describe('BrnDrawer program transition table', () => {
 				'swipe-close-answered',
 				'swipe-moved',
 				'swipe-moved-other-button',
-				'swipe-moved-released',
+				'swipe-moved-unpressed',
 				'swipe-pressed',
 				'swipe-released',
 				'swipe-pointer-cancelled',

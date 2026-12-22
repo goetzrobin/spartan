@@ -43,10 +43,17 @@ function released(context: BrnDrawerContext, path: readonly Point[]): string {
 }
 
 describe('BrnDrawer drags that differ from Base UI on purpose', () => {
-	it('dismisses a horizontal drawer with snap points past its threshold after a reversal, which Base UI cancels (useSwipeDismiss.ts:695-702)', () => {
+	it('dismisses a horizontal drawer with snap points past its threshold after a reversal, which Base UI cancels by the size of the first move (useSwipeDismiss.ts:687-702)', () => {
 		const right: BrnDrawerContext = { ...base, swipeDirection: 'right' };
 		expect(
 			released(right, [
+				[150, 0],
+				[120, 0],
+			]),
+		).toBe('dismissing');
+		expect(
+			released(right, [
+				[5, 0],
 				[150, 0],
 				[120, 0],
 			]),
@@ -59,7 +66,7 @@ describe('BrnDrawer drags that differ from Base UI on purpose', () => {
 		expect(released(invalid, [[0, 120]])).toBe('dismissing');
 	});
 
-	it('holds an unowned drag of that drawer to half the popup, where Base UI dismisses past 40px (useSwipeDismiss.ts:34)', () => {
+	it('holds an unowned drag of that drawer to half the popup, where Base UI dismisses past 40px (useSwipeDismiss.ts:34, 185-188)', () => {
 		const invalid: BrnDrawerContext = { ...base, snapPoints: ['none'], defaultSnapPoint: null };
 		expect(released(invalid, [[150, 60]])).toBe('resting');
 		expect(released(invalid, [[150, 101]])).toBe('dismissing');

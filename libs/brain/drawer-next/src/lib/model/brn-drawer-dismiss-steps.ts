@@ -102,7 +102,7 @@ export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDra
 			return touchUnlistened(frameAbandoned({ state: { kind: 'destroyed' }, commands: [] }));
 		}
 		case 'swipe-moved':
-		case 'swipe-moved-released':
+		case 'swipe-moved-unpressed':
 		case 'swipe-released':
 		case 'swipe-pointer-cancelled':
 		case 'swipe-cancelled':
@@ -148,7 +148,7 @@ export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: Br
 		case 'snap-point-requested':
 		case 'swipe-pressed':
 		case 'swipe-moved':
-		case 'swipe-moved-released':
+		case 'swipe-moved-unpressed':
 		case 'swipe-released':
 		case 'swipe-pointer-cancelled':
 		case 'swipe-cancelled':
@@ -197,7 +197,7 @@ export function dismissed(state: Dismissed, event: BrnDrawerEvent): BrnDrawerSte
 		}
 		case 'swipe-pressed':
 		case 'swipe-moved':
-		case 'swipe-moved-released':
+		case 'swipe-moved-unpressed':
 		case 'swipe-released':
 		case 'swipe-pointer-cancelled':
 		case 'swipe-cancelled':
