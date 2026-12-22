@@ -5,7 +5,7 @@ scroller, questionnaire, composite, command.
 
 ## State
 
-- Gated: the last commit of this branch, as the final report to the lead names it. Main is merged up to `c573d230`.
+- Gated: the last commit of this branch, as the final report to the lead names it. Main is merged up to `fd41ae62`.
 - No red or parked tests.
 
 ## Sort of the 53 open traces
@@ -30,6 +30,12 @@ scroller, questionnaire, composite, command.
 ## Queue
 
 Nothing of this branch is left. The scroll area traces above wait for PR 148 and the owner.
+
+## Reviews
+
+Full texts in `helper36-reviews/`: `branch-review-1` (at `e07e62ea`) and `branch-review-2` (at `1f921efb`) read the whole
+branch; `review-1` (`c4587e3d`), `review-2` (`0549abd9`) and `review-3` (`2923daef`, a fresh agent) read the drawer drag;
+`review-4` reads what came after `2923daef`.
 
 ## Gotchas
 
