@@ -13,11 +13,16 @@ export type HlmCalendarNavLayout = 'around' | 'after';
 
 export type HlmCalendarWeekdayFormat = 'two-letters' | 'narrow' | 'short';
 
+/** The calendar the texts are named in. It goes with the date adapter that counts in the same calendar. */
+export type HlmCalendarSystem = 'gregory' | 'buddhist' | 'ethiopic' | 'hebrew' | 'islamic-umalqura';
+
 export interface HlmCalendarText {
 	/** A label, native selects for the month, the year or both, or a button that opens the year and month views. */
 	readonly captionLayout: HlmCalendarCaptionLayout;
 	/** The locale of the month, weekday and day names. */
 	readonly locale: string;
+	/** The calendar the months and years are named in. Provide the date adapter of the same calendar. */
+	readonly calendar: HlmCalendarSystem;
 	/** How a weekday is named in the header: its first two letters, or the narrow or short name of the locale. */
 	readonly weekdayFormat: HlmCalendarWeekdayFormat;
 	/** The numbering system of the numbers. Not set: Latin digits, and the digits of the locale in its texts. */
@@ -56,6 +61,7 @@ const HLM_CALENDAR_DEFAULTS: HlmCalendarConfig = {};
 const HLM_CALENDAR_TEXT_DEFAULTS: HlmCalendarText = {
 	captionLayout: 'label',
 	locale: 'en-US',
+	calendar: 'gregory',
 	weekdayFormat: 'two-letters',
 	numerals: undefined,
 	navLabel: 'Navigation bar',
@@ -82,6 +88,7 @@ export function provideHlmCalendarConfigLayer(): Provider {
 export interface HlmCalendarTextInputs {
 	readonly captionLayout: () => HlmCalendarCaptionLayout | undefined;
 	readonly locale: () => string | undefined;
+	readonly calendar: () => HlmCalendarSystem | undefined;
 	readonly weekdayFormat: () => HlmCalendarWeekdayFormat | undefined;
 	readonly numerals: () => HlmCalendarNumerals | undefined;
 	readonly labels: () => Partial<HlmCalendarLabels> | undefined;
@@ -96,6 +103,7 @@ export function injectHlmCalendarSettings(inputs: HlmCalendarTextInputs): HlmCal
 	const text: HlmCalendarText = {
 		captionLayout: config.captionLayout ?? HLM_CALENDAR_TEXT_DEFAULTS.captionLayout,
 		locale: config.locale ?? HLM_CALENDAR_TEXT_DEFAULTS.locale,
+		calendar: config.calendar ?? HLM_CALENDAR_TEXT_DEFAULTS.calendar,
 		weekdayFormat: config.weekdayFormat ?? HLM_CALENDAR_TEXT_DEFAULTS.weekdayFormat,
 		numerals: config.numerals ?? HLM_CALENDAR_TEXT_DEFAULTS.numerals,
 		navLabel: config.navLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.navLabel,
@@ -111,6 +119,7 @@ export function injectHlmCalendarSettings(inputs: HlmCalendarTextInputs): HlmCal
 	return {
 		captionLayout: computed(() => inputs.captionLayout() ?? text.captionLayout),
 		locale: computed(() => inputs.locale() ?? text.locale),
+		calendar: computed(() => inputs.calendar() ?? text.calendar),
 		weekdayFormat: computed(() => inputs.weekdayFormat() ?? text.weekdayFormat),
 		numerals: computed(() => inputs.numerals() ?? text.numerals),
 		navLabel: computed(() => inputs.labels()?.navLabel ?? text.navLabel),
