@@ -17,6 +17,7 @@ export interface BrnSliderLayout {
 	readonly max: number;
 	readonly orientation: BrnOrientation;
 	readonly direction: BrnTextDirection;
+	readonly inverted: boolean;
 	readonly alignment: BrnSliderThumbAlignment;
 	readonly thumbs: readonly BrnSliderThumbEntry[];
 	readonly controlSize: BrnSliderSize | null;
@@ -58,6 +59,11 @@ function layerOf(index: number, active: number | null, lastUsed: number | null, 
 	return null;
 }
 
+function startSide(layout: BrnSliderLayout): string {
+	if (layout.orientation === 'vertical') return layout.inverted ? 'top' : 'bottom';
+	return layout.inverted ? 'inset-inline-end' : 'inset-inline-start';
+}
+
 export function brnSliderThumbStyle(
 	layout: BrnSliderLayout,
 	index: number,
@@ -68,14 +74,14 @@ export function brnSliderThumbStyle(
 	const inset = layout.alignment !== 'center';
 	if (position === null && !inset) return BRN_SLIDER_HIDDEN_STYLE;
 	const vertical = layout.orientation === 'vertical';
-	const rtl = layout.direction === 'rtl';
+	const fromRight = (layout.direction === 'rtl') !== layout.inverted;
 	const start = `${position ?? 0}%`;
 	const range = layout.values.length > 1;
 	return {
 		position: 'absolute',
-		[vertical ? 'bottom' : 'inset-inline-start']: inset ? 'var(--position)' : start,
+		[startSide(layout)]: inset ? 'var(--position)' : start,
 		[vertical ? 'left' : 'top']: '50%',
-		translate: `${(vertical || !rtl ? -1 : 1) * 50}% ${(vertical ? 1 : -1) * 50}%`,
+		translate: `${(vertical || !fromRight ? -1 : 1) * 50}% ${(vertical && !layout.inverted ? 1 : -1) * 50}%`,
 		'z-index': layerOf(index, active, lastUsed, range),
 		'--position': inset ? start : null,
 		visibility: inset && position === null ? 'hidden' : null,
@@ -108,7 +114,8 @@ export function brnSliderIndicatorStyle(layout: BrnSliderLayout): BrnSliderStyle
 		[vertical ? 'width' : 'height']: 'inherit',
 		'--start-position': inset ? startValue : null,
 		'--relative-size': inset && range ? sizeValue : null,
-		[vertical ? 'bottom' : 'inset-inline-start']: offsetOf(range, inset, startValue),
+		[startSide(layout)]: offsetOf(range, inset, startValue),
+		'margin-inline-start': layout.inverted && !vertical ? 'auto' : null,
 		[vertical ? 'height' : 'width']: lengthOf(range, inset, startValue, sizeValue),
 	};
 }

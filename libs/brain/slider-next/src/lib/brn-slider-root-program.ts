@@ -73,6 +73,7 @@ export function brnSliderContextOf(
 		rangeDrag: settings.rangeDrag(),
 		orientation: settings.orientation(),
 		direction,
+		inverted: settings.inverted(),
 		disabled,
 	};
 }

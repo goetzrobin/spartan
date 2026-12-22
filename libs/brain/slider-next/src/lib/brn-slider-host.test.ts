@@ -29,6 +29,7 @@ type Value = BrnSliderNumericValue | null;
 			[thumbCollisionBehavior]="collision()"
 			[thumbAlignment]="alignment()"
 			[rangeDrag]="rangeDrag()"
+			[inverted]="inverted()"
 			[disabled]="disabled()"
 			[format]="format()"
 			[locale]="locale()"
@@ -67,6 +68,7 @@ export class BrnTestSlider {
 	public readonly collision = signal<BrnSliderThumbCollision | undefined>(undefined);
 	public readonly alignment = signal<BrnSliderThumbAlignment | undefined>(undefined);
 	public readonly rangeDrag = signal<BrnSliderRangeDrag | undefined>(undefined);
+	public readonly inverted = signal<boolean | undefined>(undefined);
 	public readonly disabled = signal(false);
 	public readonly format = signal<Intl.NumberFormatOptions | undefined>(undefined);
 	public readonly locale = signal<string | undefined>(undefined);

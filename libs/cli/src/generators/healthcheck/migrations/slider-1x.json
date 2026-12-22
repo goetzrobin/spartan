@@ -100,10 +100,10 @@
 			"kind": "api",
 			"lib": "both",
 			"from": "inverted fills the slider from the other end",
-			"to": "Not available",
+			"to": "inverted, also off by default",
 			"by": "agent",
-			"step": "Drop inverted; for right-to-left text set dir=\"rtl\".",
-			"note": "Base UI has no inverted slider."
+			"step": "No change in the template. For right-to-left text set dir=\"rtl\" instead of inverted.",
+			"note": "Base UI has no inverted slider. It flips the fill, the thumbs, the pointer and the arrow keys along the slider. Page Up, Page Down, Home and End keep their meaning, as in 1.x."
 		},
 		{
 			"id": "thumb-collision",

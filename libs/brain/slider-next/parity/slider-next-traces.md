@@ -20,7 +20,7 @@ thumb and a number[] for a range (`value` controlled, `defaultValue` the start v
 the form control, `valueChangeDetails` (cancelable, with Base UI's `reason` and `activeThumbIndex`) asks before each change
 and reports the start of a drag (`track-press`, then `drag`), `valueCommitted` and `valueCommittedDetails` (with the
 reason) end an interaction. There are no `dragStart` / `dragEnd` outputs (owner decision). Inputs: `min`, `max`, `step`, `largeStep`, `minStepsBetweenValues`, `orientation`,
-`thumbAlignment`, `thumbCollisionBehavior`, `rangeDrag`, `format`, `locale`, `dir`, `disabled`, `name`, `form`, `id`,
+`thumbAlignment`, `thumbCollisionBehavior`, `rangeDrag`, `inverted`, `format`, `locale`, `dir`, `disabled`, `name`, `form`, `id`,
 `aria-labelledby` and `aria-describedby`; a thumb takes `disabled`, `tabIndex`, `getAriaLabel`, `getAriaValueText` and
 the aria attributes.
 
@@ -32,7 +32,9 @@ label part is rendered and its custom id, the active and the last used thumb, th
 reason). The press input owns the ids: `pointer` and `touch-pending` have the pointer, `touch-tracked` the pointer and
 the finger, `touch-started` (with the count of its moves, 0 to 2) and `touch-dragged` the finger of a touch that no
 accepted `pointerdown` came before. The grab is `thumb` (with the offset of the pointer from its middle) or `range`
-(with the value under the pointer at the press, `rangeDrag`). The question is `quiet` or `asking` (the proposal that `valueChangeDetails` announced and whether it was
+(with the value under the pointer at the press, `rangeDrag`). `rangeDrag` is `none` (default), `range` (the indicator moves all thumbs) or
+`only` (so do the thumbs and the keys, and the track does nothing). A range with a disabled thumb cannot be moved, because
+a disabled thumb must not move. The question is `quiet` or `asking` (the proposal that `valueChangeDetails` announced and whether it was
 canceled). The value itself is the form control's, passed in the context, so no fact is stored twice. Events are what the
 directives observe (`control-pressed`, `pointer-moved`, `pointer-released`, `pointer-cancelled`, `control-touched`, `touch-moved`, `touch-ended`, `thumb-key-pressed`,
 `thumb-input-changed`, `thumb-focused`, `thumb-blurred`, `thumb-disabled-changed`, `thumb-registered`,
@@ -1210,8 +1212,8 @@ We have no `dragStart` or `dragEnd` outputs.
    slider-1x:draggable-range).
 9. `ng-sld-9` **draggableRangeOnly drags every thumb together** (browser; covered)
    range-drag. In 2.x this is `rangeDrag="only"` (migration slider-1x:draggable-range).
-10. `ng-sld-10` **inverted fills from the other end** (browser; gap)
-    open. A 1.x feature Base UI does not have (migration slider-1x:inverted). Owner decides.
+10. `ng-sld-10` **inverted fills from the other end** (browser; covered)
+    inverted. `inverted` is off by default; Base UI has none (migration slider-1x:inverted).
 11. `ng-sld-11` **ticks are rendered when showTicks is set** (browser; covered)
     Recorded difference (Base UI wins). 1.x renders the ticks. Base UI has no tick part, its docs render the marks in the app
     (docs, slider/page.mdx:107), and so does ours (migration slider-1x:ticks). Fails when the control renders an

@@ -12,6 +12,7 @@ const INDICATOR = '[data-brn-slider-indicator]';
 export interface BrnSliderAxis {
 	readonly orientation: BrnOrientation;
 	readonly direction: BrnTextDirection;
+	readonly inverted: boolean;
 }
 
 export interface BrnSliderThumbElements {
@@ -33,7 +34,7 @@ export function brnSliderPointOf(
 	return brnPx(axis.orientation === 'vertical' ? event.clientY : event.clientX);
 }
 
-export function brnSliderEdgesOf(element: HTMLElement, axis: BrnSliderAxis): BrnSliderEdges {
+function startEdgesOf(element: HTMLElement, axis: BrnSliderAxis): BrnSliderEdges {
 	const rect = element.getBoundingClientRect();
 	const styles = element.ownerDocument.defaultView?.getComputedStyle(element) ?? null;
 	const read = (border: string, padding: string) => (styles === null ? 0 : offset(styles, border, padding));
@@ -48,6 +49,11 @@ export function brnSliderEdgesOf(element: HTMLElement, axis: BrnSliderAxis): Brn
 	return axis.direction === 'rtl'
 		? { low: brnPx(rect.right - start), high: brnPx(rect.left + end) }
 		: { low: brnPx(rect.left + start), high: brnPx(rect.right - end) };
+}
+
+export function brnSliderEdgesOf(element: HTMLElement, axis: BrnSliderAxis): BrnSliderEdges {
+	const { low, high } = startEdgesOf(element, axis);
+	return axis.inverted ? { low: high, high: low } : { low, high };
 }
 
 export function brnSliderMidpointOf(element: HTMLElement, orientation: BrnOrientation): BrnPx {

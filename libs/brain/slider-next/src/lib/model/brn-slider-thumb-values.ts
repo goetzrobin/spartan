@@ -21,6 +21,17 @@ export const BRN_SLIDER_NAVIGATION_KEYS: readonly string[] = [
 ];
 export const BRN_SLIDER_PAGE_KEYS: readonly string[] = ['PageUp', 'PageDown'];
 
+function isForward(key: string, context: BrnSliderContext): boolean {
+	const vertical = context.orientation === 'vertical';
+	const leftwards = (context.direction === 'rtl') !== (context.inverted && !vertical);
+	const downwards = context.inverted && vertical;
+	return (
+		key === 'PageUp' ||
+		key === (leftwards ? 'ArrowLeft' : 'ArrowRight') ||
+		key === (downwards ? 'ArrowDown' : 'ArrowUp')
+	);
+}
+
 function keyTarget(key: string, shift: boolean, index: number, context: BrnSliderContext): number | null {
 	const { values, step, min, max, minStepsBetweenValues } = context;
 	const value = values[index];
@@ -35,8 +46,7 @@ function keyTarget(key: string, shift: boolean, index: number, context: BrnSlide
 		const before = values[index - 1];
 		return range && before !== undefined ? before + gap : min;
 	}
-	const increase = context.direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
-	const forward = key === 'ArrowUp' || key === 'PageUp' || key === increase;
+	const forward = isForward(key, context);
 	const large = shift || BRN_SLIDER_PAGE_KEYS.includes(key);
 	const rounded = brnSliderRoundToStep(value, step, min);
 	return brnSliderStepped(rounded, large ? context.largeStep : step, forward ? 1 : -1, min, max);
@@ -45,8 +55,7 @@ function keyTarget(key: string, shift: boolean, index: number, context: BrnSlide
 function keyShift(key: string, shift: boolean, context: BrnSliderContext): number {
 	if (key === 'Home') return -Infinity;
 	if (key === 'End') return Infinity;
-	const increase = context.direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
-	const forward = key === 'ArrowUp' || key === 'PageUp' || key === increase;
+	const forward = isForward(key, context);
 	const size = shift || BRN_SLIDER_PAGE_KEYS.includes(key) ? context.largeStep : context.step;
 	return forward ? size : -size;
 }

@@ -209,6 +209,7 @@ export interface BrnSliderContext {
 	readonly rangeDrag: BrnSliderRangeDrag;
 	readonly orientation: BrnOrientation;
 	readonly direction: BrnTextDirection;
+	readonly inverted: boolean;
 	readonly disabled: boolean;
 }
 

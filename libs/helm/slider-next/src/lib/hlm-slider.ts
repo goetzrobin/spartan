@@ -32,6 +32,7 @@ import { provideHlmSliderConfigLayer } from './hlm-slider.token';
 				'thumbAlignment',
 				'thumbCollisionBehavior',
 				'rangeDrag',
+				'inverted',
 				'format',
 				'locale',
 				'dir',

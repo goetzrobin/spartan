@@ -16,6 +16,7 @@ export const BRN_SLIDER_TABLE_CONTEXT: BrnSliderContext = {
 	rangeDrag: 'none',
 	orientation: 'horizontal',
 	direction: 'ltr',
+	inverted: false,
 	disabled: false,
 };
 

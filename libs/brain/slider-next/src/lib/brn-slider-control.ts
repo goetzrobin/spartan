@@ -14,7 +14,6 @@ import {
 import { brnPointerTypeOf, brnPx } from '@spartan-ng/brain/core';
 import {
 	brnSliderActiveElement,
-	type BrnSliderAxis,
 	brnSliderEdgesOf,
 	brnSliderHitsOf,
 	brnSliderPointOf,
@@ -60,15 +59,11 @@ export class BrnSliderControl implements AfterContentInit {
 		brnSliderPrehydrate(this._element, untracked(this._slider.settings.thumbAlignment), this._nonce);
 	}
 
-	private _axis(): BrnSliderAxis {
-		return { orientation: untracked(this._slider.settings.orientation), direction: this._slider.direction() };
-	}
-
 	private _contactOf(
 		target: EventTarget | null,
 		at: { readonly clientX: number; readonly clientY: number },
 	): BrnSliderContact {
-		const axis = this._axis();
+		const axis = this._slider.axis();
 		const thumbs = this._slider.thumbElements();
 		const point = brnSliderPointOf(at, axis);
 		return {
