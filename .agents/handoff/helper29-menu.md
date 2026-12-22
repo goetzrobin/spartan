@@ -77,6 +77,20 @@ From the review of `19a2fbff`, unedited: "`overlay-true-events` only inspects me
 cannot see these calls. The 0 for this model therefore does not show that the contract holds." It is
 about the named driver methods of `brnIndicatorPresence`. The rule is not changed here.
 
+### After round 6
+
+- Filterable menu slice 1 is on a local branch (not pushed), see "Filterable menu" below.
+- helper30's root-102 fix: `BrnOverlayTree.within(popup, node)` also counts the backdrop of an overlay opened
+  inside the popup. Test for the menu: opened by hover with the release still pending, a modal dialog open
+  inside it, the press released on that dialog's backdrop. It must stay open (`press-released-inside`);
+  before the fix it closes with `cancel-open`.
+- helper30's `trigger-press.release: BrnGestureRelease`: check Base UI's `MenuTrigger.tsx:148-230` (it opens on
+  mousedown and closes with `cancel-open` on a mouseup outside) and decide whether the menu sends `'pending'`.
+- Notes of the last review: a column per `BrnMenuListEvent` type in `brn-menu-list-model.spec.ts`; tests for
+  `initialFocus` null, false, element and function on a submenu, and on a popup with a `brnMenuList`.
+- filter-next's `BrnFilterProgram` has the same lint gap as the indicator driver: named methods only
+  (`itemRegistered`, `inputEdited`, `opened`, ...), which `overlay-true-events` does not see.
+
 ### Same as upstream, reported by the round 6 review and kept
 
 - With a `brnMenuList`, a pointer that leaves an item focuses the popup, not the list: Base UI
