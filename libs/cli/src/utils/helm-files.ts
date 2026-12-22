@@ -171,9 +171,20 @@ export function normalizeHelmSource(text: string, importAlias: string): string {
 	return lines.join('\n');
 }
 
-/** A short digest of a helm source, the same for every formatting and import alias of it. */
+const digests = new Map<string, string>();
+
+/**
+ * A short digest of a helm source, the same for every formatting and import alias of it. It is taken once for a text:
+ * each health check asks for the digest of every helm copy.
+ */
 export function helmDigest(text: string, importAlias: string): string {
-	return DIGEST_PREFIX + createHash('sha256').update(normalizeHelmSource(text, importAlias)).digest('hex').slice(0, 16);
+	const key = `${importAlias}\n${text}`;
+	const known = digests.get(key);
+	if (known !== undefined) return known;
+	const hash = createHash('sha256').update(normalizeHelmSource(text, importAlias)).digest('hex');
+	const digest = DIGEST_PREFIX + hash.slice(0, 16);
+	digests.set(key, digest);
+	return digest;
 }
 
 /** Whether a digest was taken with this version of `normalizeHelmSource`. */
