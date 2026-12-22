@@ -118,6 +118,8 @@ export function brnCalendarRequestedPlace<D>(
 		case 'active-asking':
 		case 'arriving':
 		case 'arriving-asking':
+		case 'beyond':
+		case 'beyond-asking':
 		case 'moving-asking':
 		case 'moving':
 		case 'months':
@@ -155,6 +157,8 @@ export function brnCalendarAdopted<D>(state: BrnCalendarState<D>, context: BrnCa
 		case 'active-asking':
 		case 'arriving':
 		case 'arriving-asking':
+		case 'beyond':
+		case 'beyond-asking':
 		case 'moving-asking':
 		case 'months':
 		case 'years':

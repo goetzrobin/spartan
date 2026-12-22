@@ -1,0 +1,114 @@
+explicit-state: changes needed
+
+No blocker. `brnProgram` implements the decided rule, and nothing found is a regression against origin/main. The verdict is "changes needed" because of three "should fix" points in the new code (N1 to N3) and a list of older command lists that the rule exposes (O1 to O10). All paths are under /tmp/claude-0/s/898061016637/scratchpad/prog. I read code only and ran no test. "Verified" means I followed the code path by reading. I also ran a small node copy of the queue logic, and a node script comparing the old and new transition table.
+
+## Findings in the new code
+
+**N1. `failed` is folded into "not taken", so combobox treats a value the form holds as refused.** Should fix. New mapping, verified by reading.
+- Where: `form-control-next/src/lib/model/brn-form-control-outcome.ts:3-16`, `combobox-next/src/lib/brn-combobox-store.ts:78`, and `refused` in `combobox-next/src/lib/model/brn-combobox-selection.ts`.
+- Hidden state: "the change failed, but control and form hold the new value".
+- Sequence, single combobox with `[(inputValue)]` bound: type "Ap", click Apple, the validator throws.
+  - `settle('failed')` becomes `value-settled {taken: false}`, so `refused()` runs and pending is dropped.
+  - The relayed `value-changed Apple` then finds pending `none` and `inputValueGiven`, so it writes no label.
+  - The value is Apple but the input still says "Ap". The success path (`committed`) fills the label even when `inputValue` is given.
+- Without the binding the end result is right, but `inputValueChange` emits "" (the old value's label) and then "Apple".
+- In multiple mode the `clear-query` part of a pick is skipped too.
+- Explicit form: pass the outcome in `value-settled` and give `failed` its own branch, as slider and checkbox group do. The existing spec covers only the unbound case and does not look at `inputValueChange`.
+- On main it was worse: pending stayed stuck.
+
+**N2. The disabled and readonly relays are last in the step that ends a report, and the snapshot that would allow a retry is dropped.** Should fix, low likelihood. New ordering, verified by reading.
+- Where: `form-control-next/src/lib/model/brn-form-control-relay.ts:54-58`, `brn-form-control-reporting.ts` (`brnReportEnded`).
+- The list is `[await-field-render, release-held-write, resume-queue, emit-change, emit-touched, settle-proposal, relay-value, relay-disabled, relay-readonly, report-field-disabled]`.
+- Sequence: the form disables the control in `valueChanges`. Then `settle` throws (`propose` is public), or `relay-value` throws (a user `itemToStringLabel`, or an autocomplete match function).
+  - `relay-disabled` and `report-field-disabled` are skipped.
+  - `told` is gone, so before and after are equal from then on. The governor and `brnField` never hear about the disable, although `control.disabled()` is true.
+- `await-field-render`, `release-held-write` and `resume-queue` were moved to the front for exactly this reason. These relays were not.
+- On main the queued disable was dropped entirely, so this is a gap, not a regression.
+- Explicit form: relay the difference in its own event (a front command like `resume-queue`), or put the relays before `settle` and `relay-value`.
+
+**N3. The migration row `change-listener` is broader than the code.** Should fix, text only. Verified. `libs/cli/src/generators/healthcheck/migrations/forms-1x.json`.
+- "The form hears a change first": not for command. `command-next/src/lib/model/brn-command-steps.ts:112-116` runs `accept-search` (which emits `searchChange` and its details) before `notify-form-change`. For every control, `valueChangeDetails` also fires before the form.
+- "When the form throws … valueChange stays silent": not with `updateOn: 'blur'`. The validator throws from the touch listener, long after `valueChange` was emitted (see O3).
+- Questionnaire items also have a change listener and none of this handling (see O1).
+- True as written:
+  - the held write is taken afterwards, and the last of two wins
+  - a waiting change is refused after a disable
+  - disabling is immediate in `disabled()`
+  - the value is kept on a throw, and the caller gets the error
+  - "differs per component" in 1.x (checkbox and toggle group emit first, switch and slider call the form first)
+
+**N4. Refused OTP cells changed without a need of their own.** Note. Verified.
+- `proposal-settled/refused` in five rows of the OTP table went from `ignored | []` to `accepted | restore-slot`.
+- Only `failed` needs this. A plain refusal already runs the `restore-slot` at the end of `brnInputOtpEntered`, so it now restores twice, which is harmless.
+- The restore targets the focused slot, not the slot that was typed in. If the typed slot has no focus (an autofill, or an event dispatched in code) and the form throws, nothing restores it explicitly and only the binding can correct it. That last part is a suspicion.
+
+**N5. A send from inside the FIRST event's `update` is lost if that update then throws.** Note. Older behaviour, confirmed with the node copy.
+- `send(b)` returned `queued`, then b was dropped by `queue.length = 0` (`core/src/helpers/brn-program.ts`, `finally`).
+- The same send inside a QUEUED event's update survives.
+- The decided rule does not mention this case, and updates are meant to be pure.
+
+## Command lists where a throw skips something needed
+
+All are older than this change and the same on main. All are verified by reading. Paths are in libs/brain.
+
+| | Where | Event that shows it | What is lost | Severity |
+|---|---|---|---|---|
+| O1 | `questionnaire-next/src/lib/model/brn-questionnaire-draft.ts:89-111`, `-item-steps.ts:30,42`, `-settle.ts:54-61`, `-navigation.ts:35,135` | An answer, skip or reset while the item's form throws in `emit-value` | `emit-status` (the state already says `reported`, so it is never sent again), `report-item`, `submit-form`, and on reset the `emit-value` of every later item, whose forms keep their old answers | should fix |
+| O2 | `toast-next/src/lib/model/brn-toast-list.ts:155-180` (`[cancel-timer, notify, await-exit, manage-focus]`) | A toast closes and the app's `onClose` throws | `await-exit`: the toast stays in phase `ending` forever, and focus is not managed. With close-all, every toast is stuck | should fix, most visible |
+| O2b | `toast-next/src/lib/model/brn-toast-steps.ts:84-90` with `brnToastRemoved` | `onRemove` throws while the removal also resumes paused timers | `start-timer` of the other toasts, which then never time out | should fix |
+| O3 | `form-control-next/src/lib/model/brn-form-control-popup.ts:16-26` (`[report-touched, emit-touched, report-field-blurred]`) | `updateOn: 'blur'` with a throwing validator, on blur | The `touched` output and the field's blur. The field keeps its focused state and does not validate on blur. This is the touch counterpart of what the PR fixed for changes | should fix |
+| O4 | `field-next/src/lib/model/brn-form-model.ts:204-207` (`[validate-fields, settle-submit]`), runner `brn-form-cell.ts:77-92` | Submit a `brnForm` where one field's `validate` throws synchronously | `settle-submit`, so neither `prevent-submit` nor `emit-submit` runs. Nothing calls `preventDefault`, and the browser submits the page. Later fields are not validated | should fix, highest impact |
+| O4b | `field-next/src/lib/brn-field-cell.ts` `run-validator` | Same throw | The field stays `validating`. `validator-failed` is only sent for a rejected promise | should fix |
+| O5 | `calendar-next/src/lib/model/brn-calendar-day-steps.ts` (`day-pressed`, Enter/Space): `[propose-change, focus-day, emit-focused-change, emit-month-change]` | Press a day of the next month, the form throws | Focus is not moved, and `focusedDateChange` and `monthChange` are not emitted, although the state moved | should fix |
+| O6 | `combobox-next/.../brn-combobox-selection.ts` (`brnComboboxClearPressed`), `brn-combobox-removal.ts` (chip remove), `autocomplete-next/.../brn-autocomplete-steps.ts:144-152` | Clear, or remove a chip, while the form throws | `focus-input`. After a chip is removed, focus falls to the body | should fix (move it before the proposal) |
+| O7 | `resizable-next/src/lib/model/brn-resizable-moves.ts:142-143`, `-steps.ts:240`, runner `save-layout` | `setItem` throws (quota), or `localStorage` is blocked | Every `panel-resized` report of that step. With blocked storage this happens on each completed layout | should fix |
+| O8 | `dialog-next/src/lib/model/brn-dialog-stack-model.ts` (`[dispose, announce-all-closed]`), `brn-dialog.service.ts:222-227` | The last dialog's content throws in `ngOnDestroy` | `afterAllClosed`. Inside `dispose`, `element.remove()` is also skipped | note |
+| O9 | `collapsible-next/src/lib/model/brn-collapsible-moves.ts:25-35` (mount goes first) | The lazy content's constructor throws | `emit-change` and `measure-panel`: `openChange` is not sent and the panel stays `opening` | note |
+| O10 | `form-control-next/.../brn-form-control-settlement.ts` with `brn-form-control-steps.ts` (`destroyed`); `checkbox-next/.../brn-checkbox-group-steps.ts` (`answered`, `destroyed`) | A `settle` that throws in a list of several refusals | Later refusals, `unmark-label`, or in the group a following `propose-change`, which leaves the group `asked`. Needs a throwing asker | note |
+
+`command-next` with `filter-next` has the same shape: `[propose-value, release-item…, report-highlight]` loses the highlight report when the command's form throws. Note.
+
+**Read and fine, or with nothing that can realistically throw early:**
+- **Form controls:** slider (the ask and propose steps are separate events, so capture and watch still run), select, OTP (`emit-complete` before `submit-form`; outputs do not throw), radio and radio group, checkbox root, switch, toggle, toggle group, pagination.
+- **Overlays:** popover helpers (portal, sizer, reports, focus mover and keeper, trigger cell, links, close watch, nesting, press runner), popover group, menu, context menu, navigation menu lock and scopes, drawer (its pointer capture is unguarded, but it is alone in its list), dialog nesting and ref.
+- **Others:** tabs (guards its outputs), accordion (as O9), scroll area, composite, message scroller, avatar, button, progress and meter, field watchers, binders and display listeners.
+- No library in libs/helm uses `brnProgram`.
+- `OutputEmitterRef.emit` in 21.2.26 passes a listener's error to `ErrorHandler`, so an `emit` only throws if a custom handler does.
+
+## What I checked and found in order
+
+**1. `brnProgram`**
+- The rest of the throwing list is skipped, the state is kept, queued events are stepped, and the error is thrown last.
+- A single error is thrown as itself. Several come as an `AggregateError` in the order thrown.
+- A queued update that throws leaves the state alone and the queue goes on.
+- After dispose the queue is dropped and earlier errors are still thrown.
+- The queue is empty and the program usable after every case.
+- A send from a signal effect is a normal send, or queued if the effect runs inside a command.
+
+**2. Outcome `failed`**
+- It is not lost and not doubled. The `reporting` state and the id guard make a second `change-reported` or `change-governed` a no-op.
+- The group's `settle` runs before the governor's `catch` sends `refused`, so the first answer wins.
+- The order is: form (value stored, error kept), `failed`, `touched`, `relay-value`, held write, next waiting change, then the error to the caller.
+- A form that destroys the control gives `destroyed`, once.
+- `failed` is always reported for a change that the control, and an Angular form, did take. That is by design and documented in the tests. N1 is the place where a consumer reads it wrongly.
+
+**3. Transition table (form control)**
+- 2109 old cells, none removed: 1983 identical, 105 only moved `await-field-render` to the front (needed, and tested by "still reports the next value to its field"), 21 changed by the `reporting` and `resuming` states.
+- 12 new rows and 8 new columns, every row complete, no undecided pair.
+- Slider and checkbox group have `failed` and `destroyed` in every row.
+
+**4. Tests**
+- No assertion was weakened. The two removed `toBe(bound)` checks follow from the new state.
+- These would, by reading, also pass on main, so they are guards and not proof of the change: OTP "does not complete or submit when the form throws", slider "does not commit a key press".
+
+**5. shared-vocabulary.json**
+- Both entries match the unions in `brn-form-control-model.ts`.
+
+## Checklist
+1. Stored state outside the model: none found.
+2. Re-derived modes: N1 (the "failed but held" state is lost in a boolean).
+3. Untrue events: none found. `value-settled {taken: false}` for a held value is the N1 case.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No `default:` and no optional state field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. No baseline, allowlist or disable changed; `shared-vocabulary.json` only grew with the union.

@@ -16,7 +16,16 @@ import {
 	helmMoveOf,
 	type TemplateUse,
 } from '../utils/brain-part-symbols';
-import { BRAIN_PARTS, type BrainPart, type BrainPartFinding, isHelmContent, rewritten } from '../utils/brain-parts';
+import {
+	BRAIN_PARTS,
+	type BrainPart,
+	type BrainPartFinding,
+	isHelmContent,
+	isOwnRoot,
+	isPopoverTemplate,
+	ownPortalsIn,
+	rewritten,
+} from '../utils/brain-parts';
 import { componentOf, importsRewrite, isRewriteReleased } from '../utils/rewrite-files';
 import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
 import { applySheetEdits, findSheetSideMigrations } from './sheet-2';
@@ -94,7 +103,12 @@ export function findBrainParts(
 						...inline.filter(({ start }) => component.start <= start && start < component.end),
 						...files.filter(({ name }) => name === component.templateName).flatMap(({ tags }) => tags),
 					];
-		const templateUse = (part: BrainPart, component: ComponentScope | null) => templateUseOf(tagsOf(component), part);
+		const own = new Map([
+			...ownPortalsIn(text, inline),
+			...files.flatMap(({ text: template, tags }) => [...ownPortalsIn(template, tags)]),
+		]);
+		const templateUse = (part: BrainPart, component: ComponentScope | null) =>
+			templateUseOf(tagsOf(component), part, part.library === 'popover' ? own : new Map());
 		findings.push(...findBrainSymbols(text, parts, { ...context, templateUse }));
 		if (context.released) findings.push(...findBrainSelectors(text, parts, true));
 	}
@@ -105,12 +119,18 @@ export function findBrainParts(
 export const findBrainStyles = (text: string): BrainPartFinding[] =>
 	findBrainSelectors(text, BRAIN_PARTS, false).sort((a, b) => a.start - b.start);
 
-function templateUseOf(tags: readonly TemplateTag[], part: BrainPart): TemplateUse {
+function templateUseOf(
+	tags: readonly TemplateTag[],
+	part: BrainPart,
+	own: ReadonlyMap<TemplateTag, string>,
+): TemplateUse {
 	const contents = tags.filter((tag) => tag.attributes.some((attribute) => isTemplateOf(attribute, part)));
+	const templates = own.size > 0 ? tags.filter(isPopoverTemplate) : [];
 	const isOther = (name: string) => name.startsWith(`brn${part.name}`) && name !== `brn${part.from}`;
 	return {
-		brain: contents.some((tag) => !isHelmContent(tag, part)),
+		brain: contents.some((tag) => !isHelmContent(tag, part) && !own.has(tag)),
 		helm: contents.some((tag) => isHelmContent(tag, part)),
+		own: templates.every((tag) => own.has(tag)) ? [...new Set(templates.flatMap((tag) => own.get(tag) ?? []))] : [],
 		otherParts: tags.some(
 			(tag) =>
 				tag.name === `brn-${part.library}` ||
@@ -150,7 +170,9 @@ function templateParts(
 	{ released, templateName }: BrainPartContext,
 ): BrainPartFinding[] {
 	const tabs = parts.some((part) => part.library === 'tabs');
-	return scanTemplateTags(text).flatMap((tag) =>
+	const tags = scanTemplateTags(text);
+	const own = ownPortalsIn(text, tags);
+	return tags.flatMap((tag) =>
 		tag.attributes.flatMap((attribute) => {
 			const part = parts.find(({ from }) => `brn${from}` === attribute.name);
 			const reference = parts.find(({ from }) => attribute.kind === 'ref' && `brn${from}` === attribute.value);
@@ -176,6 +198,21 @@ function templateParts(
 			}
 			if (part === undefined) return [];
 			const name = `brn${part.to}`;
+			const other = part.library === 'popover' && isPopoverTemplate(tag) ? own.get(tag) : undefined;
+			if (other !== undefined) {
+				const hasClass =
+					/\bclass\s*:/.test(attribute.value ?? '') ||
+					(tag.name === 'ng-template' && tag.attributes.some(({ name, kind }) => name === 'class' && kind !== 'ref'));
+				return report(
+					`becomes *brn${other}Portal with brn${other}Popup`,
+					'That content has a portal and a popup of its own in 2.0',
+					`write *brn${other}Portal and brn${other}Popup on the element with brn${other}Content, in place of that and of ` +
+						`brn${part.from}, import Brn${other}Portal and Brn${other}Popup, ` +
+						(hasClass ? 'put the class of the template on that element, because the portal takes none, ' : '') +
+						(tag.name === 'ng-template' ? 'remove the ng-template, ' : '') +
+						`and remove brnPopover beside brn${other}, which brings its own`,
+				);
+			}
 			if (part.portal !== null && tag.name === 'ng-template') {
 				return report(
 					`becomes *brn${part.portal} with ${name} on one element`,
@@ -185,6 +222,13 @@ function templateParts(
 			}
 			if (attribute.kind !== 'star' || part.portal === null) {
 				return rewrite(name, attribute.raw.replace(attribute.name, name));
+			}
+			if (part.library === 'popover' && isOwnRoot(tag)) {
+				return report(
+					`becomes ${name} with *brn${part.portal} on an element of their own`,
+					'The root on this element brings a popover of its own in 2.0, and the popup would belong to that one',
+					`put ${name} and *brn${part.portal} on a new element around this one, and remove *brn${part.from} here`,
+				);
 			}
 			if (isHelmContent(tag, part)) {
 				const helmPortal = `*hlm${part.portal}`;

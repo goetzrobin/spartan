@@ -24,11 +24,15 @@ import { ExplorerStore } from './explorer-store';
 							<code class="font-mono">{{ inventory() }}</code>
 							parity
 						</span>
-						<span class="text-muted-foreground font-mono text-xs tabular-nums" data-explorer="parity-count">
+						<span
+							class="text-muted-foreground font-mono text-xs tabular-nums"
+							data-explorer="parity-count"
+							data-explorer-count
+						>
 							{{ shown.done }} / {{ shown.total }} done
 						</span>
 					</div>
-					<hlm-progress class="h-1.5" [value]="_percent()" aria-label="Traces done">
+					<hlm-progress class="h-1.5" [value]="_percent()" aria-label="Traces done" data-explorer-count>
 						<hlm-progress-indicator />
 					</hlm-progress>
 				</div>

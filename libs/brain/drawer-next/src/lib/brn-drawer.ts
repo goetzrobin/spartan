@@ -22,7 +22,7 @@ import {
 	brnDrawerRunTarget,
 	brnRunDrawerCommand,
 } from './brn-drawer-runner';
-import { brnDrawerGuardReleaseClicks, brnRunDrawerSwipeAreaCommand } from './brn-drawer-swipe-area-part';
+import { brnDrawerGuardReleaseClicks, brnRunDrawerSwipeAreaCommand } from './brn-drawer-swipe-area-runner';
 import { BRN_DRAWER_ROOT, type BrnDrawerRootRef, type BrnDrawerSnapPointChangeDetails } from './brn-drawer-token';
 import { BrnDrawerTouchArbiter } from './brn-drawer-touch-part';
 import {
@@ -65,15 +65,17 @@ import {
 } from './model/brn-drawer-program';
 import { brnDrawerOwnVisual } from './model/brn-drawer-provider';
 import type { BrnDrawerSnapPoint } from './model/brn-drawer-snap-points';
-import {
-	type BrnDrawerSwipeAreaCommand,
-	type BrnDrawerSwipeAreaContext,
-	type BrnDrawerSwipeAreaEvent,
-	type BrnDrawerSwipeAreaState,
-	brnInitialDrawerSwipeArea,
-	nextBrnDrawerSwipeArea,
+import type {
+	BrnDrawerSwipeAreaCommand,
+	BrnDrawerSwipeAreaContext,
+	BrnDrawerSwipeAreaEvent,
 } from './model/brn-drawer-swipe-area';
 import { brnDrawerSwipeAreaContextOf } from './model/brn-drawer-swipe-area-derived';
+import {
+	type BrnDrawerSwipeAreasState,
+	brnInitialDrawerSwipeAreas,
+	nextBrnDrawerSwipeAreas,
+} from './model/brn-drawer-swipe-areas';
 import {
 	brnDrawerDriverBackdropProgress,
 	brnDrawerDriverMovement,
@@ -186,18 +188,18 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 		brnDrawerSwipeAreaContextOf(this.state(), this._popover.isOpen()),
 	);
 	private readonly _swipeArea = brnProgram<
-		BrnDrawerSwipeAreaState,
+		BrnDrawerSwipeAreasState,
 		BrnDrawerSwipeAreaEvent,
 		BrnDrawerSwipeAreaCommand,
 		null
 	>({
-		initial: brnInitialDrawerSwipeArea(),
-		update: (state, event) => ({ ...nextBrnDrawerSwipeArea(state, event, this._areaContext()), result: null }),
+		initial: brnInitialDrawerSwipeAreas(),
+		update: (state, event) => ({ ...nextBrnDrawerSwipeAreas(state, event, this._areaContext()), result: null }),
 		run: (command) => {
 			brnRunDrawerSwipeAreaCommand(command, this._popover);
 		},
 	});
-	public readonly swipeAreaState = this._swipeArea.state;
+	public readonly swipeAreas = this._swipeArea.state;
 	public readonly swipeDriver = computed(() =>
 		brnDrawerSwipeDriver(this.state(), this._swipeArea.state(), this._areaContext()),
 	);
@@ -234,6 +236,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 						this._parentReport?.opened();
 						this._providerReport?.opened();
 						this.send({ type: 'opened' });
+						this.sendSwipeArea({ type: 'drawer-opened' });
 						return;
 					}
 					case 'announce-closed': {

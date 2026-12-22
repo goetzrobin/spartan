@@ -53,8 +53,9 @@ overwritten, and `pnpm migration-docs --check` fails. A row that one menu has fo
 
 ## The other overlay primitives
 
-The health check in `../healthchecks/tooltip-2.ts` reads `tooltip-1x.json` and only reports. A 1.x tooltip is an
-attribute with a text or a template; `hlmTooltip` alone is the root of 2.0. `../healthchecks/removed-names-2.ts`
+The health check in `../healthchecks/tooltip-2.ts` reads `tooltip-1x.json`. A 1.x tooltip is an attribute
+with a text or a template; `hlmTooltip` alone is the root of 2.0. It rewrites the helm tooltips that surely hold a text
+(`../utils/tooltip-text.ts`) on an element that keeps working (`../utils/tooltip-rewrite.ts`), and reports the others. `../healthchecks/removed-names-2.ts`
 reports names of dialog, sheet, tabs and select that 2.0 does not have and no other check reports.
 
 `tooltip-1x.json`, `dialog-1x.json` and `navigation-menu-1x.json` hold
@@ -125,6 +126,9 @@ reads it yet.
 `carousel-1x.json` lists every intended change from the 1.x carousel (helm only, on embla-carousel-angular)
 to carousel-next (helm only, on embla-carousel). No 1.x test is closed by a row alone: each 1.x test has a
 port in the rewrite (`libs/brain/carousel/parity/carousel-traces.md`). No health check reads it yet.
+
+`date-picker-1x.json` lists every input, output, part and behaviour of the 1.x single date picker that changes in
+date-picker-next. The multiple, range and month-year pickers are not in it yet, and no health check reads it yet.
 
 `calendar-1x.json` holds the behaviour changes from the 1.x calendar to calendar-next that the owner
 accepted. It is not a full map of the 1.x API yet. No 1.x test is closed by a row alone: where a port

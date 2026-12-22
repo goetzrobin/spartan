@@ -7,6 +7,7 @@ const raised = { month: day('2026-03-01'), min: day('2026-08-01') };
 function key(name: string) {
 	return {
 		type: 'key-pressed',
+		repeat: false,
 		key: name,
 		modifiers: [],
 		direction: 'ltr',

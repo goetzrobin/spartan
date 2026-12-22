@@ -5,8 +5,11 @@ card, and the popover tests that need no engine change. Popover source is off li
 
 ## Shas
 
-- Last fully gated sha: `c71b081df` (item 1 merged with main `c07c7fcc`), without Playwright. The last Playwright run
-  was on `efb595a3d`.
+- Last fully gated sha: `258299003` (item 1 and step A, merged with main `ea0a7c4a`), without Playwright. The last
+  Playwright run was on `efb595a3d`. The merges of main
+  `e67a57d2` and of the date picker branch (`efa36447b`, pull request 189), the policy in the model
+  (`brnOpenPressPolicy`) and the policy of the date picker come after it and need the next full gate. The date picker
+  names `brnDragOutsidePress`, which is what it got before, and takes the policy of the popover in step B.
 - The review texts, unedited: `.agents/handoff/helper35-reviews/`.
 
 ## Sort of the open traces (at main f6574b27, 119 open)
@@ -85,6 +88,10 @@ then "drag".
 2. Step A, done: `behavior.use` requires `outsidePress` and may be called once per overlay, a second call throws.
    `behavior.add` is for directives that only add. The policy gets `{ modal, cover }`: the setting as configured, and whether a backdrop is there now. Every library names
    `brnDragOutsidePress`, as before. `brn-popover-library-policies.server.spec.ts` reads the libraries from disk.
+   Blocked, before step B: the open state records `modal` in place of `blocksPage`, so `brnConfiguredModal` goes. Local
+   branch `claude/helper35-modal-field`, not tested; helper30 reviews the diff before the gate.
+   Two navigation menu tests need a quick browser, on main as well: nav-90 fails when a frame comes 20 ms late, and
+   navsrc-6 failed 1 of 6 runs on main.
    Step B, next: one commit per group with the policy from the table above, ported tests and a migration row that
    names `outsidePress: 'intentional'`. Tell the owner of each library first. helper30 asks for three orders: a
    press outside a select and its popover, a press inside the popover but outside the select, and a trigger that

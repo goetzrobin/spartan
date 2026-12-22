@@ -9,6 +9,7 @@ const august = calendarContext({ month: day('2026-08-01') });
 describe('what the calendar model announces for a request under a held month', () => {
 	const key = {
 		type: 'key-pressed',
+		repeat: false,
 		key: 'ArrowRight',
 		modifiers: [],
 		direction: 'ltr',
@@ -190,7 +191,15 @@ describe('a held month that shows two months', () => {
 	it('asks for the window that shows the day a key leaves the last month for', () => {
 		const asked = nextBrnCalendarState<Date, string>(
 			{ kind: 'active', focused: day('2026-05-15'), month: day('2026-04-01') },
-			{ type: 'key-pressed', key: 'PageDown', modifiers: [], direction: 'ltr', date: day('2026-05-15'), cause: 'k' },
+			{
+				type: 'key-pressed',
+				repeat: false,
+				key: 'PageDown',
+				modifiers: [],
+				direction: 'ltr',
+				date: day('2026-05-15'),
+				cause: 'k',
+			},
 			april,
 		);
 		expect(calendarRowOf(asked.state)).toBe('active-asking 2026-05-15 in 2026-04-01 asked 2026-06-15');
@@ -200,7 +209,15 @@ describe('a held month that shows two months', () => {
 	it('moves inside the shown months without asking', () => {
 		const moved = nextBrnCalendarState<Date, string>(
 			{ kind: 'active', focused: day('2026-04-15'), month: day('2026-04-01') },
-			{ type: 'key-pressed', key: 'PageDown', modifiers: [], direction: 'ltr', date: day('2026-04-15'), cause: 'k' },
+			{
+				type: 'key-pressed',
+				repeat: false,
+				key: 'PageDown',
+				modifiers: [],
+				direction: 'ltr',
+				date: day('2026-04-15'),
+				cause: 'k',
+			},
 			april,
 		);
 		expect(calendarRowOf(moved.state)).toBe('moving 2026-05-15 in 2026-04-01 from 2026-04-15');

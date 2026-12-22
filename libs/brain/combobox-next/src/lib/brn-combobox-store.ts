@@ -25,7 +25,7 @@ import {
 	type BrnPopoverAnnouncement,
 	brnDragOutsidePress,
 } from '@spartan-ng/brain/popover-next';
-import { type BrnSelectedValue, brnSelectValues } from '@spartan-ng/brain/select-next';
+import { brnSelectValues, brnSelectedValueOf } from '@spartan-ng/brain/select-next';
 import { brnComboboxContextOf } from './brn-combobox-context';
 import { type BrnComboboxTextField, brnComboboxIsTextField } from './brn-combobox-keys';
 import { BRN_COMBOBOX_OPTIONS, type BrnComboboxOptions } from './brn-combobox-options';
@@ -132,6 +132,9 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		const state = this._program.state();
 		return state.kind !== 'destroyed' && state.inputPlacement === 'in-popup';
 	});
+	public readonly popupSide = computed(() =>
+		this.popover.isOpen() ? (this.popover.api.placement()?.side ?? null) : null,
+	);
 	public readonly selectedValues = computed(() => brnSelectValues(this.control.value()));
 	private readonly _openInput = computed<BrnPressInput | null>(() => {
 		const state = this.popover.api.state();
@@ -230,7 +233,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	}
 
 	public valueChanged(value: unknown): void {
-		this.send({ type: 'value-changed', value: this._valueOf(value, untracked(this.multiple)) });
+		this.send({ type: 'value-changed', value: brnSelectedValueOf(value, untracked(this.multiple)) });
 	}
 
 	public formWritten(): undefined {
@@ -243,7 +246,11 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 
 	public modeChanged(): void {
 		const value = untracked(this.control.value);
-		this.send({ type: 'mode-changed', value: this._valueOf(value, untracked(this._options.multiple)) });
+		this.send({ type: 'mode-changed', value: brnSelectedValueOf(value, untracked(this._options.multiple)) });
+	}
+
+	public inputValueSeeded(value: string): void {
+		this.send({ type: 'input-value-seeded', value });
 	}
 
 	public inputValueInputChanged(value: string): void {
@@ -265,11 +272,6 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	private _relabelled(): readonly BrnComboboxEntry<Item, unknown>[] {
 		const state = untracked(this._program.state);
 		return state.kind === 'destroyed' ? [] : state.entries.map((entry) => brnComboboxEntryOf(entry.key));
-	}
-
-	private _valueOf(value: unknown, multiple: boolean): BrnSelectedValue<unknown> {
-		if (multiple) return { kind: 'multiple', values: brnSelectValues(value) };
-		return { kind: 'single', value: value ?? null };
 	}
 
 	private _announced(announcement: BrnPopoverAnnouncement): void {

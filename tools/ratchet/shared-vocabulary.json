@@ -112,5 +112,29 @@
 		"importFrom": "@spartan-ng/brain/form-control-next",
 		"home": "/libs/brain/form-control-next/src/lib/model/brn-form-control-model\\.ts$",
 		"members": ["emitted", "repeated", "equal", "refused"]
+	},
+	{
+		"name": "BrnFilterValueChangeReason",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/pure/src/filter-model\\.ts$",
+		"members": ["input-change", "input-clear", "clear-press", "popup-close"]
+	},
+	{
+		"name": "BrnFilterFocusSource",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/pure/src/filter-model\\.ts$",
+		"members": ["item", "elsewhere"]
+	},
+	{
+		"name": "BrnFilterPointerExit",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/pure/src/filter-model\\.ts$",
+		"members": ["another-item", "outside"]
+	},
+	{
+		"name": "BrnFilterHighlightFollows",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/pure/src/filter-model\\.ts$",
+		"members": ["position", "key"]
 	}
 ]

@@ -1,0 +1,86 @@
+explicit-state: changes needed
+
+I found no blocker: no state outside a model, no raised baseline, no untrue event, no weakened assertion. There are 3 findings to fix and 7 smaller ones. Everything is from reading the code; I ran nothing, so results that depend on the browser are marked.
+
+Path prefix `DP/` = `/home/user/spartan/libs/brain/date-picker-next/src/lib/`.
+
+## Should fix
+
+**1. The text model never learns that a focused field was disabled.** (MEDIUM/HIGH, checklist 2 and 5)
+- **Where:** `DP/brn-date-picker-store.ts:177` (`disabledChanged()` returns undefined) and `DP/model/brn-date-picker-text-model.ts:18-31` (no event for it).
+- **Sequence A:** type `15/06/2024` and press Enter. The date is taken and the state is `focused`. The app calls `form.disable()` while saving. The field stays `focused`, so it keeps showing the edit format instead of the display format, both while disabled and after re-enabling.
+- **Sequence B:** disable the field while `15/0` is half typed. The state stays `editing "15/0"`. The field shows that text over the real value, with no `data-rejected`, until somebody visits it again.
+- **Confirmed by reading:** only `input-blurred` leaves `focused` or `editing`, and the governor drops the relayed `disabledChanged`. The form-control model handles this same case itself (`brn-form-control-steps.ts`, `settingsChanged` sets focus to `blurred`).
+- **Not run:** that the browser sends no blur here. The repo already relies on it in `brn-checkbox-group-field-focus.spec.ts:32` ("becomes disabled, where no blur follows").
+- **Fix:** add an event such as `field-disabled`, sent from the store's `disabledChanged(true)`. It should go to `showing`, or to `focused: false` for the text-holding states. Add its table column and a browser test.
+
+**2. Without an input group, a popup not opened by the trigger is placed at the first registered part, which can be the hidden clear button.** (MEDIUM, wrong popup placement)
+- **Where:** `DP/brn-date-picker-store.ts:156` (`positioningAnchor()` knows only groups) and `DP/brn-date-picker-parts.ts:138` (the clear button registers as a popover trigger).
+- **Sequence:** `<button brnDatePickerClear>` followed by `<button brnDatePickerTrigger>`, no group and no date. This is the layout of the last test in `brn-date-picker-form.spec.ts`. Open it with `picker.api.open()`, `[open]="true"` or `defaultOpen`. The owner's trigger is null, and `BrnPopoverRegistry.triggerElement(null)` (`brn-popover-registry.ts:191`) returns the first registered element. That is the clear button, which is `hidden` and has an empty rect, so I expect the popup at the page corner.
+- **Same cause:** ArrowDown in the field places the popup at whichever part comes first in the template. The README sentence "or by the trigger or field that opened it when there is no group" is therefore wrong for the field. The migration rows `open-close-methods` and `picker-anchor` send users into this case.
+- **Confirmed by reading:** the anchor choice. **Not run:** the final position on screen.
+- **Fix:** let `positioningAnchor()` fall back to the text field, then the trigger, and never to the clear button. Add tests for `api.open()` and `defaultOpen` with the clear button first.
+
+**3. Typing a date and pressing ArrowDown can drop focus from the calendar.** (MEDIUM, focus)
+- **Where:** `DP/brn-date-picker-input.ts:159-169` together with `libs/brain/calendar-next/src/lib/model/brn-calendar-day-focus.ts:37`.
+- **Sequence:** in a brain template whose first tabbable element is a day (such as `brn-test-date-popup`), type `15/06/2024` and press ArrowDown.
+  1. The popup opens on today's month and focuses today.
+  2. The field's blur runs first and commits June 2024, so the still `pristine` calendar moves to June 2024.
+  3. Today's focus event then arrives and the state becomes `beyond`, with no focus command.
+  4. The next render removes today's button. The popover's focus keeper should put focus on the dialog element, not on a day.
+- **Scope:** the default `hlm-calendar` is not affected, because its previous-month button takes the first focus.
+- **Confirmed by reading:** the model steps. **Suspected:** the visible result.
+- **Test gap:** no test presses ArrowDown with uncommitted text. `old-dp-18` opens first and types afterwards.
+- **Fix:** commit the text before asking to open, which needs a model decision on `arrow-down-pressed` in `editing`. Add the test.
+
+## Smaller findings
+
+**4. A press on the selected day of a required picker does not close the popup with `closeOnSelect`.** (LOW/MEDIUM)
+- **Cause:** `brnCalendarSelect` returns null, so nothing is proposed and `close-after-pick` is never reached. A keyboard user who opens the popup and confirms the current date with Enter sees nothing happen.
+- **Compared with 1.x:** it cleared the date and closed. The migration row `required-day` mentions only the kept date.
+- **Status:** confirmed by reading. **Fix:** decide it, then test it or add it to the row.
+
+**5. `focusTarget()` can return a disabled field or trigger.** (LOW/MEDIUM)
+- **Where:** `DP/brn-date-picker-store.ts:151`. Parts register only their element, not their own `disabled` input.
+- **Sequence:** use `<input brnDatePickerInput disabled>` beside an enabled trigger, for a picker that only allows picking. The clear button hides itself and `focus()` on the disabled field does nothing, so focus is lost. A blocked submit is likewise not moved to the usable trigger.
+- **Status:** confirmed by reading. **Fix:** skip disabled parts.
+
+**6. A form reset leaves a refused text in the field, and it is now also marked invalid.** (LOW/MEDIUM)
+- **Where:** `DP/brn-date-picker-store.ts:173` (`formWritten()` is ignored), asserted in `brn-date-picker-text.spec.ts` ("keeps an invalid text when the form is reset over it, as 1.x").
+- **Compared with 1.x:** it kept the text without a mark. Now a reset, pristine form keeps `aria-invalid="true"` and `data-rejected`, so "as 1.x" is only half true. The governor receives the write, so the model could handle it.
+- **Status:** confirmed by reading. **Fix:** clear a rejected text on a form write, or record the difference in the row `rejected-text-is-invalid`.
+
+**7. `data-valid` and `aria-invalid="true"` can appear together on the field.** (LOW)
+- **Where:** `DP/brn-date-picker-input.ts:49` uses only `control.valid()`, while `invalid` also includes `rejected()`. An optional control whose text was refused is valid with a null value.
+- **Side effect:** such a form submits an empty date and shows no field error. The migration row should say that the form control stays valid.
+- **Status:** the template logic is confirmed. I did not trace every validation mode.
+
+**8. The parity status text is out of date.** (LOW)
+- **Where:** `PARITY.md:39` and its source `tools/parity/roadmap.json:116` still say "no date picker yet", although the same row now counts 84 of 102 1.x tests. `tools/` is outside this branch's allowed scope, so the lead has to change it.
+
+**9. The handoff file contradicts itself.** (LOW)
+- **Where:** `.agents/handoff/helper34-calendar.md`, "How the date picker is built". The first bullet says the calendar gets its governor and owner "from `store.calendar`", which does not exist. The fourth bullet correctly names `BrnDatePickerCalendar`.
+
+**10. `monthsInYear` is a new required member of `BrnDateAdapter`.** (NOTE)
+- It sits in `@spartan-ng/brain/date-time`, which 1.x also uses, so custom adapters of 1.x apps stop compiling when they upgrade. The handoff says the lead allowed it, and the row `calendar-adapter-months-in-year` covers it. Name it as a breaking change in the pull request body.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. Text and parts live in `brnProgram` cells.
+2. **Re-derived modes:** none as a compound condition. Finding 1 is a missing transition.
+3. **Untrue events:** none found. `item-press`, `owner-open`, `owner-close`, `focus-guard` and `trigger-press` are all in `BrnPopoverOutsideEvent` and go to the picker's own popover.
+4. **Intercepted outputs:** none found. The store uses the engine's `behavior.use` announcements, as the other `-next` stores do.
+5. **Undecided pairs:** every existing kind and event pair has a row, including `beyond` and `beyond-asking`. The disabled event of finding 1 is missing.
+6. **Coordination outside a model:** none found beyond the anchor choice of finding 2.
+7. **Ratchet:** no number went up. `a11y-baseline.json` gains five new pages at 0, and `baseline.json` is unchanged.
+
+**Changed assertions:** the calendar expectations that moved from `resting` to `beyond` follow the new state and are not weaker. The `old-dp-6` port differs from 1.x, and that is recorded in the traces.
+
+**Migration rows:** compared with 1.x `HlmDatePicker`, its trigger, input and config, and `BrnDateInput`. I found no wrong row apart from the additions in findings 4, 6 and 7.
+
+## Not checked
+
+- No tests, lint, ratchet, type check, build or browser run, so nothing visual and no accessibility scan.
+- **Sampled only:** the large calendar and text transition tables, the ui docs snapshot and the docs data copy. I did not compare the docs copy row by row with `date-picker-1x.json`.
+- **Not verified:** the parity counts (697, 84 of 102), server rendering, and the Hebrew and Ethiopic date maths beyond the changed lines.
+- **1.x multiple, range and month-year pickers:** not reviewed; the change says they are out of scope.

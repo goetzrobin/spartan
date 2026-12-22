@@ -56,6 +56,7 @@ export class BrnCalendarDay<D> {
 		this._calendar.send({
 			type: 'key-pressed',
 			key: event.key,
+			repeat: event.repeat,
 			modifiers: brnCalendarModifiersOf(event),
 			direction: this._calendar.direction(),
 			date: this.date(),

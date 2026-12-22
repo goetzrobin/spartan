@@ -1,5 +1,5 @@
-import type { BrnActivationDirection, BrnPx } from '@spartan-ng/brain/core/pure';
-import { type BrnDrawerReleaseMotion, brnDrawerDisplacement } from './brn-drawer-gesture';
+import { type BrnActivationDirection, type BrnPx, brnPx, brnSwipeDisplacement } from '@spartan-ng/brain/core/pure';
+import type { BrnDrawerReleaseMotion } from './brn-drawer-gesture';
 import {
 	type BrnDrawerResolvedSnapPoint,
 	type BrnDrawerSnapPoint,
@@ -7,6 +7,7 @@ import {
 } from './brn-drawer-snap-points';
 
 export const BRN_DRAWER_MIN_SWIPE_THRESHOLD = 10;
+export const BRN_DRAWER_DEFAULT_SWIPE_THRESHOLD = brnPx(40);
 export const BRN_DRAWER_FAST_SWIPE_VELOCITY = 0.5;
 export const BRN_DRAWER_SNAP_VELOCITY_THRESHOLD = 0.5;
 export const BRN_DRAWER_SNAP_VELOCITY_MULTIPLIER = 300;
@@ -21,8 +22,10 @@ export const BRN_DRAWER_MAX_RELEASE_SCALAR = 1;
 export interface BrnDrawerReleaseInput {
 	readonly swipeDirection: BrnActivationDirection;
 	readonly attributed: boolean;
+	readonly reversed: boolean;
 	readonly motion: BrnDrawerReleaseMotion;
 	readonly size: BrnPx;
+	readonly threshold: BrnPx;
 	readonly snapPoints: readonly BrnDrawerResolvedSnapPoint[] | null;
 	readonly active: BrnDrawerResolvedSnapPoint | null;
 	readonly sequential: boolean;
@@ -40,7 +43,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function along(input: BrnDrawerReleaseInput, vector: { readonly x: number; readonly y: number }): number {
-	return brnDrawerDisplacement(input.swipeDirection, vector.x, vector.y);
+	return brnSwipeDisplacement(input.swipeDirection, vector.x, vector.y);
 }
 
 export function brnDrawerReleaseScalar(input: BrnDrawerReleaseInput): number | null {
@@ -64,8 +67,8 @@ export function brnDrawerReleaseScalar(input: BrnDrawerReleaseInput): number | n
 	return BRN_DRAWER_MIN_RELEASE_SCALAR + normalized * (BRN_DRAWER_MAX_RELEASE_SCALAR - BRN_DRAWER_MIN_RELEASE_SCALAR);
 }
 
-export function brnDrawerSwipeThreshold(size: BrnPx): number {
-	return Math.max(size * 0.5, BRN_DRAWER_MIN_SWIPE_THRESHOLD);
+export function brnDrawerSwipeThreshold(size: BrnPx): BrnPx {
+	return brnPx(Math.max(size * 0.5, BRN_DRAWER_MIN_SWIPE_THRESHOLD));
 }
 
 function dismiss(input: BrnDrawerReleaseInput): BrnDrawerRelease {
@@ -90,10 +93,15 @@ function releaseWithoutSnapPoints(input: BrnDrawerReleaseInput): BrnDrawerReleas
 	return delta > brnDrawerSwipeThreshold(input.size) ? dismiss(input) : RESTORE;
 }
 
+const DISMISS_BY_TRAVEL: BrnDrawerRelease = { kind: 'dismiss', scalar: null, snapPoint: 'kept' };
+
 function releaseByThreshold(input: BrnDrawerReleaseInput): BrnDrawerRelease {
-	return along(input, input.motion.delta) > brnDrawerSwipeThreshold(input.size)
-		? { kind: 'dismiss', scalar: null, snapPoint: 'kept' }
-		: RESTORE;
+	const past = along(input, input.motion.delta) > input.threshold;
+	return past && !input.reversed ? DISMISS_BY_TRAVEL : RESTORE;
+}
+
+function releaseBothWays(input: BrnDrawerReleaseInput): BrnDrawerRelease {
+	return Math.abs(along(input, input.motion.delta)) > input.threshold ? DISMISS_BY_TRAVEL : RESTORE;
 }
 
 function snapVelocity(input: BrnDrawerReleaseInput, dragDelta: number): number {
@@ -163,7 +171,7 @@ function releaseWithSnapPoints(
 		return RESTORE;
 	}
 	if (points.length === 0) {
-		return releaseByThreshold(input);
+		return releaseBothWays(input);
 	}
 	const dragDelta = along(input, input.motion.delta);
 	const velocity = snapVelocity(input, dragDelta);

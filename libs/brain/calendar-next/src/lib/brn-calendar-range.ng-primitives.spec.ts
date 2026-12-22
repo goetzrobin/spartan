@@ -148,6 +148,7 @@ describe('BrnCalendarRoot in range mode (ng-primitives NgpDateRangePicker)', () 
 				max: null,
 				navStart: null,
 				navEnd: null,
+				supported: null,
 				dateDisabled: false,
 				dateHidden: false,
 			};

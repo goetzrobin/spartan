@@ -6,6 +6,8 @@ const MONTHS_PER_YEAR = 12;
 
 export const brnBuddhistCalendar: BrnCalendarSystem = {
 	name: 'Buddhist',
+	supportedDays: null,
+	missingDay: 'throws',
 	fromDayNumber: (dayNumber) => {
 		const date = brnGregorianDay(dayNumber);
 		return { ...date, year: date.year + YEARS_BEFORE_GREGORIAN };

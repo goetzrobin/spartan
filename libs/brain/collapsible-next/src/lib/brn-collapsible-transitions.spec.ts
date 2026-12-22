@@ -178,20 +178,25 @@ describe('BrnCollapsiblePanel CSS transitions', () => {
 		const { trigger, restore } = await setup(
 			'',
 			`<div brnCollapsiblePanel class="transition-test-panel" data-testid="panel"><div style="height: 120px">tall</div></div>`,
-			TRANSITION,
+			`${TRANSITION} .transition-test-panel { transition-duration: 10s; }`,
 		);
 		restores.push(restore);
 		const panel = screen.getByTestId('panel');
 		const heights: number[] = [];
 		fireEvent.click(trigger);
 		await waitFor(() => expect(panel).not.toHaveAttribute('data-starting-style'));
-		for (let sample = 0; sample < 3; sample++) {
-			await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-			heights.push(panel.getBoundingClientRect().height);
+		const running = panel.getAnimations();
+		expect(running.length).toBe(1);
+		for (const transition of running) transition.pause();
+		for (const currentTime of [2500, 5000, 7500]) {
+			for (const transition of running) transition.currentTime = currentTime;
+			await frame();
+			heights.push(Math.round(panel.getBoundingClientRect().height));
 		}
-		expect(heights.every((height) => height > 0 && height < 120)).toBe(true);
-		expect(panel.getAnimations().length).toBe(1);
+		expect(heights).toEqual([30, 60, 90]);
+		expect(panel.getAnimations().map((transition) => running.indexOf(transition))).toEqual([0]);
 		expect(panel.style.height).toBe('');
+		for (const transition of running) transition.finish();
 		await waitFor(() => expect(height(panel)).toBe('auto'));
 		expect(panel.getBoundingClientRect().height).toBe(120);
 	});
