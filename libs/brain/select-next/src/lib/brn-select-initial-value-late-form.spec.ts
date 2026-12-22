@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, type WritableSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type WritableSignal, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { BrnFormControl } from '@spartan-ng/brain/form-control-next';
 import { userEvent } from 'vitest/browser';
-import { BrnSelectImports } from '../index';
+import { BrnSelect, BrnSelectImports } from '../index';
 import { find, get, settle, until } from './brn-select-testing.test';
 
 @Component({
@@ -108,6 +109,27 @@ class ModeHost {
 	public readonly items = signal(['a', 'b', 'c', 'd']);
 }
 
+@Component({
+	imports: [BrnSelectImports, ReactiveFormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnSelect [alignItemWithTrigger]="false" [formControl]="control" [value]="value()">
+			<button brnSelectTrigger data-testid="trigger"><brn-select-value /></button>
+			<div brnSelectPopup *brnSelectPortal>
+				@for (item of items(); track item) {
+					<div brnSelectItem [value]="item" [attr.data-testid]="'item-' + item">{{ item }}</div>
+				}
+			</div>
+		</div>
+	`,
+})
+class SecondWriterHost {
+	public readonly control = new FormControl<unknown>('b');
+	public readonly value = signal<string | undefined>(undefined);
+	public readonly items = signal(['a', 'b', 'c', 'd']);
+	public readonly select = viewChild.required(BrnSelect, { read: BrnFormControl });
+}
+
 describe('select-next: a form or a trigger that arrives after the first render', () => {
 	it('falls back to the value ngModel wrote inside a form element', async () => {
 		const fixture: ComponentFixture<FormHost> = TestBed.createComponent(FormHost);
@@ -151,6 +173,37 @@ describe('select-next: a form or a trigger that arrives after the first render',
 		await until(fixture, () => expect(host.control.value).toBe('b'));
 		fixture.destroy();
 	});
+
+	it.each([
+		['a [value] binding', (host: SecondWriterHost) => host.value.set('a')],
+		['setValue()', (host: SecondWriterHost) => host.select().setValue('a')],
+	] as const)(
+		'differs from Base UI: after a form wrote, %s before the first pick replaces the initial value too (Base UI keeps its mount value, SelectRoot.tsx:148)',
+		async (_, write) => {
+			const fixture = TestBed.createComponent(SecondWriterHost);
+			const host = fixture.componentInstance;
+			await settle(fixture);
+			expect(get('trigger').textContent?.trim()).toBe('b');
+			write(host);
+			await settle(fixture);
+			await until(fixture, () => expect(get('trigger').textContent?.trim()).toBe('a'));
+			host.value.set(undefined);
+			await settle(fixture);
+
+			await userEvent.click(get('trigger'));
+			await until(fixture, () => expect(find('item-c')?.checkVisibility()).toBe(true));
+			await userEvent.click(get('item-c'));
+			await until(fixture, () => expect(host.control.value).toBe('c'));
+			await userEvent.click(get('trigger'));
+			await until(fixture, () => expect(find('item-c')?.checkVisibility()).toBe(true));
+			host.items.set(['a', 'b', 'd']);
+			await settle(fixture);
+			await settle(fixture);
+
+			await until(fixture, () => expect(host.control.value).toBe('a'));
+			fixture.destroy();
+		},
+	);
 
 	it.each([
 		['an uncontrolled', LateTriggerHost],
