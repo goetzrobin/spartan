@@ -1,7 +1,7 @@
 import { DestroyRef, Directive, ElementRef, contentChild, inject } from '@angular/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { BrnComboboxAnchorRegistry } from './brn-combobox-anchor-registry';
 import { BrnComboboxChips } from './brn-combobox-chips';
-import { BrnComboboxGroupRegistry } from './brn-combobox-group-registry';
 import { brnComboboxInputAreaTarget, brnComboboxSendInputAreaPress } from './brn-combobox-input-press';
 import { BrnComboboxStore } from './brn-combobox-store';
 
@@ -28,7 +28,7 @@ export class BrnComboboxInputGroup {
 	constructor() {
 		const destroyRef = inject(DestroyRef);
 		destroyRef.onDestroy(this._popover.parts.registerInside(this.element));
-		destroyRef.onDestroy(inject(BrnComboboxGroupRegistry).register(this.element));
+		destroyRef.onDestroy(inject(BrnComboboxAnchorRegistry).register(this.element, 'input-group'));
 	}
 
 	protected onMouseDown(event: MouseEvent): void {

@@ -29,7 +29,7 @@ import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
 import type { BrnComboboxInputPlacement, BrnComboboxPressResult } from './model/brn-combobox-model';
 
-export const BRN_COMBOBOX_IN_POPUP = new InjectionToken<true>('BrnComboboxInPopup');
+export const BRN_COMBOBOX_IN_POPUP = new InjectionToken<true | null>('BrnComboboxInPopup');
 
 export function brnComboboxListId(contentId: string): string {
 	return `${contentId}-list`;

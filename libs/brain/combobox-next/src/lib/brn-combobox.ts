@@ -36,9 +36,10 @@ import {
 	brnSelectSameValue,
 	brnSelectStringLabel,
 } from '@spartan-ng/brain/select-next';
+import { BrnComboboxAnchorRegistry } from './brn-combobox-anchor-registry';
 import { BrnComboboxChip } from './brn-combobox-chips';
 import { injectBrnComboboxConfig } from './brn-combobox-config';
-import { BrnComboboxGroupRegistry } from './brn-combobox-group-registry';
+import { BRN_COMBOBOX_IN_POPUP } from './brn-combobox-input';
 import { BrnComboboxInputs } from './brn-combobox-inputs';
 import { BRN_COMBOBOX_CONTAINS, type BrnComboboxFilter, type BrnComboboxMatching } from './brn-combobox-matching';
 import { provideBrnComboboxMembers } from './brn-combobox-members';
@@ -187,10 +188,11 @@ function brnComboboxOptions(): BrnComboboxOptions {
 			},
 		},
 		provideBrnComboboxStore(brnComboboxOptions),
-		BrnComboboxGroupRegistry,
+		BrnComboboxAnchorRegistry,
 		provideBrnComboboxMembers(),
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnComboboxStore },
 		{ provide: BRN_POPOVER_MODAL, useValue: false },
+		{ provide: BRN_COMBOBOX_IN_POPUP, useValue: null },
 		{ provide: BRN_POPOVER_ANCHOR_SOURCE, useExisting: forwardRef(() => BrnCombobox) },
 	],
 	hostDirectives: [
@@ -278,8 +280,9 @@ export class BrnCombobox implements OnChanges, OnInit, BrnPopoverAnchorSource {
 
 	public positioningAnchor(): BrnAnchor | null {
 		const store = this._injector.get(BrnComboboxStore);
-		const given = this._popover.anchor() ?? null;
+		const anchors = this._injector.get(BrnComboboxAnchorRegistry);
+		const given = this._popover.anchor() ?? anchors.anchor();
 		if (given !== null || store.inputInsidePopup()) return given;
-		return this._injector.get(BrnComboboxGroupRegistry).element() ?? store.input();
+		return anchors.inputGroup() ?? store.input();
 	}
 }
