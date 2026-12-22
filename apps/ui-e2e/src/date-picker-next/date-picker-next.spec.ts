@@ -47,6 +47,32 @@ test.describe('date-picker-next', () => {
 		await expect(page.locator('#birth')).toHaveText('Fri Jun 15 1990');
 	});
 
+	test('gives focus back to the field after a pick in the popup it opened', async ({ page }) => {
+		await gotoStory(page, 'date-picker-next--input-closing');
+		const field = page.locator('#subscription');
+		await field.focus();
+		await field.press('ArrowDown');
+		await page.getByRole('button', { name: 'Monday, June 22, 2026' }).click();
+		await expect(page.getByRole('grid')).toHaveCount(0);
+		await expect(field).toBeFocused();
+		await expect(field).toHaveValue('22/06/2026');
+	});
+
+	test('shows the error of a required date and takes it back after a pick', async ({ page }) => {
+		await gotoStory(page, 'date-picker-next--in-field');
+		const trigger = page.getByRole('button', { name: 'Date Pick a date' });
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page.getByRole('alert')).toHaveText('Choose a date.');
+		await expect(trigger).toHaveAttribute('aria-invalid', 'true');
+		await trigger.click();
+		await page.getByRole('button', { name: 'Monday, June 22, 2026' }).click();
+		await expect(page.getByRole('button', { name: 'Date Mon Jun 22 2026' })).not.toHaveAttribute(
+			'aria-invalid',
+			'true',
+		);
+		await expect(page.getByRole('alert')).toHaveCount(0);
+	});
+
 	test('gives the text of the field the room that its buttons leave', async ({ page }) => {
 		await gotoStory(page, 'date-picker-next--input');
 		const button = await page.getByRole('button', { name: 'Open calendar' }).boundingBox();
