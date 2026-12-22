@@ -309,6 +309,7 @@ describe('BrnJalaliDateAdapter', () => {
 
 	test('getIsoDay() should return the Gregorian day, or null for an invalid date', () => {
 		expect(adapter.getIsoDay(new JalaliDate(1403, 10, 2))).toBe('2024-12-22');
+		expect(adapter.getIsoDay(new JalaliDate(978, 1, 1))).toBe('1599-03-21');
 		expect(adapter.getIsoDay(new JalaliDate(Number.NaN, 1, 1))).toBeNull();
 	});
 });

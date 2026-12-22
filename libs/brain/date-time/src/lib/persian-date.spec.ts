@@ -138,4 +138,35 @@ describe('PersianDate', () => {
 			expect(PersianDate.getDayOfWeek(1400, 1, 1)).toBe(0);
 		});
 	});
+
+	describe('before the Jalali year 979, which began on 20 March 1600', () => {
+		test('converts the last days before it and the first day of 978 both ways', () => {
+			expect(PersianDate.jalaliToGregorian(978, 12, 29)).toEqual([1600, 3, 19]);
+			expect(PersianDate.gregorianToJalali(1600, 3, 19)).toEqual([978, 12, 29]);
+			expect(PersianDate.jalaliToGregorian(978, 1, 1)).toEqual([1599, 3, 21]);
+			expect(PersianDate.gregorianToJalali(1599, 3, 21)).toEqual([978, 1, 1]);
+		});
+
+		test('gives the Jalali day of Intl on every day of 150 years, and the same day back', () => {
+			const format = new Intl.DateTimeFormat('en-US', {
+				calendar: 'persian',
+				numberingSystem: 'latn',
+				timeZone: 'UTC',
+				year: 'numeric',
+				month: 'numeric',
+				day: 'numeric',
+			});
+			const different: string[] = [];
+			for (let time = Date.UTC(1500, 0, 1); time < Date.UTC(1650, 0, 1); time += 86_400_000) {
+				const date = new Date(time);
+				const gregorian = [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate()] as const;
+				const jalali = PersianDate.gregorianToJalali(...gregorian);
+				const parts = format.formatToParts(time);
+				const intl = (['year', 'month', 'day'] as const).map((type) => parts.find((part) => part.type === type)?.value);
+				const back = PersianDate.jalaliToGregorian(...jalali);
+				if (intl.join() !== jalali.join() || back.join() !== gregorian.join()) different.push(gregorian.join('-'));
+			}
+			expect(different).toEqual([]);
+		});
+	});
 });
