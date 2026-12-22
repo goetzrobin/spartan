@@ -330,3 +330,29 @@ I read the merge ece40fce2 and commit b68cc95df and changed and ran nothing. Nei
 6. Coordination outside a model: none found.
 7. Ratchet: none found. The merge changes nothing under `tools/ratchet` compared with the branch. Compared with main it adds only the branch's `BrnFormControlOutcome` vocabulary entry. I did not run `pnpm ratchet`, as instructed.
 ```
+
+## A form that throws while it is told about a change
+
+Branch `claude/helper31-failed`, on helper30's `brnProgram` commit `38f93dd78` (a command that throws does not stop
+the commands after it). The two belong in one pull request, helper30's commit first.
+
+- `report-change` is now a step of its own. The pending kind `reporting` waits for `change-reported { id, write }`,
+  which only the runner sends, and which it sends before it rethrows. The rules are in
+  `model/brn-form-control-reporting.ts`.
+- The new outcome `failed`: the control keeps the new value, because the form has it too. The asker hears `failed`
+  first, then the governor and the field hear the value. `valueChange` stays silent, and nothing is submitted.
+- Recorded difference: in Base UI the old value stays, because the handler runs before the state is set
+  (`OTPFieldRoot.tsx:277-283`). A `valueChange` handler that throws does not stop us: Angular's `output()` hands
+  the error to the `ErrorHandler`. In Base UI it does (`OTPFieldRoot.tsx:277`).
+- A value written while `reporting` is held: one value, a later one replaces it. `change-reported` applies it.
+  Everything that does not touch the value is applied at once.
+- Different from before, only for what a form listener does during the change, each with a test in
+  `brn-form-control-listener.spec.ts`:
+  - of two values the form writes, the governor hears the last;
+  - a change that waits is refused when the listener disables the control;
+  - `value()` in a `valueChange` handler already reads the value the form wrote;
+  - a control that the listener destroys settles the change as `refused`.
+- `BrnFormControlOutcome` has one more member, so every `switch` over it needs the case `failed`. The autocomplete
+  branch (`model/brn-autocomplete-answer.ts`) needs it when the two meet: `value-refused`.
+
+Next: split `emitted` into `taken` and `asked`, and tell the governor when a render passed and the owner kept its value.
