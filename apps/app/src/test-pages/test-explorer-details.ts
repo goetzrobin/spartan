@@ -537,10 +537,11 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		args: [],
 	},
 	'combobox-next/input-group': {
-		description: 'The input and its trigger in one box, which draws the border and the focus ring.',
+		description: 'The input and its buttons in one box, which draws the border and the focus ring.',
 		notes: {
 			try: 'Press the free area of the box, then pick a fruit.',
-			expect: 'The box shows the focus ring, and the popup opens below the box and is as wide as the box.',
+			expect:
+				'The box shows the focus ring, and the popup opens below the box and is as wide as the box. After the pick the clear button takes the place of the arrow.',
 		},
 		args: [],
 	},

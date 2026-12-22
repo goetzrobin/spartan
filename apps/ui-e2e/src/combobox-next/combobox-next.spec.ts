@@ -180,7 +180,14 @@ test.describe('combobox-next input group', () => {
 	test('opens from the free area of the box, with a focus ring and a popup as wide as the box', async ({ page }) => {
 		const group = page.locator('[data-slot="input-group"]');
 		await expect(group).toHaveCSS('box-shadow', /^(?!.*3px).*$/);
-		await group.click({ position: { x: 3, y: 3 } });
+		const size = await group.boundingBox();
+		const free = { x: (size?.width ?? 0) - 4, y: (size?.height ?? 0) / 2 };
+		const pressed = await group.evaluate((element, at) => {
+			const box = element.getBoundingClientRect();
+			return document.elementFromPoint(box.x + at.x, box.y + at.y)?.closest('input, button') ?? null;
+		}, free);
+		expect(pressed).toBeNull();
+		await group.click({ position: free });
 		await expect(page.getByRole('listbox')).toBeVisible();
 		await expect(page.getByRole('combobox')).toBeFocused();
 		await expect(group).toHaveCSS('box-shadow', /0px 0px 0px 3px/);
@@ -188,6 +195,21 @@ test.describe('combobox-next input group', () => {
 		const [box, popup] = await Promise.all([group.boundingBox(), page.locator(POPUP).boundingBox()]);
 		expect(Math.round(popup?.width ?? 0)).toBe(Math.round(box?.width ?? -1));
 		expect(Math.round(popup?.x ?? 0)).toBe(Math.round(box?.x ?? -1));
+	});
+
+	test('shows the clear button in the place of the arrow while a fruit is picked', async ({ page }) => {
+		const arrow = page.locator('#fruit-trigger');
+		const clear = page.locator('#fruit-clear');
+		await expect(arrow).toBeVisible();
+		await expect(clear).toBeHidden();
+		await arrow.click();
+		await option(page, 'Banana').click();
+		await expect(page.getByRole('combobox')).toHaveValue('Banana');
+		await expect(clear).toBeVisible();
+		await expect(arrow).toBeHidden();
+		await clear.click();
+		await expect(page.getByRole('combobox')).toHaveValue('');
+		await expect(arrow).toBeVisible();
 	});
 });
 

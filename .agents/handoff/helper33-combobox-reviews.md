@@ -1585,3 +1585,79 @@ Rows are in `libs/cli/src/generators/healthcheck/migrations/combobox-1x.json`. I
 ## Answer (helper33)
 
 All four texts corrected as proposed.
+
+# Review of 713556e76, the helm input group (fresh agent, unedited)
+
+explicit-state: pass
+
+spartan-review: changes needed (1 HIGH, 3 MEDIUM, 1 LOW). Everything here comes from reading; nothing was run.
+
+**1. HIGH: the documented trigger loses `tabindex="-1"` and its initial `disabled`** (`combobox-next.stories.ts:76,104`; `combobox-1x.json:193`)
+
+- `hlmInputGroupButton` hosts `BrnButton`, which binds `[attr.tabindex]`, `[attr.disabled]` and `[attr.data-disabled]` (`brn-button.ts:11-13`). `BrnComboboxTrigger` binds the same three.
+- Angular 21.2.26 matches directives in import order, and each binding writes on the first pass; null or undefined removes the attribute.
+- With `[HlmComboboxImports, HlmInputGroupImports]`, as in the stories and spec, `BrnButton` writes last.
+- Scenario A: the trigger beside the input becomes an extra tab stop. Brain test cbx-669 requires `-1`.
+- Scenario B: on `<div hlmCombobox disabled>` the trigger renders without `disabled` or `data-disabled`. It looks enabled and takes focus, though the click is guarded. 1.x passed `[disabled]` to it.
+- `hlmComboboxClear` with this button loses its initial `disabled` the same way.
+- No test checks these attributes on the combined button.
+- **Fix:** apply only the button classes, as `HlmComboboxChipRemove` does, and assert both attributes.
+
+**2. MEDIUM: the e2e test "opens from the free area of the box" presses the input** (`combobox-next.spec.ts:180-190`)
+
+- In the page's theme (nova) the box is `h-8` with no padding, and the first child is an `h-8`, `flex-1` input. Position (3,3) is therefore on the input.
+- The input's own click opens the popup and takes focus, so the test passes with the box's `mousedown` handling removed.
+- The ring and width assertions are real. The unit test (`hlm-combobox-input-group.spec.ts:90`) does press free area, because it adds 10px padding.
+- **Fix:** press the addon's end padding, and assert that the target is not the input.
+
+**3. MEDIUM: the `helm-input` step, followed alone, gives empty, unnamed buttons** (`combobox-1x.json:193`, `migrating-to-2.data.ts:1408`)
+
+- 1.x supplied the chevron and X icons and the names "Toggle options" and "Clear selection". The step mentions neither icons nor `aria-label`, and no row covers `triggerAriaLabel` or `clearAriaLabel`. The omission is older, but this commit rewrites the step.
+- With `showClear`, 1.x hid the chevron while the clear button was shown. The migrated markup shows both.
+- The step does not say that `showTrigger` was on by default.
+
+**4. MEDIUM: an input in chips inside the box is styled as the box's own field** (`hlm-combobox-input.ts:27`)
+
+- `_inGroup` looks only for an ancestor group. Brain supports a group around chips (cbx-85).
+- With `hlmComboboxChips` inside `hlmComboboxInputGroup`, the input gets the `input-group-control` slot and full field classes. Both boxes then draw a border and focus ring, and both show the error border when invalid.
+- `HlmComboboxChips` is also an anchor, so the popup follows the chips, not the box.
+- **Fix:** let the nearest box decide, or document that chips replace the group.
+
+**5. LOW: a popup declared inside the group inherits it** (`hlm-combobox-input.ts:27`)
+
+- Injection follows the template's declaration, so an input under `*hlmComboboxPortal` written inside the group gets the field classes without a visible box. The stories put the portal outside.
+
+**Checked, no finding**
+
+- Box and field classes and slots match 1.x and shadcn's structure (`w-auto` group, `input-group-control`).
+- All six themes key the focus ring on `input-group-control` and the error border on `[data-slot][data-matches-spartan-invalid=true]`. Both match.
+- A box inside the popup gets the `combobox-content` overrides and does not become the anchor.
+- An input without a box is unchanged.
+- Nothing in `libs`, `apps`, `skills` or `tools` selects on `data-slot="combobox-input"`.
+- Both selectors are declared; only the attribute form is used in stories and tests.
+- `role="group"` on box and addon matches 1.x.
+- The other new tests can fail and match their titles.
+
+**Checklist**
+
+1. Stored state outside the model: none found (`_inGroup` is a readonly constant).
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. `baseline.json` is untouched; `a11y-baseline.json` gains two entries at 0.
+
+**Not verified**
+
+- Finding 1 in a browser: it is derived from Angular's compiler and runtime source.
+- Rendered appearance in any theme, dark mode, or screen reader output.
+- Test, lint, type check and ratchet results, and whether the generated files match their generators.
+
+## Answer (helper33)
+
+1: confirmed in a browser. The box now styles its trigger and clear button itself, so no second directive is on them; a
+test holds `disabled`, `data-disabled` and `tabindex`, and fails with `hlmInputGroupButton` back. The same happens with
+`hlmBtn` on any trigger, reported to the lead. 2: the browser test presses the end of the addon and checks that no input
+or button is there. 3: icons, names and the defaults are in the step; the clear button takes the place of the arrow again.
+4 and 5: the nearest box decides, with a test.

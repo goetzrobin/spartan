@@ -21,9 +21,7 @@ export const routeMeta: RouteMeta = {
 					<div hlmComboboxInputGroup>
 						<input hlmComboboxInput id="fruit" aria-label="Fruit" placeholder="Select a fruit" />
 						<hlm-input-group-addon align="inline-end">
-							<button hlmInputGroupButton hlmComboboxTrigger size="icon-xs" id="fruit-trigger" aria-label="Open fruits">
-								▾
-							</button>
+							<button hlmComboboxTrigger id="fruit-trigger" aria-label="Open fruits">▾</button>
 						</hlm-input-group-addon>
 					</div>
 					<div hlmComboboxContent *hlmComboboxPortal>

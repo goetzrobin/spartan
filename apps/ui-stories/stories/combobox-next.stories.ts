@@ -60,12 +60,13 @@ export const Multiple: Story<BrnCombobox> = {
 	}),
 };
 
-/** The input and its trigger in one box, which draws the border and the focus ring. */
+/** The input and its buttons in one box, which draws the border and the focus ring. */
 export const InputGroup: Story<BrnCombobox> = {
 	imports: [HlmInputGroupImports],
 	notes: {
 		try: 'Press the free area of the box, then pick a fruit.',
-		expect: 'The box shows the focus ring, and the popup opens below the box and is as wide as the box.',
+		expect:
+			'The box shows the focus ring, and the popup opens below the box and is as wide as the box. After the pick the clear button takes the place of the arrow.',
 	},
 	render: () => ({
 		template: `
@@ -73,7 +74,8 @@ export const InputGroup: Story<BrnCombobox> = {
       <div hlmComboboxInputGroup>
         <input hlmComboboxInput id='fruit' aria-label='Fruit' placeholder='Select a fruit' />
         <hlm-input-group-addon align='inline-end'>
-          <button hlmInputGroupButton hlmComboboxTrigger size='icon-xs' id='fruit-trigger' aria-label='Open fruits'>▾</button>
+          <button hlmComboboxTrigger id='fruit-trigger' aria-label='Open fruits'>▾</button>
+          <button hlmComboboxClear id='fruit-clear' aria-label='Clear'>×</button>
         </hlm-input-group-addon>
       </div>
       <div hlmComboboxContent *hlmComboboxPortal>
@@ -101,7 +103,7 @@ export const Invalid: Story<BrnCombobox> = {
         <div hlmComboboxInputGroup>
           <input hlmComboboxInput id='fruit' aria-label='Fruit' placeholder='Select a fruit' />
           <hlm-input-group-addon align='inline-end'>
-            <button hlmInputGroupButton hlmComboboxTrigger size='icon-xs' id='fruit-trigger' aria-label='Open fruits'>▾</button>
+            <button hlmComboboxTrigger id='fruit-trigger' aria-label='Open fruits'>▾</button>
           </hlm-input-group-addon>
         </div>
         <div hlmComboboxContent *hlmComboboxPortal>
