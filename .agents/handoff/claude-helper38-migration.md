@@ -64,13 +64,36 @@ indicators, submenu and checkbox (8, agent). `[itemToString]` is used 10 times, 
 
 ## Gaps the real app added
 
-1. The released list misses the raw templates. Without them the migration cannot replace the helm of such an app. Two
-   changes: `tools/helm-baseline/helm-baseline.mjs` (`renderedFiles`) must add the plain template text of each
-   release, and `helm-copies.ts` must accept a digest that names no style. The first is outside the files of this
-   branch, and the second does nothing without it.
-2. `hlmTooltip="text"` fails without an error or a finding. The tooltip needs a check.
+1. Fixed: the released list missed the raw templates. It now has 929 more entries (5,622 to 6,551, all `unstyled`, 552
+   new digests), and no entry was removed. Measured on localess with this branch instead of the scratch patch: 25 helm
+   findings and 116 errors (45 in helm, 71 in 35 files of the app). The numbers in the table above are from the patch.
+2. Reported now: `hlmTooltip="text"` and the inputs beside it (221 findings in localess), `[state]` of a sheet or
+   dialog, `tab` of the tabs, `injectBrnDialogContext` with options, the `TriggerFor` directives of dialog, alert
+   dialog and sheet, and `hlm-select-multiple` (15 findings in localess). Only the tooltip has rows in its map.
 3. Gap 8 is larger than one expression: 8 files the CLI just wrote are reported as changed by the user in the next
    run. The app's Prettier has `arrowParens: avoid` and the Tailwind plugin, which is the likely cause.
+
+### Proposal for a tooltip rewrite, not built
+
+Before:
+
+```html
+<button hlmBtn hlmTooltip="Save" position="right" [showDelay]="200" (click)="save()">…</button>
+```
+
+After:
+
+```html
+<ng-container hlmTooltip side="right">
+	<button hlmBtn hlmTooltipTrigger [delay]="200" (click)="save()">…</button>
+	<hlm-tooltip-content *hlmTooltipPortal>Save</hlm-tooltip-content>
+</ng-container>
+```
+
+A bound text becomes `{{ label() }}`. It is mechanical only where the element has its closing tag in the same
+template, the text is a string and not a `TemplateRef`, and no reference reads the tooltip. A structural directive on
+the element (`*ngIf`) moves to the container. A text that can be null showed no tooltip in 1.x and needs `[disabled]`.
+Not checked: elements whose parent selects its direct children, by CSS or by content projection.
 
 ## The rehearsal
 
@@ -478,4 +501,4 @@ The review worktree is removed, and nothing in `/home/user/spartan` was changed.
 ## Next
 
 1. A decision about the second built app, see State.
-2. The two changes of the first gap above, then localess again.
+2. The tooltip rewrite, when the proposal above is accepted.
