@@ -53,6 +53,9 @@ A governor answers its member with the same outcome. The member emits only on `e
 
 ## The last review, unedited
 
+Paths: an absolute checkout prefix was removed from the review texts; nothing else was edited. This holds for every
+review in this file.
+
 A fresh agent read b61c5dc2a. After it: finding 1 is fixed with a spec, 3 and 4 are written down above, as is 5, and 2 is on the list for autocomplete. 6 stays: a `switch` over a union with one member is an unnecessary condition for lint.
 
 A second reader of that fix found no reason to hold it, and one older problem: when `settle` throws while another proposal is queued, `brnProgram` drops the rest of the commands and the queued change stays `announcing`. Main has it too.
@@ -280,11 +283,11 @@ I read the merge ece40fce2 and commit b68cc95df and changed and ran nothing. Nei
 
 ## Findings
 
-1. **note** - `/home/user/spartan/libs/brain/form-control-next/src/lib/brn-form-control-regions.ts:44` (b68cc95df)
+1. **note** - `libs/brain/form-control-next/src/lib/brn-form-control-regions.ts:44` (b68cc95df)
  - `run: () => ...` does the same thing as the old switch. `BrnRegionFocusCommand` has one member, `lose-focus` (`model/brn-form-control-region-focus.ts:12-14`), and only `region-removed` sends it. `brn-button.ts:87` and `brn-popover-report.ts:30` use the same form.
  - If a second command type is added later, it would silently run `focus-lost`. Bring the switch back at that point; nothing is needed now.
 
-2. **note** - `/home/user/spartan/libs/brain/form-control-next/src/lib/model/brn-form-control-owner-answer.ts:41-48`
+2. **note** - `libs/brain/form-control-next/src/lib/model/brn-form-control-owner-answer.ts:41-48`
  - The merge replaced the branch's four-case switch on `owner.kind` with `brnOwnerTakesChange`. It gives the same result for all four owner kinds. The predicate is still an exhaustive switch, and production code now uses it again (on the branch only a spec did).
  - The rest of the function writes `kind: 'input'` as a literal. A future second owner kind that does not take changes would therefore be turned into `input`.
 
@@ -964,12 +967,12 @@ explicit-state: changes needed
 
 There is one regression, narrow but permanent once hit. The three fixes themselves come out right in every order I followed. Everything here is traced by reading; I ran nothing and changed nothing.
 
-`M` = `/home/user/spartan/libs/brain/form-control-next/src/lib/model`
+`M` = `libs/brain/form-control-next/src/lib/model`
 
 ## Findings
 
 **1. Should fix: a control with nothing waiting can now stay in `resuming` for good**
-- **Where:** `M/brn-form-control-reporting.ts:155-162`, with `/home/user/spartan/libs/brain/form-control-next/src/lib/brn-form-control.ts:115-120`. Items 1 and 6.
+- **Where:** `M/brn-form-control-reporting.ts:155-162`, with `libs/brain/form-control-next/src/lib/brn-form-control.ts:115-120`. Items 1 and 6.
 - **Setup:** a toggle with its own form control, inside a toggle group whose `compareWith` can throw, e.g. `(a, b) => a.id === b.id`.
 - **Sequence:**
   1. The toggle is pressed and the group answers `emitted`. The toggle goes to `reporting` and its form listener returns.
@@ -984,7 +987,7 @@ There is one regression, narrow but permanent once hit. The three fixes themselv
 - **Explicit form:** do not let an unreadable governance drop events that do not need it. `queue-resumed` needs it only to choose whether the field hears `own`. Either make it a context setting read on demand, or give the governance an `unreadable` kind. Add a test that repairs the group value and presses again.
 
 **2. Should fix: the handoff is now false on this point**
-- **Where:** `/home/user/spartan/.agents/handoff/helper31-form-control.md`, "Open", the bullet "A toggle group whose `compareWith` throws while a toggle has a change waiting".
+- **Where:** `.agents/handoff/helper31-form-control.md`, "Open", the bullet "A toggle group whose `compareWith` throws while a toggle has a change waiting".
 - Since this commit no waiting change is needed; any report is enough (finding 1). The bullet also leaves out the `reporting` variant.
 - "On main it waits in `announcing`" does not cover this sequence, which main survives.
 
