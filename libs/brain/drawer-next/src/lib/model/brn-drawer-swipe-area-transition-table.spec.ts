@@ -35,6 +35,7 @@ function pressed(
 	source: BrnDrawerSwipeSource,
 	scroller: BrnDrawerSwipeAreaScrollerReading,
 	area = 'area',
+	overControl = false,
 ): BrnDrawerSwipeAreaEvent {
 	return {
 		type: 'area-pressed',
@@ -44,6 +45,7 @@ function pressed(
 		input: source.kind === 'touch' ? 'touch' : 'mouse',
 		direction: 'up',
 		pointer: at(10, 300, 0),
+		overControl,
 		scroller,
 	};
 }
@@ -55,7 +57,18 @@ function moved(
 	time: number,
 	scrollEdge: BrnDrawerSwipeAreaScrollEdgeReading = { kind: 'observed', atScrollEdge: true },
 ): BrnDrawerSwipeAreaEvent {
-	return { type: 'area-moved', source, pointer: at(x, y, time), scrollEdge };
+	return {
+		type: 'area-moved',
+		source,
+		pointer: at(x, y, time),
+		overControl: false,
+		defaultPrevented: false,
+		scrollEdge,
+	};
+}
+
+function movedOverControl(source: BrnDrawerSwipeSource, x: number, y: number, time: number): BrnDrawerSwipeAreaEvent {
+	return { ...moved(source, x, y, time), overControl: true };
 }
 
 function after(
@@ -71,9 +84,12 @@ type Row =
 	| 'touch awaiting-axis'
 	| 'touch awaiting-axis/over-scroller'
 	| 'touch awaiting-scroll-edge'
+	| 'touch awaiting-clear-point'
+	| 'pointer awaiting-clear-point'
 	| 'touch left-to-browser'
 	| 'touch awaiting-axis (drawer open)'
 	| 'touch awaiting-scroll-edge (drawer open)'
+	| 'touch awaiting-clear-point (drawer open)'
 	| 'touch left-to-browser (drawer open)'
 	| 'touch swiping/unlocked'
 	| 'touch swiping/opened'
@@ -85,11 +101,14 @@ type Column =
 	| 'area-pressed/on-scroller'
 	| 'area-pressed/over-cross-axis'
 	| 'area-pressed/sibling-area'
+	| 'area-pressed/over-control'
 	| 'area-moved'
 	| 'area-moved/away-from-scroll-edge'
 	| 'area-moved/edge-not-observed'
 	| 'area-moved/sideways'
 	| 'area-moved/other-source'
+	| 'area-moved/over-control'
+	| 'area-moved/prevented'
 	| 'area-released'
 	| 'area-released/flick'
 	| 'area-released/other-source'
@@ -120,6 +139,8 @@ const rows: Record<Row, RowStart> = {
 	'touch awaiting-axis': { ...byTouch, state: after([pressed(finger, OVER_CROSS_AXIS)]) },
 	'touch awaiting-axis/over-scroller': { ...byTouch, state: after([pressed(finger, OVER_BOTH)]) },
 	'touch awaiting-scroll-edge': { ...byTouch, state: after([pressed(finger, ON_SCROLLER)]) },
+	'touch awaiting-clear-point': { ...byTouch, state: after([pressed(finger, PLAIN, 'area', true)]) },
+	'pointer awaiting-clear-point': { ...byPointer, state: after([pressed(mouse, NOT_OBSERVED, 'area', true)]) },
 	'touch left-to-browser': { ...byTouch, state: after([pressed(finger, OVER_CROSS_AXIS), moved(finger, 40, 298, 16)]) },
 	'touch awaiting-axis (drawer open)': {
 		...byTouch,
@@ -129,6 +150,11 @@ const rows: Record<Row, RowStart> = {
 	'touch awaiting-scroll-edge (drawer open)': {
 		...byTouch,
 		state: after([pressed(finger, ON_SCROLLER)]),
+		context: opened,
+	},
+	'touch awaiting-clear-point (drawer open)': {
+		...byTouch,
+		state: after([pressed(finger, PLAIN, 'area', true)]),
 		context: opened,
 	},
 	'touch left-to-browser (drawer open)': {
@@ -156,11 +182,14 @@ function columnsFor({ source, other }: RowStart): Record<Column, BrnDrawerSwipeA
 		'area-pressed/on-scroller': pressed(other, ON_SCROLLER),
 		'area-pressed/over-cross-axis': pressed(other, OVER_CROSS_AXIS),
 		'area-pressed/sibling-area': pressed(other, PLAIN, 'sibling'),
+		'area-pressed/over-control': pressed(other, PLAIN, 'area', true),
 		'area-moved': moved(source, 10, 250, 32),
 		'area-moved/away-from-scroll-edge': moved(source, 10, 250, 32, { kind: 'observed', atScrollEdge: false }),
 		'area-moved/edge-not-observed': moved(source, 10, 250, 32, { kind: 'not-observed' }),
 		'area-moved/sideways': moved(source, 40, 298, 32),
 		'area-moved/other-source': moved(other, 10, 250, 32),
+		'area-moved/over-control': movedOverControl(source, 10, 250, 32),
+		'area-moved/prevented': { ...moved(source, 10, 250, 32), defaultPrevented: true },
 		'area-released': { type: 'area-released', source, time: brnMs(500) },
 		'area-released/flick': { type: 'area-released', source, time: brnMs(20) },
 		'area-released/other-source': { type: 'area-released', source: other, time: brnMs(500) },
@@ -187,11 +216,14 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-pressed/on-scroller': 'awaiting-scroll-edge | ',
 		'area-pressed/over-cross-axis': 'awaiting-axis | ',
 		'area-pressed/sibling-area': 'swiping/unlocked | guard-swipe-started',
+		'area-pressed/over-control': 'awaiting-clear-point | ',
 		'area-moved': 'idle | ',
 		'area-moved/away-from-scroll-edge': 'idle | ',
 		'area-moved/edge-not-observed': 'idle | ',
 		'area-moved/sideways': 'idle | ',
 		'area-moved/other-source': 'idle | ',
+		'area-moved/over-control': 'idle | ',
+		'area-moved/prevented': 'idle | ',
 		'area-released': 'idle | ',
 		'area-released/flick': 'idle | ',
 		'area-released/other-source': 'idle | ',
@@ -212,11 +244,14 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-pressed/on-scroller': 'awaiting-scroll-edge | ',
 		'area-pressed/over-cross-axis': 'awaiting-axis | ',
 		'area-pressed/sibling-area': 'awaiting-axis | ',
+		'area-pressed/over-control': 'awaiting-clear-point | ',
 		'area-moved': 'swiping/opened | guard-swipe-started open-drawer',
 		'area-moved/away-from-scroll-edge': 'swiping/opened | guard-swipe-started open-drawer',
 		'area-moved/edge-not-observed': 'swiping/opened | guard-swipe-started open-drawer',
 		'area-moved/sideways': 'left-to-browser | ',
 		'area-moved/other-source': 'swiping/opened | guard-swipe-started open-drawer',
+		'area-moved/over-control': 'awaiting-clear-point | ',
+		'area-moved/prevented': 'swiping/opened | guard-swipe-started open-drawer',
 		'area-released': 'idle | ',
 		'area-released/flick': 'idle | ',
 		'area-released/other-source': 'idle | ',
@@ -237,11 +272,14 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-pressed/on-scroller': 'awaiting-scroll-edge | ',
 		'area-pressed/over-cross-axis': 'awaiting-axis | ',
 		'area-pressed/sibling-area': 'awaiting-axis/over-scroller | ',
+		'area-pressed/over-control': 'awaiting-clear-point | ',
 		'area-moved': 'swiping/opened | guard-swipe-started open-drawer',
 		'area-moved/away-from-scroll-edge': 'awaiting-scroll-edge | ',
 		'area-moved/edge-not-observed': 'awaiting-scroll-edge | ',
 		'area-moved/sideways': 'left-to-browser | ',
 		'area-moved/other-source': 'swiping/opened | guard-swipe-started open-drawer',
+		'area-moved/over-control': 'awaiting-clear-point | ',
+		'area-moved/prevented': 'swiping/opened | guard-swipe-started open-drawer',
 		'area-released': 'idle | ',
 		'area-released/flick': 'idle | ',
 		'area-released/other-source': 'idle | ',
@@ -262,11 +300,14 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-pressed/on-scroller': 'awaiting-scroll-edge | ',
 		'area-pressed/over-cross-axis': 'awaiting-axis | ',
 		'area-pressed/sibling-area': 'awaiting-scroll-edge | ',
+		'area-pressed/over-control': 'awaiting-clear-point | ',
 		'area-moved': 'swiping/opened | guard-swipe-started open-drawer',
 		'area-moved/away-from-scroll-edge': 'awaiting-scroll-edge | ',
 		'area-moved/edge-not-observed': 'awaiting-scroll-edge | ',
 		'area-moved/sideways': 'swiping/unlocked | guard-swipe-started',
 		'area-moved/other-source': 'swiping/opened | guard-swipe-started open-drawer',
+		'area-moved/over-control': 'awaiting-clear-point | ',
+		'area-moved/prevented': 'swiping/opened | guard-swipe-started open-drawer',
 		'area-released': 'idle | ',
 		'area-released/flick': 'idle | ',
 		'area-released/other-source': 'idle | ',
@@ -282,16 +323,75 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-disabled/other-area': 'awaiting-scroll-edge | ',
 		'area-popup-mounted': 'awaiting-scroll-edge | ',
 	},
+	'touch awaiting-clear-point': {
+		'area-pressed': 'swiping/unlocked | guard-swipe-started',
+		'area-pressed/on-scroller': 'awaiting-scroll-edge | ',
+		'area-pressed/over-cross-axis': 'awaiting-axis | ',
+		'area-pressed/sibling-area': 'awaiting-clear-point | ',
+		'area-pressed/over-control': 'awaiting-clear-point | ',
+		'area-moved': 'swiping/opened | guard-swipe-started open-drawer',
+		'area-moved/away-from-scroll-edge': 'swiping/opened | guard-swipe-started open-drawer',
+		'area-moved/edge-not-observed': 'swiping/opened | guard-swipe-started open-drawer',
+		'area-moved/sideways': 'swiping/unlocked | guard-swipe-started',
+		'area-moved/other-source': 'swiping/opened | guard-swipe-started open-drawer',
+		'area-moved/over-control': 'awaiting-clear-point | ',
+		'area-moved/prevented': 'swiping/opened | guard-swipe-started open-drawer',
+		'area-released': 'idle | ',
+		'area-released/flick': 'idle | ',
+		'area-released/other-source': 'idle | ',
+		'area-moved-unpressed': 'idle | ',
+		'area-moved-unpressed/short': 'idle | ',
+		'area-moved-unpressed/other-source': 'awaiting-clear-point | ',
+		'area-moved-other-button': 'idle | ',
+		'area-moved-other-button/other-source': 'awaiting-clear-point | ',
+		'area-cancelled': 'idle | ',
+		'area-cancelled/flick': 'idle | ',
+		'area-cancelled/other-source': 'idle | ',
+		'area-disabled': 'idle | ',
+		'area-disabled/other-area': 'awaiting-clear-point | ',
+		'area-popup-mounted': 'awaiting-clear-point | ',
+	},
+	'pointer awaiting-clear-point': {
+		'area-pressed': 'swiping/unlocked | guard-swipe-started',
+		'area-pressed/on-scroller': 'awaiting-scroll-edge | ',
+		'area-pressed/over-cross-axis': 'awaiting-axis | ',
+		'area-pressed/sibling-area': 'swiping/unlocked | guard-swipe-started',
+		'area-pressed/over-control': 'awaiting-clear-point | ',
+		'area-moved': 'swiping/unlocked | guard-swipe-started',
+		'area-moved/away-from-scroll-edge': 'swiping/unlocked | guard-swipe-started',
+		'area-moved/edge-not-observed': 'swiping/unlocked | guard-swipe-started',
+		'area-moved/sideways': 'swiping/unlocked | guard-swipe-started',
+		'area-moved/other-source': 'awaiting-clear-point | ',
+		'area-moved/over-control': 'awaiting-clear-point | ',
+		'area-moved/prevented': 'idle | ',
+		'area-released': 'idle | ',
+		'area-released/flick': 'idle | ',
+		'area-released/other-source': 'awaiting-clear-point | ',
+		'area-moved-unpressed': 'idle | ',
+		'area-moved-unpressed/short': 'idle | ',
+		'area-moved-unpressed/other-source': 'awaiting-clear-point | ',
+		'area-moved-other-button': 'idle | ',
+		'area-moved-other-button/other-source': 'awaiting-clear-point | ',
+		'area-cancelled': 'idle | ',
+		'area-cancelled/flick': 'idle | ',
+		'area-cancelled/other-source': 'awaiting-clear-point | ',
+		'area-disabled': 'idle | ',
+		'area-disabled/other-area': 'awaiting-clear-point | ',
+		'area-popup-mounted': 'awaiting-clear-point | ',
+	},
 	'touch left-to-browser': {
 		'area-pressed': 'swiping/unlocked | guard-swipe-started',
 		'area-pressed/on-scroller': 'awaiting-scroll-edge | ',
 		'area-pressed/over-cross-axis': 'awaiting-axis | ',
 		'area-pressed/sibling-area': 'left-to-browser | ',
+		'area-pressed/over-control': 'awaiting-clear-point | ',
 		'area-moved': 'left-to-browser | ',
 		'area-moved/away-from-scroll-edge': 'left-to-browser | ',
 		'area-moved/edge-not-observed': 'left-to-browser | ',
 		'area-moved/sideways': 'left-to-browser | ',
 		'area-moved/other-source': 'left-to-browser | ',
+		'area-moved/over-control': 'left-to-browser | ',
+		'area-moved/prevented': 'left-to-browser | ',
 		'area-released': 'idle | ',
 		'area-released/flick': 'idle | ',
 		'area-released/other-source': 'idle | ',
@@ -312,11 +412,14 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-pressed/on-scroller': 'idle | ',
 		'area-pressed/over-cross-axis': 'idle | ',
 		'area-pressed/sibling-area': 'idle | ',
+		'area-pressed/over-control': 'idle | ',
 		'area-moved': 'idle | ',
 		'area-moved/away-from-scroll-edge': 'idle | ',
 		'area-moved/edge-not-observed': 'idle | ',
 		'area-moved/sideways': 'idle | ',
 		'area-moved/other-source': 'idle | ',
+		'area-moved/over-control': 'idle | ',
+		'area-moved/prevented': 'idle | ',
 		'area-released': 'idle | ',
 		'area-released/flick': 'idle | ',
 		'area-released/other-source': 'idle | ',
@@ -337,11 +440,42 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-pressed/on-scroller': 'idle | ',
 		'area-pressed/over-cross-axis': 'idle | ',
 		'area-pressed/sibling-area': 'idle | ',
+		'area-pressed/over-control': 'idle | ',
 		'area-moved': 'idle | ',
 		'area-moved/away-from-scroll-edge': 'idle | ',
 		'area-moved/edge-not-observed': 'idle | ',
 		'area-moved/sideways': 'idle | ',
 		'area-moved/other-source': 'idle | ',
+		'area-moved/over-control': 'idle | ',
+		'area-moved/prevented': 'idle | ',
+		'area-released': 'idle | ',
+		'area-released/flick': 'idle | ',
+		'area-released/other-source': 'idle | ',
+		'area-moved-unpressed': 'idle | ',
+		'area-moved-unpressed/short': 'idle | ',
+		'area-moved-unpressed/other-source': 'idle | ',
+		'area-moved-other-button': 'idle | ',
+		'area-moved-other-button/other-source': 'idle | ',
+		'area-cancelled': 'idle | ',
+		'area-cancelled/flick': 'idle | ',
+		'area-cancelled/other-source': 'idle | ',
+		'area-disabled': 'idle | ',
+		'area-disabled/other-area': 'idle | ',
+		'area-popup-mounted': 'idle | ',
+	},
+	'touch awaiting-clear-point (drawer open)': {
+		'area-pressed': 'idle | ',
+		'area-pressed/on-scroller': 'idle | ',
+		'area-pressed/over-cross-axis': 'idle | ',
+		'area-pressed/sibling-area': 'idle | ',
+		'area-pressed/over-control': 'idle | ',
+		'area-moved': 'idle | ',
+		'area-moved/away-from-scroll-edge': 'idle | ',
+		'area-moved/edge-not-observed': 'idle | ',
+		'area-moved/sideways': 'idle | ',
+		'area-moved/other-source': 'idle | ',
+		'area-moved/over-control': 'idle | ',
+		'area-moved/prevented': 'idle | ',
 		'area-released': 'idle | ',
 		'area-released/flick': 'idle | ',
 		'area-released/other-source': 'idle | ',
@@ -362,11 +496,14 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-pressed/on-scroller': 'idle | ',
 		'area-pressed/over-cross-axis': 'idle | ',
 		'area-pressed/sibling-area': 'idle | ',
+		'area-pressed/over-control': 'idle | ',
 		'area-moved': 'idle | ',
 		'area-moved/away-from-scroll-edge': 'idle | ',
 		'area-moved/edge-not-observed': 'idle | ',
 		'area-moved/sideways': 'idle | ',
 		'area-moved/other-source': 'idle | ',
+		'area-moved/over-control': 'idle | ',
+		'area-moved/prevented': 'idle | ',
 		'area-released': 'idle | ',
 		'area-released/flick': 'idle | ',
 		'area-released/other-source': 'idle | ',
@@ -387,11 +524,14 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-pressed/on-scroller': 'swiping/unlocked | ',
 		'area-pressed/over-cross-axis': 'swiping/unlocked | ',
 		'area-pressed/sibling-area': 'swiping/unlocked | ',
+		'area-pressed/over-control': 'swiping/unlocked | ',
 		'area-moved': 'swiping/opened | open-drawer',
 		'area-moved/away-from-scroll-edge': 'swiping/opened | open-drawer',
 		'area-moved/edge-not-observed': 'swiping/opened | open-drawer',
 		'area-moved/sideways': 'swiping/unlocked | ',
 		'area-moved/other-source': 'swiping/opened | open-drawer',
+		'area-moved/over-control': 'swiping/opened | open-drawer',
+		'area-moved/prevented': 'swiping/opened | open-drawer',
 		'area-released': 'idle | guard-swipe-finished',
 		'area-released/flick': 'idle | guard-swipe-finished',
 		'area-released/other-source': 'idle | guard-swipe-finished',
@@ -412,11 +552,14 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-pressed/on-scroller': 'swiping/opened | ',
 		'area-pressed/over-cross-axis': 'swiping/opened | ',
 		'area-pressed/sibling-area': 'swiping/opened | ',
+		'area-pressed/over-control': 'swiping/opened | ',
 		'area-moved': 'swiping/opened | ',
 		'area-moved/away-from-scroll-edge': 'swiping/opened | ',
 		'area-moved/edge-not-observed': 'swiping/opened | ',
 		'area-moved/sideways': 'swiping/opened | ',
 		'area-moved/other-source': 'swiping/opened | ',
+		'area-moved/over-control': 'swiping/opened | ',
+		'area-moved/prevented': 'swiping/opened | ',
 		'area-released': 'idle | close-drawer guard-swipe-finished',
 		'area-released/flick': 'idle | guard-swipe-finished',
 		'area-released/other-source': 'idle | close-drawer guard-swipe-finished',
@@ -437,11 +580,14 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-pressed/on-scroller': 'swiping/unlocked | ',
 		'area-pressed/over-cross-axis': 'swiping/unlocked | ',
 		'area-pressed/sibling-area': 'swiping/unlocked | ',
+		'area-pressed/over-control': 'swiping/unlocked | ',
 		'area-moved': 'swiping/opened | open-drawer',
 		'area-moved/away-from-scroll-edge': 'swiping/opened | open-drawer',
 		'area-moved/edge-not-observed': 'swiping/opened | open-drawer',
 		'area-moved/sideways': 'swiping/unlocked | ',
 		'area-moved/other-source': 'swiping/unlocked | ',
+		'area-moved/over-control': 'swiping/opened | open-drawer',
+		'area-moved/prevented': 'swiping/opened | open-drawer',
 		'area-released': 'idle | guard-swipe-finished',
 		'area-released/flick': 'idle | guard-swipe-finished',
 		'area-released/other-source': 'swiping/unlocked | ',
@@ -462,11 +608,14 @@ const table: Record<Row, Record<Column, string>> = {
 		'area-pressed/on-scroller': 'swiping/opened | ',
 		'area-pressed/over-cross-axis': 'swiping/opened | ',
 		'area-pressed/sibling-area': 'swiping/opened | ',
+		'area-pressed/over-control': 'swiping/opened | ',
 		'area-moved': 'swiping/opened | ',
 		'area-moved/away-from-scroll-edge': 'swiping/opened | ',
 		'area-moved/edge-not-observed': 'swiping/opened | ',
 		'area-moved/sideways': 'swiping/opened | ',
 		'area-moved/other-source': 'swiping/opened | ',
+		'area-moved/over-control': 'swiping/opened | ',
+		'area-moved/prevented': 'swiping/opened | ',
 		'area-released': 'idle | close-drawer guard-swipe-finished',
 		'area-released/flick': 'idle | guard-swipe-finished',
 		'area-released/other-source': 'swiping/opened | ',
@@ -488,6 +637,7 @@ function described(state: BrnDrawerSwipeAreaState): string {
 	switch (state.kind) {
 		case 'idle':
 		case 'awaiting-scroll-edge':
+		case 'awaiting-clear-point':
 		case 'left-to-browser': {
 			return state.kind;
 		}
@@ -524,6 +674,7 @@ describe('BrnDrawer swipe area transition table', () => {
 			expect(row.replace(/^(touch|pointer) | \(drawer open\)$/g, '')).toBe(described(rows[row].state));
 		expect([...new Set(rowNames.map((row) => rows[row].state.kind))].sort()).toEqual([
 			'awaiting-axis',
+			'awaiting-clear-point',
 			'awaiting-scroll-edge',
 			'idle',
 			'left-to-browser',
@@ -641,5 +792,18 @@ describe('BrnDrawer swipe area decisions', () => {
 		expect(commandsOf(state, { type: 'area-released', source: mouse, time: brnMs(111) }, opened)).toBe(
 			'idle | guard-swipe-finished',
 		);
+	});
+
+	it('keeps the travel since the press for a touch that leaves a control, and not for a mouse', () => {
+		const from = (source: BrnDrawerSwipeSource) =>
+			after([pressed(source, PLAIN, 'area', true), movedOverControl(source, 10, 290, 16), moved(source, 10, 250, 32)]);
+		expect(from(finger)).toMatchObject({ phase: 'opened', origin: { x: 10, y: 300 }, startTime: 0 });
+		expect(from(mouse)).toMatchObject({ phase: 'unlocked', origin: { x: 10, y: 250 }, startTime: 32 });
+	});
+
+	it('waits for a point beside a control once the scroll edge has let the touch go', () => {
+		const state = after([pressed(finger, ON_SCROLLER), movedOverControl(finger, 10, 290, 16)]);
+		const inside = moved(finger, 10, 295, 32, { kind: 'observed', atScrollEdge: false });
+		expect(commandsOf(state, inside, closed)).toBe('swiping/opened | guard-swipe-started open-drawer');
 	});
 });

@@ -212,21 +212,23 @@ How a swipe is tracked follows Base UI. The tests are in `brn-drawer-swipe-area-
   finger ends it (`useSwipeDismiss.ts:756`, `1046-1047`), so the drawer that the first finger opened stays open. Where the
   second finger would have to wait, the running swipe goes on instead and is decided as usual.
 - A touch that still waits ends when something else opens the drawer (`DrawerSwipeArea.tsx:138`, the effect on `enabled`).
-- A press on a button, link, field or label inside the area starts nothing (`useSwipeDismiss.ts:41`, `418-421`).
+- A press on a button, link, field or label inside the area waits until the point is beside it (`useSwipeDismiss.ts:41`,
+  `418-421`, `619-632`, `882-930`). A touch then keeps the travel since the press, a mouse swipe starts where it left the
+  control and captures the pointer only then. A prevented move ends the wait of a mouse (`useSwipeDismiss.ts:883-889`).
 - A release and a cancel are decided from the last move (`useSwipeDismiss.ts:761-764`). A move without a held button is
   a move and then a release (`useSwipeDismiss.ts:869-879`, `937-943`), so a short one opens the drawer and closes it.
 - Any finger drives a touch swipe, as in Base UI. Mouse and pen are told apart by their id, where Base UI takes the move
   and the end of either.
 
 These commands replay random gestures through Base UI's own `DrawerSwipeArea` and through the model, with 0 mismatches for
-one finger, two fingers and an area disabled meanwhile when they were written. `BASE_UI_DIR` is a checkout of Base UI at
+one finger, two fingers, an area disabled meanwhile and a control inside the area when they were written. `BASE_UI_DIR` is a checkout of Base UI at
 the pinned commit. Not covered: three fingers. Known to differ: a drawer that something else opens during a running swipe,
 and a parent that refuses the opening of a swipe whose only move no longer holds the button.
 
 ```bash
 export BASE_UI_DIR=../base-ui OUT=/tmp/swipe-area-replay.mjs
 node --input-type=module < .agents/handoff/helper36-engine-tests/swipe-area-replay/build.mjs.txt
-OPT='{"n":200000,"two":true}' node $OUT
+OPT='{"n":200000,"two":true,"ctl":true}' node $OUT
 ```
 
 1. `drw-74` **opens the drawer when swiped in the open direction** (browser)

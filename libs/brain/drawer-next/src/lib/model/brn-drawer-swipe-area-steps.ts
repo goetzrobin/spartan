@@ -35,7 +35,10 @@ export const BRN_DRAWER_SWIPE_OPEN_VELOCITY = 0.1;
 export const BRN_DRAWER_SWIPE_OPEN_START = 1;
 
 type Swiping = Extract<BrnDrawerSwipeAreaState, { readonly kind: 'swiping' }>;
-type Awaiting = Extract<BrnDrawerSwipeAreaState, { readonly kind: 'awaiting-axis' | 'awaiting-scroll-edge' }>;
+type Awaiting = Extract<
+	BrnDrawerSwipeAreaState,
+	{ readonly kind: 'awaiting-axis' | 'awaiting-scroll-edge' | 'awaiting-clear-point' }
+>;
 type Pressed = Extract<BrnDrawerSwipeAreaEvent, { readonly type: 'area-pressed' }>;
 type Moved = Extract<BrnDrawerSwipeAreaEvent, { readonly type: 'area-moved' }>;
 
@@ -43,6 +46,10 @@ const IDLE: BrnDrawerSwipeAreaState = { kind: 'idle' };
 
 function unchanged(state: BrnDrawerSwipeAreaState): BrnDrawerSwipeAreaStep {
 	return { state, commands: [] };
+}
+
+function pointOf(pointer: BrnDrawerPointerSample): BrnDrawerPoint {
+	return { x: pointer.clientX, y: pointer.clientY };
 }
 
 function offsetOf(origin: BrnDrawerPoint, pointer: BrnDrawerPointerSample): BrnDrawerPoint {
@@ -72,18 +79,19 @@ function held(event: Pressed): BrnDrawerSwipeAreaHeld {
 		source: event.source,
 		input: event.input,
 		direction: event.direction,
-		origin: { x: event.pointer.clientX, y: event.pointer.clientY },
+		origin: pointOf(event.pointer),
 		startTime: event.pointer.time,
 		offset: BRN_DRAWER_NO_OFFSET,
 	};
+	const ready: BrnDrawerSwipeAreaHeld = event.overControl ? { ...press, kind: 'awaiting-clear-point' } : swiping(press);
 	switch (event.scroller.kind) {
 		case 'not-observed': {
-			return swiping(press);
+			return ready;
 		}
 		case 'observed': {
 			const { overflowing, crossAxisTarget } = event.scroller;
 			if (crossAxisTarget) return { ...press, kind: 'awaiting-axis', overScroller: overflowing };
-			return overflowing ? { ...press, kind: 'awaiting-scroll-edge' } : swiping(press);
+			return overflowing ? { ...press, kind: 'awaiting-scroll-edge' } : ready;
 		}
 	}
 }
@@ -102,11 +110,15 @@ function shownBy(state: Swiping): BrnDrawerSwipeAreaShown {
 	return state.phase === 'unlocked' ? state.shown : { kind: 'kept', offset: state.offset };
 }
 
+function pressReplaces(state: BrnDrawerSwipeAreaHeld, event: Pressed): boolean {
+	const anotherFinger = state.source.kind === 'touch' && event.source.kind === 'touch' && state.area === event.area;
+	return anotherFinger || (state.kind === 'awaiting-clear-point' && state.source.kind === 'pointer');
+}
+
 export function brnDrawerSwipeAreaPressed(state: BrnDrawerSwipeAreaState, event: Pressed): BrnDrawerSwipeAreaStep {
 	const next = held(event);
 	if (state.kind === 'idle') return { state: next, commands: guardChange(state, next) };
-	const anotherFinger = state.source.kind === 'touch' && event.source.kind === 'touch' && state.area === event.area;
-	if (!anotherFinger) return unchanged(state);
+	if (!pressReplaces(state, event)) return unchanged(state);
 	if (state.kind !== 'swiping') return { state: next, commands: guardChange(state, next) };
 	return unchanged(next.kind === 'swiping' ? { ...next, closed: state.closed, shown: shownBy(state) } : state);
 }
@@ -124,6 +136,7 @@ function dragged(
 		...state,
 		offset,
 		phase: state.phase === 'unlocked' && takes ? 'open-axis' : state.phase,
+		shown: takes ? { kind: 'none' } : state.shown,
 		track: brnDrawerRecordSample(state.track, sample),
 	};
 	const opening =
@@ -139,8 +152,14 @@ function dragged(
 		: unchanged(next);
 }
 
+function startOf(state: Awaiting, pointer: BrnDrawerPointerSample): BrnDrawerSwipeAreaPress {
+	const press = pressOf(state);
+	return press.source.kind === 'touch' ? press : { ...press, origin: pointOf(pointer), startTime: pointer.time };
+}
+
 function begun(state: Awaiting, event: Moved, context: BrnDrawerSwipeAreaContext): BrnDrawerSwipeAreaStep {
-	const started = swiping(pressOf(state));
+	if (event.overControl) return unchanged({ ...pressOf(state), kind: 'awaiting-clear-point' });
+	const started = swiping(startOf(state, event.pointer));
 	const step = dragged(started, event.pointer, context);
 	return { state: step.state, commands: [...guardChange(state, started), ...step.commands] };
 }
@@ -169,11 +188,15 @@ export function brnDrawerSwipeAreaMoved(
 		case 'awaiting-scroll-edge': {
 			return atScrollEdge(state, event, context);
 		}
+		case 'awaiting-clear-point': {
+			const lost = event.defaultPrevented && state.source.kind === 'pointer';
+			return lost ? finished(state) : begun(state, event, context);
+		}
 		case 'awaiting-axis': {
 			const offset = offsetOf(state.origin, event.pointer);
 			switch (brnDrawerAttribute(state.direction, offset.x, offset.y)) {
 				case 'unattributed': {
-					return unchanged({ ...state, offset });
+					return unchanged(state);
 				}
 				case 'cross-axis': {
 					return unchanged({ kind: 'left-to-browser', area: state.area, source: state.source });
@@ -238,7 +261,9 @@ export function brnDrawerSwipeAreaMovedUnpressed(
 	pointer: BrnDrawerPointerSample,
 	context: BrnDrawerSwipeAreaContext,
 ): BrnDrawerSwipeAreaStep {
-	if (state.kind !== 'swiping' || !brnDrawerSameSource(source, state.source)) return unchanged(state);
+	if (!brnDrawerSameSource(source, state.source)) return unchanged(state);
+	if (state.kind === 'awaiting-clear-point') return finished(state);
+	if (state.kind !== 'swiping') return unchanged(state);
 	const move = dragged(state, pointer, context);
 	if (move.state.kind !== 'swiping') return move;
 	const opening = move.commands.length > 0;

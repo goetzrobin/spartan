@@ -72,7 +72,7 @@ function slotInto(shadow: string): void {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnDrawer (openChange)="changes.push($event)">
-			<div brnDrawerSwipeArea data-testid="swipe-area" style="height: 200px">
+			<div brnDrawerSwipeArea data-testid="swipe-area" style="height: 200px; margin-top: 100px">
 				<button type="button" data-testid="button" style="display: block; width: 100px; height: 100px">Action</button>
 			</div>
 		</div>
@@ -80,6 +80,22 @@ function slotInto(shadow: string): void {
 })
 class ButtonHost implements ChangesHost {
 	public readonly changes: boolean[] = [];
+}
+
+async function pressedButton(input: 'mouse' | 'touch') {
+	const fixture = TestBed.createComponent(ButtonHost);
+	await settle(fixture);
+	const button = need('button');
+	const at = (y: number) => ({ x: 50, y: button.getBoundingClientRect().top + y });
+	if (input === 'touch') touch(button, 'touchstart', at(90));
+	else pointer(button, 'pointerdown', at(90), 1, { buttons: 1 });
+	await step(fixture);
+	const move = async (y: number, time: number): Promise<void> => {
+		if (input === 'touch') touch(button, 'touchmove', at(y));
+		else pointer(button, 'pointermove', at(y), time, { buttons: 1 });
+		await step(fixture);
+	};
+	return { button, changes: fixture.componentInstance.changes, move };
 }
 
 function secondFinger(area: HTMLElement, type: 'touchstart' | 'touchend' | 'touchcancel', firstY = 260): void {
@@ -255,17 +271,40 @@ describe('BrnDrawerSwipeArea touches that the browser may take, from Base UI use
 	});
 
 	it.each(['mouse', 'touch'] as const)('does not start a %s swipe on a button inside the area', async (input) => {
-		const fixture = TestBed.createComponent(ButtonHost);
-		await settle(fixture);
-		const button = need('button');
-		if (input === 'touch') {
-			await up(button, fixture);
-		} else {
-			pointer(button, 'pointerdown', { x: 50, y: 90 }, 1, { buttons: 1 });
-			await step(fixture);
-			pointer(button, 'pointermove', { x: 50, y: 20 }, 17, { buttons: 1 });
-			await step(fixture);
-		}
-		expect(fixture.componentInstance.changes).toEqual([]);
+		const { button, changes, move } = await pressedButton(input);
+		await move(20, 17);
+		expect(changes).toEqual([]);
+		expect(button.parentElement).not.toHaveAttribute('data-swiping');
+	});
+
+	it('starts a touch that was pressed on a button once it leaves the button, with the travel since the press', async () => {
+		const { button, changes, move } = await pressedButton('touch');
+		await move(20, 17);
+		await move(-20, 33);
+		expect(button.parentElement).toHaveAttribute('data-swiping', '');
+		expect(changes).toEqual([true]);
+	});
+
+	it('starts a mouse swipe that was pressed on a button where it leaves the button, and captures it only then', async () => {
+		const { button, changes, move } = await pressedButton('mouse');
+		const area = need('swipe-area');
+		const capture = vi.spyOn(area, 'setPointerCapture');
+		await move(20, 17);
+		expect(capture).not.toHaveBeenCalled();
+		await move(-20, 33);
+		expect(button.parentElement).toHaveAttribute('data-swiping', '');
+		expect(capture).toHaveBeenCalledWith(1);
+		expect(changes).toEqual([]);
+		await move(-21, 49);
+		expect(changes).toEqual([true]);
+	});
+
+	it('forgets a mouse press on a button when a move is prevented before the swipe starts', async () => {
+		const { button, changes, move } = await pressedButton('mouse');
+		button.addEventListener('pointermove', (event) => event.preventDefault(), { once: true });
+		await move(20, 17);
+		await move(-20, 33);
+		await move(-60, 49);
+		expect(changes).toEqual([]);
 	});
 });

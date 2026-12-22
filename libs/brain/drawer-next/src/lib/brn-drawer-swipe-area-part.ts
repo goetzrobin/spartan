@@ -30,8 +30,8 @@ import {
 } from './brn-drawer-dom';
 import {
 	brnDrawerSwipeAreaCrossTarget,
+	brnDrawerSwipeAreaOverControl,
 	brnDrawerSwipeAreaScroller,
-	brnDrawerSwipeAreaStarts,
 } from './brn-drawer-swipe-area-dom';
 import { injectBrnDrawerRoot } from './brn-drawer-token';
 import type { BrnDrawerSwipeDirection, BrnDrawerSwipeSource } from './model/brn-drawer-model';
@@ -40,6 +40,7 @@ import {
 	type BrnDrawerPointerInput,
 	brnDrawerOppositeDirection,
 	brnDrawerPointerInput,
+	brnDrawerSwipeAreaCaptures,
 	brnDrawerSwipeAreaEnabled,
 	brnDrawerSwipeAreaSwiping,
 } from './model/brn-drawer-swipe-area-derived';
@@ -156,11 +157,10 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 
 	protected _pointerDown(event: PointerEvent): void {
 		if (event.pointerType === 'touch' || event.button !== 0 || !this._enabled()) return;
-		const starts = brnDrawerSwipeAreaStarts(event, event, this._element);
+		if (event.defaultPrevented) return;
 		if (event.cancelable) event.preventDefault();
-		if (!starts) return;
 		this._press(brnDrawerPointerSource(event), brnDrawerPointerInput(event.pointerType), event);
-		brnDrawerCapturePointer(this._element, event.pointerId);
+		this._capture(event);
 	}
 
 	protected _pointerMove(event: PointerEvent): void {
@@ -175,8 +175,11 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 				type: 'area-moved',
 				source,
 				pointer: brnDrawerPointerSample(event),
+				overControl: brnDrawerSwipeAreaOverControl(event, event, this._element),
+				defaultPrevented: event.defaultPrevented,
 				scrollEdge: { kind: 'not-observed' },
 			});
+			this._capture(event);
 		}
 	}
 
@@ -200,7 +203,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 
 	protected _touchStart(event: TouchEvent): void {
 		const touch = event.touches.item(0);
-		if (touch === null || !this._enabled() || !brnDrawerSwipeAreaStarts(event, touch, this._element)) return;
+		if (touch === null || !this._enabled() || event.defaultPrevented) return;
 		const trigger = this._cell.id();
 		if (trigger === null) return;
 		this._drawer.sendSwipeArea({
@@ -211,6 +214,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 			input: 'touch',
 			direction: this._direction(),
 			pointer: brnDrawerTouchSample(touch, event),
+			overControl: brnDrawerSwipeAreaOverControl(event, touch, this._element),
 			scroller: {
 				kind: 'observed',
 				overflowing: brnDrawerSwipeAreaScroller(event, this._direction()).overflowing,
@@ -227,6 +231,8 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 			type: 'area-moved',
 			source: brnDrawerTouchSource(touch),
 			pointer: brnDrawerTouchSample(touch, event),
+			overControl: brnDrawerSwipeAreaOverControl(event, touch, this._element),
+			defaultPrevented: event.defaultPrevented,
 			scrollEdge: { kind: 'observed', atScrollEdge },
 		});
 	}
@@ -251,6 +257,12 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		});
 	}
 
+	private _capture(event: PointerEvent): void {
+		const state = this._drawer.swipeAreaState();
+		if (!brnDrawerSwipeAreaCaptures(state, this._generatedId, brnDrawerPointerSource(event))) return;
+		brnDrawerCapturePointer(this._element, event.pointerId);
+	}
+
 	private _press(source: BrnDrawerSwipeSource, input: BrnDrawerPointerInput, event: PointerEvent) {
 		const trigger = this._cell.id();
 		if (trigger === null) return;
@@ -262,6 +274,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 			input,
 			direction: this._direction(),
 			pointer: brnDrawerPointerSample(event),
+			overControl: brnDrawerSwipeAreaOverControl(event, event, this._element),
 			scroller: { kind: 'not-observed' },
 		});
 	}

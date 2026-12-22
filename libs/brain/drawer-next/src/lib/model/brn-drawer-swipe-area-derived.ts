@@ -1,7 +1,8 @@
 import { type BrnPointerType, brnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnDrawerPoint } from './brn-drawer-gesture';
 import { brnDrawerDisplacement } from './brn-drawer-gesture';
-import type { BrnDrawerState, BrnDrawerSwipeDirection } from './brn-drawer-model';
+import type { BrnDrawerState, BrnDrawerSwipeDirection, BrnDrawerSwipeSource } from './brn-drawer-model';
+import { brnDrawerSameSource } from './brn-drawer-step-helpers';
 import type {
 	BrnDrawerSwipeAreaContext,
 	BrnDrawerSwipeAreaKey,
@@ -21,6 +22,14 @@ export function brnDrawerSwipeAreaContextOf(state: BrnDrawerState, open: boolean
 
 export function brnDrawerSwipeAreaSwiping(state: BrnDrawerSwipeAreaState, area: BrnDrawerSwipeAreaKey): boolean {
 	return state.kind === 'swiping' && state.area === area;
+}
+
+export function brnDrawerSwipeAreaCaptures(
+	state: BrnDrawerSwipeAreaState,
+	area: BrnDrawerSwipeAreaKey,
+	source: BrnDrawerSwipeSource,
+): boolean {
+	return state.kind === 'swiping' && state.area === area && brnDrawerSameSource(state.source, source);
 }
 
 export function brnDrawerSwipeAreaEnabled(disabled: boolean, open: boolean, swiping: boolean): boolean {

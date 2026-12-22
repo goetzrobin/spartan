@@ -52,6 +52,7 @@ export type BrnDrawerSwipeAreaState =
 	| { readonly kind: 'idle' }
 	| ({ readonly kind: 'awaiting-axis'; readonly overScroller: boolean } & BrnDrawerSwipeAreaPress)
 	| ({ readonly kind: 'awaiting-scroll-edge' } & BrnDrawerSwipeAreaPress)
+	| ({ readonly kind: 'awaiting-clear-point' } & BrnDrawerSwipeAreaPress)
 	| ({ readonly kind: 'left-to-browser' } & BrnDrawerSwipeAreaTouch)
 	| ({ readonly kind: 'swiping' } & BrnDrawerSwipeAreaPress & BrnDrawerSwipeAreaDrag);
 
@@ -64,12 +65,15 @@ export type BrnDrawerSwipeAreaEvent =
 			readonly input: BrnPressInput;
 			readonly direction: BrnDrawerSwipeDirection;
 			readonly pointer: BrnDrawerPointerSample;
+			readonly overControl: boolean;
 			readonly scroller: BrnDrawerSwipeAreaScrollerReading;
 	  }
 	| {
 			readonly type: 'area-moved';
 			readonly source: BrnDrawerSwipeSource;
 			readonly pointer: BrnDrawerPointerSample;
+			readonly overControl: boolean;
+			readonly defaultPrevented: boolean;
 			readonly scrollEdge: BrnDrawerSwipeAreaScrollEdgeReading;
 	  }
 	| { readonly type: 'area-released'; readonly source: BrnDrawerSwipeSource; readonly time: BrnMs }
@@ -171,6 +175,7 @@ export function nextBrnDrawerSwipeArea(
 		}
 		case 'awaiting-axis':
 		case 'awaiting-scroll-edge':
+		case 'awaiting-clear-point':
 		case 'left-to-browser': {
 			return context.open ? whileIdle(event, context) : whileHeld(state, event, context);
 		}

@@ -67,7 +67,6 @@ export function brnDrawerSwipeAreaCrossTarget(
 	);
 }
 
-export function brnDrawerSwipeAreaStarts(event: Event, point: ScreenPoint, area: HTMLElement): boolean {
-	if (event.defaultPrevented) return false;
-	return closestAcrossRoots(touchedElement(event, point, area), BRN_DRAWER_INTERACTIVE) === null;
+export function brnDrawerSwipeAreaOverControl(event: Event, point: ScreenPoint, area: HTMLElement): boolean {
+	return closestAcrossRoots(touchedElement(event, point, area), BRN_DRAWER_INTERACTIVE) !== null;
 }
