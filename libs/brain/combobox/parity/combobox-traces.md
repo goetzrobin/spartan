@@ -1903,16 +1903,24 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### aria attributes
 
-1. `cbx-699` **sets aria-required attribute when required (input inside popup)** (browser; missing feature)
-   No `required` input: nothing gets `aria-required`.
-2. `cbx-700` **does not set aria-required attribute when the input is outside the popup** (browser; missing feature)
-   No `required` input: nothing gets `aria-required`.
-3. `cbx-701` **sets aria-readonly attribute when readOnly (input inside popup)** (browser; missing feature)
-   No `readOnly` input.
-4. `cbx-702` **does not set aria-readonly attribute when the input is outside the popup** (browser; missing feature)
-   No `readOnly` input.
-5. `cbx-703` **sets all aria attributes on the input when closed** (browser; gap)
-6. `cbx-704` **sets all aria attributes on the trigger when open** (browser; gap)
+1. `cbx-699` **sets aria-required attribute when required (input inside popup)** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-attributes.spec.ts`: "sets aria-required attribute when required (input inside popup) [cbx-699]".
+   Proof: failed first, before the trigger had `aria-required`.
+2. `cbx-700` **does not set aria-required attribute when the input is outside the popup** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-attributes.spec.ts`: "does not set aria-required attribute when the input is outside the popup [cbx-700]".
+   Proof: fails when `aria-required` does not look at where the input is.
+3. `cbx-701` **sets aria-readonly attribute when readOnly (input inside popup)** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-attributes.spec.ts`: "sets aria-readonly attribute when readOnly (input inside popup) [cbx-701]".
+   Proof: failed first, before the trigger had `aria-readonly`.
+4. `cbx-702` **does not set aria-readonly attribute when the input is outside the popup** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-attributes.spec.ts`: "does not set aria-readonly attribute when the input is outside the popup [cbx-702]".
+   Proof: fails when `aria-readonly` does not look at where the input is.
+5. `cbx-703` **sets all aria attributes on the input when closed** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-attributes.spec.ts`: "sets all aria attributes on the input when closed [cbx-703]".
+   Proof: fails when `aria-controls` is set while the popup is closed.
+6. `cbx-704` **sets all aria attributes on the trigger when open** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-attributes.spec.ts`: "sets all aria attributes on the trigger when open [cbx-704]".
+   Proof: fails when `aria-controls` does not name the popup.
 
 ### typeahead
 
@@ -1928,14 +1936,24 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### data state attributes
 
-1. `cbx-710` **sets data-popup-side to the current popup side** (browser; missing feature)
-   No `data-popup-side` attribute.
-2. `cbx-711` **toggles data-list-empty when the filtered list is empty** (browser; gap)
-   Ours sets `data-empty` on the content and the list, not on the trigger.
-3. `cbx-712` **has data-placeholder when no value is selected** (browser; gap)
-4. `cbx-713` **does not have data-placeholder when value is selected** (browser; gap)
-5. `cbx-714` **has data-placeholder when multiple mode has empty array** (browser; gap)
-6. `cbx-715` **does not have data-placeholder when multiple mode has a default value** (browser; gap)
+1. `cbx-710` **sets data-popup-side to the current popup side** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-attributes.spec.ts`: "sets data-popup-side to the current popup side [cbx-710]".
+   Proof: failed first, before the trigger had `data-popup-side`.
+2. `cbx-711` **toggles data-list-empty when the filtered list is empty** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-attributes.spec.ts`: "toggles data-list-empty when the filtered list is empty [cbx-711]".
+   Proof: failed first, before the trigger had `data-list-empty`.
+3. `cbx-712` **has data-placeholder when no value is selected** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-attributes.spec.ts`: "has data-placeholder when no value is selected [cbx-712]".
+   Proof: failed first, before the trigger had `data-placeholder`.
+4. `cbx-713` **does not have data-placeholder when value is selected** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-attributes.spec.ts`: "does not have data-placeholder when value is selected [cbx-713]".
+   Proof: fails when `data-placeholder` is always set.
+5. `cbx-714` **has data-placeholder when multiple mode has empty array** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-attributes.spec.ts`: "has data-placeholder when multiple mode has empty array [cbx-714]".
+   Proof: failed first, before the trigger had `data-placeholder`.
+6. `cbx-715` **does not have data-placeholder when multiple mode has a default value** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-trigger-attributes.spec.ts`: "does not have data-placeholder when multiple mode has a default value [cbx-715]".
+   Proof: fails when `data-placeholder` is always set.
 
 ## ComboboxValue.test.tsx
 

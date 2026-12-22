@@ -76,7 +76,7 @@ function brnComboboxInputField(): BrnFieldRef | null {
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.aria-required]': '_store.control.required() ? "true" : null',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
-		'[attr.data-popup-side]': '_popupSide()',
+		'[attr.data-popup-side]': '_store.popupSide()',
 		'[attr.data-list-empty]': '_store.empty() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.data-readonly]': '_store.control.readonly() ? "" : null',
@@ -133,9 +133,6 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 	});
 	public readonly inputId = computed(() => this._cell.id() ?? this._ownId());
 	protected readonly _listId = computed(() => brnComboboxListId(this._popover.contentId()));
-	protected readonly _popupSide = computed(() =>
-		this._popover.isOpen() ? (this._popover.api.placement()?.side ?? null) : null,
-	);
 	protected readonly _activeDescendant = computed(() => {
 		if (!this._popover.isOpen()) return null;
 		const highlighted = this._store.highlighted();
