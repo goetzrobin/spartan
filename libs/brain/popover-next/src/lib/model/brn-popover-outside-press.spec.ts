@@ -1,9 +1,6 @@
 import type { BrnPressPolicies } from '@spartan-ng/brain/core';
-import {
-	type BrnComponentOutsidePress,
-	type BrnOutsidePressSetting,
-	brnOutsidePressPolicies,
-} from './brn-popover-outside-press';
+import { brnRegisteredPressPolicy } from './brn-overlay-press-policy';
+import type { BrnComponentOutsidePress, BrnOutsidePressSetting } from './brn-popover-outside-press';
 
 const split: BrnPressPolicies = { mouse: 'sloppy', touch: 'intentional' };
 
@@ -19,6 +16,6 @@ const rows: readonly [BrnOutsidePressSetting, BrnComponentOutsidePress, boolean,
 
 describe('the outside press policy of an overlay', () => {
 	it.each(rows)('setting %j over component %j, with a backdrop: %s', (setting, component, backdrop, policies) => {
-		expect(brnOutsidePressPolicies(setting, component, backdrop)).toEqual(policies);
+		expect(brnRegisteredPressPolicy(setting, component, backdrop ? 'backdrop' : 'none')).toEqual(policies);
 	});
 });

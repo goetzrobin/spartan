@@ -73,7 +73,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 	}
 
 	public outsidePress(): BrnComponentOutsidePress {
-		return this._source.outsidePress?.() ?? 'by-backdrop';
+		return this._source.outsidePress?.() ?? 'unnamed';
 	}
 
 	public guardSwipe(event: BrnPopoverSwipeGuardOutsideEvent): void {

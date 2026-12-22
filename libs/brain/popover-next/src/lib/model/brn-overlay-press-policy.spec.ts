@@ -34,8 +34,19 @@ describe('when an outside press closes an overlay', () => {
 			expect(brnRegisteredPressPolicy(app, component, cover)).toEqual(app);
 			expect(brnRegisteredPressPolicy('sloppy', component, cover)).toEqual({ mouse: 'sloppy', touch: 'sloppy' });
 			expect(brnRegisteredPressPolicy('component', component, cover)).toEqual(component);
-			expect(brnRegisteredPressPolicy('component', 'by-backdrop', cover)).toEqual(brnDragPressPolicy(cover));
+			expect(brnRegisteredPressPolicy('component', 'unnamed', cover)).toEqual(brnDragPressPolicy(cover));
 		}
+	});
+
+	it('follows the backdrop, and not drag, for a component that named by-backdrop', () => {
+		expect(brnRegisteredPressPolicy('component', 'by-backdrop', 'none')).toEqual({
+			mouse: 'intentional',
+			touch: 'sloppy',
+		});
+		expect(brnRegisteredPressPolicy('component', 'by-backdrop', 'backdrop')).toEqual({
+			mouse: 'intentional',
+			touch: 'intentional',
+		});
 	});
 
 	it('names the drag policy only for an overlay without a backdrop', () => {

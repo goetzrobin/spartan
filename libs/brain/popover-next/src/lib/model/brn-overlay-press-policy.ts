@@ -2,7 +2,8 @@ import type { BrnPressPolicies, BrnPressPolicy } from '@spartan-ng/brain/core/pu
 import {
 	type BrnComponentOutsidePress,
 	type BrnOutsidePressSetting,
-	brnOutsidePressPolicies,
+	brnAppPressPolicies,
+	brnComponentPressPolicies,
 } from './brn-popover-outside-press';
 
 export type BrnOverlayPressInput = keyof BrnPressPolicies;
@@ -32,8 +33,9 @@ export function brnRegisteredPressPolicy(
 	component: BrnComponentOutsidePress,
 	cover: BrnOverlayPageCover,
 ): BrnOverlayPressPolicy {
-	if (setting === 'component' && component === 'by-backdrop') return brnDragPressPolicy(cover);
-	return brnOutsidePressPolicies(setting, component, cover === 'backdrop');
+	if (setting !== 'component') return brnAppPressPolicies(setting);
+	if (component === 'unnamed') return brnDragPressPolicy(cover);
+	return brnComponentPressPolicies(component, cover === 'backdrop');
 }
 
 function mouseMoments(policy: BrnOverlayPressPolicy['mouse']): readonly BrnOverlayPressMoment[] {
