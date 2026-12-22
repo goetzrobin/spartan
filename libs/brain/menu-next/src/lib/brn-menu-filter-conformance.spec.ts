@@ -179,7 +179,12 @@ describe('filterable popup conformance', () => {
 			expect(field().closest('form')).toBe(get('form'));
 			await press(fixture, 'zz');
 			expect(activeItem()).toBeNull();
+			const prevented = vi.fn<(prevented: boolean) => void>();
+			field().addEventListener('keydown', (event) => {
+				prevented(event.defaultPrevented);
+			});
 			await press(fixture, '{Enter}');
+			expect(prevented).toHaveBeenCalledExactlyOnceWith(true);
 			expect(host.submitted).not.toHaveBeenCalled();
 		});
 
