@@ -11,6 +11,7 @@ Branch `claude/helper38-popover-content-of-others`, from main at `75fbc4212`.
   goes in second takes the select into `ownPortalOf`; `Select 2.0` reports its template.
 
 - The content can stand on the popover template or inside it, also in an `ng-template`. `ownPortalsIn` finds the nearest one.
+  A popover around a whole combobox or autocomplete, with its root, stays a popover.
 - The step says where the parts go, what to import, where a class of the template goes, and that `brnPopover` beside the root
   goes: the root of 2.0 brings its own.
 
@@ -145,4 +146,77 @@ This is not a regression. It is the bug the commit says it fixes. Smallest accep
 - How commit 1 merges with `claude/helper38-select-2-check`. `brnSelectContent` still gets the popover parts here, as the handoff says.
 
 **Cleanup:** my worktrees and the `review21` folder are gone. I did not edit the main checkout or `wt-cb`.
+```
+
+## Confirmation by the same agent at 59d40a685 and 895c5927e, unedited
+
+For this branch A, B and the two test gaps are fixed after it. For the other branch its LOW stays open.
+
+```text
+# Confirmation of two small CLI fixes
+
+- **`claude/helper38-popover-content-of-others` (59d40a685, docs 8f3b23f1d): request changes, small.** Findings 1, 2, 3, 6 and 7 are closed, but the fix brings two new MEDIUM problems. Both are wrong advice; nothing wrong is written to a file.
+- **`claude/helper38-select-placeholder-notes` (895c5927e): approve.** All four findings are closed, with one optional LOW.
+
+## Branch 1: combobox and autocomplete content
+
+| Finding | State |
+|---|---|
+| 1. Content inside the template | **Closed.** `ng-template`, wrapper element, `ng-container`, nested divs and template file: nothing is written, and the right parts are named. |
+| 2. Class hint | **Closed.** Also covers a class on the `ng-template`. |
+| 3. `brnPopover` on the root | **Closed.** |
+| 4, 5. Two components; list in another file | Open, as recorded in the handoff. |
+| 6. Import step with `BrnPopoverImports` | **Closed.** |
+| 7. Test for own plus helm content | **Closed.** |
+
+### New, MEDIUM
+
+**A. A real popover around a whole combobox is now taken for the combobox's own template.**
+- `ownPortalsIn` (`utils/brain-parts.ts`) looks only for the nearest `brnPopoverContent`. It ignores a combobox root in between.
+- Inputs:
+  - `<div *brnPopoverContent><div brnPopover brnCombobox><div brnComboboxContent *hlmPopoverPortal></div></div></div>`
+  - `<div *brnPopoverContent><div brnCombobox><div brnComboboxContent></div></div></div>`
+- On 75fbc4212 the outer popover got its correct fix. Now it gets no fix, and the step says to move its `brnPopoverContent` to the combobox parts.
+- Suggested fix: skip a template when a `brnCombobox` or `brnAutocomplete` root sits between it and the content. Add both inputs as tests.
+- It works when the inner combobox has its own `brnPopoverContent`, as a star or an `ng-template`.
+
+**B. The step no longer says to remove the `ng-template`.**
+- For `<ng-template brnPopoverContent><div brnComboboxContent>…`, following the step literally leaves a bare `<ng-template>` around `*brnComboboxPortal`.
+- That compiles with no diagnostic for both libraries. A bare `ng-template` renders nothing, so the popup would never open (Angular semantics, not run).
+- The old popover step did say "remove the ng-template". Add it for that case.
+
+### New, LOW: two test gaps
+- Removing `content.start < end` in `ownPortalsIn` survives. Test a real popover followed by a sibling content: `<div *brnPopoverContent></div><div brnComboboxContent></div>`.
+- Removing the `part.library === 'popover'` guard in `templateUse` survives. Test a dialog that holds a combobox with its own popover template.
+
+The code handles both inputs correctly today.
+
+### Regressions looked for
+- **Correct in the probe:** a real popover (star and `ng-template`), helm content, `hlm-combobox` inside a popover, dialog, dialog around a combobox, and nested popovers.
+- **Repo comparison against 75fbc4212:** of 3,179 files, one differs, `libs/brain/autocomplete/src/lib/brn-autocomplete.spec.ts`. That is the intended change.
+
+## Branch 2: select placeholder
+
+| Finding | State |
+|---|---|
+| 1. Multiple select | **Closed.** Both sentences name the test for an empty list. |
+| 2. `#selected` reference | **Closed.** |
+| 3. No value in the select | **Closed.** "add a `<hlm-select-value>` where there is none". |
+| 4. Test of the general sentence | **Closed.** The inverted branch now fails. |
+
+**LOW, optional:** `selected.value()` is `unknown`, so the obvious test, `selected.value().length > 0`, fails with TS2571. A component method that takes `unknown` compiles. The map row says this; the message does not.
+
+## What I ran
+- **Specs:** branch 1 (`popover-content-of-others`, `brain-parts-2`, `popover-2`) 168 passed; branch 2 (`brn-select*`) 94 passed.
+- **Probe:** 25 inputs through detect and fix, on 75fbc4212 and on the new code.
+- **Strict compiles:** the advised templates, including the leftover `ng-template` and the multiple select.
+- **Mutations:** 9 in total, 2 survived (the two gaps above).
+- **Prettier:** clean on the changed files.
+- **Weakened checks:** none.
+
+**Not checked:** browser behaviour, lint, typecheck, build, commitlint, the full suite, and workspaces before 2.0.
+
+**Note on test runs:** one spec run and part of the mutation run overlapped by accident, so two vitest processes ran at once for a while. I repeated the branch 1 specs alone afterwards; 168 is that result.
+
+**Cleanup:** I removed only my own worktrees and folder. The `wt-cb` worktree is no longer listed; I did not touch it.
 ```
