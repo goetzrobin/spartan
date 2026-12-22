@@ -57,11 +57,15 @@ export function brnCalendarReachOf<D>(
 	return { supported, ...brnCalendarNavMonths(dates, startMonth, endMonth, supported) };
 }
 
-export function brnCalendarSupports<D>(
+export function brnCalendarNearestSupported<D>(
 	{ dates, supported }: Pick<BrnCalendarLimits<D>, 'dates' | 'supported'>,
 	date: D,
-): boolean {
-	return supported === null || brnCalendarSameDay(dates, supportedDate(dates, supported, date), date);
+): D {
+	return supported === null ? date : supportedDate(dates, supported, date);
+}
+
+export function brnCalendarSupports<D>(limits: Pick<BrnCalendarLimits<D>, 'dates' | 'supported'>, date: D): boolean {
+	return limits.supported === null || brnCalendarSameDay(limits.dates, brnCalendarNearestSupported(limits, date), date);
 }
 
 export function brnCalendarDayKey<D>(limits: Pick<BrnCalendarLimits<D>, 'dates' | 'supported'>, date: D): string {

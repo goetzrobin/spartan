@@ -26,7 +26,7 @@ import { brnCalendarNavMonths, brnCalendarReachOf, brnCalendarResolve } from './
 import { brnCalendarKeyMove } from './model/brn-calendar-keys';
 import type { BrnCalendarMatchers } from './model/brn-calendar-matchers';
 import type { BrnCalendarContext } from './model/brn-calendar-model';
-import { calendarContext } from './model/brn-calendar-table-fixture.test';
+import { BRN_CALENDAR_UTC_DATES, calendarContext } from './model/brn-calendar-table-fixture.test';
 import { brnCalendarMonthCells, brnCalendarYearCells } from './model/brn-calendar-view-cells';
 import { brnCalendarViewKeyTarget, brnCalendarViewStepTarget } from './model/brn-calendar-view-keys';
 import { brnCalendarMonthOptions, brnCalendarWeeks, brnCalendarYearOptions } from './model/brn-calendar-views';
@@ -81,6 +81,19 @@ describe('the months of a date adapter with a first and a last date', () => {
 		expect(years(FIRST, 1, 1)).toEqual([1343, 1344]);
 		expect(years(LAST, null, 1)).toEqual([1343, 1500]);
 		expect(years(FIRST, 1, null)).toEqual([1343, 1500]);
+	});
+
+	it('count the years of the year select from the nearest supported year when today lies outside', () => {
+		const dates = {
+			...BRN_CALENDAR_UTC_DATES,
+			supportedDates: () => ({ first: utc(1900, 1, 1), last: utc(2000, 12, 31) }),
+		};
+		const years = (today: Date, shown: Date, before: number, after: number) => {
+			const limited = calendarContext({ dates, today, ...brnCalendarReachOf(dates, null, null) });
+			return brnCalendarYearOptions(limited, shown, { before, after }).map(({ value }) => value);
+		};
+		expect(years(utc(2026, 5, 15), utc(2000, 1, 1), 2, 3)).toEqual([1998, 1999, 2000]);
+		expect(years(utc(1850, 5, 15), utc(1900, 1, 1), 2, 3)).toEqual([1900, 1901, 1902, 1903]);
 	});
 
 	it('leave the years before the first and after the last closed in the year view', () => {

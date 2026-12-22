@@ -7,6 +7,7 @@ import {
 	brnCalendarEarliest,
 	brnCalendarLatest,
 	brnCalendarNearestEnabledInMonth,
+	brnCalendarNearestSupported,
 	type BrnCalendarSearchStep,
 	brnCalendarSupports,
 	brnCalendarUnavailable,
@@ -267,7 +268,7 @@ export function brnCalendarYearOptions<D>(
 	const { dates } = context;
 	const first = brnCalendarMonthStart(dates, shown);
 	const current = dates.getYear(first);
-	const today = dates.getYear(context.today);
+	const today = dates.getYear(brnCalendarNearestSupported(context, context.today));
 	const navStartYear = context.navStart === null ? null : dates.getYear(context.navStart);
 	const navEndYear = context.navEnd === null ? null : dates.getYear(context.navEnd);
 	const startYear =
