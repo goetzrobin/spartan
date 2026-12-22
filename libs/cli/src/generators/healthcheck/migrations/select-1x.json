@@ -111,8 +111,8 @@
 			"lib": "both",
 			"from": "forceInvalid",
 			"to": "forceInvalid on the root",
-			"by": "script",
-			"step": "Move forceInvalid from the trigger to brnSelect or hlm-select, with its binding.",
+			"by": "agent",
+			"step": "Move forceInvalid from the trigger to brnSelect or hlm-select, with its binding. The root may be in another template, or the binding may use a variable declared between the two: then move that variable up as well.",
 			"note": "Moved from the trigger to the root, as on the other form controls. It sets aria-invalid, data-invalid and data-matches-spartan-invalid on the trigger, and also marks a field around the select invalid."
 		},
 		{
@@ -167,26 +167,42 @@
 		{
 			"id": "scroll-up",
 			"kind": "selector",
-			"lib": "both",
+			"lib": "brain",
 			"from": "brnSelectScrollUp, class BrnSelectScrollUp",
 			"to": "brnSelectScrollUpArrow, class BrnSelectScrollUpArrow",
 			"by": "script",
-			"aliases": ["hlm-select-scroll-up", "HlmSelectScrollUp"],
-			"toAliases": ["hlm-select-scroll-up-button", "HlmSelectScrollUpButton"],
-			"step": "Rename the attribute and the class. Remove a <hlm-select-scroll-up> of your own from hlm-select-content.",
-			"note": "Renamed. In helm, hlm-select-content renders the button."
+			"step": "Rename the attribute and the class.",
+			"note": "Renamed."
+		},
+		{
+			"id": "helm-scroll-up",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "<hlm-select-scroll-up>, class HlmSelectScrollUp",
+			"to": null,
+			"by": "script",
+			"step": "Remove the element and the class from the imports.",
+			"note": "hlm-select-content renders the button itself (hlm-select-scroll-up-button, class HlmSelectScrollUpButton)."
 		},
 		{
 			"id": "scroll-down",
 			"kind": "selector",
-			"lib": "both",
+			"lib": "brain",
 			"from": "brnSelectScrollDown, class BrnSelectScrollDown",
 			"to": "brnSelectScrollDownArrow, class BrnSelectScrollDownArrow",
 			"by": "script",
-			"aliases": ["hlm-select-scroll-down", "HlmSelectScrollDown"],
-			"toAliases": ["hlm-select-scroll-down-button", "HlmSelectScrollDownButton"],
-			"step": "Rename the attribute and the class. Remove a <hlm-select-scroll-down> of your own from hlm-select-content.",
-			"note": "Renamed. In helm, hlm-select-content renders the button."
+			"step": "Rename the attribute and the class.",
+			"note": "Renamed."
+		},
+		{
+			"id": "helm-scroll-down",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "<hlm-select-scroll-down>, class HlmSelectScrollDown",
+			"to": null,
+			"by": "script",
+			"step": "Remove the element and the class from the imports.",
+			"note": "hlm-select-content renders the button itself (hlm-select-scroll-down-button, class HlmSelectScrollDownButton)."
 		},
 		{
 			"id": "group-label",
@@ -234,9 +250,9 @@
 			"lib": "both",
 			"from": "brnSelectItem with value and disabled",
 			"to": "brnSelectItem with value and disabled",
-			"by": "nothing",
+			"by": "notice",
 			"aliases": ["hlm-select-item"],
-			"note": "Same names. The new `label` input gives the text for typeahead when the content is not plain text."
+			"note": "Same names. Typeahead matches the new label input, or the text content of the item, where 1.x matched itemToString(value). Set label on an item whose content starts with other text, for example an icon name or a price."
 		},
 		{
 			"id": "item-id",
@@ -251,10 +267,10 @@
 			"id": "item-members",
 			"kind": "api",
 			"lib": "brain",
-			"from": "active(), getLabel() and the data-value attribute of an item",
-			"to": "selected(), label() and no attribute",
+			"from": "active(), getLabel(), the disabled property and the data-value attribute of an item",
+			"to": "selected(), label(), disabled() and no attribute",
 			"by": "agent",
-			"step": "Rename the members. Where a test or a style reads data-value, put an attribute of your own on the item.",
+			"step": "Rename the members, and call disabled(): without the call the condition is always true. Where a test or a style reads data-value, put an attribute of your own on the item.",
 			"note": "active() said that the item was selected, not highlighted. highlighted() is new."
 		},
 		{
@@ -263,7 +279,7 @@
 			"lib": "both",
 			"from": "brnSelectPlaceholder, class BrnSelectPlaceholder",
 			"to": "placeholder on brn-select-value",
-			"by": "script",
+			"by": "agent",
 			"aliases": ["hlmSelectPlaceholder", "hlm-select-placeholder", "HlmSelectPlaceholder"],
 			"toAliases": ["hlm-select-value"],
 			"step": "Remove the placeholder element and put its text in the placeholder input: <hlm-select-value placeholder=\"Select fruits\" />. If the trigger has a value already, add the input there. A placeholder with markup, or next to a value or values template, goes into the content of the value: see the rows value-template and values-template.",
@@ -329,8 +345,8 @@
 			"from": "itemToString",
 			"to": "itemToStringLabel",
 			"by": "script",
-			"step": "Rename itemToString to itemToStringLabel on the root.",
-			"note": "Renamed. itemToStringValue is new and gives the text a form submits."
+			"step": "Rename itemToString to itemToStringLabel on the root. Where the content of an item does not start with that text, also set label on the item, see the row item.",
+			"note": "Renamed. It gives the text of the select value, but no longer the text that typeahead matches: that is the label input of the item, or its text content. itemToStringValue is new and gives the text a form submits."
 		},
 		{
 			"id": "is-item-equal",
@@ -355,19 +371,20 @@
 			"id": "value",
 			"kind": "input",
 			"lib": "both",
-			"from": "value and [(value)]",
-			"to": "value and [(value)]",
-			"by": "nothing",
-			"note": "Same name. undefined leaves the select uncontrolled; start from null to control it. defaultValue is new."
+			"from": "value",
+			"to": "defaultValue, or value with (valueChange)",
+			"by": "agent",
+			"note": "1.x kept a pick of its own also with a one-way value. In 2.0 a bound value is controlled: the select shows it until the parent changes it. undefined leaves the select uncontrolled, null means that nothing is selected.",
+			"step": "Keep [(value)], formControl, formControlName and ngModel as they are. For a one-way [value]=\"x\" or value=\"apple\" that only gives the start value, use defaultValue. For one that follows the parent, add (valueChange) and write the new value back."
 		},
 		{
 			"id": "value-change",
 			"kind": "output",
 			"lib": "both",
 			"from": "valueChange",
-			"to": "valueChange",
-			"by": "nothing",
-			"note": "Same name. valueChangeDetails is new: it gives the reason and can cancel the change. Picking the selected item again emits too, as in Base UI."
+			"to": "valueChange, for the picks of the user only",
+			"by": "notice",
+			"note": "Two changes. Picking the selected item again emits too, as in Base UI. A value that a form writes no longer emits: listen to valueChanges of the control. valueChangeDetails is new: it gives the reason and can cancel the change."
 		},
 		{
 			"id": "disabled",
@@ -385,8 +402,8 @@
 			"from": "align",
 			"to": "align",
 			"by": "agent",
-			"note": "Same name and values, but helm changed its default from start to center. It has an effect only with [alignItemWithTrigger]=\"false\", see the row align-item-with-trigger.",
-			"step": "Where you set [alignItemWithTrigger]=\"false\" on a helm select without an align of its own, add align=\"start\" for the 1.x placement."
+			"note": "Same name and values, but helm changed its default from start to center. It applies wherever the popup is not over the trigger: with [alignItemWithTrigger]=\"false\", after a touch, and when there is no room.",
+			"step": "On a helm select without an align of its own, add align=\"start\" to keep the 1.x placement."
 		},
 		{
 			"id": "side-offset",
@@ -395,8 +412,8 @@
 			"from": "sideOffset",
 			"to": "sideOffset",
 			"by": "agent",
-			"note": "Same name, still pixels, but helm changed its default from 6 to 4. It has an effect only with [alignItemWithTrigger]=\"false\", see the row align-item-with-trigger.",
-			"step": "Where you set [alignItemWithTrigger]=\"false\" on a helm select without a sideOffset of its own, add [sideOffset]=\"6\" for the 1.x distance."
+			"note": "Same name, still pixels, but helm changed its default from 6 to 4. It applies wherever the popup is not over the trigger: with [alignItemWithTrigger]=\"false\", after a touch, and when there is no room.",
+			"step": "On a helm select without a sideOffset of its own, add [sideOffset]=\"6\" to keep the 1.x distance."
 		},
 		{
 			"id": "offset-x",
@@ -405,18 +422,18 @@
 			"from": "offsetX",
 			"to": "alignOffset",
 			"by": "agent",
-			"note": "Renamed. alignOffset moves the popup along the edge of the trigger, and it changes direction with align=\"end\" and in right-to-left text; offsetX was always to the right. It has an effect only with [alignItemWithTrigger]=\"false\".",
-			"step": "Rename offsetX to alignOffset, and negate the number where align is \"end\"."
+			"note": "Renamed. alignOffset moves the popup along the edge of the trigger, in the reading direction, and the other way with align=\"end\"; offsetX was always to the right. It applies wherever the popup is not over the trigger: with [alignItemWithTrigger]=\"false\", after a touch, and when there is no room.",
+			"step": "Rename offsetX to alignOffset. Negate the number where align is \"end\" or the text is right-to-left, but not where both are true."
 		},
 		{
 			"id": "state",
 			"kind": "input",
 			"lib": "both",
 			"from": "state",
-			"to": "open",
-			"by": "script",
-			"note": "`state` took 'open' or 'closed'; `open` takes a boolean. Setting `open` makes the parent the only writer, so pair it with `openChange`.",
-			"step": "A literal becomes a boolean: state=\"open\" becomes [open]=\"true\". For a bound expression, change what the expression returns to a boolean, and write the new value back in (openChange)."
+			"to": "defaultOpen or open",
+			"by": "agent",
+			"note": "1.x read `state` as a request each time it changed, and the user could still close the select. `open` makes the parent the only writer: with a literal [open]=\"true\" the select never closes, with [open]=\"false\" it never opens.",
+			"step": "Replace a literal state=\"open\" with defaultOpen, and remove a literal state=\"closed\". For a bound [state], bind [open] to a boolean and write each change back: (openChange)=\"isOpen.set($event)\"."
 		},
 		{
 			"id": "state-changed",
@@ -424,9 +441,9 @@
 			"lib": "both",
 			"from": "stateChanged",
 			"to": "openChange",
-			"by": "script",
+			"by": "agent",
 			"note": "Emits a boolean, not 'open' or 'closed'.",
-			"step": "Rename the output and update the handler: $event === 'open' becomes $event."
+			"step": "Rename the output. Inline, $event === 'open' becomes $event and $event === 'closed' becomes !$event. A handler method that takes 'open' | 'closed' takes a boolean instead."
 		},
 		{
 			"id": "closed",
@@ -558,10 +575,10 @@
 			"id": "base-token",
 			"kind": "symbol",
 			"lib": "brain",
-			"from": "BrnSelectBase, BrnSelectBaseToken, provideBrnSelectBase, injectBrnSelectBase",
+			"from": "BrnSelectBase, BrnSelectBaseToken, provideBrnSelectBase, injectBrnSelectBase, and the members of BrnSelect",
 			"to": "BrnSelect",
 			"by": "agent",
-			"step": "Inject BrnSelect. isExpanded becomes isOpen; open() and close() are on its api; toggle() becomes api.isOpen() ? api.close() : api.open(). To select from code, write to the value binding or the form control.",
+			"step": "Inject or query BrnSelect. isExpanded() becomes isOpen(); open() and close() are on its api; toggle() becomes select.isOpen() ? select.api.close() : select.api.open(). Read value() from your own binding or form control, or from the value part (selected.value()), and compare it with null in place of hasValue(). To select from code, write to the value binding or the form control.",
 			"note": "There is one root, so there is no shared base or token."
 		},
 		{
@@ -600,7 +617,7 @@
 			"lib": "both",
 			"from": "BrnSelect, BrnSelectGroup, BrnSelectItem, BrnSelectList, BrnSelectSeparator, BrnSelectTrigger, BrnSelectValue, BrnSelectImports",
 			"to": "the same names from the 2.0 entry point",
-			"by": "nothing",
+			"by": "agent",
 			"aliases": [
 				"HlmSelect",
 				"HlmSelectContent",
@@ -615,7 +632,8 @@
 				"hlmSelect",
 				"hlm-select"
 			],
-			"note": "Import them from the new entry point. The classes have no type parameter: BrnSelect<Fruit> becomes BrnSelect."
+			"note": "The names are the same, the classes have no type parameter, and BrnSelect has other members.",
+			"step": "Import them from the new entry point and drop type arguments: BrnSelect<Fruit> becomes BrnSelect. For code that queried BrnSelect and called its members, see the row base-token."
 		},
 		{
 			"id": "key-manager",
