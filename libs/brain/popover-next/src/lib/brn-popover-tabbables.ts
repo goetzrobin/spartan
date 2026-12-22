@@ -37,7 +37,9 @@ function nearest(anchor: Element, step: 1 | -1, order: readonly HTMLElement[]): 
 export function brnTabbableBeside(anchor: Element, step: 1 | -1, skipped: Element | null): HTMLElement | null {
 	const root = anchor.getRootNode();
 	const shadow = root instanceof ShadowRoot ? root : null;
-	const order = brnTabbables(shadow ?? anchor.ownerDocument).filter((element) => !skipped?.contains(element));
+	const order = brnTabbables(shadow ?? anchor.ownerDocument).filter(
+		(element) => !skipped?.contains(element) && element.checkVisibility({ visibilityProperty: true }),
+	);
 	const near = nearest(anchor, step, order);
 	if (near !== null) return near;
 	if (shadow !== null) return brnTabbableBeside(shadow.host, step, skipped);

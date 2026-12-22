@@ -45,6 +45,16 @@ describe('the tabbable element beside an anchor', () => {
 		last.remove();
 	});
 
+	it('is one that can take the focus, past hidden inputs and invisible elements', () => {
+		get('component').innerHTML = `
+			<input type="hidden" />
+			<div style="display: none"><button></button></div>
+			<button style="visibility: hidden"></button>
+			<button id="visible"></button>
+		`;
+		expect(brnTabbableBeside(get('anchor'), 1, get('popup'))).toBe(get('visible'));
+	});
+
 	it('is in the shadow root of the anchor first', () => {
 		const root = shadowRoot('<button id="before"></button><button id="here"></button><button id="next"></button>');
 		expect(brnTabbableBeside(get('here', root), 1, null)).toBe(get('next', root));
