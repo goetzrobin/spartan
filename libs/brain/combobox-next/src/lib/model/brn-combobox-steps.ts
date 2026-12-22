@@ -10,7 +10,11 @@ import {
 	brnComboboxInputValueChanged,
 	brnComboboxKeyPressed,
 } from './brn-combobox-input';
-import { brnComboboxInputAreaPressed, brnComboboxTriggerKeyPressed } from './brn-combobox-input-area';
+import {
+	brnComboboxInputAreaPressed,
+	brnComboboxInputPressed,
+	brnComboboxTriggerKeyPressed,
+} from './brn-combobox-input-area';
 import { brnComboboxInputRegistered, brnComboboxRestingInputMode } from './brn-combobox-input-mode';
 import {
 	BRN_COMBOBOX_LIST_SETTLE,
@@ -31,7 +35,7 @@ import {
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
-import { brnComboboxAutofillSettled, brnComboboxForced } from './brn-combobox-mount';
+import { brnComboboxAutofillSettled, brnComboboxForced, brnComboboxListPresent } from './brn-combobox-mount';
 import { brnComboboxOpeningAnswered } from './brn-combobox-opening';
 import { brnComboboxPickDisarmed, brnComboboxPickOf, brnComboboxPressedCause } from './brn-combobox-pick';
 import { brnComboboxPopupClosed, brnComboboxPopupHidden, brnComboboxPopupOpened } from './brn-combobox-popup';
@@ -64,6 +68,7 @@ export function brnInitialComboboxState<Key, Value, Cause>(
 		pending: { kind: 'none' },
 		inputPlacement: 'in-popup',
 		mount: 'on-demand',
+		list: 'absent',
 		autofill: { kind: 'none' },
 		opening: 'none',
 	};
@@ -127,26 +132,6 @@ function left<Key, Value, Cause>(
 	});
 }
 
-function inputPressed<Key, Value, Cause>(
-	state: Live<Key, Value, Cause>,
-	context: BrnComboboxContext<Key, Value>,
-): Step<Key, Value, Cause> {
-	if (context.disabled) return brnComboboxUnchanged(state);
-	switch (state.kind) {
-		case 'open': {
-			return brnComboboxStepped({ ...state, modality: 'pointer' });
-		}
-		case 'closed':
-		case 'closing': {
-			if (!context.openOnInputClick) return brnComboboxUnchanged(state);
-			return brnComboboxRequesting(brnComboboxUnchanged<Key, Value, Cause>(state), {
-				kind: 'open',
-				reason: 'input-press',
-			});
-		}
-	}
-}
-
 function live<Key, Value, Cause>(
 	state: Live<Key, Value, Cause>,
 	event: BrnComboboxEvent<Key, Value, Cause>,
@@ -192,7 +177,7 @@ function live<Key, Value, Cause>(
 			return brnComboboxInputRegistered(state, event.placement, context);
 		}
 		case 'input-pressed': {
-			return inputPressed<Key, Value, Cause>(state, context);
+			return brnComboboxInputPressed<Key, Value, Cause>(state, context);
 		}
 		case 'trigger-pressed': {
 			if (context.disabled || context.readOnly) return brnComboboxUnchanged(state);
@@ -245,6 +230,15 @@ function live<Key, Value, Cause>(
 		}
 		case 'chip-key-pressed': {
 			return brnComboboxChipKeyPressed(state, event.press, context);
+		}
+		case 'list-rendered': {
+			return brnComboboxListPresent(state, 'rendered');
+		}
+		case 'list-removed': {
+			return brnComboboxListPresent(state, 'absent');
+		}
+		case 'added-items-rendered': {
+			return brnComboboxListPresent(state, state.list === 'rendering' ? 'rendered' : state.list);
 		}
 		case 'popup-opened': {
 			return brnComboboxPopupOpened(state, event.modality, context);

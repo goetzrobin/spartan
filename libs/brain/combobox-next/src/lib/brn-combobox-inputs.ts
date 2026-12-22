@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { BrnFormControlInput } from '@spartan-ng/brain/form-control-next';
+import { ChangeDetectionStrategy, Component, computed, inject, untracked } from '@angular/core';
+import { BrnFormControlInput, brnFormControlAutofilled } from '@spartan-ng/brain/form-control-next';
 import { brnSelectStringValue } from '@spartan-ng/brain/select-next';
 import { BRN_COMBOBOX_OPTIONS } from './brn-combobox-options';
 import { BrnComboboxStore } from './brn-combobox-store';
@@ -16,6 +16,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 			brnFormControlInput
 			hiddenValue
 			[brnFormControlInputNamed]="!_store.multiple()"
+			[focusable]="_options.hiddenInputFocusable()"
 			[autoComplete]="_options.autoComplete()"
 			[valueElsewhere]="_store.multiple() && _store.selectedValues().length > 0"
 			[attr.id]="_id()"
@@ -59,8 +60,12 @@ export class BrnComboboxInputs {
 	}
 
 	public onInput(event: Event): void {
-		const field = event.target;
-		if (!(field instanceof HTMLInputElement)) return;
-		this._store.send({ type: 'hidden-input-autofilled', value: field.value, cause: event });
+		brnFormControlAutofilled(
+			event,
+			() => untracked(this._serializedValue),
+			(value) => {
+				this._store.send({ type: 'hidden-input-autofilled', value, cause: event });
+			},
+		);
 	}
 }

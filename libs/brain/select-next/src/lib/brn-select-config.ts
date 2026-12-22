@@ -4,9 +4,10 @@ import type { BrnSelectItemsMounted } from './model/brn-select-model';
 
 export interface BrnSelectConfig {
 	readonly itemsMounted: BrnSelectItemsMounted;
+	readonly hiddenInputFocusable: boolean;
 }
 
-export const BRN_SELECT_DEFAULTS: BrnSelectConfig = { itemsMounted: 'on-focus' };
+export const BRN_SELECT_DEFAULTS: BrnSelectConfig = { itemsMounted: 'on-focus', hiddenInputFocusable: false };
 
 const selectConfig = brnLayeredConfig<BrnSelectConfig>('BrnSelectConfig', BRN_SELECT_DEFAULTS);
 
