@@ -8,12 +8,7 @@ import {
 	type OnDestroy,
 	type OnInit,
 } from '@angular/core';
-import {
-	BRN_CALENDAR_OWNER,
-	type BrnCalendarMode,
-	type BrnCalendarOwner,
-	type BrnCalendarValue,
-} from '@spartan-ng/brain/calendar-next';
+import { BRN_CALENDAR_OWNER, type BrnCalendarOwner, type BrnCalendarValue } from '@spartan-ng/brain/calendar-next';
 import { BRN_FIELD, BRN_FIELD_ITEM, BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -46,6 +41,9 @@ export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormCon
 	private readonly _store = inject<BrnDatePickerStore<D>>(BrnDatePickerStore);
 	private readonly _popover = inject(BrnPopover);
 
+	public readonly mode = this._store.options.mode;
+	public readonly minSelected = this._store.options.minSelected;
+	public readonly maxSelected = this._store.options.maxSelected;
 	public readonly min = this._store.options.min;
 	public readonly max = this._store.options.max;
 	public readonly dateDisabled = this._store.options.dateDisabled;
@@ -64,16 +62,15 @@ export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormCon
 		return this._store.attach({ kind: 'calendar', item: { zoneChanged: changed } });
 	}
 
-	public mode(): BrnCalendarMode {
-		return 'single';
-	}
-
 	public takesFocus(): boolean {
 		return this._popover.isOpen();
 	}
 
 	public selectionKept(cause: Event): void {
-		this._closed(this._store.ask({ type: 'pick-kept' }), cause);
+		this._closed(
+			this._store.ask({ type: 'pick-kept', completes: this._store.values.completes(this._store.control.value()) }),
+			cause,
+		);
 	}
 
 	private _closed(request: BrnDatePickerRequest, cause: Event): void {
@@ -90,9 +87,10 @@ export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormCon
 			settle('refused');
 			return;
 		}
-		this._store.control.propose(value as D | null, 'item-press', cause, (outcome) => {
+		const completes = this._store.values.completes(value);
+		this._store.control.propose(value, 'item-press', cause, (outcome) => {
 			settle(outcome);
-			this._closed(this._store.ask({ type: 'pick-settled', taken: brnFormControlTaken(outcome) }), cause);
+			this._closed(this._store.ask({ type: 'pick-settled', taken: brnFormControlTaken(outcome), completes }), cause);
 		});
 	}
 

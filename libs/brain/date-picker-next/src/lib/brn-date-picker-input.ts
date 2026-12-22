@@ -115,7 +115,8 @@ export class BrnDatePickerInput implements OnChanges, OnInit, DoCheck, OnDestroy
 	}
 
 	ngOnInit(): void {
-		if (isDevMode() && !this._store.parses()) throw new Error(BRN_DATE_PICKER_PARSE_MISSING);
+		if (isDevMode() && !this._store.values.parses()) throw new Error(BRN_DATE_PICKER_PARSE_MISSING);
+		if (isDevMode()) this._store.values.checkEditFormat();
 		this._cell.register(this._popover.owner(), this._ownId());
 		this._labelled();
 	}
