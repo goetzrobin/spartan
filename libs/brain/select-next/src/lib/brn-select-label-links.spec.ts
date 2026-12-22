@@ -11,7 +11,7 @@ import { accessible, get, settle, until } from './brn-select-testing.test';
 	template: `
 		<div brnSelect [id]="id()">
 			<div brnSelectLabel data-testid="label">Theme</div>
-			<button brnSelectTrigger data-testid="trigger"></button>
+			<button brnSelectTrigger data-testid="trigger">Pick a theme</button>
 			<div brnSelectPopup *brnSelectPortal></div>
 		</div>
 	`,

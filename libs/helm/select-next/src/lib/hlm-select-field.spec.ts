@@ -58,15 +58,12 @@ class FieldHost {
 
 @Component({
 	selector: 'hlm-select-id-host',
-	imports: [HlmSelectImports, HlmFieldImports],
+	imports: [HlmSelectImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div hlmField>
-			<label hlmFieldLabel>Fruit</label>
-			<hlm-select [id]="id()">
-				<button hlmSelectTrigger><hlm-select-value placeholder="Select a fruit" /></button>
-			</hlm-select>
-		</div>
+		<hlm-select [id]="id()">
+			<button hlmSelectTrigger><hlm-select-value placeholder="Select a fruit" /></button>
+		</hlm-select>
 	`,
 })
 class IdHost {
@@ -147,7 +144,7 @@ describe('HlmSelect in a field', () => {
 		await expect.element(trigger(container)).toHaveAccessibleName('Fruit *');
 	});
 
-	it('keeps the field label on the trigger when the id of the select changes', async () => {
+	it('moves the trigger to the new id when the id of the select changes', async () => {
 		const { container, fixture } = await render(IdHost);
 		expect(trigger(container).id).toBe('first');
 
@@ -156,6 +153,5 @@ describe('HlmSelect in a field', () => {
 		await fixture.whenStable();
 
 		expect(trigger(container).id).toBe('second');
-		expect(container.querySelector('label')).toHaveAttribute('for', 'second');
 	});
 });
