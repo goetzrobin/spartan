@@ -8,6 +8,10 @@ import {
 	rule as componentTemplateLast,
 	RULE_NAME as componentTemplateLastName,
 } from './rules/component-directive-key-order';
+import {
+	rule as nextEffectNeedsReason,
+	RULE_NAME as nextEffectNeedsReasonName,
+} from './rules/next-effect-needs-reason';
 import { rule as overlayBrandedUnits, RULE_NAME as overlayBrandedUnitsName } from './rules/overlay-branded-units';
 import { rule as overlayCoreOwned, RULE_NAME as overlayCoreOwnedName } from './rules/overlay-core-owned';
 import {
@@ -91,6 +95,7 @@ module.exports = {
 		[overlayTrueEventsName]: overlayTrueEvents,
 		[overlayBrandedUnitsName]: overlayBrandedUnits,
 		[overlayNoEffectName]: overlayNoEffect,
+		[nextEffectNeedsReasonName]: nextEffectNeedsReason,
 		[overlayNoLinkedSignalName]: overlayNoLinkedSignal,
 		[overlayNoSignalFieldsName]: overlayNoSignalFields,
 		[overlayCoreOwnedName]: overlayCoreOwned,
