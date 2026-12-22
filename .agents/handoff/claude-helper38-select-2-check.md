@@ -40,7 +40,11 @@ Four fence tests were red on this branch on purpose. All are green now, and no t
 - Still popover advice, as on main: an `hlm-select-content` in `<ng-template brnPopoverContent>`; a `brnSelectList` there without a
   `brnSelectContent`; a content in another `ng-template` that an outlet shows. Of two contents of different libraries in one
   template the last one counts.
-- Not read: `import * as`, a dynamic import, a provider with a spread or a constant, `[ngClass]`, `[class.x]`.
+- Not read: `import * as`, a dynamic import, a provider with a constant or with an option in what it spreads, `[ngClass]`,
+  `[class.x]`.
+- On a trigger that is 2.0 already nobody reports a leftover `buttonId`, which does nothing there, so a `<label for>` with that id
+  loses its button. A helm label without a group beside such a trigger is no finding either; 2.0 throws for it. With a trigger of 1.x
+  the fix of `Brain Select` does both.
 - A sentence in a string that names `<hlm-select state="open">` is a finding too, because every string is read. A template
   joined from strings outside a `@Component` is not found.
 - The helm names count from a library, not from a relative path, where they are the helm copy itself.
@@ -557,4 +561,80 @@ Outside vitest:
 - The content of the docs commit 28a0c912d on top. It only adds a handoff file.
 
 My worktree, its symlink and the probe are removed. I changed nothing in the main checkout.
+```
+
+## Review of af2a92ae4, after the merge of main, by a fresh agent, unedited
+
+LOW 1 is fixed after it, LOW 2 and 3 are in "Open". LOW 4 is about the words of the entry that the owner approved.
+
+```text
+Verdict: approve. There are no blocking findings. LOW 1 is worth taking, because the merge made it a one-word fix.
+
+Reviewed at af2a92ae4. Short paths are under libs/cli/src/generators/healthcheck/.
+
+FINDINGS
+
+HIGH / MEDIUM: none.
+
+LOW 1 (run). A 1.x provider option beside a spread is not reported.
+- Where: healthchecks/select-2.ts, the `callsOf(text, ['provideBrnSelectConfig'])` loop in `findSelectMigrations`. It reads `properties`, which is null when there is a spread.
+- Input: `provideBrnSelectConfig({ ...base, itemToString: f });`
+- Observed: none of the 14 checks I ran reports it.
+- The merged main added `written` to utils/function-calls.ts for this case. `Names 2.0 does not have` uses it and does report `provideBrnComboboxConfig({ ...base, itemToString: f })`.
+- Expected: the config-provider finding.
+- I replaced `properties` with `written` in my worktree. It is then reported, `{ ...options }` alone stays quiet, and select-2.spec.ts still passes. A test for the spread form is missing.
+- The handoff line "Not read: ... a provider with a spread" would then need changing.
+
+LOW 2 (run). A leftover `buttonId` on a trigger changed by hand is reported by nobody.
+- Input, with the 2.0 helm: `<button hlmSelectTrigger buttonId="f">`. No finding.
+- By reading: a static attribute compiles and does nothing, so the trigger loses that id and a `<label for="f">` breaks silently.
+- `<hlm-select-trigger buttonId>` is fine: `Brain Select` reports it and its fix renames the input.
+- It affects only half-migrated code. Either add the input for `[hlmSelectTrigger]` or list it under "Open"; it is not there now.
+
+LOW 3 (run). A helm label outside a group is not reported once the trigger is already 2.0.
+- Input: `<hlm-select-content *hlmSelectPortal><hlm-select-label>L</hlm-select-label>...` beside `<button hlmSelectTrigger>`. No finding.
+- By reading, it throws at runtime in 2.0 (`brnRequiredSelectGroup`, libs/brain/select-next/src/lib/brn-select-group.ts), with a clear message. With a 1.x trigger, the `Brain Select` fix adds the group.
+- This is acceptable, but should be listed under "Open".
+
+LOW 4 (read). The new DYNAMIC entry in tools/fence/__tests__/sources.test.mjs says the test "checks the text of every map row". For select it checks only the rows the check reports. The tooltip and removed-names entries say "every row it reports". This is wording only; the owner approved the entry, so ask before changing it.
+
+QUESTION 1, the merge
+- The merge commit has no conflict resolutions.
+- `multiple-root` is split cleanly: `Names 2.0 does not have` reports the element, `Select 2.0` reports the class import.
+- `itemToString` on a select, a combobox and an autocomplete in one file gives one select finding and one combobox finding. The new combobox list does not touch select code.
+- Two overlaps on one piece of code remain, both recorded in the handoff:
+  - `brnSelectContent` on a popover template: `Select 2.0` and `Brain part names 2.0`, naming the same parts.
+  - Placeholders and value templates: also mentioned in the general text of `Brain Select`.
+- `data-[state=open]:` on a popover template is reported by both `Popover 2.0` and `data-state 2.0`. This branch does not change that rule.
+- I found nothing that the merge silenced. I did not run old and new code side by side; I relied on the earlier reviews for that.
+- The TOKEN change also reaches the new menu code from main. The menus, tooltip and tabs specs pass.
+
+QUESTION 2, false alarms and gaps
+- I ran the finder over the repository's .ts and .html files that mention "select", except the healthcheck folder, *.data.ts and files over 400 kB. No file in select-next or that imports it gives a finding. All hits are 1.x code.
+- Not reporting `root-id` is right. An id on the root is valid in both versions, and in 2.0 `<label for>` with it is the wanted form. What breaks is a selector in another file, which this check cannot tie to the select. A finding would come back on correct code on every run.
+- `--brn-select-width` in a style sheet is still not found (run), as the handoff says.
+
+QUESTION 3, messages
+- I printed and read messages for most of the reported rows, including the new texts for scroll-up, scroll-down and helm-values-content. No "undefined" is left, and I found no false statement.
+- I checked the less obvious ones against the 2.0 sources:
+  - `provideHlmSelectConfig` accepts the popover config keys, which the scrollStrategy advice relies on.
+  - `brnSelectPortalContext` exists.
+  - The options of the 2.0 provider are as stated.
+- Helm users often read the brain name first ("becomes placeholder on brn-select-value"), but the step then gives the helm form.
+- `SelectItemToString becomes BrnSelectItemEquality, BrnSelectItemToString` is clumsy because one row serves both types. This is not new.
+
+QUESTION 4, rules
+- No check, assertion or allowlist is weakened, apart from the approved DYNAMIC entry.
+- The commit messages have no AI trailers. I saw no needless code.
+
+WHAT I RAN
+- select-2 spec: 114 of 114.
+- The popover, brain-parts-2, tooltip-2, tabs-2, menus-2, removed-names-2 and brn-select specs: 869 of 869.
+- The fence tests `sources` and `migration-findings`: 607 of 607, so the four formerly red tests are green.
+- `migration-docs --check`: up to date.
+- 29 probe inputs through 14 checks, some with the 1.x helm.
+
+NOT CHECKED: full suites, lint, typecheck, format, build, commitlint, a browser, and the outside-repository counts in the handoff.
+
+My worktree and its symlink are removed. I changed nothing in /home/user/spartan. Small probe files remain in /tmp/claude-0/s/193288763483/scratchpad/ (in1.json to in3.json, out1, out2, out3, out3b, scan).
 ```

@@ -165,8 +165,8 @@ export function findSelectMigrations(text: string, file = 'page.html'): Migratio
 		const row = rowOf(SYMBOLS, name);
 		if (row !== undefined) add(row, start, name);
 	}
-	for (const { start, properties } of callsOf(text, ['provideBrnSelectConfig'])) {
-		const option = properties?.find((property) => PROVIDER_OPTIONS.includes(property));
+	for (const { start, written } of callsOf(text, ['provideBrnSelectConfig'])) {
+		const option = written.find((property) => PROVIDER_OPTIONS.includes(property));
 		if (option !== undefined) add('config-provider', start, `provideBrnSelectConfig({ ${option} })`);
 	}
 	return findings.sort((a, b) => a.line - b.line);

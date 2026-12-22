@@ -116,6 +116,7 @@ describe('Select 2.0', () => {
 		expect(rowsOf(`provideBrnSelectConfig({ itemsMounted: 'always', ${option}: f })`, 'page.ts')).toEqual([
 			'config-provider',
 		]);
+		expect(rowsOf(`provideBrnSelectConfig({ ...base, ${option}: f })`, 'page.ts')).toEqual(['config-provider']);
 	});
 
 	it('has a case for each row it looks for, and looks for no row the map lacks', () => {
