@@ -516,7 +516,7 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 5. `sld-176` **does not commit field validation when moving focus between range thumbs** (browser; covered)
    thumb.
 6. `sld-177` **commits field validation when focus moves from a thumb to an arbitrary Control child** (browser; covered)
-   focus region. Only the thumbs count as the focus of the form control (`focusScope: 'registered'`, `thumb/SliderThumb.tsx:374-390`). `focusRegion: 'root'` in the config keeps the whole slider as the control, as 1.x did.
+   focus region. Only the thumbs count as the focus of the form control (`focusScope: 'registered'`, `thumb/SliderThumb.tsx:374-390`). `focusRegion: 'root'` in the config keeps the whole slider as the control, as 1.x did. Other focusable content inside a thumb counts as the thumb here, and leaving it touches the field; upstream listens on the input only.
 
 ### change
 
