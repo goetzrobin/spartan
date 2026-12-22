@@ -1,5 +1,6 @@
 import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightAt, brnListHighlightCommands } from '@spartan-ng/brain/core/pure';
 import type { BrnAutocompleteFocus, BrnAutocompleteInlineFocus } from './brn-autocomplete-focus-state';
+import { brnAutocompleteHighlightWith } from './brn-autocomplete-highlight';
 import { brnAutocompleteCompletes, brnAutocompleteRenderedOf } from './brn-autocomplete-list';
 import {
 	BRN_AUTOCOMPLETE_REINDEX_SETTLED,
@@ -8,7 +9,6 @@ import {
 	type BrnAutocompleteHighlight,
 	type BrnAutocompleteInline,
 	type BrnAutocompleteStep,
-	brnAutocompleteHighlightWith,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
 import { brnAutocompleteReindexFlushed } from './brn-autocomplete-reindex';

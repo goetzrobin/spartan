@@ -56,6 +56,9 @@ export function describeRequest(result: Step['result']): readonly string[] {
 		case 'press-highlighted': {
 			return ['press highlighted'];
 		}
+		case 'item-press-close': {
+			return [`close item-press by ${result.request.cause}`];
+		}
 	}
 }
 

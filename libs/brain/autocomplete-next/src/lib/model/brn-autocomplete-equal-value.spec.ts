@@ -8,7 +8,7 @@ describe('autocomplete value equal to the current one', () => {
 	it('proposes a picked value that is already the value', () => {
 		const picked = step(equal, { type: 'item-pressed', key: 'a', cause: 'click' });
 		expect(picked.commands).toEqual([{ type: 'propose-value', value: 'Apple', reason: 'item-press', cause: 'click' }]);
-		expect(picked.result.request).toEqual({ kind: 'close', reason: 'item-press' });
+		expect(picked.result.request).toEqual({ kind: 'item-press-close', cause: 'click' });
 	});
 
 	it('submits an equal pick once it is taken, and only once', () => {

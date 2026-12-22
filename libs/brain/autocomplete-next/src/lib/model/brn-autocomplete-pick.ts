@@ -36,7 +36,7 @@ export function brnAutocompletePicked<Key, Value, Cause>(
 	};
 	return brnAutocompleteStepped(picked, [{ type: 'propose-value', value: entry.label, reason: 'item-press', cause }], {
 		...(by === 'key' ? BRN_AUTOCOMPLETE_CONSUMED : BRN_AUTOCOMPLETE_PASSED),
-		request: by === 'key' ? { kind: 'press-highlighted', key } : { kind: 'close', reason: 'item-press' },
+		request: by === 'key' ? { kind: 'press-highlighted', key } : { kind: 'item-press-close', cause },
 	});
 }
 
@@ -93,7 +93,6 @@ export function brnAutocompletePickEnded<Key, Value, Cause>(
 ): BrnAutocompleteLive<Key, Value, Cause> {
 	if (state.kind !== 'open' || state.pick.kind === 'none') return state;
 	switch (event.type) {
-		case 'item-link-pressed':
 		case 'item-hovered':
 		case 'input-edited':
 		case 'composition-ended':
@@ -117,6 +116,7 @@ export function brnAutocompletePickEnded<Key, Value, Cause>(
 		case 'input-registered':
 		case 'items-left':
 		case 'item-pressed':
+		case 'item-link-pressed':
 		case 'popup-opened':
 		case 'popup-closed':
 		case 'popup-hidden':

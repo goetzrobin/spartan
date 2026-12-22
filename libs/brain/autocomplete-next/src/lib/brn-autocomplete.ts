@@ -18,7 +18,7 @@ import {
 	type BrnComboboxFilter,
 	type BrnComboboxItemRef,
 	type BrnComboboxMatching,
-	type BrnComboboxStepRequest,
+	type BrnComboboxPressRequest,
 	brnComboboxAutoHighlightInput,
 	brnComboboxAutoHighlightOf,
 } from '@spartan-ng/brain/combobox-next';
@@ -166,11 +166,12 @@ export class BrnAutocomplete implements OnChanges, OnInit {
 		this._container.createComponent(BrnAutocompleteInputs, { injector: this._injector });
 	}
 
-	private _inlineChanged(request: BrnComboboxStepRequest<BrnComboboxItemRef>): void {
+	private _inlineChanged(request: BrnComboboxPressRequest<BrnComboboxItemRef, Event>): void {
 		switch (request.kind) {
 			case 'none':
 			case 'open':
-			case 'press-highlighted': {
+			case 'press-highlighted':
+			case 'item-press-close': {
 				return;
 			}
 			case 'close': {

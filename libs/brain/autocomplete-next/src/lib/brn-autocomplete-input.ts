@@ -29,7 +29,7 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { BRN_AUTOCOMPLETE_OPTIONS } from './brn-autocomplete-options';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
-import type { BrnAutocompleteStepResult } from './model/brn-autocomplete-model';
+import type { BrnAutocompletePressResult } from './model/brn-autocomplete-model';
 
 export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocompleteInPopup');
 
@@ -163,7 +163,7 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 		return (root instanceof Document || root instanceof ShadowRoot) && root.activeElement === this._element;
 	}
 
-	private _requested(result: BrnAutocompleteStepResult<BrnComboboxItemRef>, cause: Event): void {
+	private _requested(result: BrnAutocompletePressResult<BrnComboboxItemRef, Event>, cause: Event): void {
 		const request = result.request;
 		switch (request.kind) {
 			case 'none': {
@@ -181,6 +181,13 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 			case 'press-highlighted': {
 				brnComboboxPressHighlighted(result);
 				return;
+			}
+			case 'item-press-close': {
+				throw new RangeError(
+					'BrnAutocompleteInput: an input event asked to close for an item press. ' +
+						'Only item events press items, so the popover would hear a press that did not happen. ' +
+						'Fix: return `item-press-close` only from `item-pressed` or `item-link-pressed`.',
+				);
 			}
 		}
 	}

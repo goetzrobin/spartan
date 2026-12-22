@@ -10,23 +10,6 @@ export function brnAutocompleteHighlighted<Key, Value, Cause>(
 	return highlight.kind === 'item' ? highlight.key : null;
 }
 
-export function brnAutocompletePressCause<Key, Value, Cause>(
-	state: BrnAutocompleteState<Key, Value, Cause>,
-	key: Key,
-): Cause | null {
-	switch (state.kind) {
-		case 'open':
-		case 'inline': {
-			return state.pick.kind === 'clicking' && state.pick.key === key ? state.pick.cause : null;
-		}
-		case 'closed':
-		case 'closing':
-		case 'destroyed': {
-			return null;
-		}
-	}
-}
-
 export function brnAutocompleteInputValue<Key, Value, Cause>(state: BrnAutocompleteState<Key, Value, Cause>): string {
 	if (state.kind === 'destroyed') return '';
 	return state.completion === '' ? state.value : state.completion;

@@ -6,6 +6,7 @@ import {
 	brnListHighlightOf,
 	brnListOpenHighlight,
 } from '@spartan-ng/brain/core/pure';
+import { brnAutocompleteHighlightWith } from './brn-autocomplete-highlight';
 import {
 	BRN_AUTOCOMPLETE_AWAIT_RENDER,
 	BRN_AUTOCOMPLETE_OPENING_SETTLED,
@@ -19,7 +20,6 @@ import {
 	type BrnAutocompleteOpening,
 	type BrnAutocompleteState,
 	type BrnAutocompleteStep,
-	brnAutocompleteHighlightWith,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
 import {

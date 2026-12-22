@@ -67,15 +67,15 @@ export const RENDER_ROWS: Record<Rows, Record<ColumnName, string>> = {
 		'items-left/touch': 'same | - | -',
 		'items-left/another-item': 'same | - | -',
 		'item-pressed':
-			'open "Cherry" [c] submits="Cherry" in-popup pointer | - | propose "Cherry" item-press, close item-press',
+			'open "Cherry" [c] submits="Cherry" in-popup pointer | - | propose "Cherry" item-press, close item-press by click',
 		'item-pressed/highlighted':
-			'open "Cherry" [c] submits="Apple" in-popup pointer | - | propose "Apple" item-press, close item-press',
+			'open "Cherry" [c] submits="Apple" in-popup pointer | - | propose "Apple" item-press, close item-press by click',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/unknown': 'same | consumed | -',
 		'item-pressed/read-only': 'same | consumed | -',
 		'item-pressed/submit':
-			'open "Cherry" [c] submits="Cherry" in-popup pointer | - | propose "Cherry" item-press, close item-press',
-		'item-link-pressed': 'same | - | close item-press',
+			'open "Cherry" [c] submits="Cherry" in-popup pointer | - | propose "Cherry" item-press, close item-press by click',
+		'item-link-pressed': 'same | - | close item-press by click',
 		'item-link-pressed/page': 'same | - | -',
 		'list-enter-pressed': 'open "Cherry" [c] in-popup pointer | - | -',
 		'list-enter-pressed/read-only': 'open "Cherry" [c] in-popup pointer | - | -',

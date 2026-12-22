@@ -1,13 +1,13 @@
 import type { BrnPointerType } from '@spartan-ng/brain/core';
 import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightCommands, brnListHighlightOf } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
+import { brnAutocompleteHighlightWith } from './brn-autocomplete-highlight';
 import { brnAutocompleteRenderedOf, brnAutocompleteSettled } from './brn-autocomplete-list';
 import {
 	type BrnAutocompleteContext,
 	type BrnAutocompleteEvent,
 	type BrnAutocompleteOpen,
 	type BrnAutocompleteStep,
-	brnAutocompleteHighlightWith,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
 import { BRN_AUTOCOMPLETE_HELD_SETTLE } from './brn-autocomplete-settle';

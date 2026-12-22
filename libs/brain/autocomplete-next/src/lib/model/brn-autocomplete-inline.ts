@@ -22,10 +22,10 @@ import {
 	type BrnAutocompleteInline,
 	type BrnAutocompleteLive,
 	type BrnAutocompleteOpen,
+	type BrnAutocompletePressRequest,
+	type BrnAutocompleteResult,
 	type BrnAutocompleteState,
 	type BrnAutocompleteStep,
-	type BrnAutocompleteStepRequest,
-	type BrnAutocompleteStepResult,
 } from './brn-autocomplete-model';
 import { brnAutocompleteReindexFlushed } from './brn-autocomplete-reindex';
 
@@ -41,7 +41,7 @@ export type BrnAutocompleteInlineRequest<Key> =
 export interface BrnAutocompleteInlineStep<Key, Value, Cause> {
 	readonly state: BrnAutocompleteState<Key, Value, Cause>;
 	readonly commands: readonly BrnAutocompleteCommand<Key, Cause>[];
-	readonly result: Omit<BrnAutocompleteStepResult<Key>, 'request'> & {
+	readonly result: Omit<BrnAutocompleteResult, 'request'> & {
 		readonly request: BrnAutocompleteInlineRequest<Key>;
 	};
 }
@@ -76,11 +76,14 @@ function asOpen<Key, Value, Cause>(state: Inline<Key, Value, Cause>): Open<Key, 
 	};
 }
 
-function inlineRequest<Key>(request: BrnAutocompleteStepRequest<Key>): BrnAutocompleteInlineRequest<Key> {
+function inlineRequest<Key, Cause>(
+	request: BrnAutocompletePressRequest<Key, Cause>,
+): BrnAutocompleteInlineRequest<Key> {
 	switch (request.kind) {
 		case 'none':
 		case 'open':
-		case 'close': {
+		case 'close':
+		case 'item-press-close': {
 			return NO_REQUEST;
 		}
 		case 'press-highlighted': {

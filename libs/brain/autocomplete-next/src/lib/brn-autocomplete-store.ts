@@ -43,14 +43,13 @@ import {
 	brnAutocompleteInputValue,
 	brnAutocompleteIsInline,
 	brnAutocompleteListEmpty,
-	brnAutocompletePressCause,
 	brnAutocompleteVisibleEntries,
 } from './model/brn-autocomplete-derived';
 import {
 	BRN_AUTOCOMPLETE_PASSED,
 	type BrnAutocompleteContext,
+	type BrnAutocompletePressResult,
 	type BrnAutocompleteState,
-	type BrnAutocompleteStepResult,
 } from './model/brn-autocomplete-model';
 import { brnInitialAutocompleteState, nextBrnAutocompleteState } from './model/brn-autocomplete-steps';
 
@@ -109,7 +108,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		State,
 		BrnAutocompleteProgramEvent,
 		BrnAutocompleteProgramCommand,
-		BrnAutocompleteStepResult<Item>
+		BrnAutocompletePressResult<Item, globalThis.Event>
 	>({
 		initial: brnInitialAutocompleteState<Item, unknown, Event>(''),
 		update: (state, event) => nextBrnAutocompleteState(state, event, this.context()),
@@ -149,7 +148,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		});
 	}
 
-	public send(event: BrnAutocompleteProgramEvent): BrnAutocompleteStepResult<Item> {
+	public send(event: BrnAutocompleteProgramEvent): BrnAutocompletePressResult<Item, globalThis.Event> {
 		const outcome = this._program.send(event);
 		return outcome.kind === 'stepped' ? outcome.result : BRN_AUTOCOMPLETE_PASSED;
 	}
@@ -202,10 +201,6 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		const state = untracked(this._program.state);
 		if (state.kind === 'destroyed') return [];
 		return state.entries.map((entry) => entry.key).sort((a, b) => (brnComboboxFollows(a, b) ? 1 : -1));
-	}
-
-	public pressCause(item: Item): Event | null {
-		return brnAutocompletePressCause(untracked(this._program.state), item);
 	}
 
 	public visible(item: Item): boolean {
@@ -271,7 +266,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		this.send({ type: 'read-only-changed' });
 	}
 
-	public inlineChanged(inline: boolean): BrnAutocompleteStepResult<Item> {
+	public inlineChanged(inline: boolean): BrnAutocompletePressResult<Item, globalThis.Event> {
 		return this.send({ type: 'inline-changed', inline });
 	}
 

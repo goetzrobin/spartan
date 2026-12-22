@@ -4,20 +4,19 @@ import type {
 	BrnComboboxFocusTarget,
 	BrnComboboxInputPlacement,
 	BrnComboboxLinkTarget,
+	BrnComboboxPressRequest,
+	BrnComboboxPressResult,
 	BrnComboboxRequest,
 	BrnComboboxResult,
-	BrnComboboxStepRequest,
-	BrnComboboxStepResult,
 } from '@spartan-ng/brain/combobox-next';
 import type {
 	BrnHighlightReason,
 	BrnListAutoHighlight,
-	BrnListHighlight,
 	BrnListHighlightCommand,
 	BrnOpenHighlight,
 	BrnPointerType,
 } from '@spartan-ng/brain/core';
-import { BRN_LIST_NO_HIGHLIGHT, type BrnFilterKeyPress } from '@spartan-ng/brain/core/pure';
+import type { BrnFilterKeyPress } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterModality, BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 import type { BrnFormControlChangeReason } from '@spartan-ng/brain/form-control-next';
 import type {
@@ -36,8 +35,8 @@ export type BrnAutocompleteValueReason = Extract<
 export type BrnAutocompleteEntry<Key, Value> = BrnComboboxEntry<Key, Value>;
 export type BrnAutocompleteRequest = BrnComboboxRequest;
 export type BrnAutocompleteResult = BrnComboboxResult;
-export type BrnAutocompleteStepRequest<Key> = BrnComboboxStepRequest<Key>;
-export type BrnAutocompleteStepResult<Key> = BrnComboboxStepResult<Key>;
+export type BrnAutocompletePressRequest<Key, Cause> = BrnComboboxPressRequest<Key, Cause>;
+export type BrnAutocompletePressResult<Key, Cause> = BrnComboboxPressResult<Key, Cause>;
 
 export interface BrnAutocompleteContext<Key, Value> {
 	readonly disabled: boolean;
@@ -84,20 +83,6 @@ export type BrnAutocompleteHighlight<Key> =
 			readonly reason: BrnHighlightReason;
 			readonly origin: BrnAutocompleteHighlightOrigin;
 	  };
-
-export function brnAutocompleteHighlightWith<Key>(
-	highlight: BrnListHighlight<Key>,
-	origin: BrnAutocompleteHighlightOrigin,
-): BrnAutocompleteHighlight<Key> {
-	switch (highlight.kind) {
-		case 'none': {
-			return BRN_LIST_NO_HIGHLIGHT;
-		}
-		case 'item': {
-			return { kind: 'item', key: highlight.key, index: highlight.index, reason: highlight.reason, origin };
-		}
-	}
-}
 
 export const BRN_AUTOCOMPLETE_NOT_CLICKING: { readonly kind: 'none' } = { kind: 'none' };
 
@@ -219,7 +204,12 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 			readonly cause: Cause;
 	  }
 	| { readonly type: 'item-pressed'; readonly key: Key; readonly cause: Cause }
-	| { readonly type: 'item-link-pressed'; readonly target: BrnComboboxLinkTarget }
+	| {
+			readonly type: 'item-link-pressed';
+			readonly target: BrnComboboxLinkTarget;
+			readonly key: Key;
+			readonly cause: Cause;
+	  }
 	| { readonly type: 'list-enter-pressed'; readonly cause: Cause }
 	| { readonly type: 'clear-pressed'; readonly cause: Cause }
 	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality }
@@ -259,7 +249,7 @@ export const BRN_AUTOCOMPLETE_NO_REQUEST: BrnAutocompleteRequest = { kind: 'none
 export interface BrnAutocompleteStep<Key, Value, Cause> {
 	readonly state: BrnAutocompleteState<Key, Value, Cause>;
 	readonly commands: readonly BrnAutocompleteCommand<Key, Cause>[];
-	readonly result: BrnAutocompleteStepResult<Key>;
+	readonly result: BrnAutocompletePressResult<Key, Cause>;
 }
 
 export const BRN_AUTOCOMPLETE_PASSED: BrnAutocompleteResult = {
@@ -273,7 +263,7 @@ export const BRN_AUTOCOMPLETE_STOPPED: BrnAutocompleteResult = { ...BRN_AUTOCOMP
 
 export function brnAutocompleteRequesting<Key, Value, Cause>(
 	step: BrnAutocompleteStep<Key, Value, Cause>,
-	request: BrnAutocompleteStepRequest<Key>,
+	request: BrnAutocompletePressRequest<Key, Cause>,
 ): BrnAutocompleteStep<Key, Value, Cause> {
 	return request.kind === 'none' ? step : { ...step, result: { ...step.result, request } };
 }
@@ -281,7 +271,7 @@ export function brnAutocompleteRequesting<Key, Value, Cause>(
 export function brnAutocompleteStepped<Key, Value, Cause>(
 	state: BrnAutocompleteState<Key, Value, Cause>,
 	commands: readonly BrnAutocompleteCommand<Key, Cause>[] = [],
-	result: BrnAutocompleteStepResult<Key> = BRN_AUTOCOMPLETE_PASSED,
+	result: BrnAutocompletePressResult<Key, Cause> = BRN_AUTOCOMPLETE_PASSED,
 ): BrnAutocompleteStep<Key, Value, Cause> {
 	return { state, commands, result };
 }

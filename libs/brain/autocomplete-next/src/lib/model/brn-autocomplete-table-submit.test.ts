@@ -69,14 +69,14 @@ export const SUBMIT_ROWS: Record<
 		'items-left/touch': 'same | - | -',
 		'items-left/another-item': 'same | - | -',
 		'item-pressed':
-			'open "a" [a*@0/keyboard b d] submits="Cherry" keyboard | - | propose "Cherry" item-press, close item-press',
-		'item-pressed/highlighted': 'open "a" [a*@0/keyboard b d] submits="Apple" keyboard | - | close item-press',
+			'open "a" [a*@0/keyboard b d] submits="Cherry" keyboard | - | propose "Cherry" item-press, close item-press by click',
+		'item-pressed/highlighted': 'open "a" [a*@0/keyboard b d] submits="Apple" keyboard | - | close item-press by key',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/unknown': 'same | consumed | -',
 		'item-pressed/read-only': 'same | consumed | -',
 		'item-pressed/submit':
-			'open "a" [a*@0/keyboard b d] submits="Cherry" keyboard | - | propose "Cherry" item-press, close item-press',
-		'item-link-pressed': 'open "a" [a*@0/keyboard b d] submits="Apple" keyboard | - | close item-press',
+			'open "a" [a*@0/keyboard b d] submits="Cherry" keyboard | - | propose "Cherry" item-press, close item-press by click',
+		'item-link-pressed': 'open "a" [a*@0/keyboard b d] submits="Apple" keyboard | - | close item-press by key',
 		'item-link-pressed/page': 'open "a" [a*@0/keyboard b d] submits="Apple" keyboard | - | -',
 		'list-enter-pressed': 'same | consumed | propose "Apple" item-press, press highlighted',
 		'list-enter-pressed/read-only': 'open "a" [a*@0/keyboard b d] keyboard | consumed | -',
