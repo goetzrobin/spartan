@@ -88,8 +88,8 @@ const LIST_TAGS = ['hlm-dropdown-menu', 'hlm-dropdown-menu-sub'];
 const GROUPS = /^(?:hlm-?(?:dropdown-?menu|context-?menu|menubar)-?(?:radio-?)?group|brnMenu(?:Radio)?Group)$/i;
 
 const LABEL = /^hlm-?(?:dropdown-?menu|context-?menu|menubar)-?label$/i;
-/** What a label can stand in: a list of 1.x or a content of 2.0. */
-const LISTS = /^(?:hlm-?dropdown-?menu(?:-?sub)?|hlm-?(?:dropdown-?menu|context-?menu|menubar)-?(?:sub-?)?content)$/i;
+/** What a label can stand in: a list of 1.x, or a content of 2.0 in `CONTENTS`. */
+const LISTS_OF_1X = /^hlm-?dropdown-?menu(?:-?sub)?$/i;
 const CONTENTS: Record<MenuComponent, RegExp> = {
 	'context-menu': /^hlm-?context-?menu-?(?:sub-?)?content$/i,
 	'dropdown-menu': /^hlm-?dropdown-?menu-?(?:sub-?)?content$/i,
@@ -246,7 +246,8 @@ export function findMenuMigrations(
 	const uses = [
 		...triggers.flatMap((tag) => triggerUses(menu, text, tag)),
 		...templates.flatMap((parts) => counted(parts.flatMap(partUses))),
-		...lonelyLabels(text, tags, [...templates.flat(), ...inContents]),
+		...lonelyLabels(text, tags, templates.flat(), LISTS_OF_1X),
+		...lonelyLabels(text, tags, inContents, CONTENTS[component]),
 		...symbolUses(menu, text),
 	];
 	if (triggers.length > 0) {
@@ -286,7 +287,7 @@ export function findMenuListsAlone(text: string): MigrationFinding[] {
 		if (!LIST_TAGS.includes(list.name) || reported.has(list)) continue;
 		const parts = [list, ...tagsInside(text, tags, list)].filter((tag) => !reported.has(tag));
 		for (const part of parts) reported.add(part);
-		uses.push(...counted(parts.flatMap(partUses)), ...lonelyLabels(text, tags, parts));
+		uses.push(...counted(parts.flatMap(partUses)), ...lonelyLabels(text, tags, parts, LISTS_OF_1X));
 	}
 	return findingsOf(MENU_LIST_ROWS, text, uses);
 }
@@ -376,17 +377,22 @@ const isNamed = (tag: TemplateTag, name: RegExp) =>
 	name.test(tag.name) || tag.attributes.some(({ name: own, kind }) => kind !== 'ref' && name.test(own));
 
 /**
- * The labels among the parts that stand in a list with no group around them, each one time. A component around a label
- * does not count: the label sees no group of its template.
+ * The labels among the parts with no group around them, whose nearest list has the name `list`: so a label in a menu in
+ * another one is reported one time. A component around a label does not count: the label sees no group of its template.
  */
-function lonelyLabels(text: string, tags: TemplateTag[], parts: TemplateTag[]): Use[] {
-	const labels = [...new Set(parts)].filter((tag) => isNamed(tag, LABEL));
+function lonelyLabels(text: string, tags: TemplateTag[], parts: TemplateTag[], list: RegExp): Use[] {
+	const labels = parts.filter((tag, index) => isNamed(tag, LABEL) && parts.indexOf(tag) === index);
 	if (labels.length === 0) return [];
-	const within = (name: RegExp) =>
-		new Set(tags.filter((tag) => isNamed(tag, name)).flatMap((tag) => tagsInside(text, tags, tag)));
-	const [listed, grouped] = [within(LISTS), within(GROUPS)];
+	const groups = tags.filter((tag) => isNamed(tag, GROUPS));
+	const grouped = new Set(groups.flatMap((group) => [group, ...tagsInside(text, tags, group)]));
+	const lists = tags
+		.filter((tag) => [LISTS_OF_1X, ...Object.values(CONTENTS)].some((name) => isNamed(tag, name)))
+		.map((tag) => ({ tag, inside: new Set(tagsInside(text, tags, tag)) }));
 	return labels
-		.filter((tag) => listed.has(tag) && !grouped.has(tag))
+		.filter((label) => {
+			const nearest = lists.filter(({ inside }) => inside.has(label)).at(-1);
+			return nearest !== undefined && isNamed(nearest.tag, list) && !grouped.has(label);
+		})
 		.map((tag) => ({ row: 'label-group', offset: tag.start, found: `${nameOf(tag, LABEL)} without a group` }));
 }
 

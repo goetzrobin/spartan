@@ -144,7 +144,9 @@ export function menuRewrite(
 	const items: Edit[] = [];
 	for (const { tag, ancestors: around } of inside.slice(1)) {
 		if (NEEDS_PERSON.test(tag.name)) return null;
-		const isInGroup = around.some((outer) => outer.tag && outer.tag.start > template.start && isPart(outer.tag, GROUP));
+		const isInGroup =
+			isPart(tag, GROUP) ||
+			around.some((outer) => outer.tag && outer.tag.start > template.start && isPart(outer.tag, GROUP));
 		if (isPart(tag, LABEL) && !isInGroup) {
 			// 2.0 throws for a label without a group
 			const end = endOfItems(text, tag, content, inside);
@@ -190,7 +192,7 @@ export function menuRewrite(
 function openBlocks(markup: string): number {
 	const OPEN = '\u0001';
 	const code = markup
-		.replace(/\{\{(?:'[^']*'|"[^"]*"|`[^`]*`|[^'"`])*?\}\}/g, '')
+		.replace(/\{\{(?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|[^'"`])*?\}\}/g, '')
 		.replace(/<\/?[A-Za-z](?:"[^"]*"|'[^']*'|[^>"'])*>/g, '')
 		.replace(/@[a-z][a-z ]*(?:\([^{}]*\))?\s*\{/g, OPEN);
 	if (code.includes('{')) return -1;

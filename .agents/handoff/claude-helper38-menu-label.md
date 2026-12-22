@@ -32,6 +32,8 @@ when a popup does not open: 28 tests, about 13 seconds. `nx test app` runs it fi
 have jsdom and no Angular compiler for the libraries. Five field examples export no component, so for them it only says that they
 load. The hover card is rendered, not opened.
 
+On 4 cores `nx run app:test` takes 36 to 39 seconds with it and 18 to 19 without, cache off.
+
 ## Review of e59872981 by a fresh agent, unedited
 
 All nine findings are handled in the commits after it, except 5c (one template that several kinds of menu open gives a finding for
@@ -102,4 +104,51 @@ WHAT HELD
 - menus-2 and menus-2-rewrite specs: 251 pass. I found no disabled lint rule, no `any` and no loosened config. I did not run lint, typecheck, commitlint or the tools/migration tests, and did not check that the JSON maps are regenerated from menu-rows.json.
 
 The worktree is clean (`git status --short` is empty) and all probe files are deleted.
+```
+
+## Confirmation of 3676c5d52 by the same agent, unedited
+
+A, B and C are handled in the commit after it.
+
+```text
+Confirmation: changes needed (three small faults, all low severity; two are new in 3676c5d52, one is 5b still open)
+
+Everything below was run, unless marked otherwise.
+
+PER FINDING
+1. Closed. `*ngIf` on the next separator, group or label: left alone.
+2. Closed. Labels in `my-group`, `app-shell` and the cdk viewport are reported.
+3. Closed. The same broken context submenu now fails 2 tests. A menubar submenu that cannot open and a popover without its trigger fail one each.
+4. Closed for both of my inputs, but see A.
+5a. Closed: one finding.
+5b. Partly open, see B.
+5c. Unchanged, as intended.
+6. Closed for sub-content alone. The other two points are named in the handoff.
+7. Closed for `hr` and `hlmSeparator`. `<div role="separator">` still does not end the items; acceptable.
+8. Closed, the case is in REWRITTEN.
+9. Closed. Popups are asserted, and the test name and the handoff say what the five files prove.
+
+NEW OR OPEN
+A. New: an escaped quote makes the group straddle a block. menu-rewrite.ts, first replace in openBlocks.
+In: `LABEL ITEM {{ '\'' }}@if (a) {it's {{ x }}<separator/>ITEM}`
+Out: `…@if (a) {it's {{ x }}</hlm-dropdown-menu-group><separator/>…}`
+Angular: Unexpected closing tag "hlm-dropdown-menu-group". The string pattern ends at the escaped quote, so the match runs on and swallows `@if (a) {`. By reading, the earlier regex left this input alone. Contrived, but the output does not compile.
+Fix: allow escapes in the three string patterns, e.g. `'(?:\\.|[^'\\])*'`, plus this case.
+
+B. 5b is open and one case got worse. menus-2.ts, LABEL and `inContents`.
+A 2.0 dropdown content inside a 2.0 context-menu content is now reported by the dropdown and the context-menu check. Before, it was reported once, because the label had to match the menu's own name. Still doubled as before: a 2.0 dropdown in a 1.x context menu, and in a 1.x list alone. Closed: a 2.0 dropdown in a 1.x dropdown.
+Fix: give a label to its nearest list or content only. Otherwise name these cases in the handoff, which now says only 5c is left of finding 5.
+
+C. New false alarm: `<div hlmDropdownMenuGroup hlmDropdownMenuLabel>L</div>` in a 2.0 content is reported, but the menu opens in Chromium. The old code counted the group's own element; `within(GROUPS)` does not. Rare.
+Fix: include the tag itself for GROUPS.
+
+WHAT HELD
+- Nothing got lost: I ran the old and new checks, all three menus plus lists alone, over 320 .ts/.html files of the repo that mention a menu. Rows other than part-label and label-group were identical, and no file had fewer label-group findings.
+- The `notice` filter in findingsOf: that comparison shows no lost row. part-label of the dropdown menu is not reported, as intended.
+- endOfItems: text with apostrophes, `n > max` in a condition, blocks, and a label behind a group are written correctly. `hr` behind the separator does not block the rewrite.
+- A 1.x label in a 2.0 context content is now reported, which is right.
+- Browser test: 28 of 28 pass unmodified. menus-2 and menus-2-rewrite: 259 pass.
+- Not run: lint, typecheck, the tools/migration tests, nx.
+
+The worktree is clean, probe files deleted, nothing committed or pushed.
 ```

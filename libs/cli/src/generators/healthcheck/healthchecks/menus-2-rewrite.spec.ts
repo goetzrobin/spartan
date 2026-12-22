@@ -211,6 +211,10 @@ describe('Menus 2.0, what the fix writes', () => {
 			'a label before a separator in blocks, with a text of braces',
 			listOf(`${LABEL}${ITEM}@if (on) {@if (on) {{{ '}}' }}<hlm-dropdown-menu-separator />}}`),
 		],
+		[
+			'a label before a separator in a block, with an escaped quote',
+			listOf(`${LABEL}${ITEM}{{ '\\'' }}@if (on) {it's {{ on }}<hlm-dropdown-menu-separator />${ITEM}}`),
+		],
 		['a label in an element', listOf(`<div>${LABEL}${ITEM}</div>`)],
 		['a label with a condition', listOf(`<b hlmDropdownMenuLabel *ngIf="on">L</b>${ITEM}`)],
 		['a label beside a brace that is no block', listOf(`${LABEL}{n, plural, other {x}}${ITEM}`)],
