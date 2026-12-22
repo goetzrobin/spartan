@@ -19,7 +19,9 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
   moves to the nearest day, as upstream. A day that was not given is clamped in all.
 - On the native adapter an invalid Date comes back unchanged, and its year, month and day are NaN. On a zoned
   adapter it throws, because `BrnZonedDateAdapter` itself throws for an invalid Date.
-- A month that is not a whole number throws.
+- A month or day that is not a whole number throws in every calendar.
+- A step of days or hours goes to the civil adapter. Only a step of months or years, or setting a year, month or day,
+  moves a date outside the Hijri table back into it.
 - Each provider also provides the adapter in a zone, so the `timeZone` input of the calendar works.
 - `endOfMonth` is midnight of the last day, as the native adapter and upstream.
 
@@ -31,8 +33,9 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 
 ## Findings for the lead to assign
 
-- At the ends of the Hijri table the grid shows days outside it. They move to the nearest end, so November 2077 shows
-  four more days named "30", with one key for all five. calendar-next should hide a day outside `supportedDates`.
+- At the ends of the Hijri table the grid shows days outside it, which have no Hijri date. Their number is that of the
+  nearest end: November 2077 shows five days named "30", August 1924 six named "1", each group with one key.
+  calendar-next should hide a day outside `supportedDates`.
 - `BrnZonedDateAdapter` throws for an invalid Date: `new BrnZonedDateAdapter('Asia/Tokyo').startOfDay(new Date(NaN))`
   gives `RangeError: Invalid time value`. The native adapter returns an invalid Date.
 
