@@ -7,16 +7,6 @@ import { accessible, find, focused, get, settle, until } from './brn-select-test
 @Component({
 	imports: [BrnSelectImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	styles: `
-		@keyframes select-test-exit {
-			to {
-				opacity: 0;
-			}
-		}
-		.exit[data-ending-style] {
-			animation: select-test-exit 10s !important;
-		}
-	`,
 	template: `
 		<div
 			brnSelect
@@ -43,6 +33,11 @@ class ReportsHost {
 	public readonly highlights: BrnSelectHighlightDetails[] = [];
 	public readonly changes: unknown[] = [];
 }
+
+const EXIT_ANIMATION = `
+	@keyframes select-test-exit { to { opacity: 0; } }
+	.exit[data-ending-style] { animation: select-test-exit 10s !important; }
+`;
 
 type Fixture = ComponentFixture<ReportsHost>;
 
@@ -84,7 +79,11 @@ describe('<Select.Root /> what the root reports', () => {
 		]);
 	});
 
-	it('keeps the highlight on the item while the popup animates out [sel-355]', async () => {
+	it('keeps the highlight on the item while the popup animates out [sel-355]', async ({ onTestFinished }) => {
+		const style = document.createElement('style');
+		style.textContent = EXIT_ANIMATION;
+		document.head.append(style);
+		onTestFinished(() => style.remove());
 		const fixture = await render((host) => host.animated.set(true));
 		await openOnTheFirstItem(fixture);
 		await userEvent.keyboard('{ArrowDown}');
