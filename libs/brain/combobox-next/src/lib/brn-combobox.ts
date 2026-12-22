@@ -129,8 +129,8 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		loopFocus: () => combobox.loopFocus() ?? config.loopFocus,
 		openOnInputClick: () => combobox.openOnInputClick() ?? config.openOnInputClick,
 		limit: () => {
-			const limit = combobox.limit() ?? config.limit;
-			return limit === null || limit < 0 ? null : limit;
+			const limit = combobox.limit();
+			return limit === null || limit === undefined || limit < 0 ? null : limit;
 		},
 		matching: () =>
 			matchingOf(

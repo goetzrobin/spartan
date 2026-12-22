@@ -184,7 +184,8 @@ does not read a missing index as -1. The test: that template with `defaultValue`
 ArrowDown, then Tab (expect the element after the trigger) or Shift+Tab (expect the trigger). The edge check
 in `BrnComboboxPopup.onKeyDown` is a copy of the one in `BrnPopoverPopup`; one exported helper would do.
 
-An app-wide `limit` applies only to a combobox with `[items]`, as the input does. The helm config lists the
+`limit` is an input only, not a config key: it applies only with `[items]`, as Base UI tests (cbx-564), so an
+app-wide limit would be ignored silently by every other combobox. The helm config lists the
 brain keys by hand (`hlm-combobox.token.ts`, as the select's); a new brain key has to be added there too.
 
 Review notes, decided:

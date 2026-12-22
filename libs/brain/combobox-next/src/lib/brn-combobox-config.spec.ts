@@ -14,14 +14,13 @@ import { get, input, settle, until, visibleOptions } from './brn-combobox-testin
 			keepHighlight: true,
 			loopFocus: false,
 			openOnInputClick: false,
-			limit: 2,
 			hiddenInputFocusable: true,
 		}),
 	],
 })
 class AppConfig {}
 
-@Directive({ selector: '[brnTestInner]', providers: [provideBrnComboboxConfig({ limit: 3 })] })
+@Directive({ selector: '[brnTestInner]', providers: [provideBrnComboboxConfig({ loopFocus: true })] })
 class InnerConfig {}
 
 @Directive({ selector: '[brnTestRead]', host: { '[attr.data-settings]': '_text()' } })
@@ -35,7 +34,6 @@ class ReadSettings {
 			options.keepHighlight(),
 			options.loopFocus(),
 			options.openOnInputClick(),
-			options.limit(),
 			options.hiddenInputFocusable(),
 		].join(' ');
 	}
@@ -57,7 +55,6 @@ class ReadSettings {
 				[keepHighlight]="unset()"
 				[loopFocus]="unset()"
 				[openOnInputClick]="unset()"
-				[limit]="unset()"
 				[hiddenInputFocusable]="unset()"
 			></div>
 			<div
@@ -69,7 +66,6 @@ class ReadSettings {
 				data-testid="input"
 				[autoHighlight]="false"
 				[keepHighlight]="false"
-				[limit]="-1"
 				[hiddenInputFocusable]="false"
 			></div>
 			<div brnTestInner><div brnCombobox brnTestRead data-testid="inner"></div></div>
@@ -121,7 +117,7 @@ class FunctionHost {
 	public readonly nameOf = (person: Person): string => person.name;
 }
 
-const CONFIGURED = 'always false true false false 2 true';
+const CONFIGURED = 'always false true false false true';
 
 describe('BrnCombobox config', () => {
 	let fixture: ComponentFixture<unknown>;
@@ -131,12 +127,12 @@ describe('BrnCombobox config', () => {
 	});
 
 	it.each([
-		{ id: 'default', settings: 'off true false true true  false', rule: 'uses the brain defaults without a config' },
+		{ id: 'default', settings: 'off true false true true false', rule: 'uses the brain defaults without a config' },
 		{ id: 'config', settings: CONFIGURED, rule: 'puts the config over the defaults' },
-		{ id: 'input', settings: 'off true false true true  false', rule: 'puts an input over the config' },
+		{ id: 'input', settings: 'off true false true true false', rule: 'puts an input over the config' },
 		{
 			id: 'inner',
-			settings: 'always false true false false 3 true',
+			settings: 'always false true true false true',
 			rule: 'inherits each key a nested config leaves out',
 		},
 	])('$rule', async ({ id, settings }) => {

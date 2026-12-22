@@ -9,7 +9,6 @@ export interface BrnComboboxConfig {
 	readonly keepHighlight: boolean;
 	readonly loopFocus: boolean;
 	readonly openOnInputClick: boolean;
-	readonly limit: number | null;
 	readonly hiddenInputFocusable: boolean;
 	readonly filter: BrnComboboxFilter | null | undefined;
 	readonly isItemEqualToValue: BrnSelectItemEquality | undefined;
@@ -21,7 +20,6 @@ export const BRN_COMBOBOX_DEFAULTS: BrnComboboxConfig = {
 	keepHighlight: false,
 	loopFocus: true,
 	openOnInputClick: true,
-	limit: null,
 	hiddenInputFocusable: false,
 	filter: undefined,
 	isItemEqualToValue: undefined,
