@@ -21,12 +21,18 @@ class HandleHost {
 
 /** Buttons that a list reuses for its rows, under an owner that puts its own name before the row. */
 class Rows {
-	private readonly _names = { owner: 'x' };
+	private readonly _names: { owner: string; idOf: ((row: string) => string) | null } = { owner: 'x', idOf: null };
 	public readonly handle = TestBed.createComponent(HandleHost).componentInstance.handle;
 	public readonly buttons: readonly { readonly element: HTMLElement; show(row: string): void; remove(): void }[];
 
 	constructor(rows: readonly string[]) {
 		this.buttons = rows.map((first) => this._button(first));
+	}
+
+	/** The owner names its buttons by `idOf`, a button of its own keeps what `own` gave it. */
+	public call(newId: (id: string) => string, idOf: (row: string) => string): void {
+		this._names.idOf = idOf;
+		this.handle.ownerRenamed((id) => toBrnTriggerId(newId(id)));
 	}
 
 	/** Gives the owner another name without telling the handle. */
@@ -43,7 +49,7 @@ class Rows {
 	private _button(first: string) {
 		const shown = { row: first };
 		const element = document.createElement('button');
-		const id = () => toBrnTriggerId(`${this._names.owner}-${shown.row}`);
+		const id = () => toBrnTriggerId(this._names.idOf?.(shown.row) ?? `${this._names.owner}-${shown.row}`);
 		const cell = new BrnPopoverTriggerCell({
 			element,
 			disabled: () => false,
@@ -229,15 +235,19 @@ describe('what ownerRenamed(newId) does with the answer of newId', () => {
 		expect([...list.handle.triggers().keys()]).toEqual(['x-a', 'x-b']);
 	});
 
-	it.each(['a', 'b'])('one id for two old ones: the popup stays with its own trigger, open from %s', async (open) => {
-		const list = await opened(['a', 'b', 'c'], open);
-		const own = open === 'a' ? 0 : 1;
-		list.buttons[2]?.remove();
-		list.handle.ownerRenamed((id) => (id === 'x-a' || id === 'x-b' ? toBrnTriggerId('one') : id));
-		list.buttons[own]?.show('d');
-		await settled();
-		expect(list.handle.triggerId()).toBeNull();
-	});
+	it.each([0, 1])(
+		'one id for two old ones: the popup stays with its own trigger, opened from button %i',
+		async (own) => {
+			const list = await opened(['a', 'b'], own === 0 ? 'a' : 'b');
+			list.call(
+				(id) => (id === 'x-a' || id === 'x-b' ? 'one' : id),
+				() => 'one',
+			);
+			await settled();
+			expect(list.handle.triggerId()).toBe('one');
+			expect(holder(list, 'one')).toBe(list.buttons[own]?.element);
+		},
+	);
 
 	it('an error: it reaches the owner, and no id has changed', async () => {
 		const list = await opened(['a', 'b'], 'a');
@@ -309,4 +319,60 @@ it('a trigger that lost its id does not get it back by a rename of the owner', a
 	await settled();
 	expect(list.handle.triggerId()).toBe('y-d');
 	expect(holder(list, 'y-b')).toBeUndefined();
+});
+
+describe('two buttons that shared an id, after a rename by the owner', () => {
+	const ids = (list: Rows) => [...list.handle.triggers()].map(([id, { element }]) => [id, element]);
+
+	/** Button 1 took the id of button 0. */
+	async function shared(): Promise<Rows> {
+		const list = await opened(['a', 'b', 'c'], 'c');
+		list.buttons[1]?.show('a');
+		await settled();
+		expect(holder(list, 'x-a')).toBe(list.buttons[1]?.element);
+		return list;
+	}
+
+	it('the one that lost it is found again when the owner gives it an id of its own', async () => {
+		const list = await shared();
+		const names = ['t', 'x-a', 'x-c'];
+		const next = names[Symbol.iterator]();
+		list.call(
+			(id) => (id === 'x-a' ? 't' : id),
+			() => next.next().value ?? '',
+		);
+		await settled();
+		expect(ids(list)).toEqual([
+			['t', list.buttons[0]?.element],
+			['x-a', list.buttons[1]?.element],
+			['x-c', list.buttons[2]?.element],
+		]);
+	});
+
+	it('the one that lost it does not take the id of another button', async () => {
+		const list = await shared();
+		list.buttons[1]?.remove();
+		await settled();
+		list.call(
+			(id) => (id === 'x-a' ? 'x-c' : id),
+			() => 'x-c',
+		);
+		await settled();
+		expect(ids(list)).toEqual([['x-c', list.buttons[2]?.element]]);
+		expect(list.handle.triggerId()).toBe('x-c');
+	});
+
+	it('the popover hears only of ids that a trigger holds', async () => {
+		const list = await shared();
+		list.buttons[1]?.remove();
+		await settled();
+		const target = list.handle.target();
+		if (target === null) throw new Error('the handle has no popover');
+		const send = vi.spyOn(target, 'send');
+		list.ownerRenamed('y');
+		expect(send.mock.calls.map(([event]) => event)).toEqual([
+			{ type: 'trigger-mounted', trigger: 'y-c' },
+			{ type: 'trigger-renamed', from: 'x-c', to: 'y-c' },
+		]);
+	});
 });

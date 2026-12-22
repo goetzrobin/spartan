@@ -3,11 +3,11 @@ import type { BrnHoverGlue } from './brn-popover-hover';
 import type { BrnPopoverInline } from './brn-popover-inline';
 import {
 	type BrnRegisteredTrigger,
-	brnEvictedTriggers,
-	brnHoldersLast,
+	brnEvictedIds,
+	brnHoldersAfterOwner,
 	brnRenamedKeys,
-	brnStillEvicted,
 	brnTriggerHolders,
+	brnWithOwnerId,
 	brnWithRenamedTrigger,
 	brnWithTrigger,
 } from './brn-popover-registered-triggers';
@@ -123,40 +123,58 @@ export class BrnPopoverHandle<Payload = unknown> {
 
 	/**
 	 * Tells the popover that the owner of the triggers gave them new ids. Call it once the owner has its
-	 * new name: every trigger reads its new id in this call.
+	 * new name: every trigger reads its new id in this call. With `triggerRenamed="close"` the popup
+	 * closes if the id of its trigger changes.
 	 *
 	 * `newId` gives the new id for each id the owner gave before, and any other id as it is. The popover
-	 * needs it for an id that no trigger holds now, of a row that is out of the list for example. An id
-	 * that a trigger has now wins over `newId`. An error in `newId` leaves every id as it was.
+	 * needs it for an id that no trigger holds now, of a row that is out of the list for example. The id
+	 * that the trigger of the popup has now wins over `newId`. If `newId` throws, no id has changed, and
+	 * the next call has to start from the same old ids.
 	 */
 	public ownerRenamed(newId: (id: BrnTriggerId) => BrnTriggerId): void {
 		const target = this.target();
+		const before = this._registered();
 		const known = target === null ? null : brnPopoverAnchorTrigger(target.api.state());
 		const expected = known === null ? null : newId(known);
-		const holder = known === null ? undefined : this._triggers().get(known);
+		const open = known === null ? undefined : this._triggers().get(known);
 		const pending = known === null ? undefined : this._beforeRenames?.get(known);
 		const batch = this._beforeRenames === null ? null : brnRenamedKeys(this._beforeRenames, newId);
 		const removed = this._loose().removed;
 		const loose = removed === null ? null : { ...removed, id: newId(removed.id) };
-		const evicted = brnEvictedTriggers(this._registered(), newId);
+		const evictedIds = brnEvictedIds(before, newId);
 
-		for (const each of brnHoldersLast(this._registered())) each.ownerRenamed();
-		this._registered.update((registered) => brnStillEvicted(registered, evicted));
+		for (const each of before) each.trigger.ownerRenamed();
+		this._registered.update((after) => brnHoldersAfterOwner({ before, after, open, evictedIds }));
 		this._loose.update((now) => ({ ...now, removed: loose }));
-		const to = holder?.registeredAs() ?? expected;
-		this._beforeRenames =
-			batch === null || to === null || pending === undefined ? batch : new Map(batch).set(to, pending);
-		if (target !== null && known !== null && to !== null && to !== known) {
-			target.send({ type: 'trigger-renamed', from: known, to }, null);
+		const to = open?.registeredAs() ?? expected;
+		if (batch !== null) {
+			this._beforeRenames = to === null || pending === undefined ? batch : new Map(batch).set(to, pending);
+		}
+		for (const { id, trigger } of before) {
+			const now = trigger.registeredAs();
+			if (now !== null && now !== id && this._triggers().get(now) === trigger) {
+				target?.send({ type: 'trigger-mounted', trigger: now }, null);
+			}
+		}
+		if (known !== null && to !== null && to !== known) {
+			target?.send({ type: 'trigger-renamed', from: known, to }, null);
 		}
 	}
 
 	private _registration(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
 		return {
 			rename: (to, by) => {
-				if (by === 'trigger') this._noteOwnRename(id, to, trigger);
-				else if (this._renames.has(trigger)) this._renames.set(trigger, to);
-				return this._rename(id, to, trigger);
+				switch (by) {
+					case 'trigger': {
+						this._noteOwnRename(id, to, trigger);
+						return this._rename(id, to, trigger);
+					}
+					case 'owner': {
+						if (this._renames.has(trigger)) this._renames.set(trigger, to);
+						this._registered.update((registered) => brnWithOwnerId(registered, to, trigger));
+						return this._registration(to, trigger);
+					}
+				}
 			},
 			payloadChanged: () => {
 				if (this._triggers().get(id) === trigger) this.target()?.send({ type: 'payload-changed', trigger: id }, null);

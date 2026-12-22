@@ -37,13 +37,6 @@ export function brnTriggerHolders<Trigger>(registered: Registered<Trigger>): Rea
 	return new Map(registered.filter(({ holdsId }) => holdsId).map(({ id, trigger }) => [id, trigger]));
 }
 
-/** For a rename of all: a trigger that shares its id with others and holds it takes the new one last. */
-export function brnHoldersLast<Trigger>(registered: Registered<Trigger>): readonly Trigger[] {
-	const evicted = registered.filter(({ holdsId }) => !holdsId);
-	const holders = registered.filter(({ holdsId }) => holdsId);
-	return [...evicted, ...holders].map(({ trigger }) => trigger);
-}
-
 export function brnRenamedKeys<Trigger>(
 	triggers: ReadonlyMap<BrnTriggerId, Trigger>,
 	newId: (id: BrnTriggerId) => BrnTriggerId,
@@ -51,18 +44,48 @@ export function brnRenamedKeys<Trigger>(
 	return new Map([...triggers].map(([id, trigger]) => [newId(id), trigger]));
 }
 
-/** The triggers whose id another one took, each with the new id of that id. */
-export function brnEvictedTriggers<Trigger>(
+/** The new id of a trigger that its owner renamed. Who holds it is decided for all of them at once. */
+export function brnWithOwnerId<Trigger>(
 	registered: Registered<Trigger>,
-	newId: (id: BrnTriggerId) => BrnTriggerId,
-): ReadonlyMap<Trigger, BrnTriggerId> {
-	return new Map(registered.filter(({ holdsId }) => !holdsId).map(({ id, trigger }) => [trigger, newId(id)]));
+	id: BrnTriggerId,
+	trigger: Trigger,
+): Registered<Trigger> {
+	return registered.map((each) => (each.trigger === trigger ? { ...each, id } : each));
 }
 
-/** A new name for an id does not give it back to a trigger that lost it. Another id does. */
-export function brnStillEvicted<Trigger>(
+export interface BrnOwnerRename<Trigger> {
+	readonly before: Registered<Trigger>;
+	readonly after: Registered<Trigger>;
+	/** The trigger of the open popup: of several holders that get one id, it keeps it. */
+	readonly open: Trigger | undefined;
+	/** The new ids of the ids in `before` that belong to triggers without a hold. */
+	readonly evictedIds: ReadonlyMap<BrnTriggerId, BrnTriggerId>;
+}
+
+export function brnEvictedIds<Trigger>(
 	registered: Registered<Trigger>,
-	evicted: ReadonlyMap<Trigger, BrnTriggerId>,
-): Registered<Trigger> {
-	return registered.map((each) => (evicted.get(each.trigger) === each.id ? { ...each, holdsId: false } : each));
+	newId: (id: BrnTriggerId) => BrnTriggerId,
+): ReadonlyMap<BrnTriggerId, BrnTriggerId> {
+	return new Map(registered.filter(({ holdsId }) => !holdsId).map(({ id }) => [id, newId(id)]));
+}
+
+/**
+ * Who holds which id after a rename by the owner. A holder holds its new id. A trigger that had lost
+ * its id gets one only if the owner gave it another id than the one it had lost, and nobody holds it.
+ */
+export function brnHoldersAfterOwner<Trigger>(rename: BrnOwnerRename<Trigger>): Registered<Trigger> {
+	const { before, after, open, evictedIds } = rename;
+	const newIds = new Map(after.map(({ id, trigger }) => [trigger, id]));
+	const oldHolders = new Map(before.filter(({ holdsId }) => holdsId).map(({ id, trigger }) => [id, trigger]));
+	const holders = new Map(after.filter(({ holdsId }) => holdsId).map(({ id, trigger }) => [id, trigger]));
+	const openId = open === undefined ? undefined : newIds.get(open);
+	if (open !== undefined && openId !== undefined) holders.set(openId, open);
+	for (const { id: lost, trigger, holdsId } of before) {
+		const id = newIds.get(trigger);
+		if (holdsId || id === undefined || holders.has(id)) continue;
+		const taker = oldHolders.get(lost);
+		const sameId = taker === undefined ? evictedIds.get(lost) : newIds.get(taker);
+		if (id !== sameId) holders.set(id, trigger);
+	}
+	return after.map((each) => ({ ...each, holdsId: holders.get(each.id) === each.trigger }));
 }
