@@ -28,10 +28,10 @@ async function years(
 const errorOf = (name: string, value: string): string =>
 	name === 'yearsBefore'
 		? `BrnCalendar: yearsBefore must be a whole number, got ${value}. ` +
-			'The year select lists that many years before the year of today. ' +
+			'The year select counts that many years before the year of today. ' +
 			'Fix: set `yearsBefore` to a whole number such as 10, or set `startMonth`, whose year then ends the list on that side.'
 		: `BrnCalendar: yearsAfter must be a whole number, got ${value}. ` +
-			'The year select lists that many years after the year of today. ' +
+			'The year select counts that many years after the year of today. ' +
 			'Fix: set `yearsAfter` to a whole number such as 10, or set `endMonth`, whose year then ends the list on that side.';
 
 describe('yearsBefore and yearsAfter', () => {

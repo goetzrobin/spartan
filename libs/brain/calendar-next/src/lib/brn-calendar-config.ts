@@ -123,7 +123,7 @@ function wholeYears(name: BrnCalendarYearKey, years: number): number {
 	const { side, month } = YEAR_SIDES[name];
 	throw new Error(
 		`BrnCalendar: ${name} must be a whole number, got ${years}. ` +
-			`The year select lists that many years ${side} the year of today. ` +
+			`The year select counts that many years ${side} the year of today. ` +
 			`Fix: set \`${name}\` to a whole number such as 10, or set \`${month}\`, whose year then ends the list on that side.`,
 	);
 }
