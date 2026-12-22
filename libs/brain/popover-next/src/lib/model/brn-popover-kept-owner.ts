@@ -1,5 +1,4 @@
-import type { BrnCloseBy, BrnPopoverContext, BrnPopoverOwner, BrnTriggerGesture } from './brn-popover-model';
-import { anchorTrigger, ownerTrigger, programOwner } from './brn-popover-owner';
+import type { BrnCloseBy, BrnPopoverOwner, BrnTriggerGesture } from './brn-popover-model';
 import type { BrnCloseByNoOwner } from './brn-popover-request-model';
 
 function keptGesture(owner: BrnPopoverOwner, gesture: BrnTriggerGesture): BrnPopoverOwner | null {
@@ -45,11 +44,4 @@ export function brnWithoutKeptOwner(by: BrnCloseBy): BrnCloseByNoOwner {
 			return { kind: 'prop', keeps: null };
 		}
 	}
-}
-
-export function brnOwnerInPlace(owner: BrnPopoverOwner, context: BrnPopoverContext): BrnPopoverOwner {
-	const { triggerId, triggerPress } = context;
-	const anchor = anchorTrigger(owner);
-	if (triggerId === null && anchor !== null && triggerPress.has(anchor)) return programOwner(anchor, anchor);
-	return programOwner(triggerId, ownerTrigger(owner));
 }
