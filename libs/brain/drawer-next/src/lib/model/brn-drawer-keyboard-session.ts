@@ -1,4 +1,4 @@
-import { type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
+import { type BrnPx, type BrnPxPoint, brnPx } from '@spartan-ng/brain/core/pure';
 import {
 	BRN_DRAWER_KEYBOARD_VISIBILITY_MARGIN,
 	type BrnDrawerKeyboardBand,
@@ -11,7 +11,6 @@ import type {
 	BrnDrawerKeyboardBase,
 	BrnDrawerKeyboardCommand,
 	BrnDrawerKeyboardContext,
-	BrnDrawerKeyboardPoint,
 	BrnDrawerKeyboardScroller,
 	BrnDrawerKeyboardSession,
 } from './brn-drawer-keyboard-model';
@@ -100,7 +99,7 @@ function brnDrawerKeyboardInsetCleared<N>(session: Session<N>): Step<N> {
 	};
 }
 
-function brnDrawerKeyboardSettledBase(base: BrnDrawerKeyboardBase): BrnDrawerKeyboardPoint | null {
+function brnDrawerKeyboardSettledBase(base: BrnDrawerKeyboardBase): BrnPxPoint | null {
 	switch (base.kind) {
 		case 'pending': {
 			return null;
@@ -113,7 +112,7 @@ function brnDrawerKeyboardSettledBase(base: BrnDrawerKeyboardBase): BrnDrawerKey
 
 export function brnDrawerKeyboardWindowRestore<N>(
 	session: Session<N>,
-	scroll: BrnDrawerKeyboardPoint,
+	scroll: BrnPxPoint,
 	reading: BrnDrawerKeyboardViewportReading,
 	context: BrnDrawerKeyboardContext,
 ): Step<N> {
@@ -135,7 +134,7 @@ export function brnDrawerKeyboardAlignStarted<N>(session: Session<N>, context: B
 export function brnDrawerKeyboardPageMeasured<N>(
 	session: Session<N>,
 	contained: boolean,
-	scroll: BrnDrawerKeyboardPoint,
+	scroll: BrnPxPoint,
 	reading: BrnDrawerKeyboardViewportReading,
 	context: BrnDrawerKeyboardContext,
 ): Step<N> {
