@@ -112,9 +112,13 @@ the brain config they are skipped without a word.
    labelled by the old one (`brn-popover-registry.ts`). It blocks title-8, title-9, description-5 and
    description-6. The reproduction is in the same folder as the root-89 test. Do it with root-89.
 7. The focus keeper's press path (`holding`, `waiting`, the timer) belongs in its memory model.
-8. root-102 (note 14 of helper35), before items 5 and 6: a hover-opened popover closes when a modal select
-   inside it opens by keyboard. Take helper35's `root-102-branch-backdrop.patch.txt` with an engine event
-   for a leave toward a nested overlay. Done when `helm-popover-select-hover.spec.ts.txt` is green.
+8. After root-102 (phase `nested`, event `hover-nested`), older gaps its reviews found, one unit:
+   - with a close delay, a pointer that crosses a gap and reaches the nested overlay in time is not seen
+     (tracking stops when the leave is sent), so the popover closes under it;
+   - an overlay that is closing or fading out has left the tree, so a move over it counts as the page;
+   - `brnWithinBranch` misses an overlay opened without a trigger in the popover, or whose trigger is gone
+     (the registration's `opener()` and `origin()` know it), and everything in an inline navigation menu;
+   - a pointer leave also drops a switch that focus asked for (`pendingOpen.via`).
 9. 4b, the required `press` on `item-press`: combobox round 5 is on main (99c9b30c), so it can start.
 10. Note 15 of helper29: the trigger cell has no event for a cancelled pointer, so a bare `click()` after a
     screen reader press without a click is swallowed. The menu's Enter case is ede05483.
@@ -160,6 +164,11 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     click of the press, or keep `released` until `press-end-elapsed`. Design note first, with table rows and
     Base UI evidence. Check whether `claude/helper35-engine-users` already changes this code. Guard spec:
     `brn-select-drag-in-popover.spec.ts` on helper32's branch.
+    Agreed with the lead: a click uses up the release only for the overlays it is outside of (Base UI
+    `useDismiss.mjs:309-316`), written after helper35's press branch is merged. There `down` and `released`
+    carry `on: 'content' | 'scrollbar'`, where the press began: keep it when `released` stays. After a press
+    on a scrollbar `clicked()` gets an empty `outside`; decide what `within` does then (row
+    `released/on-scrollbar` in `brn-overlay-press-table-scrollbar.test.ts`).
 
 ## Gotchas
 
