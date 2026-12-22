@@ -209,6 +209,10 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   as in 1.x and in shadcn: its `ComboboxInput` renders `<InputGroupInput>`. The theme draws the focus ring and the disabled
   look of the box from that slot. Before, the box showed no focus and the input had the outline of the browser.
 - `hlmInputGroupInput` itself cannot be a host directive here: it brings the 1.x `BrnInput`, a second form control.
+- The nearest box decides (`hlm-autocomplete-box.ts`): the group and the popup each name themselves. So an input in a
+  popup that is written inside the group of its trigger keeps its own outline.
+- Keep the two theme classes in two strings, each with its own utilities: the ratchet compares every theme class with
+  shadcn's list for it (`shadcnParity`).
 - An input without a group keeps the slot `autocomplete-input` and the outline of the browser, because no box shows the
   focus. shadcn has no such layout.
 - Open: the red look of an invalid box. The theme looks for `data-matches-spartan-invalid`, which 1.x and select set and

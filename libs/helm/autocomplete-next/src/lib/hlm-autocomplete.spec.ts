@@ -83,7 +83,7 @@ describe('HlmAutocomplete (next)', () => {
 		);
 		expect(input().getAttribute('data-slot')).toBe('input-group-control');
 		expect(input().className).toBe(
-			'spartan-input spartan-input-group-input placeholder:text-muted-foreground w-full min-w-0 flex-1 outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
+			'spartan-input file:text-foreground placeholder:text-muted-foreground w-full min-w-0 outline-none file:inline-flex file:border-0 file:bg-transparent disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 spartan-input-group-input flex-1',
 		);
 		expect(get('trigger').getAttribute('data-slot')).toBe('autocomplete-trigger');
 		expect(get('clear').getAttribute('data-slot')).toBe('autocomplete-clear');
