@@ -1,8 +1,12 @@
+import type { Tree } from '@nx/devkit';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import contextMenuMap from '../migrations/context-menu-1x.json';
 import dropdownMenuMap from '../migrations/dropdown-menu-1x.json';
 import menubarMap from '../migrations/menubar-1x.json';
+import { decoratedClasses, ownerOf } from '../utils/component-parts';
+import { importsMenuParts, MENU_PARTS, type MenuRewrite, menuRewrite } from '../utils/menu-rewrite';
 import {
+	applyEdits,
 	closeTagStart,
 	dataStateVariants,
 	describeFinding,
@@ -15,7 +19,11 @@ import {
 	skipReason,
 	visitMigratable,
 } from '../utils/overlay-migration';
+import { componentOf } from '../utils/rewrite-files';
 import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
+import { templateTextsOf } from '../utils/template-text';
+import { elementsOf } from '../utils/template-tree';
+import { helmHasParts, updateHelmCopies } from './helm-copies';
 
 export type MenuComponent = 'context-menu' | 'dropdown-menu' | 'menubar';
 
@@ -164,13 +172,56 @@ interface Use {
 	row: string;
 	offset: number;
 	found: string;
+	edits?: MenuRewrite['edits'];
+}
+
+/** The rows that a rewrite of the menu they are in has done. */
+const DONE_BY_REWRITE = [
+	'trigger-template',
+	'trigger-side',
+	'trigger-align',
+	'part-content',
+	'content-side-offset',
+	'item-triggered',
+	'form-isolation',
+];
+
+/**
+ * The dropdown menus of a file that the health check can rewrite. `component` is the code of the template, or null when
+ * the helm of the workspace has no menu of 2.0.
+ */
+export function rewritableMenus(text: string, file: string, component: string | null): MenuRewrite[] {
+	if (component === null || !text.includes(MENUS['dropdown-menu'].trigger)) return [];
+	const isCode = file.endsWith('.ts');
+	const inline = isCode ? decoratedClasses(text) : [];
+	const owner = isCode ? null : ownerOf(component, file);
+	// the code around the templates, which say the names themselves
+	const code = inline.reduce(
+		(rest, { template }) => (template === null ? rest : rest.replace(text.slice(template.start, template.end), '')),
+		component,
+	);
+	return templateTextsOf(file, text).flatMap((template) => {
+		const elements = elementsOf(template);
+		return elements.flatMap((element) => {
+			const { start } = element.tag;
+			const own =
+				owner ??
+				inline.find((each) => each.template !== null && each.template.start <= start && start < each.template.end);
+			if (!importsMenuParts(own) || (isCode && own?.hasOpaqueTemplate)) return [];
+			return menuRewrite(template, element, elements, code) ?? [];
+		});
+	});
 }
 
 /**
- * Lists what a person changes in a dropdown menu, context menu or menubar of 1.x. The health check changes nothing
- * itself: a 1.x menu is a template, and its content moves into the menu as one structure.
+ * Lists what changes in a dropdown menu, context menu or menubar of 1.x. A 1.x menu is a template, and its content
+ * moves into the menu as one structure. The health check does that for the menus in `rewrites`; a person does the rest.
  */
-export function findMenuMigrations(component: MenuComponent, text: string): MigrationFinding[] {
+export function findMenuMigrations(
+	component: MenuComponent,
+	text: string,
+	rewrites: readonly MenuRewrite[] = [],
+): MigrationFinding[] {
 	const menu = MENUS[component];
 	const tags = scanTemplateTags(text);
 	const triggers = tags.filter((tag) => hasAttribute(tag, menu.trigger));
@@ -184,7 +235,16 @@ export function findMenuMigrations(component: MenuComponent, text: string): Migr
 			uses.push({ row: 'attr-data-slot', offset: use.index, found: use[0] });
 		}
 	}
-	return findingsOf(menu.rows, text, uses);
+	const rewriteOf = (offset: number) => rewrites.find(({ start, end }) => start <= offset && offset < end);
+	const left = uses.filter(
+		({ row, offset }) =>
+			row === 'trigger-template' || !DONE_BY_REWRITE.includes(row) || rewriteOf(offset) === undefined,
+	);
+	return findingsOf(
+		menu.rows,
+		text,
+		left.map((each) => (each.row === 'trigger-template' ? { ...each, edits: rewriteOf(each.offset)?.edits } : each)),
+	);
 }
 
 /**
@@ -216,7 +276,7 @@ function findingsOf(rows: ReadonlyMap<string, MigrationRow>, text: string, uses:
 	return uses
 		.filter(({ row }) => (rows.get(row)?.by ?? 'nothing') !== 'nothing')
 		.sort((a, b) => a.offset - b.offset)
-		.map(({ row, offset, found }) => ({ row, line: lineOf(text, offset), found }));
+		.map(({ row, offset, found, edits }) => ({ row, line: lineOf(text, offset), found, edits }));
 }
 
 function tagsInside(text: string, tags: TemplateTag[], parent: TemplateTag): TemplateTag[] {
@@ -320,25 +380,48 @@ const use = (row: string, attribute: TemplateAttribute): Use => ({
 	found: attribute.raw,
 });
 
+/** Whether the helm of the workspace has the menu of 2.0, or gets it with the fix. */
+const hasMenuParts = (tree: Tree, importAlias: string) =>
+	helmHasParts(tree, importAlias, 'dropdown-menu', 'HlmDropdownMenuImports', MENU_PARTS, () => false);
+
 export const menus2Healthcheck: Healthcheck = {
 	name: 'Menus 2.0',
-	detect(tree, failure, skip) {
+	async detect(tree, failure, skip, { importAlias }) {
 		const reason = skipReason(tree);
 		if (reason) return skip(reason);
+		const hasParts = await hasMenuParts(tree, importAlias);
 
 		const checks = [
 			...(['context-menu', 'dropdown-menu', 'menubar'] as const).map((component) => ({
 				...MENUS[component],
-				find: (text: string) => findMenuMigrations(component, text),
+				find: (text: string, file: string) =>
+					findMenuMigrations(
+						component,
+						text,
+						component === 'dropdown-menu' ? rewritableMenus(text, file, hasParts ? componentOf(tree, file) : null) : [],
+					),
 			})),
 			{ rows: MENU_LIST_ROWS, mentions: MENUS['dropdown-menu'].mentions, find: findMenuListsAlone },
 		];
 		for (const { rows, mentions, find } of checks) {
 			visitMigratable(tree, mentions, (file, contents) => {
-				for (const finding of find(contents)) {
-					failure(describeFinding(rows, file, finding), HealthcheckSeverity.Error, false);
+				for (const finding of find(contents, file)) {
+					failure(describeFinding(rows, file, finding), HealthcheckSeverity.Error, finding.edits !== undefined);
 				}
 			});
 		}
 	},
+	async fix(tree, { importAlias }) {
+		if (skipReason(tree) || !(await hasMenuParts(tree, importAlias))) return false;
+		await updateHelmCopies(tree, importAlias, 'dropdown-menu');
+
+		visitMigratable(tree, MENUS['dropdown-menu'].mentions, (file, contents) => {
+			const rewrites = rewritableMenus(contents, file, componentOf(tree, file));
+			const fixed = applyEdits(contents, findMenuMigrations('dropdown-menu', contents, rewrites));
+			if (fixed !== contents) tree.write(file, fixed);
+		});
+		return true;
+	},
+	prompt:
+		'Would you like to write the dropdown menus whose template stands beside its button as 2.0 menus? The other menus stay findings. It also replaces the dropdown menu helm files you did not change.',
 };

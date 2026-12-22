@@ -1,5 +1,5 @@
-import { type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
-import { BRN_DRAWER_NO_OFFSET, type BrnDrawerPoint, brnDrawerDisplacement } from './brn-drawer-gesture';
+import { type BrnPx, type BrnPxPoint, brnPx, brnSwipeDisplacement } from '@spartan-ng/brain/core/pure';
+import { BRN_DRAWER_NO_OFFSET } from './brn-drawer-gesture';
 import type {
 	BrnDrawerContext,
 	BrnDrawerLayout,
@@ -57,7 +57,7 @@ export function brnDrawerSwiping(state: BrnDrawerState): state is BrnDrawerDragg
 	return state.kind === 'swiping' || state.kind === 'drifting';
 }
 
-export function brnDrawerSwipeMovement(state: BrnDrawerState, context: BrnDrawerContext): BrnDrawerPoint {
+export function brnDrawerSwipeMovement(state: BrnDrawerState, context: BrnDrawerContext): BrnPxPoint {
 	if (!brnDrawerSwiping(state) && state.kind !== 'dismissing' && state.kind !== 'dismissed') {
 		return BRN_DRAWER_NO_OFFSET;
 	}
@@ -131,7 +131,7 @@ export function brnDrawerSwipeProgress(state: BrnDrawerState, context: BrnDrawer
 		return snapped;
 	}
 	const toward = progressDirection(state, context);
-	return toward === null ? 0 : clampUnit(brnDrawerDisplacement(toward, state.offset.x, state.offset.y) / size);
+	return toward === null ? 0 : clampUnit(brnSwipeDisplacement(toward, state.offset.x, state.offset.y) / size);
 }
 
 export function brnDrawerRelayedSwipeProgress(

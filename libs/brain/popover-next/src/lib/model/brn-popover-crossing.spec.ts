@@ -250,4 +250,69 @@ describe('BrnPopover model, the pointer on an overlay opened from within the pop
 		expect(steps[2]).toMatchObject({ commands: [], request: null });
 		expect(state.kind).toBe('closing');
 	});
+
+	const focusLeft: BrnPopoverEvent = { ...leftTrigger, via: 'focus', to: { kind: 'elsewhere' } };
+
+	const back = { mode: { kind: 'hovering', phase: 'nested', patience: 'impatient' } };
+
+	const comesBack: BrnPopoverEvent = { type: 'hover-nested', from: { kind: 'page' } };
+	const trackReturn = { type: 'track-nested-return' };
+	const stopReturn = { type: 'stop-nested-return' };
+
+	it('takes back a leave by the pointer that went from the overlay to the page, when it comes back in time', () => {
+		const { state, steps } = run([enter(), openTimer(), nested, leave, comesBack, closeTimer]);
+		expect(steps[3]?.state).toMatchObject({ mode: { phase: 'leaving', returnsTo: 'nested' } });
+		expect(steps[3]?.commands.slice(-2)).toEqual([stopTracking, trackReturn]);
+		expect(steps[4]?.commands).toContainEqual({ type: 'cancel-timer', timer: 'hover-close' });
+		expect(steps[4]?.commands.at(-1)).toEqual({ type: 'track-nested-exit', from: { kind: 'page' } });
+		expect(state).toMatchObject({ kind: 'open', ...back });
+	});
+
+	it('takes back the leave of a pointer that crossed a gap between the popup and the overlay', () => {
+		const { state } = run([enter(), openTimer(), leave, comesBack, closeTimer]);
+		expect(state).toMatchObject({ kind: 'open', ...back });
+	});
+
+	it('takes back the leave of a pointer that had reached the overlay from the trigger', () => {
+		const { state } = run([enter(), openTimer(), nestedFromTrigger, cross(), leftTrigger, comesBack, closeTimer]);
+		expect(state).toMatchObject({ kind: 'open', ...back });
+	});
+
+	it('closes and stops waiting when the pointer that left the overlay does not come back in time', () => {
+		const { state, steps } = run([enter(), openTimer(), nested, leave, closeTimer]);
+		expect(steps[4]?.commands).toContainEqual(stopReturn);
+		expect(state.kind).toBe('closing');
+	});
+
+	it('closes when the pointer leaves the overlay again after it came back', () => {
+		const { state } = run([enter(), openTimer(), nested, leave, comesBack, leave, closeTimer]);
+		expect(state.kind).toBe('closing');
+	});
+
+	it('does not start the close delay again while the pointer stays away', () => {
+		const { steps } = run([enter(), openTimer(), nested, leave, leave]);
+		expect(steps[4]?.commands).toEqual([{ type: 'cancel-timer', timer: 'hover-open' }]);
+		expect(steps[4]?.state).toEqual(steps[3]?.state);
+	});
+
+	it('does not take back a leave by focus, as focus has left the trigger for good', () => {
+		const { state, steps } = run([enter(), openTimer(), focusLeft, nested, closeTimer]);
+		expect(steps[3]).toMatchObject({ commands: [], request: null });
+		expect(state.kind).toBe('closing');
+	});
+
+	it('gives up the return to the overlay once focus leaves the trigger too', () => {
+		const { state, steps } = run([enter(), openTimer(), nested, leave, focusLeft, comesBack, closeTimer]);
+		expect(steps[4]?.commands).toContainEqual(stopReturn);
+		expect(steps[5]).toMatchObject({ commands: [], request: null });
+		expect(state.kind).toBe('closing');
+	});
+
+	it('lets a press close it as after any new hover, once the patient click timer has passed', () => {
+		const early = run([enter(), openTimer(), nested, leave, comesBack, press()]);
+		expect(early.state).toMatchObject({ kind: 'open', mode: { kind: 'pinned', since: 'early-click' } });
+		const late = run([enter(), openTimer(), nested, leave, comesBack, patient, press()]);
+		expect(late.steps[4]?.commands).toContainEqual(expect.objectContaining({ timer: 'patient-click' }));
+		expect(late.state).toMatchObject({ kind: 'closing', reason: 'trigger-press' });
+	});
 });

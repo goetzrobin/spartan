@@ -14,6 +14,16 @@ interface BrnWallTime {
 	readonly millisecond: number;
 }
 
+const INVALID_WALL: BrnWallTime = Object.freeze({
+	year: Number.NaN,
+	month: Number.NaN,
+	day: Number.NaN,
+	hour: Number.NaN,
+	minute: Number.NaN,
+	second: Number.NaN,
+	millisecond: Number.NaN,
+});
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
@@ -202,6 +212,7 @@ export class BrnZonedDateAdapter implements BrnDateAdapter<Date> {
 	}
 
 	private _wall(time: number): BrnWallTime {
+		if (Number.isNaN(time)) return INVALID_WALL;
 		const parts = this._format.formatToParts(new Date(time));
 		const part = (type: Intl.DateTimeFormatPartTypes): number =>
 			Number(parts.find((each) => each.type === type)?.value ?? 0);
