@@ -354,7 +354,8 @@ the commands after it). The two belong in one pull request, helper30's commit fi
   `brn-form-control-listener.spec.ts`:
   - of two values the form writes, the governor hears the last;
   - a change that waits is refused when the listener disables the control;
-  - a control that the listener destroys settles the change as `refused`.
+  - a control that the listener destroys settles the change as `destroyed`: the form took the value, but a control
+    that is gone neither submits nor completes. What still waited is `refused`.
 - A slider drag takes a `failed` value into the gesture, so the release commits the value the slider has. A key press
   that failed is not committed.
 - `BrnFormControlOutcome` has one more member, so every `switch` over it needs the case `failed`. The autocomplete
@@ -365,8 +366,8 @@ Next: split `emitted` into `taken` and `asked`, and tell the governor when a ren
 ### Review of the first version
 
 Fixed after it: findings 1, 2, 4 and 6. Open: finding 3 (combobox and autocomplete hear "not taken" for a value the
-control has) belongs to the `taken` / `asked` split, which changes the same two events. Finding 5 (a destroyed control
-answers `refused`) is a question to the lead.
+control has) belongs to the `taken` / `asked` split, which changes the same two events. Finding 5 has the outcome `destroyed`
+now (decision of the lead).
 
 ```text
 explicit-state: changes needed
