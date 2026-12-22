@@ -59,6 +59,20 @@ function eraAgainstBrokenTeluguCaption(locale: string): Intl.DateTimeFormatOptio
 	return new Intl.Locale(locale).language === 'te' ? { era: 'short' } : {};
 }
 
+function dayLabelKeepsEra(calendar: HlmCalendarSystem): boolean {
+	switch (calendar) {
+		case 'islamic-umalqura': {
+			return true;
+		}
+		case 'gregory':
+		case 'buddhist':
+		case 'ethiopic':
+		case 'hebrew': {
+			return false;
+		}
+	}
+}
+
 function textOf(parts: readonly Intl.DateTimeFormatPart[]): string {
 	return parts.map((part) => part.value).join('');
 }
@@ -112,7 +126,7 @@ export function hlmCalendarSystemNames<D>(
 				if (part.type !== 'month' && part.type !== 'year') return part;
 				return ofMonth.find((each) => each.type === part.type) ?? part;
 			});
-			return printed(textOf(hlmCalendarWithoutEra(parts)));
+			return printed(textOf(dayLabelKeepsEra(calendar) ? parts : hlmCalendarWithoutEra(parts)));
 		},
 		number: (value) => (ethiopicNumbers ? brnEthiopicNumerals(value) : null),
 	};
