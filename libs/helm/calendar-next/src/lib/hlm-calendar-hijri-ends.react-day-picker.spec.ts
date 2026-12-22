@@ -73,6 +73,7 @@ describe('Hijri DayPicker at the ends of the table', () => {
 		const inMonth = [...document.querySelectorAll('button[data-brn-calendar-day]:not([data-outside])')].map((day) =>
 			day.textContent?.trim(),
 		);
+		expect(document.querySelectorAll('[data-brn-calendar-day^="beyond-"]')).toHaveLength(0);
 		expect(new Set(labels).size).toBe(labels.length);
 		expect(inMonth).toEqual(Array.from({ length: 30 }, (_day, index) => `${index + 1}`));
 		expect(document.querySelector('button[data-today]')).toHaveAttribute('tabindex', '0');
