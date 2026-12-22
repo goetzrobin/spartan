@@ -17,6 +17,8 @@ import {
 
 export type BrnTriggerCellOwner<Payload> = BrnPopoverHandle<Payload> | BrnPopoverHandle;
 
+export type BrnTriggerCellEntry<Payload> = Omit<BrnHandleTrigger<Payload>, 'registeredAs'>;
+
 type Owner<Payload> = BrnTriggerCellOwner<Payload>;
 
 export class BrnPopoverTriggerCell<Payload = unknown> {
@@ -38,7 +40,11 @@ export class BrnPopoverTriggerCell<Payload = unknown> {
 	public readonly lastInput = computed(() => this._program.state().lastInput);
 	public readonly popover = computed(() => this.owner()?.target() ?? null);
 
-	constructor(private readonly _entry: BrnHandleTrigger<Payload>) {}
+	private readonly _entry: BrnHandleTrigger<Payload>;
+
+	constructor(entry: BrnTriggerCellEntry<Payload>) {
+		this._entry = { ...entry, registeredAs: () => this.id() };
+	}
 
 	public register(owner: Owner<Payload>, id: BrnTriggerId): void {
 		this._program.send({ type: 'register', owner, id });

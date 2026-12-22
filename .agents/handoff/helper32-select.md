@@ -63,7 +63,7 @@ This file records the state of the select work for whoever continues it. `pnpm p
 - `claude/helper32-select-wheel-test` (`dc0ce8fa`): the 1.x wheel test waits for the list to move. For the lead.
 - Round 9, on main 13e884fc: 43 ng-primitives traces that need neither the filter nor virtual scrolling
   (`*.ngp.spec.ts`), parity 629 of 885; the id of the root is on the trigger alone; five corrected migration rows and a
-  new one (`root-id`). Reviews 8 to 10 are in `helper32-reviews/`. Open from
+  new one (`root-id`). Reviews 8 to 12 are in `helper32-reviews/`. Open from
   review 9: no server-rendering test for the root id; `[attr.id]` on the root is not the `id` input. Left open on purpose: a text field in the popup loses its
   keys to the typeahead, as in Base UI (ngsel-28).
 - Next, each waits for something on main:
@@ -71,6 +71,10 @@ This file records the state of the select work for whoever continues it. `pnpm p
      Built, not gated: the rename of triggers by their owner. A rename carries its cause (`trigger` or `owner`);
      the root calls `popover.owner().ownerRenamed()`. Two triggers with one id throw (row `two-triggers-id`).
      Helper33 adds the combobox side: `ownerRenamed` of its input and trigger, and the call in its root.
+     Autocomplete has the same gap: its input, trigger and clear button keep the old id when the root id changes.
+     Open, older than this unit, in helper30's queue: a rename while the popover is closing, closed or suspended is
+     not reported, so a later open by the api can return the focus by the old id. It needs one event with all pairs.
+     Open, rare: a trigger that passes through an id another trigger holds removes that one from the handle.
   2. Filterable select (sel-1 to 75, 552, 553), after helper29 moves filter-next's model to core/pure (32e6e725).
      Agreed with helper29: one `focus` union, `roving` or `virtual` (nests `BrnFilterLive`), fixed by the root
      directive `brnSelectFilter` (name open with the owner); filter events arrive as one wrapped event; the select

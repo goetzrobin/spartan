@@ -161,6 +161,7 @@ describe('BrnHoverGlue focus leaves', () => {
 		closeDelay: () => 0,
 		press: () => 'toggles' as const,
 		ownerRenamed: () => undefined,
+		registeredAs: () => null,
 	});
 	const zone = { run: <T>(fn: () => T) => fn(), runOutsideAngular: <T>(fn: () => T) => fn() } as unknown as NgZone;
 	const blur = (relatedTarget: EventTarget | null) => new FocusEvent('blur', { relatedTarget });

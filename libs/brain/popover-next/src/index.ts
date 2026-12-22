@@ -34,7 +34,11 @@ export {
 	brnUnregister,
 	type BrnTriggerRegistration,
 } from './lib/brn-popover-trigger';
-export { BrnPopoverTriggerCell, type BrnTriggerCellOwner } from './lib/brn-popover-trigger-cell';
+export {
+	BrnPopoverTriggerCell,
+	type BrnTriggerCellEntry,
+	type BrnTriggerCellOwner,
+} from './lib/brn-popover-trigger-cell';
 export {
 	BrnPopoverViewport,
 	BrnPopoverViewportContent,

@@ -13,18 +13,26 @@ import {
 	untracked,
 } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { BrnPopover, BrnPopoverImports } from '../index';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
 import { BrnPopoverTriggerCell } from './brn-popover-trigger-cell';
 import { toBrnTriggerId } from './model/brn-popover-model';
 
+const SWAPPED: ReadonlyMap<string, string> = new Map([
+	['one', 'two'],
+	['two', 'one'],
+]);
+
 @Directive({ selector: '[brnTestNames]' })
 class TestNames implements OnChanges {
 	public readonly brnTestNames = input.required<string>();
+	public readonly swapped = input(false);
 	private readonly _popover = inject(BrnPopover);
 
 	ngOnChanges(changes: SimpleChanges<TestNames>): void {
-		if (changes.brnTestNames?.firstChange === false) this._popover.owner().ownerRenamed();
+		if (changes.brnTestNames?.firstChange === false || changes.swapped?.firstChange === false)
+			this._popover.owner().ownerRenamed();
 	}
 }
 
@@ -71,7 +79,9 @@ class TestTrigger implements OnChanges, OnInit, OnDestroy {
 	}
 
 	private _name() {
-		return toBrnTriggerId(`${untracked(this._names.brnTestNames)}-${untracked(this.brnTestTrigger)}`);
+		const own = untracked(this.brnTestTrigger);
+		const name = untracked(this._names.swapped) ? (SWAPPED.get(own) ?? own) : own;
+		return toBrnTriggerId(`${untracked(this._names.brnTestNames)}-${name}`);
 	}
 }
 
@@ -79,8 +89,10 @@ class TestTrigger implements OnChanges, OnInit, OnDestroy {
 	imports: [BrnPopoverImports, TestNames, TestTrigger],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnPopover [brnTestNames]="names()" [triggerRenamed]="mode()">
-			<button [brnTestTrigger]="one()" data-testid="one">One</button>
+		<div brnPopover [brnTestNames]="names()" [swapped]="swapped()" [triggerRenamed]="mode()">
+			@if (first()) {
+				<button [brnTestTrigger]="one()" data-testid="one">One</button>
+			}
 			<button brnTestTrigger="two" data-testid="two">Two</button>
 			@if (extra()) {
 				<button brnTestTrigger="three">Three</button>
@@ -94,6 +106,8 @@ class NamedHost {
 	public readonly one = signal('one');
 	public readonly mode = signal<'follow' | 'close'>('follow');
 	public readonly extra = signal(true);
+	public readonly first = signal(true);
+	public readonly swapped = signal(false);
 }
 
 const get = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -146,6 +160,32 @@ describe.each(brnChangeDetectionModes)('BrnPopover whose owner renames its trigg
 		get('one')?.click();
 		await settle(fixture);
 		expect(get('popup')).toBeNull();
+	});
+
+	it('stays with its element when the owner swaps the ids of two triggers', async () => {
+		const fixture = await open('one');
+		fixture.componentInstance.swapped.set(true);
+		await settle(fixture);
+
+		expect([get('one')?.id, get('two')?.id]).toEqual(['first-two', 'first-one']);
+		expect([get('one'), get('two')].map((trigger) => trigger?.getAttribute('aria-expanded'))).toEqual([
+			'true',
+			'false',
+		]);
+		get('one')?.click();
+		await settle(fixture);
+		expect(get('popup')).toBeNull();
+	});
+
+	it('lets go of its trigger when that one is removed in the pass that renames it', async () => {
+		const fixture = await open('one');
+		const popover = fixture.debugElement.query(By.directive(BrnPopover)).injector.get(BrnPopover);
+		fixture.componentInstance.names.set('second');
+		fixture.componentInstance.first.set(false);
+		await settle(fixture);
+
+		expect(get('popup')).not.toBeNull();
+		expect(popover.owner().triggerId()).toBeNull();
 	});
 
 	it('stays with a trigger that changes its own name in the same pass', async () => {

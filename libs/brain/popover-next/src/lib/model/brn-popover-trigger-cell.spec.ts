@@ -28,6 +28,7 @@ const at = (registration: BrnTriggerLink<Owner, Link>): State => ({ registration
 const unregistered = at({ kind: 'unregistered' });
 const registeringA = at({ kind: 'registering', owner, id: a, namedBy: 'trigger' });
 const registeringB = at({ kind: 'registering', owner, id: b, namedBy: 'trigger' });
+const registeringAByOwner = at({ kind: 'registering', owner, id: a, namedBy: 'owner' });
 const registeringBByOwner = at({ kind: 'registering', owner, id: b, namedBy: 'owner' });
 const registeredA = at({ kind: 'registered', owner, id: a, link: linkA });
 const registeredB = at({ kind: 'registered', owner, id: b, link: linkB });
@@ -56,9 +57,10 @@ const registeredVirtual = virtual(registeredA);
 const states = {
 	unregistered,
 	registering: registeringA,
+	'registering/by-owner': registeringAByOwner,
 	registered: registeredA,
 	'registered/virtual': registeredVirtual,
-} satisfies Record<BrnTriggerLink<Owner, Link>['kind'] | 'registered/virtual', State>;
+} satisfies Record<BrnTriggerLink<Owner, Link>['kind'] | 'registering/by-owner' | 'registered/virtual', State>;
 
 const pen = (state: State): State => ({ ...state, lastInput: 'pen', press: 'none' });
 
@@ -93,6 +95,20 @@ const table: Record<keyof typeof states, Record<Column, Outcome>> = {
 		'virtual-press': [virtual(registeringA), []],
 		'key-down': [registeringA, []],
 		clicked: [registeringA, [], 'free'],
+	},
+	'registering/by-owner': {
+		register: [registeringAByOwner, []],
+		'linked/same-id': [registeredA, []],
+		'linked/other-id': [registeringAByOwner, [{ type: 'relink', link: linkB, id: a, by: 'owner' }]],
+		'rename/new-id': [registeringB, []],
+		'rename/by-owner': [registeringBByOwner, []],
+		'rename/same-id': [registeringAByOwner, []],
+		'payload-changed': [registeringAByOwner, []],
+		unregister: [unregistered, []],
+		'pointer-down': [pen(registeringAByOwner), []],
+		'virtual-press': [virtual(registeringAByOwner), []],
+		'key-down': [registeringAByOwner, []],
+		clicked: [registeringAByOwner, [], 'free'],
 	},
 	registered: {
 		register: [registeredA, []],
@@ -151,11 +167,6 @@ describe('nextBrnTriggerCell', () => {
 			clicked: true,
 		};
 		expect(new Set(Object.values(events).map((event) => event.type))).toEqual(new Set(Object.keys(types)));
-	});
-
-	it('passes the cause of a rename on to the link that arrives with the old id', () => {
-		const step = nextBrnTriggerCell(registeringBByOwner, events['linked/same-id']);
-		expect(step.commands).toEqual([{ type: 'relink', link: linkA, id: b, by: 'owner' }]);
 	});
 
 	it('keeps the same state object when nothing changes', () => {

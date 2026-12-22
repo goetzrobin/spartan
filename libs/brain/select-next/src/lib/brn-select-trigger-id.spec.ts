@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ErrorHandler, type Type, input, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { onTestFinished } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnSelectImports } from '../index';
 import { accessible, find, get, settle, until } from './brn-select-testing.test';
@@ -10,12 +11,13 @@ import { accessible, find, get, settle, until } from './brn-select-testing.test'
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		@if (shown()) {
-			<button brnSelectTrigger data-testid="trigger">Pick</button>
+			<button brnSelectTrigger data-testid="trigger" [animate.leave]="leave()">Pick</button>
 		}
 	`,
 })
 class WrappedTrigger {
 	public readonly shown = input(true);
+	public readonly leave = input('');
 }
 
 @Component({
@@ -63,7 +65,7 @@ class TwoTriggersHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnSelect id="fruit">
-			<brn-test-wrapped-trigger [shown]="!moved()" />
+			<brn-test-wrapped-trigger [shown]="!moved()" [leave]="leave()" />
 			@if (moved()) {
 				<button brnSelectTrigger data-testid="moved">Pick</button>
 			}
@@ -72,6 +74,7 @@ class TwoTriggersHost {
 })
 class MovedTriggerHost {
 	public readonly moved = signal(false);
+	public readonly leave = signal('');
 }
 
 const SAME_ID =
@@ -121,16 +124,16 @@ describe('the id of a select trigger', () => {
 
 	it('throws when a second trigger without an id is added later', async () => {
 		const fixture = await render(TwoTriggersHost, (host) => host.second.set(false));
-		fixture.componentInstance.second.set(true);
 		expect(errors).toEqual([]);
+		fixture.componentInstance.second.set(true);
 		await settle(fixture);
 		expect(errors).toEqual([SAME_ID]);
 	});
 
 	it('throws when a trigger loses its own id beside one without', async () => {
 		const fixture = await render(TwoTriggersHost, (host) => host.ids.set([undefined, 'two']));
-		fixture.componentInstance.ids.set([undefined, undefined]);
 		expect(errors).toEqual([]);
+		fixture.componentInstance.ids.set([undefined, undefined]);
 		await settle(fixture);
 		expect(errors).toEqual([SAME_ID]);
 	});
@@ -152,6 +155,21 @@ describe('the id of a select trigger', () => {
 		expect(errors).toEqual([]);
 		expect(find('trigger')).toBeNull();
 		expect(get('moved').id).toBe('fruit');
+	});
+
+	it('lets a trigger replace one that still plays its leave animation', async () => {
+		TestBed.configureTestingModule({ animationsEnabled: true });
+		const style = document.head.appendChild(document.createElement('style'));
+		style.textContent =
+			'@keyframes brn-test-leave { to { opacity: 0; } } ' +
+			'.brn-test-leave { animation: brn-test-leave 10s !important; }';
+		onTestFinished(() => style.remove());
+		const fixture = await render(MovedTriggerHost, (host) => host.leave.set('brn-test-leave'));
+		fixture.componentInstance.moved.set(true);
+		await settle(fixture);
+
+		expect([get('trigger').id, get('moved').id]).toEqual(['fruit', 'fruit']);
+		expect(errors).toEqual([]);
 	});
 
 	it('lets two triggers swap their ids', async () => {

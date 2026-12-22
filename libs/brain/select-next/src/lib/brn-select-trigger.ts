@@ -188,11 +188,11 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 
 	private _checkId(): void {
 		const id = untracked(this._ownId);
-		const other = untracked(this._popover.owner().triggers).get(toBrnTriggerId(id))?.element;
-		if (other === undefined || other === this._element) return;
+		const other = untracked(this._popover.owner().triggers).get(toBrnTriggerId(id));
+		if (other === undefined || other.element === this._element) return;
 		afterNextRender(
 			() => {
-				if (!other.isConnected || other.id !== this._element.id) return;
+				if (other.registeredAs() !== this._cell.id()) return;
 				throw new Error(
 					`BrnSelect: two triggers of one select use the id "${id}". ` +
 						'A trigger without an id takes the id of the select, so only one trigger can go without. ' +

@@ -107,6 +107,7 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		closeDelay: () => this.settings.closeDelay(),
 		press: (): BrnTriggerPress => (this.closeOnClick() ? 'closes' : 'ignored'),
 		ownerRenamed: () => undefined,
+		registeredAs: () => this._registered(),
 	};
 
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);

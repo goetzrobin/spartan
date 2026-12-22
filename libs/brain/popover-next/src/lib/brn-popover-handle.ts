@@ -10,6 +10,7 @@ import {
 	toBrnTriggerId,
 } from './model/brn-popover-model';
 import type { BrnTriggerRenamedBy } from './model/brn-popover-trigger-cell';
+import { type BrnTriggerRename, brnTriggerRenameOutcome } from './model/brn-popover-trigger-renames';
 
 export interface BrnHandleTarget {
 	readonly api: { readonly state: Signal<BrnPopoverState> };
@@ -26,17 +27,13 @@ export interface BrnHandleTrigger<Payload> {
 	readonly closeDelay: () => number;
 	readonly press: () => BrnTriggerPress;
 	readonly ownerRenamed: () => void;
+	readonly registeredAs: () => BrnTriggerId | null;
 }
 
 export interface BrnHandleRegistration {
 	readonly rename: (to: BrnTriggerId, by: BrnTriggerRenamedBy) => BrnHandleRegistration;
 	readonly payloadChanged: () => void;
 	readonly unregister: () => void;
-}
-
-interface BrnTriggerRename {
-	readonly to: BrnTriggerId;
-	readonly by: BrnTriggerRenamedBy;
 }
 
 interface BrnLoosePayloads<Payload> {
@@ -155,28 +152,34 @@ export class BrnPopoverHandle<Payload = unknown> {
 		});
 	}
 
-	/**
-	 * One element changing its id is a rename, and so is every id the owner changes. Many elements
-	 * changing their own ids at once is a list reusing elements: the popup then stays with its row's
-	 * id, wherever that id is now.
-	 */
 	private _reportRenames(): void {
 		const active = this._active();
 		const entry = active === null ? undefined : this._beforeRenames?.get(active);
 		const rename = entry === undefined ? undefined : this._renames.get(entry);
-		const changes = [...this._renames.values()].filter(({ by }) => by === 'trigger').length + this._removals;
+		const ownRenames = [...this._renames.values()].filter(({ by }) => by === 'trigger').length;
+		const ownChanges = ownRenames + this._removals;
 		this._beforeRenames = null;
 		this._renames.clear();
 		this._removals = 0;
-		if (active === null || rename === undefined || rename.to === active) return;
-		if (rename.by === 'owner') {
-			this.target()?.send({ type: 'trigger-renamed', from: active, to: rename.to }, null);
-		} else if (this._triggers().has(active)) {
-			this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: true }, null);
-		} else if (changes === 1) {
-			this.target()?.send({ type: 'trigger-renamed', from: active, to: rename.to }, null);
-		} else {
-			this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: false }, null);
+		if (active === null || rename === undefined) return;
+		const registered = (id: BrnTriggerId): boolean => this._triggers().has(id);
+		const outcome = brnTriggerRenameOutcome({ active, rename, ownChanges, registered });
+		switch (outcome.kind) {
+			case 'same': {
+				return;
+			}
+			case 'renamed': {
+				this.target()?.send({ type: 'trigger-renamed', from: active, to: outcome.to }, null);
+				return;
+			}
+			case 'moved': {
+				this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: true }, null);
+				return;
+			}
+			case 'gone': {
+				this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: false }, null);
+				return;
+			}
 		}
 	}
 
