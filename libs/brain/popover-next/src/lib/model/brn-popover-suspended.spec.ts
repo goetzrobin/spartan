@@ -472,6 +472,10 @@ describe('the instant close of a popover that is suspended', () => {
 		);
 	});
 
+	it('is kept when the suspension also ends during the exit', () => {
+		expect(brnPopoverInstant(after(free, press, keyboard, suspend, resume), 'press-popup')).toBe('click');
+	});
+
 	it('is kept when the parent answers a close and suspends it in one render', () => {
 		const state = after(controlled, press, openInput(true), keyboard, suspendClosed);
 		expect(brnPopoverInstant(state, 'press-popup')).toBe('click');
