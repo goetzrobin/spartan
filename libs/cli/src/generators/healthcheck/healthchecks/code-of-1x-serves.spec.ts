@@ -923,6 +923,20 @@ describe('the 1.x fixes, on a file that serves templates which are not in a comp
 			expect(tree.read(FILE, 'utf-8')).toContain('<hlm-select></hlm-select>');
 		});
 
+		it.each(['a.spec.ts', 'a.ts'])(
+			'leaves and names %s with only a brain value, while another file changes',
+			async (name) => {
+				const code = select('<brn-select-value />');
+				tree.write(`app/${name}`, code);
+				tree.write(FILE, select('<brn-select></brn-select>'));
+
+				await run(brnSelectHealthcheck);
+
+				expect(tree.read(`app/${name}`, 'utf-8')).toBe(code);
+				expect((await again()).issues?.map(({ details }) => details?.split(':')[0])).toEqual([`app/${name}`]);
+			},
+		);
+
 		it('says nothing about a select in a comment', async () => {
 			tree.write('app/part.html', '<!-- <brn-select></brn-select> --><p></p>');
 
