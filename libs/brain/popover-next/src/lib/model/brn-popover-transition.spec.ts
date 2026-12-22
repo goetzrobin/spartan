@@ -34,6 +34,9 @@ function context(overrides: Partial<BrnPopoverContext> = {}): BrnPopoverContext 
 		triggerPress: new Map(),
 		unlistedTriggerPress: 'toggles',
 		focusLeaveElsewhere: 'ends-hover',
+		focusRecovery: 'popup',
+		hoverOpenFocus: 'none',
+		pointerReversal: 'ignored',
 		triggerFocus: 'ignored',
 		ownerRemoved: 'keep',
 		announces: false,
@@ -725,6 +728,7 @@ describe('BrnPopover model', () => {
 			expect(itemAt(steps, 1, 'steps').request).toBeNull();
 			expect(itemAt(steps, 1, 'steps').commands.map((command) => command.type)).toEqual([
 				'leave-tree',
+				'cancel-focus-frame',
 				'stop-positioning',
 				'unmount-view',
 				'owner-changed',

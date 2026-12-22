@@ -60,6 +60,7 @@ export function brnSelectOpened<Key, Value, List, Mark, Part, Cause>(
 			const highlight = brnSelectAnchoredHighlight(dark, dark.highlight, context);
 			return brnSelectStepped({ ...dark, highlight }, [
 				...brnSelectAlignmentCleared<Key, Value, List, Mark, Part, Cause>(state),
+				...unlit<Key, Value, List, Mark, Part, Cause>(state),
 				{ type: 'start-timer', timer: 'selection-guard', ms: context.selectionGuardMs },
 				{ type: 'settle-opening', opening: state.openings + 1 },
 				...brnSelectHighlightCommands<Key, Value, List, Mark, Part, Cause>(dark.highlight, highlight, 'none', context),
@@ -84,14 +85,17 @@ export function brnSelectTimersStopped<Key, Value, List, Mark, Part, Cause>(
 }
 
 function unlit<Key, Value, List, Mark, Part, Cause>(
-	state: Open<Key, Value, List, Mark, Part>,
+	state: Live<Key, Value, List, Mark, Part>,
 ): Commands<Key, Value, List, Mark, Part, Cause> {
-	switch (state.highlight.kind) {
-		case 'none': {
+	switch (state.kind) {
+		case 'closed': {
 			return [];
 		}
-		case 'item': {
-			return [{ type: 'report-highlight', key: null, index: -1, reason: 'none' }];
+		case 'closing':
+		case 'open': {
+			return state.highlight.kind === 'none'
+				? []
+				: [{ type: 'report-highlight', key: null, index: -1, reason: 'none' }];
 		}
 	}
 }
@@ -129,18 +133,19 @@ export function brnSelectClosed<Key, Value, List, Mark, Part, Cause>(
 			return brnSelectIgnored(state);
 		}
 		case 'open': {
-			const { arrows, alignment, openedBy } = state;
+			const { highlight, arrows, alignment, openedBy } = state;
 			const closing: Live<Key, Value, List, Mark, Part> = {
 				...baseOf(state),
 				kind: 'closing',
+				highlight,
 				arrows,
 				alignment,
 				openedBy,
 			};
-			return brnSelectStepped(brnSelectTypeaheadWithoutSelection(closing, context), [
-				...brnSelectTimersStopped<Key, Value, List, Mark, Part, Cause>(state),
-				...unlit<Key, Value, List, Mark, Part, Cause>(state),
-			]);
+			return brnSelectStepped(
+				brnSelectTypeaheadWithoutSelection(closing, context),
+				brnSelectTimersStopped<Key, Value, List, Mark, Part, Cause>(state),
+			);
 		}
 	}
 }
@@ -154,7 +159,10 @@ export function brnSelectHidden<Key, Value, List, Mark, Part, Cause>(
 			return brnSelectIgnored(state);
 		}
 		case 'closing': {
-			return brnSelectStepped(closedOf(state), brnSelectAlignmentCleared<Key, Value, List, Mark, Part, Cause>(state));
+			return brnSelectStepped(closedOf(state), [
+				...brnSelectAlignmentCleared<Key, Value, List, Mark, Part, Cause>(state),
+				...unlit<Key, Value, List, Mark, Part, Cause>(state),
+			]);
 		}
 		case 'open': {
 			return brnSelectStepped(brnSelectTypeaheadWithoutSelection(closedOf(state), context), [

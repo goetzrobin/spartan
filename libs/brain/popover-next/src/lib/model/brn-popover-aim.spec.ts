@@ -1,14 +1,20 @@
-import { brnMs } from '@spartan-ng/brain/core';
-import { type BrnAimBox, type BrnAimPoint, type BrnAimSample, brnAimZone } from './brn-popover-aim';
+import { type BrnPoint, type BrnSide, brnMs } from '@spartan-ng/brain/core';
+import { type BrnAimBox, type BrnAimSample, brnAimZone } from './brn-popover-aim';
 import { brnDefaultContext } from './brn-popover-context';
-import { type BrnPopoverEvent, type BrnPopoverState, type BrnPopoverStep, toBrnTriggerId } from './brn-popover-model';
+import {
+	type BrnPopoverContext,
+	type BrnPopoverEvent,
+	type BrnPopoverState,
+	type BrnPopoverStep,
+	toBrnTriggerId,
+} from './brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 function box(left: number, top: number, width: number, height: number): BrnAimBox {
 	return { left, top, right: left + width, bottom: top + height };
 }
 
-const point = (x: number, y: number): BrnAimPoint => ({ x, y });
+const point = (x: number, y: number): BrnPoint => ({ x, y });
 
 const reference = box(0, 0, 100, 100);
 
@@ -94,11 +100,11 @@ describe('brnAimZone on the cases of the convex corridor it replaced', () => {
 const T1 = toBrnTriggerId('t1');
 const context = brnDefaultContext(false);
 
-function run(events: BrnPopoverEvent[]): { state: BrnPopoverState; steps: BrnPopoverStep[] } {
-	let state = initialBrnPopoverState(false, context);
+function run(events: BrnPopoverEvent[], given = context): { state: BrnPopoverState; steps: BrnPopoverStep[] } {
+	let state = initialBrnPopoverState(false, given);
 	const steps: BrnPopoverStep[] = [];
 	for (const event of events) {
-		const step = nextBrnPopoverState(state, event, context);
+		const step = nextBrnPopoverState(state, event, given);
 		steps.push(step);
 		state = step.state;
 	}
@@ -108,12 +114,18 @@ function run(events: BrnPopoverEvent[]): { state: BrnPopoverState; steps: BrnPop
 const opened: BrnPopoverEvent[] = [
 	{ type: 'hover-enter', trigger: T1, delay: 0, via: 'hover', warm: false },
 	{ type: 'timer-elapsed', timer: 'hover-open', trigger: T1 },
-	{ type: 'hover-cross', closeDelay: brnMs(30), from: { kind: 'trigger', trigger: T1 }, exit: point(50, 100) },
+	{
+		type: 'hover-cross',
+		closeDelay: brnMs(30),
+		from: { kind: 'trigger', trigger: T1 },
+		exit: point(50, 100),
+	},
 ];
 const seen = (x: number, y: number, at: number): BrnAimSample => ({ kind: 'seen', x, y, at });
-const aim = (zone: 'trough' | 'triangle', sample: BrnAimSample): BrnPopoverEvent => ({
+const aim = (zone: 'trough' | 'triangle', sample: BrnAimSample, side: BrnSide = 'bottom'): BrnPopoverEvent => ({
 	type: 'hover-aim',
 	zone,
+	side,
 	sample,
 });
 const intent: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-intent', trigger: null };
@@ -165,5 +177,42 @@ describe('BrnPopover model, the safe polygon timing while the pointer crosses to
 			commands: [],
 			request: null,
 		});
+	});
+});
+
+describe('BrnPopover model, the pointer turning back on its way to the popup', () => {
+	const closes: BrnPopoverContext = { ...context, pointerReversal: 'closes' };
+	const from = (origin: BrnPopoverEvent[], ...then: BrnPopoverEvent[]) => run([...origin, ...then], closes);
+	const ahead = aim('trough', seen(50, 115, 10));
+
+	it.each(['trough', 'triangle'] as const)('starts the close delay in the %s when the behavior asks for it', (zone) => {
+		const { state, steps } = from(opened, ahead, aim(zone, seen(50, 112, 20)));
+		expect(state).toMatchObject({ kind: 'open', mode: { phase: 'leaving', endReason: 'trigger-hover' } });
+		expect(steps.at(-1)?.commands).toContainEqual(startClose);
+		expect(steps.at(-1)?.commands).toContainEqual({ type: 'stop-hover-exit-tracking' });
+	});
+
+	it('stays open for a turn of two pixels, for a move across, and for a move on', () => {
+		for (const next of [seen(50, 113, 20), seen(70, 115, 20), seen(50, 119, 20)]) {
+			expect(from(opened, ahead, aim('trough', next)).state).toMatchObject({ mode: { phase: 'crossing' } });
+		}
+	});
+
+	it('measures from the last point on the path, not from the one furthest along', () => {
+		const slowly = [seen(50, 113, 20), seen(50, 111, 30), seen(50, 109, 40)].map((sample) => aim('trough', sample));
+		expect(from(opened, ahead, ...slowly).state).toMatchObject({ mode: { phase: 'crossing' } });
+	});
+
+	it('stays open by default', () => {
+		expect(run([...opened, ahead, aim('trough', seen(50, 102, 20))]).state).toMatchObject({
+			mode: { phase: 'crossing' },
+		});
+	});
+
+	it('judges by the side the popup is on now, when it moved to the other side of the trigger meanwhile', () => {
+		const up = from(opened, ahead, aim('trough', seen(50, 100, 20), 'top'));
+		expect(up.state).toMatchObject({ mode: { phase: 'crossing' } });
+		const down = from(opened, ahead, aim('trough', seen(50, 130, 20), 'top'));
+		expect(down.state).toMatchObject({ mode: { phase: 'leaving' } });
 	});
 });

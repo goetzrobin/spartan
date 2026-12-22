@@ -45,7 +45,7 @@ export class BrnHoverCardPopup implements OnDestroy {
 	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state(), this._rule));
 	private readonly _unregister = this._popover.parts.registerContent(
 		inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
-		{ id: this.id, instant: this._instant, positionerClass: this.positionerClass },
+		{ id: this.id, instant: this._instant, positionerClass: this.positionerClass, initialFocus: null },
 	);
 
 	private _hovered = false;

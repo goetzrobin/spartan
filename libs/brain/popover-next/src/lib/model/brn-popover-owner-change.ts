@@ -23,6 +23,7 @@ function presenceOf(state: BrnPopoverState): BrnPopoverPresence {
 			return { kind: 'closing' };
 		}
 		case 'closed':
+		case 'suspended':
 		case 'destroyed': {
 			return { kind: 'closed' };
 		}

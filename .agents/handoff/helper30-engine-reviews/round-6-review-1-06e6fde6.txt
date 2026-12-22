@@ -1,0 +1,107 @@
+explicit-state: changes needed
+
+Reviewed `git diff a9ed8f12 06e6fde6853551daa36195feb10e5670d2c82b06` (`helper30-r6`; the head did not move during the review). This was done by reading only. The ratchet, tests and lint were not run, so the orders of events below are traced through the code, not reproduced in a browser. Paths are relative to `libs/brain/popover-next/src/lib/` unless noted.
+
+## Findings
+
+### 1. `focusRecovery: 'tabbable'` can leave focus lost when the focused element is hidden rather than removed
+- **Where:** `brn-popover-focus-targets.ts:54-57`, `brn-popover-focus-keeper.ts:36-48`, `brn-popover-focus-mover.ts:153-156`. Items 1 and 2.
+- **Origin:** introduced by this change. The incomplete `brnTabbables` filter existed at a9ed8f12, but this is its first use for recovery.
+- **Severity:** should fix. It is a functional bug, so fix it before a menu or select adopts the option.
+- **Hidden state:** "whether the remembered element can still take focus".
+- **Order of events:**
+  1. The behavior says `'tabbable'`, the popover is open, and focus is on button A inside the popup. The memory holds `lastTabbable = A`.
+  2. A gets `display: none` through a class or inline style. The observer watches exactly `style`, `class` and `hidden`.
+  3. `recover` runs. `document.activeElement` is still A and A is not visible, so `brnActiveFocus` returns `inside-hidden` and `brnFocusGone` is true.
+  4. In `'tabbable'` mode the keeper does not focus the popup. It only sends `popup-focus-lost { lastTabbable: A }`.
+  5. The model returns `focus / recovered / A`.
+  6. `recoveredElement` finds A in `brnTabbables(content)`, because that filter excludes only `[hidden]`, `[inert]` and `tabindex="-1"`, not CSS-hidden elements.
+  7. `A.focus()` does nothing. The browser then drops focus to `body`, no further mutation fires, and focus stays lost.
+- **Variant:** A is removed and the last match in the popup is CSS-hidden. `inside.at(-1).focus()` also does nothing.
+- **Upstream:** Base UI avoids this twice. It focuses the popup first (`FloatingFocusManager.mjs:287-290`), then picks from a list that requires `isElementVisible` (`focus/tabbable.mjs:43`).
+- **Test gap:** `brn-popover-focus-recovery.spec.ts` covers only removal.
+- **Explicit form:** have the `recovered` command focus the popup first and then a visible tabbable element, or make the tabbable check require `checkVisibility()`. Add a test for each of the two orders above.
+
+### 2. A hover-opened popup can now hold focus, but the model still treats every hovering popup as one that does not
+- **Where:** `model/brn-popover-steps.ts:195-204` and `:223-225`, with `model/brn-popover-release.ts:31-40` and `model/brn-popover-guard.ts` (`triggerGuard`, `hovering`). Item 2.
+- **Origin:** introduced by `hoverOpenFocus: 'initial'`. The `hovering` branches existed at a9ed8f12, but the engine never moved focus into a popup on a hover open then.
+- **Severity:** should fix.
+- **Hidden state:** "this hover open took the focus".
+- **Order of events (focus moves out):**
+  1. `hoverOpenFocus` is `'initial'` and the popover is not modal. The pointer enters the trigger, the popup opens in mode `hovering`, and focus moves to its first tabbable element.
+  2. With the pointer still on the trigger, focus moves to a field elsewhere on the page (application code calling `focus()`, or an assistive technology).
+  3. The overlay tree sends `focus-out`. `focusOutWhileOpen` returns `unchanged` for `hovering`, so the popup stays open without focus.
+- **Order of events (keyboard):** Shift+Tab from the popup puts focus on the trigger. Tab then sends `after-trigger`, which `triggerGuard` ignores while `hovering`, so the user cannot tab back in.
+- **Upstream:** Base UI's Menu keeps its focus manager enabled for a hover open (`MenuPopup.mjs`: `disabled: !mounted`). It closes on focus-out whatever opened it (`FloatingFocusManager.mjs`, the `movedToUnrelatedNode` branch).
+- **Explicit form:** a field of the hovering mode, for example `focus: 'left' | 'taken'`, set when the opening issues the focus command. `focus-out` and the trigger guards then decide on it. Add table rows for both values. If staying open is intended, record it as a difference in the parity file.
+
+### 3. The recovery mode is decided twice, once in DOM code and once in the model
+- **Where:** `brn-popover-focus-keeper.ts:38-46` and `model/brn-popover-focus-lost.ts:12-26`; wired at `brn-popover-parts.ts:62`. Items 1 and 6.
+- **Origin:** the unconditional `popup.focus()` in the keeper existed at a9ed8f12. The new mode switch in the keeper is from this change.
+- **Severity:** should fix.
+- **Hidden state:** "which recovery this popup uses", read from the behavior by the keeper and again from the context by the model.
+- **Order of events:** the focused element is removed in `'popup'` mode. The keeper moves focus to the popup, and only then sends `popup-focus-lost`. The event describes a loss that has already been repaired, and the first focus move is no command of the model. Finding 1 follows from the same split, because the `'tabbable'` branch leaves out the fallback the other branch has.
+- **Explicit form:** the keeper only reports `popup-focus-lost { lastTabbable }`. The model returns a "focus popup now" command, followed by either `next-frame-if-dropped` or `recovered`.
+
+### 4. `outsidePress` is a public input and configuration key that does nothing
+- **Where:** `brn-popover.ts:101-103`, `settings/brn-popover-settings.ts:28` and `:66`, `brn-popover-behavior.ts:71-73`, `model/brn-popover-outside-press.ts`. Outside the seven items; reported because the setting is silently ignored.
+- **Origin:** introduced.
+- **Severity:** should fix before release. The commit message and the handoff say it is unread and must not be released yet, but nothing in the code or the exported types says so.
+- **Order of events:** an application sets `outsidePress="sloppy"` and the user presses outside. The overlay tree never reads the setting, so the popover behaves as it did without it.
+- **Explicit form:** land it together with the overlay-tree change, or keep the input and the configuration key unexported until then.
+- **Related gap for that follow-up:** `componentPolicies` cannot express Base UI's rule.
+  - Base UI uses `mouse: 'sloppy'` when `modal === 'trap-focus'` (`PopoverRoot.mjs`, `useDialogRoot.mjs`). The function has no modality argument and always returns `intentional` for the mouse.
+  - Base UI's Popover always uses `touch: 'sloppy'`. The default `'by-backdrop'` gives `intentional` when a backdrop is present.
+
+### 5. Withdrawing can split one report in half
+- **Where:** `model/brn-popover-owed-reports.ts` (`whileOwing`, `change-withdrawn`), `brn-popover-report.ts:47-53`. Item 1.
+- **Origin:** introduced.
+- **Severity:** note. It needs a listener that renders synchronously.
+- **Hidden state:** "the details of this change were already told". `change-details` and `change` are two independent queue entries.
+- **Order of events:**
+  1. A controlled popover with `open` true is suspended, so the queue is `[change-details, change]`.
+  2. The microtask takes and emits `change-details { open: false }`.
+  3. That listener sets `suspended` to false and calls `detectChanges()` while `open` is still true.
+  4. The model reopens and issues `withdraw-report`, which drops the remaining `change`.
+  5. The parent has been told `open: false` by `openChangeDetails`, never hears `openChange(false)`, and the popover is open.
+- **Explicit form:** a state kind for a half-told change, for example `{ kind: 'telling', change, rest }`, with an explicit outcome for `change-withdrawn` in it. The current table row for `owing` covers only a queue whose details have not been taken.
+
+### 6. The every-order explorer leaves out the new transition
+- **Where:** `model/brn-popover-explorer.spec.ts:56-58`. Item 5.
+- **Origin:** introduced. The three suspension events were added in this change.
+- **Severity:** should fix.
+- **What is missing:** the explorer sends `suspended-input` with `suspended: true, open: null`, `suspended: true, open: false` and `suspended: false, open: null`. It never sends `{ suspended: false, open: true }`, which is the only one that reopens. The controlled-context invariant ("opens on its own while controlled, on …") allows only `open-input` and `open-input-initial`, so adding the event would report a violation until that rule is extended.
+- **Order never explored:** controlled, open, suspend, resume with `open` true, followed by any other event.
+- **Explicit form:** add the event for controlled contexts and allow it in the invariant only when `event.open === true`. The transition tables do cover the pair.
+
+### 7. The new focus outcomes look the same in the main table
+- **Where:** `model/brn-popover-transition-table.spec.ts`, column `popup-focus-lost/tabbable`. Item 5.
+- **Origin:** introduced.
+- **Severity:** note.
+- **Detail:** the table labels commands by type only, so `popup-focus-lost` and `popup-focus-lost/tabbable` both read `focus`. Swapping the two recovery targets would leave the table green. `lastTabbable` is `null` in both columns, so no model test shows the element being carried through. Only the browser spec tells them apart.
+- **Explicit form:** a small model spec that asserts the full command for each recovery mode with a non-null element.
+
+### 8. Mutable closure state and a raw timer in the focus keeper
+- **Where:** `brn-popover-focus-keeper.ts`: `let holding`, `let waiting`, and `setTimeout` in `pressEnded`, which moves focus to `last` without going through the model. Item 1.
+- **Origin:** existed at a9ed8f12. This change improves it, because `let last` moved into `brnProgram`.
+- **Severity:** blocker by the skill's definition, but not introduced here.
+- **Order of events:** in a modal popover, a press on empty popup space drops focus to `body`. On `pointerup` a raw timer focuses `last`, chosen from `holding`, `waiting` and `last`. No event reaches the popover's model, and the new `focusRecovery` setting is not consulted.
+- **Explicit form:** extend `BrnFocusMemory` to the keeper's whole state (`outside | inside | waiting-for-release`), with the timer as a time command.
+
+### 9. Children emit during the parent's render
+- **Where:** `model/brn-popover-steps.ts` (`releaseChildren`), recorded in `.agents/handoff/helper30-engine.md`. Item 6.
+- **Origin:** existed at a9ed8f12. This change only records it and adds a red spec under `.agents/handoff`.
+- **Severity:** should fix, in its own unit as the handoff says.
+- **Order of events:** a parent popover with an open child is suspended during a render. The parent's own report waits, but `release-children` runs at once and the child emits `openChange(false)` inside that render.
+- **Note on the withdrawal:** if the parent then resumes in the same task, its own report is withdrawn, but the child has already closed and said so.
+
+## Checklist
+
+1. **Stored state outside the model:** `brn-popover-focus-keeper.ts` `holding`, `waiting` and `setTimeout` (existing, finding 8). The recovery mode is read in DOM code (finding 3), and a report can be half told (finding 5). The new focus memory itself is correctly in a model behind `brnProgram`.
+2. **Re-derived modes:** a hovering popup that holds focus is not a state (finding 2). The recovery mode is decided in two places (finding 3). None found in `model/brn-popover-resume.ts`, which switches on `state.end` and `state.kind`.
+3. **Untrue events:** no event is sent to another popover and no engine event is faked. In `'popup'` mode `popup-focus-lost` is still sent after focus was already restored (existing, part of finding 3).
+4. **Intercepted outputs:** none found. `withdraw-report` drops the engine's own owed report by a model command; no wrapper mutes or cancels an output.
+5. **Undecided pairs:** every new event variant has table entries, there is no `default:` branch and no optional state field. Gaps are the explorer (finding 6), the indistinguishable focus column (finding 7) and `change-withdrawn` on a half-told report (finding 5).
+6. **Coordination outside a model:** children released during the parent's render (existing, finding 9), and the keeper choosing who gets focus (finding 3).
+7. **Ratchet:** none found by reading. `baseline.json`, `a11y-baseline.json` and `eslint.explicit-state.config.cjs` are unchanged, there is no new `eslint-disable`, and `shared-vocabulary.json` only gained `BrnPressPolicy`. The replaced assertions in `brn-popover-suspended.spec.ts` follow the changed resume behaviour, which matches Base UI's `open = !disabled && openState`. The `overlay-no-closure-state` count for `popover-next` (baseline 4) can probably be lowered now that `let last` is gone; I did not run the ratchet to confirm.
+

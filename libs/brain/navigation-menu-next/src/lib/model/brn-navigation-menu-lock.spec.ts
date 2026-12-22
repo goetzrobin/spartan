@@ -161,6 +161,7 @@ function popover(state: Partial<Extract<BrnPopoverState, { kind: 'open' }>>): Br
 		switchedFrom: null,
 		pendingTrigger: null,
 		modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
+		hoverFocus: 'none',
 		mode: { kind: 'hovering', phase: 'impatient' },
 		placedBy: 'engine',
 		closes: 0,

@@ -16,6 +16,7 @@ import {
 	type BrnSelectEvent,
 	type BrnSelectLive,
 	type BrnSelectOpen,
+	type BrnSelectState,
 	type BrnSelectStep,
 	brnSelectIgnored,
 	brnSelectStepped,
@@ -100,7 +101,10 @@ export function brnSelectAnchoredHighlight<Key, Value, List, Mark, Part>(
 	current: BrnListHighlight<Key>,
 	context: BrnSelectContext<Value>,
 ): BrnListHighlight<Key> {
-	return brnListAnchored(state.entries, brnSelectOpenAnchor(state, context), current, true);
+	const anchored = brnListAnchored(state.entries, brnSelectOpenAnchor(state, context), current, true);
+	if (anchored.kind === 'none') return anchored;
+	if (current.kind === 'item' && current.key === anchored.key) return { ...anchored, reason: current.reason };
+	return { ...anchored, reason: 'none' };
 }
 
 export function brnSelectRelistedHighlight<Key, Value, List, Mark, Part>(
@@ -113,6 +117,51 @@ export function brnSelectRelistedHighlight<Key, Value, List, Mark, Part>(
 			? brnListHighlightOf(entries, state.highlight.key, state.highlight.reason)
 			: BRN_LIST_NO_HIGHLIGHT;
 	return state.anchored ? brnSelectAnchoredHighlight({ ...state, entries }, held, context) : held;
+}
+
+export function brnSelectOpenHighlightIndex<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
+): number {
+	switch (state.kind) {
+		case 'closed':
+		case 'closing':
+		case 'destroyed': {
+			return -1;
+		}
+		case 'open': {
+			return brnListHighlightIndex(state.highlight);
+		}
+	}
+}
+
+export function brnSelectTabbableKey<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
+): Key | null {
+	switch (state.kind) {
+		case 'closed':
+		case 'closing':
+		case 'destroyed': {
+			return null;
+		}
+		case 'open': {
+			return state.highlight.kind === 'item' ? state.highlight.key : null;
+		}
+	}
+}
+
+export function brnSelectClosingHighlight<Key, Value, List, Mark, Part, Cause>(
+	state: Extract<BrnSelectLive<Key, Value, List, Mark, Part>, { readonly kind: 'closing' }>,
+	entries: readonly BrnSelectEntry<Key, Value>[],
+): {
+	readonly highlight: BrnListHighlight<Key>;
+	readonly commands: Commands<Key, Value, List, Mark, Part, Cause>;
+} {
+	const before = state.highlight;
+	if (before.kind === 'none') return { highlight: before, commands: [] };
+	const highlight = brnListHighlightOf(entries, before.key, before.reason);
+	return highlight.kind === 'none'
+		? { highlight, commands: [{ type: 'report-highlight', key: null, index: -1, reason: 'none' }] }
+		: { highlight, commands: [] };
 }
 
 export function brnSelectItemHovered<Key, Value, List, Mark, Part, Cause>(

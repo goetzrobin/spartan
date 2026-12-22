@@ -85,6 +85,7 @@ export function brnTooltipInstant(state: BrnPopoverState): BrnTooltipInstant | n
 			return closeInstant(state);
 		}
 		case 'closed':
+		case 'suspended':
 		case 'destroyed': {
 			return null;
 		}
