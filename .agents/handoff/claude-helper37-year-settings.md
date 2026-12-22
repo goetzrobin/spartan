@@ -14,7 +14,7 @@ reason and the fix for NaN, a fraction and Infinity, from the input and from the
 
 The first is of commit 854d86388, the second of 4e56f2c09. The wording point of the second was taken after it.
 
-````text
+```text
 **Verdict: approve. `explicit-state: pass`**
 
 There are no blocking or medium findings. The four low ones are optional. I judged the tests by reading them, because I was told not to run them.
@@ -102,7 +102,7 @@ Explicit-state checklist:
   - A small inline Node copy of the year-list arithmetic, for the before-and-after values above. It is a copy, not the real component.
 - **Only read:** the config and select files, `brnCalendarYearOptions`, the layered config helper, the helm caption selects and config, the limited-years specs, the errors of the other -next libraries, both skills and AGENTS.md.
 - **Could not check:** whether the tests pass, or fail when the code is broken on purpose; also lint, typecheck, ratchet and build. I did not see the error in a real browser. I wrote nothing in the repo and made no scratch files.
-````
+```
 
 ````text
 **Confirmed: findings 1 and 2 are resolved in `4e56f2c09`. Approve, `explicit-state: pass`.** One low, optional wording point remains.
