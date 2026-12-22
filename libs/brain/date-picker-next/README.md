@@ -18,8 +18,8 @@ With `mode="multiple"` the value is a list of dates. `null` is taken as an empty
   `displaySeparator` and `editSeparator`, which are `", "`. The config sets them per mode:
   `editSeparator: { multiple: '; ' }`.
 - The edit separator, without its trailing spaces, must not be in the text of a date. A separator that ends in a letter or
-  digit, such as `" to "`, keeps them. With a text field, that is an error
-  in dev mode.
+  digit, such as `" to "`, keeps them. With a text field, a
+  separator inside a date is an error in dev mode.
 - With `outOfRange: 'refuse'`, the default, a typed list with fewer dates than `minSelected` or more than `maxSelected` is
   refused: the text stays and the picker has no dates.
 - A press on a day when the list is full starts a new list with that day. A press cannot take a day away when that leaves
