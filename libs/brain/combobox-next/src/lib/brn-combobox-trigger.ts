@@ -1,4 +1,5 @@
 import {
+	DestroyRef,
 	Directive,
 	ElementRef,
 	type OnDestroy,
@@ -16,6 +17,8 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { brnComboboxKeyHandled } from './brn-combobox-keys';
+import { brnComboboxHearAnswer } from './brn-combobox-open-answer';
+import { BrnComboboxPartsRegistry } from './brn-combobox-parts-registry';
 import { BrnComboboxStore } from './brn-combobox-store';
 
 @Directive({
@@ -29,6 +32,11 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
 		'[attr.aria-controls]': '_store.inputInsidePopup() && _popover.isOpen() ? _popover.contentId() : null',
+		'[attr.aria-required]': '_store.inputInsidePopup() && _store.control.required() ? "true" : null',
+		'[attr.aria-readonly]': '_store.inputInsidePopup() && _store.control.readonly() ? "true" : null',
+		'[attr.data-popup-side]': '_store.popupSide()',
+		'[attr.data-list-empty]': '_store.empty() ? "" : null',
+		'[attr.data-placeholder]': '_store.filled() ? null : ""',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.data-readonly]': '_store.control.readonly() ? "" : null',
@@ -68,6 +76,10 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	});
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
 
+	constructor() {
+		inject(DestroyRef).onDestroy(inject(BrnComboboxPartsRegistry).triggers.register(this));
+	}
+
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));
 	}
@@ -102,15 +114,16 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 		});
 		brnComboboxKeyHandled(result, event);
 		const request = result.request;
-		if (request.kind === 'open')
-			this._popover.send(
-				{
-					type: 'owner-open',
-					reason: request.reason,
-					trigger: this._store.inputInsidePopup() ? this._cell.id() : null,
-				},
-				event,
-			);
+		if (request.kind !== 'open') return;
+		const answer = this._popover.send(
+			{
+				type: 'owner-open',
+				reason: request.reason,
+				trigger: this._store.inputInsidePopup() ? this._cell.id() : null,
+			},
+			event,
+		);
+		brnComboboxHearAnswer(this._store, answer);
 	}
 
 	protected onClick(event: MouseEvent): void {
