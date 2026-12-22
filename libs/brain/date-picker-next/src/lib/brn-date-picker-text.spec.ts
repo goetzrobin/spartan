@@ -393,18 +393,18 @@ describe('the keys and buttons of the field', () => {
 
 describe('the answer to a proposal of the field', () => {
 	it.each([
-		{ owner: 'itself', attributes: '', taken: true },
-		{ owner: 'a value input', attributes: '[value]="null"', taken: true },
-		{ owner: 'a form control', attributes: '[formControl]="form"', taken: true },
-		{ owner: 'a canceled change', attributes: '(valueChangeDetails)="$event.cancel()"', taken: false },
-		{ owner: 'an equal date', attributes: '[defaultValue]="may"', taken: false },
-	])('comes before the proposal returns: $owner', async ({ attributes, taken }) => {
+		{ owner: 'itself', attributes: '', outcome: 'emitted' },
+		{ owner: 'a value input', attributes: '[value]="null"', outcome: 'emitted' },
+		{ owner: 'a form control', attributes: '[formControl]="form"', outcome: 'emitted' },
+		{ owner: 'a canceled change', attributes: '(valueChangeDetails)="$event.cancel()"', outcome: 'refused' },
+		{ owner: 'an equal date', attributes: '[defaultValue]="may"', outcome: 'equal' },
+	])('comes before the proposal returns: $owner', async ({ attributes, outcome }) => {
 		const view = await picker(attributes, { may, form: new FormControl<Date | null>(null) });
 		const control = view.fixture.debugElement
 			.query(By.directive(BrnFormControl))
 			.injector.get<BrnFormControl<Date | null>>(BrnFormControl);
 		const settle = vi.fn();
 		control.propose(may, 'input-change', new Event('blur'), settle);
-		expect(settle).toHaveBeenCalledExactlyOnceWith(taken);
+		expect(settle).toHaveBeenCalledExactlyOnceWith(outcome);
 	});
 });
