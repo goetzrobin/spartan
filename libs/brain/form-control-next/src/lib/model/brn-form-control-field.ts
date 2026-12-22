@@ -3,6 +3,7 @@ import type {
 	BrnFormControlConfiguring,
 	BrnFormControlContext,
 	BrnFormControlFieldReport,
+	BrnFormControlLastTold,
 	BrnFormControlReady,
 	BrnFormControlResult,
 	BrnFormControlStep,
@@ -53,9 +54,9 @@ export function brnValueRelayed<Value, Cause, Change, Touch, State extends Repor
 
 export function brnOwnDisabledReports<Value, Cause, Change, Touch>(
 	disabled: boolean,
-	context: BrnFormControlContext<Value>,
+	role: BrnFormControlLastTold['role'],
 ): readonly Command<Value, Cause, Change, Touch>[] {
-	switch (context.governance.kind) {
+	switch (role) {
 		case 'own': {
 			return [{ type: 'report-field-disabled', disabled }];
 		}

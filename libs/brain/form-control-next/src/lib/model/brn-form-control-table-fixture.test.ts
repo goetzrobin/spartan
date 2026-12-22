@@ -90,7 +90,7 @@ function reporting(change: Partial<TestReporting> = {}): Pick<TestReady, 'pendin
 			value: true,
 			settle: asked,
 			reported: { kind: 'change', changes: true, touches: false },
-			told: { disabled: false, readonly: false, own: false },
+			told: { disabled: false, readonly: false, own: false, role: 'own' },
 			held: { kind: 'none' },
 			queued: [],
 			...change,
@@ -103,7 +103,7 @@ const awaited: Pick<TestReady, 'owner'> = {
 };
 
 const RESUMED = { held: { kind: 'none' }, heard: { kind: 'everything' } } as const;
-const UNTOLD = { kind: 'only', told: { disabled: false, readonly: false, own: false } } as const;
+const UNTOLD = { kind: 'only', told: { disabled: false, readonly: false, own: false, role: 'own' } } as const;
 
 const waiting = [
 	{ value: true, reason: 'keyboard', cause: 'second', settle: asked },
@@ -270,7 +270,7 @@ export const starts = {
 			kind: 'resuming',
 			turn: 'next',
 			...RESUMED,
-			heard: { kind: 'only', told: { disabled: true, readonly: false, own: true } },
+			heard: { kind: 'only', told: { disabled: true, readonly: false, own: true, role: 'own' } },
 			queued: [],
 		},
 	},
@@ -533,6 +533,17 @@ function changes(before: TestState, after: TestState): Record<string, unknown> {
 function columnContext(column: ColumnName, under: BrnFormControlContext<boolean>): BrnFormControlContext<boolean> {
 	if (column === 'change-proposed/same-announced') return { ...under, equalProposal: 'announced' };
 	return column === 'change-proposed/same-reported' ? { ...under, equalProposal: 'reported' } : under;
+}
+
+export function governedStart(state: TestState): TestState {
+	if (state.kind !== 'ready') return state;
+	const { pending } = state;
+	if (pending.kind === 'reporting') {
+		return { ...state, pending: { ...pending, told: { ...pending.told, role: 'governed' } } };
+	}
+	if (pending.kind !== 'resuming' || pending.heard.kind !== 'only') return state;
+	const heard = { ...pending.heard, told: { ...pending.heard.told, role: 'governed' } } as const;
+	return { ...state, pending: { ...pending, heard } };
 }
 
 export function outcomeOf(

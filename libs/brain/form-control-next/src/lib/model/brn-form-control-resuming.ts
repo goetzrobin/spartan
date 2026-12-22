@@ -2,6 +2,7 @@ import { brnProposedNow } from './brn-form-control-changes';
 import type {
 	BrnFormControlContext,
 	BrnFormControlHeard,
+	BrnFormControlLastTold,
 	BrnFormControlReady,
 	BrnFormControlResult,
 	BrnFormControlStep,
@@ -17,9 +18,9 @@ type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change
 const ACCEPTED: BrnFormControlResult = { decision: 'accepted' };
 const IGNORED: BrnFormControlResult = { decision: 'ignored' };
 
-function heardNext(told: BrnFormControlTold, now: BrnFormControlTold): BrnFormControlHeard {
+function heardNext(told: BrnFormControlLastTold, now: BrnFormControlTold): BrnFormControlHeard {
 	const disabledTold = told.disabled === now.disabled && told.own === now.own;
-	return disabledTold ? BRN_HEARD_EVERYTHING : brnHeardOf({ ...now, readonly: told.readonly }, now);
+	return disabledTold ? BRN_HEARD_EVERYTHING : brnHeardOf({ ...told, disabled: now.disabled, own: now.own }, now);
 }
 
 export function brnQueueResumed<Value, Cause, Change, Touch>(

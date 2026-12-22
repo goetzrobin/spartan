@@ -37,7 +37,7 @@ class TestFruits {
 describe('BrnToggle when the value of its group cannot be compared for a moment', () => {
 	const unreadable: Broken = [null];
 
-	async function pressOnce(brokenBy: 'the form' | 'a pressedChange handler') {
+	async function pressOnce(brokenBy: 'the form' | 'a pressedChange handler', disables = false) {
 		const fixture = TestBed.createComponent(TestFruits);
 		await fixture.whenStable();
 		const { group, toggle, pressed } = fixture.componentInstance;
@@ -54,11 +54,12 @@ describe('BrnToggle when the value of its group cannot be compared for a moment'
 		});
 		pressed.valueChanges.subscribe(() => {
 			if (brokenBy === 'the form') broken();
+			if (disables) pressed.disable({ emitEvent: false });
 		});
 		const button = (fixture.nativeElement as HTMLElement).querySelector('button');
 		button?.click();
 		expect(ran).toEqual([brokenBy]);
-		return { fixture, group: group(), button, emitted };
+		return { fixture, group: group(), pressed, button, emitted };
 	}
 
 	it.each(['the form', 'a pressedChange handler'] as const)(
@@ -68,6 +69,24 @@ describe('BrnToggle when the value of its group cannot be compared for a moment'
 			group.setValue([]);
 			await fixture.whenStable();
 			expect(button).toHaveAttribute('aria-pressed', 'false');
+			emitted.length = 0;
+			button?.click();
+			await fixture.whenStable();
+			expect(emitted).toEqual([true]);
+			expect(button).toHaveAttribute('aria-pressed', 'true');
+		},
+	);
+
+	it.each(['the form', 'a pressedChange handler'] as const)(
+		'takes the next press once its own form, which disabled it meanwhile, enables it again (broken by %s)',
+		async (brokenBy) => {
+			const { fixture, group, pressed, button, emitted } = await pressOnce(brokenBy, true);
+			group.setValue([]);
+			await fixture.whenStable();
+			expect(button).toHaveAttribute('data-disabled');
+			pressed.enable({ emitEvent: false });
+			await fixture.whenStable();
+			expect(button).not.toHaveAttribute('data-disabled');
 			emitted.length = 0;
 			button?.click();
 			await fixture.whenStable();

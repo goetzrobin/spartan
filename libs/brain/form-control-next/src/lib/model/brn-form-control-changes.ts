@@ -1,6 +1,7 @@
 import type {
 	BrnFormControlCommand,
 	BrnFormControlContext,
+	BrnFormControlLastTold,
 	BrnFormControlOutcome,
 	BrnFormControlProposal,
 	BrnFormControlReady,
@@ -88,7 +89,15 @@ export function brnProposedNow<Value, Cause, Change, Touch>(
 		}
 		case 'report': {
 			const { listener } = answer;
-			const report = { id, listener, value, settle, reported: { kind: 'equal' }, queued } as const;
+			const report = {
+				id,
+				listener,
+				value,
+				settle,
+				reported: { kind: 'equal' },
+				role: context.governance.kind,
+				queued,
+			} as const;
 			const reporting = brnReporting({ ...state, proposals: id }, report);
 			return { state: reporting.state, commands: [reporting.command], result: ACCEPTED };
 		}
@@ -144,6 +153,7 @@ interface Taken<Value, Cause> {
 	readonly id: number;
 	readonly value: Value;
 	readonly settle: BrnFormControlSettle | null;
+	readonly role: BrnFormControlLastTold['role'];
 	readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
 }
 
@@ -192,7 +202,13 @@ export function brnChangeAnnounced<Value, Cause, Change, Touch>(
 				}
 				case 'own': {
 					const owner = brnOwnerAsked(state, id, value, context);
-					return changeTaken(owner.state, { id, value, settle, queued }, state.value, owner.commands, context);
+					return changeTaken(
+						owner.state,
+						{ id, value, settle, role: 'own', queued },
+						state.value,
+						owner.commands,
+						context,
+					);
 				}
 			}
 		}
@@ -217,7 +233,7 @@ export function brnChangeGoverned<Value, Cause, Change, Touch>(
 			const { value, settle, queued } = state.pending;
 			switch (outcome) {
 				case 'emitted': {
-					return changeTaken(state, { id, value, settle, queued }, state.value, [], context);
+					return changeTaken(state, { id, value, settle, role: 'governed', queued }, state.value, [], context);
 				}
 				case 'repeated':
 				case 'equal':

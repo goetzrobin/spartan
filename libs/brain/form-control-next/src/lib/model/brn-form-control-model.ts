@@ -53,6 +53,10 @@ export interface BrnFormControlTold {
 	readonly own: boolean;
 }
 
+export interface BrnFormControlLastTold extends BrnFormControlTold {
+	readonly role: BrnFormControlGovernance<unknown>['kind'];
+}
+
 export type BrnFormControlReported =
 	{ readonly kind: 'change'; readonly changes: boolean; readonly touches: boolean } | { readonly kind: 'equal' };
 
@@ -60,7 +64,7 @@ export type BrnFormControlHeldWrite<Value> =
 	{ readonly kind: 'none' } | { readonly kind: 'value'; readonly value: Value };
 
 export type BrnFormControlHeard =
-	{ readonly kind: 'everything' } | { readonly kind: 'only'; readonly told: BrnFormControlTold };
+	{ readonly kind: 'everything' } | { readonly kind: 'only'; readonly told: BrnFormControlLastTold };
 
 export type BrnFormControlTurn = 'next' | 'answering';
 
@@ -88,7 +92,7 @@ export type BrnFormControlPending<Value, Cause> =
 			readonly value: Value;
 			readonly settle: BrnFormControlSettle | null;
 			readonly reported: BrnFormControlReported;
-			readonly told: BrnFormControlTold;
+			readonly told: BrnFormControlLastTold;
 			readonly held: BrnFormControlHeldWrite<Value>;
 			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
 	  }

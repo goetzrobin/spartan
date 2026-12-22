@@ -4,6 +4,7 @@ import type {
 	BrnFormControlConfiguring,
 	BrnFormControlContext,
 	BrnFormControlEvent,
+	BrnFormControlLastTold,
 	BrnFormControlReady,
 	BrnFormControlState,
 	BrnFormControlStep,
@@ -29,6 +30,26 @@ function toldTo<Value, Cause, Change, Touch>(state: Live<Value, Cause, Change, T
 		}
 		case 'resuming': {
 			return state.pending.heard.kind === 'only' ? state.pending.heard.told : brnToldOf(state);
+		}
+	}
+}
+
+function roleOf<Value, Cause, Change, Touch>(
+	state: Live<Value, Cause, Change, Touch>,
+	context: BrnFormControlContext<Value>,
+): BrnFormControlLastTold['role'] {
+	if (state.kind === 'configuring') return context.governance.kind;
+	switch (state.pending.kind) {
+		case 'none':
+		case 'announcing':
+		case 'governing': {
+			return context.governance.kind;
+		}
+		case 'reporting': {
+			return state.pending.told.role;
+		}
+		case 'resuming': {
+			return state.pending.heard.kind === 'only' ? state.pending.heard.told.role : context.governance.kind;
 		}
 	}
 }
@@ -67,7 +88,9 @@ export function brnChangesRelayed<Value, Cause, Change, Touch>(
 	const relays: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] = [
 		...(before.disabled === after.disabled ? [] : [{ type: 'relay-disabled' as const, disabled: after.disabled }]),
 		...(before.readonly === after.readonly ? [] : [{ type: 'relay-readonly' as const, readonly: after.readonly }]),
-		...(before.own === after.own ? [] : brnOwnDisabledReports<Value, Cause, Change, Touch>(after.own, context)),
+		...(before.own === after.own
+			? []
+			: brnOwnDisabledReports<Value, Cause, Change, Touch>(after.own, roleOf(state, context))),
 	];
 	return relays.length === 0 ? valued : { ...valued, commands: [...valued.commands, ...relays] };
 }

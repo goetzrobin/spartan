@@ -4,6 +4,7 @@ import type {
 	BrnFormControlContext,
 	BrnFormControlHeard,
 	BrnFormControlHeldWrite,
+	BrnFormControlLastTold,
 	BrnFormControlOutcome,
 	BrnFormControlProposal,
 	BrnFormControlReady,
@@ -31,6 +32,7 @@ export interface BrnFormControlReport<Value, Cause, Change> {
 	readonly value: Value;
 	readonly settle: BrnFormControlSettle | null;
 	readonly reported: BrnFormControlReported;
+	readonly role: BrnFormControlLastTold['role'];
 	readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
 }
 
@@ -47,7 +49,7 @@ export function brnReporting<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 	report: BrnFormControlReport<Value, Cause, Change>,
 ): BrnFormControlReporting<Value, Cause, Change, Touch> {
-	const { id, listener, value, settle, reported, queued } = report;
+	const { id, listener, value, settle, reported, role, queued } = report;
 	return {
 		state: {
 			...state,
@@ -57,7 +59,7 @@ export function brnReporting<Value, Cause, Change, Touch>(
 				value,
 				settle,
 				reported,
-				told: brnToldOf(state),
+				told: { ...brnToldOf(state), role },
 				held: BRN_NOTHING_HELD,
 				queued,
 			},
@@ -132,7 +134,7 @@ export function brnChangeEnded<Value, Cause, Change, Touch>(
 
 export interface BrnFormControlEnding<Value, Cause, Change, Touch> {
 	readonly reported: BrnFormControlReported;
-	readonly told: BrnFormControlTold;
+	readonly told: BrnFormControlLastTold;
 	readonly held: BrnFormControlHeldWrite<Value>;
 	readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
 	readonly commands: readonly Command<Value, Cause, Change, Touch>[];
@@ -142,7 +144,7 @@ function sameTold(a: BrnFormControlTold, b: BrnFormControlTold): boolean {
 	return a.disabled === b.disabled && a.readonly === b.readonly && a.own === b.own;
 }
 
-export function brnHeardOf(told: BrnFormControlTold, now: BrnFormControlTold): BrnFormControlHeard {
+export function brnHeardOf(told: BrnFormControlLastTold, now: BrnFormControlTold): BrnFormControlHeard {
 	return sameTold(told, now) ? BRN_HEARD_EVERYTHING : { kind: 'only', told };
 }
 

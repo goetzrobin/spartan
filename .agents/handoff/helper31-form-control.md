@@ -367,6 +367,10 @@ request.
 - The held write also stays in the state (`resuming.held`) until `held-write-released` takes it, and a later write
   replaces it, also one that equals the value of the control (`holdsWrites` in `brn-form-control-settings-changed.ts`). So the control ends at what the form wrote last, also when the form moves the focus away and writes from
   its touched handler.
+- A governed control asks its group only in a step that needs the group's value, and the group can fail to give it. So
+  what was told also says who governed the control when the report began (`told.role`, `own` or `governed`). With it,
+  `queue-resumed` knows whether the field hears the disabling, without asking the group. Before, a toggle whose group
+  value could not be compared for a moment never took a press again (`brn-toggle-group-unreadable-value.spec.ts`).
 - These orders are easy to break. Before you change them, run helper30's simulation
   (`helper30-form-control-simulation/README.md` on `claude/helper30-engine`) against main. The last run: `single` and
   `pairs`, and 1.2 million random sequences. What only the new version gets wrong there is always one of the faults of
@@ -409,11 +413,8 @@ Open:
 - A governor that throws in `disabledChanged` keeps the news from the field, because both stand in one list. The same
   on main. `emit-touched` in `model/brn-form-control-popup.ts` stands behind commands that can throw, too.
 - A `settle` that throws also skips `relay-value` and `emit-touched`, which stand behind it.
-- A toggle group whose `compareWith` throws for a moment, because an app wrote a value it cannot compare. The model reads
-  the governance only when a step needs it, so a report still ends and the toggle takes the next press
-  (`brn-toggle-group-unreadable-value.spec.ts`). Two steps do need it. One that announces or governs loses its event, as
-  on main. And when the toggle's own form also disabled it during that change, `queue-resumed` has to know whether the
-  field hears it: the toggle then stays in `resuming` until it is destroyed. Main does not have the second one.
+- A toggle group whose `compareWith` throws for a moment, because an app wrote a value it cannot compare: a step that
+  announces, or that takes up a waiting change, needs the value of the group and fails, as on main.
 - A `settle` that throws while the control is destroyed: the askers behind it hear nothing. The same on main.
 - A value the app cannot compare, proposed while nothing waits: the error reaches the caller, the asker hears nothing.
   The same on main.
@@ -938,7 +939,7 @@ The input-otp change is a pure move with the same behaviour. The new checkbox sp
 
 ### Review of the touched handler fix, at `1fb73a2af`
 
-Findings 1 to 3 are fixed after it (`41e2ffa60`), except the case named under "Open". That fix has had no fresh review.
+Findings 1 to 3 are fixed after it (`41e2ffa60`), and the rest of finding 1 in the commit that adds `told.role`.
 
 ```text
 explicit-state: changes needed
