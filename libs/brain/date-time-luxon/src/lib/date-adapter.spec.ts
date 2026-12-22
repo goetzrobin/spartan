@@ -199,4 +199,8 @@ describe('BrnLuxonDateAdapter', () => {
 		const date = adapter.create(values);
 		expect(date).toEqual(DateTime.fromObject(values));
 	});
+
+	test('supportedDates() should return null, no limit', () => {
+		expect(adapter.supportedDates()).toBeNull();
+	});
 });

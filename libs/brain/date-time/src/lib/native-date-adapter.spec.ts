@@ -197,4 +197,8 @@ describe('BrnNativeDateAdapter', () => {
 	test('monthsInYear() should return 12', () => {
 		expect(adapter.monthsInYear(new Date(2024, 9, 5))).toBe(12);
 	});
+
+	test('supportedDates() should return null, no limit', () => {
+		expect(adapter.supportedDates()).toBeNull();
+	});
 });

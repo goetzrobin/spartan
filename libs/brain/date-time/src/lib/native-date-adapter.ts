@@ -157,6 +157,10 @@ export class BrnNativeDateAdapter implements BrnDateAdapter<Date> {
 		return 12;
 	}
 
+	supportedDates(): null {
+		return null;
+	}
+
 	/**
 	 * Get the day.
 	 */

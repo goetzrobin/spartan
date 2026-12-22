@@ -108,4 +108,8 @@ describe('BrnUtcDateAdapter (UTC)', () => {
 			expect(iso(adapter.endOfMonth(new Date('0004-02-01T00:00:00.000Z')))).toBe('0004-02-29T23:59:59.999Z');
 		});
 	});
+
+	test('supportedDates() should return null, no limit', () => {
+		expect(adapter.supportedDates()).toBeNull();
+	});
 });

@@ -104,6 +104,10 @@ export class BrnJalaliDateAdapter implements BrnDateAdapter<JalaliDate> {
 		return 12;
 	}
 
+	supportedDates(): null {
+		return null;
+	}
+
 	getDate(date: JalaliDate): number {
 		return date.day;
 	}

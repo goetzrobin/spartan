@@ -105,6 +105,10 @@ export class BrnZonedDateAdapter implements BrnDateAdapter<Date> {
 		return 12;
 	}
 
+	supportedDates(): null {
+		return null;
+	}
+
 	getDate(date: Date): number {
 		return this._wall(date.getTime()).day;
 	}

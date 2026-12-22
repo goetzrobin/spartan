@@ -224,4 +224,8 @@ describe('BrnZonedDateAdapter', () => {
 		expect(adapter).toBeInstanceOf(BrnZonedDateAdapter);
 		expect(adapter.getHours(new Date('2024-01-01T00:00:00Z'))).toBe(9);
 	});
+
+	it('has no first and last supported date', () => {
+		expect(new BrnZonedDateAdapter('Asia/Tokyo').supportedDates()).toBeNull();
+	});
 });

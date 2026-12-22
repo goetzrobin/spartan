@@ -65,6 +65,10 @@ export class BrnLuxonDateAdapter implements BrnDateAdapter<DateTime> {
 		return 12;
 	}
 
+	supportedDates(): null {
+		return null;
+	}
+
 	getDate(date: DateTime): number {
 		return date.day;
 	}

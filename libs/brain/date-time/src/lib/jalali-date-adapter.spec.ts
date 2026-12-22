@@ -302,4 +302,8 @@ describe('BrnJalaliDateAdapter', () => {
 		const expected = new Date(2021, 2, 21).getTime();
 		expect(nowruz1400.valueOf()).toBe(expected);
 	});
+
+	test('supportedDates() should return null, no limit', () => {
+		expect(adapter.supportedDates()).toBeNull();
+	});
 });

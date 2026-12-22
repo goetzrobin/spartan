@@ -149,4 +149,8 @@ describe('calendar system date adapters', () => {
 		expect(inZone('Asia/Tokyo').getYear(evening)).toBe(year);
 		expect(inZone('Asia/Tokyo').getHours(evening)).toBe(5);
 	});
+
+	it('has no first and last supported date in the Buddhist, Ethiopic and Hebrew calendars', () => {
+		expect([buddhist, ethiopic, hebrew].map((adapter) => adapter.supportedDates())).toEqual([null, null, null]);
+	});
 });

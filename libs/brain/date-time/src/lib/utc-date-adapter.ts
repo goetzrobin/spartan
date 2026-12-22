@@ -117,6 +117,10 @@ export class BrnUtcDateAdapter implements BrnDateAdapter<Date> {
 		return 12;
 	}
 
+	supportedDates(): null {
+		return null;
+	}
+
 	getDay(date: Date): number {
 		return date.getUTCDay();
 	}
