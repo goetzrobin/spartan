@@ -82,7 +82,7 @@ export class BrnMenuPopup implements OnDestroy {
 	});
 
 	constructor() {
-		this._popover.behavior.use({
+		this._popover.behavior.add({
 			initialFocus: () =>
 				this._menu.filter === null
 					? this._plainInitialFocus()

@@ -9,21 +9,23 @@ import { HlmContextMenuImports } from '@spartan-ng/helm/context-menu-next';
 		<ng-container hlmContextMenu align="end" sideOffset="8">
 			<div hlmContextMenuTrigger>File</div>
 			<hlm-context-menu-content *hlmContextMenuPortal="let ctx; context: { name: file }">
-				<hlm-context-menu-label>{{ ctx.name }}</hlm-context-menu-label>
-				<button hlmContextMenuItem (activateDetails)="done.set('Copied')">Copy</button>
-				<ng-container hlmContextMenuSub>
-					<button hlmContextMenuSubTrigger>
-						Share
-						<hlm-context-menu-sub-trigger-indicator />
+				<hlm-context-menu-group>
+					<hlm-context-menu-label>{{ ctx.name }}</hlm-context-menu-label>
+					<button hlmContextMenuItem (activateDetails)="done.set('Copied')">Copy</button>
+					<ng-container hlmContextMenuSub>
+						<button hlmContextMenuSubTrigger>
+							Share
+							<hlm-context-menu-sub-trigger-indicator />
+						</button>
+						<hlm-context-menu-sub-content *hlmContextMenuPortal>
+							<button hlmContextMenuItem (activateDetails)="done.set('Sent')">Email</button>
+						</hlm-context-menu-sub-content>
+					</ng-container>
+					<button hlmContextMenuCheckboxItem [checked]="pinned()" (checkedChange)="pinned.set($event)">
+						Pinned
+						<hlm-context-menu-checkbox-item-indicator />
 					</button>
-					<hlm-context-menu-sub-content *hlmContextMenuPortal>
-						<button hlmContextMenuItem (activateDetails)="done.set('Sent')">Email</button>
-					</hlm-context-menu-sub-content>
-				</ng-container>
-				<button hlmContextMenuCheckboxItem [checked]="pinned()" (checkedChange)="pinned.set($event)">
-					Pinned
-					<hlm-context-menu-checkbox-item-indicator />
-				</button>
+				</hlm-context-menu-group>
 				<hlm-context-menu-radio-group [value]="view()" (valueChange)="view.set($event)">
 					<button hlmContextMenuRadioItem value="list">
 						List

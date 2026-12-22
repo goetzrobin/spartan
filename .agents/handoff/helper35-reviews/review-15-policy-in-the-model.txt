@@ -1,0 +1,36 @@
+explicit-state: pass
+
+Reviewed e3a37fe18 and merge f32f06bbe by reading only. No tests, lint, typecheck or ratchet were run.
+
+**Findings:** none.
+
+**"Changes no behaviour" holds. I tried to disprove it and could not.** The old `pressPolicy` closure in `brn-popover-runner.ts` is compared with `brnOpenPressPolicy` (`libs/brain/popover-next/src/lib/model/brn-overlay-press-policy.ts:52-60`):
+- **Same logic:** it returns `null` unless the state is `open`. It then asks the component policy with `{ modal: brnConfiguredModal(state.modality), cover }`, and after that reads the app setting. The component policy is still asked even when the app setting wins.
+- **One order difference, no effect:** `this._page.backdrop` is now read before the state check instead of after it (`brn-popover-runner.ts:51`). It is a getter that returns a private field (`brn-popover-page-block.ts:28-30`), with no signal read and no side effect.
+- **`this` is safe:** the host is passed whole and its members are called on it. `state` and `outsidePress` are arrow functions (`brn-popover.ts`, runner host literal), and `behavior.outsidePress` is called on `behavior`.
+- **Still evaluated at press time:** the closure runs on each press. Its only caller handles `null` (`overlay-tree/brn-overlay-press.ts:99-101`).
+- **No new runtime import cycle:** the new import of the model is `import type`, and the `brn-popover-outside-press` value import already existed.
+- **Line count claim is true:** the runner goes from 302 to 295 lines.
+
+**Merge f32f06bbe: both sides kept**
+- `git merge-tree` of the two parents gives exactly the committed tree (`2ddb3ff6a`), so it is the clean automatic merge with no hand edits. Only the two files you named were changed on both sides.
+- **`brn-popover-runner.ts`:** has main's `track-nested-return` / `stop-nested-return` cases (`:155-156`) and the branch's press policy. Both commands are in `BrnHoverExitCommand`.
+- **`brn-drawer.ts`:** has main's swipe-areas program and `sendSwipeArea({ type: 'drawer-opened' })`, now inside the branch's `behavior.add({` (`:229`). `BrnDialog`, its host directive, makes the one `use` call. `add` chains `announced`, so main's new send still runs.
+
+**No code from main depends on the old API**
+- Main's changes add no `behavior.use` or `behavior.add` call. They only call `behavior.guardSwipe`, which the branch did not change.
+- Nine non-spec `behavior.use` calls remain, one per library, and each names `outsidePress`. Drawer, context menu, submenu, menubar, dialog nesting, menu popup and the drawer keyboard provider use `add`.
+- I found no case where one overlay gets two `use` calls. Drawer is on `BrnDialog`; alert dialog hosts `BrnPopover` directly, not `BrnDialog`; context menu and menubar get theirs from the menu store.
+- `BrnComponentOutsidePress` and `brnOutsidePressPolicies`, which the branch removed, have no uses left outside `.agents/handoff` (not searched). The same goes for `swipeAreaState`, which main removed.
+- Main's new `leaving/nested` mode is still state kind `open` and carries `modality`, so the policy is defined for it.
+
+**Observation, not a finding:** `brnOpenPressPolicy` takes an object of getters (`BrnOverlayPressPolicySource`, `brn-overlay-press-policy.ts:20-24`) and calls the component's callback, rather than taking plain values. By reading, it does not break the `overlay-pure-model` rule, and `brn-popover-decision.ts:156-159` already uses a similar interface. It also keeps the policy from being asked while the overlay is not open, which the new spec checks for a closed overlay.
+
+**Checklist** (for e3a37fe18; I read the runner, runner host, both press model files and the changed spec)
+1. Stored state outside the model: none found. The commit adds none, and `_page.backdrop` was already read here.
+2. Re-derived modes: none found. The check is a single `state.kind !== 'open'`, moved into the model.
+3. Untrue events: none found. No event was added or changed.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kind, event type, `default:` branch or optional field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. `tools/ratchet` is unchanged from 258299003 to e3a37fe18, with no new `eslint-disable` and no test weakened (one was added). The counts themselves were not run.

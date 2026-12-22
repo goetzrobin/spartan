@@ -5,7 +5,7 @@ import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnPopoverRunnerHost } from './brn-popover-runner-host';
 import { BrnPopoverScrollWatch } from './brn-popover-scroll-watch';
 import { BrnPopoverTimers } from './brn-popover-timers';
-import { brnRegisteredPressPolicy } from './model/brn-overlay-press-policy';
+import { brnOpenPressPolicy } from './model/brn-overlay-press-policy';
 import { brnEscapeDecision } from './model/brn-popover-decision';
 import type { BrnPopoverCommand, BrnPopoverEvent } from './model/brn-popover-model';
 import { brnOutsidePressed } from './overlay-tree/brn-overlay-press';
@@ -48,12 +48,7 @@ export class BrnPopoverRunner {
 		kind: () => this._host.kind(),
 		roots: () => brnShadowRoots(this._host.content()),
 		takesOutsidePress: () => this._host.behavior.closeOnOutsidePress(),
-		pressPolicy: () =>
-			brnRegisteredPressPolicy(
-				this._host.outsidePress(),
-				this._host.behavior.outsidePress(),
-				this._page.backdrop === null ? 'none' : 'backdrop',
-			),
+		pressPolicy: () => brnOpenPressPolicy(this._host, this._page.backdrop === null ? 'none' : 'backdrop'),
 		watchesCloseRequests: () => this._closeWatch.armed(),
 		onOutsidePress: (press, cause) => {
 			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press), target: press.place }, cause);

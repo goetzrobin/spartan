@@ -1,23 +1,23 @@
-import { brnDatePickerTyped } from './brn-date-picker-text-derived';
-import type {
-	BrnDatePickerParsed,
-	BrnDatePickerTextCommand,
-	BrnDatePickerTextContext,
-	BrnDatePickerTextEvent,
-	BrnDatePickerTextState,
-	BrnDatePickerTextStep,
+import {
+	brnDatePickerAccepted,
+	brnDatePickerAwaited,
+	brnDatePickerIgnored,
+	brnDatePickerRenderPassed,
+	brnDatePickerReplaced,
+	brnDatePickerSettled,
+	brnDatePickerValueChanged,
+} from './brn-date-picker-text-answers';
+import { brnDatePickerLocked, brnDatePickerTyped } from './brn-date-picker-text-derived';
+import {
+	BRN_DATE_PICKER_NO_REQUEST,
+	type BrnDatePickerParsed,
+	type BrnDatePickerRequest,
+	type BrnDatePickerTextCommand,
+	type BrnDatePickerTextContext,
+	type BrnDatePickerTextEvent,
+	type BrnDatePickerTextState,
+	type BrnDatePickerTextStep,
 } from './brn-date-picker-text-model';
-
-function ignored<Value, Cause>(state: BrnDatePickerTextState): BrnDatePickerTextStep<Value, Cause> {
-	return { state, commands: [], result: 'ignored' };
-}
-
-function accepted<Value, Cause>(
-	state: BrnDatePickerTextState,
-	commands: readonly BrnDatePickerTextCommand<Value, Cause>[] = [],
-): BrnDatePickerTextStep<Value, Cause> {
-	return { state, commands, result: 'accepted' };
-}
 
 function committed<Value, Cause>(
 	parsed: BrnDatePickerParsed<Value>,
@@ -41,16 +41,36 @@ function focusedInput<Value, Cause>(
 ): BrnDatePickerTextStep<Value, Cause> {
 	switch (state.kind) {
 		case 'showing': {
-			return accepted({ kind: 'focused' });
+			return brnDatePickerAccepted({ kind: 'focused' });
 		}
-		case 'clearing':
-		case 'awaiting-owner':
+		case 'proposing':
+		case 'awaiting-owner': {
+			if (!locked) return brnDatePickerAccepted({ kind: 'editing', text: state.text, asked: true });
+			return state.focused ? brnDatePickerIgnored(state) : brnDatePickerAccepted({ ...state, focused: true });
+		}
 		case 'rejected': {
-			return locked ? ignored(state) : accepted({ kind: 'editing', text: state.text });
+			return state.focused ? brnDatePickerIgnored(state) : brnDatePickerAccepted({ ...state, focused: true });
 		}
 		case 'focused':
 		case 'editing': {
-			return ignored(state);
+			return brnDatePickerIgnored(state);
+		}
+	}
+}
+
+function tried<Value>(
+	state: Extract<BrnDatePickerTextState, { kind: 'editing' | 'rejected' }>,
+	parsed: BrnDatePickerParsed<Value>,
+	proposed: boolean,
+): BrnDatePickerTextState {
+	const { text } = state;
+	switch (parsed.kind) {
+		case 'empty':
+		case 'parsed': {
+			return { kind: 'editing', text, asked: proposed };
+		}
+		case 'invalid': {
+			return { kind: proposed ? 'proposing' : 'rejected', text, focused: true };
 		}
 	}
 }
@@ -59,46 +79,44 @@ function entered<Value, Cause>(
 	state: BrnDatePickerTextState,
 	context: BrnDatePickerTextContext<Value>,
 	cause: Cause,
+	request: BrnDatePickerRequest,
 ): BrnDatePickerTextStep<Value, Cause> {
-	const handled: readonly BrnDatePickerTextCommand<Value, Cause>[] = [
-		{ type: 'prevent-default', cause },
-		{ type: 'close-popover', cause },
-	];
+	const handled: BrnDatePickerTextCommand<Value, Cause> = { type: 'prevent-default', cause };
 	switch (state.kind) {
 		case 'showing':
 		case 'focused':
-		case 'clearing':
-		case 'awaiting-owner':
-		case 'rejected': {
-			return accepted(state, handled);
+		case 'proposing':
+		case 'awaiting-owner': {
+			return brnDatePickerAccepted(state, [handled], request);
 		}
-		case 'editing': {
-			const typed = brnDatePickerTyped(state.text, context);
-			return accepted(typed.kind === 'invalid' ? state : { kind: 'focused' }, [
-				...committed(typed, context, cause),
-				...handled,
-			]);
+		case 'editing':
+		case 'rejected': {
+			const parsed = brnDatePickerTyped(state.text, context);
+			const commands = committed(parsed, context, cause);
+			return brnDatePickerAccepted(tried(state, parsed, commands.length > 0), [...commands, handled], request);
 		}
 	}
 }
 
 function left<Value, Cause>(state: BrnDatePickerTextState): BrnDatePickerTextStep<Value, Cause> {
 	switch (state.kind) {
-		case 'showing':
-		case 'clearing':
+		case 'showing': {
+			return brnDatePickerIgnored(state);
+		}
+		case 'proposing':
 		case 'awaiting-owner':
 		case 'rejected': {
-			return ignored(state);
+			return state.focused ? brnDatePickerAccepted({ ...state, focused: false }) : brnDatePickerIgnored(state);
 		}
 		case 'focused':
 		case 'editing': {
-			return accepted({ kind: 'showing' });
+			return brnDatePickerAccepted({ kind: 'showing' });
 		}
 	}
 }
 
-function unread<Value>(text: string, value: Value | null): BrnDatePickerTextState {
-	return value === null ? { kind: 'rejected', text } : { kind: 'clearing', text };
+function unproposed(text: string): BrnDatePickerTextState {
+	return text === '' ? { kind: 'showing' } : { kind: 'rejected', text, focused: false };
 }
 
 function blurred<Value, Cause>(
@@ -109,163 +127,94 @@ function blurred<Value, Cause>(
 	switch (state.kind) {
 		case 'showing':
 		case 'focused':
-		case 'clearing':
+		case 'proposing':
 		case 'awaiting-owner':
 		case 'rejected': {
 			return left(state);
 		}
 		case 'editing': {
-			const typed = brnDatePickerTyped(state.text, context);
-			return accepted(
-				typed.kind === 'invalid' ? unread(state.text, context.value) : { kind: 'showing' },
-				committed(typed, context, cause),
+			const { text } = state;
+			if (state.asked) return brnDatePickerAwaited(text, false);
+			const commands = committed(brnDatePickerTyped(text, context), context, cause);
+			return brnDatePickerAccepted(
+				commands.length === 0 ? unproposed(text) : { kind: 'proposing', text, focused: false },
+				commands,
 			);
 		}
 	}
 }
 
-function replaced(state: BrnDatePickerTextState): BrnDatePickerTextState {
-	switch (state.kind) {
-		case 'showing':
-		case 'focused': {
-			return state;
-		}
-		case 'clearing':
-		case 'awaiting-owner':
-		case 'rejected': {
-			return { kind: 'showing' };
-		}
-		case 'editing': {
-			return { kind: 'focused' };
-		}
-	}
-}
-
-function answered<Value>(text: string, value: Value | null): BrnDatePickerTextState {
-	return value === null ? { kind: 'rejected', text } : { kind: 'showing' };
-}
-
-function settled<Value, Cause>(
-	state: BrnDatePickerTextState,
-	value: Value | null,
-	taken: boolean,
-): BrnDatePickerTextStep<Value, Cause> {
-	switch (state.kind) {
-		case 'showing':
-		case 'focused':
-		case 'editing':
-		case 'awaiting-owner':
-		case 'rejected': {
-			return ignored(state);
-		}
-		case 'clearing': {
-			return taken
-				? accepted({ kind: 'awaiting-owner', text: state.text }, [{ type: 'await-owner' }])
-				: accepted(answered(state.text, value));
-		}
-	}
-}
-
-function ownerRendered<Value, Cause>(
-	state: BrnDatePickerTextState,
-	value: Value | null,
-): BrnDatePickerTextStep<Value, Cause> {
-	switch (state.kind) {
-		case 'showing':
-		case 'focused':
-		case 'editing':
-		case 'clearing':
-		case 'rejected': {
-			return ignored(state);
-		}
-		case 'awaiting-owner': {
-			return accepted(answered(state.text, value));
-		}
-	}
-}
-
-function valueEmptied<Value, Cause>(state: BrnDatePickerTextState): BrnDatePickerTextStep<Value, Cause> {
-	switch (state.kind) {
-		case 'showing':
-		case 'focused':
-		case 'editing':
-		case 'rejected': {
-			return ignored(state);
-		}
-		case 'clearing':
-		case 'awaiting-owner': {
-			return accepted({ kind: 'rejected', text: state.text });
-		}
-	}
-}
-
-function valueChanged<Value, Cause>(
-	state: BrnDatePickerTextState,
-	value: Value | null,
-): BrnDatePickerTextStep<Value, Cause> {
-	if (value === null) return valueEmptied(state);
-	const next = replaced(state);
-	return next === state ? ignored(state) : accepted(next);
+function picked<Value, Cause>(state: BrnDatePickerTextState, closes: boolean): BrnDatePickerTextStep<Value, Cause> {
+	return brnDatePickerAccepted(
+		brnDatePickerReplaced(state),
+		[],
+		closes ? { kind: 'close-after-pick' } : BRN_DATE_PICKER_NO_REQUEST,
+	);
 }
 
 export function nextBrnDatePickerText<Value, Cause>(
 	state: BrnDatePickerTextState,
-	event: BrnDatePickerTextEvent<Value, Cause>,
+	event: BrnDatePickerTextEvent<Cause>,
 	context: BrnDatePickerTextContext<Value>,
 ): BrnDatePickerTextStep<Value, Cause> {
-	const locked = context.disabled || context.readOnly;
+	const locked = brnDatePickerLocked(context);
 	switch (event.type) {
 		case 'input-focused': {
 			return focusedInput(state, locked);
 		}
+		case 'hidden-input-focused': {
+			return brnDatePickerAccepted(state, [{ type: 'focus-control' }]);
+		}
 		case 'input-edited': {
-			return locked ? ignored(state) : accepted({ kind: 'editing', text: event.text });
+			return locked
+				? brnDatePickerIgnored(state)
+				: brnDatePickerAccepted({ kind: 'editing', text: event.text, asked: false });
 		}
 		case 'input-pressed': {
 			return locked || !context.openOnClick
-				? ignored(state)
-				: accepted(state, [{ type: 'open-popover', reason: 'input-press', cause: event.cause }]);
+				? brnDatePickerIgnored(state)
+				: brnDatePickerAccepted(state, [], { kind: 'open', reason: 'input-press' });
 		}
 		case 'arrow-down-pressed': {
 			return locked
-				? ignored(state)
-				: accepted(state, [
-						{ type: 'prevent-default', cause: event.cause },
-						{ type: 'open-popover', reason: 'list-navigation', cause: event.cause },
-					]);
+				? brnDatePickerIgnored(state)
+				: entered(state, context, event.cause, { kind: 'open', reason: 'list-navigation' });
+		}
+		case 'field-disabled': {
+			return left(state);
 		}
 		case 'enter-pressed': {
-			return locked ? ignored(state) : entered(state, context, event.cause);
+			return locked ? brnDatePickerIgnored(state) : entered(state, context, event.cause, { kind: 'close' });
 		}
 		case 'input-blurred': {
 			return locked ? left(state) : blurred(state, context, event.cause);
 		}
 		case 'value-changed': {
-			return valueChanged(state, context.value);
+			return brnDatePickerValueChanged(state, context.value);
 		}
 		case 'proposal-settled': {
-			return settled(state, context.value, event.taken);
+			return brnDatePickerSettled(state, context.value, event.taken);
 		}
-		case 'owner-rendered': {
-			return ownerRendered(state, context.value);
+		case 'render-passed': {
+			return brnDatePickerRenderPassed(state, context.value);
 		}
 		case 'clear-pressed': {
-			if (locked) return ignored(state);
-			return accepted<Value, Cause>(replaced(state), [
+			if (locked) return brnDatePickerIgnored(state);
+			return brnDatePickerAccepted<Value, Cause>(brnDatePickerReplaced(state), [
 				...(context.value === null
 					? []
 					: [{ type: 'propose-value', value: null, reason: 'clear-press', cause: event.cause } as const]),
-				{ type: 'focus-input' },
+				{ type: 'focus-control' },
 			]);
 		}
 		case 'date-picked': {
-			const { value, cause, settle } = event;
-			if (locked) return { state, commands: [{ type: 'refuse-pick', settle }], result: 'ignored' };
-			return accepted(state, [{ type: 'propose-pick', value, cause, settle }]);
+			return locked ? brnDatePickerIgnored(state) : brnDatePickerAccepted(state, [], { kind: 'propose-pick' });
+		}
+		case 'pick-kept': {
+			return locked ? brnDatePickerIgnored(state) : picked(state, context.closeOnSelect);
 		}
 		case 'pick-settled': {
-			if (!event.taken) return ignored(state);
-			return accepted(replaced(state), context.closeOnSelect ? [{ type: 'close-after-pick', cause: event.cause }] : []);
+			return event.taken ? picked(state, context.closeOnSelect) : brnDatePickerIgnored(state);
 		}
 	}
 }

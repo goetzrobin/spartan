@@ -1,4 +1,5 @@
 import { InjectionToken, type ValueProvider, inject } from '@angular/core';
+import { brnIsoDay } from '@spartan-ng/brain/core/pure';
 import { type BrnDateAdapter, BrnDateAdapterToken, type BrnDateUnits, type BrnDuration } from './date-adapter';
 import { BrnNativeDateAdapter } from './native-date-adapter';
 import { BrnUtcDateAdapter } from './utc-date-adapter';
@@ -110,6 +111,19 @@ export class BrnZonedDateAdapter implements BrnDateAdapter<Date> {
 
 	getMonth(date: Date): number {
 		return this._wall(date.getTime()).month;
+	}
+	monthsInYear(_date: Date): number {
+		return 12;
+	}
+
+	getIsoDay(date: Date): string | null {
+		if (Number.isNaN(date.getTime())) return null;
+		const wall = this._wall(date.getTime());
+		return brnIsoDay(wall.year, wall.month + 1, wall.day);
+	}
+
+	supportedDates(): null {
+		return null;
 	}
 
 	getDate(date: Date): number {

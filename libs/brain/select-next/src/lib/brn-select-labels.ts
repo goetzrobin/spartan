@@ -1,4 +1,5 @@
 import { serializeValue, stringifyAsLabel } from '@spartan-ng/brain/core';
+import type { BrnSelectedValue } from './model/brn-select-model';
 
 export type BrnSelectItemToString = (value: never) => string;
 export type BrnSelectItemEquality = (item: never, value: never) => boolean;
@@ -50,6 +51,11 @@ export function brnSelectValueLabel(
 
 export function brnSelectValues(value: unknown): readonly unknown[] {
 	return Array.isArray(value) ? value : [];
+}
+
+export function brnSelectedValueOf(value: unknown, multiple: boolean): BrnSelectedValue<unknown> {
+	if (multiple) return { kind: 'multiple', values: brnSelectValues(value) };
+	return { kind: 'single', value: value ?? null };
 }
 
 export function brnSelectSameValue(a: unknown, b: unknown): boolean {

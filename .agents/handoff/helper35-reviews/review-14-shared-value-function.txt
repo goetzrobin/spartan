@@ -1,0 +1,26 @@
+explicit-state: pass
+
+Reviewed only commit 108d59ea3, by reading. I ran no ratchet, tests, lint or typecheck, as instructed.
+
+**Findings:** none.
+
+**The "no behaviour change" claim holds. I tried to disprove it and could not:**
+- **Same body.** The new `brnSelectedValueOf` (`libs/brain/select-next/src/lib/brn-select-labels.ts:56-59`) is identical to both removed copies: the select governor's module function `valueOf` and the combobox store's private `_valueOf`. In multiple mode it returns `brnSelectValues(value)`, so a non-array becomes `[]` and an array keeps its reference. In single mode it returns `value ?? null`. The combobox copy never used `this`.
+- **Same arguments at all five call sites:**
+  - `value-changed` and `form-written` still read the current mode from the store (`brn-select-governor.ts:33` and `:39`, `brn-combobox-store.ts:236`).
+  - `mode-changed` still reads the new mode from the options (`brn-select-governor.ts:44`, `brn-combobox-store.ts:249`).
+  - Every `untracked` wrapper is still there. Event types and `source` are unchanged, and `formWritten` in combobox is still a no-op (`brn-combobox-store.ts:239`).
+- **Imports resolve, with no new runtime cycle.** The select-next index already re-exports `brn-select-labels`. Combobox already imported `brnSelectValues` from that entry point. The new import of the model in the labels file is `import type`, so it is erased.
+- **Nothing left behind.** No remaining `_valueOf` uses, and no name collision in the repo.
+- **The line count claim is true.** `brn-combobox-store.ts` goes from 303 to 298 lines.
+
+One side effect, not a finding: `brnSelectedValueOf` becomes a new public export of `@spartan-ng/brain/select-next`, through the existing `export *`. It adds to the API and does not change behaviour.
+
+**Checklist** (for the changes in this commit; I read the three changed files in full)
+1. Stored state outside the model: none found. The shared function is pure.
+2. Re-derived modes: none found. `multiple` is passed in, and its sources are unchanged.
+3. Untrue events: none found. Same events, same senders, same payloads.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kind, event type, `default:` branch or optional field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The commit touches no file under `tools/ratchet`, no test and no `eslint-disable`. The counts themselves were not run.

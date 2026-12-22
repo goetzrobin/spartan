@@ -1115,6 +1115,41 @@
 			"args": ["captionLayout"]
 		},
 		{
+			"id": "date-picker-next--date-of-birth",
+			"route": "/test/date-picker-next/date-of-birth",
+			"source": "apps/ui-stories/stories/date-picker-next.stories.ts",
+			"story": "DateOfBirth",
+			"args": []
+		},
+		{
+			"id": "date-picker-next--default",
+			"route": "/test/date-picker-next/default",
+			"source": "apps/ui-stories/stories/date-picker-next.stories.ts",
+			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "date-picker-next--in-field",
+			"route": "/test/date-picker-next/in-field",
+			"source": "apps/ui-stories/stories/date-picker-next.stories.ts",
+			"story": "InField",
+			"args": []
+		},
+		{
+			"id": "date-picker-next--input",
+			"route": "/test/date-picker-next/input",
+			"source": "apps/ui-stories/stories/date-picker-next.stories.ts",
+			"story": "Input",
+			"args": []
+		},
+		{
+			"id": "date-picker-next--input-closing",
+			"route": "/test/date-picker-next/input-closing",
+			"source": "apps/ui-stories/stories/date-picker-next.stories.ts",
+			"story": "InputClosing",
+			"args": []
+		},
+		{
 			"id": "date-range-picker--default",
 			"route": "/test/date-range-picker/default",
 			"source": "apps/ui-stories/stories/date-range-picker.stories.ts",

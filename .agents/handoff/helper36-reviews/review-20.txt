@@ -1,0 +1,69 @@
+explicit-state: changes needed
+
+Second review of `claude/helper36-slider-focus`, at `5dd2d8890`. It covers the fixes in `a5b70b97b`, `67bf33521` and `82e4655d0`, and re-checks the 11 findings of the first review (at `4cb0ba129`).
+
+The slider part is in order: nothing is left to change there, and the open points are recorded limits. The verdict comes from one new regression in the form control. The shadow-root fix also changed the `host` scope, which was meant to stay as it was. No library registers an element in that scope today, so no shipped component shows it yet.
+
+Method: I read the code. I also ran the real `brn-form-control-regions.ts` from the merge base with main, from `4cb0ba129` and from `5dd2d8890` in a small jsdom script, with a minimal stand-in for `brnProgram` and the real region model. Vitest, Playwright, type check, lint and ratchet were not run.
+
+## New findings
+
+### Should fix
+
+**A. In the `host` scope, moving focus inside a registered element in a nested shadow root now touches the field.**
+- **Where:** `libs/brain/form-control-next/src/lib/brn-form-control-regions.ts:121` and `:141`, with `_seen` at `:131-133`. Checklist: none (behaviour).
+- **Sequence:**
+1. A control uses the default `host` scope. A child C of the host has a shadow root, and an element R in it, with two buttons, is registered.
+2. Focus the first button, then the second.
+3. In this scope the `focusout` listener sits on R itself, inside the shadow root, so `relatedTarget` is the second button and is not retargeted.
+4. `_seen(R)` returns C. `C.contains(second button)` is false, because `contains` does not cross into a shadow root. The host does not contain it either. The control sends `blurred`.
+- **Result in the script after the move:** main has 0 touches, `4cb0ba129` has 0, `5dd2d8890` has 1. A field with `validationMode="onBlur"` would validate in the middle of the interaction.
+- **Cause:** `_seen` is right for events heard on the host, which are retargeted. It is wrong for events heard on the element itself.
+- **Fix:** use `_seen` only in the `registered` scope, or count the focus as staying when either `region` or `_seen(region)` contains `relatedTarget`. Add this sequence as a `host` scope test.
+
+### Notes
+
+**B. The nesting fix does not cover an outer element in the page with an inner one in a shadow root.**
+- **Where:** `brn-form-control-regions.ts:128`, where `other.contains(region)` stops at the shadow boundary.
+- **Sequence:** the inner element (in the shadow root of a child) is registered first, then the outer one around that child. Focus the inner element, then unregister it while it stays in the page.
+- **Result in the script:** `focused` becomes false although the outer element still contains the focus. With the outer element registered first it stays true.
+- **Fix:** use `seenFrom(other, region) !== null` in place of `other.contains(region)`. The two new nesting tests cover only elements in the same tree.
+
+**C. With several registered elements in one shadow root, the wrong one can be held.**
+- **Where:** `brn-form-control-regions.ts:125-129`.
+- **Sequence:** T1 and T2 are registered in the shadow root of the same child, and T2 gets the focus. The host sees only the child as the target, so both match and T1 is held, because it was registered first. Unregister T1.
+- **Result in the script:** `focused` becomes false while T2 still has the focus. The reverse also follows from the code: unregistering the focused T2 does not release the focus through the model.
+- **Scope:** that moves inside this shadow root cannot be told apart was also true on main. Losing the focus when a sibling is unregistered was not, because the `host` scope never does that. A range slider with its thumbs in one shadow child could reach this, but pointer presses do not work in that setup either.
+- **Fix:** record it as part of the same limit. For live events `composedPath()[0]` would identify the element that was entered, but not later moves inside the shadow root.
+
+## The first review's findings
+
+1. **Throw for a nested shadow root: fixed.** `seenFrom` walks out through each shadow host, and `register()` throws only when none of them is in the host. The new test would have failed before, because `register()` threw. The fix introduced A, and B and C are its remaining edges.
+2. **Warning for thumbs that render later: accepted, not removed.** The text is now true: it applies until an element is registered, and it says that nothing is wrong when parts render later. A slider without thumbs still gets it in development, and its advice still names form control options that a slider's user cannot reach. The spec now has a case with one expected warning, so a reworded message would fail it.
+3. **Focus-visible test: fixed.** It asserts that the input starts without `:focus-visible`, so the key press must go through the restoration to pass.
+4. **Replay test: fixed.** The blur now comes after `data-focused` was seen, and `data-touched` is asserted absent before it. The second test covers a focus that came and went before hydration and depends on replayed events.
+5. **Nested elements: fixed for elements in the same tree**, in both orders. The "inner first" case would fail with the old lookup. B is what remains.
+6. **Element registered while detached, or moved out later: unchanged.** Recorded as a limit. Such an element is never noticed and nothing is logged.
+7. **Removal test: fixed.** The new spec stops the browser's `focusout` at the input. The slider model sends no command for a removed thumb, so only the region cleanup can release the focus. It also asserts that the field is not touched.
+8. **`focusRegion: 'root'` and a removed focused thumb: unchanged and the same as main.** The field is released only if the browser sends `focusout`.
+9. **Focus before hydration without event replay: unchanged.** This is a difference from Base UI v1.10.0, which also checks `activeElement` after mount (`internals/field-root-context/useSetFieldFocused.ts:32-43`). It includes thumbs in an incrementally hydrated `@defer` block, which the `host` scope would have counted; that case is reasoned, not run.
+10. **Other focusable content in a thumb: recorded** under `sld-177` in `libs/brain/slider-next/parity/slider-next-traces.md`. The line matches the code and upstream (`SliderThumb.tsx:365-390`).
+11. **Migration row: fixed.** It is `"lib": "brain"`, and the note about `hlm-slider` is true: its template has no projected content and no focusable element besides the thumbs. The docs data matches the row.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. `seenFrom` and `_seen` read the DOM tree at the time of the event and store nothing.
+2. **Re-derived modes:** none found.
+3. **Untrue events:** one. In A, `region-left` and `blurred` are sent although the focus stays inside the registered element (`brn-form-control-regions.ts:121`, `:142`).
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. The fixes add no state kind, event type, `default:` branch or optional state field.
+6. **Coordination outside a model:** none found within the rule. The choice among several matching elements is made in service code (`:125-129`); B and C are its remaining order effects.
+7. **Ratchet:** none found. The branch changes nothing under `tools/` compared with main; the differences there came in with the merge. No new `eslint-disable`, no allowlist grew, and no assertion was dropped. The two replay tests were rewritten and are stricter.
+
+## Not checked
+
+- Whether the specs pass, and type check, lint, formatting, build and `pnpm ratchet --report`.
+- Results A to C come from jsdom, not a real browser. They rest on standard rules for `Node.contains` and event retargeting.
+- Whether the test browser honours `focusVisible: false`. If it does not, the new assertion in finding 3 now makes that visible as a failure.
+- The merge from main beyond confirming that it changes no file of the slider, form control or field libraries.
+- `.agents/handoff`, as instructed, including the review text committed there.

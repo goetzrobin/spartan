@@ -15,7 +15,7 @@ import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 @Directive({ selector: '[brnTestStaysOnFocusOut]' })
 class StaysOnFocusOut {
 	constructor() {
-		inject(BrnPopover).behavior.use({ closeOnFocusOut: () => false, initialFocus: () => false });
+		inject(BrnPopover).behavior.add({ closeOnFocusOut: () => false, initialFocus: () => false });
 	}
 }
 

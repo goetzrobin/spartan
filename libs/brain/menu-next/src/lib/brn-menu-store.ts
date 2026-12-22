@@ -17,7 +17,7 @@ import {
 	brnProgram,
 	brnPx,
 } from '@spartan-ng/brain/core';
-import { BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
+import { BrnPopover, type BrnPopoverAnnouncement, brnDragOutsidePress } from '@spartan-ng/brain/popover-next';
 import { brnMenuEntries, brnMenuItemHolding, brnMenuMountedDirection, brnMenuVisibleItems } from './brn-menu-dom';
 import { BRN_MENU_FILTER } from './brn-menu-filter-token';
 import type { BrnMenuInputRef } from './brn-menu-filter-types';
@@ -160,6 +160,7 @@ export class BrnMenuStore {
 
 	constructor() {
 		this.popover.behavior.use({
+			outsidePress: brnDragOutsidePress,
 			announces: () => true,
 			ignoresAdded: () => true,
 			announced: (announcement) => {

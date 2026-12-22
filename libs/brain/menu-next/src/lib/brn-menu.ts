@@ -205,7 +205,7 @@ export class BrnSubmenu {
 
 	constructor() {
 		const parent = brnSubmenuParentPopover();
-		this._popover.behavior.use({
+		this._popover.behavior.add({
 			bubbles: () => ({ escapeKey: this.closeParentOnEsc(), itemPress: true, popupTab: true }),
 			initialEntry: () => (parent.startingStyle() ? 'with-parent' : 'still'),
 			inheritedInstant: () => parent.instant(),

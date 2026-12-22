@@ -42,7 +42,7 @@ can read a variable that the template declares between the two.
 A 1.x menu is a trigger and a `<ng-template>` with dropdown menu parts, and all of it moves at once: see the
 `template-to-parts` examples. `../healthchecks/menus-2.ts` rewrites one shape of a dropdown menu: a button that opens a
 template right beside it, which nothing else uses, with plain items only (`../utils/menu-rewrite.ts`). It reports every
-other one. The check follows the template
+other one. A label without a group is reported in 1.x and in 2.0 markup, because the 2.0 menu throws for it. The check follows the template
 reference of the trigger and of each submenu trigger, so it knows which of the three menus a part is in.
 A `<hlm-dropdown-menu>` or `<hlm-dropdown-menu-sub>` that no trigger of its file opens is reported one time,
 with the names of all three menus, because the file does not say which menu opens it. The attributes
@@ -130,6 +130,9 @@ reads it yet.
 `carousel-1x.json` lists every intended change from the 1.x carousel (helm only, on embla-carousel-angular)
 to carousel-next (helm only, on embla-carousel). No 1.x test is closed by a row alone: each 1.x test has a
 port in the rewrite (`libs/brain/carousel/parity/carousel-traces.md`). No health check reads it yet.
+
+`date-picker-1x.json` lists every input, output, part and behaviour of the 1.x single date picker that changes in
+date-picker-next. The multiple, range and month-year pickers are not in it yet, and no health check reads it yet.
 
 `calendar-1x.json` holds the behaviour changes from the 1.x calendar to calendar-next that the owner
 accepted. It is not a full map of the 1.x API yet. No 1.x test is closed by a row alone: where a port

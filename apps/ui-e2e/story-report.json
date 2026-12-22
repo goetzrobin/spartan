@@ -357,6 +357,18 @@
 			"pages": ["date-picker-multi--default", "date-picker-multi--input", "date-picker-multi--with-hint-and-error"],
 			"skipped": []
 		},
+		"date-picker-next": {
+			"source": "apps/ui-stories/stories/date-picker-next.stories.ts",
+			"title": "date-picker-next",
+			"pages": [
+				"date-picker-next--default",
+				"date-picker-next--input",
+				"date-picker-next--date-of-birth",
+				"date-picker-next--input-closing",
+				"date-picker-next--in-field"
+			],
+			"skipped": []
+		},
 		"date-range-picker": {
 			"source": "apps/ui-stories/stories/date-range-picker.stories.ts",
 			"title": "date-range-picker",
@@ -1135,5 +1147,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 109, "pages": 525, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 110, "pages": 530, "skippedStories": 0, "skippedFiles": 0 }
 }

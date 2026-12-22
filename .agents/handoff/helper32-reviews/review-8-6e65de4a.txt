@@ -1,0 +1,97 @@
+Range reviewed: origin/main..6e65de4a (round 9), without .agents/handoff. The text below is the reviewer's, unedited.
+
+explicit-state: changes needed
+
+**Summary.** The production change is only an event rename (`trigger-press-ended` to `next-press-began`). It is clean and more truthful than before. "Changes needed" comes from the parity side: two of the 39 newly closed traces are not closed by a test that covers the upstream behaviour (findings 1 and 2), and one recorded justification is wrong (finding 3). I found no blocker.
+
+**How I checked.** I read the code and compared tests. I ran nothing, as instructed. I compared all 39 newly covered traces, plus the edited `sel-353`, with their upstream tests. I did not re-audit the roughly 460 traces that were already covered before this diff. "Confirmed" below means I followed the code path by reading.
+
+## Findings
+
+### 1. `nglb-64` is closed by a changed scenario, and the difference is not recorded
+- **Where:** `libs/brain/select-next/src/lib/brn-select-listbox.ngp.spec.ts:186`, trace at `libs/brain/select/parity/select-traces.md:2193`. Checklist item 7.
+- **Severity:** should fix. **Confirmed by reading; not run.**
+- **Upstream** (`listbox-primitive.test.ts:787`):
+  - Alpha is active, and the list is filtered to `['Charlie']`.
+  - The active option is therefore removed, and Charlie takes over.
+  - The other options come back, Charlie stays active, and ArrowDown goes to Delta.
+- **Our test** first presses ArrowDown twice, so Charlie is already active before the filter. The active option is never removed. The note says nothing about this.
+- **Why it matters:** with the upstream sequence our select behaves differently.
+  - Opening with ArrowDown sets `anchored: true` and `opening: 'first'` (`model/brn-select-popup.ts:50`).
+  - While anchored, every relist goes through `brnSelectRelistedHighlight` to `brnListAnchored` (`libs/brain/core/pure/src/list-highlight.ts:111`). For `'first'` that ignores the current highlight and picks the first enabled entry.
+  - Focusing the item it just highlighted does not clear `anchored`, because `brnSelectItemFocused` ignores an equal highlight.
+- **Failure scenario:** open with ArrowDown and filter to Charlie, so Charlie is highlighted. Restore the list, and the highlight jumps to Alpha. ArrowDown then goes to Bravo, where ng-primitives goes to Delta.
+- The two extra key presses in our test set `anchored: false`, which hides this.
+- **Fix:** port the upstream sequence. Then either make it pass, or assert our result and record the difference. Base UI keeps an index, so it may well land on Alpha too, but that needs a citation. The hidden state is "the highlight still follows the opening anchor". It is already explicit in the model as `anchored`, so no model change is needed to record it.
+
+### 2. `ngsel-66` spies on a function that opening never calls
+- **Where:** `libs/brain/select-next/src/lib/brn-select-lifecycle.ngp.spec.ts:167-178`, trace at `select-traces.md:1783`. Checklist item 7.
+- **Severity:** should fix. **Confirmed by reading.**
+- The test asserts that `Element.prototype.scrollIntoView` is not called when ArrowUp opens an empty popup.
+- The only production call in select-next is the `scroll-into-view` command (`brn-select-runner.ts:200`). That command is emitted only when the highlight reason is `'keyboard'` (`model/brn-select-highlight.ts`, `brnSelectHighlightCommands`).
+- The opening highlight always gets reason `'none'` (`brnSelectAnchoredHighlight`). Opening scrolls through the browser's own scrolling in `element.focus({ preventScroll: false })`.
+- So the spy stays silent even when a full list opens and does scroll, as in `ngsel-65`. Upstream spies on the hook its opening really uses.
+- **Failure scenario:** a regression that scrolls the popup or page on an empty open through `focus()` or `scrollTop` leaves this test green. The title and the note ("Fails when the opening scrolls the popup") claim more than the test checks. It fails only if someone adds a literal `scrollIntoView` call.
+- **Fix:** assert observable scrolling, such as the `scrollTop` of the page and popup or the absence of a `scroll` event, with enough overflow for a scroll to happen.
+- **Also:** `scrolled.mockRestore()` on line 177 is not in a `finally` or `onTestFinished`. A failed assertion leaves the prototype spied for later tests in the file.
+
+### 3. The recorded reason for `ngsel-132` is not true
+- **Where:** `select-traces.md:1951`, test at `brn-select-lifecycle.ngp.spec.ts:125`.
+- **Severity:** should fix (the note; the behaviour may be the right choice). **The missing emit and the wrong reason are confirmed by reading; the re-open below is suspected.**
+- The note says "a destroyed select has no parent left to answer it". That holds only when the parent is destroyed too, which is the only case the test plays (`fixture.destroy()`).
+- **Failure scenario:** a select with `[(open)]="open"` sits inside `@if (show())`. It is destroyed while open, but the parent component is still alive and its `open` stays `true`. When `show()` becomes true again, the select should come back already open, because the initial open input is `true`.
+- The popover traces give the real reason (`libs/brain/popover-next/parity/popover-traces.md:959`, `ngp-24`): emitting from a destroyed directive is Angular's NG0953 error.
+- **Fix:** cite that reason, say that a parent which survives keeps its `open` value, and add an `@if` case.
+
+### 4. Typing in a text field inside the popup does not work
+- **Where:** `libs/brain/select-next/src/lib/brn-select-popup.ts` (`onKeyDown`), `model/brn-select-keys.ts` (`popupKey`), `model/brn-select-typing.ts` (`brnSelectTyped`). Related trace: `ngsel-19`, `select-traces.md:1660`.
+- **Severity:** note. The code predates this diff. **Confirmed by reading, for us and for Base UI.**
+- The new test at `brn-select-popup-content.ngp.spec.ts:95` shows that the field takes focus, which is all upstream asserts there.
+- **Failure scenario:** in that same host, the user clicks the field and types "b".
+  - The keydown bubbles to the popup and typeahead handles it. `preventDefault()` runs, so the letter never appears, and focus jumps from the field to Banana.
+  - A letter that matches nothing is swallowed too.
+  - ArrowUp, ArrowDown, Home and End move the list highlight instead of acting in the field.
+- Base UI has the same behaviour: `useTypeahead.ts` stops character keys while open and does not check for a text field. ng-primitives leaves the keys to the field (`ngsel-28`, still "missing feature").
+- **Fix:** add this limit to the `ngsel-19` note, so "covered" does not read as "text fields are supported".
+
+### 5. Smaller unrecorded differences in newly covered traces
+**Severity:** note. **All confirmed by comparing the tests.**
+- **`nglb-44`** (`brn-select-listbox.ngp.spec.ts:113`): upstream asserts `data-selected`; ours reads only `aria-selected`. The item does set `data-selected`, but this test would pass if that attribute were removed. Assert it here, or name one of the specs that already does.
+- **`nglb-77` and `nglb-79`** (`:119`, `:132`): upstream uses single mode; ours uses `multiple`.
+  - For `nglb-79`, upstream clicks one other option, which replaces the default. Ours clicks the default off and then another on, so "a click replaces the default in single mode" is not shown by the named test.
+  - `brn-select-1x-value.spec.ts` does cover both single-mode cases ("takes the pick where the value is only the start value" and "marks only the one-way value…"). Name it in the notes.
+- **`nglb-26`** (`:75`): the title says "unique id", but only one select is rendered. Two selects sharing a generated id would still pass. Upstream asserts only that an id exists, so the trace is fine and the title claims too much.
+- **`nglb-56`** (`:164`): the justification points at `nglb-55` and gives no Base UI source for the pointer case. Base UI does agree: `useListNavigation.ts:517-527` and `:682-690`, with `disabledIndices: EMPTY_ARRAY` at `SelectRoot.tsx:382`.
+
+### 6. One citation does not show what it is used for
+- **Where:** `SelectRoot.test.tsx:5025`, used for `ngsel-15` to `ngsel-18`, `ngsel-97` and `nglb-27`.
+- **Severity:** note. **Confirmed.**
+- That line asserts that the *listbox* has focus after a click on a `Field.Label`.
+- It supports "focus is in the popup" (`ngsel-15`, `ngsel-16`). It does not show focus on the active *option* (`ngsel-97`, `nglb-27`); `SelectItem.test.tsx:243` and `:249` do.
+- It also does not show a pressed button or checkbox keeping focus (`ngsel-17`, `ngsel-18`). That is native browser behaviour, and the note should say so.
+
+### 7. Neighbouring notes now contradict the tests
+- **Where:** `select-traces.md`.
+- **Severity:** note. These lines predate the diff and make the score look worse, not better. **Confirmed.**
+- `ngsel-46`, `-47`, `-48` and `-53` say "No `modal` option", while this diff's own tests set `[modal]`.
+- `ngsel-103` and `-104` say "The list sets no `aria-multiselectable`", while `nglb-24` and `-25` are now covered by tests of that attribute.
+- `sel-121` (line 349) says "No `data-selected` attribute", but the item sets it.
+
+## Checked and found sound
+- **Remaining newly covered traces:** each asserts the upstream behaviour, or a difference recorded in its title and note.
+  - ng-primitives select: `ngsel-32`, `-49`, `-50`, `-58`, `-65`, `-76`, `-77`, `-84`, `-95`, `-133`.
+  - ng-primitives listbox: `nglb-3`, `-18`, `-24`, `-25`, `-55`, `-61`, `-63`, `-65`, `-66`, `-67`, `-78`, `-80`, `-84`.
+- **`sel-353`:** the new controlled case matches upstream. The note says honestly that the report assertion cannot fail on its own.
+- **`selng-22`:** Base UI's code does what the note says. The label's press closes on `pointerdown`, then the forwarded click opens. `useDismiss.ts:746` and `useClick.ts:192` are the right places.
+- **Other cited lines:** `SelectPopup.tsx:438`, `SelectItem.test.tsx:220` and `SelectGroupLabel.tsx:26` are correct.
+- **Counts:** 38 ng-primitives traces plus `selng-22` make 39, which matches 585 to 624 in `parity/baseline.json`. The `PARITY.md` Select row (164/259 and 20/22) matches the trace file.
+
+## Checklist
+1. **Stored state outside the model:** none found. The one-shot `pointerdown` listener behind `await-next-press` predates the diff and is a runner command.
+2. **Re-derived modes:** none found.
+3. **Untrue events:** none found. `next-press-began` is sent from a captured document `pointerdown`, which is exactly what it says. No use of the old name remains in `libs`, `tools`, `apps` or `.agents/skills`.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. The renamed event has its column in every row of the transition table, no outcome changed, and no `default:` or optional state field was added.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** `tools/ratchet` is untouched, and there is no new `eslint-disable`, `effect()`, cast or allowlist entry. The parity `done` count of 624 includes `nglb-64` and `ngsel-66`, which should not count as closed until findings 1 and 2 are fixed.
+

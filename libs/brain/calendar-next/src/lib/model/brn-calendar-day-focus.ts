@@ -7,7 +7,12 @@ import type {
 	BrnCalendarFocusSeen,
 	BrnCalendarStep,
 } from './brn-calendar-model';
-import { brnCalendarFocusBeyond, brnCalendarPlace, brnCalendarReach } from './brn-calendar-place';
+import {
+	brnCalendarFocusBeyond,
+	type BrnCalendarPlace,
+	brnCalendarPlace,
+	brnCalendarReach,
+} from './brn-calendar-place';
 import { brnCalendarIgnored } from './brn-calendar-view-steps';
 
 export function brnCalendarDaysBlurred<D, Cause>(state: BrnCalendarDaysState<D>): BrnCalendarStep<D, Cause> {
@@ -18,6 +23,7 @@ export function brnCalendarDaysBlurred<D, Cause>(state: BrnCalendarDaysState<D>)
 		}
 		case 'active':
 		case 'arriving':
+		case 'beyond':
 		case 'moving': {
 			return {
 				state: { kind: 'resting', focused: state.focused, month: state.month },
@@ -28,13 +34,26 @@ export function brnCalendarDaysBlurred<D, Cause>(state: BrnCalendarDaysState<D>)
 	}
 }
 
-function focusedBeyond<D, Cause>(state: BrnCalendarDaysState<D>): BrnCalendarStep<D, Cause> {
+function focusedBeyond<D, Cause>(
+	state: BrnCalendarDaysState<D>,
+	context: BrnCalendarContext<D>,
+	place: BrnCalendarPlace<D>,
+	on: D,
+): BrnCalendarStep<D, Cause> {
+	const beyond: BrnCalendarStep<D, Cause> = {
+		state: { kind: 'beyond', focused: place.focused, month: place.month, on },
+		commands: [],
+		result: 'accepted',
+	};
 	switch (state.kind) {
 		case 'pristine':
 		case 'resting':
 		case 'active':
 		case 'arriving': {
-			return brnCalendarDaysBlurred(state);
+			return beyond;
+		}
+		case 'beyond': {
+			return brnCalendarSameDay(context.dates, state.on, on) ? brnCalendarIgnored(state) : beyond;
 		}
 		case 'moving': {
 			return brnCalendarIgnored(state);
@@ -49,7 +68,7 @@ export function brnCalendarDayFocused<D, Cause>(
 ): BrnCalendarStep<D, Cause> {
 	const place = brnCalendarPlace(state, context);
 	if (brnCalendarFocusBeyond(context, place, focused)) {
-		return focusedBeyond(state);
+		return focusedBeyond(state, context, place, focused);
 	}
 	if (!brnCalendarSameDay(context.dates, brnCalendarReach(context, place, focused), focused)) {
 		return brnCalendarIgnored(state);
@@ -58,7 +77,8 @@ export function brnCalendarDayFocused<D, Cause>(
 	switch (state.kind) {
 		case 'pristine':
 		case 'resting':
-		case 'arriving': {
+		case 'arriving':
+		case 'beyond': {
 			return arrived;
 		}
 		case 'active': {
@@ -79,7 +99,8 @@ export function brnCalendarDayFocusMissed<D, Cause>(
 	switch (state.kind) {
 		case 'pristine':
 		case 'resting':
-		case 'active': {
+		case 'active':
+		case 'beyond': {
 			return brnCalendarIgnored(state);
 		}
 		case 'arriving':

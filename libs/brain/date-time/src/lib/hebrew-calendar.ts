@@ -4,6 +4,7 @@ import {
 	type BrnCalendarSystem,
 	brnMissingMonthError,
 } from './calendar-system';
+import { brnFlooredRemainder } from './floored-remainder';
 
 export type BrnHebrewMonthName =
 	| 'tishrei'
@@ -47,12 +48,8 @@ const PARTS_PER_DAY = 24 * PARTS_PER_HOUR;
 const PARTS_OF_FIRST_NEW_MOON = 5 * PARTS_PER_HOUR + 204;
 const PARTS_OVER_29_DAYS = 12 * PARTS_PER_HOUR + 793;
 
-function mod(value: number, divisor: number): number {
-	return value - Math.floor(value / divisor) * divisor;
-}
-
 export function brnHebrewIsLeapYear(year: number): boolean {
-	return mod(7 * year + 1, YEARS_PER_CYCLE) < 7;
+	return brnFlooredRemainder(7 * year + 1, YEARS_PER_CYCLE) < 7;
 }
 
 function monthsBeforeYear(year: number): number {
@@ -63,14 +60,14 @@ export function brnHebrewNewYear(year: number): number {
 	const months = monthsBeforeYear(year);
 	const parts = PARTS_OF_FIRST_NEW_MOON + PARTS_OVER_29_DAYS * months;
 	const newMoon = 1 + 29 * months + Math.floor(parts / PARTS_PER_DAY);
-	const partsOfDay = mod(parts, PARTS_PER_DAY);
-	const weekday = mod(newMoon, 7);
+	const partsOfDay = brnFlooredRemainder(parts, PARTS_PER_DAY);
+	const weekday = brnFlooredRemainder(newMoon, 7);
 	const late =
 		partsOfDay >= 19440 ||
 		(weekday === 2 && partsOfDay >= 9924 && !brnHebrewIsLeapYear(year)) ||
 		(weekday === 1 && partsOfDay >= 16789 && brnHebrewIsLeapYear(year - 1));
 	const day = late ? newMoon + 1 : newMoon;
-	return DAYS_BEFORE_YEAR_ONE + ([0, 3, 5].includes(mod(day, 7)) ? day + 1 : day);
+	return DAYS_BEFORE_YEAR_ONE + ([0, 3, 5].includes(brnFlooredRemainder(day, 7)) ? day + 1 : day);
 }
 
 export function brnHebrewDaysInYear(year: number): number {
@@ -143,6 +140,8 @@ export function brnHebrewMonthOfSerial(serial: number): BrnCalendarMonth {
 
 export const brnHebrewCalendar: BrnCalendarSystem = {
 	name: CALENDAR_NAME,
+	supportedDays: null,
+	missingDay: 'throws',
 	fromDayNumber,
 	toDayNumber: ({ year, month, day }) => brnHebrewNewYear(year) + daysBeforeMonth(year, month) + day - 1,
 	monthsInYear: (year) => monthsOf(year).length,

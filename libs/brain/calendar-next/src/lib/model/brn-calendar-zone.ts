@@ -44,6 +44,13 @@ export function brnCalendarZoneChanged<D, Cause>(
 		case 'arriving': {
 			return accepted(state, { ...state, ...placed(state, previous, context) }, context);
 		}
+		case 'beyond': {
+			return accepted(
+				state,
+				{ ...state, ...placed(state, previous, context), on: sameDay(previous, dates, state.on) },
+				context,
+			);
+		}
 		case 'moving': {
 			return accepted(
 				state,
@@ -57,6 +64,18 @@ export function brnCalendarZoneChanged<D, Cause>(
 			return accepted(
 				state,
 				{ ...state, ...placed(state, previous, context), asked: sameDay(previous, dates, state.asked) },
+				context,
+			);
+		}
+		case 'beyond-asking': {
+			return accepted(
+				state,
+				{
+					...state,
+					...placed(state, previous, context),
+					asked: sameDay(previous, dates, state.asked),
+					on: sameDay(previous, dates, state.on),
+				},
 				context,
 			);
 		}
