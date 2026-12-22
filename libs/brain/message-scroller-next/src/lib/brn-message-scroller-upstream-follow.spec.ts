@@ -1,7 +1,6 @@
 import { fireEvent } from '@testing-library/angular';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
-	endTheAutomaticScroll,
 	type FixtureMessage,
 	holdTimers,
 	settle,
@@ -47,11 +46,14 @@ describe('BrnMessageScroller following against the shadcn message scroller', () 
 		holdTimers();
 		const view = await upstream({ autoScroll: true, defaultScrollPosition: 'end' });
 		expect(view.viewport.scrollTop).toBe(140);
-		endTheAutomaticScroll(view);
 
+		vi.advanceTimersByTime(170);
 		view.host.messages.set(grown(140));
 		await settle(view);
 		expect(view.viewport.scrollTop).toBe(200);
+
+		vi.advanceTimersByTime(60);
+		view.detectChanges();
 
 		expect(view.getByTestId('root').hasAttribute('data-autoscrolling')).toBe(true);
 	});
