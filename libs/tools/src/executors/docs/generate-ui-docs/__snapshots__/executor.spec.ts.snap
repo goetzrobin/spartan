@@ -13476,6 +13476,26 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "hiddenValue",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "focusable",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "autoComplete",
+            "required": false,
+            "type": "string | null | undefined",
+          },
+          {
+            "name": "valueElsewhere",
+            "required": false,
+            "type": "boolean",
+          },
         ],
         "models": [],
         "outputs": [],
