@@ -6,8 +6,8 @@ card, and the popover tests that need no engine change. Popover source is off li
 ## Shas
 
 - Last fully gated sha: `28227785f` (item 1 and step A, merged with main `e94356ac`), without Playwright. The last
-  Playwright run was on `efb595a3d`. After the merge of main `a4eba563` only the static checks and the test groups it
-  touches (combobox, field, collapsible, helm) run again.
+  Playwright run was on `efb595a3d`. The merge of main
+  `ea0a7c4a` and the shared `brnSelectedValueOf` need the next full gate.
 - The review texts, unedited: `.agents/handoff/helper35-reviews/`.
 
 ## Sort of the open traces (at main f6574b27, 119 open)
