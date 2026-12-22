@@ -91,6 +91,8 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
 			'closed "" value=Banana [a b c d] pending=none hidden-in-popup in-popup forced | - | keep mounted true, propose Cherry none by input',
+		'hidden-input-autofilled/in-collection':
+			'closed "" value=Banana [a b c d] pending=none hidden-in-popup in-popup | - | propose Elderberry none by input',
 		'hidden-input-focused': 'same | - | forward focus trigger',
 		'clear-pressed':
 			'closed "" value=Banana [a b c d] pending=clear-press hidden-in-popup in-popup | - | input "" clear-press, propose null clear-press by click, focus input',
@@ -106,6 +108,10 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'chip-key-pressed/open': 'same | consumed | focus input, open list-navigation',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',
+		'list-rendered': 'closed "" value=Banana [a b c d] hidden-in-popup in-popup list-rendered | - | -',
+		'list-removed': 'same | - | -',
+		'added-items-rendered': 'same | - | -',
+		'added-items-rendered/label-match': 'same | - | -',
 		'popup-opened':
 			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup pointer | - | report b@1 none, scroll b',
 		'popup-opened/keyboard':
