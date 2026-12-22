@@ -807,11 +807,14 @@ describe('the 1.x fixes, on a file that serves templates which are not in a comp
 			expect(tree.read(FILE, 'utf-8')).toBe(code);
 		});
 
-		it.each(['open', '[(open)]', '(openedChange)', 'closeDelay'])('leaves a root with %s to a person', async (name) => {
-			tree.write('app/part.html', `<hlm-select ${name}="x"><hlm-option></hlm-option></hlm-select>`);
+		it.each(['open', '[(open)]', '(openedChange)', '[compareWith]', 'closeDelay'])(
+			'leaves a root with %s to a person',
+			async (name) => {
+				tree.write('app/part.html', `<hlm-select ${name}="x"><hlm-option></hlm-option></hlm-select>`);
 
-			expect((await run(brnSelectHealthcheck)).fixable).toBe(false);
-		});
+				expect((await run(brnSelectHealthcheck)).fixable).toBe(false);
+			},
+		);
 
 		it('converts a root with a reference named open', async () => {
 			tree.write('app/part.html', '<brn-select #open></brn-select>');

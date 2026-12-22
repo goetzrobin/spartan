@@ -11,10 +11,37 @@ import { HealthcheckSeverity, type Healthcheck } from '../healthchecks';
 export const brnSelectHealthcheck: Healthcheck = {
 	name: 'Brain Select',
 	async detect(tree, failure, _, { importAlias }) {
-		const keepsBrain = usesBrainSelectParts(tree);
 		const target = selectTargetOf(tree);
-		for (const file of selectFilesOf1x(tree)) {
+		const keepsBrain = usesBrainSelectParts(tree, target);
+		let isExplained = false;
+		for (const file of selectFilesOf1x(tree, target)) {
 			const contents = tree.read(file, 'utf-8') ?? '';
+			if (target.hasHelmOf2) {
+				if (needsPerson(file, contents, target)) {
+					failure(
+						`${file}: a template has a select of 1.x that needs a decision. The trigger of 2.0 is a button, and it does not take all that the one of 1.x took. Fix: write \`<button hlmSelectTrigger>\` with \`<hlm-select-trigger-icon />\` last in it, by hand.\n  Look for one of these: \`forceInvalid\`, which moves to \`<hlm-select>\`; \`disabled\`, which did nothing on the trigger of 1.x; \`id\` beside \`buttonId\`; a \`#reference\`, which gives the button now; a \`[class]\` that is a list or an object; an \`<ng-icon hlm>\` in the trigger.\n  Or on the select: \`open\`, which needs \`(openChange)\` or becomes \`defaultOpen\`; \`closeDelay\`, which is gone; a label outside a \`<hlm-select-group>\`; a select in a select; a placeholder without a value.`,
+						HealthcheckSeverity.Error,
+						false,
+					);
+					continue;
+				}
+				if (convertSelect(file, contents, target) === contents) continue;
+				if (isExplained) {
+					failure(
+						`${file}: a template has the select of 1.x. The trigger of 2.0 is a button, and the select behaves as in Base UI. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
+						HealthcheckSeverity.Error,
+						true,
+					);
+					continue;
+				}
+				isExplained = true;
+				failure(
+					`${file}: a template has the select of 1.x. The trigger of 2.0 is a button, and the select behaves as in Base UI. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers, and read the lines below for every select.\n  The trigger shows the value and never the text of an item. Where they differ, set \`[items]\` to { value: 'Label' }, or \`itemToStringLabel\` where the values are objects.\n  A one-way \`[value]\` keeps the select at that value. Use \`defaultValue\` for a start value, or write each \`(valueChange)\` back. Clear a value with null, not with undefined.\n  An open select covers its trigger and blocks the page. For the place of 1.x set \`[alignItemWithTrigger]="false"\`, \`align="start"\` and \`[sideOffset]="6"\`. For a page that stays usable set \`[modal]="false"\` and \`[alignItemWithTrigger]="false"\`.\n  \`<hlm-select>\` is no block any more: add \`class="block"\` where the layout needs it.\n  A style, a test or an \`<ng-content select>\` that names \`hlm-select-trigger\` finds nothing now: use \`[hlmSelectTrigger]\`.\n  A component that imports single parts also needs \`HlmSelectTriggerIcon\`.`,
+					HealthcheckSeverity.Error,
+					true,
+				);
+				continue;
+			}
 			if (needsPerson(file, contents, target)) {
 				failure(
 					`${file}: a template has a 1.x select that no script converts. It binds what the helm select does not have, or its parts do not stand in this template as the script expects them. Fix: write \`<hlm-select>\` or \`${target.isOn2 ? '<hlm-select multiple>' : '<hlm-select-multiple>'}\` with a \`<hlm-select-content *hlmSelectPortal>\` by hand.`,
@@ -30,14 +57,6 @@ export const brnSelectHealthcheck: Healthcheck = {
 					`${file}: the select package (@spartan-ng/brain/select) is deprecated. The select now lives in the helm library ${importAlias}/select. Fix: import from \`${importAlias}/select\`, and move what it uses of the brain select by hand.`,
 					HealthcheckSeverity.Error,
 					false,
-				);
-				continue;
-			}
-			if (target.hasHelmOf2) {
-				failure(
-					`${file}: a template has the select of 1.x. The trigger of 2.0 is a button, and the select behaves as in Base UI. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers, and read the lines below.\n  The trigger shows the value and never the text of an item. Where they differ, set \`[items]\` to { value: 'Label' }, or \`itemToStringLabel\` where the values are objects.\n  A one-way \`[value]\` keeps the select at that value. Use \`defaultValue\` for a start value, or write each \`(valueChange)\` back.\n  An open select covers its trigger and blocks the page. For the place of 1.x set \`[alignItemWithTrigger]="false"\`, \`align="start"\` and \`[sideOffset]="6"\`, and \`[modal]="false"\` for a page that stays usable.\n  A component that imports single parts also needs \`HlmSelectTriggerIcon\`.`,
-					HealthcheckSeverity.Error,
-					true,
 				);
 				continue;
 			}

@@ -55,6 +55,42 @@ describe('Brain Select, for the select of 2.0', () => {
 		);
 	});
 
+	it.each([
+		['a brain value of 2.0', '<hlm-select-value><brn-select-value /></hlm-select-value>', ''],
+		['a label in a group by attribute', '', '<div hlmSelectGroup><hlm-select-label>L</hlm-select-label></div>'],
+		['an icon outside the trigger', '', '<ng-icon hlm name="x" />'],
+	])('converts the trigger beside %s', (_, inside, beside) => {
+		expect(convertSelectTemplates('a.html', `<hlm-select-trigger>${inside}</hlm-select-trigger>${beside}`, OF_2)).toBe(
+			`<button hlmSelectTrigger>${inside}${ICON}</button>${beside}`,
+		);
+	});
+
+	it.each([`[class]="on ? 'a' : 'b'"`, `[class]="'a'"`, '[class.a]="on"', '#buttonId="hlmSelectTrigger"'])(
+		'keeps %s on the button',
+		(attribute) => {
+			expect(convertSelectTemplates('a.html', `<hlm-select-trigger ${attribute}></hlm-select-trigger>`, OF_2)).toBe(
+				`<button hlmSelectTrigger ${attribute}>${ICON}</button>`,
+			);
+		},
+	);
+
+	it('leaves a comparison to a person with the select of 1.x, which calls it with null', () => {
+		const template = '<brn-select [compareWith]="same"></brn-select>';
+
+		expect(convertSelectTemplates('a.html', template, { isOn2: false, hasHelmOf2: false })).toBeNull();
+		expect(convertSelectTemplates('a.html', '<brn-select #compareWith></brn-select>', OF_2)).toBe(
+			'<hlm-select #compareWith></hlm-select>',
+		);
+	});
+
+	it('does not ask for a group around a label with the select of 1.x', () => {
+		const label = '<b hlmSelectLabel>L</b><hlm-select-label>L</hlm-select-label>';
+
+		expect(
+			convertSelectTemplates('a.html', `<brn-select></brn-select>${label}`, { isOn2: true, hasHelmOf2: false }),
+		).toBe(`<hlm-select></hlm-select>${label}`);
+	});
+
 	it('converts a select with a label in a group of its own', () => {
 		const content =
 			'<hlm-select-content *hlmSelectPortal><hlm-select-group><hlm-select-label>L</hlm-select-label></hlm-select-group></hlm-select-content>';
@@ -73,6 +109,12 @@ describe('Brain Select, for the select of 2.0', () => {
 			'a label outside a group',
 			'<hlm-select-trigger /><hlm-select-content *hlmSelectPortal><hlm-select-label>L</hlm-select-label></hlm-select-content>',
 		],
+		['a disabled trigger', '<hlm-select-trigger disabled></hlm-select-trigger>'],
+		['a list of classes', `<hlm-select-trigger [class]="['a b', c]"></hlm-select-trigger>`],
+		['classes from a name', '<hlm-select-trigger [class]="classes()"></hlm-select-trigger>'],
+		['a label by attribute outside a group', '<hlm-select-trigger /><b hlmSelectLabel>L</b>'],
+		['an icon the scanner cannot read', '<hlm-select-trigger><ng-icon name="x"hlm /></hlm-select-trigger>'],
+		['a brain value of 1.x', '<brn-select><hlm-select-trigger><brn-select-value /></hlm-select-trigger></brn-select>'],
 		['a bound open', '<hlm-select [open]="on"><hlm-select-trigger /></hlm-select>'],
 	])('leaves %s to a person', (_, template) => {
 		expect(convertSelectTemplates('a.html', template, OF_2)).toBeNull();
@@ -138,9 +180,57 @@ describe('Brain Select, for the select of 2.0', () => {
 
 			expect(report.issues).toHaveLength(1);
 			expect(report.issues?.[0].details).toMatch(
-				/`\[items\]`[\s\S]*`itemToStringLabel`[\s\S]*`defaultValue`[\s\S]*`\[modal\]="false"`/,
+				/`\[items\]`[\s\S]*`itemToStringLabel`[\s\S]*`defaultValue`[\s\S]*`align="start"`[\s\S]*`\[modal\]="false"` and `\[alignItemWithTrigger\]="false"`[\s\S]*`HlmSelectTriggerIcon`/,
 			);
 			expect(tree.read(PAGE, 'utf-8')).toBe(after);
+			expect((await check()).issues).toBeUndefined();
+		});
+
+		it('knows the helm copy of 2.0 in double quotes, and with its icon in another file', async () => {
+			const [trigger, icon] = ['trigger', 'trigger-icon'].map((part) => `libs/ui/select/src/lib/hlm-select-${part}.ts`);
+			tree.write(trigger, 'selector: "[hlmSelectTrigger]"');
+			tree.write(icon, 'selector: "hlm-select-trigger-icon"');
+
+			expect((await check()).fixable).toBe(true);
+		});
+
+		it('changes each file on its own, and explains the changes once', async () => {
+			useHelm(NEW_TRIGGER);
+			const module =
+				"import { BrnSelectImports } from '@spartan-ng/brain/select';\n@NgModule({ imports: [BrnSelectImports, HlmSelectImports], declarations: [B, C] })\nexport class M {}\n";
+			const left = '<hlm-select-trigger forceInvalid></hlm-select-trigger>';
+			tree.write('app/m.ts', module);
+			tree.write('app/b.ts', "@Component({ templateUrl: './b.html' })\nexport class B {}\n");
+			tree.write('app/b.html', before);
+			tree.write('app/c.ts', "@Component({ templateUrl: './c.html' })\nexport class C {}\n");
+			tree.write('app/c.html', left);
+			tree.write('app/done.html', '<div brnSelect><brn-select-value /></div>');
+
+			const details = (await check()).issues?.map((issue) => issue.details ?? '') ?? [];
+			await fixable(brnSelectHealthcheck).fix(tree, { importAlias: ALIAS });
+
+			expect(details.map((text) => text.split(':')[0]).sort()).toEqual(['app/b.html', 'app/c.html', PAGE]);
+			expect(details.filter((text) => text.includes('`[items]`'))).toHaveLength(1);
+			expect(details.find((text) => text.startsWith('app/c.html'))).toMatch(/needs a decision[\s\S]*`forceInvalid`/);
+			expect(tree.read('app/b.html', 'utf-8')).toBe(after);
+			expect([tree.read('app/m.ts', 'utf-8'), tree.read('app/c.html', 'utf-8')]).toEqual([module, left]);
+		});
+
+		it('keeps the import of the brain select, which 2.0 has as well', async () => {
+			useHelm(NEW_TRIGGER);
+			const page = (template: string) =>
+				`import { BrnSelectImports } from '@spartan-ng/brain/select';\n@Component({ imports: [BrnSelectImports, HlmSelectImports], template: '${template}' })\nexport class Own {}\n`;
+			tree.write('app/own.ts', page('<hlm-select-trigger></hlm-select-trigger>'));
+
+			await fixable(brnSelectHealthcheck).fix(tree, { importAlias: ALIAS });
+
+			expect(tree.read('app/own.ts', 'utf-8')).toBe(page(`<button hlmSelectTrigger>${ICON}</button>`));
+		});
+
+		it('leaves the trigger while one of two helm copies is the one of 1.x', async () => {
+			useHelm(NEW_TRIGGER);
+			tree.write('libs/old/hlm-select-trigger.ts', "selector: 'hlm-select-trigger'");
+
 			expect((await check()).issues).toBeUndefined();
 		});
 

@@ -63,6 +63,21 @@ function elementsOf(template: string, names: RegExp): Element[] | null {
 	return elements;
 }
 
+/** The elements with an attribute, or null when one of them cannot be read whole. */
+function having(template: string, attribute: string): Element[] | null {
+	if (!template.includes(attribute)) return [];
+	const has = (tag: TemplateTag) => tag.attributes.some(({ name, kind }) => name === attribute && kind !== 'ref');
+	const names = [
+		...new Set(
+			scanTemplateTags(template)
+				.filter(has)
+				.map(({ name }) => name),
+		),
+	];
+	if (names.length === 0) return [];
+	return elementsOf(template, new RegExp(`^(?:${names.join('|')})$`))?.filter(({ tag }) => has(tag)) ?? null;
+}
+
 const isInside = ({ tag }: Element, { openEnd, close }: Element) =>
 	close !== null && tag.start > openEnd && tag.start < close;
 
@@ -89,20 +104,27 @@ function movePlaceholder(source: string, root: Element, values: Element[]): Edit
 	];
 }
 
+/** A bound class that can be a list or an object, or is a name that does not say. A button takes no list of classes. */
+const UNSAFE_CLASS = /^\s*(?:[[{]|[\w$.]+(?:\(\))?\s*$)/;
+
 /**
  * The trigger of 2.0, a button that holds its icon. Null when a person has to look: it sets the validity, which is on
- * the root now, a reference to it gives the element now, or its own icon may stand for the default one.
+ * the root now, it is disabled, which did nothing before, a reference to it gives the element now, a button may not
+ * take its classes, or its own icon may stand for the default one.
  */
 function toButton({ tag, openEnd, close }: Element, icons: Element[]): Edit[] | null {
 	const has = (name: string) => tag.attributes.some((attribute) => attribute.name === name && attribute.kind !== 'ref');
-	if (has('forceInvalid') || (has('id') && has('buttonId'))) return null;
+	if (has('forceInvalid') || has('disabled') || (has('id') && has('buttonId'))) return null;
+	if (tag.attributes.some(({ raw, value }) => raw === '[class]' && UNSAFE_CLASS.test(value ?? ''))) return null;
 	if (tag.attributes.some(({ kind, value }) => kind === 'ref' && value === null)) return null;
 	if (icons.some((icon) => isInside(icon, { tag, openEnd, close }))) return null;
 	const end = tag.start + 1 + tag.name.length;
 	const icon = '<hlm-select-trigger-icon /></button>';
 	return [
 		{ start: tag.start + 1, end, text: 'button hlmSelectTrigger' },
-		...tag.attributes.filter(({ name }) => name === 'buttonId').map((attribute) => renameAttribute(attribute, 'id')),
+		...tag.attributes
+			.filter(({ name, kind }) => name === 'buttonId' && kind !== 'ref')
+			.map((attribute) => renameAttribute(attribute, 'id')),
 		// the icon stands before the closing tag, or the element closes itself
 		close === null
 			? { start: openEnd - 1, end: openEnd + 1, text: `>${icon}` }
@@ -156,10 +178,14 @@ function editsOf(text: string, source: string, { isOn2, hasHelmOf2 }: SelectTarg
 	if (named('brn-select').some(({ close }) => close === null)) return null;
 	const isGone = ({ name, kind }: TemplateAttribute) =>
 		kind !== 'ref' &&
-		(GONE_FROM_ROOT.includes(name) || (name === 'multiple' && !isOn2) || (name === 'openChange' && !hasHelmOf2));
+		(GONE_FROM_ROOT.includes(name) ||
+			(name === 'multiple' && !isOn2) ||
+			(!hasHelmOf2 && (name === 'openChange' || name === 'compareWith')));
 	if (roots.some(({ tag }) => tag.attributes.some(isGone))) return null;
 
-	const groups = named('hlm-select-group');
+	const groupsByAttribute = having(template, 'hlmSelectGroup');
+	if (groupsByAttribute === null) return null;
+	const groups = [...named('hlm-select-group'), ...groupsByAttribute];
 	const contents = named('hlm-select-content').map((content) => ({
 		content,
 		edits: wrapContent(content, groups, portals, isOn2 ? [] : scrolls),
@@ -170,7 +196,10 @@ function editsOf(text: string, source: string, { isOn2, hasHelmOf2 }: SelectTarg
 		contents.some(
 			({ content, edits }) => isInside(label, content) && edits?.some(({ text: added }) => added === GROUP),
 		);
-	if (hasHelmOf2 && !named('hlm-select-label').every(isGrouped)) return null;
+	if (hasHelmOf2) {
+		const labels = having(template, 'hlmSelectLabel');
+		if (labels === null || ![...labels, ...named('hlm-select-label')].every(isGrouped)) return null;
+	}
 	const icons = hasHelmOf2 && template.includes('<ng-icon') ? elementsOf(template, /^ng-icon$/) : [];
 	if (icons === null) return null;
 	const ownIcons = icons.filter(({ tag }) => tag.attributes.some(({ name }) => name === 'hlm'));
@@ -179,7 +208,7 @@ function editsOf(text: string, source: string, { isOn2, hasHelmOf2 }: SelectTarg
 		...roots.map((root) => movePlaceholder(source, root, named('hlm-select-value'))),
 		...contents.map(({ edits }) => edits),
 		...roots.map(({ tag }) =>
-			// the early select called the function in both orders itself, so the order of its arguments does not matter
+			// the early select called the function in both orders itself, and the one of 2.0 never calls it with null
 			tag.attributes
 				.filter(({ name, kind }) => name === 'compareWith' && kind !== 'ref')
 				.map((attribute) => renameAttribute(attribute, 'isItemEqualToValue')),
@@ -223,8 +252,8 @@ function stringsOf(content: string): { start: number; text: string; source: stri
  * without a part of 1.x stays as it is.
  */
 export function convertSelectTemplates(file: string, content: string, target: SelectTarget): string | null {
-	// an element of brain below the root has no helm element that does the same
-	if (/<brn-select-/.test(content)) return null;
+	// an element of brain below the root has no helm element that does the same; 2.0 has one for the value again
+	if (/<brn-select-/.test(content) && (!target.hasHelmOf2 || CHANGED.test(content))) return null;
 	const changed = changedSelect(target);
 	if (!changed.test(content)) return content;
 	const strings = file.endsWith('.ts') ? stringsOf(content) : [{ start: 0, text: content, source: content }];
