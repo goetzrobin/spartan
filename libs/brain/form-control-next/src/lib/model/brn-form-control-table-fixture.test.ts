@@ -262,6 +262,18 @@ export const starts = {
 		readonly: true,
 		pending: { kind: 'resuming', turn: 'next', ...RESUMED, heard: UNTOLD, queued: [] },
 	},
+	'ready/resuming/untold-readonly': {
+		...ready,
+		disabledByForm: true,
+		readonly: true,
+		pending: {
+			kind: 'resuming',
+			turn: 'next',
+			...RESUMED,
+			heard: { kind: 'only', told: { disabled: true, readonly: false, own: true } },
+			queued: [],
+		},
+	},
 	'ready/resuming/queued': {
 		...ready,
 		pending: { kind: 'resuming', turn: 'next', ...RESUMED, queued: waiting },
@@ -443,7 +455,10 @@ export const columns = {
 export type ColumnName = keyof typeof columns;
 
 function featureOf(state: TestReady): string | null {
-	if (state.pending.kind === 'resuming' && state.pending.heard.kind === 'only') return 'resuming/untold';
+	if (state.pending.kind === 'resuming' && state.pending.heard.kind === 'only') {
+		const disabledTold = state.pending.heard.told.disabled === brnSettingsDisabled(state);
+		return disabledTold ? 'resuming/untold-readonly' : 'resuming/untold';
+	}
 	if (state.pending.kind === 'reporting' && state.disabledByForm) return 'reporting/disabled-since';
 	if (state.disabledByGovernor) return 'disabled/governor';
 	if (state.disabledByField) return 'disabled/field';

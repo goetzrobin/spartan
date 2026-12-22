@@ -116,7 +116,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 			nextBrnFormControlState(
 				state,
 				event,
-				untracked(() => brnFormControlContext(this._options, this._governance())),
+				untracked(() => brnFormControlContext(this._options, this._governance)),
 			),
 		run: (command) => {
 			brnRunFormControlCommand(command, {

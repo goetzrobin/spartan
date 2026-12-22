@@ -409,9 +409,11 @@ Open:
 - A governor that throws in `disabledChanged` keeps the news from the field, because both stand in one list. The same
   on main. `emit-touched` in `model/brn-form-control-popup.ts` stands behind commands that can throw, too.
 - A `settle` that throws also skips `relay-value` and `emit-touched`, which stand behind it.
-- A toggle group whose `compareWith` throws while a toggle has a change waiting: the governance cannot be read, so the
-  toggle's `queue-resumed` is lost and it waits until it is destroyed. If the governance still cannot be read then,
-  `destroyed` is lost too, and nothing that waits is answered. On main it waits in `announcing`.
+- A toggle group whose `compareWith` throws for a moment, because an app wrote a value it cannot compare. The model reads
+  the governance only when a step needs it, so a report still ends and the toggle takes the next press
+  (`brn-toggle-group-unreadable-value.spec.ts`). Two steps do need it. One that announces or governs loses its event, as
+  on main. And when the toggle's own form also disabled it during that change, `queue-resumed` has to know whether the
+  field hears it: the toggle then stays in `resuming` until it is destroyed. Main does not have the second one.
 - A `settle` that throws while the control is destroyed: the askers behind it hear nothing. The same on main.
 - A value the app cannot compare, proposed while nothing waits: the error reaches the caller, the asker hears nothing.
   The same on main.
