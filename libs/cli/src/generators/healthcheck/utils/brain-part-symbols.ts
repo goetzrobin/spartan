@@ -8,7 +8,7 @@ export interface TemplateUse {
 	brain: boolean;
 	/** The content sits on the helm content. */
 	helm: boolean;
-	/** The libraries with a portal of their own in 2.0 whose content it sits on. */
+	/** The libraries with a portal of their own in 2.0, when each template of the part holds the content of one. */
 	own: readonly string[];
 	/** The template uses another brain part of the library. */
 	otherParts: boolean;
@@ -271,7 +271,7 @@ export function findBrainSymbols(
 		const portal = part.portal === null ? [] : [`Brn${part.portal}`];
 		const contents = brainImports(source, old, part.library, context.released);
 		const bundles = brainImports(source, bundle, part.library, context.released);
-		const { helm: isHelmUsed, brain: isBrainUsed, own: others } = context.templateUse(part, null);
+		const { helm: isHelmUsed, own: others } = context.templateUse(part, null);
 		const canMove =
 			context.released && [...contents, ...bundles].every(({ uses }) => uses.length > 0 && uses.every(isList));
 		const contentNodes = new Set(contents.flatMap(({ uses }) => uses.map(({ node }) => node.parent)));
@@ -298,7 +298,7 @@ export function findBrainSymbols(
 			names.map((name) => `${element.isTypeOnly ? 'type ' : ''}${name}`).join(', ');
 
 		for (const found of contents) {
-			if (others.length > 0 && !isHelmUsed && !isBrainUsed) {
+			if (others.length > 0) {
 				report(found.element, old, ownPortalStep(old, others));
 				continue;
 			}

@@ -1,3 +1,4 @@
+import { closeTagStart } from './overlay-migration';
 import type { TemplateTag } from './template-tags';
 
 /** What the 1.x content part of one library is in 2.0. */
@@ -94,10 +95,35 @@ export const isHelmContent = (tag: TemplateTag, part: BrainPart) =>
 /** The libraries whose 1.x brain content stood on the template of a popover, and that have a portal of their own in 2.0. */
 const OWN_PORTALS = ['Combobox', 'Autocomplete'];
 
-/** The library of a 1.x brain content on the template of `part` that must not get the parts of the popover, or null. */
-export const ownPortalOf = (tag: TemplateTag, part: BrainPart): string | null => {
-	if (part.library !== 'popover' || isHelmContent(tag, part)) return null;
-	const isContentOf = (name: string) =>
-		tag.attributes.some((attribute) => attribute.name === `brn${name}Content` && attribute.kind !== 'ref');
-	return OWN_PORTALS.find(isContentOf) ?? null;
-};
+const isOwnContent = (tag: TemplateTag, name: string) =>
+	tag.attributes.some((attribute) => attribute.name === `brn${name}Content` && attribute.kind !== 'ref');
+
+/** Whether an element carries the 1.x template of a popover: `*brnPopoverContent`, or an `ng-template` with it. */
+export const isPopoverTemplate = (tag: TemplateTag) =>
+	tag.attributes.some(
+		({ name, kind }) =>
+			name === 'brnPopoverContent' && (kind === 'star' || (tag.name === 'ng-template' && kind !== 'ref')),
+	);
+
+/**
+ * The 1.x popover templates of a text that hold the brain content of another library, on their element or inside it,
+ * each with the name of that library. They must not get the portal and the popup of the popover. A content in a popover
+ * template further inside belongs to that one.
+ */
+export function ownPortalsIn(text: string, tags: readonly TemplateTag[]): ReadonlyMap<TemplateTag, string> {
+	const popover = BRAIN_PARTS[0];
+	const templates = tags.filter(isPopoverTemplate).map((tag) => {
+		const close = closeTagStart(text, tag);
+		return { tag, end: close === -1 ? tag.start : close };
+	});
+	const nearest = (content: TemplateTag) =>
+		templates.filter(({ tag, end }) => tag === content || (tag.start < content.start && content.start < end)).at(-1)
+			?.tag;
+	const found = new Map<TemplateTag, string>();
+	for (const content of tags) {
+		const name = OWN_PORTALS.find((each) => isOwnContent(content, each));
+		const template = name === undefined ? undefined : nearest(content);
+		if (name !== undefined && template !== undefined && !isHelmContent(template, popover)) found.set(template, name);
+	}
+	return found;
+}

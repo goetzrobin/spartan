@@ -67,6 +67,55 @@ describe.each(['Combobox', 'Autocomplete'])('the popover template of a 1.x brain
 		expect(await fix('app/page.html')).toBe(html);
 	});
 
+	it.each([
+		['an ng-template around it', `<ng-template brnPopoverContent><p><div ${content}></div></p></ng-template>`, false],
+		['an element around it', `<div *brnPopoverContent><div ${content}></div></div>`, false],
+		['a container around it', `<ng-container *brnPopoverContent><div ${content}></div></ng-container>`, false],
+		['a class in the template', `<div ${content} *brnPopoverContent="let c; class: x"></div>`, true],
+		['a class on the ng-template', `<ng-template brnPopoverContent class="a"><b ${content}></b></ng-template>`, true],
+	])('goes to a person with %s', async (_, template, hasClass) => {
+		const text = page('BrnPopoverContent', template);
+		tree.write(PAGE, text);
+
+		const report = await detailsOf();
+
+		expect(report.fixable).toBe(false);
+		expect(report.details).toHaveLength(2);
+		const step = report.details.find((details) => details?.includes(`remove brnPopover beside brn${name},`));
+		expect(step).toContain(
+			`on the element with ${content}, in place of that and of brnPopoverContent, import Brn${name}Portal and Brn${name}Popup,`,
+		);
+		expect(step?.includes('put the class of the template on that element')).toBe(hasClass);
+		expect(report.details.join()).not.toMatch(/PopoverPopup|PopoverPortal/);
+		expect(await fix()).toBe(text);
+	});
+
+	it('counts only for the nearest popover template', async () => {
+		const inner = `<b ${content} *brnPopoverContent></b>`;
+		tree.write(PAGE, page('BrnPopoverContent', `<div *brnPopoverContent>${inner}</div><i ${content}></i>`));
+
+		expect(await fix()).toContain(
+			`template: '<div brnPopoverPopup *brnPopoverPortal>${inner}</div><i ${content}></i>'`,
+		);
+	});
+
+	it.each([
+		['a helm content', '<i hlmPopoverContent *brnPopoverContent></i>', '<i hlmPopoverContent *hlmPopoverPortal></i>'],
+		[
+			'the ng-template of a popover',
+			'<ng-template brnPopoverContent><i></i></ng-template>',
+			'BrnPopoverPopup, BrnPopoverPortal',
+		],
+	])('keeps what a file does with %s', async (_, other, expected) => {
+		const template = `<b ${content} *brnPopoverContent></b>`;
+		tree.write(PAGE, page('BrnPopoverContent', `${template}${other}`));
+
+		const fixed = await fix();
+
+		expect(fixed).toContain(expected);
+		expect(fixed).toContain(template);
+	});
+
 	it('stays beside a popover, which gets its own parts', async () => {
 		tree.write(PAGE, page('BrnPopoverContent', `<b ${content} *brnPopoverContent></b><i *brnPopoverContent></i>`));
 
