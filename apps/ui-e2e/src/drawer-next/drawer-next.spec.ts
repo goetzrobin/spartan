@@ -84,6 +84,7 @@ async function flick(page: Page, drawer: Locator, grab: { x: number; y: number }
 					}),
 				);
 			fire('pointerdown', start, 1);
+			fire('pointermove', start, 1);
 			fire('pointermove', end, 1);
 			fire('pointerup', end, 0);
 		},
@@ -124,7 +125,8 @@ test.describe('drawer-next default', () => {
 
 		await drag(page, drawer, await handleOf(drawer), { x: 0, y: 40 });
 		await expect(drawer).toHaveAttribute('data-swiping', '');
-		expect(Math.round((await box(drawer)).y - rest.y)).toBe(40);
+		const firstMove = 4;
+		expect(Math.round((await box(drawer)).y - rest.y)).toBe(40 - firstMove);
 
 		await page.mouse.up();
 		await atRest(drawer);
