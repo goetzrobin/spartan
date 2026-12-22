@@ -1,4 +1,5 @@
-import { Directive, type Provider, computed, inject, input } from '@angular/core';
+import { Directive, ElementRef, type Provider, computed, inject, input } from '@angular/core';
+import { brnCompositeRootReads } from '@spartan-ng/brain/composite-next';
 import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_CONTAINER,
@@ -119,8 +120,15 @@ export class BrnDialogPortal {}
 		{ directive: BrnPopoverPopup, inputs: ['id', 'aria-describedby', 'initialFocus'] },
 		BrnDialogNestingHooks,
 	],
+	host: { '(keydown)': '_keyDown($event)' },
 })
-export class BrnDialogPopup {}
+export class BrnDialogPopup {
+	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+	protected _keyDown(event: KeyboardEvent): void {
+		if (brnCompositeRootReads(event, this._element)) event.stopPropagation();
+	}
+}
 
 @Directive({
 	selector: '[brnDialogClose]',

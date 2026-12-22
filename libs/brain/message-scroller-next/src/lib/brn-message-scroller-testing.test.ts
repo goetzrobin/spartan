@@ -8,7 +8,10 @@ import { BrnMessageScrollerItem } from './brn-message-scroller-item';
 import { BrnMessageScrollerProvider } from './brn-message-scroller-provider';
 import { BrnMessageScrollerRoot } from './brn-message-scroller-root';
 import { BrnMessageScrollerViewport } from './brn-message-scroller-viewport';
-import type { BrnMessageScrollerDefaultScrollPosition } from './model/brn-message-scroller-model';
+import type {
+	BrnMessageScrollerDefaultScrollPosition,
+	BrnMessageScrollerReleasedRoom,
+} from './model/brn-message-scroller-model';
 
 export interface FixtureMessage {
 	readonly id: string;
@@ -43,6 +46,7 @@ export const FIVE_ROWS: readonly FixtureMessage[] = [
 			[scrollEdgeThreshold]="scrollEdgeThreshold()"
 			[scrollMargin]="scrollMargin()"
 			[scrollPreviousItemPeek]="scrollPreviousItemPeek()"
+			[releasedRoom]="releasedRoom()"
 		>
 			<div brnMessageScroller data-testid="root">
 				<div
@@ -65,7 +69,7 @@ export const FIVE_ROWS: readonly FixtureMessage[] = [
 								[scrollAnchor]="m.anchor ?? false"
 								[attr.data-testid]="'item-' + m.id"
 								[style.height.px]="m.height ?? 80"
-								style="flex-shrink: 0"
+								style="flex-shrink: 0; overflow: clip"
 							>
 								{{ m.id }}
 							</div>
@@ -86,6 +90,7 @@ export class MessageScrollerHost {
 	public readonly scrollEdgeThreshold = signal<number | undefined>(undefined);
 	public readonly scrollMargin = signal<number | undefined>(undefined);
 	public readonly scrollPreviousItemPeek = signal<number | undefined>(undefined);
+	public readonly releasedRoom = signal<BrnMessageScrollerReleasedRoom | undefined>(undefined);
 	public readonly preserveScrollOnPrepend = signal<boolean | undefined>(undefined);
 	public readonly viewportHeight = signal(200);
 	public readonly contentPadding = signal(0);

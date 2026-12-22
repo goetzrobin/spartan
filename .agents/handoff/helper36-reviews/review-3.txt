@@ -1,0 +1,80 @@
+explicit-state: changes needed
+
+There are no blockers. The drag semantics the diff touches match Base UI in every case I traced. The verdict is not `pass` because the skill only allows that when every checklist item is "none found", and items 3 and 5 have findings.
+
+This comes from reading the code and tests. I ran no tests. I did run `node tools/ratchet/ratchet.mjs --only explicitState --report`: "ok, no count is above its baseline". The working tree stayed clean.
+
+## Findings the diff introduces
+
+**1. should fix, item 5: the transition table gives one outcome for pairs that now have two.**
+Files: `libs/brain/drawer-next/src/lib/model/brn-drawer-transition-table.spec.ts:50-60`, `:212-213`, and the `dismissing` / `awaiting-close` rows from `:289`.
+
+- **Hidden state, `pressed`:** whether the press or the first move is the baseline.
+  - The table says `pressed` + `swipe-moved` gives `drifting`. That holds only for `baseline: 'first-move'`.
+  - With `baseline: 'press'` (a scroller yielding at its edge) the same event goes straight to `swiping`.
+  - The separate test "takes the origin and the start time…" checks only after two moves, when both variants are already `swiping`. The one-move difference is asserted nowhere at model level.
+- **Hidden state, `dismissing` / `awaiting-close`:** whether the dismissal cleared the snap point.
+  - The rows use only `snapEffect: 'cleared'`. With `'kept'`, a refusal emits no `emit-snap-point-change`.
+  - `brn-drawer-release.spec.ts:192-210` covers `kept` for `dismissing` + refused and closing. I found no test for `awaiting-close` + `kept` with `swipe-pressed`, `open-input-frame-ended`, `opened` or `hidden`.
+- **Fix:** add the rows `pressed/from-press`, `dismissing/kept` and `awaiting-close/kept`. A horizontal drawer with `snapPoints: ['100px']` and a slow 150px drag of a 200px popup produces `kept`. Compare kinds in "lists every state kind as a row" as today.
+
+**2. note, item 3: `swipe-released` carries a position nobody reads.**
+Files: `model/brn-drawer-steps.ts:103-107`, `model/brn-drawer-model.ts` (`swipe-released`), `model/brn-drawer-touch.ts:188-219`.
+
+- Releasing from the last move is correct and matches Base UI's `handleEnd`. But `release()` now uses only `pointer.time`.
+- `releasedBy` and `cancelled` still build a sample from `state.last` for another finger or a cancel. That sample no longer affects anything.
+- The spec at `brn-drawer-touch.spec.ts:108-140` still asserts those coordinates, which suggests they matter.
+- **Fix:** make the event `{ type: 'swipe-released', source, time }`. Give the touch command `release-swipe` a `time` instead of a `pointer`, and drop the coordinates built from `state.last`.
+
+## Present before the diff
+
+These are notes on Base UI parity, outside the two gaps you already report. I found no recorded difference for the first in `parity/drawer-traces.md`; I did not search it for the other three.
+
+**3. `brn-drawer-viewport.ts` `_pointerCancel`: a mouse or pen `pointercancel` discards the drag.**
+- Base UI ends the gesture the same way for `pointerup` and `pointercancel` (`DrawerViewport.tsx`, `handlePointerEnd`), so a drag past the threshold dismisses. Touch cancel already behaves that way here.
+- **Fix:** let the model decide the release on `swipe-cancelled`, or record the difference.
+
+**4. `brn-drawer-viewport.ts` `_pointerMove`: a move with `buttons: 0` is sent as an ordinary `swipe-moved`.**
+- Base UI processes that move and then releases (`endAfterMove`). If the `pointerup` is lost, our drag keeps following the pointer.
+- **Fix:** add a truthful event such as `swipe-moved-released`, handled as move then release.
+
+**5. `model/brn-drawer-derived.ts:60-71`: no overdrag damping when no snap point is active.**
+- With `swipeDirection: 'down'`, snap points listed and none active (for example a controlled `null`), an upward drag of 50px moves the popup 50px. Base UI uses `activeSnapPointOffset ?? 0`, which gives about 7px.
+- **Fix:** when `context.snapPoints.length > 0`, use `active?.offset ?? 0`.
+
+**6. Same function, `swipeDirection: 'up'`: we damp overdrag past the snap point, Base UI does so only for `'down'`.**
+- Ours looks more sensible. Record it as an intentional difference.
+
+## Drag semantics compared with Base UI
+
+| Topic | Result |
+|---|---|
+| Baseline at the first move | Matches: origin, start time and velocity track all reset. A scroller yield keeps the press as origin with the time of the yielding move. A cross-axis claim, or a touch entering the popup, uses the claiming move. |
+| Which direction takes the drag | Matches: decided on raw travel, ties go to horizontal, `0,0` counts as `left`, and it is fixed once taken. Both vertical directions count only with snap points. |
+| Damping | Matches: square root against the direction, cross axis still, damped values feed the velocity. Exceptions are findings 5 and 6. |
+| Progress with a snap point range | Matches: `clamp(base + deltaY)` over the range. |
+| Progress without a range | Matches: along the drag's own direction for a vertical drawer with one snap point, along the swipe direction otherwise. |
+| Release | Matches: position from the last move, time from the release event. An unowned drag without snap points uses the threshold only and has no strength. An unowned drag with snap points settles and never dismisses. |
+| Snap point on dismissal | Matches: cleared and restorable only when the snap point logic closes. Kept, with nothing emitted on refusal, when the threshold fallback closes. The reset to the default on close is still emitted. |
+| Report to the parent | Matches: starts at 10px of damped travel, stays until progress is 0, ends on release. |
+
+## Changed assertions and table cells
+
+None is weakened. Each follows from Base UI's behaviour.
+
+- **`pressed` + `swipe-moved`, `swiping` to `drifting`** (transition table and `brn-drawer-swipe-source.spec.ts`): justified, because the first move only sets the baseline. A full `drifting` row was added in both.
+- **`pressed` + cross-axis, `pressed` to `drifting`:** justified. The old "rests it without snap points" test asserted a cancellation Base UI does not do.
+- **"does not move the popup until… slop" became "moves from the first pixel…", 6 to 1:** justified. Base UI has no slop here once the swipe has started.
+- **Added baseline moves in `close`, `decision`, `measure`, `provider`, `snap-change`, `snap-progress` and `swipe-driver` specs:** setup only, expected values unchanged. The extra move to y=0 in `snap-change` is needed because the release position is no longer used.
+- **`brn-drawer-measure.spec.ts`:** stronger, with a new 9px case that must not report.
+- **`drw-171` and `drw-188`:** the ports use the upstream coordinates and assertions, so closing them (284 to 286) is legitimate.
+
+## Checklist
+
+1. Stored state outside the model: none found. `parentReport`, `toward`, `baseline` and `snapEffect` are all explicit model fields.
+2. Re-derived modes: none found. `snapEffect` replaces the earlier check of `context.snapPoints.length` at restore time, which is an improvement.
+3. Untrue events: finding 2 (note). Also, before the diff, `originAtYield` (`brn-drawer-touch.ts:97`) sends a `swipe-pressed` combining the touch origin with the yield time. It reproduces Base UI, and `baseline: 'press'` now makes the intent visible.
+4. Intercepted outputs: none found.
+5. Undecided pairs: finding 1. No `default:` branch and no optional state field was added.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. There is no raised number, new disable or grown allowlist, and `drawer-next` shows no count above its baseline.
