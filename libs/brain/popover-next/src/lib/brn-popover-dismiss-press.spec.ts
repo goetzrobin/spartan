@@ -108,6 +108,15 @@ describe.each(brnChangeDetectionModes)('BrnPopover popup dismiss conformance, pr
 		expect(reasons(host.changes)).toEqual([{ open: false, reason: 'outside-press' }]);
 	});
 
+	it('stays open when a touch that starts inside the popup moves away [dismiss-conformance-34]', () => {
+		const popup = get('popup');
+
+		startTouch(popup);
+		moveTouch(popup, 12);
+
+		expect(host.changes).toEqual([]);
+	});
+
 	describe('after a press inside whose default is prevented', () => {
 		beforeEach(() => {
 			get('popup').addEventListener('pointerdown', (event) => {

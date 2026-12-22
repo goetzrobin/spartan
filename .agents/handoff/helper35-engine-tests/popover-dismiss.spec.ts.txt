@@ -1,0 +1,162 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { userEvent } from 'vitest/browser';
+import { BrnPopoverImports } from '../index';
+import {
+	DismissHost,
+	clickMouse,
+	find,
+	fire,
+	get,
+	moveTouch,
+	pressEscape,
+	reasons,
+	settle,
+	startTouch,
+	touchEvent,
+	until,
+} from './brn-popover-dismiss-testing.test';
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div #box>
+			<div brnPopover [modal]="false" [open]="first()" (openChange)="closed.push('first')">
+				<div brnPopoverPopup *brnPopoverPortal="let context; container: box" data-testid="first">First</div>
+			</div>
+			<div brnPopover [modal]="false" [open]="second()" (openChange)="closed.push('second')">
+				<div brnPopoverPopup *brnPopoverPortal="let context; container: box" data-testid="second">Second</div>
+			</div>
+		</div>
+	`,
+})
+class SharedContainerHost {
+	public readonly first = signal(false);
+	public readonly second = signal(false);
+	public readonly closed: string[] = [];
+}
+
+describe('BrnPopover popup dismiss conformance, engine gaps', () => {
+	let fixture: ComponentFixture<DismissHost>;
+	let host: DismissHost;
+
+	beforeEach(async () => {
+		fixture = TestBed.createComponent(DismissHost);
+		host = fixture.componentInstance;
+		await until(fixture, () => find('popup') !== null);
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	it('closes when an outside touch that moved 6 px ends [dismiss-conformance-30]', () => {
+		const outside = get('outside');
+		startTouch(outside);
+		const moved = moveTouch(outside, 6);
+		expect(host.changes).toEqual([]);
+
+		touchEvent(outside, 'touchend', moved, true);
+
+		expect(reasons(host.changes)).toEqual([{ open: false, reason: 'outside-press' }]);
+	});
+
+	it('closes on the mouse event that follows an outside tap, not on its pointerdown [dismiss-conformance-32]', () => {
+		const outside = get('outside');
+		fire(outside, 'pointerdown', { pointerType: 'touch', button: 0 });
+		const start = startTouch(outside);
+		expect(host.changes).toEqual([]);
+
+		touchEvent(outside, 'touchend', start, true);
+		fire(outside, 'mousedown');
+
+		expect(reasons(host.changes)).toEqual([{ open: false, reason: 'outside-press' }]);
+	});
+
+	it('closes on a mouse event right into an outside touch that has not ended [dismiss-conformance-33]', () => {
+		startTouch(get('outside'));
+
+		fire(get('outside'), 'mousedown');
+
+		expect(reasons(host.changes)).toEqual([{ open: false, reason: 'outside-press' }]);
+	});
+
+	it('preserves the popup when the composition ends right before the Escape [dismiss-conformance-6]', () => {
+		document.body.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+		document.body.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+
+		pressEscape();
+
+		expect(host.changes).toEqual([]);
+	});
+
+	it('stays open on a click inside after an outside click is stopped before its target [dismiss-conformance-10]', async () => {
+		document.addEventListener('click', (event) => event.stopPropagation(), { capture: true, once: true });
+		clickMouse(document.body);
+		await settle(fixture);
+		expect(host.changes).toEqual([]);
+
+		clickMouse(get('popup'));
+		await settle(fixture);
+
+		expect(host.changes).toEqual([]);
+	});
+
+	it('stays open on a press on a vertical scrollbar of a scrolling outside element [dismiss-conformance-11]', () => {
+		const outside = get('outside');
+		Object.defineProperties(outside, {
+			clientWidth: { value: 90 },
+			offsetWidth: { value: 100 },
+			clientHeight: { value: 100 },
+			offsetHeight: { value: 100 },
+			scrollWidth: { value: 90 },
+			scrollHeight: { value: 300 },
+		});
+
+		for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+			const init = { bubbles: true, cancelable: true, pointerType: 'mouse', detail: type === 'click' ? 1 : 0 };
+			const event = type.startsWith('pointer') ? new PointerEvent(type, init) : new MouseEvent(type, init);
+			Object.defineProperties(event, { offsetX: { value: 95 }, offsetY: { value: 50 } });
+			outside.dispatchEvent(event);
+		}
+
+		expect(host.changes).toEqual([]);
+	});
+
+	it('stays open on a click on an element added to the page while open [dismiss-conformance-15]', async () => {
+		const added = document.body.appendChild(document.createElement('div'));
+		added.textContent = 'Added';
+
+		await userEvent.click(added);
+
+		added.remove();
+		expect(host.changes).toEqual([]);
+	});
+});
+
+describe('BrnPopover touch ownership in a shared portal container', () => {
+	it.each([
+		{ order: 'declaration order', earlier: 'first', later: 'second' },
+		{ order: 'reverse declaration order', earlier: 'second', later: 'first' },
+	] as const)(
+		'closes the later on a touchend inside the earlier of two instances opened in $order [dismiss-conformance-17]',
+		async ({ earlier, later }) => {
+			const fixture = TestBed.createComponent(SharedContainerHost);
+			const host = fixture.componentInstance;
+			host[earlier].set(true);
+			await until(fixture, () => find(earlier) !== null);
+			host[later].set(true);
+			await until(fixture, () => find(later) !== null);
+			const target = get(earlier);
+
+			startTouch(target);
+			touchEvent(target, 'touchend', moveTouch(target, 6), true);
+			await settle(fixture);
+
+			const closed = [...host.closed];
+			fixture.destroy();
+			expect(closed).toEqual([later]);
+		},
+	);
+});
