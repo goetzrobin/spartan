@@ -1,13 +1,16 @@
 import type {
+	BrnCloseReaction,
 	BrnHighlightReason,
 	BrnMs,
 	BrnOpenHighlight,
+	BrnPoint,
 	BrnPx,
+	BrnSide,
 	BrnTextDirection,
 	BrnUnhighlightCause,
 } from '@spartan-ng/brain/core';
 import type { BrnMenuItemFocusability, BrnMenuMove } from './brn-menu-navigation';
-import type { BrnBox, BrnPoint } from './brn-menu-safe-polygon';
+import type { BrnBox } from './brn-menu-safe-polygon';
 import { BRN_TYPEAHEAD_IDLE, type BrnTypeaheadState, brnIsTyping } from './brn-menu-typeahead';
 
 export interface BrnMenuEntry<Item> {
@@ -18,16 +21,22 @@ export interface BrnMenuEntry<Item> {
 
 export type BrnMenuPending = BrnOpenHighlight;
 
+export type BrnMenuRenderedFocus = 'inside' | 'outside';
+
+export type BrnMenuReversal =
+	{ readonly kind: 'ignored' } | { readonly kind: 'closes'; readonly toward: BrnSide; readonly lastOnPath: BrnPoint };
+
+export interface BrnMenuPath<Item> {
+	readonly polygon: readonly BrnPoint[];
+	readonly trigger: Item;
+	readonly reversal: BrnMenuReversal;
+}
+
 export type BrnMenuGrace<Item> =
 	| { readonly kind: 'none' }
-	| { readonly kind: 'armed'; readonly polygon: readonly BrnPoint[]; readonly trigger: Item }
-	| { readonly kind: 'idling'; readonly polygon: readonly BrnPoint[]; readonly trigger: Item }
-	| {
-			readonly kind: 'resting';
-			readonly polygon: readonly BrnPoint[];
-			readonly trigger: Item;
-			readonly item: Item | null;
-	  };
+	| { readonly kind: 'armed'; readonly path: BrnMenuPath<Item> }
+	| { readonly kind: 'idling'; readonly path: BrnMenuPath<Item> }
+	| { readonly kind: 'resting'; readonly path: BrnMenuPath<Item>; readonly item: Item | null };
 
 export type BrnMenuCorridor<Item> = Exclude<BrnMenuGrace<Item>, { readonly kind: 'none' }>;
 
@@ -79,7 +88,12 @@ export type BrnMenuEvent<Item> =
 	| { readonly type: 'item-unregistered'; readonly item: Item }
 	| { readonly type: 'opening'; readonly highlight: BrnMenuPending }
 	| { readonly type: 'popup-mounted'; readonly direction: BrnTextDirection | null }
-	| { readonly type: 'rendered'; readonly open: boolean; readonly entries: readonly BrnMenuEntry<Item>[] }
+	| {
+			readonly type: 'rendered';
+			readonly open: boolean;
+			readonly focus: BrnMenuRenderedFocus;
+			readonly entries: readonly BrnMenuEntry<Item>[];
+	  }
 	| { readonly type: 'key-moved'; readonly move: BrnMenuMove; readonly entries: readonly BrnMenuEntry<Item>[] }
 	| {
 			readonly type: 'typed';
@@ -97,6 +111,7 @@ export type BrnMenuEvent<Item> =
 			readonly exit: BrnPoint;
 			readonly from: BrnBox;
 			readonly to: BrnBox | null;
+			readonly pointerReversal: BrnCloseReaction;
 	  }
 	| {
 			readonly type: 'pointer-entered';

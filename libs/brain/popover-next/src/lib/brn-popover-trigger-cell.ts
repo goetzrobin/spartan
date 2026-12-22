@@ -4,6 +4,7 @@ import type { BrnHandleRegistration, BrnHandleTrigger, BrnPopoverHandle } from '
 import { brnPressInput } from './brn-popover-inputs';
 import type { BrnPressInput, BrnTriggerId } from './model/brn-popover-model';
 import {
+	type BrnTriggerCellClick,
 	type BrnTriggerCellCommand,
 	type BrnTriggerCellEvent,
 	type BrnTriggerCellState,
@@ -22,7 +23,7 @@ export class BrnPopoverTriggerCell<Payload = unknown> {
 		BrnTriggerCellState<Owner<Payload>, BrnHandleRegistration>,
 		BrnTriggerCellEvent<Owner<Payload>, BrnHandleRegistration>,
 		BrnTriggerCellCommand<Owner<Payload>, BrnHandleRegistration>,
-		null
+		BrnTriggerCellClick
 	>({
 		initial: brnInitialTriggerCell(),
 		update: nextBrnTriggerCell,
@@ -60,6 +61,22 @@ export class BrnPopoverTriggerCell<Payload = unknown> {
 
 	public pressedWith(input: BrnPressInput): void {
 		this._program.send({ type: 'pointer-down', input });
+	}
+
+	/** A screen reader press reached the trigger: the trigger handles it at its pointerdown. */
+	public virtualPressed(): void {
+		this._program.send({ type: 'virtual-press' });
+	}
+
+	/** A key went down on the trigger: a virtual press it held is over. */
+	public keyDown(): void {
+		this._program.send({ type: 'key-down' });
+	}
+
+	/** Reports a click; `consumed` when it trails a virtual press the trigger already handled. */
+	public clicked(): BrnTriggerCellClick {
+		const outcome = this._program.send({ type: 'clicked' });
+		return outcome.kind === 'stepped' ? outcome.result : 'free';
 	}
 
 	private _run(command: BrnTriggerCellCommand<Owner<Payload>, BrnHandleRegistration>): void {

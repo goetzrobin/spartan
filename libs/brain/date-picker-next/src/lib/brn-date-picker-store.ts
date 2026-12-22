@@ -199,7 +199,7 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 		_cause: Event,
 		settle: BrnFormControlSettle,
 	): void {
-		settle(false);
+		settle('refused');
 	}
 
 	public valueChanged(): void {

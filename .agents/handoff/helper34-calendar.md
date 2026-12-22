@@ -15,10 +15,11 @@ they are open and what comes next.
 
 ## State
 
-- Rounds 1 and 2 are merged or in pull request 175 (`daa5623d`). Round 3 is everything after it, with main
-  `99c9b30c` merged in. The gated sha is in the last report to the lead.
-- Parity on this branch: 802 of 1,036 (react-day-picker 597 of 813, ng-primitives 89 of 89, 1.x 84 of 102).
-- The Playwright suite runs here for a few files: see the gotchas.
+- Rounds 1 and 2 are merged. Rounds 3 and 4 go in as one pull request (189) from the head of this branch. The
+  gated sha is in the last report to the lead.
+- Parity on this branch: 924 of 1,035 (react-day-picker 719 of 812, ng-primitives 89 of 89, 1.x 84 of 102,
+  own 32 of 32).
+- The reviews of rounds 3 and 4 are in `helper34-reviews/`, unedited, named after the commit each one read.
 
 ## Done
 
@@ -28,6 +29,9 @@ they are open and what comes next.
   month (it selected nothing before), the text model of the date picker.
 - Round 3: `monthsInYear` on `BrnDateAdapter` (6be5ce1f, helper37 builds on it), the calendar state
   `beyond`, and the date picker in single mode: brain, helm, stories, e2e, `date-picker-1x.json`.
+- Round 4: the review findings of round 3, a press on the chosen day closes with `closeOnSelect`, the Gregorian
+  day in forms (`getIsoDay`), `supportedDates`, held keys decided in the model, and the named outcome of
+  `BrnFormControlSettle` (`brn-date-picker-repeated.spec.ts`).
 
 ## How the date picker is built
 
@@ -43,6 +47,9 @@ they are open and what comes next.
   focuses the text field, or the trigger when there is none (`brn-date-picker-members.ts`).
 
 ## Queue
+
+Before the list: the three LOW findings of `helper34-reviews/review-09-33cd1ede.txt`. Finding 3 of
+`review-10-8a0fb7e7.txt` (a clear is lost while the owner has not applied a date) waits for the form control.
 
 1. The date picker's multiple and range modes: `old-dp-22` to `31`, `38`, `39`. The lead accepted the design:
    `mode`, `minSelected`, `maxSelected`, values as the calendar has them, formats and `parse` of ONE date in every
@@ -80,6 +87,8 @@ helper37 builds the Ethiopic, Hijri, Hebrew and Buddhist adapters and must not t
 playwright test -c apps/ui-e2e/playwright.config.ts date-picker-next --trace off`, with
   `PLAYWRIGHT_BROWSERS_PATH` pointing at a folder that maps the wanted Chromium build to the installed one.
 - The docs app gives `.spartan-date-picker-trigger` the width of a calendar. An icon button must not have it.
+- `_pages/explorer.spec.ts` needs `--workers=1` against `nx serve`: with three pages loading at once the preview
+  takes over 6 s, and the test allows 5 s. Stop the dev server afterwards, it holds port 4200 and up to 4 GB.
 - Do not run the gate beside vitest: 15 GB is not enough, processes get killed.
 - `.click()` moves no focus. Test a press with `userEvent` of `vitest/browser` and a `delay`: focus comes
   with the mouse down, before the click.

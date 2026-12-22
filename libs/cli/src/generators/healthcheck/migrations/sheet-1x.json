@@ -170,6 +170,46 @@
 			"to": "showCloseButton set to null or undefined means not set, so the close button shows",
 			"by": "notice",
 			"note": "A binding such as options()?.showCloseButton gives no value while options() is null. Bind false to hide the close button."
+		},
+		{
+			"id": "trigger-for",
+			"kind": "input",
+			"lib": "both",
+			"from": "brnSheetTriggerFor / hlmSheetTriggerFor",
+			"to": "handle",
+			"by": "agent",
+			"note": "Removed, with its selector. A trigger outside its sheet connects through a handle, as in Base UI.",
+			"step": "Create a handle with createBrnSheetHandle(). Write hlmSheetTrigger (brnSheetTrigger in brain) on the trigger, and bind [handle] on it and on the root."
+		},
+		{
+			"id": "root-state",
+			"kind": "input",
+			"lib": "both",
+			"from": "state on the root",
+			"to": "open",
+			"by": "agent",
+			"note": "open takes a boolean where state took open or closed. A bound open makes the parent its only writer.",
+			"step": "Replace the literal state=\"open\" with defaultOpen, and remove state=\"closed\". Bind [open] to a boolean in place of a bound [state], and write each new value back in (openChange), because nothing else can close it."
+		},
+		{
+			"id": "state-changed",
+			"kind": "output",
+			"lib": "both",
+			"from": "stateChanged on the root",
+			"to": "openChange",
+			"by": "agent",
+			"note": "It emits a boolean, not open or closed.",
+			"step": "Rename the output, and read a boolean in the handler."
+		},
+		{
+			"id": "root-closed",
+			"kind": "output",
+			"lib": "both",
+			"from": "closed on the root",
+			"to": "openChangeComplete",
+			"by": "agent",
+			"note": "closed emitted the result of the close. openChangeComplete emits false once the exit animation has finished, and has no result.",
+			"step": "Use (openChangeComplete), and act when the value is false. Keep the result in your own state before you close."
 		}
 	]
 }

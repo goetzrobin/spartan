@@ -1,4 +1,8 @@
-import type { BrnFormControlChangeReason, BrnFormControlSettle } from '@spartan-ng/brain/form-control-next';
+import {
+	type BrnFormControlChangeReason,
+	type BrnFormControlSettle,
+	brnFormControlTaken,
+} from '@spartan-ng/brain/form-control-next';
 import type { BrnDatePickerTextCommand, BrnDatePickerTextEvent } from './model/brn-date-picker-text-model';
 
 export interface BrnDatePickerRunTarget<Value> {
@@ -14,8 +18,8 @@ export function brnRunDatePickerCommand<Value>(
 ): void {
 	switch (command.type) {
 		case 'propose-value': {
-			target.propose(command.value, command.reason, command.cause, (taken) => {
-				target.send({ type: 'proposal-settled', taken });
+			target.propose(command.value, command.reason, command.cause, (outcome) => {
+				target.send({ type: 'proposal-settled', taken: brnFormControlTaken(outcome) });
 			});
 			return;
 		}

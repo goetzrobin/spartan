@@ -1,7 +1,7 @@
 import type { DestroyRef, NgZone } from '@angular/core';
-import type { BrnMs } from '@spartan-ng/brain/core/pure';
+import type { BrnMs, BrnTimeOutcomes } from '@spartan-ng/brain/core/pure';
 import { brnFiniteAnimations } from './brn-finite-animations';
-import { type BrnTimeOutcome, type BrnTimeOutcomes, type BrnTimeSurface, brnTimeStart } from './brn-time';
+import { type BrnTimeOutcome, type BrnTimeSurface, brnTimeStart } from './brn-time';
 
 export type BrnTimeCommand<Token> =
 	| { readonly type: 'after-frame'; readonly token: Token }

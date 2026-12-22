@@ -33,7 +33,7 @@ function brnGovernChange<Value>(
 	cause: Event,
 	settle: BrnFormControlSettle,
 ): void {
-	if (governor === null) settle(false);
+	if (governor === null) settle('refused');
 	else governor.propose(value, reason, cause, settle);
 }
 
@@ -62,13 +62,13 @@ export function brnRunFormControlCommand<Value>(
 			return;
 		}
 		case 'govern-change': {
-			brnGovernChange(target.governor(), command.value, command.reason, command.cause, (taken) => {
-				target.send({ type: 'change-governed', id: command.id, taken });
+			brnGovernChange(target.governor(), command.value, command.reason, command.cause, (outcome) => {
+				target.send({ type: 'change-governed', id: command.id, outcome });
 			});
 			return;
 		}
 		case 'settle-proposal': {
-			command.settle(command.taken);
+			command.settle(command.outcome);
 			return;
 		}
 		case 'relay-value': {
@@ -90,6 +90,12 @@ export function brnRunFormControlCommand<Value>(
 		case 'await-field-render': {
 			target.afterRender(() => {
 				target.send({ type: 'field-render-passed' });
+			});
+			return;
+		}
+		case 'await-owner-render': {
+			target.afterRender(() => {
+				target.send({ type: 'owner-render-passed', id: command.id });
 			});
 			return;
 		}

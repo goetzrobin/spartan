@@ -77,7 +77,7 @@ export class BrnRadioGroupProgram implements BrnFormControlGovernor<unknown>, Br
 		_cause: Event,
 		settle: BrnFormControlSettle,
 	): void {
-		settle(false);
+		settle('refused');
 	}
 
 	public valueChanged(): void {

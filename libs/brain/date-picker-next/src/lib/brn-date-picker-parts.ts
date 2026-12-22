@@ -20,6 +20,7 @@ import {
 	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	type BrnFormControlSettle,
+	brnFormControlTaken,
 } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
@@ -74,12 +75,12 @@ export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormCon
 		settle: BrnFormControlSettle,
 	): void {
 		if (this._store.ask({ type: 'date-picked' }).kind !== 'propose-pick') {
-			settle(false);
+			settle('refused');
 			return;
 		}
-		this._store.control.propose(value as D | null, 'item-press', cause, (taken) => {
-			settle(taken);
-			this._closed(this._store.ask({ type: 'pick-settled', taken }), cause);
+		this._store.control.propose(value as D | null, 'item-press', cause, (outcome) => {
+			settle(outcome);
+			this._closed(this._store.ask({ type: 'pick-settled', taken: brnFormControlTaken(outcome) }), cause);
 		});
 	}
 
