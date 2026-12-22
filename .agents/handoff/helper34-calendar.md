@@ -67,6 +67,9 @@ A form control that throws while it takes a picked day of another month, with a 
 never asked for that month, and the focus goes to the old day. `brn-calendar-failing-form.spec.ts` pins this. The fix
 waits for the `failed` outcome of the form control: the calendar hears it and then asks for the month (lead).
 
+`min`, `max`, `dateDisabled`, `today` and the value are instants, read in the zone. A format with a time can not show a
+time that the browser's own zone skips (daylight saving): it shows the next hour.
+
 `timeZone` belongs on the date picker, never on its calendar. `displayFormat`, `editFormat` and `parse` get the picked day
 in the adapter of the app, so a function that converts to the time zone itself would do it twice. Say so in the docs page
 of the date picker when it is written.
