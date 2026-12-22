@@ -72,7 +72,11 @@ vi.mock('../helm/released-helm-files.json', async () => {
 		await vi.importActual<typeof import('../../../utils/helm-files')>('../../../utils/helm-files');
 	const entries = (name: string, files: Record<string, string>) =>
 		Object.entries(files).map(([file, text]) => [`${name}/${file}`, { [digest(text, '@spartan-ng/helm')]: ['vega'] }]);
-	const files = Object.fromEntries([...entries('accordion', OLD), ...entries('pagination', OLD_PAGINATION)]);
+	const files = Object.fromEntries([
+		...entries('accordion', OLD),
+		...entries('accordion', { 'lib/hlm-accordion-base.ts': '', 'lib/hlm-accordion-user.ts': '' }),
+		...entries('pagination', OLD_PAGINATION),
+	]);
 	return { default: { format: HELM_DIGEST_FORMAT, files } };
 });
 
@@ -333,6 +337,26 @@ describe('Helm copies', () => {
 
 		expect(tree.exists(at('lib/hlm-accordion-icon.ts'))).toBe(true);
 		expect(tree.read(at('index.ts'), 'utf-8')).toBe(NEW['index.ts']);
+	});
+
+	it('removes an obsolete file with the obsolete file that imports it, in one run', async () => {
+		write(OLD);
+		const base = 'export const BASE = 1;\n';
+		const user = "import { BASE } from './hlm-accordion-base';\nexport const USER = BASE;\n";
+		tree.write(at('lib/hlm-accordion-base.ts'), base);
+		tree.write(at('lib/hlm-accordion-user.ts'), user);
+		updateJson(tree, 'components.json', (json) => ({
+			...json,
+			helmFiles: {
+				[at('lib/hlm-accordion-base.ts')]: helmDigest(base, '@spartan-ng/helm'),
+				[at('lib/hlm-accordion-user.ts')]: helmDigest(user, '@spartan-ng/helm'),
+			},
+		}));
+
+		await fix();
+
+		expect(tree.exists(at('lib/hlm-accordion-user.ts'))).toBe(false);
+		expect(tree.exists(at('lib/hlm-accordion-base.ts'))).toBe(false);
 	});
 
 	it('takes a record of an earlier digest format as unknown, and never overwrites the file', async () => {

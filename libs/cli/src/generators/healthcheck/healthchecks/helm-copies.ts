@@ -242,7 +242,7 @@ export async function hasHelmOfEarlierRelease(tree: Tree, importAlias: string): 
  * The files the fix changes in a library: the unchanged ones, and with them every missing file the
  * new version of a written file imports (transitively), so no import dangles. When the index is
  * replaced too, every missing file is added and the obsolete ones are removed, unless a file that
- * stays imports one.
+ * stays imports one. An obsolete file that is removed itself does not count as one that stays.
  */
 export function replaceableFiles(library: HelmLibrary): HelmFile[] {
 	const byFile = new Map(library.files.map((entry) => [entry.file, entry]));
@@ -262,8 +262,12 @@ export function replaceableFiles(library: HelmLibrary): HelmFile[] {
 		}
 	}
 	const written = new Set([...chosen].filter(({ state }) => state !== 'obsolete').map(({ file }) => file));
-	for (const entry of chosen) {
-		if (entry.state === 'obsolete' && entry.importedBy.some((importer) => !written.has(importer))) chosen.delete(entry);
+	const obsolete = [...chosen].filter(({ state }) => state === 'obsolete');
+	const goes = (importer: string) =>
+		written.has(importer) || obsolete.some((entry) => entry.file === importer && chosen.has(entry));
+	for (let kept = -1; kept !== chosen.size;) {
+		kept = chosen.size;
+		for (const entry of obsolete) if (!entry.importedBy.every(goes)) chosen.delete(entry);
 	}
 	return library.files.filter((entry) => chosen.has(entry));
 }
