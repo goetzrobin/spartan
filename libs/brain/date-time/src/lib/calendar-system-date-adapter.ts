@@ -1,5 +1,5 @@
 import { type BrnCalendarDay, type BrnCalendarSystem, brnClampDay, brnDayNumberOf } from './calendar-system';
-import type { BrnDateAdapter, BrnDateUnits, BrnDuration } from './date-adapter';
+import type { BrnDateAdapter, BrnDateUnits, BrnDuration, BrnSupportedDates } from './date-adapter';
 import { brnGregorianDayNumber } from './gregorian-day-number';
 
 const INVALID_DAY: BrnCalendarDay = { year: Number.NaN, month: Number.NaN, day: Number.NaN };
@@ -86,8 +86,10 @@ export class BrnCalendarSystemDateAdapter implements BrnDateAdapter<Date> {
 		return this._civil.getIsoDay(date);
 	}
 
-	supportedDates(): null {
-		return null;
+	supportedDates(): BrnSupportedDates<Date> | null {
+		const days = this._system.supportedDays;
+		if (days === null) return null;
+		return { first: this._startOfDayNumber(days.first), last: this._startOfDayNumber(days.last) };
 	}
 
 	getDate(date: Date): number {
@@ -135,6 +137,11 @@ export class BrnCalendarSystemDateAdapter implements BrnDateAdapter<Date> {
 
 	endOfDay(date: Date): Date {
 		return this._civil.endOfDay(date);
+	}
+
+	private _startOfDayNumber(dayNumber: number): Date {
+		const now = this._civil.now();
+		return this._civil.startOfDay(this._civil.add(now, { days: dayNumber - this._dayNumber(now) }));
 	}
 
 	private _dayNumber(date: Date): number {

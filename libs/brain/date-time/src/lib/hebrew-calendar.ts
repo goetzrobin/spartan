@@ -140,6 +140,8 @@ export function brnHebrewMonthOfSerial(serial: number): BrnCalendarMonth {
 
 export const brnHebrewCalendar: BrnCalendarSystem = {
 	name: CALENDAR_NAME,
+	supportedDays: null,
+	missingDay: 'throws',
 	fromDayNumber,
 	toDayNumber: ({ year, month, day }) => brnHebrewNewYear(year) + daysBeforeMonth(year, month) + day - 1,
 	monthsInYear: (year) => monthsOf(year).length,
