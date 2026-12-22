@@ -300,6 +300,16 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
 
     The field validator that throws and lets the browser submit the page (O4) is fixed in pull request 209.
 
+## Item 35: renames that nobody reports
+
+`_active` of `brn-popover-handle.ts` is null unless the popover is open, so a trigger renamed while the popover
+is closing, closed or suspended sends no `trigger-renamed`, although the model has cells for it
+(`model/brn-popover-rename.ts`). By reading, not run: opened by a trigger, closed, the id changes, opened again by
+the api: the owner falls back to the old id, and the focus return (`model/brn-popover-close-focus.ts:43`) looks
+for that. Also `switchedFrom` and a pending hover of a trigger that is not the active one. Several renames sent
+one by one are not safe (`a` to `b` with `b` to `a`), so it needs one event with all pairs. A unit of its own,
+after helper32's rename unit (`claude/helper32-select`, d1124349, e396a73d), which I reviewed.
+
 ## Item 34: open bugs of an inline navigation menu
 
 An inline menu shows its content in `brn-navigation-menu-viewport` without a popup. Both bugs are confirmed on
