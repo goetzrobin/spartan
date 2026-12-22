@@ -23446,7 +23446,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hiddenInputFocusable",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "multiple",
@@ -23873,7 +23873,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hiddenInputFocusable",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "multiple",
