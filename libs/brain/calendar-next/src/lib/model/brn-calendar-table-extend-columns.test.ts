@@ -45,6 +45,56 @@ export const BRN_CALENDAR_TABLE_EXTEND_COLUMNS = {
 		},
 		context: {},
 	},
+	'key-pressed/enter-on-a-day-beyond-month-held': {
+		event: {
+			type: 'key-pressed',
+			key: 'Enter',
+			modifiers: [],
+			direction: 'ltr',
+			date: day('2026-06-02'),
+			cause: 'key',
+		},
+		context: { month: day('2026-05-01') },
+	},
+	'key-pressed/arrow-on-a-day-beyond': {
+		event: {
+			type: 'key-pressed',
+			key: 'ArrowRight',
+			modifiers: [],
+			direction: 'ltr',
+			date: day('2026-06-02'),
+			cause: 'key',
+		},
+		context: {},
+	},
+	'key-pressed/arrow-on-a-day-beyond-month-held': {
+		event: {
+			type: 'key-pressed',
+			key: 'ArrowRight',
+			modifiers: [],
+			direction: 'ltr',
+			date: day('2026-06-02'),
+			cause: 'key',
+		},
+		context: { month: day('2026-05-01') },
+	},
+	'key-pressed/arrow-on-a-day-beyond-that-is-the-last': {
+		event: {
+			type: 'key-pressed',
+			key: 'ArrowRight',
+			modifiers: [],
+			direction: 'ltr',
+			date: day('2026-06-02'),
+			cause: 'key',
+		},
+		context: { max: day('2026-06-02') },
+	},
+	'day-focused/beyond-month-held': {
+		event: { type: 'day-focused', date: day('2026-06-02') },
+		context: { month: day('2026-05-01') },
+	},
+	'day-focused/another-beyond': { event: { type: 'day-focused', date: day('2026-06-03') }, context: {} },
+	'month-input/with-the-day-beyond': { event: { type: 'month-input' }, context: { month: day('2026-06-01') } },
 	'day-pressed/range-extending-none': { event: press, context: extending(null, null) },
 	'day-pressed/range-extending': { event: press, context: extending(day('2026-05-15'), day('2026-05-25')) },
 	'day-pressed/range-extending-over-max': {

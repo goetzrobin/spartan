@@ -10,7 +10,10 @@ import type {
 import { type BrnCalendarPlace, brnCalendarWindow } from './brn-calendar-place';
 
 export type BrnCalendarFocusSource<D> =
-	{ readonly kind: 'outside' } | { readonly kind: 'unknown' } | { readonly kind: 'on'; readonly date: D };
+	| { readonly kind: 'outside' }
+	| { readonly kind: 'unknown' }
+	| { readonly kind: 'on'; readonly date: D }
+	| { readonly kind: 'beyond'; readonly date: D };
 
 export function brnCalendarFocusing<D, Cause>(context: BrnCalendarContext<D>, date: D): BrnCalendarCommand<D, Cause> {
 	return { type: 'focus-day', date, month: brnCalendarMonthStart(context.dates, date) };
@@ -30,6 +33,9 @@ export function brnCalendarFocusSource<D>(
 		}
 		case 'arriving': {
 			return { kind: 'unknown' };
+		}
+		case 'beyond': {
+			return { kind: 'beyond', date: state.on };
 		}
 		case 'moving': {
 			return { kind: 'on', date: state.from };
@@ -55,6 +61,11 @@ function landed<D>(
 				? { kind: 'active', focused, month }
 				: { kind: 'moving', focused, month, from: context.dates.startOfDay(source.date) };
 		}
+		case 'beyond': {
+			return brnCalendarSameDay(context.dates, source.date, focused)
+				? { kind: 'arriving', focused, month }
+				: { kind: 'moving', focused, month, from: context.dates.startOfDay(source.date) };
+		}
 	}
 }
 
@@ -77,6 +88,9 @@ function asking<D>(
 				? { kind: 'active-asking', focused, month, asked }
 				: { kind: 'moving-asking', focused, month, asked, from: context.dates.startOfDay(source.date) };
 		}
+		case 'beyond': {
+			return { kind: 'moving-asking', focused, month, asked, from: context.dates.startOfDay(source.date) };
+		}
 	}
 }
 
@@ -85,7 +99,8 @@ function focusNeeded<D>(context: BrnCalendarContext<D>, source: BrnCalendarFocus
 		case 'outside': {
 			return false;
 		}
-		case 'unknown': {
+		case 'unknown':
+		case 'beyond': {
 			return true;
 		}
 		case 'on': {

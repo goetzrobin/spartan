@@ -77,6 +77,37 @@ function settled<D, Cause>(
 	}
 }
 
+function outsideDay<D>(context: BrnCalendarContext<D>, focus: BrnCalendarFocusKnown<D>): D | null {
+	switch (focus.kind) {
+		case 'elsewhere':
+		case 'on-day':
+		case 'not-attempted': {
+			return null;
+		}
+		case 'on-outside-day': {
+			return disabled(context, focus.date) ? null : context.dates.startOfDay(focus.date);
+		}
+	}
+}
+
+function heldBeyond<D, Cause>(state: MissedState<D>, on: D): BrnCalendarStep<D, Cause> {
+	const { focused, month } = state;
+	switch (state.kind) {
+		case 'arriving':
+		case 'moving': {
+			return { state: { kind: 'beyond', focused, month, on }, commands: [], result: 'accepted' };
+		}
+		case 'arriving-asking':
+		case 'moving-asking': {
+			return {
+				state: { kind: 'beyond-asking', focused, month, asked: state.asked, on },
+				commands: [],
+				result: 'accepted',
+			};
+		}
+	}
+}
+
 export function brnCalendarFocusMissed<D, Cause>(
 	state: BrnCalendarState<D>,
 	context: BrnCalendarContext<D>,
@@ -86,8 +117,10 @@ export function brnCalendarFocusMissed<D, Cause>(
 		case 'pristine':
 		case 'resting':
 		case 'active':
+		case 'beyond':
 		case 'resting-asking':
 		case 'active-asking':
+		case 'beyond-asking':
 		case 'months':
 		case 'years':
 		case 'months-moving':
@@ -98,7 +131,8 @@ export function brnCalendarFocusMissed<D, Cause>(
 		case 'arriving-asking':
 		case 'moving':
 		case 'moving-asking': {
-			return settled(state, context, focus);
+			const on = outsideDay(context, focus);
+			return on === null ? settled(state, context, focus) : heldBeyond(state, on);
 		}
 	}
 }

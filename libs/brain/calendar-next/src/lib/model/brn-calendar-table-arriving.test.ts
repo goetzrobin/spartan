@@ -10,7 +10,7 @@ export const BRN_CALENDAR_TABLE_ARRIVING: Record<CalendarRowColumn, string> = {
 	'day-focused/same': 'active 2026-05-15 in 2026-05-01 | accepted | []',
 	'day-focused/stale-target':
 		'active 2026-05-14 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-14"}]',
-	'day-focused/other-month': 'resting 2026-05-15 in 2026-05-01 | accepted | []',
+	'day-focused/other-month': 'beyond 2026-05-15 in 2026-05-01 on 2026-06-02 | accepted | []',
 	'day-focused/month-held':
 		'active 2026-05-20 in 2026-05-01 | accepted | [{"type":"emit-focused-change","date":"2026-05-20"}]',
 	'day-focused/month-elsewhere':

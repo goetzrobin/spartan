@@ -93,6 +93,7 @@ export const BRN_CALENDAR_TABLE_STARTS = {
 	resting: { kind: 'resting', focused: day('2026-05-15'), month: day('2026-05-01') },
 	active: { kind: 'active', focused: day('2026-05-15'), month: day('2026-05-01') },
 	arriving: { kind: 'arriving', focused: day('2026-05-15'), month: day('2026-05-01') },
+	beyond: { kind: 'beyond', focused: day('2026-05-15'), month: day('2026-05-01'), on: day('2026-06-02') },
 	moving: { kind: 'moving', focused: day('2026-05-15'), month: day('2026-05-01'), from: day('2026-05-13') },
 	'resting-asking': {
 		kind: 'resting-asking',
@@ -111,6 +112,13 @@ export const BRN_CALENDAR_TABLE_STARTS = {
 		focused: day('2026-05-15'),
 		month: day('2026-05-01'),
 		asked: day('2026-06-20'),
+	},
+	'beyond-asking': {
+		kind: 'beyond-asking',
+		focused: day('2026-05-15'),
+		month: day('2026-05-01'),
+		asked: day('2026-06-20'),
+		on: day('2026-06-02'),
 	},
 	'moving-asking': {
 		kind: 'moving-asking',
@@ -149,6 +157,9 @@ export function calendarRowOf(state: BrnCalendarState<Date>): string {
 		case 'arriving': {
 			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)}`;
 		}
+		case 'beyond': {
+			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} on ${iso(state.on)}`;
+		}
 		case 'moving': {
 			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} from ${iso(state.from)}`;
 		}
@@ -158,6 +169,9 @@ export function calendarRowOf(state: BrnCalendarState<Date>): string {
 		case 'active-asking':
 		case 'arriving-asking': {
 			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} asked ${iso(state.asked)}`;
+		}
+		case 'beyond-asking': {
+			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} asked ${iso(state.asked)} on ${iso(state.on)}`;
 		}
 		case 'moving-asking': {
 			return `${state.kind} ${iso(state.focused)} in ${iso(state.month)} asked ${iso(state.asked)} from ${iso(state.from)}`;
