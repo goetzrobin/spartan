@@ -9,7 +9,7 @@ import {
 	hlmCalendarWithDigits,
 	type HlmCalendarNumerals,
 } from './hlm-calendar.numerals';
-import { hlmCalendarSystemNames } from './hlm-calendar.system';
+import { hlmCalendarSystemNames, hlmCalendarYearFirst } from './hlm-calendar.system';
 import type { HlmCalendarLabels, HlmCalendarTextSettings } from './hlm-calendar.token';
 
 const UTC = 'UTC';
@@ -119,12 +119,9 @@ export function hlmCalendarTexts<D>(sources: HlmCalendarTextSources<D>): HlmCale
 			system()?.caption(month) ??
 			formats().caption.format(Date.UTC(dates().getYear(month), dates().getMonth(month), 1)),
 		gridLabel: (month) => sources.labels()?.labelGrid?.(month, options(), dates()) ?? null,
-		yearFirst: computed(() => {
-			const parts = formats()
-				.caption.formatToParts(Date.UTC(REFERENCE_YEAR, 0, 1))
-				.map((part) => part.type);
-			return parts.includes('year') && parts.indexOf('year') < parts.indexOf('month');
-		}),
+		yearFirst: computed(
+			() => system()?.yearFirst ?? hlmCalendarYearFirst(formats().caption, Date.UTC(REFERENCE_YEAR, 0, 1)),
+		),
 		monthName: (month) =>
 			system()?.monthName(month) ?? formats().month.format(Date.UTC(REFERENCE_YEAR, dates().getMonth(month), 1)),
 		weekdayName: (weekday, width) => {
@@ -141,6 +138,7 @@ export function hlmCalendarTexts<D>(sources: HlmCalendarTextSources<D>): HlmCale
 			if (weekNumber === null) return '';
 			return (
 				sources.formatters()?.formatWeekNumber?.(weekNumber, options()) ??
+				system()?.number(weekNumber) ??
 				hlmCalendarFormatWeekNumber(weekNumber, options(), digits())
 			);
 		},

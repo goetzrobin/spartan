@@ -1840,7 +1840,7 @@ Maps onto the date adapter: BrnZonedDateAdapter through the timeZone input, with
 Maps onto the date adapter: a Buddhist calendar system, which we do not ship (we have Jalali).
 
 414. `rdp-414` **should render BE year with Thai digits in caption** (browser; missing feature)
-     `provideBuddhistDateAdapter` counts the years; helm still prints its texts in the Gregorian calendar.
+     The date adapter and the `calendar` setting print it; the test of this example is not ported yet.
 
 ## examples/BuddhistEn.test.tsx
 
@@ -2099,7 +2099,7 @@ Maps onto components: the DropdownMultipleMonths example renders DayPicker, whic
 Maps onto the date adapter: an Ethiopic calendar system, which we do not ship.
 
 475. `rdp-475` **should render ታህሳስ ፳፻፲፯** (browser; missing feature)
-     `provideEthiopicDateAdapter` does the date maths; helm still names months in the Gregorian calendar and prints no Ethiopic numbers.
+     The date adapter and the `calendar` setting print it; the test of this example is not ported yet.
 476. `rdp-476` **dropdown layout renders without crashing** (browser; missing feature)
      `provideEthiopicDateAdapter` and the `calendar` setting have the dropdowns; the test of this example is not ported yet.
 
@@ -2197,7 +2197,7 @@ Maps onto the date adapter: a Hebrew calendar system, which we do not ship.
 ### Hebrew example
 
 496. `rdp-496` **renders Hebrew caption with Hebrew locale defaults** (browser; missing feature)
-     `provideHebrewDateAdapter` does the date maths; helm still names months in the Gregorian calendar.
+     The date adapter and the `calendar` setting print it; the test of this example is not ported yet.
 497. `rdp-497` **renders every day in Tishri 5785** (browser; missing feature)
      `provideHebrewDateAdapter` has the days; the test of this example is not ported yet.
 
@@ -3044,7 +3044,7 @@ components: renders the calendar preset, which maps onto brn/hlm calendar-next d
 ### Buddhist DayPicker
 
 679. `rdp-679` **renders Thai month caption and Buddhist Era year by default** (browser; covered)
-     hlm-calendar-buddhist.react-day-picker.spec.ts: the same title. The app sets the locale, the numerals and the calendar; ours ships no preset with defaults.
+     hlm-calendar-buddhist.react-day-picker.spec.ts: the same title. The app sets the locale, the numerals and the calendar; ours ships no preset with defaults. Not ported: upstream also asserts `dir="ltr"` on the root (packages/buddhist/src/buddhist/index.test.tsx:12); ours sets `dir` only when the app does.
 680. `rdp-680` **renders English month caption with Latin digits when requested** (browser; covered)
      hlm-calendar-buddhist.react-day-picker.spec.ts: the same title.
 681. `rdp-681` **applies dateLib overrides after Buddhist defaults** (browser; covered)
@@ -3174,7 +3174,7 @@ maps onto the date adapter, but BrnDateAdapter has no format/numerals API, so th
 707. `rdp-707` **should format date** (unit; missing feature)
      Upstream prints the calendar's own year-month-day in `data-day` (packages/react-day-picker/src/DayPicker.tsx:753). How ours covers it is being decided with the text a form submits.
 708. `rdp-708` **should format Ethiopian month names correctly** (unit; covered)
-     hlm-calendar-ethiopic-texts.react-day-picker.spec.ts: the same title. Recorded difference: the month and year are the same; upstream prints " መጋቢት 6, 2016" for a day (packages/ethiopic/src/ethiopic/lib/format.test.ts:19), ours the order of Intl.
+     hlm-calendar-ethiopic-texts.react-day-picker.spec.ts: the same title. Recorded difference: the month and year are the same; for the token PPP upstream prints " መጋቢት 6, 2016" (packages/ethiopic/src/ethiopic/lib/format.test.ts:19), with a space before and a comma. Our day label has the weekday and the punctuation of Intl.
 709. `rdp-709` **should format time components correctly** (unit; covered)
      hlm-calendar-ethiopic-texts.react-day-picker.spec.ts: the same title. Recorded difference: upstream formats the time token "hh:mm a" (packages/ethiopic/src/ethiopic/lib/format.test.ts:22); our calendar prints no time of day.
 710. `rdp-710` **should format full date with Ethiopian day names** (unit; covered)
@@ -3446,9 +3446,9 @@ neither directly: calendar-next has no locale objects. The helm locale input is 
 780. `rdp-780` **falls back to en-US structures for distance/relative/match** (unit; not applicable)
      formatDistance/formatRelative/match are date-fns Locale structures the calendar never uses; BrnCalendarI18n has no counterpart.
 781. `rdp-781` **exposes DayPicker labels** (unit; covered)
-     hlm-calendar-ethiopic-texts.react-day-picker.spec.ts: the same title. Recorded difference: upstream ships Amharic labels (packages/ethiopic/src/locale/am-ET.test.ts:46); ours are English until the app sets the `labels` input.
+     hlm-calendar-ethiopic-texts.react-day-picker.spec.ts: the same title. Recorded difference: upstream ships Amharic labels (packages/ethiopic/src/locale/am-ET.test.ts:46); ours are English until the app sets the `labels` input. Upstream also has a labelWeekday function; ours takes the names from Intl.
 782. `rdp-782` **labelDayButton prefixes today label in Amharic** (unit; covered)
-     hlm-calendar-ethiopic-texts.react-day-picker.spec.ts: the same title. The app sets the Amharic text with the `labels` input.
+     hlm-calendar-ethiopic-texts.react-day-picker.spec.ts: the same title. Recorded difference: upstream ships the text (packages/ethiopic/src/locale/am-ET.test.ts:52); with ours the app sets it with the `labels` input, as the test does.
 
 # react-day-picker Hebrew calendar
 

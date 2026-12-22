@@ -14,7 +14,7 @@ export type HlmCalendarNavLayout = 'around' | 'after';
 export type HlmCalendarWeekdayFormat = 'two-letters' | 'narrow' | 'short';
 
 /** The calendar the texts are named in. It goes with the date adapter that counts in the same calendar. */
-export type HlmCalendarSystem = 'gregory' | 'buddhist' | 'ethiopic' | 'hebrew' | 'islamic-umalqura';
+export type HlmCalendarSystem = 'gregory' | 'buddhist' | 'ethiopic' | 'hebrew';
 
 export interface HlmCalendarText {
 	/** A label, native selects for the month, the year or both, or a button that opens the year and month views. */

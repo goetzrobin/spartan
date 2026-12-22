@@ -98,7 +98,7 @@ describe('Ethiopic DayPicker', () => {
 });
 
 describe('format', () => {
-	it('should format Ethiopian month names correctly: the day comes in the order of Intl [rdp-708]', async () => {
+	it('should format Ethiopian month names correctly: the day has the punctuation of Intl [rdp-708]', async () => {
 		await show({});
 		expect(caption()).toHaveAccessibleName('መጋቢት 2016');
 		expect(today()).toHaveAccessibleName('ዓርብ፣ መጋቢት 6 2016');
@@ -126,8 +126,8 @@ describe('format', () => {
 	});
 
 	it('should preserve whitespace around year tokens: a year has none [rdp-712]', async () => {
-		await show({ captionLayout: 'dropdown' });
-		expect(shownYear()).toMatch(/^2016$/);
+		await show({ locale: 'en-US' });
+		expect(today().getAttribute('aria-label')).toMatch(/, 2016$/);
 	});
 
 	it('should format in English when enUS locale is passed [rdp-713]', async () => {

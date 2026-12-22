@@ -11,7 +11,7 @@ interface Shown {
 	readonly calendar: HlmCalendarSystem | undefined;
 	readonly locale: string;
 	readonly month: Date;
-	readonly timeZone?: string;
+	readonly timeZone: string | undefined;
 }
 
 const show = (shown: Shown, providers: Provider[], captionLayout = 'label') =>
@@ -20,7 +20,7 @@ const show = (shown: Shown, providers: Provider[], captionLayout = 'label') =>
 		{
 			imports: [...HlmCalendarImports],
 			providers,
-			componentProperties: { timeZone: undefined, ...shown, captionLayout },
+			componentProperties: { ...shown, captionLayout },
 		},
 	);
 
@@ -29,12 +29,12 @@ const optionsOf = (name: string): readonly (string | undefined)[] =>
 
 describe('the calendar setting of hlm-calendar', () => {
 	it('names the months of the Gregorian calendar when it is not set', async () => {
-		await show({ calendar: undefined, locale: 'en-US', month: new Date(2024, 11, 1) }, []);
+		await show({ calendar: undefined, locale: 'en-US', month: new Date(2024, 11, 1), timeZone: undefined }, []);
 		expect(screen.getByRole('grid')).toHaveAccessibleName('December 2024');
 	});
 
 	it('takes the calendar from the config', async () => {
-		await show({ calendar: undefined, locale: 'en-US', month: new Date(2024, 11, 1) }, [
+		await show({ calendar: undefined, locale: 'en-US', month: new Date(2024, 11, 1), timeZone: undefined }, [
 			provideBuddhistDateAdapter(),
 			provideHlmCalendarConfig({ calendar: 'buddhist' }),
 		]);
@@ -42,7 +42,7 @@ describe('the calendar setting of hlm-calendar', () => {
 	});
 
 	it('lets the input win over the config', async () => {
-		await show({ calendar: 'hebrew', locale: 'en-US', month: new Date(2024, 9, 3) }, [
+		await show({ calendar: 'hebrew', locale: 'en-US', month: new Date(2024, 9, 3), timeZone: undefined }, [
 			provideHebrewDateAdapter(),
 			provideHlmCalendarConfig({ calendar: 'buddhist' }),
 		]);
@@ -57,7 +57,7 @@ describe('the calendar setting of hlm-calendar', () => {
 	] as const)(
 		'names a day of the %s calendar in %s without an era',
 		async (calendar, locale, month, provider, name) => {
-			await show({ calendar, locale, month }, [provider]);
+			await show({ calendar, locale, month, timeZone: undefined }, [provider]);
 			expect(screen.getByRole('button', { name })).toBeInTheDocument();
 		},
 	);
@@ -103,5 +103,40 @@ describe('the calendar setting of hlm-calendar', () => {
 		const shown = timeZone === 'Etc/GMT+12' ? 'Elul 5784' : 'Tishri 5785';
 		expect(screen.getByRole('grid')).toHaveAccessibleName(shown);
 		expect(screen.getByRole('button', { name: 'Thursday, 1 Tishri 5785' })).toBeInTheDocument();
+	});
+
+	it.each([
+		['hu', provideHebrewDateAdapter(), 'hebrew', new Date(2024, 9, 3), '5785. Tisri'],
+		['ru', provideBuddhistDateAdapter(), 'buddhist', new Date(2024, 11, 1), 'декабрь 2567 г.'],
+		['tr', provideBuddhistDateAdapter(), 'buddhist', new Date(2024, 11, 1), 'Aralık 2567'],
+	] as const)(
+		'drops the era and keeps the rest of the caption in %s',
+		async (locale, provider, calendar, month, name) => {
+			await show({ calendar, locale, month, timeZone: undefined }, [provider]);
+			const texts = [...document.querySelectorAll('[brnCalendarLabel]')].map((label) => label.textContent?.trim());
+			expect(texts).toEqual([name]);
+			for (const day of document.querySelectorAll('button[data-brn-calendar-day]')) {
+				expect(day.getAttribute('aria-label')).toMatch(/^\S.*\S$/);
+			}
+		},
+	);
+
+	it('throws when the date adapter counts in another calendar', async () => {
+		await expect(
+			show({ calendar: 'hebrew', locale: 'en-US', month: new Date(2024, 9, 20), timeZone: undefined }, []),
+		).rejects.toThrow(/^The date adapter does not count in the calendar "hebrew"\..*Fix: provide the date adapter/);
+	});
+
+	it('prints the week numbers in Ethiopic numbers too, whatever digits the locale has', async () => {
+		await render(
+			`<hlm-calendar calendar="ethiopic" locale="ar-EG" numerals="geez" showWeekNumber [month]="month" [today]="month" />`,
+			{
+				imports: [...HlmCalendarImports],
+				providers: [provideEthiopicDateAdapter()],
+				componentProperties: { month: new Date(2023, 8, 12) },
+			},
+		);
+		expect(screen.getAllByRole('rowheader')[0]?.textContent?.trim()).toBe('፩');
+		expect(screen.getByRole('grid')).toHaveAccessibleName(/፳፻፲፮/);
 	});
 });
