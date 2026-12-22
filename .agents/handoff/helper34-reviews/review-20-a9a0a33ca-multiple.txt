@@ -1,0 +1,110 @@
+explicit-state: changes needed
+
+I reviewed 93c020a2e and a9a0a33ca by reading only; nothing was run. "Confirmed" means I traced it through the committed code. There is no blocker. The multiple mode does what the accepted design says, except for finding 1. No later commit up to 53d353a65 changes the reviewed source files; only two brain specs were added.
+
+## Findings
+
+Short paths are under `libs/brain/date-picker-next/src/lib/`.
+
+**1. should fix, confirmed: closeOnSelect closes on presses that do not reach maxSelected**
+- Where: `brn-date-picker-selection.ts:171-173` and `brn-date-picker-parts.ts:69-74`. Checklist items 2 and 3.
+- Hidden state: "whether this press added the last date". `brnDatePickerCompletes` ignores `before` for `multiple` and only tests `after.value.length >= after.max`. So `pick-kept` and `pick-settled` carry `completes: true` when nothing was completed.
+- Sequence A:
+  - Use `closeOnSelect minSelected="2" maxSelected="2"` with [15, 17], and open the popup.
+  - Press 15 to swap it. The calendar refuses because of the minimum and sends `report-kept`, then `selectionKept`, with 2 >= 2.
+  - The popup closes and nothing changed.
+  - 1.x stayed open: `selectDate` in `brn-calendar-multiple.ts` returns before it sets anything.
+- Sequence B:
+  - Use max 2 with three dates, given by the owner or typed with `outOfRange: 'accept'`.
+  - Press one date to remove it. 3 becomes 2, `completes` is true, and the popup closes on a removal.
+- Fix: for `multiple`, return true only when `after` is full and holds a day that `before` does not. For a kept press, decide on purpose. `required maxSelected="1"` could keep closing, as single mode does. Add both sequences to `brn-date-picker-selection.spec.ts:144`, which only tests a removal that goes below the maximum.
+
+**2. should fix, confirmed: the type of `value` got wider, and the migration advice does not compile**
+- Where: `brn-date-picker.ts:128,133`. `BrnDatePicker.value` was `D | null` and is now `D | readonly D[] | BrnCalendarRange<D> | null`, in every mode.
+- What goes wrong:
+  - Single-mode code such as `const d: Date | null = picker.value()` no longer type-checks.
+  - The row `multi-format-dates` says to write "3 days" in the trigger "from picker.value()". `picker.value().length` is a type error.
+  - Cast away, it still throws before the first pick, because the value is then `null` and not `[]`.
+- The note of `multi-component` ("an empty list when nothing is picked") is also wrong for that first state.
+- Fix: expose a typed list, for example `dates: Signal<readonly D[]>` from `brnDatePickerDates(selection())`, and name it in both rows. Correct the note: `null` until something is given or picked, `[]` after a removal or clear.
+
+**3. should fix, confirmed: null and [] count as different empty values, so a field stays dirty**
+- Where: `brn-date-picker.ts:33` (`empty: null`) against `brnDatePickerEmptyValue('multiple')` = `[]`. The comparison is in `field-next/src/lib/model/brn-field-steps.ts:80` with `brnFieldValuesEqual(null, [])`, which is false.
+- Sequence: a `mode="multiple"` picker without a default in a `brnField` (no Angular forms). Pick 15, then press 15 again. The value is `[]`, the initial value was `null`, so the field is dirty and `required` becomes `enforced`. In single mode the same steps end clean.
+- Filled, placeholder, native required, clear and submitted data treat both values the same, which is right.
+- Fix: use one empty value per mode at the control boundary, or report the initial empty value to the field as `[]` in multiple mode. calendar-next has the same options, so fix both together.
+
+**4. should fix, confirmed: missing migration rows**
+- `date-picker-1x.json`, `multi-component` and `multi-input-component`, only cover the elements.
+- Not mentioned anywhere: the classes `HlmDatePickerMulti` and `HlmDateMultiInput` (imports, `viewChild(HlmDatePickerMulti)`), the export names `hlmDatePickerMulti` and `hlmDateMultiInput`, and `HLM_DATE_PICKER_MULTI_VALUE_ACCESSOR`.
+- `#p="hlmDatePickerMulti"` fails to compile after the rename the row asks for.
+- Fix: name them in the two rows, or add a symbol row. The other multi rows match the 1.x code.
+
+**5. should fix, confirmed: a separator of only spaces breaks on a stray space**
+- Where: `brn-date-picker-selection.ts:77-79,133`. The whole text is not trimmed before the split.
+- Sequence: `editSeparator=" "`, type `15/06/2024 ` with a trailing space (phone keyboards add one), then blur. The parts are `['15/06/2024', '']`, so the text is refused and the dates already held are emptied. A leading or double space does the same.
+- Fix: split `text.trim()`. For a separator of only spaces, also drop empty parts, or do not allow such a separator.
+- A trailing `, ` with the default separator is refused too, but a test and the row state that on purpose.
+
+**6. note, confirmed: a value of the wrong shape cannot be cleared from the field**
+- Where: `brn-date-picker-values.ts:41`, with `committed` and `clear-pressed` in `model/brn-date-picker-text-steps.ts:30,204`.
+- Sequence: a form control holds a `Date`, and `mode` changes from single to multiple (or it was wrong from the start).
+  - The picker shows the placeholder, and FormData and `brnForm` submit nothing.
+  - `brnCalendarValueFilled` says filled, and the form control keeps the `Date`.
+  - The clear button is hidden. An invalid or emptied text proposes nothing because `context.value` is null. Only a pick or a valid text repairs it.
+- Fix: propose the empty value when the raw value is filled but does not fit the mode. Or document that the owner must change the value together with the mode.
+
+**7. note, confirmed: single mode changed in two small ways**
+- `brn-date-picker-selection.ts:94`: `parse` now gets trimmed text in single mode too. ` 15/06/2024 ` was refused by a strict `parse` and is now taken. A text of only spaces now calls `parse('')`, which was never called before.
+- `brn-date-picker-input.ts:119`: in dev mode `editFormat` is called once with "now" at the first render, also in single mode, where the check cannot fail.
+- Fix: return early for `single` in `checkEditFormat`. Keep the trim if it is wanted, but test it and add it to the `parse-date` row.
+- I found no other difference in single mode: equality, submitted value, hidden input, limits and closing.
+
+**8. note, confirmed: stale status text**
+- `tools/parity/roadmap.json:116` and `PARITY.md:39` still say "date-picker-next with one date; several dates, a range and the month-year picker are open".
+
+**9. note, confirmed: minSelected does not stop a user who picks too few**
+- With `minSelected="2"`, one picked day is a valid value, while the same day typed is refused. Clear and an emptied text also go below the minimum.
+- This follows the calendar and 1.x, but the row `multi-selection-limits` ("They limit the picked and the typed dates") promises more. One sentence there is enough.
+
+**10. note: range code is already exported**
+- `src/index.ts` exports all of `brn-date-picker-selection.ts`, with range branches that `BrnDatePickerMode` cannot reach. The branches have unit tests. Consider exporting only the mode and separator types and the error text until the range step.
+
+## Tests
+
+- **Would they fail without the change?** Yes for the new brain specs, the zone test and the e2e test: they need lists, two submitted values, or a popup that stays open.
+- **Would pass in single mode too:** `old-dp-38`, `old-dp-23`, `old-dp-25` and `old-dp-26` in `hlm-date-picker-multiple.1x.spec.ts`. They do not prove the multiple mode; `old-dp-22` and `old-dp-24` do.
+- **No test in multiple mode for:**
+  - reactive forms and reset
+  - a mode that changes at run time, or a value of the wrong shape
+  - `disabled` and the `form` attribute on the list of hidden inputs
+  - a pick while text is half typed
+  - the accessible name of the trigger
+  - an owner that ignores a pick (only a cancelled typed text is tested)
+- The `Multiple` story is only covered by the accessibility check. Its interaction (three days, one taken back) has no browser test.
+
+## Checked, no fault found
+
+- **Typed text:** duplicates count once and before the limits; the typed order is kept; one bad part refuses the whole text; ISO dates split at ` - `.
+- **Separators:** the separator error is thrown at the first render of the text field.
+- **Limits:** `outOfRange: 'accept'` takes too few and too many dates.
+- **Forms:** names, `disabled`, `form` and required on the hidden inputs follow select-next and combobox-next. The main input has no name in multiple mode, so nothing is submitted twice.
+- **Time zone:** each date is converted and compared in the zone.
+- **Screen reader:** the trigger is labelled by the label plus the full list, and the grid is `aria-multiselectable`.
+
+## Checklist
+
+1. Stored state outside the model: none found. `BrnDatePickerValues` holds only computed values.
+2. Re-derived modes: finding 1, `brn-date-picker-selection.ts:171-173`.
+3. Untrue events: finding 1. `pick-kept` and `pick-settled` carry `completes: true` for a press that completed nothing (`brn-date-picker-parts.ts:71,90`).
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. Both `incomplete` columns are in all rows, there is no `default:`, and no state has an optional field.
+6. Coordination outside a model: none found.
+7. Ratchet: no number went up and no rule was weakened. `a11y-baseline.json` gained two new stories at 0, and the parity `done` count went from 924 to 930.
+
+## Not checked
+
+- I ran no test, build, type check, lint, ratchet or browser, so the type errors in finding 2 come from reading the types.
+- I did not compare the generated `migrating-to-2.data.ts` and test pages with their sources line by line.
+- I did not check real browser autofill or a real screen reader.
+- I read the range branches only as far as they touch the multiple mode.

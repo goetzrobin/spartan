@@ -87,7 +87,9 @@ A `brnDatePickerCalendar` belongs in the popup: outside it, it takes no focus wh
 in the adapter of the app, so a function that converts to the time zone itself would do it twice. Say so in the docs page
 of the date picker when it is written.
 
-1. The date picker's multiple and range modes: `old-dp-22` to `31`, `38`, `39`. The lead accepted the design:
+1. The date picker's range mode: `old-dp-27` to `31`, `39`. `mode="multiple"` is done. Known there: a value that does not fit the mode (a `Date` after
+   a switch to multiple) shows the placeholder and stays until a pick or a valid text, so an app changes both together;
+   and a `brnField` counts `null` and `[]` as different values, as with the select and the combobox (helper31). The lead accepted the design:
    `mode`, `minSelected`, `maxSelected`, values as the calendar has them, formats and `parse` of ONE date in every
    mode, joined with `displaySeparator` and `editSeparator`.
    The alternative, so it can be reversed: `displayFormat`, `editFormat` and `parse` take the whole value.
