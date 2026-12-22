@@ -1,6 +1,12 @@
 import { type Signal, computed, isDevMode, signal } from '@angular/core';
 import type { BrnHoverGlue } from './brn-popover-hover';
 import type { BrnPopoverInline } from './brn-popover-inline';
+import {
+	type BrnRegisteredTrigger,
+	brnTriggerHolders,
+	brnWithRenamedTrigger,
+	brnWithTrigger,
+} from './brn-popover-registered-triggers';
 import { brnPopoverActiveTrigger, brnPopoverAnchorTrigger } from './model/brn-popover-derived';
 import {
 	type BrnPopoverEvent,
@@ -35,11 +41,6 @@ export interface BrnHandleRegistration {
 	readonly unregister: () => void;
 }
 
-interface BrnRegisteredTrigger<Payload> {
-	readonly id: BrnTriggerId;
-	readonly trigger: BrnHandleTrigger<Payload>;
-}
-
 interface BrnLoosePayloads<Payload> {
 	readonly removed: { readonly id: BrnTriggerId; readonly payload: Payload | undefined } | null;
 	readonly program: { readonly target: BrnHandleTarget; readonly payload: Payload } | null;
@@ -47,10 +48,8 @@ interface BrnLoosePayloads<Payload> {
 
 export class BrnPopoverHandle<Payload = unknown> {
 	/** Every registered trigger in the order of registration, also two that use the same id. */
-	private readonly _registered = signal<readonly BrnRegisteredTrigger<Payload>[]>([]);
-	private readonly _triggers = computed<ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>>>(
-		() => new Map(this._registered().map(({ id, trigger }) => [id, trigger])),
-	);
+	private readonly _registered = signal<readonly BrnRegisteredTrigger<BrnHandleTrigger<Payload>>[]>([]);
+	private readonly _triggers = computed(() => brnTriggerHolders(this._registered()));
 	private readonly _attached = signal<readonly BrnHandleTarget[]>([]);
 	private readonly _renames = new Map<BrnHandleTrigger<Payload>, BrnTriggerId>();
 	private _beforeRenames: ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>> | null = null;
@@ -58,6 +57,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 	private readonly _loose = signal<BrnLoosePayloads<Payload>>({ removed: null, program: null });
 
 	public readonly triggers = this._triggers;
+	public readonly elements = computed(() => this._registered().map(({ trigger }) => trigger.element));
 	public readonly target = computed(() => this._attached().at(-1) ?? null);
 	public readonly isOpen = computed(() => this.target()?.api.state().kind === 'open');
 	private readonly _active = computed(() => {
@@ -113,7 +113,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 	}
 
 	public registerTrigger(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
-		this._registered.update((registered) => [...registered, { id, trigger }]);
+		this._registered.update((registered) => brnWithTrigger(registered, id, trigger));
 		this.target()?.send({ type: 'trigger-mounted', trigger: id }, null);
 		return this._registration(id, trigger);
 	}
@@ -150,9 +150,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 
 	private _rename(from: BrnTriggerId, to: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
 		if (from === to) return this._registration(to, trigger);
-		this._registered.update((registered) =>
-			registered.map((each) => (each.trigger === trigger ? { id: to, trigger } : each)),
-		);
+		this._registered.update((registered) => brnWithRenamedTrigger(registered, to, trigger));
 		this.target()?.send({ type: 'trigger-mounted', trigger: to }, null);
 		return this._registration(to, trigger);
 	}
@@ -196,7 +194,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 	private _unregister(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): void {
 		const before = this._triggers();
 		this._registered.update((registered) => registered.filter((each) => each.trigger !== trigger));
-		if (before.get(id) !== trigger || this._triggers().has(id)) return;
+		if (before.get(id) !== trigger) return;
 		this._startBatch(before);
 		this._removals++;
 		this._loose.update((loose) => ({ ...loose, removed: { id, payload: trigger.payload() } }));

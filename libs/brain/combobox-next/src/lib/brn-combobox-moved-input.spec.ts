@@ -43,7 +43,7 @@ class MovedInputHost {
 class TwoTriggersHost {}
 
 it.each(['one', 'two'])(
-	'trigger %s of two without an id opens the popup and leaves the id to the input',
+	'trigger %s of two without an id opens and closes the popup and leaves the id to the input',
 	async (id) => {
 		const fixture = TestBed.createComponent(TwoTriggersHost);
 		await settle(fixture);
@@ -52,6 +52,11 @@ it.each(['one', 'two'])(
 
 		await userEvent.click(get(id));
 		await until(fixture, () => expect(get(id).getAttribute('aria-expanded')).toBe('true'));
+		await settle(fixture);
+		await userEvent.click(get(id));
+		await until(fixture, () => expect(get(id).getAttribute('aria-expanded')).toBe('false'));
+		await settle(fixture);
+		expect(get(id).getAttribute('aria-expanded')).toBe('false');
 	},
 );
 

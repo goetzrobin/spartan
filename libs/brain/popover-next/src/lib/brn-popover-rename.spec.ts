@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { BrnPopoverImports } from '../index';
+import { By } from '@angular/platform-browser';
+import { BrnPopover, BrnPopoverImports } from '../index';
 import { createBrnPopoverHandle } from './brn-popover-handle';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
@@ -87,6 +88,20 @@ describe.each(brnChangeDetectionModes)('BrnPopover trigger reused for another ro
 		popup()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 		await settle(fixture);
 		expect(document.activeElement).toBe(button);
+	});
+
+	it('hears of no other payload for the open row when the list scrolls down', async () => {
+		const fixture = TestBed.createComponent(RecycledRows);
+		await settle(fixture);
+		await press(fixture, slot(1));
+		expect(popup()?.textContent?.trim()).toBe('Row b');
+		const send = vi.spyOn(fixture.debugElement.query(By.directive(BrnPopover)).injector.get(BrnPopover), 'send');
+		fixture.componentInstance.offset.set(1);
+		await settle(fixture);
+
+		const heard = send.mock.calls.map(([event]) => event);
+		expect(heard.some((event) => event.type === 'trigger-mounted')).toBe(true);
+		expect(heard).not.toContainEqual({ type: 'payload-changed', trigger: 'edit-b' });
 	});
 
 	it('close: reusing the button for another row closes the popup', async () => {

@@ -63,7 +63,7 @@ This file records the state of the select work for whoever continues it. `pnpm p
 - `claude/helper32-select-wheel-test` (`dc0ce8fa`): the 1.x wheel test waits for the list to move. For the lead.
 - Round 9, on main 13e884fc: 43 ng-primitives traces that need neither the filter nor virtual scrolling
   (`*.ngp.spec.ts`), parity 629 of 885; the id of the root is on the trigger alone; five corrected migration rows and a
-  new one (`root-id`). Reviews 8 to 16 are in `helper32-reviews/`. Open from
+  new one (`root-id`). Reviews 8 to 17 are in `helper32-reviews/`. Open from
   review 9: no server-rendering test for the root id; `[attr.id]` on the root is not the `id` input. Left open on purpose: a text field in the popup loses its
   keys to the typeahead, as in Base UI (ngsel-28).
 - Next, each waits for something on main:
@@ -76,13 +76,15 @@ This file records the state of the select work for whoever continues it. `pnpm p
      Autocomplete has the same gap: its input, trigger and clear button keep the old id when the root id changes.
      Open, older than this unit, in helper30's queue: `ownerRenamed()` reports one trigger, the owner of an open or
      closing popover or the removed one it remembers. Not reported: a rename while closed or suspended, `fallback` and
-     a waiting request, and a trigger that renames ITSELF while closing. It needs one event with all pairs.
+     a waiting request, and a trigger that renames ITSELF while closing or while the popup is open without a trigger. It needs one event with all pairs.
+     Open, older: when a list that reuses its elements scrolls back up, the open row gets a `payload-changed` with the
+     payload of another row, because a trigger reports its payload before its new id (review 17, finding 1).
      Intended: a trigger that takes the id of the open one before that one is removed takes the popup.
      Not documented, a guess of helper30 and me: the scroll listener of `scrollBehavior: 'close'` waits one frame so
      that scrolling caused by the opening does not close the popup. `brn-select-scroll-close.spec.ts` pins the frame.
   2. Filterable select (sel-1 to 75, 552, 553), after helper29 moves filter-next's model to core/pure (32e6e725).
      Agreed with helper29: one `focus` union, `roving` or `virtual` (nests `BrnFilterLive`), fixed by the root
-     directive `brnSelectFilterProvider` (name decided by the owner); filter events arrive as one wrapped event; the select
+     directive `brnSelectFilterProvider` (the owner's name, passed on by the lead on 22 December); filter events arrive as one wrapped event; the select
      keeps its own entries and derives the filter's item and lifecycle events. I add `item-pressed` to the filter
      model. Inputs are `query`, items are hidden and not removed (both accepted by the owner, record as differences).
   3. Then ng-primitives.
