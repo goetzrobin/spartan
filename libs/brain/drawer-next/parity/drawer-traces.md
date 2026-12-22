@@ -19,20 +19,26 @@ Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser
 
 A family (`it.each`, `describe.for`) is one line.
 
-Differences from Base UI, each with a test of what we do in `brn-drawer-differences.spec.ts`:
+Four rules of a drag that no upstream test covers follow Base UI, each with a test in
+`brn-drawer-threshold-release.spec.ts` (model and browser):
 
-- A horizontal drawer with snap points dismisses once the drag ends past half the popup. Base UI cancels that dismissal
-  on any backward move, but only when the first move that took the axis was already 10px or more
-  (`useSwipeDismiss.ts:114-124`, `687-702`), until the drag moves forward past the threshold again. The same drag would then close or stay open by how often the pointer
-  reports, so ours goes by where the drag ends.
-- A down or up drawer whose snap points are all invalid dismisses only toward its swipe direction. Base UI takes both
-  directions as soon as snap points are listed (`DrawerViewport.tsx:146-149`), so a down drawer closes when it is pulled
-  up. Without a usable snap point there is nothing to move to on the other side, so ours closes only toward its swipe
-  direction.
-- A drag of such a drawer that never took its axis dismisses past half the popup. Base UI keeps its 40px default there
-  (`useSwipeDismiss.ts:34`, `185-188`, `446-452`). Ours keeps one threshold for every drag of a drawer.
-- An up drawer resists an overdrag past its fully open edge like a down one. Base UI resists it only for down
-  (`DrawerViewport.tsx:300`). The two are mirror images, and without it an up drawer leaves its edge.
+- A horizontal drawer with snap points stays open when the drag turned back, if the first move that took the axis was
+  10px or more ahead of the travel since the turn, until the drag moves forward past the threshold again
+  (`useSwipeDismiss.ts:100-124`, `669-702`). A left drawer closes all the same, unless the drag is a touch that a scroller yielded: its
+  first move, without travel, already counts as one to the left (`useSwipeDismiss.ts:682-689`).
+- A down or up drawer whose snap points are all invalid dismisses in both directions (`DrawerViewport.tsx:146-149`).
+- A drag of such a drawer that never took its axis dismisses past 40px (`useSwipeDismiss.ts:34`, `185-188`, `446-452`).
+- Only a down drawer resists an overdrag past its fully open edge (`DrawerViewport.tsx:300`).
+
+None of the four has a migration row: they need snap points, and the 1.x drawer has none (`libs/brain/drawer/src/lib/brn-drawer.ts`,
+`brn-drawer-handle.ts`: its only distance is `closeThreshold`). This command replays 300,000 random drags through the
+model and through Base UI's own helpers and prints the number of mismatches, 0 when it was written, with a few examples.
+It leaves out fast flicks, the release of a vertical drawer with valid snap points and a popup resized during a drag:
+
+```bash
+pnpm exec esbuild .agents/handoff/helper36-engine-tests/drawer-drag-replay.ts.txt --bundle --platform=node \
+  --loader:.txt=ts --tsconfig=tsconfig.base.json --log-level=error | node
+```
 
 # Base UI drawer tests
 

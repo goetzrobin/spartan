@@ -1,0 +1,69 @@
+// Replays 300,000 random drags through the drawer model and through Base UI's own helpers, and prints the mismatches.
+// Not covered: fast flicks, vertical drawers with valid snap points (close or stay), a popup resized during a drag.
+import * as U from './drawer-drag-replay-upstream.ts.txt';
+import { nextBrnDrawerState } from '../../../libs/brain/drawer-next/src/lib/model/brn-drawer-steps';
+import { brnInitialDrawerState } from '../../../libs/brain/drawer-next/src/lib/model/brn-drawer-model';
+import { brnDrawerSwipeMovement } from '../../../libs/brain/drawer-next/src/lib/model/brn-drawer-derived';
+let seed=7; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+const pick=(a:any)=>a[Math.floor(rnd()*a.length)];
+function upstream(dir:any,snaps:any[],valid:boolean,active:number|null,size:number,baselineKind:string,press:any,path:any[]){
+  const has=snaps.length>0, dirs:any[]=[dir];
+  if(has&&(dir==='down'||dir==='up'))dirs.push(dir==='down'?'up':'down');
+  const base=Math.max(size*0.5,10);
+  let thr=dirs.length===1?base:40, start=press, bl=press, last=press, first=baselineKind==='first-move', intent:any, max=0, cancelled=false, off={x:0,y:0};
+  const hor=dir==='left'||dir==='right';
+  const mv:any[]=[];
+  for(const p of path){
+    const m={x:p.x-last.x,y:p.y-last.y}; last=p;
+    if(first){first=false;start=p}
+    bl=U.updateSwipeCancelBaseline(bl,p,m);
+    const dx=p.x-start.x,dy=p.y-start.y;
+    if(!intent){const c:any=Math.abs(dx)>=Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+      if(dirs.includes(c)){intent=c;max=U.getDisplacement(c,dx,dy);thr=base}}
+    else{const cur=U.getDisplacement(intent,p.x-bl.x,p.y-bl.y);
+      if(cur>thr)cancelled=false; else if(U.shouldCancelReverseSwipe(dirs,max,cur))cancelled=true}
+    const d=U.applyDirectionalDamping(dx,dy,dirs); off={x:hor?d.x:0,y:hor?0:d.y};
+    mv.push(dir==='down'&&has?{x:0,y:U.getSnapPointSwipeMovement(active??0,off.y)}:off);
+  }
+  let out;
+  if(!has){ if(!intent) out=undefined; else {const dd=U.getDisplacement(intent,off.x,off.y); out= dd<=0?false:dd>base;} }
+  else if(!hor&&size===0) out=false; 
+  else out=undefined;
+  if(out===undefined) out=!cancelled&&!!U.getDismissDirection(dirs,off.x,off.y,thr);
+  return {close:out,mv,off,cancelled};
+}
+let bad=0,n=0,closes=0,canc=0; const cover:any={};
+for(let i=0;i<300000;i++){
+  const dir=pick(['down','up','left','right']), hor=dir==='left'||dir==='right';
+  const mode=pick(['none','invalid',hor?'valid':'invalid','valid']); 
+  const size=pick([0,10,60,200,300]); const bk=pick(['first-move','press']);
+  const snaps=mode==='none'?[]:mode==='invalid'?['none']:['100px','200px'];
+  const def=pick([null,mode==='valid'?'100px':null]);
+  const ctx:any={swipeDirection:dir,snapPoints:snaps,defaultSnapPoint:def,snapToSequentialPoints:false,swipeEnabled:true};
+  const press={x:0,y:0}; const len=1+Math.floor(rnd()*6); const path:any[]=[]; let p=press;
+  const st=()=>pick([0,0,1,-1,5,-5,9,10,-9,-10,30,-30,41,-41,60,-60,100,-100,150,-150]);
+  for(let k=0;k<len;k++){p={x:p.x+st(),y:p.y+(rnd()<.6&&hor?0:st())};if(!hor&&rnd()<.5)p={x:path.length?path[path.length-1].x:0,y:p.y};path.push(p)}
+  let s:any=brnInitialDrawerState({kind:'unset'},ctx);
+  const send=(e:any)=>{s=nextBrnDrawerState(s,e,ctx).state};
+  send({type:'measured',layout:{popupHeight:size,popupWidth:size,viewportHeight:400,rootFontSize:16}});
+  const src={kind:'pointer',pointerId:1};
+  send({type:'swipe-pressed',baseline:bk,source:src,pointer:{clientX:0,clientY:0,time:1}});
+  const mv:any[]=[]; path.forEach((q,k)=>{send({type:'swipe-moved',source:src,pointer:{clientX:q.x,clientY:q.y,time:10000*(k+1)}});mv.push(brnDrawerSwipeMovement(s,ctx))});
+  const rev=s.reversal;
+  send({type:'swipe-released',source:src,time:900000});
+  const active=mode==='valid'&&def&&size>0?size-Math.min(100,size):null;
+  const u=upstream(dir,snaps,mode==='valid',active,size,bk,press,path);
+  const ours=s.kind==='dismissing'; n++;
+  const relOK=(mode==='valid'&&!hor)||u.close===ours;
+  const mvOK=u.mv.every((a:any,k:number)=>Math.abs(a.x-mv[k].x)<1e-6&&Math.abs(a.y-mv[k].y)<1e-6);
+  const after=!ours||(Math.abs(brnDrawerSwipeMovement(s,ctx).y-u.off.y)<1e-6&&Math.abs(brnDrawerSwipeMovement(s,ctx).x-u.off.x)<1e-6);
+  const revOK=(rev==='reversed')===u.cancelled;
+  const key=dir+'/'+mode; cover[key]??={n:0,close:0,cancel:0,size0close:0}; cover[key].n++; if(u.close)cover[key].close++; if(u.cancelled)cover[key].cancel++; if(ours&&size===0)cover[key].size0close++;
+  if(!relOK||!mvOK||!after||!revOK){if(bad++<6)console.log({dir,mode,size,bk,def,path:JSON.stringify(path),u:u.close,ours,relOK,mvOK,after,revOK})}
+}
+console.log({n,bad});console.table(cover);
+for(const [d,t] of [['right',[0,150,120]],['left',[0,-150,-120]]] as any){
+ for(const bk of ['first-move','press']){
+ const r=upstream(d,['100px'],true,null,200,bk,{x:0,y:0},t.map((x:number)=>({x,y:0})));console.log(d,bk,t,'upstream close',r.close)}}
+console.log('press/first-move gap',upstream('right',['100px'],true,null,200,'first-move',{x:0,y:0},[30,150,140].map(x=>({x,y:0}))).close);
+console.log('left press no zero',upstream('left',['100px'],true,null,200,'press',{x:0,y:0},[-150,-120].map(x=>({x,y:0}))).close);
