@@ -143,6 +143,13 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     open reports nothing, because `program-close` is dropped while closed (`model/brn-popover-closed.ts`).
     Tell the lead whether the owed close reports of round 6 cover it.
 15. For the required `press` on `item-press`: `brn-select-item.ts` has two senders, `onClick` and `onKeyDown`.
+16. From helper33 (two red tests in its handoff on `claude/helper33-combobox`):
+    - `owner-open` carries the trigger that opened (`BrnTriggerId | null`), as `program-open` does. Without
+      it a combobox opened with ArrowDown takes the first registered cell. Design note to the lead first:
+      table rows, who sends it, Base UI evidence.
+    - `_focusBeside` in `brn-popover-focus-mover.ts` treats a missing index (-1) as the start of the page, so
+      Tab lands on the first tabbable element. Red test first.
+    - Optional: one exported helper for "is the focus on the popup's edge" (`brn-popover-parts.ts`).
 
 ## Gotchas
 
