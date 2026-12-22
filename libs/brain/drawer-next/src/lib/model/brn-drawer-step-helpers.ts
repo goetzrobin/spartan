@@ -213,14 +213,18 @@ export function dismissedFrom(
 	};
 }
 
-export function restored(state: Dismissing | Awaiting, context: BrnDrawerContext): BrnDrawerStep {
-	if (context.snapPoints.length === 0) {
-		return { state: rest(state), commands: [] };
+export function restored(state: Dismissing | Awaiting): BrnDrawerStep {
+	switch (state.snapEffect.kind) {
+		case 'kept': {
+			return { state: rest(state), commands: [] };
+		}
+		case 'cleared': {
+			return {
+				state: rest(state, choose(state.snap, state.snapEffect.restore)),
+				commands: [snapChange({ kind: 'swipe-refused', value: state.snapEffect.restore })],
+			};
+		}
 	}
-	return {
-		state: rest(state, choose(state.snap, state.restore)),
-		commands: [snapChange({ kind: 'swipe-refused', value: state.restore })],
-	};
 }
 
 export function press(

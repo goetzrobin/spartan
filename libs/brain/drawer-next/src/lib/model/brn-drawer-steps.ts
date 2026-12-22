@@ -1,4 +1,3 @@
-import { brnPx } from '@spartan-ng/brain/core/pure';
 import {
 	type BrnDrawerDragging,
 	brnDrawerActiveResolved,
@@ -8,12 +7,12 @@ import {
 } from './brn-drawer-derived';
 import { awaiting, dismissed, dismissing } from './brn-drawer-dismiss-steps';
 import {
-	type BrnDrawerPoint,
+	BRN_DRAWER_NO_OFFSET,
 	brnDrawerDragOffset,
+	brnDrawerDragToward,
 	brnDrawerRecordSample,
 	brnDrawerReleaseMotion,
 	brnDrawerStartTrack,
-	brnDrawerTakesDrag,
 } from './brn-drawer-gesture';
 import type {
 	BrnDrawerCommand,
@@ -51,8 +50,6 @@ import {
 	unchanged,
 } from './brn-drawer-step-helpers';
 
-const STILL: BrnDrawerPoint = { x: brnPx(0), y: brnPx(0) };
-
 function based(state: Tracking, pointer: BrnDrawerPointerSample): BrnDrawerPress {
 	if (state.kind !== 'pressed' || state.baseline === 'press') return state;
 	const origin = { x: pointer.clientX, y: pointer.clientY };
@@ -72,10 +69,11 @@ function move(
 	const moved = sampleOf(origin, pointer);
 	const snaps = context.snapPoints.length > 0;
 	const offset = brnDrawerDragOffset(context.swipeDirection, snaps, moved.offset);
-	const taken = state.kind === 'swiping' || brnDrawerTakesDrag(context.swipeDirection, snaps, moved.offset);
+	const toward =
+		state.kind === 'swiping' ? state.toward : brnDrawerDragToward(context.swipeDirection, snaps, moved.offset);
 	const dragging: BrnDrawerDragging = {
 		...shared(state),
-		kind: taken ? 'swiping' : 'drifting',
+		...(toward === null ? ({ kind: 'drifting' } as const) : ({ kind: 'swiping', toward } as const)),
 		source: state.source,
 		origin,
 		startTime,
@@ -102,7 +100,7 @@ function release(
 	if (state.popup === 'unmounted') {
 		return { state: rest(state), commands: freed(state) };
 	}
-	const offset = state.kind === 'pressed' ? STILL : state.offset;
+	const offset = state.kind === 'pressed' ? BRN_DRAWER_NO_OFFSET : state.offset;
 	const snapPoints = brnDrawerResolvedSnapPoints(state.layout, context);
 	const decision = brnDrawerRelease({
 		swipeDirection: context.swipeDirection,
@@ -124,15 +122,16 @@ function release(
 			};
 		}
 		case 'dismiss': {
-			const restore = brnDrawerSelectedSnapPoint(state.snap, context);
-			const cleared: readonly BrnDrawerCommand[] =
-				snapPoints === null ? [] : [snapChange({ kind: 'swipe-dismissed', value: null })];
+			const kept = decision.snapPoint === 'kept';
+			const cleared: readonly BrnDrawerCommand[] = kept ? [] : [snapChange({ kind: 'swipe-dismissed', value: null })];
 			return {
 				state: {
 					...shared(state),
 					kind: 'dismissing',
-					snap: snapPoints === null ? state.snap : choose(state.snap, null),
-					restore,
+					snap: kept ? state.snap : choose(state.snap, null),
+					snapEffect: kept
+						? { kind: 'kept' }
+						: { kind: 'cleared', restore: brnDrawerSelectedSnapPoint(state.snap, context) },
 					offset,
 					scalar: decision.scalar,
 				},

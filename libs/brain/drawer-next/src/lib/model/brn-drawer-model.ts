@@ -48,8 +48,11 @@ export interface BrnDrawerSwipe extends BrnDrawerPress {
 	readonly parentReport: BrnDrawerParentReport;
 }
 
+export type BrnDrawerSnapEffect =
+	{ readonly kind: 'kept' } | { readonly kind: 'cleared'; readonly restore: BrnDrawerSnapPoint | null };
+
 export interface BrnDrawerDismissal {
-	readonly restore: BrnDrawerSnapPoint | null;
+	readonly snapEffect: BrnDrawerSnapEffect;
 	readonly offset: BrnDrawerPoint;
 	readonly scalar: number | null;
 }
@@ -63,7 +66,7 @@ export type BrnDrawerPhase =
 	| { readonly kind: 'resting' }
 	| ({ readonly kind: 'pressed'; readonly baseline: BrnDrawerSwipeBaseline } & BrnDrawerPress)
 	| ({ readonly kind: 'drifting' } & BrnDrawerSwipe)
-	| ({ readonly kind: 'swiping' } & BrnDrawerSwipe)
+	| ({ readonly kind: 'swiping'; readonly toward: BrnDrawerSwipeDirection } & BrnDrawerSwipe)
 	| ({ readonly kind: 'dismissing' } & BrnDrawerDismissal)
 	| ({ readonly kind: 'awaiting-close' } & BrnDrawerDismissal)
 	| ({ readonly kind: 'dismissed' } & BrnDrawerDismissed);

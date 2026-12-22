@@ -38,6 +38,8 @@ export const BRN_DRAWER_MIN_RELEASE_VELOCITY_DURATION = 4;
 export const BRN_DRAWER_MAX_RELEASE_VELOCITY_AGE = 80;
 export const BRN_DRAWER_MIN_VELOCITY_SAMPLE_DISTANCE = 1;
 
+export const BRN_DRAWER_NO_OFFSET: BrnDrawerPoint = { x: brnPx(0), y: brnPx(0) };
+
 const STILL: BrnDrawerVelocity = { x: 0, y: 0 };
 
 export function brnDrawerDisplacement(direction: BrnActivationDirection, x: number, y: number): number {
@@ -79,12 +81,15 @@ export function brnDrawerAttribute(direction: BrnActivationDirection, x: number,
 	return along >= BRN_DRAWER_AXIS_LOCK_SLOP ? 'drawer-axis' : 'unattributed';
 }
 
-export function brnDrawerTakesDrag(direction: BrnActivationDirection, snaps: boolean, offset: BrnDrawerPoint): boolean {
+export function brnDrawerDragToward(
+	direction: BrnActivationDirection,
+	snaps: boolean,
+	offset: BrnDrawerPoint,
+): BrnActivationDirection | null {
 	const horizontal = Math.abs(offset.x) >= Math.abs(offset.y);
-	const vertical = direction === 'down' || direction === 'up';
-	if (vertical && snaps) return !horizontal;
-	if (vertical) return !horizontal && direction === (offset.y > 0 ? 'down' : 'up');
-	return horizontal && direction === (offset.x > 0 ? 'right' : 'left');
+	const along = horizontal ? (offset.x > 0 ? 'right' : 'left') : offset.y > 0 ? 'down' : 'up';
+	const bothWays = snaps && !horizontal && (direction === 'down' || direction === 'up');
+	return bothWays || along === direction ? along : null;
 }
 
 export function brnDrawerDragOffset(

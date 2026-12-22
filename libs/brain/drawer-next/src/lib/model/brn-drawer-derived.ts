@@ -1,11 +1,12 @@
 import { type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
-import { type BrnDrawerPoint, brnDrawerDisplacement } from './brn-drawer-gesture';
+import { BRN_DRAWER_NO_OFFSET, type BrnDrawerPoint, brnDrawerDisplacement } from './brn-drawer-gesture';
 import type {
 	BrnDrawerContext,
 	BrnDrawerLayout,
 	BrnDrawerLive,
 	BrnDrawerSnapSelection,
 	BrnDrawerState,
+	BrnDrawerSwipeDirection,
 } from './brn-drawer-model';
 import { brnDrawerSnapFallback } from './brn-drawer-model';
 import {
@@ -15,8 +16,6 @@ import {
 	brnDrawerResolveSnapPoints,
 	brnDrawerSnapPointSwipeMovement,
 } from './brn-drawer-snap-points';
-
-const STILL: BrnDrawerPoint = { x: brnPx(0), y: brnPx(0) };
 
 export function brnDrawerSwipeSize(layout: BrnDrawerLayout, context: BrnDrawerContext): BrnPx {
 	return context.swipeDirection === 'left' || context.swipeDirection === 'right'
@@ -60,7 +59,7 @@ export function brnDrawerSwiping(state: BrnDrawerState): state is BrnDrawerDragg
 
 export function brnDrawerSwipeMovement(state: BrnDrawerState, context: BrnDrawerContext): BrnDrawerPoint {
 	if (!brnDrawerSwiping(state) && state.kind !== 'dismissing' && state.kind !== 'dismissed') {
-		return STILL;
+		return BRN_DRAWER_NO_OFFSET;
 	}
 	const vertical = context.swipeDirection === 'down' || context.swipeDirection === 'up';
 	const active = brnDrawerActiveResolved(state, context);
@@ -113,6 +112,12 @@ function snapPointSwipeProgress(live: BrnDrawerDragging, context: BrnDrawerConte
 	return clampUnit((offset - range.minOffset) / range.range);
 }
 
+function progressDirection(state: BrnDrawerDragging, context: BrnDrawerContext): BrnDrawerSwipeDirection | null {
+	const vertical = context.swipeDirection === 'down' || context.swipeDirection === 'up';
+	if (!vertical || context.snapPoints.length === 0) return context.swipeDirection;
+	return state.kind === 'swiping' ? state.toward : null;
+}
+
 export function brnDrawerSwipeProgress(state: BrnDrawerState, context: BrnDrawerContext): number {
 	if (state.kind === 'destroyed') {
 		return 0;
@@ -125,10 +130,8 @@ export function brnDrawerSwipeProgress(state: BrnDrawerState, context: BrnDrawer
 	if (snapped !== null) {
 		return snapped;
 	}
-	const movement = brnDrawerSwipeMovement(state, context);
-	const along = brnDrawerDisplacement(context.swipeDirection, movement.x, movement.y);
-	const base = brnDrawerActiveResolved(state, context)?.offset ?? 0;
-	return Math.min(Math.max((base + along) / size, 0), 1);
+	const toward = progressDirection(state, context);
+	return toward === null ? 0 : clampUnit(brnDrawerDisplacement(toward, state.offset.x, state.offset.y) / size);
 }
 
 export function brnDrawerRelayedSwipeProgress(

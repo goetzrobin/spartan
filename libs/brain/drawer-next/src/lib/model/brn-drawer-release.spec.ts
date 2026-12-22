@@ -197,7 +197,16 @@ describe('BrnDrawer swipe release', () => {
 			{ type: 'up', x: 150, y: 0, time: 1115 },
 		]);
 
-		expect(run.state).toMatchObject({ kind: 'dismissing', scalar: null });
+		expect(run.state).toMatchObject({ kind: 'dismissing', scalar: null, snapEffect: { kind: 'kept' } });
+		expect(settledOn(run)).toBe('no change');
+		const at = context({ swipeDirection: 'right', snapPoints: ['100px'] });
+		const refused = nextBrnDrawerState(run.state, { type: 'swipe-close-answered', answer: 'refused' }, at);
+		expect([refused.state.kind, refused.commands]).toEqual(['resting', []]);
+		const closing = nextBrnDrawerState(run.state, { type: 'swipe-close-answered', answer: 'closing' }, at);
+		expect([closing.state.kind, closing.commands]).toEqual([
+			'dismissed',
+			[{ type: 'emit-snap-point-change', change: { kind: 'swipe-closed', value: null } }],
+		]);
 	});
 
 	it('scales the release animation between 0.1 and 1 by the remaining distance over the velocity', () => {

@@ -1,6 +1,6 @@
 import { type BrnActivationDirection, brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
-import { brnDrawerDragOffset, brnDrawerTakesDrag } from './brn-drawer-gesture';
+import { brnDrawerDragOffset, brnDrawerDragToward } from './brn-drawer-gesture';
 
 type Row = readonly [BrnActivationDirection, boolean, number, number];
 
@@ -23,23 +23,23 @@ describe('BrnDrawer drag, from Base UI useSwipeDismiss.ts', () => {
 		expect([offset.x, offset.y]).toEqual([movedX, movedY]);
 	});
 
-	it.each<readonly [...Row, boolean]>([
-		['down', false, 0, 0, false],
-		['up', false, 0, 0, false],
-		['right', false, 0, 0, false],
-		['left', false, 0, 0, true],
-		['down', false, 5, 6, true],
-		['down', false, 6, 6, false],
-		['down', false, 5, -6, false],
-		['down', true, 5, -6, true],
-		['down', true, 7, 6, false],
-		['up', false, 5, -6, true],
-		['up', false, 5, 6, false],
-		['right', false, 6, 6, true],
-		['right', true, -6, 5, false],
-		['left', false, -6, 5, true],
-		['left', false, -5, 6, false],
-	])('%s, snap points %s: a drag of %i, %i belongs to the drawer: %s', (direction, snaps, x, y, taken) => {
-		expect(brnDrawerTakesDrag(direction, snaps, moved(x, y))).toBe(taken);
+	it.each<readonly [...Row, BrnActivationDirection | null]>([
+		['down', false, 0, 0, null],
+		['up', false, 0, 0, null],
+		['right', false, 0, 0, null],
+		['left', false, 0, 0, 'left'],
+		['down', false, 5, 6, 'down'],
+		['down', false, 6, 6, null],
+		['down', false, 5, -6, null],
+		['down', true, 5, -6, 'up'],
+		['down', true, 7, 6, null],
+		['up', false, 5, -6, 'up'],
+		['up', false, 5, 6, null],
+		['right', false, 6, 6, 'right'],
+		['right', true, -6, 5, null],
+		['left', false, -6, 5, 'left'],
+		['left', false, -5, 6, null],
+	])('%s, snap points %s: a drag of %i, %i is taken toward: %s', (direction, snaps, x, y, toward) => {
+		expect(brnDrawerDragToward(direction, snaps, moved(x, y))).toBe(toward);
 	});
 });

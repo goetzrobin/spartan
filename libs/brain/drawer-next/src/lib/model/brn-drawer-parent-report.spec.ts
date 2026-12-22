@@ -1,6 +1,6 @@
 import { brnMs, brnPx } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
-import { brnDrawerSwipingWithProgress } from './brn-drawer-derived';
+import { brnDrawerSwipeProgress, brnDrawerSwipingWithProgress } from './brn-drawer-derived';
 import type { BrnDrawerContext, BrnDrawerEvent, BrnDrawerState, BrnDrawerSwipeSource } from './brn-drawer-model';
 import { brnInitialDrawerState } from './brn-drawer-model';
 import { nextBrnDrawerState } from './brn-drawer-steps';
@@ -16,8 +16,15 @@ const plain: BrnDrawerContext = {
 const lowSnap: BrnDrawerContext = { ...plain, snapPoints: ['100px', '200px'], defaultSnapPoint: '100px' };
 const fullSnap: BrnDrawerContext = { ...lowSnap, defaultSnapPoint: '200px' };
 
-function reports(context: BrnDrawerContext, travels: readonly number[]): readonly boolean[] {
-	const at = (y: number, time: number) => ({ clientX: brnPx(0), clientY: brnPx(y), time: brnMs(time) });
+const oneSnap: BrnDrawerContext = { ...plain, snapPoints: ['100px'], defaultSnapPoint: '100px' };
+const right: BrnDrawerContext = { ...oneSnap, swipeDirection: 'right' };
+
+function drags(context: BrnDrawerContext, travels: readonly number[]): readonly BrnDrawerState[] {
+	const at = (along: number, time: number) => ({
+		clientX: brnPx(context.swipeDirection === 'right' ? along : 0),
+		clientY: brnPx(context.swipeDirection === 'right' ? 0 : along),
+		time: brnMs(time),
+	});
 	const start: readonly BrnDrawerEvent[] = [
 		{
 			type: 'measured',
@@ -28,14 +35,13 @@ function reports(context: BrnDrawerContext, travels: readonly number[]): readonl
 	];
 	const next = (state: BrnDrawerState, event: BrnDrawerEvent) => nextBrnDrawerState(state, event, context).state;
 	const dragging = start.reduce(next, brnInitialDrawerState({ kind: 'unset' }, context));
-	const states = travels.reduce<readonly BrnDrawerState[]>(
-		(seen, y, index) => [
+	return travels.reduce<readonly BrnDrawerState[]>(
+		(seen, along, index) => [
 			...seen,
-			next(seen.at(-1) ?? dragging, { type: 'swipe-moved', source: mouse, pointer: at(y, 100 + index * 50) }),
+			next(seen.at(-1) ?? dragging, { type: 'swipe-moved', source: mouse, pointer: at(along, 100 + index * 50) }),
 		],
 		[],
 	);
-	return states.map(brnDrawerSwipingWithProgress);
 }
 
 describe('BrnDrawer report to the parent drawer, from Base UI DrawerViewport.tsx', () => {
@@ -49,8 +55,18 @@ describe('BrnDrawer report to the parent drawer, from Base UI DrawerViewport.tsx
 		['stays on while a snap point drag comes back from above', lowSnap, [-30, -5], [true, true]],
 		['stays on at the snap point itself', lowSnap, [30, 0], [true, true]],
 		['does not start at the fully open snap point without progress', fullSnap, [-20, 5, 10], [false, false, true]],
+		['ends without travel at a single snap point', oneSnap, [30, 0], [true, false]],
+		['ends without travel for a horizontal drawer with snap points', right, [30, 0], [true, false]],
 		['does not start from a drag against the swipe direction', plain, [-120, 5, 10], [false, false, true]],
 	])('%s', (_, context, travels, expected) => {
-		expect(reports(context, travels)).toEqual(expected);
+		expect(drags(context, travels).map(brnDrawerSwipingWithProgress)).toEqual(expected);
+	});
+
+	it.each<readonly [string, BrnDrawerContext, readonly number[], readonly number[]]>([
+		['of a horizontal drawer with snap points', right, [0, 50, 0], [0, 0.25, 0]],
+		['of a drawer with a single snap point', oneSnap, [0, 50, 0], [0, 0.25, 0]],
+		['of an upward drag from a single snap point', oneSnap, [-50, 0, 50], [0.25, 0, 0]],
+	])('measures the progress %s along the direction the drag took', (_, context, travels, expected) => {
+		expect(drags(context, travels).map((state) => brnDrawerSwipeProgress(state, context))).toEqual(expected);
 	});
 });
