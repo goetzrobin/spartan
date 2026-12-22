@@ -88,7 +88,10 @@ jobs:
           pnpm nx run app:generate-ui-docs
           node --test 'tools/migration/__tests__/*.test.mjs'
           pnpm parity --all --check
-          pnpm parity --map --check
+          # PARITY.md is not committed: print the map and put it into the job summary
+          node tools/parity/parity.mjs --map --check > "$RUNNER_TEMP/parity-map.md"
+          cat "$RUNNER_TEMP/parity-map.md"
+          cat "$RUNNER_TEMP/parity-map.md" >> "$GITHUB_STEP_SUMMARY"
           pnpm migration-docs --check
       - name: helm baseline
         env:

@@ -5,6 +5,7 @@ import {
 	measureOpening,
 	measureRemoval,
 	watchStaysOpen,
+	watchStaysOpenOnceOver,
 } from '../support/pointer-timing';
 
 const a11yRules = {
@@ -163,8 +164,11 @@ test.describe('hover-card-next with a real pointer', () => {
 		await expect(page.locator('#outer-card')).toBeVisible();
 		await moveTo(page, '#inner-link');
 		await expect(page.locator('#inner-card')).toBeVisible();
+		const outerClosed = await watchStaysOpenOnceOver(page, '#inner-card', '#outer-card', 600);
+		const innerClosed = await watchStaysOpenOnceOver(page, '#inner-card', '#inner-card', 600);
 		await moveTo(page, '#inner-card');
-		await page.waitForTimeout(600);
+		expect(await outerClosed(), 'the outer card stays open').toBe(Infinity);
+		expect(await innerClosed(), 'the inner card stays open').toBe(Infinity);
 		await expect(page.locator('#outer-card')).toBeVisible();
 		await expect(page.locator('#inner-card')).toBeVisible();
 

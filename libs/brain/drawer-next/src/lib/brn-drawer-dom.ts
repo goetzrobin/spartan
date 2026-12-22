@@ -18,7 +18,7 @@ export const BRN_DRAWER_POPUP_OUTSIDE_VIEWPORT =
 
 const SWIPE_IGNORE = `[${BRN_DRAWER_SWIPE_IGNORE_ATTRIBUTE}]`;
 const POINTER_IGNORE = `${SWIPE_IGNORE},[${BRN_DRAWER_CONTENT_ATTRIBUTE}]`;
-const INTERACTIVE = 'button,a,input,select,textarea,label,[role="button"]';
+export const BRN_DRAWER_INTERACTIVE = 'button,a,input,select,textarea,label,[role="button"]';
 
 export function brnDrawerPointerSource(event: PointerEvent): BrnDrawerSwipeSource {
 	return { kind: 'pointer', pointerId: event.pointerId };
@@ -62,23 +62,23 @@ function overflows(element: HTMLElement, axis: BrnOrientation): boolean {
 	return axis === 'vertical' ? element.scrollHeight > element.clientHeight : element.scrollWidth > element.clientWidth;
 }
 
-function scrolls(element: HTMLElement, axis: BrnOrientation): boolean {
+export function brnDrawerScrolls(element: HTMLElement, axis: BrnOrientation): boolean {
 	return scrollStyled(element, axis) && overflows(element, axis);
 }
 
-function pageScroller(element: Element): boolean {
+export function brnDrawerPageScroller(element: Element): boolean {
 	return element === element.ownerDocument.body || element === element.ownerDocument.documentElement;
 }
 
 function nearestScroller(target: Element | null, matches: (element: HTMLElement) => boolean): HTMLElement | null {
-	if (target === null || pageScroller(target)) return null;
+	if (target === null || brnDrawerPageScroller(target)) return null;
 	if (target instanceof HTMLElement && matches(target)) return target;
 	return nearestScroller(target.parentElement, matches);
 }
 
 function scrollableAncestor(target: Element | null, root: HTMLElement, axis: BrnOrientation): HTMLElement | null {
 	if (target === null || target === root || !root.contains(target)) return null;
-	if (target instanceof HTMLElement && scrolls(target, axis)) return target;
+	if (target instanceof HTMLElement && brnDrawerScrolls(target, axis)) return target;
 	return scrollableAncestor(target.parentElement, root, axis);
 }
 
@@ -96,7 +96,7 @@ function originOnRight(scroller: HTMLElement): boolean {
 	return (style.direction === 'rtl') !== reversed;
 }
 
-function atSwipeEdge(scroller: HTMLElement, direction: BrnDrawerSwipeDirection): boolean {
+export function brnDrawerAtSwipeEdge(scroller: HTMLElement, direction: BrnDrawerSwipeDirection): boolean {
 	switch (direction) {
 		case 'down': {
 			return scroller.scrollTop <= 0;
@@ -114,7 +114,7 @@ function atSwipeEdge(scroller: HTMLElement, direction: BrnDrawerSwipeDirection):
 	}
 }
 
-function elementAt(popup: HTMLElement, x: number, y: number): Element | null {
+export function brnDrawerElementAt(popup: HTMLElement, x: number, y: number): Element | null {
 	const root = popup.getRootNode();
 	return root instanceof Document || root instanceof ShadowRoot ? root.elementFromPoint(x, y) : null;
 }
@@ -125,9 +125,9 @@ export function brnDrawerPointerStartsSwipe(
 	direction: BrnDrawerSwipeDirection,
 ): boolean {
 	if (event.pointerType === 'mouse' && event.button !== 0) return false;
-	const target = elementAt(popup, event.clientX, event.clientY);
+	const target = brnDrawerElementAt(popup, event.clientX, event.clientY);
 	if (target === null || !popup.contains(target)) return false;
-	if (target.closest(POINTER_IGNORE) !== null || target.closest(INTERACTIVE) !== null) return false;
+	if (target.closest(POINTER_IGNORE) !== null || target.closest(BRN_DRAWER_INTERACTIVE) !== null) return false;
 	return scrollableAncestor(target, popup, brnDrawerAxisOf(direction)) === null;
 }
 
@@ -149,16 +149,16 @@ export function brnDrawerSelectsText(popup: HTMLElement): boolean {
 	);
 }
 
-function crossMarker(axis: BrnOrientation): string {
+export function brnDrawerCrossMarker(axis: BrnOrientation): string {
 	return `[${BRN_DRAWER_SWIPE_IGNORE_ATTRIBUTE}="${axis === 'vertical' ? 'x' : 'y'}"]`;
 }
 
 function touchIgnore(axis: BrnOrientation): string {
-	return `${SWIPE_IGNORE}:not(${crossMarker(axis)})`;
+	return `${SWIPE_IGNORE}:not(${brnDrawerCrossMarker(axis)})`;
 }
 
 function touchScroller(target: Element, viewport: HTMLElement, axis: BrnOrientation): boolean {
-	return scrollableAncestor(target, viewport, axis) !== null || scrolls(viewport, axis);
+	return scrollableAncestor(target, viewport, axis) !== null || brnDrawerScrolls(viewport, axis);
 }
 
 export function brnDrawerTouchTarget(
@@ -173,14 +173,14 @@ export function brnDrawerTouchTarget(
 	const target = first instanceof Element ? first : viewport;
 	if (ranged || !viewport.contains(target)) return { kind: 'ignored' };
 	const axis = brnDrawerAxisOf(direction);
-	const atPoint = elementAt(viewport, touch.clientX, touch.clientY);
+	const atPoint = brnDrawerElementAt(viewport, touch.clientX, touch.clientY);
 	if (atPoint?.closest(touchIgnore(axis))) return { kind: 'ignored' };
 	const cross = axis === 'vertical' ? 'horizontal' : 'vertical';
 	return {
 		kind: 'tracked',
 		pressesPopup: brnDrawerTouchPressesPopup(touch, popup, direction),
 		scroller: touchScroller(target, viewport, axis),
-		crossAxisTarget: touchScroller(target, viewport, cross) || atPoint?.closest(crossMarker(axis)) != null,
+		crossAxisTarget: touchScroller(target, viewport, cross) || atPoint?.closest(brnDrawerCrossMarker(axis)) != null,
 	};
 }
 
@@ -189,7 +189,7 @@ export function brnDrawerTouchPressesPopup(
 	popup: HTMLElement,
 	direction: BrnDrawerSwipeDirection,
 ): boolean {
-	const target = elementAt(popup, touch.clientX, touch.clientY);
+	const target = brnDrawerElementAt(popup, touch.clientX, touch.clientY);
 	if (target === null || !popup.contains(target)) return false;
 	if (target.closest(touchIgnore(brnDrawerAxisOf(direction))) !== null) return false;
 	return !brnDrawerSelectsText(popup);
@@ -201,8 +201,8 @@ export function brnDrawerTouchScroller(
 ): BrnDrawerTouchScroller {
 	const element = target instanceof Element ? target : null;
 	const axis = brnDrawerAxisOf(direction);
-	const overflowing = nearestScroller(element, (candidate) => scrolls(candidate, axis));
-	if (overflowing !== null) return { kind: 'overflowing', atSwipeEdge: atSwipeEdge(overflowing, direction) };
+	const overflowing = nearestScroller(element, (candidate) => brnDrawerScrolls(candidate, axis));
+	if (overflowing !== null) return { kind: 'overflowing', atSwipeEdge: brnDrawerAtSwipeEdge(overflowing, direction) };
 	return nearestScroller(element, (candidate) => scrollStyled(candidate, axis)) === null
 		? { kind: 'none' }
 		: { kind: 'not-overflowing' };

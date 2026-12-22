@@ -1,13 +1,14 @@
+import type { BrnPxPoint } from '@spartan-ng/brain/core/pure';
 import {
 	brnDrawerRestingProgress,
 	brnDrawerSwipeMovement,
 	brnDrawerSwipeProgress,
 	brnDrawerSwiping,
 } from './brn-drawer-derived';
-import type { BrnDrawerPoint } from './brn-drawer-gesture';
 import type { BrnDrawerContext, BrnDrawerState } from './brn-drawer-model';
-import type { BrnDrawerSwipeAreaContext, BrnDrawerSwipeAreaState } from './brn-drawer-swipe-area';
+import type { BrnDrawerSwipeAreaContext } from './brn-drawer-swipe-area';
 import { type BrnDrawerSwipeAreaVisual, brnDrawerSwipeAreaVisual } from './brn-drawer-swipe-area-derived';
+import type { BrnDrawerSwipeAreasState } from './brn-drawer-swipe-areas';
 
 export type BrnDrawerSwipeDriver =
 	| { readonly kind: 'none' }
@@ -19,13 +20,20 @@ const NONE: BrnDrawerSwipeDriver = { kind: 'none' };
 const PRESSED: BrnDrawerSwipeDriver = { kind: 'pressed' };
 const POPUP: BrnDrawerSwipeDriver = { kind: 'popup' };
 
+function moves(visual: BrnDrawerSwipeAreaVisual | null): visual is BrnDrawerSwipeAreaVisual {
+	return visual !== null;
+}
+
 export function brnDrawerSwipeDriver(
 	state: BrnDrawerState,
-	area: BrnDrawerSwipeAreaState,
+	areas: BrnDrawerSwipeAreasState,
 	areaContext: BrnDrawerSwipeAreaContext,
 ): BrnDrawerSwipeDriver {
-	const visual = brnDrawerSwipeAreaVisual(area, areaContext);
-	if (visual !== null) {
+	const visual = areas.gestures
+		.map((gesture) => brnDrawerSwipeAreaVisual(gesture, areaContext))
+		.filter(moves)
+		.at(-1);
+	if (visual !== undefined) {
 		return { kind: 'area', visual };
 	}
 	if (brnDrawerSwiping(state)) return POPUP;
@@ -62,7 +70,7 @@ export function brnDrawerDriverMovement(
 	driver: BrnDrawerSwipeDriver,
 	state: BrnDrawerState,
 	context: BrnDrawerContext,
-): BrnDrawerPoint {
+): BrnPxPoint {
 	switch (driver.kind) {
 		case 'area': {
 			return driver.visual.movement;
