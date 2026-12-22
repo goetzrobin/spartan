@@ -1,6 +1,7 @@
 import { type Tree, updateJson, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { helmDigest } from '../../../utils/helm-files';
+import { renderHelmLibrary } from '../../base/lib/render-helm';
 import { runHealthcheck } from '../utils/runner';
 import { brnSelectHealthcheck } from './brn-select';
 import { fixable } from './fixable.test';
@@ -31,11 +32,15 @@ const NEW_KBD = vi.hoisted(() => ({
 	'lib/token/index.ts': 'export const KBD = 1;\n',
 }));
 
+const rendered = vi.hoisted(() => async (name: string): Promise<Record<string, string>> => ({
+	...(name === 'select' ? NEW : NEW_KBD),
+}));
+
 vi.mock('../../base/lib/render-helm', () => ({
 	unstyledHelmLibrary: vi.fn(async () => ({})),
 	helmLibraryNames: vi.fn(async () => ['select', 'kbd']),
 	loadStyleMap: vi.fn(async () => ({})),
-	renderHelmLibrary: vi.fn(async (name: string) => ({ ...(name === 'select' ? NEW : NEW_KBD) })),
+	renderHelmLibrary: vi.fn(rendered),
 }));
 vi.mock('../helm/released-helm-files.json', async () => {
 	const { helmDigest, HELM_DIGEST_FORMAT } =
@@ -181,6 +186,41 @@ describe('A kept helm file that makes its library incomplete', () => {
 			expect(finding).not.toContain(INCOMPLETE);
 		},
 	);
+
+	it('names on the first run what a file the fix is going to replace will no longer have', async () => {
+		const token = 'export const KBD = 1;\nexport const hlmKbdConfig = 1;\n';
+		tree.write('libs/ui/kbd/src/index.ts', NEW_KBD['index.ts']);
+		tree.write(
+			'libs/ui/kbd/src/lib/hlm-kbd.ts',
+			"import { hlmKbdConfig } from './token';\nexport class HlmKbd { a = hlmKbdConfig; }\n",
+		);
+		tree.write('libs/ui/kbd/src/lib/token/index.ts', token);
+		updateJson(tree, 'components.json', (json) => ({
+			...json,
+			helmFiles: { 'libs/ui/kbd/src/lib/token/index.ts': helmDigest(token, ALIAS) },
+		}));
+		const expected = 'it uses hlmKbdConfig, which lib/token/index.ts no longer has.';
+
+		expect(await findingOf('libs/ui/kbd/src/lib/hlm-kbd.ts')).toContain(expected);
+		await fix();
+
+		expect(tree.read('libs/ui/kbd/src/lib/token/index.ts', 'utf-8')).toBe(NEW_KBD['lib/token/index.ts']);
+		expect(await findingOf('libs/ui/kbd/src/lib/hlm-kbd.ts')).toContain(expected);
+	});
+
+	it('does not say that the select is hidden while the select of this CLI is the one of 1.x', async () => {
+		vi.mocked(renderHelmLibrary).mockResolvedValue({
+			'index.ts': OLD['index.ts'],
+			'lib/hlm-select-trigger.ts': TRIGGER_OF_1X,
+		});
+		tree.write(TRIGGER, TRIGGER_OF_1X.replace('{}', '{ own = 1; }'));
+
+		const finding = await findingOf(TRIGGER);
+		vi.mocked(renderHelmLibrary).mockImplementation(rendered);
+
+		expect(finding).toContain('it is kept');
+		expect(finding).not.toContain(HIDDEN);
+	});
 
 	it('says nothing where only the CLI has a new name that no file of the library needs', async () => {
 		tree.write('libs/ui/kbd/src/index.ts', NEW_KBD['index.ts']);
