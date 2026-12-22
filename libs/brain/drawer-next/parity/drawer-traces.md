@@ -19,6 +19,17 @@ Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser
 
 A family (`it.each`, `describe.for`) is one line.
 
+Differences from Base UI, each with a test of what we do in `brn-drawer-differences.spec.ts`:
+
+- A horizontal drawer with snap points dismisses once the drag ends past half the popup, also when the drag came back
+  by more than 10px. Base UI cancels that dismissal (`useSwipeDismiss.ts:695-702`).
+- A down or up drawer whose snap points are all invalid dismisses only toward its swipe direction. Base UI takes both
+  directions as soon as snap points are listed (`DrawerViewport.tsx:146-149`), so a drag the other way dismisses too.
+- A drag of such a drawer that never took its axis dismisses past half the popup. Base UI keeps its 40px default there
+  (`useSwipeDismiss.ts:34`).
+- An up drawer resists an overdrag past its fully open edge like a down one. Base UI resists it only for down
+  (`DrawerViewport.tsx:300`).
+
 # Base UI drawer tests
 
 ## DrawerRoot.test.tsx
