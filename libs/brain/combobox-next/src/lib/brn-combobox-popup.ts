@@ -13,6 +13,7 @@ import {
 	BrnPopoverPopupBase,
 	BrnPopoverPortal,
 	brnPopoverInstant,
+	brnTabbables,
 	injectBrnPopoverInstantRule,
 	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
@@ -32,6 +33,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'[attr.role]': '_store.inputInsidePopup() ? "dialog" : "presentation"',
 		'[attr.data-empty]': '_store.empty() ? "" : null',
 		'(mousedown)': 'onMouseDown($event)',
+		'(keydown)': 'onKeyDown($event)',
 	},
 })
 export class BrnComboboxPopup implements OnDestroy {
@@ -56,6 +58,16 @@ export class BrnComboboxPopup implements OnDestroy {
 	protected onMouseDown(event: MouseEvent): void {
 		if (brnComboboxIsTextField(event.target)) return;
 		event.preventDefault();
+	}
+
+	protected onKeyDown(event: KeyboardEvent): void {
+		if (event.key !== 'Tab' || event.defaultPrevented) return;
+		const inside = brnTabbables(this._element);
+		const edge = event.shiftKey ? inside[0] : inside.at(-1);
+		const active = this._element.ownerDocument.activeElement;
+		if (active !== this._element && active !== (edge ?? this._element)) return;
+		event.preventDefault();
+		this._popover.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-popup' : 'after-popup' }, event);
 	}
 }
 
