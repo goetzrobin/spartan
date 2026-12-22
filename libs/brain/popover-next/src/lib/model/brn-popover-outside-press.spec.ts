@@ -1,8 +1,9 @@
 import type { BrnPressPolicies } from '@spartan-ng/brain/core';
-import { brnRegisteredPressPolicy } from './brn-overlay-press-policy';
+import { brnOpenPressPolicy, brnRegisteredPressPolicy } from './brn-overlay-press-policy';
 import { brnDefaultContext } from './brn-popover-context';
 import {
 	type BrnNamedOutsidePress,
+	type BrnOutsidePressScene,
 	type BrnOutsidePressSetting,
 	brnConfiguredModal,
 } from './brn-popover-outside-press';
@@ -55,6 +56,31 @@ describe('the modal setting a policy is asked with', () => {
 				}
 				expect(state.kind).toBe('open');
 			}
+		}
+	});
+});
+
+describe('the policy an overlay takes an outside press with', () => {
+	it.each([true, false, 'trap-focus'] as const)('is asked only while the overlay is open, with modal %s', (modal) => {
+		const context = { ...brnDefaultContext(false), modal };
+		const closed = initialBrnPopoverState(false, context);
+		const open = nextBrnPopoverState(closed, { type: 'program-open', trigger: null }, context).state;
+		for (const cover of ['none', 'backdrop'] as const) {
+			const scenes: BrnOutsidePressScene[] = [];
+			const outsidePress = (scene: BrnOutsidePressScene): BrnNamedOutsidePress => {
+				scenes.push(scene);
+				return split;
+			};
+			const policyIn = (state: typeof open, setting: BrnOutsidePressSetting) =>
+				brnOpenPressPolicy({ state: () => state, outsidePress: () => setting, behavior: { outsidePress } }, cover);
+			expect(policyIn(closed, 'sloppy')).toBeNull();
+			expect(scenes).toEqual([]);
+			expect(policyIn(open, 'component')).toEqual(split);
+			expect(policyIn(open, 'sloppy')).toEqual({ mouse: 'sloppy', touch: 'sloppy' });
+			expect(scenes).toEqual([
+				{ modal, cover },
+				{ modal, cover },
+			]);
 		}
 	});
 });
