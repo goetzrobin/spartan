@@ -18,7 +18,7 @@ export interface BrnOwnerAsked<Value, Cause, Change, Touch> {
 	readonly commands: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[];
 }
 
-export function brnGivenValue<Value, Cause, Change, Touch>(
+function brnGivenValue<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
 ): Value {

@@ -8,7 +8,7 @@ import type {
 	BrnFormControlStep,
 } from './brn-form-control-model';
 import { brnOwnerListener, brnOwnerTakesChange } from './brn-form-control-owner';
-import { brnGivenValue, brnLatestValue, brnOwnerAsked } from './brn-form-control-owner-answer';
+import { brnLatestValue, brnOwnerAsked } from './brn-form-control-owner-answer';
 import { brnSettingsDisabled } from './brn-form-control-views';
 
 type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
@@ -81,7 +81,7 @@ function answerTo<Value, Cause, Change, Touch>(
 			return { kind: 'announce' };
 		}
 		case 'refused': {
-			if (!context.equal(brnGivenValue(state, context), value)) return { kind: 'announce' };
+			if (!context.equal(brnLatestValue(state, context), value)) return { kind: 'announce' };
 			return { kind: 'refuse', commands: settled(settle, false) };
 		}
 		case 'reported': {

@@ -559,7 +559,7 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-announced': 'ready/governing/queued | ignored | {} | []',
 			'change-announced/stale': 'ready/governing/queued | ignored | {} | []',
 			'change-governed':
-				'ready/awaiting-answer | accepted | {"pending":{"kind":"none"},"ownerAnswer":{"kind":"awaited","value":true,"given":false}} | [{"type":"emit-change","value":true},{"type":"await-owner-render"}]',
+				'ready/announcing/awaiting-answer | accepted | {"pending":{"kind":"announcing","id":2,"value":false,"reason":"keyboard","cause":"second","settle":null,"queued":[]},"proposals":2,"ownerAnswer":{"kind":"awaited","value":true,"given":false}} | [{"type":"emit-change","value":true},{"type":"await-owner-render"},{"type":"announce-change","id":2,"value":false,"reason":"keyboard","cause":"second"}]',
 			'change-governed/vetoed': 'ready | accepted | {"pending":{"kind":"none"}} | []',
 			'change-governed/stale': 'ready/governing/queued | ignored | {} | []',
 			'program-value-set':
@@ -796,7 +796,7 @@ const table: Record<ContextName, Partial<Record<Row, Partial<Record<ColumnName, 
 			'change-announced': 'ready/governing/asked | ignored | {} | []',
 			'change-announced/stale': 'ready/governing/asked | ignored | {} | []',
 			'change-governed':
-				'ready/announcing/asked/awaiting-answer | accepted | {"pending":{"kind":"announcing","id":2,"value":true,"reason":"keyboard","cause":"second","queued":[]},"proposals":2,"ownerAnswer":{"kind":"awaited","value":true,"given":false}} | [{"type":"emit-change","value":true},{"type":"settle-proposal","taken":true},{"type":"await-owner-render"},{"type":"announce-change","id":2,"value":true,"reason":"keyboard","cause":"second"}]',
+				'ready/awaiting-answer | accepted | {"pending":{"kind":"none"},"ownerAnswer":{"kind":"awaited","value":true,"given":false}} | [{"type":"emit-change","value":true},{"type":"settle-proposal","taken":true},{"type":"await-owner-render"},{"type":"settle-proposal","taken":false}]',
 			'change-governed/vetoed':
 				'ready/announcing/asked | accepted | {"pending":{"kind":"announcing","id":2,"value":true,"reason":"keyboard","cause":"second","queued":[]},"proposals":2} | [{"type":"settle-proposal","taken":false},{"type":"announce-change","id":2,"value":true,"reason":"keyboard","cause":"second"}]',
 			'change-governed/stale': 'ready/governing/asked | ignored | {} | []',

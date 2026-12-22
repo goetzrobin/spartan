@@ -59,8 +59,10 @@ async function renderParent(answer: BrnEqualProposal, apply: boolean) {
 }
 
 describe('BrnFormControl with a controlled value', () => {
-	it('emits the way back when it is proposed before the parent has applied the change', async () => {
-		const { parent, control, propose, settled, rendered } = await renderParent('reported', true);
+	const answers = ['reported', 'refused'] as const;
+
+	it.each(answers)('emits the way back before the parent has applied the change (%s)', async (answer) => {
+		const { parent, control, propose, settled, rendered } = await renderParent(answer, true);
 		propose('b');
 		propose('a');
 		expect(parent.emitted).toEqual(['b', 'a']);
@@ -69,17 +71,18 @@ describe('BrnFormControl with a controlled value', () => {
 		expect(settled).toEqual([true, true]);
 	});
 
-	it('does not emit the same change twice before the parent has applied it', async () => {
-		const { parent, control, propose, rendered } = await renderParent('reported', true);
+	it.each(answers)('does not emit a change twice before the parent has applied it (%s)', async (answer) => {
+		const { parent, control, propose, settled, rendered } = await renderParent(answer, true);
 		propose('b');
 		propose('b');
 		expect(parent.emitted).toEqual(['b']);
+		expect(settled).toEqual([true, answer === 'reported']);
 		await rendered();
 		expect(control.value()).toBe('b');
 	});
 
-	it('emits a change again after a parent refused it by keeping its value', async () => {
-		const { parent, control, propose, rendered } = await renderParent('reported', false);
+	it.each(answers)('emits a change again after a parent kept its value (%s)', async (answer) => {
+		const { parent, control, propose, rendered } = await renderParent(answer, false);
 		propose('b');
 		await rendered();
 		expect(control.value()).toBe('a');
@@ -87,15 +90,18 @@ describe('BrnFormControl with a controlled value', () => {
 		expect(parent.emitted).toEqual(['b', 'b']);
 	});
 
-	it('compares with the old value when the parent applies the change later than the next render', async () => {
-		const { parent, control, propose, settled, rendered } = await renderParent('reported', false);
-		propose('b');
-		await rendered();
-		propose('a');
-		expect(parent.emitted).toEqual(['b']);
-		expect(settled).toEqual([true, true]);
-		parent.value.set('b');
-		await rendered();
-		expect(control.value()).toBe('b');
-	});
+	it.each(answers)(
+		'compares with the old value when the parent applies a change after the render (%s)',
+		async (answer) => {
+			const { parent, control, propose, settled, rendered } = await renderParent(answer, false);
+			propose('b');
+			await rendered();
+			propose('a');
+			expect(parent.emitted).toEqual(['b']);
+			expect(settled).toEqual([true, answer === 'reported']);
+			parent.value.set('b');
+			await rendered();
+			expect(control.value()).toBe('b');
+		},
+	);
 });
