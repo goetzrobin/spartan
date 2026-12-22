@@ -62,31 +62,12 @@ Parity (autocomplete): Base UI 111/112, 1.x 21/21, own traces 17/17. Open: `ac-1
 ## Unfinished, with the next concrete step
 
 1. **`ac-12`** (`close()` and `unmount()` in one batch, controlled `open`, opted-out close). The engine ignores `program-unmount` in `open`, also while a close request waits for the consumer. A design note went to the lead for popover-next: record the release on the pending close request, so the close finishes at once when `open` = false arrives. `cbx-285` and `sel-179` are the same test. The port is the `ac-12` scenario of `AutocompleteRoot.test.tsx:226-249` on the host of `brn-autocomplete-unmount.spec.ts`.
-2. **The red ratchet:** wait for the engine `suspended` input (see "Red checks"), then adopt it.
+2. **Done: `suspended`.** The root passes `inline` to the popover as `suspended`. The root's own close, the trigger's gate and the model's close request are gone, and `overlay-true-events` is at 0 for autocomplete-next. Entering inline closes with the reason `disabled`, before it was `none`. The engine hears `inline` before the model does, so an open that the engine takes on leaving arrives while the model is still inline: the inline state keeps it in `popup`, and leaving goes to `open`.
 3. **The press cause:** see "Queue".
 
 ## Red checks
 
-- **`pnpm ratchet`, rule `@nx/workspace-overlay-true-events`, `libs/brain/autocomplete-next/src/lib/brn-autocomplete.ts`.** The rule reports: "This file sends "owner-close" but listens to no DOM event".
-  - What the root does: when its `inline` input turns on while the popup is open or opening, the model returns a `close` request (reason `none`), and the root sends `owner-close` to its popover. Without that close, the engine can stay open while the model is `inline` (a blocker from a review).
-  - Why the rule fires: an input change is not a DOM event.
-  - **Decided fix (option a, an engine change):** popover-next gains an input the engine observes itself, `suspended`. helper23 builds it as one isolated popover-next commit; autocomplete adopts it once it is on `main`.
-  - Until then, keep the root's send. Removing it brings back the review blocker. The inline commits stay out of any PR while the ratchet is red.
-- **Design note sent to helper23** (text as sent):
-  - **Input.** The popover root gains a boolean input the engine observes, working name `suspended`. undefined/null = not set = false. It reaches the model as an engine-observed event, like the other input events (for example `suspended-input {suspended}`); no outside party sends it.
-  - **Entering suspended while open or opening:** the engine closes with its own reason. Proposal: reuse a BrnDismissReason such as 'disabled' if one fits, or add a new reason; helper23 decides. A new reason means a table column and an entry in `tools/ratchet/shared-vocabulary.json`. openChange / openChangeDetails fire as for any close: a true output, with nothing cancelled.
-  - **While suspended,** the engine refuses every open: trigger-press, open-input (controlled `open` = true), owner-open and api opens. Each refusal is an explicit table outcome: state unchanged, no output.
-  - **Leaving suspended:** the engine is closed and nothing reopens by itself. A later controlled `open` = true or an open request works as usual. Whether a controlled `open` that stayed true while suspended reopens on leave is helper23's call; the proposal is no, it takes a new open-input.
-  - **Table:** a `suspended-input` on/off column for every engine state, and a row (or sub-state) for suspended if it is a state rather than a context flag. The preference is a state field, so the refusal is a decided pair, not a guard.
-  - **How autocomplete adopts it:**
-    - the root binds the popover's `suspended` to its model-derived `inline` signal, and sends nothing to the popover;
-    - the trigger stops gating: it always sends its true `trigger-press`, the engine refuses it while suspended, and the store still gets `trigger-pressed` (which focuses the input);
-    - the model drops its `close` request on entering inline (from `open`, `closing`, and `closed` with an arrow open in flight), because the engine closes itself;
-    - the model's `popup-closed` / `popup-hidden` while inline stay no-ops.
-  - **Checks against this sketch:**
-    - An open from outside while inline (api, controlled `open`, a race with an arrow-key open in flight) is refused by the engine: no output is cancelled, and the engine and the model cannot disagree. This settles review finding 2.
-    - The trigger no longer decides in the directive. This settles review finding 3.
-    - Base UI ac-39 (`open inline`): the port asserts only the pointer highlight and aria-activedescendant across an outside blur. Both come from the model's `inline` state, and aria-expanded comes from `inline`, so ac-39 stays green with the engine suspended. It does not need the engine to report open while inline.
+None known. The finding of `overlay-true-events` in `brn-autocomplete.ts` went away with `suspended`.
 
 ## Review of everything after `4563d276` (verdict on `963358ed`: changes needed)
 
