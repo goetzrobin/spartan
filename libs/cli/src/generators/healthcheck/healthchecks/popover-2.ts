@@ -11,6 +11,7 @@ import {
 	hasAttribute as has,
 	insideForm,
 	type MigrationFinding,
+	removeAttribute,
 	renameAttribute as rename,
 	rowsById,
 	skipReason,
@@ -135,10 +136,12 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 				if (name === 'restoreFocus' && kind !== 'output')
 					add('root-restore-focus', attribute.start, raw, [rename(attribute, 'finalFocus')]);
 				if (name === 'state' && kind === 'plain' && (value === 'open' || value === 'closed')) {
-					const text = `[open]="${value === 'open'}"`;
-					add('root-state', attribute.start, `${raw}="${value}"`, [
-						{ start: attribute.start, end: attribute.end, text },
-					]);
+					// 1.x reads a literal once, and the popover manages itself from there on
+					const edit =
+						value === 'open'
+							? { start: attribute.start, end: attribute.end, text: 'defaultOpen' }
+							: removeAttribute(text, attribute);
+					add('root-state', attribute.start, `${raw}="${value}"`, [edit]);
 				} else if (name === 'state' && kind !== 'output' && kind !== 'ref') {
 					add('root-state', attribute.start, raw);
 				}
