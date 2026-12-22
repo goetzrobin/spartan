@@ -42,6 +42,12 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
   - open `opening: awaiting-clear { at }`: an arrow key reopened, and the parent has not answered the clear.
   - event `input-value-seeded`: the initial text, which is not a change.
   - context `inputValue: own | given { value }`, and `collection: null` when `[items]` is not bound.
+- `87250c538` merges main `e94356ac9` (engine pull request 205). Both sides are kept: every `owner-open` names its
+  trigger and its answer still goes to `brnComboboxHearAnswer`; `trigger-press` carries `release: 'consumed'`.
+- Queued, not in batch 3: the three open cases under cbx-297 (the canceled typed open after a popup that typing opened,
+  the ignored open that nobody typed, the highlight after a canceled typed open); a changed root `[id]` that the input
+  and trigger do not follow, and a plain root `id` that is on the page twice (built and tested, comes next); the two
+  Tab tests and the two-trigger case, both possible since 205.
 
 ## Done in round 5 (since main's round 4)
 

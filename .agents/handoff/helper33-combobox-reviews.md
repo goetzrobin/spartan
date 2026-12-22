@@ -1064,3 +1064,78 @@ Paths are under `/home/user/spartan/libs/brain/combobox-next/src/lib/`.
 
 I changed nothing in the repository. The scripts are in `/tmp/claude-0/s/227023184015/scratchpad/review-asking`: `/tmp/claude-0/s/227023184015/scratchpad/review-asking/sim.ts` is the oracle comparison and `/tmp/claude-0/s/227023184015/scratchpad/review-asking/one.ts` holds the sequences for findings 1 and 2.
 ````
+
+# Review of the merges 87250c538 and a91eae18e (fresh agent, unedited)
+
+**Verdicts**
+
+- **87250c538: approve.** I found no fault in the resolution. Two inherited follow-ups are listed below.
+- **a91eae18e: approve.** Nothing it left in HEAD is wrong. HEAD is 87250c538.
+
+## 87250c538
+
+**Both sides are kept at all five conflicting sends.**
+
+- The branch side is `if (request.kind !== 'open') return`, then `send`, then `brnComboboxHearAnswer`.
+- The main side is the new `trigger` field, with main's values unchanged.
+- The branch's other edits to these files (registries, `popupSide`, trigger attributes) are intact.
+
+**Values sent (`libs/brain/combobox-next/src/lib`)**
+
+| Sender                            | Value                                                 | True?                                                                                                          |
+| --------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `brn-combobox-chips.ts:29`, `:77` | `trigger: null`                                       | Yes. Neither directive registers a trigger cell.                                                               |
+| `brn-combobox-input-area.ts:39`   | `trigger: null`                                       | Yes, same reason.                                                                                              |
+| `brn-combobox-input.ts:192`       | `trigger: null`                                       | Acceptable, by main's convention. The input does register a cell, but its press is `'ignored'`.                |
+| `brn-combobox-trigger.ts:118-125` | own cell id if the input is in the popup, else `null` | Yes in the popup. Beside the input, `null` is main's convention, although the key was pressed on this trigger. |
+| `brn-combobox-trigger.ts:133`     | `release: 'consumed'`                                 | Yes. It is sent from `click`, so the release is already over.                                                  |
+
+**Engine**
+
+- `brnProgramRequest` now passes `event.trigger` on, where it used to return `null`. The request and the program owner therefore name the trigger.
+- An open popover still ignores `owner-open`.
+- `pending` is only for presses sent before the release. The tooltip's `pointerdown` is one example.
+- The answer kinds that `brnComboboxHearAnswer` switches on are unchanged.
+
+**Clean merges**
+
+- Only PARITY.md and the four conflict files changed on both sides. Every file changed on one side equals that side.
+- A search of `libs` and `apps` found no `owner-open` or `trigger-press` sender without the new field.
+- No combobox spec sends these events or asserts a trigger id. Helm combobox has no sender.
+
+**PARITY.md is plausible**
+
+- Popover comes from main: 272+52+29+30 = 383, its baseline.
+- Combobox comes from the branch: 428+43+20+16 = 507, its baseline. The trace file has 487 `covered` entries, plus 20 for 1.x.
+- `tools/ratchet/baseline.json` equals main's.
+
+## Findings
+
+No blockers.
+
+**1. Should fix, inherited from main: a second trigger does nothing in a controlled combobox.**
+
+- **Where:** `brn-combobox-trigger.ts:122`, with `libs/brain/popover-next/src/lib/model/brn-popover-press.ts:118-127`.
+- **Scenario:** `[open]` is bound, the input is in the popup, and there are two triggers. ArrowDown on the first opens the popup, then the second is clicked.
+- **Before the merge, on the branch:** the owner had no trigger, so the click asked to close.
+- **Now:** the engine asks for `open: true` at the second trigger. The parent already holds `true`, so the popup neither moves nor closes.
+- This matches main's behaviour, so it is not a resolution error. It is recorded in `.agents/handoff/helper30-engine.md` item 18 and `helper33-combobox.md` queue item 2. The spec written for it is still only under `.agents/handoff/helper30-engine-tests/`.
+
+**2. Note: no combobox test protects the merged values.**
+
+- **Where:** `brn-combobox-trigger.ts:122`.
+- **Scenario:** a later edit changes this line to `null`. No combobox spec asserts `triggerId` or presses Tab, so none checks the value directly. `brn-popover-owner-open.spec.ts` uses its own test directive, not the combobox.
+- The two Tab tests that `helper33-combobox.md` promises "after that branch lands" are now due.
+
+## a91eae18e
+
+- **PARITY.md was the only conflict, and it is resolved correctly.** It takes the branch's Combobox row (428/843) and main's Autocomplete row (111/112). Each matches the side that did the work. The baselines agree: 507 and 149 (111+21+17).
+- **Two other files changed on both sides and merged cleanly:** `migrating-to-2.data.ts` and the `generate-ui-docs` snapshot. For both, the merge's diff against main equals the branch's own diff against the base, so nothing was lost.
+- **Autocomplete still fits.** I found no incompatible change in the combobox exports it imports.
+- **The helper was not a product of this merge.** `brnComboboxAskToOpen` came in from the branch parent. dbdee091b replaced it at all five call sites with sends from the directives, and no reference to it remains. The remaining `brnComboboxHearAnswer` sends only to the combobox's own store.
+
+## Not checked
+
+- I ran no tests, type check, lint, ratchet or parity script, as instructed. Compilation and behaviour are judged from reading only.
+- I did not check whether each `covered` trace is backed by a real test.
+- I did not review main's engine work (hover-nested, press policy, drawer) beyond what touches these events.
