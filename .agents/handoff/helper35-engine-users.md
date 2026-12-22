@@ -17,13 +17,55 @@ card, and the popover tests that need no engine change. Popover source is off li
 | New difference, owner decides             | 0     | 0      | 0       | 0          | 3       |
 | Candidate to leave the total, owner calls | 0     | 4      | 4       | 5          | 11      |
 
-## Next unit: outside press and touch
+## Outside press and touch
 
-By the lead's change of scope this branch owns `overlay-tree/*`, `model/brn-overlay-press.ts`,
-`model/brn-overlay-press-ignores.ts` and `model/brn-overlay-touch.ts` in popover-next, with gaps 1 to 7
-below. helper30 owns every `model/brn-popover-*.ts`, the runner and the root. Order: the per-pointer
-policy without a behaviour change, the scrollbar rule, then the policies of popover, dialog, tooltip and
-hover card. Gaps 4, 5 and 7 follow, each with a design note to the lead first.
+By the lead's change of scope this branch owns `overlay-tree/*`, `model/brn-overlay-press*.ts` and
+`model/brn-overlay-touch.ts` in popover-next. helper30 owns every `model/brn-popover-*.ts`, the runner
+and the root.
+
+- Done: the policy per pointer type, without a behaviour change. `pressPolicy` is required in a registration.
+  The runner names `brnDragPressPolicy` once for every library, which is what they all did before.
+- Done: a press on a scrollbar closes nothing (`brn-overlay-scrollbar.ts`). Measured in Chromium with classic
+  scrollbars (`ignoreDefaultArgs: ['--hide-scrollbars']`): no click arrives, so no option restores the 1.x
+  behaviour. `popover-next.scrollbar.spec.ts` in `apps/ui-e2e` records it. Firefox and WebKit are unverified
+  until the work of pull request 148 lands.
+- A mousedown closes nothing while a finger is down for 1000 ms or longer. After the lift it closes at any
+  length, because Base UI clears its touch state on `touchend` (`useDismiss.ts:704-705`).
+- Next: the policy of each component below, then gaps 4, 5 and 7, each with a design note to the lead first.
+
+### What Base UI names, and what ours names today
+
+Paths are in `packages/react/src` of Base UI 1.10.0 (37df60d). Every library of ours names "drag" today:
+the click closes, and without a backdrop a touch drag of more than 10 px closes too.
+
+| Component            | Mouse                                  | Touch       | Source                                           |
+| -------------------- | -------------------------------------- | ----------- | ------------------------------------------------ |
+| Popover              | intentional, sloppy under `trap-focus` | sloppy      | `popover/root/PopoverRoot.tsx:194-199`           |
+| Dialog, no backdrop  | intentional, sloppy under `trap-focus` | sloppy      | `dialog/root/useDialogRoot.ts:37-40`             |
+| Dialog with backdrop | intentional                            | intentional | `dialog/root/useDialogRoot.ts:32-34`             |
+| Tooltip              | sloppy                                 | sloppy      | `tooltip/root/TooltipRoot.tsx:226`               |
+| Hover card           | sloppy                                 | sloppy      | `preview-card/root/PreviewCardRoot.tsx:52`       |
+| Select               | sloppy                                 | sloppy      | `select/root/SelectRoot.tsx:333`                 |
+| Menus                | sloppy                                 | sloppy      | `menu/root/MenuRoot.tsx:314`                     |
+| Combobox             | sloppy                                 | intentional | `combobox/root/AriaCombobox.tsx:1404-1410`       |
+| Navigation menu      | intentional                            | intentional | `navigation-menu/list/NavigationMenuList.tsx:51` |
+
+A component that names nothing gets sloppy for both (`utils/popups/interactions/useDismiss.ts:120`).
+
+### What a touch user will see when each component names its policy
+
+- Popover, tooltip, hover card, select and menus: a tap outside closes on its mousedown instead of its click,
+  and a touch that moves more than 5 and at most 10 px closes on the lift. Today such a touch closes nothing.
+- The same components with a backdrop: a drag of more than 10 px closes. Today it closes nothing.
+- Dialog without a backdrop: as the popover without one. Dialog with a backdrop: no change.
+- Combobox and navigation menu: a touch drag outside, a scroll for example, no longer closes. The tap still does.
+
+### Open points for the next unit
+
+- With a sloppy touch policy, a drag on the backdrop of a nested overlay would close both overlays, and a click
+  only the inner one (`brnDraggedOutside`). Write the failing test first.
+- While one open overlay is sloppy for touch and another names "drag", an overlay that reopens during a touch
+  is handled in two ways. This ends when "drag" leaves the union.
 
 ## Engine gaps
 
@@ -37,7 +79,7 @@ The red tests are in `.agents/handoff/helper35-engine-tests/`. Gaps 8 to 12 belo
    `adlg-15`. The other tests of `adlg-15` are ported without its id in
    `brn-alert-dialog-dismiss-conformance.spec.ts`; add the id once `dlg-247` works.
 5. An outside click stopped by another capture listener: `dlg-251`, `dismiss-conformance-10`.
-6. Scrollbar presses: `tt-222`, `pc-154`, `dismiss-conformance-11`.
+6. Closed: scrollbar presses, `tt-222`, `pc-154`, `dismiss-conformance-11`.
 7. Elements added while open, for the popover: `dismiss-conformance-15`.
 8. Close type of the close part: `dlg-231`, `focus-conformance-23` `-24`.
 9. `initialFocus` input on the popover: `focus-conformance-7` to `-11`.
