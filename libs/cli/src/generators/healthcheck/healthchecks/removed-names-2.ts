@@ -24,7 +24,6 @@ export const REMOVED_NAMES_MAPS = {
 	toggle: rowsById(toggleMap),
 	'toggle-group': rowsById(toggleGroupMap),
 };
-type MapName = keyof typeof REMOVED_NAMES_MAPS;
 
 /** The element name or attribute of the parts that had the inputs. */
 const SHEET = /^(?:hlm|brn)(?:-s|S)heet$/;
