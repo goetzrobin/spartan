@@ -176,6 +176,22 @@ cbx-9, cbx-87, cbx-140, cbx-147, cbx-187, cbx-254, cbx-268, cbx-274, cbx-296, cb
    `BrnComboboxPressRequest`; the lead sequences it. Then delete the `close` / `item-press` branch in
    `brn-combobox-input.ts`.
 
+Waiting for an engine change (popover-next): `owner-open` carries no trigger, so a popup opened with
+ArrowDown has no owner trigger and the engine uses the first registered cell. With the input inside the
+popup and a `brnComboboxClear` before the trigger in the template, Shift+Tab then focuses the clear button
+and Tab the first tabbable element of the page. Wanted: a trigger on `owner-open`, and `_focusBeside` that
+does not read a missing index as -1. The test: that template with `defaultValue`, focus the trigger, press
+ArrowDown, then Tab (expect the element after the trigger) or Shift+Tab (expect the trigger). The edge check
+in `BrnComboboxPopup.onKeyDown` is a copy of the one in `BrnPopoverPopup`; one exported helper would do.
+
+An app-wide `limit` applies only to a combobox with `[items]`, as the input does. The helm config lists the
+brain keys by hand (`hlm-combobox.token.ts`, as the select's); a new brain key has to be added there too.
+
+Rows still missing in `combobox-1x.json`: the root inputs `filterOptions`, `closeOnSelect`,
+`isSingleValuePresent` / `isValuePresent` and `filter`; the helm popover inputs and outputs `state`, `offsetX`,
+`closeOnOutsidePointerEvents`, `scrollStrategy`, `stateChanged`, `closed`; the helm parts `hlmComboboxValues`
+and `hlmComboboxSeparator`.
+
 Review notes, decided:
 
 - `send` returns the widest request type: do it with item 6, it removes the same runtime throw.
