@@ -1,4 +1,5 @@
 import { BRN_TYPEAHEAD_IDLE, brnIsTyping, brnListHighlightAt, brnTypeahead } from '@spartan-ng/brain/core/pure';
+import { BRN_SELECT_NOT_ACTIVATING } from './brn-select-activation';
 import { brnSelectAnchor } from './brn-select-derived';
 import { brnSelectHighlightTo, brnSelectOpenHighlightIndex } from './brn-select-highlight';
 import {
@@ -110,4 +111,18 @@ export function brnSelectTypeaheadWithoutSelection<Key, Value, List, Mark, Part>
 ): BrnSelectLive<Key, Value, List, Mark, Part> {
 	const selected = brnSelectFirstSelected(state.entries, state.value, context) !== null;
 	return selected ? state : { ...state, typeahead: BRN_TYPEAHEAD_IDLE };
+}
+
+export function brnSelectFocusLeft<Key, Value, List, Mark, Part, Cause>(
+	state: BrnSelectLive<Key, Value, List, Mark, Part>,
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
+	switch (state.kind) {
+		case 'open': {
+			return brnSelectStepped({ ...state, typeahead: BRN_TYPEAHEAD_IDLE, activation: BRN_SELECT_NOT_ACTIVATING });
+		}
+		case 'closed':
+		case 'closing': {
+			return brnSelectStepped({ ...state, typeahead: BRN_TYPEAHEAD_IDLE });
+		}
+	}
 }

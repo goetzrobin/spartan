@@ -46,8 +46,19 @@ This file records the state of the select work for whoever continues it. `pnpm p
   - `select-1x.json` is a full map: every 1.x selector, input, output and export has a row.
   - A click dispatched on the item of a drag (sel-109) was built and taken out: with a real mouse it closed a popover
     around the select. `brn-select-drag-in-popover.spec.ts` guards that. It waits for the engine.
-- Next: sel-213, 214, 219 (autofill with field errors), sel-286, 288, 289 (labels), then the filter parts (about 90
-  traces, `filter-next`).
+- Round 8, after round 7 (pull request 188, merged). Gated at `b8a603ed`: every static check and every
+  suite passed. Reviews 5 to 7 are in `helper32-reviews/`.
+  - Tests: a one-way `[value]` stays bound; sel-352 as a recorded difference (its own commit, the owner may reverse
+    it); sel-353, 213, 214, 219.
+  - Labels (sel-286, 288, 289): the trigger registers its own id with the field (`labelTarget: false` on the root); a
+    click no press of the trigger began opens the select (`triggerPress` in the model).
+  - `BrnSelectValueBase` is the value part; `BrnSelectValue` and `HlmSelectValue` both host it, so text written straight
+    into the helm element is measured.
+  - Open for the owner: a label click on an open non-modal select closes it and opens it again, as Base UI does.
+  - Left from review 7: rename triggers from the popover's registry, not a content query (`brn-select.ts:150`); name the
+    event after the next press and cancel its listener once the click came; two value parts share one slot; the titles
+    in `brn-select-label-press.spec.ts`; a controlled case for sel-353; a trace for the label of a non-modal select.
+- Next: the notes above, then the filter parts (about 90 traces, `filter-next`), then ng-primitives.
 
 ## What the commits up to the gated sha hold (since select round 4, PR 162 = d24739a3)
 
