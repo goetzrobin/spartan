@@ -430,6 +430,15 @@ describe('popover 2.0 healthcheck', () => {
 		expect(rowsFound(`import { BrnPopoverConfig } from './mine'; const x: BrnPopoverConfig = {};`)).toEqual([]);
 	});
 
+	it.each(['brnSelect', 'brnSelectMultiple'])('leaves what a 1.x %s took from its popover to Select 2.0', (select) => {
+		const inputs = 'state="open" (stateChanged)="a()" (closed)="b()" offsetX="4" closeOnOutsidePointerEvents="false"';
+
+		expect(
+			rowsFound(`<div brnPopover ${select} ${inputs}><div brnSelectContent *brnPopoverContent></div></div>`),
+		).toEqual([]);
+		expect(rowsFound(`<div brnPopover ${select} restoreFocus="a"></div>`)).toEqual(['root-restore-focus']);
+	});
+
 	it('skips the helm components the CLI generated', async () => {
 		tree.write('libs/ui/popover/src/lib/hlm-popover.ts', `// <brn-popover offsetX="4"></brn-popover>`);
 		tree.write(

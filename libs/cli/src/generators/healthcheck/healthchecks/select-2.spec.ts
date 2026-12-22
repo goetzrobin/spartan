@@ -1,6 +1,6 @@
 import { type Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { HealthcheckStatus } from '../healthchecks';
+import { HealthcheckSeverity, HealthcheckStatus } from '../healthchecks';
 import map from '../migrations/select-1x.json';
 import { runHealthcheck } from '../utils/runner';
 import { findSelectMigrations, select2Healthcheck, SELECT_ROWS_COVERED } from './select-2';
@@ -36,11 +36,18 @@ const TEMPLATES: [string, string][] = [
 	['<div hlmSelectValuesContent></div>', 'helm-values-content'],
 	['<hlm-select-values-content></hlm-select-values-content>', 'helm-values-content'],
 	['<span hlmSelectValue></span>', 'helm-value-attribute'],
+	['<button hlmSelectTrigger forceInvalid></button>', 'trigger-force-invalid'],
+	['<ng-template brnSelectPortal [context]="c"></ng-template>', 'portal-context'],
+	['<div brnPopover brnSelectMultiple></div>', 'brain-popover-attribute'],
+	['<div brnSelectGroup><p><b brnSelectLabel>L</b></p></div>', 'group-label'],
+	['<hlm-select-scroll-up class="dark:data-hidden:a" />', 'attr-data-hidden'],
+	['<hlm-select-scroll-down class="data-[hidden=true]:a" />', 'attr-data-hidden'],
 	['<hlm-select-value class="a data-hidden:hidden" />', 'attr-data-hidden'],
 	[`<b brnSelectValue [class]="'data-[hidden]:hidden'"></b>`, 'attr-data-hidden'],
 	['<div class="w-(--brn-select-width)"></div>', 'var-select-width'],
 ];
 const SYMBOLS: [string, string][] = [
+	['BrnSelectMultiple', 'multiple-root'],
 	['BrnSelectContent', 'content-element'],
 	['BrnSelectScrollUp', 'scroll-up'],
 	['BrnSelectScrollDown', 'scroll-down'],
@@ -59,6 +66,16 @@ const SYMBOLS: [string, string][] = [
 	['BRN_SELECT_MULTIPLE_VALUE_ACCESSOR', 'value-accessors'],
 ];
 
+const HELM_SYMBOLS: [string, string][] = [
+	['HlmSelectMultiple', 'multiple-root'],
+	['HlmSelectPlaceholder', 'placeholder'],
+	['HlmSelectValueTemplate', 'value-template'],
+	['HlmSelectValues', 'values-template'],
+	['HlmSelectValuesContent', 'helm-values-content'],
+	['HlmSelectScrollUp', 'helm-scroll-up'],
+	['HlmSelectScrollDown', 'helm-scroll-down'],
+];
+
 describe('Select 2.0', () => {
 	it.each(TEMPLATES)('reports %s', (template, row) => {
 		expect(rowsOf(template)).toEqual([row]);
@@ -66,6 +83,27 @@ describe('Select 2.0', () => {
 
 	it.each(SYMBOLS)('reports the import of %s', (name, row) => {
 		expect(rowsOf(imports(`BrnSelect, ${name}`), 'page.ts')).toEqual([row]);
+	});
+
+	it.each(HELM_SYMBOLS)('reports the import of %s from any helm path', (name, row) => {
+		expect(rowsOf(`import { HlmSelect, ${name} } from '@my/ui/select';`, 'page.ts')).toEqual([row]);
+	});
+
+	it.each([
+		`import type { SelectItemToString } from '@spartan-ng/brain/select';`,
+		`export { type SelectItemToString } from '@spartan-ng/brain/select';`,
+		`import {\n\t// the text\n\tSelectItemToString,\n} from "@spartan-ng/brain/select";`,
+	])('reads %s', (code) => {
+		expect(rowsOf(code, 'page.ts')).toEqual(['types']);
+	});
+
+	it.each([
+		`const T = '<hlm-select state="open"></hlm-select>'; @Component({ template: T }) class A {}`,
+		`await render('<hlm-select state="open"></hlm-select>');`,
+		'export const Default = { render: () => ({ template: `<hlm-select state="open">${x}</hlm-select>` }) };',
+		`@Component({ template: '<hlm-select ' + 'state="open"></hlm-select>' }) class A {}`,
+	])('reads the template in %s', (code) => {
+		expect(rowsOf(code, 'page.ts')).toEqual(['state']);
 	});
 
 	it.each(['isItemEqualToValue', 'isSingleValuePresent', 'itemToString'])('reports the provider with %s', (option) => {
@@ -76,7 +114,7 @@ describe('Select 2.0', () => {
 
 	it('has a case for each row it looks for, and looks for no row the map lacks', () => {
 		const ids = map.rows.map(({ id }) => id);
-		const cases = new Set([...TEMPLATES, ...SYMBOLS].map(([, row]) => row).concat('config-provider'));
+		const cases = new Set([...TEMPLATES, ...SYMBOLS, ...HELM_SYMBOLS].map(([, row]) => row).concat('config-provider'));
 
 		expect([...new Set<string>(SELECT_ROWS_COVERED)].sort()).toEqual([...cases].sort());
 		expect(SELECT_ROWS_COVERED.filter((id) => !ids.includes(id))).toEqual([]);
@@ -89,6 +127,17 @@ describe('Select 2.0', () => {
 			[2, '[itemToString]'],
 			[3, '(closed)'],
 			[4, '<hlm-select-placeholder>'],
+		]);
+	});
+
+	it('sorts by line, also across lines of one import or class', () => {
+		const code =
+			'provideBrnSelectConfig({ itemToString: f });\nimport {\n\tBrnSelect,\n\tBrnSelectValues,\n} from "@spartan-ng/brain/select";\nconst T = `<hlm-select-value\n\tclass="a\n\t\tdata-hidden:b" />`;';
+
+		expect(findSelectMigrations(code, 'page.ts').map(({ line, found }) => [line, found])).toEqual([
+			[1, 'provideBrnSelectConfig({ itemToString })'],
+			[4, 'BrnSelectValues'],
+			[8, 'data-hidden:'],
 		]);
 	});
 
@@ -107,6 +156,10 @@ describe('Select 2.0', () => {
 			'data-hidden on another part',
 			'<hlm-combobox-value class="data-hidden:hidden" /><hlm-select-item class="data-hidden:a" />',
 		],
+		['the state of another element', '<hlm-select-value class="group-data-hidden:hidden not-data-hidden:flex" />'],
+		['a label of the select', '<b brnSelectLabel>L</b><div brnSelectGroup><b brnSelectGroupLabel>L</b></div>'],
+		['a helm label in its group', '<hlm-select-group><hlm-select-label>L</hlm-select-label></hlm-select-group>'],
+		['a star with the name of an input', '<hlm-select *state="x"></hlm-select>'],
 		['a reference with the name of a part', '<b #hlmSelectValues></b><hlm-select #state #closed></hlm-select>'],
 		['names of every object', '<constructor toString valueOf="a" __proto__></constructor>'],
 		['a comment', '<!-- <hlm-select state="open"></hlm-select> -->'],
@@ -122,7 +175,9 @@ describe('Select 2.0', () => {
 			),
 			"import { SelectItemToString, BrnSelectBase } from './own';",
 			"provideBrnSelectConfig({ itemsMounted: 'always' }); provideBrnSelectConfig(options); provideBrnSelectConfig({ ...options });",
-			'const text = \'<hlm-select state="open">\';',
+			"// import { BrnSelectValues } from '@spartan-ng/brain/select';",
+			'/* <hlm-select state="open"> w-(--brn-select-width) */',
+			"import * as select from '@spartan-ng/brain/select'; import '@spartan-ng/brain/select'; export { BrnSelectValues };",
 		].join('\n');
 
 		expect(rowsOf(code, 'page.ts')).toEqual([]);
@@ -151,6 +206,7 @@ describe('Select 2.0', () => {
 
 			expect(status).toBe(HealthcheckStatus.Failure);
 			expect(fixable).toBe(false);
+			expect(issues?.map(({ severity }) => severity)).toEqual([HealthcheckSeverity.Error, HealthcheckSeverity.Error]);
 			expect(issues?.map(({ details }) => details?.split(' ')[0]).sort()).toEqual(['app/page.ts:1', 'app/type.ts:1']);
 			expect(issues?.find(({ details }) => details?.startsWith('app/page.ts'))?.details).toMatch(
 				/^app\/page\.ts:1 state [\s\S]* Fix: [\s\S]*\[state\]\.[\s\S]*defaultOpen/,

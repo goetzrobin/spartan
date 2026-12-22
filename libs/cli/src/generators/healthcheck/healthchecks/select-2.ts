@@ -1,4 +1,5 @@
 import type { Tree } from '@nx/devkit';
+import ts from 'typescript';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/select-1x.json';
 import { callsOf } from '../utils/function-calls';
@@ -9,8 +10,9 @@ import {
 	skipReason,
 	visitMigratable,
 } from '../utils/overlay-migration';
-import { lineOf, scanTemplateTags } from '../utils/template-tags';
-import { templateTextOf } from '../utils/template-text';
+import { lineOf, type TemplateTag } from '../utils/template-tags';
+import { stringTextsOf } from '../utils/template-text';
+import { elementsOf } from '../utils/template-tree';
 
 const rows = rowsById(map);
 const MENTIONS = /(?:hlm|brn)-?select|SelectItemEqualToValue|SelectItemToString|BRN_SELECT_/i;
@@ -18,6 +20,8 @@ const MENTIONS = /(?:hlm|brn)-?select|SelectItemEqualToValue|SelectItemToString|
 const ROOT = /^(?:hlm|brn)(?:-select(?:-multiple)?|Select(?:Multiple)?)$/;
 const TRIGGER = /^(?:hlm-select-trigger|(?:hlm|brn)SelectTrigger)$/;
 const CONTENT = /^hlm-select-content$/;
+const LABEL = /^brnSelectLabel$/;
+const GROUP = /^brnSelectGroup$/;
 const PORTAL = /^(?:hlm|brn)SelectPortal$/;
 /** The parts that had `data-hidden` in 1.x. */
 const HIDDEN =
@@ -57,8 +61,16 @@ const PARTS = {
 	hlmSelectValue: 'helm-value-attribute',
 } as const;
 
-/** The names that `@spartan-ng/brain/select` exported in 1.x only. */
+/** The names that the brain select, or the helm one, exported in 1.x only. */
 const SYMBOLS = {
+	BrnSelectMultiple: 'multiple-root',
+	HlmSelectMultiple: 'multiple-root',
+	HlmSelectPlaceholder: 'placeholder',
+	HlmSelectValueTemplate: 'value-template',
+	HlmSelectValues: 'values-template',
+	HlmSelectValuesContent: 'helm-values-content',
+	HlmSelectScrollUp: 'helm-scroll-up',
+	HlmSelectScrollDown: 'helm-scroll-down',
 	BrnSelectContent: 'content-element',
 	BrnSelectScrollUp: 'scroll-up',
 	BrnSelectScrollDown: 'scroll-down',
@@ -76,7 +88,7 @@ const SYMBOLS = {
 	BRN_SELECT_VALUE_ACCESSOR: 'value-accessors',
 	BRN_SELECT_MULTIPLE_VALUE_ACCESSOR: 'value-accessors',
 } as const;
-const BRAIN_IMPORT = /\bimport\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"]@spartan-ng\/brain\/select['"]/g;
+const BRAIN_SELECT = '@spartan-ng/brain/select';
 
 /** The options of the provider in 1.x. In 2.0 it has the same name and others. */
 const PROVIDER_OPTIONS = ['isItemEqualToValue', 'isSingleValuePresent', 'itemToString'];
@@ -86,6 +98,7 @@ export const SELECT_ROWS_COVERED = [
 	...INPUTS.map(({ row }) => row),
 	...Object.values(PARTS),
 	...Object.values(SYMBOLS),
+	'group-label',
 	'attr-data-hidden',
 	'var-select-width',
 	'config-provider',
@@ -94,6 +107,25 @@ type SelectRow = (typeof SELECT_ROWS_COVERED)[number];
 
 const rowOf = <Row>(names: Readonly<Record<string, Row>>, name: string): Row | undefined =>
 	Object.hasOwn(names, name) ? names[name] : undefined;
+
+const isPart = ({ name: element, attributes }: TemplateTag, part: RegExp): boolean =>
+	part.test(element) || attributes.some(({ name, kind }) => kind !== 'ref' && kind !== 'star' && part.test(name));
+
+/** The names a file imports or exports again: those of the brain select, and those of helm from any path. */
+function importsOf(text: string): { name: string; start: number }[] {
+	const { statements } = ts.createSourceFile('file.ts', text, ts.ScriptTarget.Latest, true);
+	return statements.flatMap((statement) => {
+		if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) return [];
+		const named = ts.isImportDeclaration(statement) ? statement.importClause?.namedBindings : statement.exportClause;
+		const source = statement.moduleSpecifier;
+		if (named === undefined || !(ts.isNamedImports(named) || ts.isNamedExports(named))) return [];
+		if (source === undefined || !ts.isStringLiteral(source)) return [];
+		return [...named.elements]
+			.map((element) => element.propertyName ?? element.name)
+			.filter((name) => source.text === BRAIN_SELECT || name.text.startsWith('Hlm'))
+			.map((name) => ({ name: name.text, start: name.getStart() }));
+	});
+}
 
 /**
  * Lists what 1.x templates and code have that the select of 2.0 does not. What is right in both, such as a one-way
@@ -104,30 +136,34 @@ export function findSelectMigrations(text: string, file = 'page.html'): Migratio
 	const add = (row: SelectRow, offset: number, found: string) =>
 		findings.push({ row, line: lineOf(text, offset), found });
 
-	for (const { name: element, start: tagStart, attributes } of scanTemplateTags(templateTextOf(file, text))) {
-		const own = attributes.filter(({ kind }) => kind !== 'ref');
-		const is = (part: RegExp) => part.test(element) || own.some(({ name, kind }) => kind !== 'star' && part.test(name));
-		const elementRow = rowOf(PARTS, element);
-		if (elementRow !== undefined) add(elementRow, tagStart, `<${element}>`);
-		for (const { name, kind, raw, value, valueStart, start } of own) {
-			const partRow = rowOf(PARTS, name);
-			if (partRow !== undefined) add(partRow, start, raw);
-			if (kind === 'star') continue;
-			for (const { part, input, row } of INPUTS) if (input === name && is(part)) add(row, start, raw);
-			if (name === 'class' && value !== null && is(HIDDEN)) {
-				const variant = /data-(?:hidden|\[hidden[^\]]*\]):/.exec(value);
-				if (variant) add('attr-data-hidden', valueStart + variant.index, variant[0]);
+	for (const template of stringTextsOf(file, text, MENTIONS)) {
+		for (const { tag, ancestors } of elementsOf(template)) {
+			const own = tag.attributes.filter(({ kind }) => kind !== 'ref');
+			const is = (part: RegExp) => isPart(tag, part);
+			const elementRow = rowOf(PARTS, tag.name);
+			if (elementRow !== undefined) add(elementRow, tag.start, `<${tag.name}>`);
+			for (const { name, kind, raw, value, valueStart, start } of own) {
+				const partRow = rowOf(PARTS, name);
+				if (partRow !== undefined) add(partRow, start, raw);
+				if (kind === 'star') continue;
+				for (const { part, input, row } of INPUTS) if (input === name && is(part)) add(row, start, raw);
+				// outside a group it is the label of the select in 2.0
+				if (LABEL.test(name) && ancestors.some((ancestor) => ancestor.tag && isPart(ancestor.tag, GROUP))) {
+					add('group-label', start, raw);
+				}
+				if (name === 'class' && value !== null && is(HIDDEN)) {
+					const variant = /(?<![\w-])data-(?:hidden|\[hidden[^\]]*\]):/.exec(value);
+					if (variant) add('attr-data-hidden', valueStart + variant.index, variant[0]);
+				}
 			}
 		}
-	}
-	for (const { index, 0: found } of text.matchAll(/--brn-select-width(?![\w-])/g))
-		add('var-select-width', index, found);
-	for (const { index, 0: statement, 1: names } of text.matchAll(BRAIN_IMPORT)) {
-		const offset = index + statement.indexOf('{') + 1;
-		for (const { index: at, 0: name } of names.matchAll(/(?<!\bas\s+)(?<![\w$])[A-Za-z_$][\w$]*/g)) {
-			const row = rowOf(SYMBOLS, name);
-			if (row !== undefined) add(row, offset + at, name);
+		for (const { index, 0: found } of template.matchAll(/--brn-select-width(?![\w-])/g)) {
+			add('var-select-width', index, found);
 		}
+	}
+	for (const { name, start } of importsOf(text)) {
+		const row = rowOf(SYMBOLS, name);
+		if (row !== undefined) add(row, start, name);
 	}
 	for (const { start, properties } of callsOf(text, ['provideBrnSelectConfig'])) {
 		const option = properties?.find((property) => PROVIDER_OPTIONS.includes(property));

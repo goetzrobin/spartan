@@ -62,6 +62,8 @@ const SYMBOL_REPORTS: Record<string, string> = {
 
 const PORTAL_NAMES = ['brnPopoverContent', 'brnPopoverPortal', 'hlmPopoverPortal'];
 const [POPOVER_PART] = BRAIN_PARTS;
+/** What the 1.x select took from the popover on its own element. The health check `Select 2.0` says what each is now. */
+const SELECT_INPUTS = ['offsetX', 'state', 'stateChanged', 'closed', 'closeOnOutsidePointerEvents'];
 
 /** The ids of the map rows this health check looks for. */
 export const POPOVER_ROWS_COVERED: string[] = [
@@ -101,6 +103,7 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 		const root = helmRoot || tag.name === 'brn-popover' || has(tag, 'brnPopover');
 		const trigger = has(tag, 'brnPopoverTrigger', 'hlmPopoverTrigger', ...Object.keys(TRIGGER_FOR));
 		const helmContent = tag.name === 'hlm-popover-content' || has(tag, 'hlmPopoverContent');
+		const isSelect = has(tag, 'brnSelect', 'brnSelectMultiple');
 		const content = helmContent || has(tag, 'brnPopoverContent', 'brnPopoverPopup');
 
 		for (const attribute of tag.attributes) {
@@ -114,7 +117,8 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 			if (portal && PORTAL_NAMES.includes(name) && insideForm(text, attribute.start)) {
 				add('form-isolation', attribute.start, `${raw} inside a <form>`);
 			}
-			if (kind === 'star' && name === 'brnPopoverContent') {
+			// the content of a select gets the portal and the popup of the select
+			if (kind === 'star' && name === 'brnPopoverContent' && !has(tag, 'brnSelectContent')) {
 				const isLeftToPerson = /\bclass\s*:/.test(value ?? '');
 				const edits =
 					isLeftToPerson || isHelmContent(tag, POPOVER_PART)
@@ -127,7 +131,7 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 			}
 			if (TRIGGER_FOR[name]) add(TRIGGER_FOR[name], attribute.start, raw);
 
-			if (root) {
+			if (root && !(isSelect && SELECT_INPUTS.includes(name))) {
 				if (kind === 'ref' && (value === 'brnPopover' || value === 'hlmPopover')) {
 					refs.set(name, value === 'hlmPopover' ? 'helm' : 'brain');
 				}

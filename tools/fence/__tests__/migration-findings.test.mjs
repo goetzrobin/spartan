@@ -109,7 +109,7 @@ describe('the messages of the rows that Select 2.0 reports', () => {
 	const rows = mapOf('select');
 	const ids = new Set(SELECT_ROWS_COVERED);
 
-	it('has rows', () => assert.ok(ids.size >= 28, `${ids.size} rows`));
+	it('has rows', () => assert.ok(ids.size >= 32, `${ids.size} rows`));
 
 	for (const id of ids) it(`${id}, for a person`, () => checkRow(rows, rows.get(id), false));
 });
