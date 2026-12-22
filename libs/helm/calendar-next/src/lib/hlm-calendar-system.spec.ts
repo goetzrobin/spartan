@@ -112,7 +112,7 @@ describe('the calendar setting of hlm-calendar', () => {
 		['te', provideBuddhistDateAdapter(), 'buddhist', new Date(2024, 9, 1), 'అక్టోబర్ 2567'],
 		['tr', provideBuddhistDateAdapter(), 'buddhist', new Date(2024, 11, 1), 'Aralık 2567'],
 	] as const)(
-		'drops the era and keeps the rest of the caption in %s',
+		'drops the era, keeps the rest of the caption and prints the year of the calendar in %s',
 		async (locale, provider, calendar, month, name) => {
 			await show({ calendar, locale, month, timeZone: undefined }, [provider]);
 			const texts = [...document.querySelectorAll('[brnCalendarLabel]')].map((label) => label.textContent?.trim());

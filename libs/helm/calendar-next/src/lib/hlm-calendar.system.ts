@@ -16,18 +16,13 @@ export interface HlmCalendarSystemNames<D> {
 	readonly number: (value: number) => string | null;
 }
 
-/**
- * The day of a date as midnight UTC, whatever zone the adapter works in. A day starts on the UTC day of the same
- * date, or on the one before it in a zone ahead of UTC: the weekday tells which.
- */
 function utcDayOf<D>(dates: BrnDateAdapter<D>, date: D): number {
 	const nearest = Math.floor(dates.getTime(dates.startOfDay(date)) / DAY_MS);
 	const weekday = (((nearest + EPOCH_WEEKDAY) % DAYS_PER_WEEK) + DAYS_PER_WEEK) % DAYS_PER_WEEK;
 	return (nearest + ((dates.getDay(date) - weekday + DAYS_PER_WEEK) % DAYS_PER_WEEK)) * DAY_MS;
 }
 
-/** A day in the middle of the month. */
-function middleOf<D>(dates: BrnDateAdapter<D>, date: D): number {
+function middleOfMonth<D>(dates: BrnDateAdapter<D>, date: D): number {
 	const start = dates.startOfMonth(date);
 	const days = dates.getDate(dates.endOfMonth(start));
 	return utcDayOf(dates, start) + Math.floor(days / 2) * DAY_MS;
@@ -44,8 +39,7 @@ export function hlmCalendarWithoutEra(parts: readonly Intl.DateTimeFormatPart[])
 	});
 }
 
-/** Throws when the adapter counts in another calendar: its days would get the month names of the wrong year. */
-function checkAdapter<D>(calendar: HlmCalendarSystem, dates: BrnDateAdapter<D>): void {
+function assertSameCalendar<D>(calendar: HlmCalendarSystem, dates: BrnDateAdapter<D>): void {
 	const now = dates.now();
 	const format = new Intl.DateTimeFormat('en-US', {
 		calendar,
@@ -53,18 +47,14 @@ function checkAdapter<D>(calendar: HlmCalendarSystem, dates: BrnDateAdapter<D>):
 		numberingSystem: 'latn',
 		timeZone: 'UTC',
 	});
-	const year = Number(format.formatToParts(middleOf(dates, now)).find((part) => part.type === 'year')?.value);
+	const year = Number(format.formatToParts(middleOfMonth(dates, now)).find((part) => part.type === 'year')?.value);
 	if (year === dates.getYear(now)) return;
 	throw new Error(
 		`The date adapter does not count in the calendar "${calendar}". It says this is the year ${dates.getYear(now)}, and the calendar says ${year}. Fix: provide the date adapter of the calendar, or set \`calendar\` to the one of your adapter.`,
 	);
 }
 
-/**
- * Telugu asks for the era, which is dropped afterwards. Without it Intl uses a broken pattern for a month and a year:
- * Chromium prints the Gregorian year, and Node 22 aborts in `formatToParts`, which ends a server that renders the page.
- */
-function captionEra(locale: string): Intl.DateTimeFormatOptions {
+function eraAgainstBrokenTeluguCaption(locale: string): Intl.DateTimeFormatOptions {
 	return new Intl.Locale(locale).language === 'te' ? { era: 'short' } : {};
 }
 
@@ -87,13 +77,13 @@ export function hlmCalendarSystemNames<D>(
 	dates: BrnDateAdapter<D>,
 ): HlmCalendarSystemNames<D> {
 	const calendar = settings.calendar();
-	checkAdapter(calendar, dates);
+	assertSameCalendar(calendar, dates);
 	const ethiopicNumbers = printsEthiopicNumbers(calendar, settings.numerals());
 	const shared = { calendar, timeZone: 'UTC', numberingSystem: ethiopicNumbers ? 'latn' : settings.numerals() };
 	const caption = new Intl.DateTimeFormat(settings.locale(), {
 		month: 'long',
 		year: 'numeric',
-		...captionEra(settings.locale()),
+		...eraAgainstBrokenTeluguCaption(settings.locale()),
 		...shared,
 	});
 	const month = new Intl.DateTimeFormat(settings.locale(), { month: 'short', ...shared });
@@ -111,11 +101,11 @@ export function hlmCalendarSystemNames<D>(
 	const printed = (text: string): string =>
 		ethiopicNumbers ? text.replace(/\d+/g, (digits) => brnEthiopicNumerals(Number(digits))) : text;
 	return {
-		yearFirst: hlmCalendarYearFirst(caption, middleOf(dates, dates.now())),
-		caption: (date) => printed(textOf(hlmCalendarWithoutEra(caption.formatToParts(middleOf(dates, date))))),
-		monthName: (date) => month.format(middleOf(dates, date)),
+		yearFirst: hlmCalendarYearFirst(caption, middleOfMonth(dates, dates.now())),
+		caption: (date) => printed(textOf(hlmCalendarWithoutEra(caption.formatToParts(middleOfMonth(dates, date))))),
+		monthName: (date) => month.format(middleOfMonth(dates, date)),
 		dayLabel: (date) => {
-			const ofMonth = day.formatToParts(middleOf(dates, date));
+			const ofMonth = day.formatToParts(middleOfMonth(dates, date));
 			const parts = day.formatToParts(utcDayOf(dates, date)).map((part) => {
 				if (part.type === 'day') return { ...part, value: dayNumber.format(dates.getDate(date)) };
 				if (part.type !== 'month' && part.type !== 'year') return part;
