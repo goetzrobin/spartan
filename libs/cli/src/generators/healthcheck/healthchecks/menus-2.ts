@@ -207,8 +207,8 @@ export function rewritableMenus(text: string, file: string, component: string | 
 			const own =
 				owner ??
 				inline.find((each) => each.template !== null && each.template.start <= start && start < each.template.end);
-			if (!importsMenuParts(own)) return [];
-			return menuRewrite(template, element, elements, code, insideForm(template, start)) ?? [];
+			if (!importsMenuParts(own) || (isCode && own?.hasOpaqueTemplate)) return [];
+			return menuRewrite(template, element, elements, code) ?? [];
 		});
 	});
 }

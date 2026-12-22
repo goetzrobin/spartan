@@ -23,11 +23,17 @@ const TAKEN_BY_TRIGGER =
 	/^(?:openOnHover|delay|closeDelay|handle|payload|(?:attr\.)?(?:role|aria-haspopup|aria-expanded|aria-controls))$/;
 /** The parts whose change needs a decision: a value for a radio item, a state for a checkbox, a submenu. */
 const NEEDS_PERSON =
-	/^(?:hlm-?dropdown-?menu(?:-?(?:sub|checkbox|radio|trigger)[\w-]*|-item-sub-indicator)?|hlm-?(?:context-?menu|menubar)[\w-]*|keepOpen)$/i;
-/** What takes part in the form around it. The content of 2.0 sees no form outside. */
+	/^(?:hlm-?dropdown-?menu(?:-?(?:sub|checkbox|radio|trigger)[\w-]*|-item-sub-indicator)?|hlm-?(?:context-?menu|menubar)[\w-]*|cdk(?:Menu|ContextMenu|TargetMenu)\w*|keepOpen)$/i;
+/** The names of an item, a label and a group, as an attribute and as an element. */
+const ITEM = ['hlmDropdownMenuItem', 'hlm-dropdown-menu-item'];
+const LABEL = ['hlmDropdownMenuLabel', 'hlm-dropdown-menu-label'];
+const GROUP = ['hlmDropdownMenuGroup', 'hlm-dropdown-menu-group'];
+/** What can take part in a form around it, in this file or in another. The content of 2.0 sees no form outside. */
 const FORM_FIELD = /^(?:formControl|formControlName|formGroupName|formArrayName|ngModel|ngModelGroup)$/;
 
 const isInput = ({ kind }: TemplateAttribute) => kind === 'plain' || kind === 'input';
+const isPart = ({ name, attributes }: TemplateTag, names: string[]) =>
+	names.includes(name) || attributes.some((own) => own.kind === 'plain' && names.includes(own.name));
 const escaped = (name: string) => name.replaceAll('$', '\\$');
 
 /** Whether the component of a template imports every part of the helm menu. */
@@ -41,13 +47,13 @@ export const readsMenu = (component: string, template: string) =>
 
 /** How often the expressions of a template use a name. Text and plain attributes are none. */
 function usesOf(text: string, elements: readonly TemplateElement[], name: string): number {
-	const word = new RegExp(`(?<![\\w$.])${escaped(name)}(?![\\w$])`, 'g');
+	const word = new RegExp(`(?<![\\w$]|(?<!\\.\\.)\\.)${escaped(name)}(?![\\w$])`, 'g');
 	const expressions = [
 		...elements.flatMap(({ tag }) =>
 			tag.attributes.flatMap(({ kind, value }) => (kind === 'plain' || kind === 'ref' ? [] : (value ?? ''))),
 		),
-		...[...text.matchAll(/\{\{([\s\S]*?)\}\}|@[a-z][a-z ]*(\([^{]*\))|@let\s([^;]*);/g)].map(
-			([, shown, block, variable]) => shown ?? block ?? variable ?? '',
+		...[...text.matchAll(/\{\{([\s\S]*?)\}\}|@[a-z][a-z ]*\(([\s\S]*?)\)\s*\{|@let\s([^;]*);|\{([^{},]*),/g)].map(
+			(found) => found.slice(1).find((expression) => expression !== undefined) ?? '',
 		),
 	];
 	return expressions.reduce((count, expression) => count + [...expression.matchAll(word)].length, 0);
@@ -76,7 +82,6 @@ export function menuRewrite(
 	{ tag: trigger, ancestors }: TemplateElement,
 	elements: readonly TemplateElement[],
 	component: string,
-	isInForm: boolean,
 ): MenuRewrite | null {
 	const { attributes } = trigger;
 	const opens = attributes.filter(({ name, kind }) => name === TRIGGER && kind !== 'ref');
@@ -117,22 +122,27 @@ export function menuRewrite(
 	if (content === undefined) return null;
 	const [openEnd, templateClose] = [openTagEnd(text, template), closeTagStart(text, template)];
 	const contentEnd = endOf(text, content);
-	const around = `${text.slice(openEnd + 1, content.start)}${text.slice(contentEnd, templateClose)}`;
+	const beside = `${text.slice(openEnd + 1, content.start)}${text.slice(contentEnd, templateClose)}`;
 	// every tag inside has to be one the scanner can read
 	const written = [...text.slice(openEnd + 1, templateClose).matchAll(/<[a-z]/gi)].length;
-	if (contentEnd === -1 || around.trim() !== '' || written !== inside.length) return null;
+	if (contentEnd === -1 || beside.trim() !== '' || written !== inside.length) return null;
 
 	const contentEdits = renamedContent(text, content);
 	const offset = content.attributes.find((attribute) => attribute.name === 'sideOffset');
 	if (contentEdits === null || (offset !== undefined && !isPlainNumber(offset))) return null;
 	const items: Edit[] = [];
-	for (const { tag } of inside.slice(1)) {
+	for (const { tag, ancestors: around } of inside.slice(1)) {
 		if (NEEDS_PERSON.test(tag.name)) return null;
+		// 2.0 throws for a label without a group
+		if (
+			isPart(tag, LABEL) &&
+			!around.some((outer) => outer.tag !== undefined && outer.tag.start > template.start && isPart(outer.tag, GROUP))
+		)
+			return null;
 		for (const attribute of tag.attributes) {
 			if (attribute.kind !== 'ref' && NEEDS_PERSON.test(attribute.name)) return null;
-			if (isInForm && FORM_FIELD.test(attribute.name)) return null;
-			if (attribute.name !== 'triggered' || !tag.attributes.some((other) => other.name === 'hlmDropdownMenuItem'))
-				continue;
+			if (FORM_FIELD.test(attribute.name)) return null;
+			if (attribute.name !== 'triggered' || !isPart(tag, ITEM)) continue;
 			// the output of 2.0 sends other details
 			if (attribute.kind !== 'output' || /\$event/.test(attribute.value ?? '')) return null;
 			items.push(renameAttribute(attribute, 'activateDetails'));
@@ -142,7 +152,9 @@ export function menuRewrite(
 	const moved = attributes.filter((attribute) => TO_ROOT.includes(attribute.name) || attribute === star);
 	const inputs = moved.map(({ start, end }) => ` ${text.slice(start, end)}`).join('');
 	// 1.x counted steps of 4px, on the content
-	const sideOffset = offset === undefined ? '' : ` sideOffset="${Number(offset.value) * 4}"`;
+	const quote = text[opens[0].valueStart - 1];
+	if (quote !== '"' && quote !== "'") return null;
+	const sideOffset = offset === undefined ? '' : ` sideOffset=${quote}${Number(offset.value) * 4}${quote}`;
 	const [first, last] = isBefore ? [trigger.start, templateEnd] : [template.start, triggerEnd];
 	return {
 		start: first,
@@ -151,18 +163,15 @@ export function menuRewrite(
 			{ start: first, end: first, text: `<ng-container hlmDropdownMenu${inputs}${sideOffset}>` },
 			{ start: opens[0].start, end: opens[0].end, text: TRIGGER },
 			...moved.map((attribute) => removeAttribute(text, attribute)),
-			{ start: isBefore ? withLineBreak(text, template.start) : template.start, end: openEnd + 1, text: '' },
+			{ start: template.start, end: openEnd + 1, text: '' },
 			...contentEdits,
 			...(offset === undefined ? [] : [removeAttribute(text, offset)]),
 			...items,
-			{ start: withLineBreak(text, templateClose), end: templateEnd, text: '' },
+			{ start: templateClose, end: templateEnd, text: '' },
 			{ start: last, end: last, text: '</ng-container>' },
 		],
 	};
 }
-
-/** The start of the line break before a tag that starts its line, so that no empty line stays, or the tag itself. */
-const withLineBreak = (text: string, tag: number) => tag - (/\r?\n[ \t]*$/.exec(text.slice(0, tag))?.[0].length ?? 0);
 
 const isPlainNumber = ({ kind, value }: TemplateAttribute) =>
 	(kind === 'plain' || kind === 'input') && /^\d+(?:\.\d+)?$/.test(value?.trim() ?? '');

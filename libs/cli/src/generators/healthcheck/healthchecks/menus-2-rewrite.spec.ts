@@ -42,6 +42,19 @@ const REWRITTEN: [string, string, string][] = [
 		'<ng-container hlmDropdownMenu><button hlmDropdownMenuTrigger>M</button><div hlmDropdownMenuContent *hlmDropdownMenuPortal class="a"><button hlmDropdownMenuItem (activateDetails)="go()">A</button></div></ng-container>',
 	],
 	[
+		'an item that is an element, and a label in a group',
+		menu(
+			OPENS,
+			'<hlm-dropdown-menu><hlm-dropdown-menu-group><hlm-dropdown-menu-label>L</hlm-dropdown-menu-label><hlm-dropdown-menu-item (triggered)="go()">A</hlm-dropdown-menu-item></hlm-dropdown-menu-group></hlm-dropdown-menu>',
+		),
+		'<ng-container hlmDropdownMenu><button hlmDropdownMenuTrigger>M</button><hlm-dropdown-menu-content *hlmDropdownMenuPortal><hlm-dropdown-menu-group><hlm-dropdown-menu-label>L</hlm-dropdown-menu-label><hlm-dropdown-menu-item (activateDetails)="go()">A</hlm-dropdown-menu-item></hlm-dropdown-menu-group></hlm-dropdown-menu-content></ng-container>',
+	],
+	[
+		'a template in single quotes',
+		menu("[hlmDropdownMenuTrigger]='menu'", LIST.replace('menu>', "menu sideOffset='2'>")),
+		`<ng-container hlmDropdownMenu sideOffset='8'><button hlmDropdownMenuTrigger>M</button>${CONTENT}</ng-container>`,
+	],
+	[
 		'a tooltip on the button, which stays a finding of its own',
 		menu(`hlmBtn ${OPENS} hlmTooltip="Save" position="left"`),
 		`<ng-container hlmDropdownMenu><button hlmBtn hlmDropdownMenuTrigger hlmTooltip="Save" position="left">M</button>${CONTENT}</ng-container>`,
@@ -56,25 +69,27 @@ const REWRITTEN: [string, string, string][] = [
 		[
 			'@for (x of list; track x) {',
 			`	<button ${OPENS}>M</button>`,
-			'	<!-- the menu -->',
-			'	<ng-template #menu>',
+			'	<!-- the menu',
+			'	of the row --> <ng-template #menu>',
 			'		<hlm-dropdown-menu>',
 			'			@if (x) {',
 			'				<button hlmDropdownMenuItem>{{ x }}</button>',
 			'			}',
-			'		</hlm-dropdown-menu>',
-			'	</ng-template>',
+			'		</hlm-dropdown-menu> <!-- the end',
+			'	of it --></ng-template>',
 			'}',
 		].join('\n'),
 		[
 			'@for (x of list; track x) {',
 			'	<ng-container hlmDropdownMenu><button hlmDropdownMenuTrigger>M</button>',
-			'	<!-- the menu -->',
+			'	<!-- the menu',
+			'	of the row --> ',
 			'		<hlm-dropdown-menu-content *hlmDropdownMenuPortal>',
 			'			@if (x) {',
 			'				<button hlmDropdownMenuItem>{{ x }}</button>',
 			'			}',
-			'		</hlm-dropdown-menu-content></ng-container>',
+			'		</hlm-dropdown-menu-content> <!-- the end',
+			'	of it --></ng-container>',
 			'}',
 		].join('\n'),
 	],
@@ -109,6 +124,9 @@ describe('Menus 2.0, what the fix writes', () => {
 		['two buttons with one template', `<button ${OPENS}>N</button>${PLAIN}`],
 		['a template that something else shows', `${PLAIN}<ng-container *ngTemplateOutlet="menu" />`],
 		['a template that a block reads', `${PLAIN}@if (menu) {}`],
+		['a template that a block passes on in an object', `${PLAIN}@if (f({ a: menu })) {}`],
+		['a template that a list takes in', `${PLAIN}<my-list [of]="[...menu]" />`],
+		['a template that a message reads', `${PLAIN}{menu, plural, other {x}}`],
 		['a template that the text reads', `${PLAIN}{{ menu }}`],
 		['a template that a variable reads', `${PLAIN}@let other = menu;`],
 		['two templates of one name', `${PLAIN}<ng-template #menu>${LIST}</ng-template>`],
@@ -145,15 +163,32 @@ describe('Menus 2.0, what the fix writes', () => {
 		['a condition on the list', menu(OPENS, LIST.replace('menu>', 'menu *ngIf="on">'))],
 		['a state class on the list', menu(OPENS, LIST.replace('menu>', 'menu class="data-[state=open]:a">'))],
 		['a tag nobody can read', menu(OPENS, LIST.replace('A<', '<b title="a"class="b"></b>A<'))],
+		['a field of a form', menu(OPENS, LIST.replace('A<', '<input formControlName="a" />A<'))],
+		['a label without a group', menu(OPENS, LIST.replace('menu>', 'menu><b hlmDropdownMenuLabel>L</b>'))],
 		[
-			'a field of the form around it',
-			`<form>${menu(OPENS, LIST.replace('A<', '<input formControlName="a" />A<'))}</form>`,
+			'a label behind a group',
+			menu(OPENS, LIST.replace('menu>', 'menu><i hlmDropdownMenuGroup></i><b hlmDropdownMenuLabel>L</b>')),
 		],
+		[
+			'the details of an item that is an element',
+			menu(OPENS, '<hlm-dropdown-menu><hlm-dropdown-menu-item (triggered)="go($event)" /></hlm-dropdown-menu>'),
+		],
+		['an item of the CDK', menu(OPENS, LIST.replace('hlmDropdownMenuItem', 'cdkMenuItem'))],
+		['a trigger without quotes', PLAIN.replace('"menu"', 'menu')],
 		['a parent that selects its children', `<my-bar>${PLAIN}</my-bar>`],
 		['a translated parent', `<p i18n>${PLAIN}</p>`],
 	])('leaves %s to a person', (_, text) => {
 		expect(rewritableMenus(text, 'page.html', CODE)).toEqual([]);
 		expect(rewrite(text)).toBe(text);
+	});
+
+	it('rewrites an item with a CDK directive that is no part of a menu', () => {
+		expect(rewrite(PLAIN.replace('hlmDropdownMenuItem', 'hlmDropdownMenuItem cdkCopyToClipboard="a"'))).toContain(
+			'<button hlmDropdownMenuItem cdkCopyToClipboard="a"',
+		);
+		expect(rewrite(PLAIN.replace('hlmDropdownMenuItem', 'hlmDropdownMenuItem cdkCopyToClipboard="a"'))).toContain(
+			'*hlmDropdownMenuPortal',
+		);
 	});
 
 	it('rewrites a menu in a form that has no field of it', () => {
@@ -178,6 +213,15 @@ describe('Menus 2.0, what the fix writes', () => {
 		expect(applyEdits(text, findMenuMigrations('dropdown-menu', text, rewritableMenus(text, 'page.ts', text)))).toBe(
 			text.replace(PLAIN, REWRITTEN[0][2]),
 		);
+	});
+
+	it.each([
+		['puts a value into', `\`${PLAIN.replace('A<', '${ITEMS}<')}\``],
+		['joins', `'${PLAIN.replace('<ng-template', "' +\n'<ng-template")}'`],
+	])('leaves the menu alone when the file %s the template', (_, template) => {
+		const text = `@Component({ imports: [HlmDropdownMenuImports], template: ${template} })\nexport class A {}\n`;
+
+		expect(rewritableMenus(text, 'page.ts', text)).toEqual([]);
 	});
 
 	describe('in a workspace', () => {
