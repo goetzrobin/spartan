@@ -87,7 +87,7 @@ class ViewportListHost {
 				} @else {
 					<div brnMenuList data-testid="old-list"></div>
 				}
-				@if (second()) {
+				@for (extra of extras(); track extra) {
 					<div brnMenuList></div>
 				}
 			</div>
@@ -113,7 +113,7 @@ class ViewportListHost {
 })
 class ListsHost {
 	public readonly swapped = signal(false);
-	public readonly second = signal(false);
+	public readonly extras = signal<readonly number[]>([]);
 	public readonly key = signal('a');
 }
 
@@ -227,22 +227,25 @@ it('does not point an inactive trigger at the list [menu-428]', async () => {
 	fixture.destroy();
 });
 
-it('reports an error when a popup keeps a second list beside the first', async () => {
-	const handleError = vi.fn<(error: unknown) => void>();
-	TestBed.configureTestingModule({ providers: [{ provide: ErrorHandler, useValue: { handleError } }] });
-	const fixture = TestBed.createComponent(ListsHost);
-	await settle(fixture);
-	expect(handleError).not.toHaveBeenCalled();
-	fixture.componentInstance.second.set(true);
-	await settle(fixture);
+it.each([[[1]], [[1, 2]]])(
+	'reports one error when a popup keeps the extra lists %j beside the first',
+	async (extras) => {
+		const handleError = vi.fn<(error: unknown) => void>();
+		TestBed.configureTestingModule({ providers: [{ provide: ErrorHandler, useValue: { handleError } }] });
+		const fixture = TestBed.createComponent(ListsHost);
+		await settle(fixture);
+		expect(handleError).not.toHaveBeenCalled();
+		fixture.componentInstance.extras.set(extras);
+		await settle(fixture);
 
-	expect(handleError).toHaveBeenCalledExactlyOnceWith(
-		expect.objectContaining({
-			message: expect.stringContaining('BrnMenu: a popup can hold only one brnMenuList.'),
-		}),
-	);
-	fixture.destroy();
-});
+		expect(handleError).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({
+				message: expect.stringContaining('BrnMenu: a popup can hold only one brnMenuList.'),
+			}),
+		);
+		fixture.destroy();
+	},
+);
 
 it('takes a list that replaces the first', async () => {
 	const fixture = TestBed.createComponent(ListsHost);

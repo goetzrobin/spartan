@@ -10,8 +10,11 @@ import {
 const starts = {
 	none: BRN_NO_MENU_LIST,
 	rendered: { kind: 'rendered', list: 'a' },
-	contested: { kind: 'contested', lists: ['a', 'b'] },
-} as const satisfies Record<BrnMenuListState<string>['kind'], BrnMenuListState<string>>;
+	'contested/awaiting': { kind: 'contested', lists: ['a', 'b'], report: 'awaiting' },
+	'contested/awaiting-three': { kind: 'contested', lists: ['a', 'b', 'c'], report: 'awaiting' },
+	'contested/reported': { kind: 'contested', lists: ['a', 'b'], report: 'reported' },
+	'contested/reported-three': { kind: 'contested', lists: ['a', 'b', 'c'], report: 'reported' },
+} as const satisfies Record<string, BrnMenuListState<string>>;
 
 const columns = {
 	'list-rendered': { type: 'list-rendered', list: 'a' },
@@ -33,19 +36,43 @@ const table: { readonly [Row in keyof typeof starts]: { readonly [Column in keyo
 	},
 	rendered: {
 		'list-rendered': 'rendered(a) | ',
-		'list-rendered/other': 'contested(ab) | await-render',
-		'list-rendered/third': 'contested(ac) | await-render',
+		'list-rendered/other': 'contested(ab,awaiting) | await-render',
+		'list-rendered/third': 'contested(ac,awaiting) | await-render',
 		'list-removed': 'none | ',
 		'list-removed/other': 'rendered(a) | ',
 		'render-settled': 'rendered(a) | ',
 	},
-	contested: {
-		'list-rendered': 'contested(ab) | ',
-		'list-rendered/other': 'contested(ab) | ',
-		'list-rendered/third': 'contested(abc) | await-render',
+	'contested/awaiting': {
+		'list-rendered': 'contested(ab,awaiting) | ',
+		'list-rendered/other': 'contested(ab,awaiting) | ',
+		'list-rendered/third': 'contested(abc,awaiting) | ',
 		'list-removed': 'rendered(b) | ',
 		'list-removed/other': 'rendered(a) | ',
-		'render-settled': 'contested(ab) | report-second-list',
+		'render-settled': 'contested(ab,reported) | report-second-list',
+	},
+	'contested/awaiting-three': {
+		'list-rendered': 'contested(abc,awaiting) | ',
+		'list-rendered/other': 'contested(abc,awaiting) | ',
+		'list-rendered/third': 'contested(abc,awaiting) | ',
+		'list-removed': 'contested(bc,awaiting) | ',
+		'list-removed/other': 'contested(ac,awaiting) | ',
+		'render-settled': 'contested(abc,reported) | report-second-list',
+	},
+	'contested/reported': {
+		'list-rendered': 'contested(ab,reported) | ',
+		'list-rendered/other': 'contested(ab,reported) | ',
+		'list-rendered/third': 'contested(abc,reported) | ',
+		'list-removed': 'rendered(b) | ',
+		'list-removed/other': 'rendered(a) | ',
+		'render-settled': 'contested(ab,reported) | ',
+	},
+	'contested/reported-three': {
+		'list-rendered': 'contested(abc,reported) | ',
+		'list-rendered/other': 'contested(abc,reported) | ',
+		'list-rendered/third': 'contested(abc,reported) | ',
+		'list-removed': 'contested(bc,reported) | ',
+		'list-removed/other': 'contested(ac,reported) | ',
+		'render-settled': 'contested(abc,reported) | ',
 	},
 };
 
@@ -58,7 +85,7 @@ function described(state: BrnMenuListState<string>): string {
 			return `rendered(${state.list})`;
 		}
 		case 'contested': {
-			return `contested(${state.lists.join('')})`;
+			return `contested(${state.lists.join('')},${state.report})`;
 		}
 	}
 }
@@ -77,6 +104,6 @@ describe('menu list transition table', () => {
 	it('gives the menu role to the newest list', () => {
 		expect(brnMenuListOf<string>(starts.none)).toBeNull();
 		expect(brnMenuListOf<string>(starts.rendered)).toBe('a');
-		expect(brnMenuListOf<string>(starts.contested)).toBe('b');
+		expect(brnMenuListOf<string>(starts['contested/awaiting'])).toBe('b');
 	});
 });
