@@ -351,9 +351,13 @@ request.
 - A step that ends a change compares no waiting change. What waits stays in the model until it is answered: the pending
   kind `resuming { turn, queued }`. `queue-resumed` gives the first one its turn (`answering`), and
   `waiting-change-due` answers it. If that throws, because the app cannot compare the value, the next `queue-resumed`
-  still finds it there, settles it as `refused` and goes on. A change proposed meanwhile joins the end. The held write
-  is handed back first (`release-held-write`).
-- A governor that throws before it answers settles the change as `refused`.
+  still finds it there, settles it as `refused` and goes on. A change proposed meanwhile joins the end, or is refused
+  at once while the control is locked. The held write is handed back first (`release-held-write`).
+- The rule behind `answering`: only one `queue-resumed` is ever on its way. Each one that is used up sends the next, and
+  it stands directly behind its `waiting-change-due`, with no app code between them. A second sender would refuse
+  changes that were never tried.
+- `refused` now has two more reasons: a waiting change that the app cannot compare, and a governor that throws before it
+  answers.
 - Disabled and read-only are applied at once, but the governor hears them after the outcome: `reporting.told` is what
   it has heard so far.
 - `await-field-render` stands first in its list, so nothing that throws can silence the field reports.
@@ -387,7 +391,11 @@ Open:
   shown. It takes a member with its own form inside a group (`brn-checkbox-group-silent-member.spec.ts`).
 - A `settle` that throws also skips `relay-value` and `emit-touched`, which stand behind it.
 - A toggle group whose `compareWith` throws while a toggle has a change waiting: the governance cannot be read, so the
-  toggle's `queue-resumed` is lost and it waits until it is destroyed. On main it waits in `announcing`.
+  toggle's `queue-resumed` is lost and it waits until it is destroyed. If the governance still cannot be read then,
+  `destroyed` is lost too, and nothing that waits is answered. On main it waits in `announcing`.
+- A `settle` that throws while the control is destroyed: the askers behind it hear nothing. The same on main.
+- A value the app cannot compare, proposed while nothing waits: the error reaches the caller, the asker hears nothing.
+  The same on main.
 - The one-time code restores the focused slot, because `proposal-settled` does not name the slot that asked.
 - The one-time code, not verified in a browser: a key press whose form throws is not marked as handled, so after
   Backspace the browser may delete a second character (`brn-input-otp-input.ts:150`, `:161`). The same on main.
@@ -790,4 +798,119 @@ Findings 1 to 5 are not recorded there.
 5. Undecided pairs: none found. `resuming`, empty and queued, has rows, and both events have columns; no `default:`, no optional state field. No row or spec combines `resuming` with two waiting changes and `destroyed`.
 6. Coordination outside a model: findings 1 and 3.
 7. Ratchet: none found. The branch changes only `shared-vocabulary.json` under `tools/ratchet`; no baseline or allowlist change. The ratchet report was not run, as instructed.
+```
+
+### Review of the last change, at `4a9f63f19`
+
+No code changed after it. Its corrections and the faults it found on main are in the text above.
+
+```text
+explicit-state: changes needed
+
+The skill allows `pass` only when every checklist item is "none found", and I have two notes on this change. **Neither is a blocker, neither can be reached today, and I found no regression against origin/main in this diff.** I would not hold the change for them. Findings 3 to 6 are faults main has too.
+
+I read `git diff ae9568810 claude/helper31-failed -- libs/brain`, plus the model, runner, `brn-program.ts` and main's versions. I ran and edited nothing. "Traced" means followed by hand through model, runner and program queue. I opened the handoff only after tracing `resuming`; I compared the toggle-group case (finding 6) with the code after reading about it there.
+
+`M` = `libs/brain/form-control-next/src/lib/model`
+
+## Your direct questions
+
+| Question | Answer (all traced) |
+|---|---|
+| Answered twice? | No. `waiting-change-due` removes the first change in the same step that answers it. If that update throws, no command ran, so the later `refused` is the only answer. |
+| Never answered? | Not by a throwing comparison in `resuming`. It can happen when a settle throws during destroy (3), or when the governance cannot be read (6). |
+| Out of order? | Waiting changes keep their order. A change proposed while the control is locked is refused ahead of them (4). |
+| Two live `queue-resumed`? | Not reachable. If it happened, waiting changes would be refused without being tried (1). |
+| Stuck in `resuming`? | Only if `update` throws before it reaches the model, because the governance cannot be read (6). |
+
+**Why only one `queue-resumed` is live.** It has three senders:
+- `brnChangeEnded` (`M/brn-form-control-reporting.ts:111-116`), when a change ends.
+- The two `resuming` branches (`M/brn-form-control-resuming.ts:31-44`), each of which uses one up and sends one.
+
+`answer-waiting-change` and `resume-queue` run back to back with no app code between them. So the resume always sits directly behind its `waiting-change-due`. If the change goes to `announcing` or `reporting`, that leftover resume is ignored before the change can end.
+
+## Findings on this change
+
+**1. Note: "the answer threw" is inferred from event order** - `M/brn-form-control-resuming.ts:38-43` - items 1 and 6 - traced, not reachable
+- **Hidden state:** `answering` plus `queue-resumed` is taken to mean "the answer failed". That holds only while exactly one resume is live, and neither the model nor the handoff states this.
+- **If two were live,** with `c` and `d` waiting:
+  1. The first resume gives `c` its turn.
+  2. The second refuses `c` before it was tried.
+  3. The `waiting-change-due` for `c` is ignored, and `d` goes the same way.
+- The version at ae9568810 would have tolerated a second resume, so this one is more fragile.
+- **Explicit form:** put a turn id on `answering` and on both events, and ignore any that does not match. At the least, write the rule down.
+
+**2. Note: `answering` with nothing waiting is allowed by the type and has no table row** - `M/brn-form-control-model.ts:92-96`, `M/brn-form-control-table-fixture.test.ts:246-258` - item 5 - traced, not reachable
+- The code handles it harmlessly: resume goes to `none`, due is ignored.
+- **Explicit form:** `answering { first, queued }` as its own variant, or a table row.
+
+## Faults main has too
+
+**3. Should fix: a settle that throws during destroy leaves the later askers without an answer** - `M/brn-form-control-settlement.ts:24-43`, `M/brn-form-control-steps.ts:142-156` - item 1 - traced - not a regression
+- **Sequence:** `c` and `d` wait, the `valueChange` handler of `b` destroys the control, and the settle of `c` throws. Both refusals are in one command list, so `d` is never told and `unmark-label` is skipped.
+- The same happens when destroying from `announcing`, `governing` or `reporting`.
+- **Explicit form:** make each settlement its own step, or guard `settle-proposal` in the runner.
+
+**4. Note: a change proposed while locked is answered before older waiting ones** - `M/brn-form-control-changes.ts:110` - traced - not a regression
+- **Sequence:** `c` waits, and the `valueChange` handler of `b` disables the control and proposes `d`. The askers hear `d` refused, then `c` refused.
+- On main, `d` is also refused first, and then `c` is even emitted. No value is wrong here.
+
+**5. Note: an incomparable change is answered only if it had to wait** - `M/brn-form-control-changes.ts:112-113` - item 1 - traced - not a regression
+- **Sequence:** nothing waits, and the `valueChange` handler of `b` proposes an incomparable value. `pending` is already `none`, so the update throws and its settle is never called. The error goes to whoever proposed `b`.
+- Proposed from the `valueChangeDetails` handler, the same value waits and hears `refused`.
+
+**6. Note: an unreadable governance loses the resume, and can lose `destroyed` too** - `libs/brain/form-control-next/src/lib/brn-form-control.ts:115-120`, `:176-181` - items 1 and 6 - traced - not a regression
+- `update` reads the governance before every event. If it throws on `queue-resumed`, the control stays in `resuming` and later proposals only pile up.
+- If it still throws at teardown, `destroyed` is lost as well. The waiting changes are never answered, and the `control-unregistered` line after it is skipped. Main reads it the same way.
+
+## Every pair of `resuming` (traced)
+
+| Event | `next`, empty | `next`, one or more | `answering`, one or more |
+|---|---|---|---|
+| `queue-resumed` | `none` | `answering`; sends due, then resume | first refused, back to `next`; the resume is queued before the settle runs |
+| `waiting-change-due` | ignored | ignored | answered: announced, reported to the form, or settled (`refused` if locked) |
+| new proposal | joins the end | joins the end | joins the end; the first stays first |
+| write | applied, still resuming | same | same; the due change is compared with the new value |
+| disabling | setting changes | each refused in its turn | same |
+| late cancel, announced, governed or reported | ignored | ignored | ignored; ids are never reused |
+| destroy | nothing to answer | all refused in order | all refused in order, including the first; the later due and resume do nothing |
+
+`answering` with an empty queue is finding 2.
+
+**With a throw at each step:**
+- **Settle of the change that ended:** the resume is already queued, so the rest go on.
+- **Settle of a waiting change** (equal, repeated, locked, or refused after a throw): the resume is already queued. Only that error surfaces.
+- **Comparison in `waiting-change-due`:** state is unchanged, the next resume refuses that change, and the rest go on.
+- **Comparison on a write:** only that write is lost.
+- **`queue-resumed`:** compares nothing.
+- **Comparison after a waiting change was announced, with `'announced'`:** stuck in `announcing`, as on main and as recorded.
+
+The input-otp change is a pure move with the same behaviour. The new checkbox spec only pins a recorded decision.
+
+## Against the handoff
+
+**The text on `resuming` matches the code,** including the turn, the refusal after a throw, and the held write going first. Findings 1 and 2 of the fourth review are fixed. Four corrections:
+- "A change proposed meanwhile joins the end" is true only while the control is not locked (4).
+- "It waits until it is destroyed" (toggle group) holds only if the governance can be read again by then (6).
+- The list of reasons for `refused` under "The outcome of a proposal" lacks "could not be compared" and "the governor threw".
+- The one-live-resume rule is not written down (1).
+
+| Finding | Recorded? |
+|---|---|
+| 1, 2 | No. The fourth review only says it found no route to two live resumes. |
+| 3 | No. "Open" covers the relays and `emit-touched` skipped by a throwing settle, not the other askers. |
+| 4, 5 | No. |
+| 6 | The lost resume, yes. The lost `destroyed`, no. |
+
+**Spec gaps:** I found no spec where the settle of a waiting change throws, or where a settle throws during destroy.
+
+## Checklist
+
+1. Stored state outside the model: finding 1; on main too: 3, 5, 6. No new mutable fields, timers or containers.
+2. Re-derived modes: none found.
+3. Untrue events: none found in this change. Only the runner sends `queue-resumed` and `waiting-change-due`, and neither is an outside event.
+4. Intercepted outputs: none found.
+5. Undecided pairs: finding 2. Both events have columns, the reachable `resuming` states have rows, and there is no `default:` or optional state field.
+6. Coordination outside a model: finding 1; on main too: 6.
+7. Ratchet: none found. This diff changes nothing under `tools/`, and the branch changes only `shared-vocabulary.json` there. The changed spec expectation is stricter (`incomparable refused`). I did not run the ratchet report, as instructed.
 ```
