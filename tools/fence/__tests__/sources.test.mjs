@@ -56,8 +56,12 @@ const DYNAMIC = {
 		'describeFinding; migration-findings.test.mjs checks the text of every map row',
 	'libs/cli/src/generators/healthcheck/healthchecks/popover-2.ts describePopoverFinding(file, finding)':
 		'describeFinding; migration-findings.test.mjs checks the text of every map row',
+	'libs/cli/src/generators/healthcheck/healthchecks/removed-names-2.ts describeFinding(REMOVED_NAMES_MAPS[map], file, finding)':
+		'describeFinding; migration-findings.test.mjs checks the text of every row it reports',
 	'libs/cli/src/generators/healthcheck/healthchecks/resizable-2.ts describeResizableFinding(file, finding)': MAP_ROW,
 	'libs/cli/src/generators/healthcheck/healthchecks/sheet-2.ts describeSheetFinding(file, finding)': MAP_ROW,
+	'libs/cli/src/generators/healthcheck/healthchecks/tooltip-2.ts describeFinding(rows, file, finding)':
+		'describeFinding; migration-findings.test.mjs checks the text of every row it reports',
 	'libs/cli/src/generators/migrate-field-forms/generator.ts report': 'the same findings as the field 2.0 health check',
 	'libs/cli/src/generators/migrate-resizable-sizes/generator.ts report':
 		'the same findings as the resizable 2.0 health check',

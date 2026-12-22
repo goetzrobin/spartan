@@ -27,11 +27,12 @@ import {
 })
 export class BrnCheckboxIndicatorPresence implements BrnCheckboxIndicatorPresenceRef, OnChanges, OnInit {
 	private readonly _checkbox = injectBrnCheckbox('BrnCheckboxIndicatorPresence');
-	private readonly _program = brnCheckboxIndicatorProgram(
-		'BrnCheckboxIndicatorPresence',
-		{ template: inject<TemplateRef<unknown>>(TemplateRef), container: inject(ViewContainerRef) },
-		null,
-	);
+	private readonly _program = brnCheckboxIndicatorProgram('BrnCheckboxIndicatorPresence', {
+		kind: 'slot',
+		template: inject<TemplateRef<unknown>>(TemplateRef),
+		container: inject(ViewContainerRef),
+		keepMounted: () => this.keepMounted(),
+	});
 
 	public readonly keepMounted = input<boolean, unknown>(false, {
 		alias: 'brnCheckboxIndicatorPresenceKeepMounted',
@@ -41,15 +42,11 @@ export class BrnCheckboxIndicatorPresence implements BrnCheckboxIndicatorPresenc
 	public readonly state = this._program.state;
 
 	ngOnInit(): void {
-		this._program.send({
-			type: 'attached',
-			shown: untracked(() => this._checkbox.shown()),
-			keepMounted: this.keepMounted(),
-		});
+		this._program.attached(untracked(() => this._checkbox.shown()));
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnCheckboxIndicatorPresence>): void {
 		if (changes.keepMounted === undefined || changes.keepMounted.firstChange) return;
-		this._program.send({ type: 'keep-mounted-input-changed', keepMounted: this.keepMounted() });
+		this._program.keepMountedChanged();
 	}
 }

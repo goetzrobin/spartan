@@ -1,8 +1,9 @@
 import type { Provider } from '@angular/core';
 import { brnConfig } from '@spartan-ng/brain/core';
+import { type BrnMenuConfig, provideBrnMenuConfigLayer } from '@spartan-ng/brain/menu-next';
 import { type BrnPopoverConfig, provideBrnPopoverConfigLayer } from '@spartan-ng/brain/popover-next';
 
-export type HlmContextMenuConfig = Partial<BrnPopoverConfig>;
+export type HlmContextMenuConfig = Partial<BrnPopoverConfig> & Partial<BrnMenuConfig>;
 
 const HLM_CONTEXT_MENU_DEFAULTS: HlmContextMenuConfig = {};
 const HLM_CONTEXT_MENU_SUB_DEFAULTS: HlmContextMenuConfig = { alignOffset: -4 };
@@ -19,4 +20,8 @@ export function provideHlmContextMenuConfigLayer(): Provider {
 
 export function provideHlmContextMenuSubConfigLayer(): Provider {
 	return provideBrnPopoverConfigLayer(() => ({ set: {}, defaults: HLM_CONTEXT_MENU_SUB_DEFAULTS }));
+}
+
+export function provideHlmContextMenuSubTriggerConfigLayer(): Provider {
+	return provideBrnMenuConfigLayer(contextMenuConfig.injectLayer);
 }

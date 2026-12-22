@@ -12,7 +12,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { brnPrimaryButtonHeld } from '@spartan-ng/brain/core';
+import { brnMs, brnPrimaryButtonHeld } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverIds,
@@ -185,7 +185,11 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 
 	protected _pointerCancel(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
-		this._drawer.sendSwipeArea({ type: 'area-cancelled', source: brnDrawerPointerSource(event) });
+		this._drawer.sendSwipeArea({
+			type: 'area-cancelled',
+			source: brnDrawerPointerSource(event),
+			time: brnMs(event.timeStamp),
+		});
 	}
 
 	protected _touchStart(event: TouchEvent): void {
@@ -233,7 +237,11 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 	protected _touchCancel(event: TouchEvent): void {
 		const touch = event.changedTouches.item(0);
 		if (touch === null) return;
-		this._drawer.sendSwipeArea({ type: 'area-cancelled', source: brnDrawerTouchSource(touch) });
+		this._drawer.sendSwipeArea({
+			type: 'area-cancelled',
+			source: brnDrawerTouchSource(touch),
+			time: brnMs(event.timeStamp),
+		});
 	}
 
 	private _press(source: BrnDrawerSwipeSource, input: BrnDrawerPointerInput, event: PointerEvent) {

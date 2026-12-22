@@ -1,0 +1,41 @@
+explicit-state: changes needed
+
+No blockers. The reversal logic itself is modelled correctly. The findings are about `initialFocus` and duplicate definitions. I read the code only; no tests were run.
+
+## Findings
+
+**1. `libs/brain/menu-next/src/lib/brn-menu-popup.ts:79-81` (items 1 and 6) - should fix**
+- **Hidden state:** "whether the opening's focus belongs to `initialFocus` or to the menu's entry item".
+- **What happens:** the popover runs `popup-initial` in the `write` phase of `afterNextRender` (`brn-popover-focus-mover.ts`, `move`). The menu model sends `rendered` in the `read` phase of its own `afterNextRender` (`brn-menu-runner.ts`, `await-render`). It then issues `focus-item` or `focus-popup` (`model/brn-menu-lifecycle.ts`, `entered`). The model never learns that an `initialFocus` was set, so the winner is decided by render-phase order.
+- **Why it matters now:** the ordering is older than this change, but the public input makes it visible.
+- **Consequence, inferred from the code:** a keyboard opening with `[initialFocus]="el"` focuses `el`, then moves to the first item. With no reachable item (a popup of inputs only, like `ElementFocusHost` in the spec) it moves to the popup.
+- **Test gap:** `brn-menu-initial-focus.spec.ts` covers a keyboard opening only for `false`. Element, `true` and function values are tested with mouse openings only (`true` also with a tap on the submenu).
+- **Explicit form:** make it a model input, for example a required `entryFocus: 'menu' | 'asked'` on `rendered` or on `opening`. `entered` then decides, with a table column for each value. If "the entry item always wins on a keyboard opening" is intended, decide it there and test it with an element value.
+
+**2. `libs/brain/menu-next/src/lib/brn-menu-popup.ts:79` (item 1) - should fix**
+- **Hidden state:** "which popup's `initialFocus` answer is current".
+- **What happens:** `behavior.use(...)` merges into the mutable `BrnPopoverBehaviors._source` (`popover-next/src/lib/brn-popover-behavior.ts:39,46-58`), where the last caller wins and nothing can be removed. The previous owner, `BrnMenuStore`, lives as long as the popover. The popup is destroyed and recreated on every unmounted opening. After it unmounts, the popover keeps a closure over the destroyed directive's input and element until the next popup overwrites it.
+- **Impact:** I found no path that reads the stale closure today, so this is a lifetime fault, not a demonstrated bug.
+- **Explicit form:** put `initialFocus` in the registration the popup already passes to `parts.registerContent` (line 62), which is removed by `_unregister`. This is an engine change: a field on `BrnPopoverPopupRegistration`, read by the focus mover.
+
+**3. `libs/brain/core/pure/src/pointer-reversal.ts:3-10` (outside the seven items; AGENTS.md "One concept, one definition") - should fix**
+- **Problem:** `BrnTravelSide` has the same members as `BrnAimSide` (`popover-next/src/lib/model/brn-popover-aim.ts:16`) and `BrnSide` (`popover-next/src/lib/positioning/brn-placement.ts:1`). `BrnTravelPoint` has the same shape as `BrnPoint` (`menu-next/src/lib/model/brn-menu-safe-polygon.ts:3`) and `BrnAimPoint` (`brn-popover-aim.ts:4`).
+- **Also missing:** neither `BrnPointerReversal` nor `BrnTravelSide` was added to `tools/ratchet/shared-vocabulary.json`. The rule asks for that in the same change when a concept moves to core for two components, which is the reason the core commit gives.
+- **Explicit form:** use one shared side type and one shared point type from `core/pure` in both models, and add both unions to the vocabulary file.
+
+**4. `libs/brain/menu-next/src/lib/model/brn-menu-model.ts:24` (item 1) - note**
+- **Hidden state:** "where the pointer was last seen" now has two fields, `reversal.last` and `BrnMenuBase.pointer` (line 65).
+- **They differ on purpose:** `last` also takes the trigger exit point and `pointer-entered` points, while `pointer` takes only moves. Example: `browsing/idling/reversible` x `pointer-entered/reversed-to-trigger` gives `rev=right@97,75` with no `at=`.
+- **Explicit form:** both are model state, so nothing is hidden. Rename `last` to say what it holds, for example `lastOnPath`.
+
+## Checklist
+
+1. **Stored state outside the model:** findings 1 and 2 (`brn-menu-popup.ts:79-81`), note 4. The reversal state is in the model (`brn-menu-model.ts:23-36`), and there are no new mutable fields, timers, module containers, effects or writable signals.
+2. **Re-derived modes:** none found. `BrnMenuReversal` is a tagged union switched on `.kind` (`brn-menu-path.ts:32-51`). The conditions at `brn-menu-grace.ts:131,172` compare geometry and do not work out a mode.
+3. **Untrue events:** none found. `trigger-pointer-left` is sent by the trigger that saw the leave (`brn-submenu-trigger.ts:197-208`). A reversal issues `item-abandoned`, and the trigger then sends `trigger-abandoned` to its own popover (line 146).
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. The table gains 3 `/reversible` rows and 5 columns, and its type requires every cell. The only line removed from the table spec is an import, so earlier cells are unchanged. A reversal beside a row is covered by `browsing/resting/reversible` x `popup-pointer-moved/beside-row`. No `default:` and no optional state fields.
+6. **Coordination outside a model:** finding 1 (popover focus against menu entry focus, settled by render phase). None found across instances.
+7. **Ratchet:** none found. The diff touches nothing under `tools/`, and adds no `eslint-disable`, allowlist entry or weakened test. The one `pnpm ratchet --only explicitState --report` run listed no `menu-next` findings; I filtered its output and did not capture its exit status. `menu-next/parity/baseline.json` went from 665 to 669, which is the count of closed traces, not a violation count.
+
+HEAD is now `238f168d`, one commit after the reviewed range. It changes nothing in `menu-next`, `core`, `libs/helm` or `tools`.
