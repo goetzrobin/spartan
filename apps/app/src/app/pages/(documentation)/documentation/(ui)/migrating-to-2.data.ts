@@ -6053,6 +6053,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: "Read the active option from [data-highlighted] or from document.activeElement inside the popup, not from the trigger's aria-activedescendant. Move keydown handlers that listened on the trigger while the popup was open to the popup or its items. Style the active option with [data-highlighted]. Code that expected document.activeElement to stay the trigger while open must expect the option or the popup.",
 			},
 			{
+				id: 'root-id',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'an id on the root is the id of that element',
+				to: 'an id on the root is the id of the trigger, and the root element has none',
+				by: 'agent',
+				note: 'As in Base UI, where the root renders no element. An id on the trigger itself wins over the id of the root.',
+				step: 'Where a stylesheet, a script or a test finds the select by an id on brnSelect or hlm-select, use a class or a data attribute instead. A <label for> with that id now names the trigger, so a separate id for the trigger can go.',
+			},
+			{
 				id: 'align-item-with-trigger',
 				kind: 'behaviour',
 				lib: 'both',
@@ -6068,7 +6078,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'the page behind an open select stays usable',
 				to: 'an open select covers the rest of the page, so a click there only closes it, and locks its scrolling',
 				by: 'notice',
-				note: 'As Base UI. Set [modal]="false" on the root for the 1.x behaviour.',
+				note: 'As Base UI. For the 1.x behaviour set both [modal]="false" and [alignItemWithTrigger]="false" on the root: a popup that opens over its trigger locks page scrolling even in a non-modal select.',
 			},
 			{
 				id: 'drag-to-select',
@@ -6203,7 +6213,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'class="flex gap-2" on an element of your own',
 				by: 'agent',
 				note: 'It laid out the values in a row with a gap.',
-				step: 'Replace <hlm-select-values-content> with <span class="flex gap-2"> inside the value of the row values-template.',
+				step: 'Replace <hlm-select-values-content> with <span class="flex gap-2"> inside the content of <hlm-select-value>.',
 			},
 			{
 				id: 'item-to-string',
@@ -6312,8 +6322,8 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'scrollStrategy',
 				to: 'modal',
 				by: 'agent',
-				note: 'A select is modal by default, which locks page scrolling while it is open.',
-				step: 'Remove scrollStrategy for a block strategy: that is the default. For a page that keeps scrolling, set [modal]="false"; the popup follows the trigger.',
+				note: 'A select is modal by default, which locks page scrolling while it is open. A popup that opens over its trigger locks it as well, also in a non-modal select.',
+				step: 'Remove scrollStrategy for a block strategy: that is the default. For a page that keeps scrolling, set [modal]="false" and [alignItemWithTrigger]="false" on the root; the popup follows the trigger.',
 			},
 			{
 				id: 'attr-data-hidden',
@@ -6487,7 +6497,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'brnSelectScrollUp, class BrnSelectScrollUp',
 				to: 'brnSelectScrollUpArrow, class BrnSelectScrollUpArrow',
 				by: 'script',
-				note: 'Renamed.',
+				note: "Renamed. It is the arrow at the edge of the list, and the name now matches Base UI's Select.ScrollUpArrow.",
 				step: 'Rename the attribute and the class.',
 			},
 			{
@@ -6507,7 +6517,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'brnSelectScrollDown, class BrnSelectScrollDown',
 				to: 'brnSelectScrollDownArrow, class BrnSelectScrollDownArrow',
 				by: 'script',
-				note: 'Renamed.',
+				note: "Renamed. It is the arrow at the edge of the list, and the name now matches Base UI's Select.ScrollDownArrow.",
 				step: 'Rename the attribute and the class.',
 			},
 			{
