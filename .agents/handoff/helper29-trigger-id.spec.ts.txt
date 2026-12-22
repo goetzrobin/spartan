@@ -1,0 +1,49 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip-next';
+import { HlmDropdownMenuImports } from '../index';
+
+const both = (attributes: string) => `
+	<div hlmDropdownMenu>
+		<div hlmTooltip>
+			<button ${attributes} data-testid="both">Open</button>
+			<div hlmTooltipContent *hlmTooltipPortal>Tip</div>
+		</div>
+		<div hlmDropdownMenuContent *hlmDropdownMenuPortal>
+			<button hlmDropdownMenuItem>One</button>
+		</div>
+	</div>
+`;
+
+@Component({
+	imports: [HlmDropdownMenuImports, HlmTooltipImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: both('hlmDropdownMenuTrigger hlmTooltipTrigger'),
+})
+class BothHost {}
+
+@Component({
+	imports: [HlmDropdownMenuImports, HlmTooltipImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: both('id="mine" hlmDropdownMenuTrigger hlmTooltipTrigger'),
+})
+class OwnIdHost {}
+
+describe('a menu trigger that is a tooltip trigger too', () => {
+	it.each([
+		['without an id', BothHost],
+		['with its own id', OwnIdHost],
+	])('names the menu, %s', async (_, host) => {
+		const fixture = TestBed.createComponent(host);
+		fixture.detectChanges();
+		await fixture.whenStable();
+		const trigger = document.querySelector<HTMLElement>('[data-testid="both"]');
+		trigger?.click();
+		fixture.detectChanges();
+		await fixture.whenStable();
+		const menu = document.querySelector('[role="menu"]');
+		expect(menu).not.toBeNull();
+		expect(trigger?.id).not.toBe('');
+		expect(menu?.getAttribute('aria-labelledby')).toBe(trigger?.id);
+	});
+});
