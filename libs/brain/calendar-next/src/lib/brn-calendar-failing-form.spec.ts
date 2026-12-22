@@ -84,6 +84,19 @@ describe('a calendar whose form control throws while it takes the picked day', (
 		expect(day(picked)?.tabIndex).toBe(0);
 	});
 
+	it('limit: shows the month of the picked day without telling the parent', async () => {
+		const fixture = TestBed.createComponent(FailingFormHost);
+		await settle(fixture);
+		const button = day(at(2025, 7, 1));
+		if (button === undefined) throw new Error('the day is not shown');
+		button.focus();
+		press(button, 'Enter');
+		await settle(fixture);
+		expect(errors).toHaveLength(1);
+		expect(day(at(2025, 7, 31))).toBeDefined();
+		expect(fixture.componentInstance.months).toEqual([]);
+	});
+
 	it('does not ask the parent of a controlled month for the month of the picked day', async () => {
 		const fixture = TestBed.createComponent(FailingFormHost);
 		fixture.componentInstance.month.set(at(2025, 6, 1));

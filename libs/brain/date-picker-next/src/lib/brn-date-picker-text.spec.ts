@@ -398,11 +398,11 @@ describe('the caret of the field', () => {
 		field().value = '15/06/2024';
 		field().dispatchEvent(new InputEvent('input', { bubbles: true }));
 		field().setSelectionRange(0, 0);
-		await new Promise((resolve) => setTimeout(resolve, 50));
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 		expect(field().selectionStart).toBe(0);
 		await userEvent.keyboard('9');
 		expect(field()).toHaveValue('915/06/2024');
-		await new Promise((resolve) => setTimeout(resolve, 50));
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 		expect(field().selectionStart).toBe(1);
 	});
 });
