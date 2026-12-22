@@ -30,8 +30,8 @@
 			"id": "touched-on-blur",
 			"kind": "behaviour",
 			"lib": "both",
-			"from": "the control is touched, and (touched) emits, when the popup closes",
-			"to": "the control is touched, and (touched) emits, only when focus leaves the select (the trigger and its popup)",
+			"from": "the control is touched when the popup closes",
+			"to": "the control is touched, and the new (touched) output emits, only when focus leaves the select (the trigger and its popup)",
 			"by": "notice",
 			"note": "As Base UI and ng-primitives. Opening the popup and closing it again with the trigger leaves the control untouched while focus stays on the trigger."
 		},
@@ -55,7 +55,17 @@
 			"aliases": ["hlmSelectMultiple", "hlm-select-multiple", "HlmSelectMultiple"],
 			"toAliases": ["hlmSelect", "hlm-select", "HlmSelect"],
 			"step": "Replace <hlm-select-multiple> with <hlm-select multiple> (closing tag too), and the attribute brnSelectMultiple or hlmSelectMultiple with brnSelect or hlmSelect plus `multiple`. Replace the class names in imports and queries.",
-			"note": "One root serves both. The value of a multiple select is still a list, and an empty one is [] instead of null."
+			"note": "One root serves both. selected.value() of the value part is a list, [] while nothing is selected, but a value that you or a form set to null stays null until the first change."
+		},
+		{
+			"id": "brain-popover-attribute",
+			"kind": "selector",
+			"lib": "brain",
+			"from": "<div brnPopover brnSelect>",
+			"to": "<div brnSelect>",
+			"by": "script",
+			"step": "Remove the brnPopover attribute, and BrnPopover from the imports where nothing else uses it.",
+			"note": "The select brings its own popover. The popover inputs and outputs in this list are on the select."
 		},
 		{
 			"id": "helm-trigger-element",
@@ -78,14 +88,32 @@
 			"note": "The button is in your template, so it takes the id itself. Without one it is named after the root."
 		},
 		{
+			"id": "helm-trigger-size",
+			"kind": "input",
+			"lib": "helm",
+			"from": "size on the trigger",
+			"to": "size on the trigger",
+			"by": "nothing",
+			"note": "Same name and values: default and sm."
+		},
+		{
+			"id": "brain-trigger",
+			"kind": "selector",
+			"lib": "brain",
+			"from": "button[brnSelectTrigger]",
+			"to": "button[brnSelectTrigger]",
+			"by": "nothing",
+			"note": "Same name, still on a button. A disabled input is new."
+		},
+		{
 			"id": "trigger-force-invalid",
 			"kind": "input",
 			"lib": "both",
 			"from": "forceInvalid",
-			"to": "aria-invalid",
+			"to": "forceInvalid on the root",
 			"by": "script",
-			"step": "Replace forceInvalid with aria-invalid=\"true\", and [forceInvalid]=\"x\" with [aria-invalid]=\"x || undefined\", so that false still leaves the state to the form.",
-			"note": "Both force the invalid state of the trigger."
+			"step": "Move forceInvalid from the trigger to brnSelect or hlm-select, with its binding.",
+			"note": "Moved from the trigger to the root, as on the other form controls. It sets aria-invalid, data-invalid and data-matches-spartan-invalid on the trigger, and also marks a field around the select invalid."
 		},
 		{
 			"id": "trigger-aria-invalid",
@@ -115,6 +143,16 @@
 			"by": "script",
 			"step": "[context]=\"x\" on the template becomes [hlmSelectPortalContext]=\"x\", or *hlmSelectPortal=\"let ctx; context: x\".",
 			"note": "Renamed, on the portal. In the star form it is `context:`."
+		},
+		{
+			"id": "helm-portal-class",
+			"kind": "input",
+			"lib": "helm",
+			"from": "class on hlmSelectPortal",
+			"to": "class on hlm-select-content",
+			"by": "agent",
+			"step": "Move the classes to the hlm-select-content element.",
+			"note": "The portal has no element of its own."
 		},
 		{
 			"id": "helm-show-scroll",
@@ -153,12 +191,13 @@
 		{
 			"id": "group-label",
 			"kind": "selector",
-			"lib": "brain",
+			"lib": "both",
 			"from": "brnSelectLabel inside a group, class BrnSelectLabel",
 			"to": "brnSelectGroupLabel, class BrnSelectGroupLabel",
-			"by": "script",
-			"step": "Rename brnSelectLabel to brnSelectGroupLabel and the class with it wherever it names a group of items.",
-			"note": "brnSelectLabel still exists in 2.0 with another meaning: it labels the trigger. Helm keeps hlm-select-label for the label of a group."
+			"by": "agent",
+			"step": "Brain: rename brnSelectLabel to brnSelectGroupLabel and the class with it wherever it names a group of items. Brain and helm: put a label that is not in a group into one, <hlm-select-group> with the items it names.",
+			"note": "brnSelectLabel still exists in 2.0 with another meaning: it labels the trigger. Helm keeps hlm-select-label. In both, a group label outside a group throws.",
+			"aliases": ["hlmSelectLabel", "hlm-select-label"]
 		},
 		{
 			"id": "group",
@@ -174,11 +213,11 @@
 			"id": "separator",
 			"kind": "selector",
 			"lib": "both",
-			"from": "brnSelectSeparator and its orientation",
-			"to": "brnSelectSeparator and its orientation",
-			"by": "nothing",
+			"from": "brnSelectSeparator and its orientation, with role=\"separator\" and aria-orientation",
+			"to": "brnSelectSeparator, with role=\"presentation\" and data-orientation only",
+			"by": "notice",
 			"aliases": ["hlmSelectSeparator", "hlm-select-separator"],
-			"note": "Same name and the same values."
+			"note": "As Base UI: a listbox may own options and groups only. The orientation input is the same. Tests that look for the role separator need another selector."
 		},
 		{
 			"id": "list",
@@ -209,6 +248,16 @@
 			"note": "No longer an input. A plain id or an [id] binding on the element does the same."
 		},
 		{
+			"id": "item-members",
+			"kind": "api",
+			"lib": "brain",
+			"from": "active(), getLabel() and the data-value attribute of an item",
+			"to": "selected(), label() and no attribute",
+			"by": "agent",
+			"step": "Rename the members. Where a test or a style reads data-value, put an attribute of your own on the item.",
+			"note": "active() said that the item was selected, not highlighted. highlighted() is new."
+		},
+		{
 			"id": "placeholder",
 			"kind": "selector",
 			"lib": "both",
@@ -217,8 +266,8 @@
 			"by": "script",
 			"aliases": ["hlmSelectPlaceholder", "hlm-select-placeholder", "HlmSelectPlaceholder"],
 			"toAliases": ["hlm-select-value"],
-			"step": "Remove the placeholder element and put its text in the placeholder input: <hlm-select-value placeholder=\"Select fruits\" />. If the trigger has a value already, add the input there. For a placeholder with markup, see the row value-template and render it while selected.value() is null.",
-			"note": "The value shows the placeholder while nothing is selected. The rule is data-placeholder on the value and on the trigger."
+			"step": "Remove the placeholder element and put its text in the placeholder input: <hlm-select-value placeholder=\"Select fruits\" />. If the trigger has a value already, add the input there. A placeholder with markup, or next to a value or values template, goes into the content of the value: see the rows value-template and values-template.",
+			"note": "The value shows the placeholder while nothing is selected. It then has data-placeholder, and so has the trigger."
 		},
 		{
 			"id": "value-template",
@@ -228,7 +277,7 @@
 			"to": "content of brn-select-value",
 			"by": "agent",
 			"aliases": ["hlmSelectValueTemplate", "HlmSelectValueTemplate"],
-			"step": "Move the content of the template into <brn-select-value #selected=\"brnSelectValue\">...</brn-select-value> and read selected.value() where the template read its variable. Wrap it in @if (selected.value(); as value) { ... } @else { ... } with the placeholder in the else. In helm, put that element inside <hlm-select-value>. selected.value() is unknown: narrow it in a method of your component.",
+			"step": "Move the content of the template into <brn-select-value #selected=\"brnSelectValue\">...</brn-select-value> and read selected.value() where the template read its variable. Put it in @if (selected.value() !== null) { ... } @else { ... }, with the placeholder in the else; do not test the value itself, or 0 and false show the placeholder. In helm, put that element inside <hlm-select-value>. selected.value() is unknown: narrow it in a method of your component.",
 			"note": "The content replaces the label and the placeholder, and is also rendered while nothing is selected."
 		},
 		{
@@ -239,7 +288,7 @@
 			"to": "content of brn-select-value",
 			"by": "agent",
 			"aliases": ["hlmSelectValues", "HlmSelectValues"],
-			"step": "Move the content of the template into <brn-select-value #selected=\"brnSelectValue\">...</brn-select-value> and read selected.value() where the template read the list. Show the placeholder while the list is empty. In helm, put that element inside <hlm-select-value>.",
+			"step": "Move the content of the template into <brn-select-value #selected=\"brnSelectValue\">...</brn-select-value> and read selected.value() where the template read the list. Show the placeholder while the list is empty. In helm, put that element inside <hlm-select-value>. selected.value() is unknown: turn it into your list type in a method of your component.",
 			"note": "For a multiple select selected.value() is always a list, [] while nothing is selected."
 		},
 		{
@@ -247,10 +296,11 @@
 			"kind": "selector",
 			"lib": "helm",
 			"from": "<hlm-select-values-content>, hlmSelectValuesContent",
-			"to": null,
+			"to": "class=\"flex gap-2\" on an element of your own",
 			"by": "agent",
-			"step": "Remove the element and keep its content in the select value. Where you need a row of your own, use <span class=\"flex\">.",
-			"note": "It only laid out the values in a row; hlm-select-value is a flex row already."
+			"step": "Replace <hlm-select-values-content> with <span class=\"flex gap-2\"> inside the brn-select-value.",
+			"note": "It laid out the values in a row with a gap.",
+			"aliases": ["HlmSelectValuesContent"]
 		},
 		{
 			"id": "value-placeholder",
@@ -311,6 +361,15 @@
 			"note": "Same name. undefined leaves the select uncontrolled; start from null to control it. defaultValue is new."
 		},
 		{
+			"id": "value-change",
+			"kind": "output",
+			"lib": "both",
+			"from": "valueChange",
+			"to": "valueChange",
+			"by": "nothing",
+			"note": "Same name. valueChangeDetails is new: it gives the reason and can cancel the change. Picking the selected item again emits too, as in Base UI."
+		},
+		{
 			"id": "disabled",
 			"kind": "input",
 			"lib": "both",
@@ -325,8 +384,9 @@
 			"lib": "both",
 			"from": "align",
 			"to": "align",
-			"by": "nothing",
-			"note": "Same name and the same values: start, center, end. It has an effect only with [alignItemWithTrigger]=\"false\", see the row align-item-with-trigger."
+			"by": "agent",
+			"note": "Same name and values, but helm changed its default from start to center. It has an effect only with [alignItemWithTrigger]=\"false\", see the row align-item-with-trigger.",
+			"step": "Where you set [alignItemWithTrigger]=\"false\" on a helm select without an align of its own, add align=\"start\" for the 1.x placement."
 		},
 		{
 			"id": "side-offset",
@@ -334,8 +394,9 @@
 			"lib": "both",
 			"from": "sideOffset",
 			"to": "sideOffset",
-			"by": "nothing",
-			"note": "Same name, still pixels. It has an effect only with [alignItemWithTrigger]=\"false\", see the row align-item-with-trigger."
+			"by": "agent",
+			"note": "Same name, still pixels, but helm changed its default from 6 to 4. It has an effect only with [alignItemWithTrigger]=\"false\", see the row align-item-with-trigger.",
+			"step": "Where you set [alignItemWithTrigger]=\"false\" on a helm select without a sideOffset of its own, add [sideOffset]=\"6\" for the 1.x distance."
 		},
 		{
 			"id": "offset-x",
@@ -343,8 +404,9 @@
 			"lib": "both",
 			"from": "offsetX",
 			"to": "alignOffset",
-			"by": "script",
-			"note": "Renamed. Both shift the popup along the trigger's edge, in pixels. It has an effect only with [alignItemWithTrigger]=\"false\", see the row align-item-with-trigger."
+			"by": "agent",
+			"note": "Renamed. alignOffset moves the popup along the edge of the trigger, and it changes direction with align=\"end\" and in right-to-left text; offsetX was always to the right. It has an effect only with [alignItemWithTrigger]=\"false\".",
+			"step": "Rename offsetX to alignOffset, and negate the number where align is \"end\"."
 		},
 		{
 			"id": "state",
@@ -424,6 +486,25 @@
 			"note": "As Base UI and native selects. The release fires one click on the item, so (click) handlers run once."
 		},
 		{
+			"id": "keyboard",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "arrow keys wrap at the ends and skip disabled items; PageUp and PageDown move the highlight; typing on the closed trigger only moves the active item",
+			"to": "arrow keys stop at the ends and stop on disabled items, which cannot be selected; PageUp and PageDown do nothing; typing on the closed trigger of a single select selects the matching item",
+			"by": "notice",
+			"note": "As Base UI and native selects."
+		},
+		{
+			"id": "helm-root-element",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "hlm-select has display: block and data-slot=\"select\"",
+			"to": "hlm-select has neither",
+			"by": "agent",
+			"step": "Add class=\"block\" where the layout relied on it. Replace [data-slot=select] selectors with the slot of a part, for example select-trigger, or a class of your own.",
+			"note": "As shadcn, whose select root renders no element."
+		},
+		{
 			"id": "attr-data-state",
 			"kind": "attribute",
 			"lib": "both",
@@ -440,8 +521,8 @@
 			"from": "data-hidden on the placeholder, the value and the scroll buttons",
 			"to": null,
 			"by": "agent",
-			"step": "Remove data-hidden: classes. Style the placeholder with data-placeholder on the value or the trigger, and a scroll button that stays mounted (keepMounted) with data-visible.",
-			"note": "2.0 removes a part that has nothing to show instead of marking it."
+			"step": "Remove data-hidden: classes. Style the placeholder with data-placeholder on the value or the trigger. For a scroll button with keepMounted, which gets no hidden attribute, use data-visible.",
+			"note": "2.0 has no data-hidden. A value or placeholder is content of the one value part, and a scroll button that cannot scroll has the hidden attribute."
 		},
 		{
 			"id": "var-select-width",
@@ -512,6 +593,29 @@
 			"by": "agent",
 			"step": "Remove the provider: formControl, formControlName and ngModel work on brnSelect without it.",
 			"note": "The select registers itself with Angular forms."
+		},
+		{
+			"id": "unchanged-names",
+			"kind": "symbol",
+			"lib": "both",
+			"from": "BrnSelect, BrnSelectGroup, BrnSelectItem, BrnSelectList, BrnSelectSeparator, BrnSelectTrigger, BrnSelectValue, BrnSelectImports",
+			"to": "the same names from the 2.0 entry point",
+			"by": "nothing",
+			"aliases": [
+				"HlmSelect",
+				"HlmSelectContent",
+				"HlmSelectGroup",
+				"HlmSelectImports",
+				"HlmSelectItem",
+				"HlmSelectLabel",
+				"HlmSelectPortal",
+				"HlmSelectSeparator",
+				"HlmSelectTrigger",
+				"HlmSelectValue",
+				"hlmSelect",
+				"hlm-select"
+			],
+			"note": "Import them from the new entry point. The classes have no type parameter: BrnSelect<Fruit> becomes BrnSelect."
 		},
 		{
 			"id": "key-manager",
