@@ -153,6 +153,11 @@ export interface BrnDateAdapter<T> {
 	 * Get the first and the last day the calendar supports, both included and at the start of the day.
 	 * Null when the calendar has no limit, which is also taken when the adapter does not have this method. An
 	 * adapter that reads its months from a table needs it.
+	 *
+	 * No method throws for a date outside, or for a step or a `set` that would end outside. A step of months or years, a
+	 * `set` of a year, month or day, `startOfMonth` and `endOfMonth` count from the nearest supported day and give a
+	 * supported day. A `set` of only a time keeps the day. The days and the time of a step are added after that and go on
+	 * past the ends.
 	 */
 	supportedDates?(): BrnSupportedDates<T> | null;
 }
