@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { NgZone, type Signal, inject } from '@angular/core';
-import { type BrnMs, brnMs } from '@spartan-ng/brain/core';
-import { type BrnAimPoint, brnAimZone } from './model/brn-popover-aim';
+import { type BrnMs, type BrnPoint, brnMs } from '@spartan-ng/brain/core';
+import { brnAimSide, brnAimZone } from './model/brn-popover-aim';
 import { brnPopoverActiveTrigger } from './model/brn-popover-derived';
 import type {
 	BrnFocusDestination,
@@ -83,7 +83,7 @@ export class BrnHoverGlue {
 		}
 	}
 
-	public track(from: BrnHoverSource, closeDelay: BrnMs, exit: BrnAimPoint): void {
+	public track(from: BrnHoverSource, closeDelay: BrnMs, exit: BrnPoint): void {
 		const content = this._host.content();
 		if (content === null) {
 			this._leave(from, closeDelay);
@@ -190,16 +190,18 @@ export class BrnHoverGlue {
 		content: HTMLElement,
 		trigger: HTMLElement | null,
 		closeDelay: BrnMs,
-		exit: BrnAimPoint,
+		exit: BrnPoint,
 	): void {
 		this._stopBridge?.();
 		const document = this._host.document;
-		const aim = (point: BrnAimPoint, at: number | null) => {
+		const aim = (point: BrnPoint, at: number | null) => {
 			if (trigger === null) {
 				gone();
 				return;
 			}
-			const zone = brnAimZone(trigger.getBoundingClientRect(), content.getBoundingClientRect(), exit, point);
+			const start = trigger.getBoundingClientRect();
+			const end = content.getBoundingClientRect();
+			const zone = brnAimZone(start, end, exit, point);
 			const sample = at === null ? { kind: 'unseen' as const } : { kind: 'seen' as const, ...point, at };
 			switch (zone) {
 				case 'outside': {
@@ -208,7 +210,7 @@ export class BrnHoverGlue {
 				}
 				case 'trough':
 				case 'triangle': {
-					this._host.send({ type: 'hover-aim', zone, sample });
+					this._host.send({ type: 'hover-aim', zone, side: brnAimSide(start, end), sample });
 					return;
 				}
 			}

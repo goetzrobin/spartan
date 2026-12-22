@@ -16,7 +16,7 @@ import { BrnPopoverIds } from './brn-popover-ids';
 import { brnMilliseconds } from './brn-popover-inputs';
 import { brnPopoverFamilyMessage } from './brn-popover-parent';
 import { BrnPopoverTriggerCell } from './brn-popover-trigger-cell';
-import { brnPopoverTriggerStatus } from './model/brn-popover-derived';
+import { brnPopoverTakesTab, brnPopoverTriggerStatus } from './model/brn-popover-derived';
 import { type BrnPressInput, type BrnTriggerId, type BrnTriggerPress, toBrnTriggerId } from './model/brn-popover-model';
 
 export type BrnTriggerRegistration<Payload> =
@@ -193,9 +193,10 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	}
 
 	private _tab(event: KeyboardEvent): void {
-		if (!this._active() || this._status() === 'hovered') return;
+		const popover = this._popover();
+		if (popover === null || !this._active() || !brnPopoverTakesTab(popover.api.state())) return;
 		event.preventDefault();
-		this._popover()?.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-trigger' : 'after-trigger' }, event);
+		popover.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-trigger' : 'after-trigger' }, event);
 	}
 
 	private _press(input: BrnPressInput, cause: Event): void {

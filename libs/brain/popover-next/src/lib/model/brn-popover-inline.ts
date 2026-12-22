@@ -103,6 +103,7 @@ export function brnInlinePopup(state: BrnPopoverState): BrnInlinePopup {
 			return 'closing';
 		}
 		case 'closed':
+		case 'suspended':
 		case 'destroyed': {
 			return 'closed';
 		}

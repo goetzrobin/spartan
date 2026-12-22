@@ -5,6 +5,16 @@ import { BrnPopoverInline } from './brn-popover-inline';
 import { BrnPopoverInsides } from './brn-popover-insides';
 import { BRN_POPOVER_SECOND_PORTAL, BRN_POPOVER_SECOND_VIEWPORT } from './brn-popover-messages';
 import { type BrnPopoverSizedViewport, BrnPopoverSizer } from './brn-popover-sizer';
+import {
+	type BrnPopoverPopupRegistration,
+	type BrnPopoverSurfaceParts,
+	popupElement,
+	popupRegistration,
+	surfacePopup,
+	surfacePositioner,
+	withPopup,
+	withoutPositioner,
+} from './brn-popover-surface';
 import type { BrnAnchor } from './brn-popover-virtual-anchor';
 import { type BrnHoverAreasState, brnLatestHoverArea, nextBrnHoverAreas } from './model/brn-popover-hover-areas';
 import type {
@@ -19,91 +29,6 @@ import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 export interface BrnPopoverViewportRef extends BrnPopoverSizedViewport {
 	ownerChanged(change: BrnPopoverOwnerChange): void;
 	payloadChanged(trigger: BrnTriggerId): void;
-}
-
-export interface BrnPopoverPopupRegistration {
-	readonly id: Signal<string | undefined>;
-	readonly instant: Signal<string | null>;
-	readonly positionerClass: Signal<string>;
-}
-
-type BrnPopoverPopupPart =
-	| { readonly kind: 'none' }
-	| { readonly kind: 'registered'; readonly element: HTMLElement; readonly registration: BrnPopoverPopupRegistration };
-
-type BrnPopoverSurfaceParts =
-	| { readonly kind: 'none' }
-	| { readonly kind: 'anchored'; readonly positioner: HTMLElement; readonly popup: BrnPopoverPopupPart }
-	| { readonly kind: 'surface'; readonly popup: BrnPopoverPopupPart };
-
-function surfacePopup(surface: BrnPopoverSurfaceParts): BrnPopoverPopupPart {
-	switch (surface.kind) {
-		case 'none': {
-			return surface;
-		}
-		case 'anchored':
-		case 'surface': {
-			return surface.popup;
-		}
-	}
-}
-
-function popupElement(popup: BrnPopoverPopupPart): HTMLElement | null {
-	switch (popup.kind) {
-		case 'none': {
-			return null;
-		}
-		case 'registered': {
-			return popup.element;
-		}
-	}
-}
-
-function popupRegistration(popup: BrnPopoverPopupPart): BrnPopoverPopupRegistration | null {
-	switch (popup.kind) {
-		case 'none': {
-			return null;
-		}
-		case 'registered': {
-			return popup.registration;
-		}
-	}
-}
-
-function surfacePositioner(surface: BrnPopoverSurfaceParts): HTMLElement | null {
-	switch (surface.kind) {
-		case 'none':
-		case 'surface': {
-			return null;
-		}
-		case 'anchored': {
-			return surface.positioner;
-		}
-	}
-}
-
-function withPopup(surface: BrnPopoverSurfaceParts, popup: BrnPopoverPopupPart): BrnPopoverSurfaceParts {
-	switch (surface.kind) {
-		case 'none':
-		case 'surface': {
-			return popup.kind === 'none' ? { kind: 'none' } : { kind: 'surface', popup };
-		}
-		case 'anchored': {
-			return { kind: 'anchored', positioner: surface.positioner, popup };
-		}
-	}
-}
-
-function withoutPositioner(surface: BrnPopoverSurfaceParts): BrnPopoverSurfaceParts {
-	switch (surface.kind) {
-		case 'none':
-		case 'surface': {
-			return surface;
-		}
-		case 'anchored': {
-			return withPopup({ kind: 'none' }, surface.popup);
-		}
-	}
 }
 
 export type BrnPopoverPartEvent = Extract<
@@ -142,6 +67,7 @@ export class BrnPopoverRegistry {
 	public readonly placed = computed(() => this.positioner() ?? this.content());
 	public readonly hoverArea = computed(() => this.content() ?? brnLatestHoverArea(this._hoverAreas.state()));
 	public readonly ownContentId = computed(() => popupRegistration(surfacePopup(this._surface()))?.id());
+	public readonly initialFocus = computed(() => popupRegistration(surfacePopup(this._surface()))?.initialFocus?.());
 	public readonly popupInstant = computed(() => popupRegistration(surfacePopup(this._surface()))?.instant() ?? null);
 	public readonly positionerClass = computed(
 		() => popupRegistration(surfacePopup(this._surface()))?.positionerClass() ?? '',
