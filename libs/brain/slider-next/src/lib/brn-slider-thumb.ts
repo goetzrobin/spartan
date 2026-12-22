@@ -18,6 +18,7 @@ import {
 import { BrnIds, brnOptional, brnPx, type BrnUnset } from '@spartan-ng/brain/core';
 import { brnSliderInputStyle, brnSliderThumbPosition } from './brn-slider-thumb-dom';
 import { injectBrnSlider } from './brn-slider-token';
+import { brnSliderThumbIndex } from './model/brn-slider-numbers';
 import { brnSliderDefaultValueText, brnSliderMark, brnSliderThumbStyle } from './model/brn-slider-views';
 
 export type BrnSliderThumbLabelFn = (index: number) => string;
@@ -114,7 +115,7 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 	public readonly index = computed(() => {
 		const state = this._slider.state();
 		const index = state.kind === 'live' ? state.thumbs.findIndex((thumb) => thumb.id === this.thumbId()) : NO_INDEX;
-		return this._slider.values().length > 1 || index === NO_INDEX ? index : 0;
+		return brnSliderThumbIndex(index, this._slider.values());
 	});
 	public readonly value = computed(() => this._slider.values()[this.index()] ?? null);
 	public readonly disabled = computed(() => this.disabledInput() || this._slider.disabled());
