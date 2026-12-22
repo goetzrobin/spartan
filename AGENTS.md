@@ -142,6 +142,10 @@ Applies to every `libs/brain/*-next` entry point, overlay or not. `pnpm ratchet 
 - `brnProgram` (`libs/brain/core/src/helpers/brn-program.ts`) is the state cell for new -next
   libraries: a model's state lives in it and changes only through `send`. Its state signal and its
   re-entrancy queue, plus the `BrnIds` counter, are the only state allowed in `libs/brain/core`.
+  A throw stops nothing in it: the other commands run, the queued events are stepped, and `send` throws
+  at the end, one error as it is, several as one `AggregateError`. Only `dispose` drops events. So list a
+  command only if it is true even when the one before it failed; if it is not, let the first command
+  report its result as an event.
 - These counts are ratcheted per rule and per component in `tools/ratchet/baseline.json` and may only
   go down. A new component starts at 0. Never raise a number by hand, and never hide a finding
   (inline `eslint-disable` is ignored by this check).
