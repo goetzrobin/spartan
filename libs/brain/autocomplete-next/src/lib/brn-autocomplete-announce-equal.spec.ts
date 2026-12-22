@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Directive, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -6,36 +6,39 @@ import { userEvent } from 'vitest/browser';
 import { BrnAutocompleteImports, provideBrnAutocompleteConfig } from '../index';
 import { input, listbox, option, settle, until } from './brn-autocomplete-testing.test';
 
+type App = 'default' | 'silent';
+
 @Directive({
 	selector: '[brnTestSilent]',
 	providers: [provideBrnAutocompleteConfig({ announceEqualValue: false })],
 })
 class SilentConfig {}
 
-const AUTOCOMPLETE = `
-	<form (submit)="submitted($event)">
-		<div
-			brnAutocomplete
-			submitOnItemClick
-			[announceEqualValue]="announceEqualValue()"
-			[formControl]="control"
-			(valueChange)="changes.push($event)"
-			(valueChangeDetails)="details.push($event.value)"
-		>
-			<input brnAutocompleteInput data-testid="input" />
-			<div brnAutocompletePopup *brnAutocompletePortal>
-				<div brnAutocompleteList>
-					<div brnAutocompleteItem value="alpha">alpha</div>
-					<div brnAutocompleteItem value="beta">beta</div>
+@Component({
+	selector: 'brn-test-equal',
+	imports: [BrnAutocompleteImports, ReactiveFormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<form (submit)="submitted($event)">
+			<div
+				brnAutocomplete
+				submitOnItemClick
+				[announceEqualValue]="announceEqualValue()"
+				[formControl]="control"
+				(valueChange)="changes.push($event)"
+				(valueChangeDetails)="details.push($event.value)"
+			>
+				<input brnAutocompleteInput data-testid="input" />
+				<div brnAutocompletePopup *brnAutocompletePortal>
+					<div brnAutocompleteList>
+						<div brnAutocompleteItem value="alpha">alpha</div>
+						<div brnAutocompleteItem value="beta">beta</div>
+					</div>
 				</div>
 			</div>
-		</div>
-	</form>
-`;
-
-const imports = [BrnAutocompleteImports, ReactiveFormsModule, SilentConfig];
-
-@Component({ imports, changeDetection: ChangeDetectionStrategy.OnPush, template: AUTOCOMPLETE })
+		</form>
+	`,
+})
 class EqualHost {
 	public readonly announceEqualValue = signal<boolean | undefined>(undefined);
 	public readonly control = new FormControl('alpha');
@@ -50,16 +53,23 @@ class EqualHost {
 }
 
 @Component({
-	imports,
+	imports: [EqualHost, SilentConfig],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnTestSilent>${AUTOCOMPLETE}</div>
+		@if (app() === 'silent') {
+			<brn-test-equal brnTestSilent />
+		} @else {
+			<brn-test-equal />
+		}
 	`,
 })
-class SilentHost extends EqualHost {}
+class AppHost {
+	public readonly app = signal<App>('default');
+	public readonly host = viewChild.required(EqualHost);
+}
 
 describe('BrnAutocomplete prop: announceEqualValue', () => {
-	let fixture: ComponentFixture<EqualHost>;
+	let fixture: ComponentFixture<AppHost>;
 
 	async function pick(name: string): Promise<void> {
 		await userEvent.click(input());
@@ -73,29 +83,31 @@ describe('BrnAutocomplete prop: announceEqualValue', () => {
 		});
 	}
 
-	async function create(host: typeof EqualHost, announces: boolean | undefined) {
-		fixture = TestBed.createComponent(host);
-		const { componentInstance } = fixture;
-		componentInstance.announceEqualValue.set(announces);
+	async function create(app: App, announces: boolean | undefined) {
+		fixture = TestBed.createComponent(AppHost);
+		fixture.componentInstance.app.set(app);
+		fixture.detectChanges();
+		const host = fixture.componentInstance.host();
+		host.announceEqualValue.set(announces);
 		await settle(fixture);
 		const reported: (string | null)[] = [];
-		componentInstance.control.valueChanges.subscribe((value) => reported.push(value));
-		return { host: componentInstance, reported };
+		host.control.valueChanges.subscribe((value) => reported.push(value));
+		return { host, reported };
 	}
 
 	afterEach(() => {
 		fixture.destroy();
 	});
 
-	it.each([
-		{ app: 'default', component: EqualHost, prop: undefined, emitted: ['alpha'] },
-		{ app: 'default', component: EqualHost, prop: false, emitted: [] },
-		{ app: 'silent', component: SilentHost, prop: undefined, emitted: [] },
-		{ app: 'silent', component: SilentHost, prop: true, emitted: ['alpha'] },
+	it.each<{ app: App; prop: boolean | undefined; emitted: readonly string[] }>([
+		{ app: 'default', prop: undefined, emitted: ['alpha'] },
+		{ app: 'default', prop: false, emitted: [] },
+		{ app: 'silent', prop: undefined, emitted: [] },
+		{ app: 'silent', prop: true, emitted: ['alpha'] },
 	])(
 		'tells the form, closes and submits for a pick of the current value (app $app, prop $prop)',
-		async ({ component, prop, emitted }) => {
-			const { host, reported } = await create(component, prop);
+		async ({ app, prop, emitted }) => {
+			const { host, reported } = await create(app, prop);
 			await pick('alpha');
 
 			expect(host.changes).toEqual(emitted);
@@ -106,7 +118,7 @@ describe('BrnAutocomplete prop: announceEqualValue', () => {
 	);
 
 	it('announces another value also when equal ones are silent', async () => {
-		const { host, reported } = await create(EqualHost, false);
+		const { host, reported } = await create('default', false);
 		await userEvent.clear(input());
 		await pick('beta');
 
@@ -116,7 +128,7 @@ describe('BrnAutocomplete prop: announceEqualValue', () => {
 	});
 
 	it('follows the input when it changes', async () => {
-		const { host } = await create(EqualHost, false);
+		const { host } = await create('default', false);
 		await pick('alpha');
 		expect(host.changes).toEqual([]);
 
