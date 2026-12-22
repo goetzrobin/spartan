@@ -243,6 +243,12 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     `modality.blocksPage`, as `pinCommands` and `unpinCommands` in `brn-popover-steps.ts`). Check first that
     both always agree, also while a pinned popover changes its owner or its modality; if they can differ, the
     element on the page is the truth and it stays.
+28. From helper35's review of step A, read, not reproduced: popup content that calls `close()` in its
+    `ngOnInit` closes in the middle of the opening commands (`mount-view`, brn-popover-portal.ts:239).
+    `leave-tree` then runs before `enter-tree`, and the rest of the opening (tree, backdrop, scroll lock,
+    inert) is applied to a closed popover: it gets Escape first and may block the page. `BrnPopover.send` has
+    no queue for events sent while commands run; `brnProgram` has one. One design note with item 23, the
+    failing test first (helper35 writes it).
 
 ## Gotchas
 
