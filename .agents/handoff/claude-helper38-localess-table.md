@@ -94,6 +94,7 @@ not enough.
 Open:
 
 - A file marked `custom` in `components.json` is not reported at all, also when it breaks its library or hides the select.
+- A trigger that has the new selector but not `hlm-select-trigger-icon` hides the select too, and only the missing name is said.
 - Only relative, named imports are compared: not a name another helm library takes, not a file the user added, and not a member
   of a class. The paginated tabs list of localess is such a member.
 
@@ -191,4 +192,68 @@ Unless a path is given, line numbers are in `/home/user/spartan/libs/cli/src/gen
 - No lint, format, typecheck, build or full test suite, and no run of the generator in a real workspace.
 
 The worktree, its `node_modules` symlink and the probe specs are removed. I made no edits in the main checkout.
+```
+
+## Confirmation by the same agent at be68c6cd1, unedited
+
+Two of the mutations of C have a test after it. The rest is open.
+
+```text
+# Confirmation of the kept helm file finding
+
+**Verdict: approve.** I reviewed be68c6cd1. Findings 1, 3 and 4 are closed. Findings 2, 5 and 7 are closed except for the low-severity leftovers below. I found no false message on real files, and there is no import cycle.
+
+## Per finding
+
+| # | Status | Evidence |
+|---|---|---|
+| 1. Select sentence printed when false | Closed | It now appears for the kept trigger only, not for content or item. It agreed with `selectTargetOf` in every run. |
+| 2. Select unchecked without a word | Closed for three of the four cases | It is now said for a trigger with the new names and old selector, with `export *`, or beside a kept index. A trigger marked `custom` stays silent. See leftover A. |
+| 3. Reverse direction | Closed | Button names `injectBrnButtonConfig`. Pagination names `createPageArray`, `keepPaginationFocus` and `outOfBoundCorrection`. |
+| 4. Wording before the fix | Closed | "With the other files of this CLI ... do not compile until you have merged" holds before and after. The text was identical before and after in every run. |
+| 5. Default and namespace exports | Closed for the cases I reported | See leftover B. |
+| 7. Test gaps | The four old gaps are closed, except the obsolete filter | See leftover C. |
+
+I did not re-check finding 6, which you list as open.
+
+## Probe with the real files
+I widened this from the three libraries to every library that has a `-next` version. Each run kept one 1.x file, or a pair of them, with everything else recorded as unchanged. I then ran the fix and compared the names in the messages with TypeScript's own missing-export errors on the result.
+
+- **1654 combinations, 232 with a message, 0 differences.** Nothing that resolves was reported as broken, and no missing name went unreported.
+- Single kept files that get a message:
+  - **Button:** `hlm-button.ts`, `hlm-button.token.ts`.
+  - **Pagination:** `hlm-numbered-pagination-query-params.ts`, `hlm-pagination.token.ts`.
+  - **Select:** `hlm-select-content.ts`, `hlm-select-item.ts`, `hlm-select-trigger.ts`. Only the trigger also gets the select sentence.
+
+## Import cycle
+None. I walked the runtime imports from the healthcheck generator, `helm-copies.ts` and `src/utils/config.ts` (139 modules). `migrate-brn-select/generator.ts` does not reach `helm-copies.ts`. One side effect: `src/utils/config.ts` already imports `helm-copies.ts`, so it now loads the select migration too. That is harmless, but moving `selectSelectorsOf` to a small util would avoid it.
+
+## Leftovers, all low, none blocking
+
+**A. A kept trigger without the `hlm-select-trigger-icon` selector still hides the select silently.** `selectTargetOf` needs that selector to be present as well as the old one to be gone.
+- New trigger selector, icon class missing: the missing name is reported, but not that the select is unchecked (0 select issues).
+- Icon class there with its selector renamed: no message at all, 0 select issues.
+
+**B. `export default X;` as its own statement is not read as a default export.** A sibling with `import { default as X }` would then get a false message. No current helm file does this. The probe confirmed the export is missed; the false message follows from reading.
+
+**C. Five of ten mutations survive:**
+- treating obsolete files that stay as absent (`=== (state === 'missing')` changed to `=== true`);
+- dropping the new text from the branch for files the CLI no longer generates;
+- dropping `isSelectOf2`, so the sentence would also appear while the CLI's own select is 1.x, as it is at this commit;
+- reading exports from the current content instead of the content after the fix. That would lose the button message on the first run, so it is the one most worth a test;
+- `exports: null` for missing files.
+
+No check was weakened. The spec's `export *` and kept-index cases moved from "says nothing" to "says the select is hidden", which is the intended new behaviour.
+
+## Ran
+- `npx vitest run helm-copies module-names select tooltip tabs` in `libs/cli`: 13 files, 345 tests passed.
+- The probes above, ten mutations one at a time, and the import walk.
+
+## Not checked
+- The probe compares missing names only, not other type errors such as changed inputs.
+- It assumes the `-next` sources become the 2.0 templates. The CLI's select templates are still 1.x here.
+- Three or more kept files at once, and imports between helm libraries.
+- No lint, format, typecheck, build or full suite.
+
+My worktree, symlink and scratch files are removed. I made no edits in the main checkout.
 ```
