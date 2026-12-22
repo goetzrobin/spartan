@@ -763,8 +763,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 1. `cbx-269` **uses the input when input group is absent** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-anchor.spec.ts`: "uses the input when input group is absent [cbx-269]".
-2. `cbx-270` **uses the input group when present** (browser; missing feature)
-   No input group part: the popover is anchored with `brnComboboxAnchor`.
+2. `cbx-270` **uses the input group when present** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-default-anchor.spec.ts`: "uses the input group when present [cbx-270]".
+   Proof: fails when the popup is anchored to the trigger that opened it
 
 ## ComboboxPositionerContext.test.tsx
 
