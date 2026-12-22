@@ -112,6 +112,7 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 })
 export class BrnSelect implements OnChanges, OnInit {
 	public readonly autoComplete = input<string | undefined>(undefined);
+	public readonly forceInvalid = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly multiple = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly alignItemWithTrigger = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
@@ -131,6 +132,9 @@ export class BrnSelect implements OnChanges, OnInit {
 	private readonly _injector = inject(Injector);
 
 	ngOnChanges(changes: SimpleChanges<BrnSelect>): void {
+		if (changes.forceInvalid !== undefined) {
+			this._injector.get(BrnSelectStore).control.forceInvalidChanged(this.forceInvalid());
+		}
 		if (changes.multiple !== undefined) this._injector.get(BrnSelectGovernor).modeChanged();
 		if (changes.isItemEqualToValue?.firstChange === false) this._injector.get(BrnSelectStore).itemEqualityChanged();
 		if (changes.itemsMounted?.firstChange === false) this._injector.get(BrnSelectStore).itemsMountedChanged();
