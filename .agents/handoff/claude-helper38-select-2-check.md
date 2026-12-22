@@ -36,7 +36,11 @@ Four fence tests are red on this branch, all on purpose:
 ## Open
 
 - It reads `.ts` and `.html` files, so `--brn-select-width` in a style sheet is not found.
-- `<ng-template brnPopoverContent [context]>` around a 1.x brain content is found by its content only.
+- `Brain part names 2.0` and this check both report a `brnSelectContent` on a popover template, with the same parts. The
+  second message is there on purpose: silence in one of them hid a content that the other could not read.
+- Still popover advice, as on main: an `hlm-select-content` in `<ng-template brnPopoverContent>`; a `brnSelectList` there without a
+  `brnSelectContent`; a content in another `ng-template` that an outlet shows. Of two contents of different libraries in one
+  template the last one counts.
 - Not read: `import * as`, a dynamic import, a provider with a spread or a constant, `[ngClass]`, `[class.x]`.
 - A sentence in a string that names `<hlm-select state="open">` is a finding too, because every string is read. A template
   joined from strings outside a `@Component` is not found.
@@ -294,6 +298,100 @@ No check was weakened.
 ## What I did not check
 - The full CLI suite, eslint, commitlint, the build and a browser.
 - Brain before 2.0 with a `-next` import beside a 1.x select.
+
+My worktree, its symlink and my temporary files are removed. I changed nothing in the main checkout.
+```
+
+## Independent review of the merge with main, c84584d01, by a new agent, unedited
+
+1, 2, 3, 4 and 7 are fixed after it; 5 and 6 are in "Open".
+
+```text
+# Review of the select merge
+
+**Verdict: request changes.** The merge logic is right on ordinary select code, and no check was weakened. But the silence for `Select` is not always covered: I found two inputs that no check reports now, though both parents reported them. The cause is one line plus two scanners that read the same text differently.
+
+Reviewed at c84584d01. Paths are under `libs/cli/src/generators/healthcheck/`. "All three checks" means `Brain part names 2.0`, `Popover 2.0` and `Select 2.0`.
+
+## Findings
+
+### MEDIUM
+
+**1. A real popover with a commented-out select inside it is reported by nobody. This is new with the merge.**
+- **Input (`a.html`):** `<div brnPopover><div *brnPopoverContent><!-- <div brnSelectContent></div> --><p>Hi</p></div></div>`
+- **Result:** no finding and no edit from any of the three checks. Both parents reported it and fixed it to `brnPopoverPopup *brnPopoverPortal`.
+- **Cause:** `ownPortalsIn` (`utils/brain-parts.ts:135`) gets tags from `scanTemplateTags`, which also reads HTML comments. `healthchecks/brain-parts-2.ts:203` and `Popover 2.0` then stay silent. `Select 2.0` blanks comments first (`utils/template-text.ts:3`).
+- **Same root on main:** a commented-out combobox gets a wrong message there, but at least a visible one.
+
+**2. A `<` directly before a letter in the template hides the select from `Select 2.0`, and nothing else speaks.**
+- **Input A (`a.html`):** `<ng-template brnPopoverContent>@if (n<max) {<div brnSelectContent></div>}</ng-template>`. All three checks are silent. Both parents reported the template, with popover advice. This is new with the merge.
+- **Input B:** `@let few = n<max;<div brnSelectContent *brnPopoverContent></div>`. Also silent, and it already was on the branch. Main reported it.
+- **Cause:** `TOKEN` in `utils/template-tree.ts:17` reads `<max) {<div brnSelectContent>` as one tag, so `elementsOf` drops the div. `scanTemplateTags` still finds it, so the template counts as the select's.
+- **Limits:** `n < max` with spaces works. In a TypeScript file that imports `BrnPopoverContent` by name, the import finding remains. With `BrnPopoverImports` nothing remains.
+- **Effect:** the parser gap also hides every other `Select 2.0` template row on the swallowed element.
+
+**Smallest fix for 1 and 2:**
+- Ignore commented tags in `ownPortalsIn`.
+- Make `elementsOf` not swallow a tag after `<letter`, for example by forbidding `<` outside quotes in `TOKEN`. I did not try that change.
+- Or let `brain-parts-2.ts:203` report instead of returning nothing.
+- Add both inputs as tests.
+
+### LOW
+
+**3. `Popover 2.0` contradicts the select on `[context]`.**
+- **Input:** `<ng-template brnPopoverContent [context]="x" class="w-4"><div brnSelectContent></div></ng-template>`
+- `popover-2.ts:164` does not look at `own`, so it says `brnPopoverPortalContext`. `BrnSelectPortal` exposes that input only as `brnSelectPortalContext`, so by reading the advice does not compile there.
+- Both parents do the same, and main does it for the combobox. The handoff line that neither check writes the popover parts on a select's content is not fully true for this case.
+
+**4. The class on the template is only hinted at.** For a combobox, main says where the class goes. For the select, the message only says "see the rows portal-context and portal-class". By reading, `<ng-template brnSelectPortal class>` is reported on the next run. A star form with `class:` is not.
+
+**5. Two contents of different libraries in one template: the last one wins** (`brain-parts.ts:138`).
+- **Input:** `<div *brnPopoverContent><b brnComboboxContent></b><b brnSelectContent></b></div>`
+- Main named the combobox; now only the select is named. This is hardly real code.
+
+**6. 1.x shapes that still get popover advice (same in both parents; worth a line under "Open").**
+- `<ng-template brnPopoverContent><hlm-select-content/></ng-template>`: the step says to put `brnPopoverPopup` on the helm content. `Select 2.0` says nothing.
+- `<div brnPopover brnSelect><div *brnPopoverContent><div brnSelectList>`, with no `brnSelectContent`: gets the popover fix automatically. `Select 2.0` reports only `brnPopover`.
+- A `brnSelectContent` in a separate `<ng-template #t>` shown by an outlet: the outer template gets the popover fix.
+
+**7. Test gaps.** Three mutations of `OWN_ROOT` survive:
+- dropping `brnSelect` / `brn-select`;
+- dropping the `multiple` select roots;
+- making the `brn`/`hlm` prefix optional, so that a native `<select>` matches.
+
+Only `<hlm-select>` is tested. That test (`select-2.spec.ts:286`) checks that the template is unchanged, not the message, and runs only one of the two fixes.
+
+## Answers
+
+1. **Is the silence always covered?** No, see 1 and 2. It is covered for:
+   - content on the template, nested, and in an `ng-template`;
+   - `[context]` and `class` on the template;
+   - a bound `[brnPopoverContent]`, html files and constants;
+   - a select inside a popover or combobox.
+
+   A file with imports only still gets `BrnSelectContent` from `Select 2.0`. On brain 1.x, `Select 2.0` is skipped and the template is silent, as on the branch; I consider that right.
+2. **Did the merge lose anything?** Only 1, 2 (input A) and 5. I compared about 50 inputs with both parents: select, combobox, autocomplete, popover, helm content and mixed files.
+   - Combobox and autocomplete alone behave as on main.
+   - Plain popover and helm popover are the same in all three versions.
+   - The select improved: the `ng-template` and nested forms no longer get popover parts.
+3. **Is `OWN_ROOT` right?** Yes. It matches `brnSelect`, `brnSelectMultiple`, `hlmSelect`, `hlm-select`, `hlmSelectMultiple` and `hlm-select-multiple`, which are all the 1.x roots, plus `brn-select` of 2.0. It does not match `<select>`, `hlm-native-select`, `brnSelectGroup` or `#brnSelect`. It also allows `hlmSelectSearch`, which does not exist, so that is harmless.
+4. **Messages and tests.**
+   - The names in the messages match `select-next`: `brnSelectPortal`, `brnSelectPopup`, and `BrnPopover` as a host directive of `BrnSelect`. So "brings a popover of its own" is true.
+   - The tests prove the main new behaviour, with the gaps in 7.
+   - No check, assertion or allowlist was weakened.
+
+## What I ran
+- The `select-2`, `popover-2`, both `brain-parts-2` and `popover-content-of-others` specs: 302 of 302 pass.
+- About 50 probe inputs through the three checks and both fixes, on the merge and on both parents.
+- 14 mutations: 11 killed, 3 survived.
+
+## What I only read
+- The 1.x and 2.0 select sources, the select map, the fence test change and the handoff.
+- The compile result in 3 and the second-run behaviour in 4 are from reading.
+
+## What I did not check
+- The fence tests, `migration-docs --check`, the full CLI suite, lint, typecheck, format, build and a browser.
+- The counts for outside repositories in the handoff.
 
 My worktree, its symlink and my temporary files are removed. I changed nothing in the main checkout.
 ```
