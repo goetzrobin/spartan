@@ -12,8 +12,9 @@ Built on main, with pull requests 206 and 210.
 - The select is in the shared rule of pull request 210 (`OWN_PORTALS`, `isOwnRoot`): neither `Popover 2.0` nor `Brain part names
 2.0` writes the popover parts on its content, inside the template too, and a select on the template itself goes to a person.
   `Popover 2.0` also leaves the inputs of a `brnPopover brnSelect` to this check.
-- The 9 rows that look the same in 1.x and in 2.0, and the 19 notices, are no finding. The list is in the design in
-  `claude-helper38-select-next-target.md`.
+- Of the 64 rows of the map, 32 are reported. 10 look the same in 1.x and in 2.0, among them `root-id`: an `id` on the root is right
+  in both, and what finds the select by it is in other files. 19 are notices or need nothing, and 3 have a script elsewhere. The
+  list of the first 9 is in the design in `claude-helper38-select-next-target.md`.
 
 ## What it finds
 
@@ -22,16 +23,14 @@ Built on main, with pull requests 206 and 210.
   9, placeholders 8, `showScroll` 4). In tierklinik-dobersberg/rosterd, read only: 10 findings in 6 files, all
   `itemToString`.
 
-## Before it can go in
+## The red tests before the merge of main
 
-Four fence tests are red on this branch, all on purpose:
+Four fence tests were red on this branch on purpose. All are green now, and no text had to change here:
 
-1. `sources.test.mjs`, "builds no message at runtime except the listed ones": the list `DYNAMIC` has no entry for
-   `select-2.ts describeFinding(rows, file, finding)`. Only the owner can allow it, and the lead adds it.
-2. `migration-findings.test.mjs`, new here, checks the message of each of the 32 rows. Three rows break the grammar, and the
-   map belongs to helper32:
-   - `scroll-up` and `scroll-down`: the note is only "Renamed.", so the message has no reason.
-   - `helm-values-content`: the step names another row (`values-template`).
+1. `sources.test.mjs` had no entry in `DYNAMIC` for the messages of this check. The owner approved it, and the lead added it in
+   `0ebabfda6`.
+2. The messages of `scroll-up`, `scroll-down` and `helm-values-content` broke the grammar. helper32 corrected the three rows in pull
+   request 220.
 
 ## Open
 
