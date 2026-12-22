@@ -54,6 +54,7 @@ const EXTRA_ROWS = [
 	'closed/autofill-unlisted',
 	'closed/items-rendering',
 	'open/items-rendering',
+	'closing/items-rendering',
 ];
 
 function declared(modelSource: string, typeName: string, discriminant: 'kind' | 'type'): string[] {

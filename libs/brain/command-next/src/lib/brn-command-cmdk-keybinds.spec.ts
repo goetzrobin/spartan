@@ -150,7 +150,7 @@ describe('command: no-vim keybinds', () => {
 });
 
 describe('command: own keys', () => {
-	it('wraps the arrows by default and leaves Home and End to the text of the input', async () => {
+	it('wraps the arrows by default and leaves Home and End to the text of the input [cmd-6]', async () => {
 		await steps(true, [
 			['{ArrowUp}', 'last'],
 			['{ArrowDown}', 'first'],

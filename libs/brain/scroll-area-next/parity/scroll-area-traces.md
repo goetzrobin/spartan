@@ -21,8 +21,8 @@ test here is a **browser** test, and every trace below without a status has a ta
 carries no trace: it proves that a server render measures nothing and starts no wait. The viewport's hover probe and its
 animation wait start on `viewport-mounted`, which the viewport sends after its first browser render, where Base UI uses a
 layout effect that never runs on the server. Nine traces are open (`gap`):
-`sa-4` to `sa-8` need a WebKit runner, `sa-95` and `sa-87` need an owner decision, and `ng-sa-1` and
-`ng-sa-2` are intended changes recorded in `scroll-area-1x.json`.
+`sa-4` to `sa-8` need a WebKit runner, `sa-95` and `sa-87` need an owner decision. `ng-sa-1` and
+`ng-sa-2` are intended changes, recorded as tests and in `scroll-area-1x.json`.
 
 ## Differences
 
@@ -276,13 +276,12 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 
 ## Helm
 
-1. `ng-sa-1` **shows the scrollbars only while the pointer is over the scroll area** (browser; gap)
-   Open: an intended change. Helm follows shadcn and shows a scrollbar whenever its axis overflows; the 1.x
-   behaviour is the migration row `scroll-area-1x:scrollbars-on-hover`. The parity tool accepts a `breaking`
-   note only on a 1.x test, and this is an own trace, so it stays open until the owner decides.
-2. `ng-sa-2` **styles the thumb and track through the ngx-scrollbar CSS variables** (browser; gap)
-   Open: an intended change. The ngx-scrollbar variables are gone and helm carries shadcn's classes; the
-   migration row is `scroll-area-1x:thumb-track-variables`. Same status question as `ng-sa-1`.
+1. `ng-sa-1` **shows the scrollbars only while the pointer is over the scroll area** (browser)
+   Recorded difference 9, as a test (owner decision of 21 December): helm follows shadcn, a scrollbar shows whenever its
+   axis overflows, with no pointer. 1.x: `libs/helm/scroll-area`, migration row `scroll-area-1x:scrollbars-on-hover`.
+2. `ng-sa-2` **styles the thumb and track through the ngx-scrollbar CSS variables** (browser)
+   Recorded difference 9, as a test (owner decision of 21 December): no part reads those variables, the thumb and the
+   track carry shadcn's classes. Migration row `scroll-area-1x:thumb-track-variables`.
 
 ## Not applicable
 

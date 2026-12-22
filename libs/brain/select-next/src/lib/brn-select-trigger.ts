@@ -1,14 +1,18 @@
 import {
 	Directive,
 	ElementRef,
+	type OnChanges,
 	type OnDestroy,
 	type OnInit,
+	type SimpleChanges,
 	booleanAttribute,
 	computed,
 	inject,
 	input,
+	untracked,
 } from '@angular/core';
-import { type BrnUnset, brnFocusStaysInside, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { BrnIds, type BrnUnset, brnFocusStaysInside, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
@@ -21,6 +25,8 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
 import { BrnSelectStore } from './brn-select-store';
+
+const SOURCE_PREFIX = 'brn-select-trigger';
 
 @Directive({
 	selector: 'button[brnSelectTrigger]',
@@ -62,7 +68,7 @@ import { BrnSelectStore } from './brn-select-store';
 		'(blur)': 'onBlur($event)',
 	},
 })
-export class BrnSelectTrigger implements OnInit, OnDestroy {
+export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
@@ -85,6 +91,8 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 	protected readonly _select = inject(BrnSelectStore);
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
+	private readonly _source = inject(BrnIds).next(SOURCE_PREFIX);
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,
 		disabled: () => this._disabled(),
@@ -112,10 +120,21 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));
+		this._labelTargetNamed();
+	}
+
+	ngOnChanges(changes: SimpleChanges<BrnSelectTrigger>): void {
+		if (changes.id?.firstChange === false) this.renamed();
+	}
+
+	public renamed(): void {
+		this._cell.rename(toBrnTriggerId(untracked(this._ownId)));
+		this._labelTargetNamed();
 	}
 
 	ngOnDestroy(): void {
 		this._cell.unregister();
+		this._labelable?.send({ type: 'control-id-unregistered', source: this._source });
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
@@ -124,12 +143,18 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 
 	protected onMouseDown(event: MouseEvent): void {
 		if (event.button !== 0) return;
+		this._select.send({ type: 'trigger-pressed' });
 		this._press(this._cell.lastInput(), 'activate', event);
 	}
 
 	protected onClick(event: MouseEvent): void {
-		if (event.detail !== 0) return;
-		this._press('keyboard', 'activate', event);
+		if (event.detail === 0) {
+			this._press('keyboard', 'activate', event);
+			return;
+		}
+		if (this._select.send({ type: 'trigger-clicked' }).request === 'toggle') {
+			this._press(brnPressInput(event), 'activate', event);
+		}
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
@@ -148,6 +173,11 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 		const popup = this._popover.parts.content();
 		if (popup !== null && brnFocusStaysInside(popup, event)) return;
 		this._select.send({ type: 'focus-left' });
+	}
+
+	private _labelTargetNamed(): void {
+		const id = untracked(this._ownId);
+		this._labelable?.send({ type: 'control-id-registered', source: this._source, id });
 	}
 
 	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event): void {

@@ -93,6 +93,7 @@ export const starts = {
 		},
 	),
 	'free-scrolling': live({ kind: 'free-scrolling' }),
+	'free-over-released-room': live({ kind: 'free-over-released-room' }, { spacerHeight: brnPx(40) }),
 	'anchored-to-message': live(
 		{ kind: 'anchored-to-message', turn: 'b', room: 'tail-spacer', after: 'follow' },
 		{ spacerHeight: brnPx(40) },

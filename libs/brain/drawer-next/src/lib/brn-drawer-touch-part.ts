@@ -87,7 +87,12 @@ export class BrnDrawerTouchArbiter {
 	private _run(command: BrnDrawerTouchCommand): void {
 		switch (command.type) {
 			case 'press-swipe': {
-				this._host.send({ type: 'swipe-pressed', source: command.source, pointer: command.pointer });
+				this._host.send({
+					type: 'swipe-pressed',
+					baseline: command.baseline,
+					source: command.source,
+					pointer: command.pointer,
+				});
 				return;
 			}
 			case 'drive-swipe': {
@@ -95,7 +100,7 @@ export class BrnDrawerTouchArbiter {
 				return;
 			}
 			case 'release-swipe': {
-				this._host.send({ type: 'swipe-released', source: command.source, pointer: command.pointer });
+				this._host.send({ type: 'swipe-released', source: command.source, time: command.time });
 				return;
 			}
 			case 'cancel-swipe': {

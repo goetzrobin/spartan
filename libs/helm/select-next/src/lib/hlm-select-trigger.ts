@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, Directive, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, inject, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
-import { BrnSelectTrigger, BrnSelectValue } from '@spartan-ng/brain/select-next';
+import { BrnSelectTrigger, BrnSelectValueBase } from '@spartan-ng/brain/select-next';
 import { classes } from '@spartan-ng/helm/utils';
 
 export type HlmSelectTriggerSize = 'default' | 'sm';
@@ -51,15 +51,15 @@ export class HlmSelectTriggerIcon {
 @Component({
 	selector: 'hlm-select-value',
 	exportAs: 'hlmSelectValue',
-	imports: [BrnSelectValue],
 	changeDetection: ChangeDetectionStrategy.OnPush,
+	hostDirectives: [{ directive: BrnSelectValueBase, inputs: ['placeholder'] }],
 	host: { 'data-slot': 'select-value' },
-	template: `
-		<ng-content><brn-select-value [placeholder]="placeholder()" /></ng-content>
-	`,
+	template: '<ng-content>{{ text() }}</ng-content>',
 })
 export class HlmSelectValue {
-	public readonly placeholder = input<string | undefined>(undefined);
+	private readonly _base = inject(BrnSelectValueBase, { self: true });
+	public readonly value = this._base.value;
+	public readonly text = this._base.text;
 
 	constructor() {
 		classes(() => 'flex flex-1 text-start');

@@ -1,12 +1,5 @@
 import type { BrnTimeOutcomes } from '@spartan-ng/brain/core';
-import type {
-	BrnDrawerContext,
-	BrnDrawerEvent,
-	BrnDrawerPointerSample,
-	BrnDrawerStep,
-	BrnDrawerSwipeCloseAnswer,
-	BrnDrawerSwipeSource,
-} from './brn-drawer-model';
+import type { BrnDrawerContext, BrnDrawerEvent, BrnDrawerStep, BrnDrawerSwipeCloseAnswer } from './brn-drawer-model';
 import {
 	dismissedFrom,
 	nestedAbsent,
@@ -33,7 +26,7 @@ function answer(state: Dismissing, answered: BrnDrawerSwipeCloseAnswer, context:
 			return dismissedFrom(state, context, 'swipe');
 		}
 		case 'refused': {
-			return restored(state, context);
+			return restored(state);
 		}
 		case 'waiting': {
 			return { state: { ...state, kind: 'awaiting-close' }, commands: [{ type: 'wait-open-input-frame' }] };
@@ -41,30 +34,25 @@ function answer(state: Dismissing, answered: BrnDrawerSwipeCloseAnswer, context:
 	}
 }
 
-function frameEnded(
-	state: Awaiting,
-	outcome: BrnTimeOutcomes['after-frame'],
-	context: BrnDrawerContext,
-): BrnDrawerStep {
+function frameEnded(state: Awaiting, outcome: BrnTimeOutcomes['after-frame']): BrnDrawerStep {
 	switch (outcome) {
 		case 'completed':
 		case 'refused': {
-			return restored(state, context);
+			return restored(state);
 		}
 	}
 }
 
 function pressedAfterRestore(
 	state: Awaiting,
-	source: BrnDrawerSwipeSource,
-	pointer: BrnDrawerPointerSample,
+	event: Extract<BrnDrawerEvent, { readonly type: 'swipe-pressed' }>,
 	context: BrnDrawerContext,
 ): BrnDrawerStep {
-	const back = restored(state, context);
+	const back = restored(state);
 	if (back.state.kind === 'destroyed') {
 		return back;
 	}
-	const pressed = press(back.state, source, pointer, context);
+	const pressed = press(back.state, event, context);
 	return { state: pressed.state, commands: [...back.commands, ...pressed.commands] };
 }
 
@@ -96,25 +84,27 @@ export function awaiting(state: Awaiting, event: BrnDrawerEvent, context: BrnDra
 			return frameAbandoned(requested(rest(state), event.value));
 		}
 		case 'swipe-pressed': {
-			return frameAbandoned(pressedAfterRestore(state, event.source, event.pointer, context));
+			return frameAbandoned(pressedAfterRestore(state, event, context));
 		}
 		case 'closed': {
 			return touchUnlistened(frameAbandoned(dismissedFrom(state, context, event.reason)));
 		}
 		case 'open-input-frame-ended': {
-			return frameEnded(state, event.outcome, context);
+			return frameEnded(state, event.outcome);
 		}
 		case 'opened': {
-			return touchListened(frameAbandoned(restored(state, context)));
+			return touchListened(frameAbandoned(restored(state)));
 		}
 		case 'hidden': {
-			return frameAbandoned(restored(state, context));
+			return frameAbandoned(restored(state));
 		}
 		case 'destroyed': {
 			return touchUnlistened(frameAbandoned({ state: { kind: 'destroyed' }, commands: [] }));
 		}
 		case 'swipe-moved':
+		case 'swipe-moved-unpressed':
 		case 'swipe-released':
+		case 'swipe-pointer-cancelled':
 		case 'swipe-cancelled':
 		case 'swipe-moved-other-button':
 		case 'swipe-close-answered': {
@@ -158,7 +148,9 @@ export function dismissing(state: Dismissing, event: BrnDrawerEvent, context: Br
 		case 'snap-point-requested':
 		case 'swipe-pressed':
 		case 'swipe-moved':
+		case 'swipe-moved-unpressed':
 		case 'swipe-released':
+		case 'swipe-pointer-cancelled':
 		case 'swipe-cancelled':
 		case 'swipe-moved-other-button':
 		case 'open-input-frame-ended':
@@ -205,7 +197,9 @@ export function dismissed(state: Dismissed, event: BrnDrawerEvent): BrnDrawerSte
 		}
 		case 'swipe-pressed':
 		case 'swipe-moved':
+		case 'swipe-moved-unpressed':
 		case 'swipe-released':
+		case 'swipe-pointer-cancelled':
 		case 'swipe-cancelled':
 		case 'swipe-moved-other-button':
 		case 'swipe-close-answered':

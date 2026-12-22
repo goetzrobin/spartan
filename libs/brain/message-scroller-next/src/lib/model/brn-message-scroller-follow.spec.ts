@@ -28,6 +28,12 @@ const follow: Record<Kind, Record<BrnMessageScrollerFollowObservation, BrnMessag
 		'scrolled-away': 'stay',
 		none: 'stay',
 	},
+	'free-over-released-room': {
+		'reached-end-with-auto-scroll': 'stay',
+		'reached-end': 'stay',
+		'scrolled-away': 'stay',
+		none: 'stay',
+	},
 	'anchored-to-message': {
 		'reached-end-with-auto-scroll': 'stay',
 		'reached-end': 'stay',

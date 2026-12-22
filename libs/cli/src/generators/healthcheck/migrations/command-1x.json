@@ -106,9 +106,9 @@
 			"lib": "helm",
 			"from": "hlm-command-dialog [state]=\"'open' | 'closed'\" and (stateChange)",
 			"to": "hlm-command-dialog [open] (boolean), defaultOpen and (openChange), on dialog-next",
-			"by": "script",
-			"step": "Bind [open]=\"state === 'open'\" and (openChange) in place of [state] and (stateChange).",
-			"note": "The dialog is the dialog-next dialog, as shadcn CommandDialog is a dialog."
+			"by": "agent",
+			"step": "Replace the literal state=\"open\" with defaultOpen, and remove state=\"closed\". Bind [open] to a boolean in place of a bound [state], and write each new value back in (openChange), which replaces (stateChange), because the user cannot close the dialog without it. A binding that only sets the start value becomes defaultOpen as well.",
+			"note": "The dialog is the dialog-next dialog, as shadcn CommandDialog is a dialog. On 1.x the dialog could still close itself under a one-way [state], and stateChange emitted 'open' for a dialog that starts open. With defaultOpen, openChange does not report the start, and openChangeComplete emits true once the dialog has opened."
 		},
 		{
 			"id": "dialog-closed",
@@ -116,7 +116,7 @@
 			"lib": "helm",
 			"from": "hlm-command-dialog (closed) after the exit animation",
 			"to": "(openChangeComplete) emits false after the exit animation",
-			"by": "script",
+			"by": "agent",
 			"step": "Replace (closed)=\"x()\" with (openChangeComplete)=\"!$event && x()\".",
 			"note": "The dialog-next completion output, which fires once the exit animation ends."
 		},

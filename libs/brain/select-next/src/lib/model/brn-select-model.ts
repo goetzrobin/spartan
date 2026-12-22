@@ -27,7 +27,7 @@ export type BrnSelectedValue<Value> =
 export type BrnSelectChangeReason = 'item-press' | 'none';
 export type BrnSelectItemsMounted = 'on-focus' | 'on-open' | 'always';
 export type BrnSelectTimer = 'selection-guard' | 'scroll-tick';
-export type BrnSelectRequest = 'none' | 'open' | 'close' | 'tab-forward' | 'tab-backward';
+export type BrnSelectRequest = 'none' | 'open' | 'close' | 'toggle' | 'tab-forward' | 'tab-backward';
 
 export type BrnSelectKeyTarget<Key> =
 	{ readonly kind: 'trigger' } | { readonly kind: 'popup' } | { readonly kind: 'item'; readonly key: Key };
@@ -124,6 +124,9 @@ export type BrnSelectEvent<Key, Value, List, Mark, Part, Cause> =
 	| { readonly type: 'popup-hidden' }
 	| { readonly type: 'selection-guard-elapsed' }
 	| { readonly type: 'trigger-focused' }
+	| { readonly type: 'trigger-pressed' }
+	| { readonly type: 'trigger-press-ended' }
+	| { readonly type: 'trigger-clicked' }
 	| { readonly type: 'window-resized' }
 	| { readonly type: 'focus-left' }
 	| { readonly type: 'key-pressed'; readonly press: BrnSelectKeyPress<Key>; readonly cause: Cause }
@@ -214,6 +217,7 @@ export function brnInitialSelectState<Key, Value, List, Mark, Part>(
 		value,
 		initial,
 		typeahead: BRN_TYPEAHEAD_IDLE,
+		triggerPress: 'none',
 		items: { kind: 'unwanted' },
 		opening: 'none',
 		reconcile: { kind: 'idle' },
