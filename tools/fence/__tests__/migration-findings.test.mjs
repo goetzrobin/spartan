@@ -6,8 +6,10 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { fenceProblems } from '../fence-message.mjs';
 
-// `describeFinding` of the CLI builds its message from a row of a migration map. This test renders every
-// row of the maps that use it, so the text of a new row is checked too.
+// `describeFinding` of the CLI builds its message from a row of a migration map. For the maps in `MAPS` this
+// test renders every row, so the text of a new row is checked too. The health checks `Tooltip 2.0` and
+// `Names 2.0 does not have` report only some rows of their maps. For them it renders the rows they list, and
+// their types let a finding take no other row.
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const HEALTHCHECK = path.join(ROOT, 'libs/cli/src/generators/healthcheck');
@@ -92,14 +94,22 @@ const mapOf = (name) =>
 
 describe('the messages of the rows that Tooltip 2.0 reports', () => {
 	const rows = mapOf('tooltip');
-	for (const id of new Set(TOOLTIP_ROWS_COVERED)) {
+	const ids = new Set(TOOLTIP_ROWS_COVERED);
+
+	it('has rows', () => assert.ok(ids.size >= 10, `${ids.size} rows`));
+
+	for (const id of ids) {
 		it(`${id}, for a person`, () => checkRow(rows, rows.get(id), false));
 		it(`${id}, for the health check`, () => checkRow(rows, rows.get(id), true));
 	}
 });
 
 describe('the messages of the rows that Names 2.0 does not have reports', () => {
-	for (const key of new Set(REMOVED_NAMES_ROWS.map(({ map, row }) => `${map} ${row}`))) {
+	const keys = new Set(REMOVED_NAMES_ROWS.map(({ map, row }) => `${map} ${row}`));
+
+	it('has rows', () => assert.ok(keys.size >= 15, `${keys.size} rows`));
+
+	for (const key of keys) {
 		const [map, id] = key.split(' ');
 		const rows = REMOVED_NAMES_MAPS[map];
 		it(`${map}: ${id}, for a person`, () => checkRow(rows, rows.get(id), false));
