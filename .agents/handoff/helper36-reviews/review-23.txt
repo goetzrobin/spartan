@@ -1,0 +1,70 @@
+explicit-state: changes needed
+
+One small finding under checklist item 7. The library is unchanged and none of the seven items has a blocker. The skill allows `pass` only when every item is "none found".
+
+Reviewed: `git diff f4b0cf281 58cc5ee9c` (5 files, +84/-16, two commits, no library file). `git rev-parse 58cc5ee9c` resolves. Every file was read from the commit, not from the working tree. Conclusions come from reading the code; I ran no test.
+
+## Main question: did a test get weaker?
+
+No expected value was changed, no assertion was dropped, and no timeout was raised. One thing was lost: between them, the old tests loosely noticed a wrong value of the 180 ms delay, and the new ones do not (finding 1). Everything else is as strong as before or stronger.
+
+- **msc-34: not weaker, except finding 1.**
+  - All assertions in the body and in the `anchoredTurn` setup are the same (140, 176, 64, 150, spacer shown, 168, spacer hidden, 220, `end` false).
+  - The drain is still reached: `released-room.ts:36` holds the room while `autoscrolling` is on, and the test now ends that state for certain instead of hoping the timer had fired.
+  - After the drain the follow scroll's own timer is held. That does not make 168 or 220 easier to reach, because following in `reconcile.ts:91-92` does not read the flag.
+  - The old run let the opening's timer expire at some point after the turn arrived. That order is now covered on purpose by the new test.
+- **msc-35: not weaker, except finding 1.** Same assertions and same path. The spacer is hidden only if the drain runs.
+- **msc-37: stronger in two ways, weaker in one (finding 1).**
+  - `data-autoscrolling` is asserted absent before the growth, so the last assertion can only pass because of the follow scroll. In the old test the opening's timer could satisfy it.
+  - `vi.waitFor` accepted 200 at any moment within its timeout. Now 200 must be reached within four frames and still hold at the end.
+  - Replacing `waitFor` was also necessary: with fake timers on, vitest's `waitFor` advances the fake clock itself, so the clock would not have been held.
+  - One tiny difference: the old test ran one change detection before the scroll check, and `settle` runs one per frame. A follow that needed a second pass would now go unnoticed. The follow comes from a `ResizeObserver` and a frame, so this is theoretical, and msc-38 already worked this way.
+- **msc-74: unchanged.** Its inline fake-timer block moved into `holdTimers()` with the same `toFake` list and the same clean-up. Every assertion is the same.
+- **"scrolls partway into it": not weaker, except finding 1.** Same two assertions (hidden, 160). It needs the automatic time to be over, and now it certainly is.
+- **"releasedRoom keep": not weaker, except finding 1.** Same assertions. Ending the timer is what keeps the test meaningful: with the timer still held, the room would stay under `drain` too, and "the room is kept" could not fail. If `keep` were ignored, the test would still fail.
+
+## Findings
+
+1. **`libs/brain/message-scroller-next/src/lib/brn-message-scroller-testing.test.ts:120` - item 7 - should fix (small).** No test pins the length of the automatic scroll time any more.
+   - **Cause:** the helper advances by `BRN_MESSAGE_SCROLLER_AUTOSCROLLING_CLEAR_DELAY`, the constant the library itself uses, so the tests follow whatever value it has.
+   - **Caught before, too short:** the old msc-37 read the attribute on a real clock, after polling at 50 ms steps, so a delay near 0 failed it.
+   - **Caught before, too long:** the released-room tests failed if the delay was longer than the roughly 212 ms the commit message gives (for example 300 ms).
+   - **Now:** both changes pass every touched test. The only limit left is the `pause(300)` in msc-42 and msc-43, which catches clearly longer delays only. The model fixtures write their own `brnMs(180)` and never read the constant.
+   - **Upstream:** the value is a parity fact (`AUTOSCROLLING_CLEAR_DELAY = 180`, `packages/react/src/message-scroller/types.ts:22`).
+   - **Proposed:** use literal numbers in the helper. Advance 179 and expect the attribute to be present, then advance 1 and expect it to be absent. This also proves that there was an automatic scroll to end. It works at all current call sites, because the held clock is still at 0 when the helper is called.
+
+2. **`libs/brain/message-scroller-next/src/lib/brn-message-scroller-upstream-released-room.spec.ts:100-102` - note, present before this diff.** "Scrolls partway into it" has no spare frame.
+   - By my reading, the room goes 16, 11, 6, 1, one step per frame. It is used up by the clamp's scroll event in the fourth frame, just before `settle` returns.
+   - This counts frames, not milliseconds, so a slow machine does not break it. One more frame of latency in the library would.
+
+## The other questions
+
+- **Does the new test prove its name?** Yes.
+  - The room is 16 before, still 16 with the reader at 165 inside it, and still 16 at 165 after the timer ends. It is gone, with the reader at 160, after the next scroll.
+  - Without the hold, the scroll to 165 would drain the room and line 113 would fail. If the timer's end drained the room, line 118 would fail.
+  - shadcn does the same: its timeout only commits the scroll state, and only a scroll or a resize drains.
+- **Does a touched test still depend on the machine's speed?** No. `setTimeout` is held before `setup` in all of them, so the 180 ms timer is always a fake one. What remains is a count of real animation frames. The real-clock `pause(300)` tests (msc-42, msc-43) were not touched.
+- **Was holding `setTimeout` already used here at `f4b0cf281`?** Yes, in one spec of this library: `brn-message-scroller-upstream-browser.spec.ts:92` (msc-74), with the same `toFake` list. `select-next` and `toast-next` specs use the same kind of fake timers. shadcn's own `message-scroller.test.tsx` fakes all timers.
+- **Are the parity note's sentences true?** Yes, all of them.
+  - msc-34 and msc-35 need the time to be over at the real bottom: `released-room.ts:36`.
+  - Their ports end it before the turn arrives: `brn-message-scroller-upstream-released-room.spec.ts:48-53`.
+  - shadcn's clock ends it around the reader's first scroll: each of its flushes is 4 x 20 ms, so the scroll comes at about 160 ms and the timer ends at 180 ms, inside that scroll's flush.
+  - The follow scroll starts its own 180 ms: `draft.ts:159-168`, which cancels the earlier timer and starts a new one.
+  - The msc-37 port ends the opening's first: `brn-message-scroller-upstream-follow.spec.ts:50`.
+
+## Checklist
+
+1. Stored state outside the model: none found. The fake clock is test-only and is restored by `onTestFinished`.
+2. Re-derived modes: none found.
+3. Untrue events: none found. The timer's end comes from the real executor when the fake clock advances; no test sends `wait-ended` by hand.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kind or event.
+6. Coordination outside a model: none found.
+7. Ratchet: no baseline, allowlist or `eslint-disable` change. Test strength: finding 1.
+
+## Not checked
+
+- I ran no vitest, Playwright, nx, lint, type check or `pnpm ratchet` report, as instructed. That the tests pass, and the frame counts above, are from reading only.
+- I did not measure the 212 ms from the commit message.
+- I did not check whether the untouched tests of this library depend on machine speed, beyond noting msc-42 and msc-43.
+- I did not review the library's behaviour against shadcn beyond the paths these tests use.
