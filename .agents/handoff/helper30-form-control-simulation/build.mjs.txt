@@ -1,0 +1,28 @@
+// node build.mjs <new checkout> <old checkout>: bundles the pure model of both into new.mjs and main.mjs
+import { createRequire } from 'node:module';
+import { writeFileSync } from 'node:fs';
+const here = import.meta.dirname;
+const [now, old] = process.argv.slice(2);
+const esbuild = createRequire(now + '/node_modules/vite/package.json')('esbuild');
+for (const [root, out] of [[now, 'new'], [old, 'main']]) {
+	const at = root + '/libs/brain/form-control-next/src/lib/model/brn-form-control-';
+	const entry = `${here}/entry-${out}.ts`;
+	writeFileSync(
+		entry,
+		`export { nextBrnFormControlState as next } from '${at}steps';
+export { brnInitialFormControlState as init } from '${at}model';
+export { brnSettingsDisabled as dis, brnSettingsOwnDisabled as own } from '${at}views';
+`,
+	);
+	await esbuild.build({
+		entryPoints: [entry],
+		bundle: true,
+		format: 'esm',
+		outfile: `${here}/${out}.mjs`,
+		logLevel: 'error',
+		alias: {
+			'@spartan-ng/brain/core/pure': root + '/libs/brain/core/pure/src/index.ts',
+			'@spartan-ng/brain/core': root + '/libs/brain/core/pure/src/index.ts',
+		},
+	});
+}

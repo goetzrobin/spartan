@@ -3702,6 +3702,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 `packages/hijri`. `provideHijriDateAdapter` does the date maths, and `calendar="islamic-umalqura"` names the months.
 
+Difference (calendar-next, decided by the owner): `packages/hijri/src/hijri/index.tsx:47-60` sets `startMonth` and `endMonth` to the ends of the table when the app sets none, so its year dropdown lists all 158 years. Ours lists `yearsBefore` and `yearsAfter` around today (100 and 0 by default), as on every calendar, cut at the supported years. No upstream test covers this. Ours: hlm-calendar-limited-years.spec.ts: "lists 100 years before today and none after it by default, where react-day-picker lists every year". Row `calendar-adapter-supported-dates` of `calendar-1x`.
+
 ## packages/hijri/src/hijri/index.test.tsx
 
 components: renders the calendar preset, which maps onto brn/hlm calendar-next driven by a BrnDateAdapter, with names from the helm locale input (Intl.DateTimeFormat) and labels from the helm labels input / provideHlmCalendarConfig; calendar-next has no BrnCalendarI18n. `provideHijriDateAdapter` has the dates.
@@ -3718,18 +3720,18 @@ components: renders the calendar preset, which maps onto brn/hlm calendar-next d
      hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
 832. `rdp-832` **renders Latin digits with Arabic locale when numerals=latn** (browser; covered)
      hlm-calendar-hijri.react-day-picker.spec.ts: the same title.
-833. `rdp-833` **clamps an out-of-range month before the minimum and disables previous navigation** (browser; missing feature)
-     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
-834. `rdp-834` **clamps an out-of-range month after the maximum and disables next navigation** (browser; missing feature)
-     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
-835. `rdp-835` **bounds navigation by default at the minimum converter month** (browser; missing feature)
-     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
-836. `rdp-836` **bounds navigation by default at the maximum converter month** (browser; missing feature)
-     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
-837. `rdp-837` **clamps startMonth below range** (browser; missing feature)
-     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
-838. `rdp-838` **clamps endMonth above range** (browser; missing feature)
-     `supportedDates` of the adapter gives the range; calendar-next does not limit its months with it yet.
+833. `rdp-833` **clamps an out-of-range month before the minimum and disables previous navigation** (browser; covered)
+     hlm-calendar-hijri-ends.react-day-picker.spec.ts: the same title. The range comes from `supportedDates` of the adapter.
+834. `rdp-834` **clamps an out-of-range month after the maximum and disables next navigation** (browser; covered)
+     hlm-calendar-hijri-ends.react-day-picker.spec.ts: the same title. The range comes from `supportedDates` of the adapter.
+835. `rdp-835` **bounds navigation by default at the minimum converter month** (browser; covered)
+     hlm-calendar-hijri-ends.react-day-picker.spec.ts: the same title. The range comes from `supportedDates` of the adapter.
+836. `rdp-836` **bounds navigation by default at the maximum converter month** (browser; covered)
+     hlm-calendar-hijri-ends.react-day-picker.spec.ts: the same title. The range comes from `supportedDates` of the adapter.
+837. `rdp-837` **clamps startMonth below range** (browser; covered)
+     hlm-calendar-hijri-ends.react-day-picker.spec.ts: the same title. The range comes from `supportedDates` of the adapter.
+838. `rdp-838` **clamps endMonth above range** (browser; covered)
+     hlm-calendar-hijri-ends.react-day-picker.spec.ts: the same title. The range comes from `supportedDates` of the adapter.
 
 ## packages/hijri/src/hijri/lib/addMonths.test.ts
 

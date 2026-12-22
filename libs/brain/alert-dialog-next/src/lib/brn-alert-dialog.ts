@@ -15,6 +15,7 @@ import {
 	type BrnInitialFocus,
 	BrnPopover,
 	BrnPopoverPortal,
+	brnDragOutsidePress,
 	provideBrnPopoverFamily,
 	provideBrnPopoverInstantRule,
 } from '@spartan-ng/brain/popover-next';
@@ -50,6 +51,7 @@ export class BrnAlertDialog {
 
 	constructor() {
 		this._popover.behavior.use({
+			outsidePress: brnDragOutsidePress,
 			closeOnOutsidePress: () => false,
 			closeOnFocusOut: () => false,
 			initialFocus: () => this.initialFocus(),

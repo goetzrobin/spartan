@@ -17,6 +17,7 @@ import {
 	BRN_POPOVER_ROOT_BOUNDARY,
 	BrnPopover,
 	type BrnTriggerId,
+	brnDragOutsidePress,
 	brnOptionalMilliseconds,
 	injectBrnPopoverWithPosition,
 	provideBrnPopoverInstantRule,
@@ -156,6 +157,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 			'brnNavigationMenu',
 		);
 		this.popover.behavior.use({
+			outsidePress: brnDragOutsidePress,
 			initialFocus: () => (input) => input !== null && input !== 'keyboard',
 			popupPress: () => 'keeps-hover',
 			finalFocus: () => BRN_NAVIGATION_MENU_FINAL_FOCUS,
