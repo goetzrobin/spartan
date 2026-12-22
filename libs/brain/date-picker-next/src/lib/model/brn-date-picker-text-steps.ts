@@ -144,6 +144,14 @@ function blurred<Value, Cause>(
 	}
 }
 
+function picked<Value, Cause>(state: BrnDatePickerTextState, closes: boolean): BrnDatePickerTextStep<Value, Cause> {
+	return brnDatePickerAccepted(
+		brnDatePickerReplaced(state),
+		[],
+		closes ? { kind: 'close-after-pick' } : BRN_DATE_PICKER_NO_REQUEST,
+	);
+}
+
 export function nextBrnDatePickerText<Value, Cause>(
 	state: BrnDatePickerTextState,
 	event: BrnDatePickerTextEvent<Cause>,
@@ -202,13 +210,11 @@ export function nextBrnDatePickerText<Value, Cause>(
 		case 'date-picked': {
 			return locked ? brnDatePickerIgnored(state) : brnDatePickerAccepted(state, [], { kind: 'propose-pick' });
 		}
+		case 'pick-kept': {
+			return locked ? brnDatePickerIgnored(state) : picked(state, context.closeOnSelect);
+		}
 		case 'pick-settled': {
-			if (!event.taken) return brnDatePickerIgnored(state);
-			return brnDatePickerAccepted(
-				brnDatePickerReplaced(state),
-				[],
-				context.closeOnSelect ? { kind: 'close-after-pick' } : BRN_DATE_PICKER_NO_REQUEST,
-			);
+			return event.taken ? picked(state, context.closeOnSelect) : brnDatePickerIgnored(state);
 		}
 	}
 }

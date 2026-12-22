@@ -28,7 +28,26 @@ const extending = (start: Date | null, end: Date | null, max: number | null = nu
 	),
 });
 
+const requiredDate = {
+	selection: brnCalendarSelectionOf(
+		{ mode: 'single', required: true, min: 0, max: null, excludeDisabled: false, resetOnSelect: false },
+		day('2026-05-20'),
+	),
+};
+
 export const BRN_CALENDAR_TABLE_EXTEND_COLUMNS = {
+	'day-pressed/the-required-date-read-only': { event: press, context: { ...requiredDate, readOnly: true } },
+	'key-pressed/enter-on-the-required-date': {
+		event: {
+			type: 'key-pressed',
+			key: 'Enter',
+			modifiers: [],
+			direction: 'ltr',
+			date: day('2026-05-20'),
+			cause: 'key',
+		},
+		context: requiredDate,
+	},
 	'key-pressed/shift-arrow-rtl': { event: { ...shifted('ArrowLeft'), direction: 'rtl' }, context: {} },
 	'key-pressed/shift-arrow-right': { event: shifted('ArrowRight'), context: {} },
 	'key-pressed/shift-arrow-up': { event: shifted('ArrowUp'), context: {} },

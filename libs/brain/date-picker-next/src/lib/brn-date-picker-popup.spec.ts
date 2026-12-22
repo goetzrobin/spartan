@@ -56,6 +56,37 @@ describe('a date picker opened by its trigger', () => {
 		await vi.waitFor(() => expect(trigger()).toHaveFocus());
 	});
 
+	it.each(['mouse', 'Enter'])(
+		'closes with closeOnSelect on the day a required picker has already (%s)',
+		async (how) => {
+			const changed = vi.fn();
+			await picker('closeOnSelect required [defaultValue]="date" (valueChange)="changed($event)"', {
+				date: at(2024, 6, 15),
+				changed,
+			});
+			await userEvent.click(trigger());
+			await screen.findByTestId('popup');
+			if (how === 'mouse') {
+				await userEvent.click(dayOf(at(2024, 6, 15)));
+			} else {
+				dayOf(at(2024, 6, 15)).focus();
+				await userEvent.keyboard('{Enter}');
+			}
+			await vi.waitFor(() => expect(screen.queryByTestId('popup')).toBeNull());
+			expect(changed).not.toHaveBeenCalled();
+			expect(trigger()).toHaveTextContent('Sat Jun 15 2024');
+		},
+	);
+
+	it('stays open on the day a required picker has already without closeOnSelect', async () => {
+		await picker('required [defaultValue]="date"', { date: at(2024, 6, 15) });
+		await userEvent.click(trigger());
+		await screen.findByTestId('popup');
+		await userEvent.click(dayOf(at(2024, 6, 15)));
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(screen.getByTestId('popup')).toBeInTheDocument();
+	});
+
 	it('stays open when the pick is canceled, also with closeOnSelect', async () => {
 		const cancel = (details: BrnFormControlChangeDetails<Date | null>): void => {
 			details.cancel();

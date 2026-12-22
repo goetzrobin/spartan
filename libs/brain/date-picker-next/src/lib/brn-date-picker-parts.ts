@@ -28,6 +28,7 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { BrnDatePickerStore } from './brn-date-picker-store';
+import type { BrnDatePickerRequest } from './model/brn-date-picker-text-model';
 
 @Directive({
 	selector: '[brnDatePickerCalendar]',
@@ -58,6 +59,14 @@ export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormCon
 		return 'single';
 	}
 
+	public selectionKept(cause: Event): void {
+		this._closed(this._store.ask({ type: 'pick-kept' }), cause);
+	}
+
+	private _closed(request: BrnDatePickerRequest, cause: Event): void {
+		if (request.kind === 'close-after-pick') this._popover.send({ type: 'item-press' }, cause);
+	}
+
 	public propose(
 		value: BrnCalendarValue<D>,
 		_reason: BrnFormControlChangeReason,
@@ -70,8 +79,7 @@ export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormCon
 		}
 		this._store.control.propose(value as D | null, 'item-press', cause, (taken) => {
 			settle(taken);
-			if (this._store.ask({ type: 'pick-settled', taken }).kind !== 'close-after-pick') return;
-			this._popover.send({ type: 'item-press' }, cause);
+			this._closed(this._store.ask({ type: 'pick-settled', taken }), cause);
 		});
 	}
 

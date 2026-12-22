@@ -26,6 +26,7 @@ export interface BrnCalendarFocusContext<D> {
 
 export interface BrnCalendarRunnerContext<D> extends BrnCalendarFocusContext<D> {
 	readonly control: BrnFormControlRef<BrnCalendarValue<D>>;
+	readonly selectionKept: (cause: Event) => void;
 	readonly focusedDateChange: OutputEmitterRef<D>;
 	readonly monthChange: OutputEmitterRef<D>;
 	readonly nextClick: OutputEmitterRef<D>;
@@ -92,6 +93,10 @@ export function brnRunCalendarCommand<D>(
 				command.reason === 'keyboard' ? 'keyboard' : 'none',
 				command.cause,
 			);
+			return;
+		}
+		case 'report-kept': {
+			context.selectionKept(command.cause);
 			return;
 		}
 		case 'prevent-default': {

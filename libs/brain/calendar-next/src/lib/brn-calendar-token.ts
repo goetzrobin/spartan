@@ -49,6 +49,7 @@ export interface BrnCalendarOwner<D> {
 	disabled(): boolean;
 	readOnly(): boolean;
 	required(): boolean;
+	selectionKept(cause: Event): void;
 }
 
 export const BRN_CALENDAR_OWNER = new InjectionToken<BrnCalendarOwner<unknown>>('BrnCalendarOwner');

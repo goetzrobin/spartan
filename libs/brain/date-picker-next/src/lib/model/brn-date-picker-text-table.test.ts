@@ -136,6 +136,9 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 	'date-picked': { event: picked, context: {} },
 	'date-picked/disabled': { event: picked, context: { disabled: true } },
 	'date-picked/read-only': { event: picked, context: { readOnly: true } },
+	'pick-kept': { event: { type: 'pick-kept' }, context: mayHeld },
+	'pick-kept/closing': { event: { type: 'pick-kept' }, context: { ...mayHeld, closeOnSelect: true } },
+	'pick-kept/read-only': { event: { type: 'pick-kept' }, context: { ...mayHeld, closeOnSelect: true, readOnly: true } },
 	'pick-settled/taken': { event: { type: 'pick-settled', taken: true }, context: {} },
 	'pick-settled/taken-closing': {
 		event: { type: 'pick-settled', taken: true },

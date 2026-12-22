@@ -1816,7 +1816,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'required was only a validator of the form control',
 				to: 'required on the picker also blocks a native form without a date, and a required date is not cleared by a press on its own day',
 				by: 'notice',
-				note: 'The clear button and an emptied field still clear it. That press changes nothing, so it does not close the popup with closeOnSelect either.',
+				note: 'The clear button and an emptied field still clear it. In 1.x that press cleared the date and, with autoCloseOnSelect, closed the popup. It still closes the popup with closeOnSelect, and keeps the date.',
 			},
 			{
 				id: 'date-to-value',

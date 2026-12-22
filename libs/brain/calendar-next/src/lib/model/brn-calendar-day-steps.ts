@@ -113,7 +113,7 @@ function selecting<D, Cause>(
 	if (context.readOnly) return [];
 	const picked = brnCalendarPicking(context.dates, context.preserveTime, date);
 	const selection = brnCalendarSelect(context, context.selection, date, picked);
-	return selection === null ? [] : [{ type: 'propose-change', selection, reason, cause }];
+	return selection === null ? [{ type: 'report-kept', cause }] : [{ type: 'propose-change', selection, reason, cause }];
 }
 
 function keyOrigin<D>(state: BrnCalendarDaysState<D>, context: BrnCalendarContext<D>, date: D): D {

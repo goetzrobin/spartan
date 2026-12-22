@@ -144,6 +144,7 @@ function unreachable<D, Cause>(command: BrnCalendarCommand<D, Cause>, context: B
 		}
 		case 'focus-cell':
 		case 'propose-change':
+		case 'report-kept':
 		case 'prevent-default':
 		case 'emit-focused-change':
 		case 'emit-month-change':

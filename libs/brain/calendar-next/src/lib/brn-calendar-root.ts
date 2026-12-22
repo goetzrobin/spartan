@@ -207,6 +207,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 				element: this.element,
 				daysMark: this.daysMark,
 				control: this._control,
+				selectionKept: (cause) => this._owner?.selectionKept(cause),
 				focusedDateChange: this.focusedDateChange,
 				monthChange: this.monthChange,
 				nextClick: this.nextClick,

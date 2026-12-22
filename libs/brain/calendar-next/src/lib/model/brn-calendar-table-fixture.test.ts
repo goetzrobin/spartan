@@ -201,6 +201,7 @@ export const calendarTold = (commands: readonly BrnCalendarCommand<Date, string>
 			}
 			case 'focus-cell':
 			case 'propose-change':
+			case 'report-kept':
 			case 'prevent-default':
 			case 'emit-nav-click': {
 				return [];
