@@ -63,12 +63,58 @@ const REWRITTEN: [string, string, string][] = [
 		'<hlm-card><b hlmTooltip="Save">x</b></hlm-card>',
 		`<hlm-card>${wrapped('<b hlmTooltipTrigger delay="0">x</b>')}</hlm-card>`,
 	],
+	[
+		'a text with an expression in it',
+		'<b hlmTooltip="Bold &#10; {{ name + \'!\' }}">x</b>',
+		wrapped('<b hlmTooltipTrigger delay="0">x</b>', "Bold &#10; {{ name + '!' }}"),
+	],
+	['a bound text', `<b [hlmTooltip]="'Next page'">x</b>`, wrapped('<b hlmTooltipTrigger delay="0">x</b>', 'Next page')],
+	[
+		'a bound text that content would read in another way',
+		`<b [hlmTooltip]="'A\\nB'">x</b>`,
+		wrapped('<b hlmTooltipTrigger delay="0">x</b>', "{{ 'A\\nB' }}"),
+	],
+	[
+		'a condition between two texts',
+		`<b [hlmTooltip]="on ? 'On' : off ? 'Off' : 'Mode ' + name">x</b>`,
+		wrapped('<b hlmTooltipTrigger delay="0">x</b>', "{{ on ? 'On' : off ? 'Off' : 'Mode ' + name }}"),
+	],
+	[
+		'the result of a pipe, which can be nothing',
+		`<b *ngIf="on" [hlmTooltip]="day?.at | date: 'medium'">x</b>`,
+		wrapped(
+			'<b hlmTooltipTrigger delay="0">x</b>',
+			"{{ day?.at | date: 'medium' }}",
+			` *ngIf="on" [disabled]="!(day?.at | date: 'medium')"`,
+		),
+	],
 ];
 
 /** What stays a finding, because nothing in the template says that a rewrite keeps it working. */
 const LEFT: [string, string][] = [
-	['a bound text', '<b [hlmTooltip]="label">x</b>'],
-	['an interpolated text', '<b hlmTooltip="Save {{ name }}">x</b>'],
+	['a value, which can be a template', '<b [hlmTooltip]="label">x</b>'],
+	['a call', '<b [hlmTooltip]="label()">x</b>'],
+	['a value with a text as its default', `<b [hlmTooltip]="label || 'Save'">x</b>`],
+	['a condition with an empty text', `<b [hlmTooltip]="on ? 'Save' : ''">x</b>`],
+	['a condition with a value', `<b [hlmTooltip]="on ? 'Save' : label">x</b>`],
+	['a sum that can be empty', `<b [hlmTooltip]="'' + label">x</b>`],
+	['a number', '<b [hlmTooltip]="1 + 2">x</b>'],
+	['a pipe that can give anything', '<b [hlmTooltip]="label | async">x</b>'],
+	['such a pipe behind a text', `<b [hlmTooltip]="'Save' | mine">x</b>`],
+	['such a pipe behind a date', '<b [hlmTooltip]="day | date | mine">x</b>'],
+	['the name of a pipe inside a text', `<b [hlmTooltip]="label || ' | date '">x</b>`],
+	['a pipe that only begins like one', '<b [hlmTooltip]="day | dateRange">x</b>'],
+	['a pipe beside an own condition', '<b [hlmTooltip]="day | date" [tooltipDisabled]="off">x</b>'],
+	['a bound text with syntax', `<b [hlmTooltip]="'me@home'">x</b>`],
+	['a bound text with an entity', '<b [hlmTooltip]="on ? &quot;On&quot; : &quot;Off&quot;">x</b>'],
+	['a bound text with a comment', `<b [hlmTooltip]="'Save' // soon">x</b>`],
+	['an empty bound text', `<b [hlmTooltip]="' '">x</b>`],
+	['a text of expressions only', '<b hlmTooltip="{{ name }}, {{ name }}">x</b>'],
+	['an entity beside an expression', '<b hlmTooltip="{{ name }}&nbsp;">x</b>'],
+	['an expression with syntax in it', '<b hlmTooltip="Save {{ a < b }}">x</b>'],
+	['an expression that does not end', '<b hlmTooltip="Save {{ name">x</b>'],
+	['the trigger of a 2.0 menu', '<button hlmDropdownMenuTrigger hlmTooltip="Save">x</button>'],
+	['the trigger of a 1.x menu', '<button [hlmDropdownMenuTrigger]="menu" hlmTooltip="Save">x</button>'],
 	['a text that is syntax in content', '<b hlmTooltip="me@home">x</b>'],
 	['a translated text', '<b i18n-hlmTooltip hlmTooltip="Save">x</b>'],
 	['the brain tooltip, which has no styles of its own', '<b brnTooltip="Save">x</b>'],
@@ -78,6 +124,8 @@ const LEFT: [string, string][] = [
 	['a structural directive that needs its element', '<b *hlmDialogPortal hlmTooltip="Save">x</b>'],
 	['a disabled that the trigger would take from the element', '<button hlmTooltip="Save" [disabled]="off">x</button>'],
 	['the same on an input group button', '<button hlmInputGroupButton hlmTooltip="Save" [disabled]="off">x</button>'],
+	['the same with an expression in the attribute', '<button hlmTooltip="Save" disabled="{{ off }}">x</button>'],
+	['the same on a field', '<input [(ngModel)]="v" [disabled]="off" hlmTooltip="Save" />'],
 	['an input the trigger has too', '<b hlmTooltip="Save" [payload]="p">x</b>'],
 	['another popup trigger on the element', '<button hlmDialogTrigger hlmTooltip="Save">x</button>'],
 	['a close button, which looks for its popup', '<button hlmDialogClose hlmTooltip="Save">x</button>'],
@@ -149,6 +197,15 @@ describe('the rewrite of the 1.x tooltip', () => {
 		expect(applyEdits(text, findTooltipMigrations(text, 'a.ts', text))).toBe(
 			file(wrapped('<b hlmTooltipTrigger delay="0">x</b>')),
 		);
+	});
+
+	it.each([
+		['joins from strings', `'<b hlmTooltip="Hi ' + TEXT + '">x</b>'`],
+		['puts a value into', '`<b hlmTooltip="Hi">${TEXT}</b>`'],
+	])('leaves a template that the file %s, whose text is not all there', (_, template) => {
+		const text = `@Component({ imports: [HlmTooltipImports], template: ${template} })\nexport class A {}\n`;
+
+		expect(applyEdits(text, findTooltipMigrations(text, 'a.ts', text))).toBe(text);
 	});
 
 	it('says in the finding of a bound text how to keep a text that can be null', async () => {
@@ -225,6 +282,7 @@ describe('the rewrite of the 1.x tooltip', () => {
 
 	it.each([
 		['provideBrnTooltipDefaultOptions({ showDelay: 300 })', false],
+		["provideBrnTooltipDefaultOptions({ 'showDelay': 300 })", false],
 		['provideBrnTooltipDefaultOptions(options)', false],
 		["provideBrnTooltipDefaultOptions({ position: 'right' })", true],
 		['provideHlmTooltipConfig({ delay: 300 })', false],
@@ -252,14 +310,14 @@ describe('the rewrite of the 1.x tooltip', () => {
 			writeFileSync(
 				file,
 				[
-					"import { NgIf } from '@angular/common';",
+					"import { DatePipe, NgIf } from '@angular/common';",
 					"import { Component } from '@angular/core';",
 					"import { NgIcon } from '@ng-icons/core';",
 					"import { HlmButton } from '@spartan-ng/helm/button-next';",
 					"import { HlmCardImports } from '@spartan-ng/helm/card';",
 					"import { HlmTooltipImports } from '@spartan-ng/helm/tooltip-next';",
-					`@Component({ selector: 'app-page', imports: [NgIf, NgIcon, HlmButton, HlmCardImports, HlmTooltipImports], template: \`${templates.join('\n')}\` })`,
-					'export class Page { protected off = false; protected on = true; protected go(): void {} }',
+					`@Component({ selector: 'app-page', imports: [DatePipe, NgIf, NgIcon, HlmButton, HlmCardImports, HlmTooltipImports], template: ${JSON.stringify(templates.join('\n'))} })`,
+					'export class Page { protected off = false; protected on = true; protected name = String(1); protected day: { at: Date } | null = null; protected go(): void {} }',
 				].join('\n'),
 			);
 			const { options } = readConfiguration(join(workspaceRoot, 'apps/app/tsconfig.json'));

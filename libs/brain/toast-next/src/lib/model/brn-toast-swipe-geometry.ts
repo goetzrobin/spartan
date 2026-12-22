@@ -1,36 +1,14 @@
-import type { BrnActivationDirection, BrnOrientation, BrnPx } from '@spartan-ng/brain/core';
-import { brnPx } from '@spartan-ng/brain/core/pure';
-
-export interface BrnToastPoint {
-	readonly x: BrnPx;
-	readonly y: BrnPx;
-}
+import type { BrnActivationDirection, BrnOrientation } from '@spartan-ng/brain/core';
+import { type BrnPxPoint, brnPx, brnSwipeDisplacement } from '@spartan-ng/brain/core/pure';
 
 export const BRN_TOAST_SWIPE_THRESHOLD = 40;
 export const BRN_TOAST_MIN_DRAG = 1;
 
-export function brnToastPoint(x: number, y: number): BrnToastPoint {
+export function brnToastPoint(x: number, y: number): BrnPxPoint {
 	return { x: brnPx(x), y: brnPx(y) };
 }
 
-export function brnToastDisplacement(direction: BrnActivationDirection, dx: number, dy: number): number {
-	switch (direction) {
-		case 'up': {
-			return -dy;
-		}
-		case 'down': {
-			return dy;
-		}
-		case 'left': {
-			return -dx;
-		}
-		case 'right': {
-			return dx;
-		}
-	}
-}
-
-export function brnToastDamped(dx: number, dy: number, directions: readonly BrnActivationDirection[]): BrnToastPoint {
+export function brnToastDamped(dx: number, dy: number, directions: readonly BrnActivationDirection[]): BrnPxPoint {
 	const damp = (delta: number, negative: BrnActivationDirection, positive: BrnActivationDirection) =>
 		(delta < 0 && !directions.includes(negative)) || (delta > 0 && !directions.includes(positive))
 			? Math.sign(delta) * Math.abs(delta) ** 0.5
@@ -43,7 +21,7 @@ export function brnToastDismissDirection(
 	dx: number,
 	dy: number,
 ): BrnActivationDirection | null {
-	return directions.find((direction) => brnToastDisplacement(direction, dx, dy) > BRN_TOAST_SWIPE_THRESHOLD) ?? null;
+	return directions.find((direction) => brnSwipeDisplacement(direction, dx, dy) > BRN_TOAST_SWIPE_THRESHOLD) ?? null;
 }
 
 export function brnToastCandidate(
