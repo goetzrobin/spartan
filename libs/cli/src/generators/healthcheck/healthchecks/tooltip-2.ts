@@ -24,7 +24,7 @@ const MENTIONS = /tooltip/i;
 const TOOLTIPS = ['brnTooltip', 'hlmTooltip'];
 
 /** The 1.x inputs and outputs that stood beside the text, on the trigger. */
-const TRIGGER_ROWS: Record<string, string> = {
+const TRIGGER_ROWS = {
 	position: 'position',
 	showDelay: 'trigger-show-delay',
 	hideDelay: 'trigger-hide-delay',
@@ -32,12 +32,12 @@ const TRIGGER_ROWS: Record<string, string> = {
 	sideOffset: 'side-offset',
 	show: 'show-hide',
 	hide: 'show-hide',
-};
-const SYMBOL_ROWS: Record<string, string> = {
+} as const;
+const SYMBOL_ROWS = {
 	BrnTooltipContent: 'content-component',
 	provideBrnTooltipDefaultOptions: 'default-options',
 	injectBrnTooltipDefaultOptions: 'sym-inject-default-options',
-};
+} as const;
 
 /** The provider of the tooltip defaults in 1.x and in 2.0, each with its name for the delay. */
 const DELAY_OF: Record<string, string> = {
@@ -48,12 +48,13 @@ const DELAY_OF: Record<string, string> = {
 /** What a rewritten template uses. */
 const HELM_PARTS = ['HlmTooltip', 'HlmTooltipTrigger', 'HlmTooltipPortal', 'HlmTooltipContent', 'HlmTooltipArrow'];
 
-/** The rows of the map this health check looks for. */
-export const TOOLTIP_ROWS_COVERED: string[] = [
+/** The rows of the map this health check looks for. A finding takes no other row, so a test of these is complete. */
+export const TOOLTIP_ROWS_COVERED = [
 	'text-input',
 	...Object.values(TRIGGER_ROWS),
 	...Object.values(SYMBOL_ROWS),
-];
+] as const;
+type TooltipRow = (typeof TOOLTIP_ROWS_COVERED)[number];
 
 /**
  * Lists the 1.x tooltips. The one sign of a 1.x tooltip is the text or template on the attribute: `hlmTooltip` alone
@@ -67,7 +68,7 @@ export function findTooltipMigrations(
 	hasOwnDelay = false,
 ): MigrationFinding[] {
 	const findings: MigrationFinding[] = [];
-	const add = (row: string, offset: number, found: string, edits?: Edit[]) =>
+	const add = (row: TooltipRow, offset: number, found: string, edits?: Edit[]) =>
 		findings.push({ row, line: lineOf(text, offset), found, edits });
 	const isClosed = component === null || readsTooltip(component);
 	const inline = file.endsWith('.ts') ? decoratedClasses(text) : [];
@@ -92,7 +93,8 @@ export function findTooltipMigrations(
 			add('text-input', content.start, found, edits);
 			if (edits !== undefined) continue;
 			for (const { name, kind, raw, start } of attributes) {
-				const row = kind === 'ref' || kind === 'star' ? undefined : TRIGGER_ROWS[name];
+				if (kind === 'ref' || kind === 'star') continue;
+				const row = Object.entries(TRIGGER_ROWS).find(([input]) => input === name)?.[1];
 				if (row !== undefined) add(row, start, raw);
 			}
 		}

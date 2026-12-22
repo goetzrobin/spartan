@@ -103,7 +103,7 @@ describe('Names 2.0 does not have', () => {
 		['<hlm-select-multiple></hlm-select-multiple>', '`<hlm-select multiple>`'],
 		['<div brnSelectMultiple></div>', '`brnSelect multiple`'],
 		['<div hlmSelectMultiple></div>', '`hlmSelect multiple`'],
-	])('reports %s, whose map has no row yet, with the step %s', (text, step) => {
+	])('reports %s with the step %s', (text, step) => {
 		expect(findMultipleSelects(text).map((select) => `\`${select.step}\``)).toEqual([step]);
 	});
 
