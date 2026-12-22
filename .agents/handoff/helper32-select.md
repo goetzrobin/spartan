@@ -63,7 +63,8 @@ This file records the state of the select work for whoever continues it. `pnpm p
 - `claude/helper32-select-wheel-test` (`dc0ce8fa`): the 1.x wheel test waits for the list to move. For the lead.
 - Round 9, on main 13e884fc: 43 ng-primitives traces that need neither the filter nor virtual scrolling
   (`*.ngp.spec.ts`), parity 629 of 885; the id of the root is on the trigger alone; five corrected migration rows and a
-  new one (`root-id`). Review 8 is in `helper32-reviews/`. Left open on purpose: a text field in the popup loses its
+  new one (`root-id`). Reviews 8 and 9 are in `helper32-reviews/`. Open from
+  review 9: no server-rendering test for the root id; `[attr.id]` on the root is not the `id` input. Left open on purpose: a text field in the popup loses its
   keys to the typeahead, as in Base UI (ngsel-28).
 - Next, each waits for something on main:
   1. Trigger rename (engine part included), after helper30's root-102 + B + A. `BrnHandleTrigger.ownerRenamed`,

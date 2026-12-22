@@ -346,7 +346,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-120` **should apply data-highlighted attribute when item is highlighted** (browser)
 2. `sel-121` **should apply data-selected attribute when item is selected** (browser; covered)
-   rewrite brn-select-listbox.ngp.spec.ts: "should apply data-selected attribute when item is selected". Fails without the attribute.
+   rewrite brn-select-item.spec.ts: "should apply data-selected attribute when item is selected".
 
 ## SelectLabel.test.tsx
 
@@ -1677,12 +1677,12 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ### rendered inside the select
 
-1. `ngsel-26` **stays open when non-focusable content is pressed** (browser; missing feature)
-   No container input: the content always moves to the CDK overlay container.
-2. `ngsel-27` **selects a pressed option and closes** (browser; missing feature)
-   No container input: the content always moves to the CDK overlay container.
+1. `ngsel-26` **stays open when non-focusable content is pressed** (browser; gap)
+   The rewrite has the container input (`brnSelectPortalContainer`); the case with the container inside the select is not ported yet.
+2. `ngsel-27` **selects a pressed option and closes** (browser; gap)
+   The rewrite has the container input (`brnSelectPortalContainer`); the case with the container inside the select is not ported yet.
 3. `ngsel-28` **leaves the keys of a text field to the field** (browser; missing feature)
-   No container input: the content always moves to the CDK overlay container.
+   A key typed in a text field inside the popup goes to the typeahead of the list, as in Base UI (`packages/react/src/utils/popups/interactions/useTypeahead.ts:112`).
 
 ## select-focus-restore.test.ts
 
@@ -1948,7 +1948,7 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 4. `ngsel-131` **should emit on Escape key after selecting an option in multi-select** (browser; covered)
    rewrite brn-select-ng-select.spec.ts: "should emit on Escape key after selecting an option in multi-select".
 5. `ngsel-132` **should emit openChange false when destroyed while open** (browser; covered)
-   rewrite brn-select-lifecycle.ngp.spec.ts: "emits nothing when destroyed while open, unlike ng-primitives". Recorded difference: an output of a destroyed directive cannot emit, it is Angular's NG0953 error (popover trace ngp-24). A parent that lives on keeps its `open` value, so the select comes back open when it is rendered again ("comes back open when a parent that kept its open value renders it again"). Fails when the destroy emits.
+   rewrite brn-select-lifecycle.ngp.spec.ts: "emits nothing when destroyed while open, unlike ng-primitives". Recorded difference, by choice: Angular would let `ngOnDestroy` emit, and ng-primitives does so there (`select-portal-state.ts:27`). A removed select did not close, so it reports no change. A parent that lives on keeps its `open` value, so the select comes back open when it is rendered again ("comes back open when a parent that kept its open value renders it again"). Fails when the destroy emits.
 6. `ngsel-133` **should not emit openChange on destroy when already closed** (browser; covered)
    rewrite brn-select-lifecycle.ngp.spec.ts: "should not emit openChange on destroy when already closed". Fails when the destroy emits.
 
@@ -2009,10 +2009,10 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 10. `ngsel-157` **should move the active option onto a rendered option when filtering removes the active one** (browser; missing feature)
     No filterable select: the select has no search input inside its content.
 
-11. `ngsel-158` **should expose container on the injected state so it can be set programmatically** (browser; missing feature)
-    No container input: the content always moves to the CDK overlay container.
-12. `ngsel-159` **should render dropdown into updated container when [ngpSelectDropdownContainer] changes between opens** (browser; missing feature)
-    No container input: the content always moves to the CDK overlay container.
+11. `ngsel-158` **should expose container on the injected state so it can be set programmatically** (browser; gap)
+    The rewrite has the container input (`brnSelectPortalContainer`), not a settable injected state; not ported yet.
+12. `ngsel-159` **should render dropdown into updated container when [ngpSelectDropdownContainer] changes between opens** (browser; gap)
+    The rewrite has the container input (`brnSelectPortalContainer`); a container that changes between opens is not ported yet.
 
 ## select-signal-forms.test.ts
 

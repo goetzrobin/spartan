@@ -118,17 +118,6 @@ describe('ng-primitives listbox › selection', () => {
 		expect(get('One').hasAttribute('data-selected')).toBe(false);
 	});
 
-	it('should apply data-selected attribute when item is selected [sel-121]', async () => {
-		const fixture = await open();
-		await userEvent.click(get('One'));
-		await until(fixture, () => expect(get('trigger').getAttribute('aria-expanded')).toBe('false'));
-		await until(fixture, () => expect(accessible('listbox')).toBeNull());
-
-		await userEvent.click(get('trigger'));
-		await until(fixture, () => expect(get('One').getAttribute('data-selected')).toBe(''));
-		expect(get('Two').hasAttribute('data-selected')).toBe(false);
-	});
-
 	it('should emit valueChange on click but keep the bound value when the parent does not take it [nglb-77]', async () => {
 		const fixture = await open((host) => {
 			host.multiple.set(true);
