@@ -51,7 +51,7 @@ const cases: readonly {
 		build: (outer) => ({ outer, inner: box(document, outer.attachShadow({ mode: 'open' })) }),
 	},
 	{
-		name: 'an element slotted into a shadow root that holds it',
+		name: 'limit: an element slotted into it from outside its shadow root',
 		inside: false,
 		build: (_outer, page) => {
 			const host = box(document, page);
@@ -62,7 +62,7 @@ const cases: readonly {
 	},
 	{ name: 'a detached element', inside: false, build: (outer) => ({ outer, inner: box(document) }) },
 	{
-		name: 'a child when both are detached',
+		name: 'an element in a shadow root when both are detached',
 		inside: true,
 		build: () => {
 			const outer = box(document);
