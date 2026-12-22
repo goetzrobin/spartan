@@ -63,8 +63,12 @@ apply. This file holds what changed since.
 - `hoverFocus: 'none' | 'taken'` on the open state says whether a hover open took the focus (behaviour
   member `hoverOpenFocus: 'initial'`). It is set once, when the popover opens, and `brnHoldsFocus` reads
   it: focus-out closes such a popup, the trigger's guards and Tab work, replaced content gets the focus.
-- A close by a suspension keeps the owner (`by: { kind: 'suspension', keeps }`), so a hovered popover
-  opens again as hovered. `model/brn-popover-suspended-owner.ts` says which events end that memory.
+- A popover that the suspension itself closed opens again as an open by its parent
+  (`model/brn-popover-resume.ts`): owned by the program, pinned, with the initial focus. A popover that
+  its parent had closed (`open` false) keeps the hover that owned it, with or without a suspension in
+  between, as before this branch. a8acb8188 had dropped that hover; the ninth review found it. Compared
+  with a9ed8f12 over all orders of 28 events up to nine deep, the only difference left is the end of a
+  suspension with `open` true, which now opens.
 
 ## Open bug
 
@@ -97,8 +101,10 @@ the brain config they are skipped without a word.
 4. `overlay-true-events` and the indicator driver (`core/src/time/brn-indicator-presence.ts`). The lead
    approved: one `send(event: BrnIndicatorPresenceEvent)`, no named methods, `markForCheck` inside it, the
    driver sends `destroyed` itself, and the outside contract names `attached`,
-   `keep-mounted-input-changed` and `display-changed`. Wait for 19a2fbff on main. The owner still decides
-   whether a model may declare events that are observed outside the DOM. Build nothing before that.
+   `keep-mounted-input-changed` and `display-changed`. Wait for 19a2fbff on main. The owner decided: the model declares
+   which outside events are observed outside the DOM (`BrnXLifecycleEvent = Extract<BrnXOutsideEvent, ...>`),
+   the rule skips the listener check for exactly those, and AGENTS.md gets one sentence. filter-next's
+   `BrnFilterProgram` has the same gap (named methods only).
 5. root-89 (note 12 of helper35): after a press opened the popup, entering another trigger waits out that
    trigger's delay; Base UI moves at once (`enterAnotherTrigger`, the pinned case). The red test is in
    `.agents/handoff/helper35-engine-tests/` on `claude/helper35-engine-users`.
@@ -106,6 +112,54 @@ the brain config they are skipped without a word.
    labelled by the old one (`brn-popover-registry.ts`). It blocks title-8, title-9, description-5 and
    description-6. The reproduction is in the same folder as the root-89 test. Do it with root-89.
 7. The focus keeper's press path (`holding`, `waiting`, the timer) belongs in its memory model.
+8. root-102 (note 14 of helper35), before items 5 and 6: a hover-opened popover closes when a modal select
+   inside it opens by keyboard. Take helper35's `root-102-branch-backdrop.patch.txt` with an engine event
+   for a leave toward a nested overlay. Done when `helm-popover-select-hover.spec.ts.txt` is green.
+9. 4b, the required `press` on `item-press`: combobox round 5 is on main (99c9b30c), so it can start.
+10. Note 15 of helper29: the trigger cell has no event for a cancelled pointer, so a bare `click()` after a
+    screen reader press without a click is swallowed. The menu's Enter case is ede05483.
+11. nav-128: a pointer that stops on another navigation menu trigger while the list is locked gets no event
+    when the lock lifts 40 ms later, so that trigger never opens. Base UI has no code for it either: its
+    safe polygon only restores `pointer-events` and starts the close (`hoverIntent.mjs:238-239` of the
+    published 1.10.0). Order: check that in a browser, write the one-move case as a red test, propose a true
+    event, then ask the lead. The test nav-128 stays as it is and fails about 1 time in 60.
+12. Reopening during the exit (`open` false then true, or the end of a suspension), older than this branch:
+    with several triggers and no trigger id the popup jumps to the first trigger, and `by: { kind: 'prop',
+keeps }` remembers a hovered trigger although the pointer left or the trigger is gone. Round 6 tried
+    "stay at the trigger" three times and took it out again (reviews 5 to 10 in `helper30-engine-reviews/`).
+    A design must answer these orders first, each with a table row:
+    - the trigger is removed or renamed during the exit, or in the same render that opens it again;
+    - `ownerRemoved: 'close'` must not close what the parent just opened;
+    - one render sets `open` to true and clears the trigger id;
+    - the hovered trigger is removed, renamed or disabled, or the parent names another trigger, while the
+      popover is suspended or closed: the kept hover wins today. Before round 6 the popover stayed closed
+      when `open` had turned true during the suspension; now it opens, at the missing or older trigger;
+    - a program owner with a `fallback` or a `removed` trigger;
+    - renames are reported only for an open popover (`_reportRenames` in `brn-popover-handle.ts`).
+      Browser test, two cases red today: `helper30-engine-tests/brn-popover-reopen-in-place.spec.ts`.
+13. sel-374 (sel-372, 373, 375, 568, 569 wait for it): a select's press must open with a pending release,
+    so that dragging off the trigger and releasing closes. A press opens with `release: 'consumed'`
+    (`model/brn-popover-owner.ts`), so `press-released-outside` does nothing. First a design note for the
+    lead (a true event or a setting on the opening press, with table rows), then code. helper32-select has
+    six ports ready as red tests.
+14. sel-352, sel-353 (same gap as menu-112): `api.close()` on a controlled popover whose parent declined the
+    open reports nothing, because `program-close` is dropped while closed (`model/brn-popover-closed.ts`).
+    Tell the lead whether the owed close reports of round 6 cover it.
+15. For the required `press` on `item-press`: `brn-select-item.ts` has three senders, `onClick`, `onKeyDown`
+    and `onMouseUp`.
+16. From helper33 (two red tests in its handoff on `claude/helper33-combobox`):
+    - `owner-open` carries the trigger that opened (`BrnTriggerId | null`), as `program-open` does. Without
+      it a combobox opened with ArrowDown takes the first registered cell. Design note to the lead first:
+      table rows, who sends it, Base UI evidence.
+    - `_focusBeside` in `brn-popover-focus-mover.ts` treats a missing index (-1) as the start of the page, so
+      Tab lands on the first tabbable element. Red test first.
+    - Optional: one exported helper for "is the focus on the popup's edge" (`brn-popover-parts.ts`).
+17. sel-109, sel-110: `clicked()` in `model/brn-overlay-press.ts` takes every document click for the one that
+    ends the press, so the start of the press is lost. A drag release in a select inside an open popover that
+    dispatches a click on the item then also closes the parent popover. Tell a dispatched click from the
+    click of the press, or keep `released` until `press-end-elapsed`. Design note first, with table rows and
+    Base UI evidence. Check whether `claude/helper35-engine-users` already changes this code. Guard spec:
+    `brn-select-drag-in-popover.spec.ts` on helper32's branch.
 
 ## Gotchas
 

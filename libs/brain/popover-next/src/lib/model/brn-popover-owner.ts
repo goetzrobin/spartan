@@ -229,53 +229,6 @@ export function brnLastTrigger(owner: BrnPopoverOwner): BrnTriggerId | null {
 	}
 }
 
-function keptGesture(owner: BrnPopoverOwner, gesture: BrnTriggerGesture): BrnPopoverOwner | null {
-	switch (gesture.kind) {
-		case 'hover': {
-			return owner;
-		}
-		case 'press': {
-			return null;
-		}
-	}
-}
-
-function keptHover(owner: BrnPopoverOwner): BrnPopoverOwner | null {
-	switch (owner.kind) {
-		case 'trigger': {
-			return keptGesture(owner, owner.gesture);
-		}
-		case 'program':
-		case 'area': {
-			return null;
-		}
-	}
-}
-
-export function brnPropReopen(by: BrnCloseBy): BrnPopoverOwner | null {
-	switch (by.kind) {
-		case 'request': {
-			return null;
-		}
-		case 'prop':
-		case 'suspension': {
-			return keptHover(by.keeps);
-		}
-	}
-}
-
-export function brnForgetSuspended(by: BrnCloseBy): BrnCloseBy {
-	switch (by.kind) {
-		case 'request':
-		case 'prop': {
-			return by;
-		}
-		case 'suspension': {
-			return BRN_BY_REQUEST;
-		}
-	}
-}
-
 export interface BrnProgramRequest {
 	readonly trigger: BrnTriggerId | null;
 	readonly reason: BrnPopoverChangeReason;

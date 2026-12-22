@@ -59,9 +59,36 @@ describe('popover 2.0 healthcheck', () => {
 		tree.write(FILE, '<div #pop=brnPopover brnPopover id=a offsetX=8 state=open></div><p (click)="pop.open()"></p>');
 
 		expect(await fix()).toBe(
-			'<div #pop=brnPopover brnPopover id=a alignOffset=8 [open]="true"></div><p (click)="pop.api.open()"></p>',
+			'<div #pop=brnPopover brnPopover id=a alignOffset=8 defaultOpen></div><p (click)="pop.api.open()"></p>',
 		);
 	});
+
+	it.each([
+		// 1.x reads a literal once, so the popover can still be closed. A bound open could never be.
+		['<div brnPopover state="open" align="end"></div>', '<div brnPopover defaultOpen align="end"></div>'],
+		['<hlm-popover state="open"></hlm-popover>', '<hlm-popover defaultOpen></hlm-popover>'],
+		['<div brnPopover state="closed" align="end"></div>', '<div brnPopover align="end"></div>'],
+	])('keeps a popover that manages itself: %s', async (template, migrated) => {
+		tree.write(FILE, template);
+
+		expect(await fix()).toBe(migrated);
+		expect((await run()).status).toBe(HealthcheckStatus.Success);
+	});
+
+	it.each(['[state]="state()"', '[state]="open"', `[state]="'open'"`, 'state="{{ state }}"'])(
+		'leaves the bound %s to a person, and names the output it needs',
+		async (state) => {
+			const template = `<div brnPopover ${state}></div>`;
+			tree.write(FILE, template);
+
+			const report = await run();
+
+			expect(report.fixable).toBe(false);
+			expect(report.issues?.[0].details).toContain('[root-state]');
+			expect(report.issues?.[0].details).toContain('(openChange)');
+			expect(await fix()).toBe(template);
+		},
+	);
 
 	it('names the file, the line, the row and what to do', async () => {
 		tree.write(FILE, `<div>\n<div hlmPopover [closeOnOutsidePointerEvents]="true"></div>\n</div>`);
@@ -112,7 +139,7 @@ describe('popover 2.0 healthcheck', () => {
 
 		const fixed = await fix();
 		expect(fixed).toContain(
-			`<brn-popover #pop="brnPopover" [alignOffset]="8" [open]="true" (openChange)="isOpen = $event">`,
+			`<brn-popover #pop="brnPopover" [alignOffset]="8" defaultOpen (openChange)="isOpen = $event">`,
 		);
 		expect(fixed).toContain(`<button brnPopoverTrigger [attr.type]="kind" class="data-popup-open:bg-accent">`);
 		expect(fixed).toContain(

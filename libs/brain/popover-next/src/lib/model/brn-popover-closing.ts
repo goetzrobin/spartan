@@ -1,4 +1,5 @@
 import { brnForgetPendingHover, brnHeldClosing, finishClose } from './brn-popover-close-exit';
+import { brnPropReopen } from './brn-popover-kept-owner';
 import { brnLeavesPending, brnUnhighlightsPending } from './brn-popover-leave';
 import type {
 	BrnDismissReason,
@@ -13,7 +14,7 @@ import type {
 	BrnTriggerId,
 	BrnTriggerTarget,
 } from './brn-popover-model';
-import { brnProgramRequest, brnPropReopen, brnWithoutRequest, brnWithoutRequestFrom } from './brn-popover-owner';
+import { brnProgramRequest, brnWithoutRequest, brnWithoutRequestFrom } from './brn-popover-owner';
 import { brnAskToReopen, brnReopen } from './brn-popover-reopen';
 import {
 	brnAreaOwner,
@@ -28,7 +29,6 @@ import {
 	unchanged,
 	type BrnStateEvent,
 } from './brn-popover-steps';
-import { brnSuspendedWhileClosing } from './brn-popover-suspended';
 
 type ClosingState = Extract<BrnPopoverState, { kind: 'closing' }>;
 type EnterEvent = Extract<BrnPopoverEvent, { type: 'hover-enter' }>;
@@ -174,7 +174,11 @@ function triggerIdWhileClosing(state: ClosingState, target: BrnTriggerTarget): B
 	}
 }
 
-export function fromClosing(state: ClosingState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
+export function fromClosing(
+	state: ClosingState,
+	event: Exclude<BrnStateEvent, { type: 'suspended-input' }>,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
 	switch (event.type) {
 		case 'exit-finished': {
 			return finishClose(state, context, false);
@@ -247,9 +251,6 @@ export function fromClosing(state: ClosingState, event: BrnStateEvent, context: 
 		case 'open-input':
 		case 'open-input-initial': {
 			return event.open ? reopenByInput(state, context) : unchanged(brnWithoutRequest(state));
-		}
-		case 'suspended-input': {
-			return brnSuspendedWhileClosing(state, event.suspended);
 		}
 		case 'trigger-id-input': {
 			return triggerIdWhileClosing(state, event.target);

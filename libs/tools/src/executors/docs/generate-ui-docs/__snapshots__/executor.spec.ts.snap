@@ -1058,6 +1058,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -1270,6 +1275,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "aria-describedby",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
           },
         ],
         "models": [],
@@ -6913,6 +6923,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "string | undefined",
           },
           {
+            "name": "hiddenInputFocusable",
+            "required": false,
+            "type": "boolean",
+          },
+          {
             "name": "multiple",
             "required": false,
             "type": "boolean",
@@ -7364,6 +7379,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "autoComplete",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "hiddenInputFocusable",
+            "required": false,
+            "type": "boolean",
           },
           {
             "name": "multiple",
@@ -10587,6 +10607,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -10786,6 +10811,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "aria-describedby",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
           },
         ],
         "models": [],
@@ -11490,6 +11520,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -11801,6 +11836,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "aria-describedby",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
           },
         ],
         "models": [],
@@ -19383,6 +19423,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "suspended",
+            "required": false,
+            "type": "boolean",
+          },
+          {
             "name": "triggerId",
             "required": false,
             "type": "string | null | undefined",
@@ -19461,6 +19506,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "scrollBehavior",
             "required": false,
             "type": "BrnScrollBehavior | undefined",
+          },
+          {
+            "name": "outsidePress",
+            "required": false,
+            "type": "Setting<'outsidePress'>",
           },
           {
             "name": "handle",
@@ -19545,6 +19595,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "id",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
           },
           {
             "name": "positionerClass",
@@ -19878,6 +19933,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "positionerClass",
             "required": false,
             "type": "string",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
           },
         ],
         "models": [],
@@ -23434,6 +23494,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "string | undefined",
           },
           {
+            "name": "hiddenInputFocusable",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
             "name": "multiple",
             "required": false,
             "type": "boolean",
@@ -23854,6 +23919,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "autoComplete",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "hiddenInputFocusable",
+            "required": false,
+            "type": "boolean | undefined",
           },
           {
             "name": "multiple",
@@ -24830,6 +24900,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -25027,6 +25102,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "aria-describedby",
             "required": false,
             "type": "string | undefined",
+          },
+          {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
           },
         ],
         "models": [],
@@ -25790,6 +25870,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnSliderThumbCollision | undefined",
           },
           {
+            "name": "rangeDrag",
+            "required": false,
+            "type": "BrnSliderRangeDrag | undefined",
+          },
+          {
+            "name": "inverted",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
             "name": "dir",
             "required": false,
             "type": "BrnTextDirection | undefined",
@@ -26002,6 +26092,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "thumbCollisionBehavior",
             "required": false,
             "type": "BrnSliderThumbCollision | undefined",
+          },
+          {
+            "name": "rangeDrag",
+            "required": false,
+            "type": "BrnSliderRangeDrag | undefined",
+          },
+          {
+            "name": "inverted",
+            "required": false,
+            "type": "boolean | undefined",
           },
           {
             "name": "format",

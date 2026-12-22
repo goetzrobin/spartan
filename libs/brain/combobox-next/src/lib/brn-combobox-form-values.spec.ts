@@ -89,6 +89,31 @@ class FieldInputHost {
 	public readonly record = submitRecord();
 }
 
+@Component({
+	imports: [BrnComboboxImports, BrnFieldImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<form brnForm (formSubmit)="record.submitted($event)">
+			<div brnField name="country">
+				<div brnCombobox required>
+					<button brnComboboxTrigger data-testid="trigger">Country</button>
+					<div brnComboboxPopup *brnComboboxPortal>
+						<input brnComboboxInput brnFieldControl data-testid="input" />
+						<div brnComboboxList>
+							<div brnComboboxItem value="France" data-testid="france">France</div>
+							<div brnComboboxItem value="Germany">Germany</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<button type="submit" data-testid="submit">Submit</button>
+		</form>
+	`,
+})
+class PopupFieldInputHost {
+	public readonly record = submitRecord();
+}
+
 describe('ComboboxRoot.test.tsx form values on the rewrite', () => {
 	let fixture: ComponentFixture<{ readonly record: SubmitRecord }>;
 
@@ -114,6 +139,24 @@ describe('ComboboxRoot.test.tsx form values on the rewrite', () => {
 		});
 		await userEvent.click(get('france'));
 		await settle(fixture);
+		await userEvent.click(get('submit'));
+		await settle(fixture);
+		expect(fixture.componentInstance.record.submits).toEqual([{ country: 'France' }]);
+	});
+
+	it('submits when input inside popup renders a field-aware input [cbx-584]', async () => {
+		fixture = TestBed.createComponent(PopupFieldInputHost);
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => {
+			expect(get('input').checkVisibility()).toBe(true);
+		});
+		expect(get('input').hasAttribute('name')).toBe(false);
+		await userEvent.click(get('france'));
+		await settle(fixture);
+		const hidden = document.querySelector<HTMLInputElement>('input[aria-hidden][name="country"]');
+		expect(hidden?.type).toBe('text');
+		expect(hidden?.value).toBe('France');
 		await userEvent.click(get('submit'));
 		await settle(fixture);
 		expect(fixture.componentInstance.record.submits).toEqual([{ country: 'France' }]);

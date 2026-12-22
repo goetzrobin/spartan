@@ -1,6 +1,7 @@
 import { brnKeepMountedWhileClosed } from './brn-popover-closed-keep';
 import { brnEntersInitially } from './brn-popover-entering';
 import { brnInheritingEntry } from './brn-popover-initial';
+import { brnPropReopen } from './brn-popover-kept-owner';
 import { brnLeavesPending, brnUnhighlightsPending } from './brn-popover-leave';
 import type {
 	BrnPatienceAtOpen,
@@ -14,7 +15,7 @@ import type {
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
-import { brnPropReopen, brnSettledOwner, brnWithoutRequest, brnWithoutRequestFrom } from './brn-popover-owner';
+import { brnSettledOwner, brnWithoutRequest, brnWithoutRequestFrom } from './brn-popover-owner';
 import {
 	brnAreaOwner,
 	brnAsked,
