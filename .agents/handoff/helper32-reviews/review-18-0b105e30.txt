@@ -1,0 +1,121 @@
+explicit-state: fail
+
+Reviewed: `0b105e30` against `origin/main` (`e67a57d2`), by reading only. Nothing was run.
+
+Rule 1 holds for every list without duplicate ids. It fails in two sequences where two triggers share an id for longer than one pass (findings 1 and 2). It also holds an unlisted change of order (finding 3). Rules 2 and 3 hold, apart from the open points already in the handoff.
+
+Paths below are in `libs/brain/popover-next/src/lib/` unless stated.
+
+## Findings
+
+**1. Two triggers share an id, the popup is open on the second, and only that one gets a new id: the popup jumps to the other trigger.**
+- **Should fix.** The skill counts an untrue event as a blocker; I rate it lower because it needs duplicate ids. **New.** Confirmed by reading the full path.
+- **Where:** `brn-popover-handle.ts:185` (`this._triggers().has(active)`), checklist items 2 and 3.
+- **Scenario:** two unsaved rows both render `id="row-new"`, A first, then B. The user opens the popup from B. B is saved and becomes `row-5`.
+- **main:** `trigger-mounted row-5`, then `trigger-renamed row-new -> row-5`. The popup stays at B.
+- **branch:** `trigger-mounted row-5`, then `trigger-recycled row-new, kept: true`. A is found again under `row-new`, so `has(active)` is true. The model leaves the owner as it is (`model/brn-popover-rename.ts:127`), and the popup moves to A.
+- "A trigger is found again" is intended. The event is not: B was not reused for another row.
+- **Hidden state:** whether the open id was taken by another trigger in this batch, or was only left behind with an older holder.
+- **Explicit form:** send `kept: true` only when the current holder claimed the id after the batch began. Compare its claim with the claim of the holder before.
+
+**2. A hover card with two triggers of one id no longer closes when the one that holds the id is removed.**
+- **Should fix. New for this direction.** The missing event is confirmed by reading. I did not check what else might close the card later.
+- **Where:** `libs/brain/hover-card-next/src/lib/brn-hover-card-trigger.ts:136`, through the new `triggers()`.
+- **Scenario:** A(x), B(x), the card is open, and B is destroyed.
+- **main:** `trigger-removed x`, then in the microtask `owner-gone x`. The card closes.
+- **branch:** `trigger-removed x` only. `owner.triggers().has(x)` is true again because of A. The hover card uses the default `ownerRemoved: 'keep'`, so the card stays open without an owner, placed at A.
+- **Older half:** on main the same happens when A, the first one, is removed.
+- **Fix:** ask whether the trigger that was removed held the id, not whether some trigger has the id now.
+
+**3. A replacement that registers before the old trigger is removed now goes to the end of `handle.triggers()`.**
+- **Should fix (small), or record it as a third intended difference. New.** Confirmed by reading.
+- **Where:** `brn-popover-registered-triggers.ts:21` and `:37-39`. On main, `Map.set` on an existing key keeps the key's place.
+- **Scenario:** A(a), B(b); A2 registers as `a`, then A is removed. The order on main is `a, b`; on the branch it is `b, a`. The events are the same.
+- **Effect:** a popup opened by `open()` without a trigger is anchored at the first trigger (`brn-popover-registry.ts:120-121`). It stays at A2 on main and jumps to B on the branch. The tooltip picks its first trigger the same way (`brn-tooltip.ts:119`).
+- With plain `@if` / `@else` the old trigger should go first, and then both versions put the new one at the end. I did not check that in Angular's code.
+
+**4. No test covers findings 1 to 3 or a removal among duplicates.**
+- **Note. New.** The unit spec covers "moves on" but not "is removed", although the commit relies on both. It also has no case for reusing a claim number after the latest claimant is removed.
+
+## Rule 1: sequences walked through
+
+"M" is `trigger-mounted`, "R" is `trigger-removed`.
+
+| Sequence | main | branch |
+|---|---|---|
+| Scroll down by one, open on b: A(a) B(b) C(c) become b c d | M b, M c, M d, recycled b kept | same; no `payload-changed` for b |
+| Scroll down, open row leaves: open on a | M b, M c, M d, recycled a not kept | same |
+| Scroll up by one, open on b: b c d become a b c | payload-changed b, M a, M b, M c, recycled b kept | same (known, in the handoff) |
+| One trigger renamed, unique id | M new, renamed | same |
+| Two triggers swap their own ids | M b, M a, recycled kept | same |
+| List shrinks, last row removed first | R c, M b, M c | same |
+| List shrinks, last row removed after its id was taken | M b, M c | same |
+| Unique trigger removed | R | same |
+| Replacement registers first | M a | same; order differs (finding 3) |
+| Replacement registers after | R a, M a | same |
+| A takes b's id, is then removed, open on a | M b, R b, recycled a not kept | same |
+| The same, open on b | M b, R b | same |
+| A takes b, then moves on to c, open on a | M b, M c, renamed a to c | same |
+| The same, open on b | M b, M c | same; B is found again (intended) |
+| Duplicates, first one removed | nothing | same |
+| Duplicates, holder removed | R x | same from the handle; `owner-gone` missing in a hover card (finding 2) |
+| Duplicates, first one renamed, open on x | M y | same |
+| Duplicates, holder renamed, open on x | M y, renamed x to y | M y, **recycled x kept** (finding 1) |
+
+After an older holder is found again, its later payload changes and renames are reported. On main they were lost. That follows from the intended difference.
+
+## Rule 2: `ownerRenamed()`
+
+- It loops over `_registered()`, so it also reaches triggers whose id another one holds.
+- It reports waiting own renames first and fixes the known trigger before the loop. After the loop it sends one `trigger-renamed` in the same call.
+- A removed trigger that the popover remembers is found if a replacement holds its id. If none does, nothing is sent.
+- An id that did not change sends nothing.
+
+## Rule 3: inside
+
+- `triggerElements()` now returns every registered element, and `brn-popover.ts:169` uses it for the inside check.
+- The other readers take the first element or look for a text field. Select reads `[0]`, so during a replacement it sees the old trigger until that one is removed. That lasts only for the pass.
+
+## Claims
+
+- **Ties:** none possible. Each claim is the current highest plus one.
+- **Latest claimant removed:** its number can be used again, but everything left is lower, so it stays unique.
+- **Rename to the same id:** returns early in the cell and in the handle. The claim does not change, and main's map did not change either.
+- **`ownerRenamed()`:** hands out claims in order of registration. If an earlier trigger held a shared id through a later claim, the holder changes. Select refuses shared ids and combobox triggers never rename themselves, so I found no way to reach it today.
+
+## Cost
+
+- Each registration, rename or removal is linear in the number of triggers, so a pass that renames all of them is quadratic. Main was too: it copied the map per change and rebuilt the disabled and press lists per event.
+- The branch adds a few more linear passes per change. I see no new order of growth. Not measured.
+
+## Tests
+
+- **`brn-popover-registered-triggers.spec.ts`:** all three fail without what they name.
+- **`brn-popover-rename.spec.ts`, new test:** fails if the last registered trigger holds the id, as in `c05e8367`. It passes on main, so it guards against that regression only.
+- **`brn-popover-owner-rename.spec.ts`:** "takes the name of another one and is removed" fails on `c05e8367`. "Keeps a popup without a trigger at the first one" fails with main's order. I found no case that passes without what it names, but did not trace every one in full.
+- **`brn-combobox-moved-input.spec.ts`:** case `one` fails without the inside fix. Case `two` passes without it, because the second trigger was already the holder. The moved-input test has one trigger and also passes on main's older rename path.
+
+## Handoff text
+
+The open points you listed are described correctly. Findings 1 to 3 are not in it.
+
+## Older problems
+
+- With two triggers of one id, a popup opened from the first is anchored at the second, focus returns to the second, and both show as expanded. `triggerAt()` cannot find the first one either. This is not in the handoff.
+- `_reportRenames()` works out "rename or reuse" from a count.
+
+## Checklist
+
+1. **Stored state outside the model:** none new in kind. `_registered` replaces the old map signal; `_renames`, `_beforeRenames` and `_removals` are older.
+2. **Re-derived modes:** `brn-popover-handle.ts:185-191`. Older, but its result changes in finding 1.
+3. **Untrue events:** finding 1.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No new popover state kind or event type.
+6. **Coordination outside a model:** the handle decides who holds an id. Older design; the claim order is now part of it.
+7. **Ratchet:** none found. Nothing under `tools/` differs from main, and I saw no new `eslint-disable`.
+
+## Not checked
+
+- No test, type check, lint, ratchet or build was run, and nothing was tried in a browser. That includes findings 1 to 3 and the statements about which tests would fail.
+- The rest of the branch (select, migration texts, parity files), beyond the callers of the handle.
+- Server rendering, and handles that move between two popovers.

@@ -27,11 +27,20 @@ describe('the registered triggers of a popover', () => {
 		]);
 	});
 
-	it('gives an id to the trigger that took it last, and back to the other one when that one moves on', () => {
+	it('gives an id to the trigger that took it last, for good', () => {
 		const taken = brnWithRenamedTrigger(two, b, 'first');
 		expect([...brnTriggerHolders(taken)]).toEqual([[b, 'first']]);
-		expect([...brnTriggerHolders(brnWithRenamedTrigger(taken, a, 'first'))]).toEqual([
-			[a, 'first'],
+		expect([...brnTriggerHolders(brnWithRenamedTrigger(taken, a, 'first'))]).toEqual([[a, 'first']]);
+		expect([...brnTriggerHolders(brnWithRenamedTrigger(taken, b, 'second'))]).toEqual([[b, 'second']]);
+	});
+
+	it('keeps a trigger whose id another one took, for a rename of all', () => {
+		expect(brnWithRenamedTrigger(two, b, 'first').map(({ trigger }) => trigger)).toEqual(['first', 'second']);
+	});
+
+	it('puts a new trigger in the place of the one whose id it takes', () => {
+		expect([...brnTriggerHolders(brnWithTrigger(two, a, 'third'))]).toEqual([
+			[a, 'third'],
 			[b, 'second'],
 		]);
 	});

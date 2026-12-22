@@ -348,6 +348,45 @@ describe.each(brnChangeDetectionModes)('BrnPopover whose owner renames its trigg
 		expect(get('popup')?.getBoundingClientRect().toJSON()).toEqual(before);
 	});
 
+	it('stays with a trigger that took the name of another one and then gets its own', async () => {
+		const fixture = TestBed.createComponent(NamedHost);
+		await settle(fixture);
+		fixture.componentInstance.one.set('two');
+		await settle(fixture);
+		get('one')?.click();
+		await settle(fixture);
+		expect(owner(fixture)).toBe('first-two');
+		fixture.componentInstance.one.set('uno');
+		await settle(fixture);
+
+		expect(owner(fixture)).toBe('first-uno');
+		expect(get('one')?.getAttribute('aria-expanded')).toBe('true');
+		expect(get('two')?.getAttribute('aria-expanded')).toBe('false');
+	});
+
+	it('keeps a popup without a trigger at the place of the first one when another takes that place', async () => {
+		const fixture = TestBed.createComponent(NamedHost);
+		fixture.componentInstance.first.set(false);
+		fixture.componentInstance.second.set(false);
+		await settle(fixture);
+		fixture.componentInstance.extra.set(false);
+		await settle(fixture);
+		fixture.componentInstance.extra.set(true);
+		await settle(fixture);
+		fixture.debugElement.query(By.directive(BrnPopover)).injector.get(BrnPopover).owner().open(null);
+		await settle(fixture);
+		fixture.componentInstance.takenOver.set(true);
+		await settle(fixture);
+
+		const [first] = fixture.debugElement
+			.query(By.directive(BrnPopover))
+			.injector.get(BrnPopover)
+			.owner()
+			.triggers()
+			.keys();
+		expect(first).toBe('first-inner');
+	});
+
 	it('lets go of a trigger that takes the name of another one and is removed', async () => {
 		const fixture = await open('one');
 		fixture.componentInstance.one.set('two');
