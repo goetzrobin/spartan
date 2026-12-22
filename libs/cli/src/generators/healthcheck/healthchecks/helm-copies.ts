@@ -345,10 +345,11 @@ export function describeHelmLibrary(library: HelmLibrary, importAlias: string): 
 /**
  * Replaces the unchanged helm copies with the helm of this CLI, adds and removes files of a library
  * whose index is replaced, and records what it wrote in components.json. Customised and unknown copies
- * are left alone. Returns the paths it changed.
+ * are left alone. Returns the paths it changed. `only` names the one library to replace.
  */
-export async function updateHelmCopies(tree: Tree, importAlias: string): Promise<string[]> {
-	const libraries = (await scanHelmCopies(tree, importAlias)) ?? [];
+export async function updateHelmCopies(tree: Tree, importAlias: string, only?: string): Promise<string[]> {
+	const scanned = (await scanHelmCopies(tree, importAlias)) ?? [];
+	const libraries = scanned.filter(({ name }) => only === undefined || name === only);
 	const renderer = createRenderer(importAlias);
 	const changed: string[] = [];
 	const record: Record<string, string | null> = {};

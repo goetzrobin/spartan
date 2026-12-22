@@ -1,9 +1,13 @@
-import { type Tree, writeJson } from '@nx/devkit';
+import { logger, type Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { prompt } from 'enquirer';
 import { hasAppliedMigration } from '../../../utils/applied-migrations';
+import { healthcheckGenerator } from '../generator';
 import { runHealthcheck } from '../utils/runner';
 import { fixable } from './fixable.test';
 import { tabs2Healthcheck } from './tabs-2';
+
+vi.mock('enquirer', () => ({ prompt: vi.fn() }));
 
 const list = vi.hoisted(
 	() => (inputs: string) =>
@@ -71,5 +75,63 @@ describe('Tabs activation mode, with 1.x helm copies', () => {
 
 		expect(report.issues?.map(({ details }) => details).join()).toContain('HlmTabsList hosts BrnTabsList');
 		expect(hasAppliedMigration(tree, 'tabs-activation')).toBe(false);
+	});
+
+	describe('in a run where the user answers each question', () => {
+		const COPY = 'libs/ui/tabs/src/lib/hlm-tabs-list.ts';
+		let asked: string[];
+
+		const answer = async (accepts: (message: string) => boolean) => {
+			asked = [];
+			vi.mocked(prompt).mockImplementation(async (question) => {
+				const { message } = question as { message: string };
+				asked.push(message);
+				return { confirmed: accepts(message) };
+			});
+			await healthcheckGenerator(tree, { skipFormat: true });
+		};
+		const isTabs = (message: string) => message.includes('activateOnFocus');
+
+		beforeEach(() => {
+			writeJson(tree, 'components.json', {
+				componentsPath: 'libs/ui',
+				importAlias: context.importAlias,
+				style: 'vega',
+			});
+			vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ version: '2.0.0' }) }));
+			vi.spyOn(logger, 'info').mockImplementation(() => undefined);
+			vi.spyOn(logger, 'log').mockImplementation(() => undefined);
+		});
+
+		afterEach(() => {
+			vi.unstubAllGlobals();
+			vi.restoreAllMocks();
+		});
+
+		it('replaces the tabs copy with the tabs fix, also when the user declines Helm copies', async () => {
+			await answer(isTabs);
+
+			expect(asked.find(isTabs)).toContain('replaces the tabs helm files you did not change');
+			expect(tree.read(PAGE, 'utf-8')).toContain('<hlm-tabs-list activateOnFocus>');
+			expect(tree.read(COPY, 'utf-8')).toContain("inputs: ['activateOnFocus']");
+		});
+
+		it('leaves the lists and the copy when the user declines the tabs fix and Helm copies', async () => {
+			const page = tree.read(PAGE, 'utf-8');
+
+			await answer(() => false);
+
+			expect(tree.read(PAGE, 'utf-8')).toBe(page);
+			expect(tree.read(COPY, 'utf-8')).toBe(OLD['lib/hlm-tabs-list.ts']);
+			expect(hasAppliedMigration(tree, 'tabs-activation')).toBe(false);
+		});
+
+		it('still reports the lists in the next run when only Helm copies was accepted', async () => {
+			await answer((message) => !isTabs(message));
+
+			expect(tree.read(COPY, 'utf-8')).toContain("inputs: ['activateOnFocus']");
+			const report = await runHealthcheck(tree, tabs2Healthcheck, context.importAlias);
+			expect(report.fixable).toBe(true);
+		});
 	});
 });

@@ -13,7 +13,7 @@ import {
 import { bindsInput, lineOf, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
 import { templateTextsOf } from '../utils/template-text';
 import { elementsOf, type TemplateAncestor } from '../utils/template-tree';
-import { replaceableFiles, scanHelmCopies } from './helm-copies';
+import { replaceableFiles, scanHelmCopies, updateHelmCopies } from './helm-copies';
 import {
 	resolveTabsWrappers,
 	TABS_FOCUS_INPUT,
@@ -251,12 +251,8 @@ export function scanTabs(tree: Tree, always = false, replaced: ReadonlySet<strin
  * Moves the activation mode of every tabs to its list, and records the rewrite as applied unless
  * something needs a manual step. Returns the files it changed and the reports of what is left.
  */
-export function migrateTabsActivation(
-	tree: Tree,
-	always = false,
-	replaced: ReadonlySet<string> = new Set(),
-): { changed: string[]; reports: string[] } {
-	const { visit, files, wrappers } = scanTabs(tree, always, replaced);
+export function migrateTabsActivation(tree: Tree, always = false): { changed: string[]; reports: string[] } {
+	const { visit, files, wrappers } = scanTabs(tree, always);
 	const changed: string[] = [];
 	const reports = wrappers.map(describeTabsWrapper);
 	for (const { file, contents, findings } of files) {
@@ -272,12 +268,12 @@ export function migrateTabsActivation(
 }
 
 /**
- * The 1.x helm copies that the `Helm copies` check replaces in the same run, though components.json does not
- * record them. Read as they are, a 1.x list hides the input this check writes, and its usages wait for a second run.
+ * The 1.x tabs copies that the fix replaces before it writes the lists. The old list ignores `activateOnFocus`,
+ * so the two go together: with the lists alone the tabs would stop selecting on focus without a word.
  */
 async function replacedHelmCopies(tree: Tree, importAlias: string): Promise<ReadonlySet<string>> {
-	const libraries = (await scanHelmCopies(tree, importAlias)) ?? [];
-	return new Set(libraries.flatMap(replaceableFiles).map(({ path }) => path));
+	const tabs = ((await scanHelmCopies(tree, importAlias)) ?? []).filter(({ name }) => name === 'tabs');
+	return new Set(tabs.flatMap(replaceableFiles).map(({ path }) => path));
 }
 
 export const tabs2Healthcheck: Healthcheck = {
@@ -297,9 +293,10 @@ export const tabs2Healthcheck: Healthcheck = {
 		else settleRewrite(tree, REWRITE, files.length + wrappers.length);
 	},
 	async fix(tree, { importAlias }) {
-		migrateTabsActivation(tree, false, await replacedHelmCopies(tree, importAlias));
+		await updateHelmCopies(tree, importAlias, 'tabs');
+		migrateTabsActivation(tree);
 		return true;
 	},
 	prompt:
-		'Would you like to move activationMode to activateOnFocus on the tabs lists, so the tabs keep selecting on focus as in 1.x?',
+		'Would you like to move activationMode to activateOnFocus on the tabs lists, so the tabs keep selecting on focus as in 1.x? It also replaces the tabs helm files you did not change: the 1.x list ignores activateOnFocus.',
 };
