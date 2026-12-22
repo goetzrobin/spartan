@@ -3,6 +3,7 @@ import { brnInitialComboboxState } from './brn-combobox-steps';
 import {
 	BESIDE,
 	CONTEXT,
+	type State,
 	added,
 	after,
 	describeCommand,
@@ -54,5 +55,70 @@ describe('combobox forced mount', () => {
 		expect(describeState(written.state)).not.toContain('autofill=');
 		const later = step(written.state, added(entry('ca', 'Canada')));
 		expect(later.commands.map(describeCommand)).not.toContain('propose Canada none by none');
+	});
+});
+
+describe('combobox autofill while the list renders', () => {
+	const labels: Readonly<Record<string, string>> = { a: 'b', b: 'Bob' };
+	const context = { itemToStringLabel: (value: string) => labels[value] ?? value };
+	const first = added({ ...entry('a', 'b'), value: 'a' });
+	const second = added({ ...entry('b', 'Bob'), value: 'b' });
+	const autofilled = (value: string): State =>
+		step(
+			brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT),
+			{ type: 'hidden-input-autofilled', value, cause: 'input' },
+			context,
+		).state;
+
+	it('leaves a label match waiting until the list has rendered', () => {
+		const waiting = step(autofilled('b'), first, context);
+		expect(waiting.commands).toEqual([]);
+		expect(step(waiting.state, second, context).commands.map(describeCommand)).toEqual(['propose b none by none']);
+	});
+
+	it('tries the labels once the list has rendered', () => {
+		const registered = after(autofilled('bob'), [first, second], context);
+		expect(step(registered, { type: 'list-rendered' }, context).commands.map(describeCommand)).toEqual([
+			'propose b none by none',
+		]);
+	});
+
+	it('waits for the items added to a rendered list to render before it tries their labels', () => {
+		const adding = step(after(autofilled('bob'), [{ type: 'list-rendered' }], context), first, context);
+		expect(adding.commands.map(describeCommand)).toEqual(['await items render']);
+		const added = step(adding.state, second, context);
+		expect(added.commands).toEqual([]);
+		expect(step(added.state, { type: 'added-items-rendered' }, context).commands.map(describeCommand)).toEqual([
+			'propose b none by none',
+		]);
+	});
+
+	it('takes a later value over an earlier label in a rendered list', () => {
+		const adding = after(autofilled('b'), [{ type: 'list-rendered' }, first], context);
+		expect(step(adding, second, context).commands.map(describeCommand)).toEqual(['propose b none by none']);
+	});
+
+	it('waits for the render after the labels changed in a rendered list', () => {
+		const plain = after(
+			autofilled('bob'),
+			[{ type: 'list-rendered' }, first, { type: 'added-items-rendered' }],
+			context,
+		);
+		const relabelled = { itemToStringLabel: (value: string) => (value === 'a' ? 'Bob' : value) };
+		const changed = step(plain, { type: 'labels-changed', entries: [] }, relabelled);
+		expect(changed.commands.map(describeCommand)).toEqual(['await items render']);
+		const better = added({ ...entry('bob', 'Bob'), value: 'bob' });
+		expect(step(changed.state, better, relabelled).commands.map(describeCommand)).toEqual(['propose bob none by none']);
+	});
+
+	it('ignores the render of added items once the list was removed', () => {
+		const events = [{ type: 'list-rendered' }, first, second, { type: 'list-removed' }] as const;
+		const removed = after(autofilled('bob'), events, context);
+		expect(step(removed, { type: 'added-items-rendered' }, context).commands).toEqual([]);
+	});
+
+	it('waits for the next render once the list was removed', () => {
+		const removed = after(autofilled('bob'), [{ type: 'list-rendered' }, { type: 'list-removed' }], context);
+		expect(step(removed, second, context).commands).toEqual([]);
 	});
 });

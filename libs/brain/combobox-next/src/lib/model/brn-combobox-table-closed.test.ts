@@ -89,6 +89,8 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
 			'closed "Banana" value=Banana [a b c d] pending=none forced | - | keep mounted true, propose Cherry none by input',
+		'hidden-input-autofilled/in-collection':
+			'closed "Banana" value=Banana [a b c d] pending=none | - | propose Elderberry none by input',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'closed "" value=Banana [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press by click, focus input',
@@ -104,6 +106,10 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'chip-key-pressed/open': 'same | consumed | focus input, open list-navigation',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',
+		'list-rendered': 'closed "Banana" value=Banana [a b c d] list-rendered | - | -',
+		'list-removed': 'same | - | -',
+		'added-items-rendered': 'same | - | -',
+		'added-items-rendered/label-match': 'same | - | -',
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | report b@1 none, scroll b',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] keyboard | - | report b@1 none, scroll b',
 		'popup-closed': 'same | - | -',
@@ -205,6 +211,8 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
 			'closed "" value=Banana [a b c d] pending=none forced | - | keep mounted true, propose Cherry none by input',
+		'hidden-input-autofilled/in-collection':
+			'closed "" value=Banana [a b c d] pending=none | - | propose Elderberry none by input',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'closed "" value=Banana [a b c d] pending=clear-press | - | input "" clear-press, propose null clear-press by click, focus input',
@@ -220,6 +228,10 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'chip-key-pressed/open': 'same | consumed | focus input, open list-navigation',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',
+		'list-rendered': 'closed "" value=Banana [a b c d] pending=clear-press list-rendered | - | -',
+		'list-removed': 'same | - | -',
+		'added-items-rendered': 'same | - | -',
+		'added-items-rendered/label-match': 'same | - | -',
 		'popup-opened':
 			'open "" value=Banana [a b*@1/none c d] pending=clear-press pointer | - | report b@1 none, scroll b',
 		'popup-opened/keyboard':

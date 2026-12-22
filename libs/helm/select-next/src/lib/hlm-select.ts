@@ -12,6 +12,7 @@ import { provideHlmSelectConfigLayer } from './hlm-select.token';
 			inputs: [
 				'autoComplete',
 				'forceInvalid',
+				'hiddenInputFocusable',
 				'multiple',
 				'highlightItemOnHover',
 				'alignItemWithTrigger',
