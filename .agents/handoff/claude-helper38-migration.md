@@ -1474,6 +1474,156 @@ I found no case where a file is called "by hand" and then changed. These behaved
 - Whether 1.x releases after the two alpha versions kept the same select selectors.
 ```
 
+## Independent review of a9825e6f, unedited
+
+By a new agent. Findings 1 to 5 and the low ones are handled in `8639437f`, which replaces the text matching. Open: 6, on
+brain 2.x only the file with an option of 1.x is found, because `<brn-select>` alone is also an element of 2.0.
+
+localess, migrated again with `a9825e6f`: 78 files are left by hand (53 outside `libs/ui`), the same as before the strict
+rule, and the second run changes nothing. Its own code uses no brain select or collapsible. The build has the same 116
+errors, and 4 more because the scratch brain package is older than `hiddenInputFocusable` of main.
+
+````text
+# Review of a9825e6f
+
+**Verdict: request changes.** Claim 1 fails on templates formatted by Prettier with its default whitespace setting. The fix writes HTML that does not compile, or a select without its portal, and the second run often reports nothing. There is no BLOCKER.
+
+The main cause is older than this commit: tags are matched with `[^>]*` and with closing tags written as one exact string. The commit improves many cases over its parent. But it now applies those patterns to more files, and it turns one loud failure into a silent one.
+
+"Ran" means executed through the health check and its fix on a virtual tree, on `a9825e6f` and on its parent. HTML results were parsed with Angular's `parseTemplate`. Paths are under `libs/cli/src/generators/`.
+
+## HIGH
+
+### 1. Closing tags that Prettier splits over two lines are not converted
+`migrate-brn-select/generator.ts:65, 77, 84`. Ran, on `^1.11.3` and `^2.0.0`.
+
+I ran Prettier with only `singleQuote` set on an ordinary select. It produced:
+
+```html
+<hlm-option [value]="country.isoCode"
+  >{{ country.displayName }} ({{ country.dialCode }})</hlm-option
+>
+```
+
+`<\/hlm-option>` does not match `</hlm-option\n>`. There are three outcomes:
+
+| Split tag | Result | Second run | Regression |
+|---|---|---|---|
+| `</hlm-option` | `<hlm-select-item …>…</hlm-option\n>`, parse error "Unexpected closing tag" | 0 issues | Same as parent inside `<brn-select>`. **New** for option-only files, which the parent left alone |
+| `</hlm-select-content` | Options converted, but no `*hlmSelectPortal` and no group. It parses without error | 0 issues | **Yes.** The parent's output failed to parse, so the user saw it |
+| `</brn-select` | Import removed and options converted, but `<brn-select>` stays and its placeholder is not moved | `^1.x`: 1 issue by hand. `^2.x`: 0 issues | Same broken output in the parent |
+
+- **Consequence of row 2:** from reading the helm select, `hlmSelectPortal` carries the `BrnPopoverContent` directive. Without it the content is most likely rendered in place all the time. I did not run this in a browser.
+- **Expected:** allow `\s*` before `>` in every closing tag. If a start tag has no matching end tag, leave the whole file to a person.
+
+## MEDIUM
+
+### 2. A mention of `<hlm-select-content>` in a comment breaks the real one
+`migrate-brn-select/generator.ts:77`. Ran, both majors. **Regression.**
+
+Input: ``/** Shows the countries in a `<hlm-select-content>`. */`` above a component with an inline 1.x select. The HTML form `<!-- <hlm-select-content class="old"> -->` does the same.
+
+- **What happens:** the match runs from the comment to the real closing tag. The comment gets the portal and the opening group. The real content gets only `</hlm-select-group>`, which is a parse error. The second run finds 0 issues.
+- **Parent:** it changed the comment too, but converted the real content correctly.
+- **Related, not a regression:** a comment that mentions `<brn-select>` leaves the real root as `<brn-select …>…</hlm-select>`.
+- **Expected:** comments do not take part in the matching.
+
+### 3. `>` inside an attribute of the content breaks the template, and can add a second portal
+`migrate-brn-select/generator.ts:77-81`. Ran, both majors. Not a regression.
+
+- `<hlm-select-content [class.big]="items.length > 5">` becomes `… [class.big]="items.length >\n<hlm-select-group> 5">`, a parse error. The second run finds 0 issues.
+- With `*hlmSelectPortal` after that attribute, the check at line 79 does not see it and a second `*hlmSelectPortal` is written. Claim 1 says this never happens.
+- `<ng-template hlmSelectPortal><hlm-select-content>` also gets a second portal, and that one parses without error.
+- **Expected:** match attributes with quotes in mind, such as `(?:"[^"]*"|'[^']*'|[^>"'])*`, or use the Angular parser.
+
+### 4. The placeholder is lost or wrong, without an error
+`migrate-brn-select/generator.ts:67-73`. Ran. Not a regression for `<brn-select>`; the same code now also runs on `<hlm-select>`.
+
+| Input | Result |
+|---|---|
+| `placeholder="Pick"` with `<hlm-select-value class="x" />` | Removed from the root, written nowhere |
+| `i18n-placeholder="@@pick" placeholder="Pick"` | The value shows `@@pick` |
+| `placeholder="Pick" i18n-placeholder="@@pick"` | The text moves, the translation marker stays on the root |
+| `[disabled]="n > 3" placeholder="Pick"`, or single quotes | Stays on `<hlm-select>`, which has no such input |
+
+**Expected:** move it to a value element with any attributes, or leave the file to a person.
+
+### 5. A template in a quoted string gets a real line break
+`migrate-brn-select/generator.ts:81`. Ran. Not a regression for `<brn-select>`. **New** for files that only have `<hlm-select>` or a content with options.
+
+Input: `template: '<brn-select><hlm-select-content>…'` in single or double quotes. The replacement contains `\n`, so the TypeScript string is not closed and the file does not compile. **Expected:** no line breaks in the replacement.
+
+### 6. On `^2.x`, only the child with the options is converted, and the parent is never reported
+`migrate-brn-select/generator.ts:35-43`. Ran. **New behaviour.**
+
+Input: component A has `<brn-select><hlm-select-content><app-opts /></hlm-select-content></brn-select>`, and `app-opts` has the `<hlm-option>` elements.
+
+- **What happens:** only `app-opts` is reported and converted. A keeps `<brn-select>` and its brain import, and neither run mentions it. On `^1.x` both files convert correctly.
+- **More generally on `^2.x`:** a file partly converted by finding 1 has lost its only 1.x marker, so it is not reported again.
+- **Expected:** `<brn-select` also marks a file as 1.x, if 2.0 never had that element.
+
+## LOW
+
+All ran.
+
+- **Nested selects are worse than before in one form.** `<hlm-select>…<brn-select>…</brn-select></hlm-select>` leaves the inner root as `<brn-select>`, with its import gone. The parent converted it. A `<hlm-select />` before a `<brn-select>` does the same if a later `</hlm-select>` exists. Regression (`generator.ts:65`). A select inside another select's content is broken in both versions.
+- **Scroll parts are missed.** `<hlm-select-scroll-up/>` without the space, or with a closing tag, stays and is not reported on the second run (`generator.ts:85-86`). Not a regression.
+- **An existing `<hlm-select-group>` is wrapped in a second one.** This nests two `role="group"` elements, and the outer one has no label. Not a regression.
+- **`*ngIf` on the content** gives two structural directives on one element, a compile error. Not a regression.
+- **Claim 3 has gaps through indirection** (`brain-parts-served.ts:33-35`). `const DIRS = [BrnCollapsible]` used as `hostDirectives: DIRS` is converted to `HlmCollapsibleImports`. So is `[BrnCollapsible] as Type<unknown>[]`.
+- **Quoted and computed keys.** `'templateUrl': './v.html'`, where the names differ and another file needs brain, converts the import and leaves the template (`templateFilesOf` in `code-of-1x.ts`). `['template']: VIEW` is not seen as opaque (`component-parts.ts:22`).
+- **`$$` in a placeholder** becomes `$`, because it is used as a replacement string.
+
+## Answers
+
+**(a) Can the claims be broken?**
+
+1. **Yes**, by findings 1 to 6. These parts hold: `<brn-select-value>`, `<brn-select-content>` and `<brn-select />` are left whole. The documented form converts correctly, also with multi-line start tags and several selects in one file.
+2. **Holds in every case I ran.** No file was still called fixable after the fix. The opposite problem exists: broken files that are no longer reported.
+3. **Holds for the direct forms** (`hostDirectives`, also in object form, typed lists, interpolated, concatenated, shorthand, non-literal `templateUrl`, spread). It fails only for the indirect forms under LOW.
+4. **Holds.** I used 3,000 components with 3,000 templates, 600 of them with a select and a collapsible. Timings are single runs on a shared machine:
+
+| Check | Detect, now / parent | Fix, now / parent |
+|---|---|---|
+| Select, `^1.x` | 1.3 s / 2.2 s | 1.1 s / 2.1 s |
+| Select, `^2.x` | 1.2 s / 2.1 s | 1.2 s / 2.5 s |
+| Collapsible, `^1.x` | 1.6 s / 2.1 s | 1.8 s / 2.5 s |
+
+**(b) What regressed?**
+- Finding 2.
+- The silent missing portal in finding 1.
+- The nested form under LOW.
+- Files with only options, or only `<hlm-select>`, are now changed, so they meet findings 1, 3, 4 and 5 for the first time.
+
+No difference from the parent, right or wrong: `>` in attributes, classes and bindings on the content, multi-line start tags, existing groups, and placeholder forms on `<brn-select>`.
+
+Better than the parent: a file that mixes new and old selects no longer gets a second portal, and the placeholder of an `<hlm-select>` is moved.
+
+**(c) Do the tests prove it?** Partly. I ran 25 mutations against the `code-of-1x*`, `migrate-brn-select` and `migrate-collapsible` specs; 17 were caught. These 8 survived:
+
+- `(?![\w-])` removed after `(brn|hlm)-select`
+- `(?![\w-])` removed after `hlm-select-content`
+- the scroll parts removed from `CHANGED`
+- the removal of `<hlm-select-scroll-up />` dropped
+- the early return when nothing in `CHANGED` matches dropped
+- the skip of helm select files in `selectFilesOf1x` dropped
+- the `as` unwrapping in `arrayAround` dropped
+- the check for a template file that cannot be found (`url === undefined`) dropped
+
+No test parses the converted template, and none has a split closing tag, a `>` in an attribute, or a comment. Running `parseTemplate` on each result would have caught most of findings 1 to 3.
+
+## Not checked
+
+- Rendering in a browser, or compiling converted code against the real helm library.
+- Real 1.x applications. The repository history here is shallow, so I wrote the templates by hand from the 1.x forms in the specs.
+- The toggle fix, beyond reading the shared code.
+- The formatting step (`formatFiles`) after the generator.
+- Regex time on very large or malformed single files.
+- The full CI steps (lint, typecheck, build).
+
+Both worktrees and their symlinks are removed. Nothing was changed in the main checkout.
+````
+
 ## Next
 
 1. A decision about the second built app, see State.
