@@ -79,4 +79,30 @@ describe('buildDependencyArray', () => {
 		expect(deps['@spartan-ng/brain']).toBe(getCliPackageVersion());
 		expect(valid(deps['@spartan-ng/brain'])).not.toBeNull();
 	});
+
+	it.each([
+		['2.0.0', 'tooltip', true],
+		['^2.1.0', 'dropdown-menu', true],
+		['2.0.0', 'tabs', false],
+		['1.11.3', 'tooltip', false],
+	])('with the CLI on %s, adds floating-ui for %s: %s', (version, name, added) => {
+		updateJson(tree, 'package.json', (json) => ({ ...json, devDependencies: { '@spartan-ng/cli': version } }));
+
+		const deps = buildDependencyArray(tree, { ...carouselOptions, name }, '^21.0.0');
+
+		expect('@floating-ui/dom' in deps).toBe(added);
+	});
+
+	it.each([
+		['9999.0.0-smoke.1', true],
+		['^2.0.0', true],
+		['^1.11.3', false],
+	])('goes by brain %s of the workspace, not by the one a library names: %s', (brain, added) => {
+		updateJson(tree, 'package.json', (json) => ({ ...json, dependencies: { '@spartan-ng/brain': brain } }));
+		const peerDependencies = { '@spartan-ng/brain': '1.11.3' };
+
+		const deps = buildDependencyArray(tree, { ...carouselOptions, name: 'select', peerDependencies }, '^21.0.0');
+
+		expect('@floating-ui/dom' in deps).toBe(added);
+	});
 });

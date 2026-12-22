@@ -1,11 +1,11 @@
-import { visitNotIgnoredFiles } from '@nx/devkit';
-import migrateMenuGenerator, { ignoreMenuFiles } from '../../migrate-menu/generator';
+import migrateMenuGenerator, { ignoreMenuFiles, menuOnlyIn1x } from '../../migrate-menu/generator';
 import { HealthcheckSeverity, type Healthcheck } from '../healthchecks';
+import { visitCodeOf1x } from '../utils/code-of-1x';
 
 export const helmMenuHealthcheck: Healthcheck = {
 	name: 'Helm Menu',
 	async detect(tree, failure, _, { importAlias }) {
-		visitNotIgnoredFiles(tree, '/', (file) => {
+		visitCodeOf1x(tree, menuOnlyIn1x(importAlias), (file) => {
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
 			}
