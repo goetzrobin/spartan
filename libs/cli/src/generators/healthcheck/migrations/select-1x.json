@@ -78,6 +78,16 @@
 			"note": "The trigger is your own button, so its attributes and events need no input. The chevron is a part of its own."
 		},
 		{
+			"id": "root-id",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "an id on the root is the id of that element",
+			"to": "an id on the root is the id of the trigger, and the root element has none",
+			"by": "agent",
+			"step": "Where a stylesheet, a script or a test finds the select by an id on brnSelect or hlm-select, use a class or a data attribute instead. A <label for> with that id now names the trigger, so a separate id for the trigger can go.",
+			"note": "As in Base UI, where the root renders no element. An id on the trigger itself wins over the id of the root."
+		},
+		{
 			"id": "helm-trigger-button-id",
 			"kind": "input",
 			"lib": "helm",
@@ -173,7 +183,7 @@
 			"to": "brnSelectScrollUpArrow, class BrnSelectScrollUpArrow",
 			"by": "script",
 			"step": "Rename the attribute and the class.",
-			"note": "Renamed."
+			"note": "Renamed. It is the arrow at the edge of the list, and the name now matches Base UI's Select.ScrollUpArrow."
 		},
 		{
 			"id": "helm-scroll-up",
@@ -193,7 +203,7 @@
 			"to": "brnSelectScrollDownArrow, class BrnSelectScrollDownArrow",
 			"by": "script",
 			"step": "Rename the attribute and the class.",
-			"note": "Renamed."
+			"note": "Renamed. It is the arrow at the edge of the list, and the name now matches Base UI's Select.ScrollDownArrow."
 		},
 		{
 			"id": "helm-scroll-down",
@@ -315,7 +325,7 @@
 			"from": "<hlm-select-values-content>, hlmSelectValuesContent",
 			"to": "class=\"flex gap-2\" on an element of your own",
 			"by": "agent",
-			"step": "Replace <hlm-select-values-content> with <span class=\"flex gap-2\"> inside the value of the row values-template.",
+			"step": "Replace <hlm-select-values-content> with <span class=\"flex gap-2\"> inside the content of <hlm-select-value>.",
 			"note": "It laid out the values in a row with a gap.",
 			"aliases": ["HlmSelectValuesContent"]
 		},
@@ -473,8 +483,8 @@
 			"from": "scrollStrategy",
 			"to": "modal",
 			"by": "agent",
-			"step": "Remove scrollStrategy for a block strategy: that is the default. For a page that keeps scrolling, set [modal]=\"false\"; the popup follows the trigger.",
-			"note": "A select is modal by default, which locks page scrolling while it is open."
+			"step": "Remove scrollStrategy for a block strategy: the page cannot scroll behind an open select, except after a touch. For a page that keeps scrolling, set [modal]=\"false\" and [alignItemWithTrigger]=\"false\" on the root; the popup follows the trigger. For 'close', set the same two inputs and provide scrollBehavior: 'close' with provideHlmSelectConfig, or with provideBrnPopoverConfig for the brain select.",
+			"note": "A select is modal by default, which locks page scrolling while it is open. A popup that opens over its trigger locks it as well, also in a non-modal select. After a touch the page is locked only when the popup is about as wide as the screen; otherwise it scrolls and the popup follows the trigger. The root has no input for scrollBehavior; it comes from the config."
 		},
 		{
 			"id": "align-item-with-trigger",
@@ -490,9 +500,9 @@
 			"kind": "behaviour",
 			"lib": "both",
 			"from": "the page behind an open select stays usable",
-			"to": "an open select makes the rest of the page inert and locks its scrolling",
+			"to": "an open select covers the rest of the page, so a click there only closes it, and locks its scrolling",
 			"by": "notice",
-			"note": "As Base UI. Set [modal]=\"false\" on the root for the 1.x behaviour."
+			"note": "As Base UI. For the 1.x behaviour set both [modal]=\"false\" and [alignItemWithTrigger]=\"false\" on the root: a popup that opens over its trigger locks page scrolling even in a non-modal select. After a touch the page is locked only when the popup is about as wide as the screen."
 		},
 		{
 			"id": "drag-to-select",
