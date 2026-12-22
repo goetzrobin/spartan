@@ -241,6 +241,16 @@ export function brnCalendarMonthPosition<D>(
 	return position === -1 ? null : position;
 }
 
+export function brnCalendarMonthsOfYear<D>(
+	dates: BrnCalendarDates<D>,
+	first: D,
+): readonly Pick<BrnCalendarMonthOption<D>, 'value' | 'month'>[] {
+	return Array.from({ length: dates.monthsInYear(first) }, (_, value) => ({
+		value,
+		month: brnCalendarMonthStart(dates, dates.set(first, { month: value })),
+	})).filter(({ value, month }) => dates.getMonth(month) === value);
+}
+
 export function brnCalendarMonthOptions<D>(
 	context: BrnCalendarContext<D>,
 	shown: D,
@@ -248,15 +258,12 @@ export function brnCalendarMonthOptions<D>(
 	const { dates } = context;
 	const first = brnCalendarMonthStart(dates, shown);
 	const current = dates.getMonth(first);
-	return Array.from({ length: dates.monthsInYear(first) }, (_, value) => {
-		const month = brnCalendarMonthStart(dates, dates.set(first, { month: value }));
-		return {
-			value,
-			month,
-			selected: value === current,
-			disabled: dates.getMonth(month) !== value || brnCalendarMonthOutOfRange(context, month),
-		};
-	});
+	return brnCalendarMonthsOfYear(dates, first).map(({ value, month }) => ({
+		value,
+		month,
+		selected: value === current,
+		disabled: brnCalendarMonthOutOfRange(context, month),
+	}));
 }
 
 export function brnCalendarYearOptions<D>(

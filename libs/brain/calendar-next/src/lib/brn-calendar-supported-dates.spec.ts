@@ -135,6 +135,34 @@ describe('the months of a date adapter with a first and a last date', () => {
 			'1924-08-03',
 			'2077-11-15',
 		]);
+		const nextMonth = hijri.add(FIRST, { months: 1 });
+		const nextYear = hijri.add(FIRST, { years: 1 });
+		expect([reached(nextMonth, 'PageUp'), reached(nextYear, 'PageUp', ['Shift'])]).toEqual([iso(FIRST), iso(FIRST)]);
+		expect([reached(nextMonth, 'PageUp', [], weekend), reached(nextYear, 'PageUp', ['Shift'], weekend)]).toEqual([
+			'1924-08-03',
+			'1924-08-03',
+		]);
+	});
+
+	it('are where the page keys end from the month or year before a closed last date', () => {
+		const last = utc(2077, 11, 1);
+		const dates: BrnDateAdapter<Date> = Object.assign(Object.create(hijri), {
+			supportedDates: () => ({ first: FIRST, last }),
+		});
+		const limited = calendarContext({
+			dates,
+			today: last,
+			dateDisabled: { dayOfWeek: [last.getUTCDay()] },
+			...brnCalendarReachOf(dates, null, null),
+		});
+		const reached = (from: Date, shift: readonly 'Shift'[]): string => {
+			const move = brnCalendarKeyMove(limited, 'PageDown', shift, from, 'ltr');
+			return iso(move === null ? null : brnCalendarResolve(move.limits, move.target, move.step));
+		};
+		expect([
+			reached(hijri.subtract(last, { months: 1 }), []),
+			reached(hijri.subtract(last, { years: 1 }), ['Shift']),
+		]).toEqual(['2077-10-31', '2077-10-31']);
 	});
 
 	it('end the pages of the month view and of the year view', () => {
@@ -289,12 +317,14 @@ describe('a calendar at the first and the last date of its date adapter', () => 
 
 describe('a calendar whose date adapter begins and ends inside a month', () => {
 	const native = new BrnNativeDateAdapter();
-	const held = (date: Date): Date =>
-		date < at(2025, 8, 15) ? at(2025, 8, 15) : date > at(2025, 8, 20) ? at(2025, 8, 20) : date;
-	const limited: BrnDateAdapter<Date> = Object.assign(Object.create(native), {
-		supportedDates: () => ({ first: at(2025, 8, 15), last: at(2025, 8, 20) }),
-		set: (date: Date, values: BrnDateUnits) => held(native.set(date, values)),
-	});
+	const between = (first: Date, last: Date): BrnDateAdapter<Date> => {
+		const held = (date: Date): Date => (date < first ? first : date > last ? last : date);
+		return Object.assign(Object.create(native), {
+			supportedDates: () => ({ first, last }),
+			set: (date: Date, values: BrnDateUnits) => held(native.set(date, values)),
+		});
+	};
+	const limited = between(at(2025, 8, 15), at(2025, 8, 20));
 	const rows = (): number | undefined => grids()[0]?.querySelectorAll('tbody tr').length;
 
 	beforeEach(() => {
@@ -309,17 +339,25 @@ describe('a calendar whose date adapter begins and ends inside a month', () => {
 		expect(rows()).toBe(2);
 	});
 
-	it('offers each month once in the month view and in the month select', () => {
+	it('offers only the months it has in the month view and in the month select', () => {
 		const reach = calendarContext({
 			dates: limited,
 			today: at(2025, 8, 17),
 			...brnCalendarReachOf(limited, null, null),
 		});
 		const cells = brnCalendarMonthCells(reach, at(2025, 8, 17), at(2025, 8, 17));
-		expect(cells.filter(({ disabled }) => !disabled).map(({ value }) => value)).toEqual([7]);
+		expect(cells.map(({ value, disabled, tabStop }) => [value, disabled, tabStop])).toEqual([[7, false, true]]);
 		expect(cells.filter(({ selected, today }) => selected || today).map(({ value }) => value)).toEqual([7]);
 		const options = brnCalendarMonthOptions(reach, at(2025, 8, 17));
-		expect(options.filter(({ disabled }) => !disabled).map(({ value }) => value)).toEqual([7]);
+		expect(options.map(({ value, disabled }) => [value, disabled])).toEqual([[7, false]]);
+	});
+
+	it('keeps the tab stop on the month of the cursor when the months before the first are missing', () => {
+		const dates = between(at(2025, 6, 15), at(2025, 10, 20));
+		const reach = calendarContext({ dates, today: at(2025, 8, 17), ...brnCalendarReachOf(dates, null, null) });
+		const cells = brnCalendarMonthCells(reach, at(2025, 6, 17), at(2025, 8, 17));
+		expect(cells.map(({ value }) => value)).toEqual([5, 6, 7, 8, 9]);
+		expect(cells.filter(({ tabStop }) => tabStop).map(({ value }) => value)).toEqual([7]);
 	});
 
 	it('still fills six rows with fixed weeks, from the row of the first date', () => {

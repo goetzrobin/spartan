@@ -4,6 +4,7 @@ import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
+	brnCalendarSameDay,
 	brnCalendarSameMonth,
 	brnCalendarShiftDays,
 	brnCalendarShiftMonths,
@@ -41,16 +42,26 @@ function homeEndEnd<D>(context: BrnCalendarContext<D>, date: D): D {
 	}
 }
 
-function shiftedMonths<D>({ dates, supported }: BrnCalendarContext<D>, date: D, step: BrnCalendarSearchStep): D {
-	const target = brnCalendarShiftMonths(dates, date, step);
-	if (supported === null || !brnCalendarSameMonth(dates, target, date)) return target;
-	return brnCalendarShiftDays(dates, step < 0 ? supported.first : supported.last, step);
+function endedAt<D>(
+	{ dates, supported }: BrnCalendarContext<D>,
+	target: D,
+	missed: boolean,
+	step: BrnCalendarSearchStep,
+): D {
+	if (supported === null) return target;
+	const end = step < 0 ? supported.first : supported.last;
+	return missed || brnCalendarSameDay(dates, target, end) ? brnCalendarShiftDays(dates, end, step) : target;
 }
 
-function shiftedYears<D>({ dates, supported }: BrnCalendarContext<D>, date: D, step: BrnCalendarSearchStep): D {
+function shiftedMonths<D>(context: BrnCalendarContext<D>, date: D, step: BrnCalendarSearchStep): D {
+	const target = brnCalendarShiftMonths(context.dates, date, step);
+	return endedAt(context, target, brnCalendarSameMonth(context.dates, target, date), step);
+}
+
+function shiftedYears<D>(context: BrnCalendarContext<D>, date: D, step: BrnCalendarSearchStep): D {
+	const { dates } = context;
 	const target = brnCalendarShiftYears(dates, date, step);
-	if (supported === null || dates.getYear(target) === dates.getYear(date) + step) return target;
-	return brnCalendarShiftDays(dates, step < 0 ? supported.first : supported.last, step);
+	return endedAt(context, target, dates.getYear(target) !== dates.getYear(date) + step, step);
 }
 
 function shiftedKeyMove<D>(

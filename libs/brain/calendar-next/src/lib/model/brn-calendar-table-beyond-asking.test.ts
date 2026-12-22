@@ -343,6 +343,8 @@ export const BRN_CALENDAR_TABLE_BEYOND_ASKING: Record<CalendarColumn, string> = 
 		'beyond-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 on 2026-06-02 | ignored | []',
 	'key-pressed/enter-held-with-shift':
 		'beyond-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 on 2026-06-02 | ignored | [{"type":"prevent-default","cause":"key"}]',
+	'key-pressed/space-held-with-shift':
+		'beyond-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 on 2026-06-02 | ignored | [{"type":"prevent-default","cause":"key"}]',
 	'cell-key-pressed/enter-held-with-shift':
 		'beyond-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 on 2026-06-02 | ignored | []',
 	'key-pressed/enter-held':

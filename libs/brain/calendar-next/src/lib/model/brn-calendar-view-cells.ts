@@ -2,7 +2,7 @@ import { brnCalendarSupports } from './brn-calendar-availability';
 import { brnCalendarInYear, brnCalendarMonthStart, brnCalendarSameMonth } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarState, BrnCalendarView } from './brn-calendar-model';
 import { type BrnCalendarPlace } from './brn-calendar-place';
-import { brnCalendarMonthOutOfRange, brnCalendarYearOutOfRange } from './brn-calendar-views';
+import { brnCalendarMonthOutOfRange, brnCalendarMonthsOfYear, brnCalendarYearOutOfRange } from './brn-calendar-views';
 
 export const BRN_CALENDAR_YEARS_PER_PAGE = 12;
 export const BRN_CALENDAR_VIEW_COLUMNS = 4;
@@ -56,8 +56,9 @@ export function brnCalendarYearPage<D>(context: BrnCalendarContext<D>, date: D):
 }
 
 function withTabStop<D>(entries: readonly Entry<D>[], cursor: number): readonly BrnCalendarViewCell<D>[] {
-	const stop = entries[cursor]?.disabled === false ? cursor : entries.findIndex((entry) => !entry.disabled);
-	return entries.map((entry, index) => ({ ...entry, tabStop: index === stop }));
+	const open = entries.filter((entry) => !entry.disabled);
+	const stop = open.find((entry) => entry.value === cursor) ?? open[0];
+	return entries.map((entry) => ({ ...entry, tabStop: entry === stop }));
 }
 
 export function brnCalendarMonthCells<D>(
@@ -68,15 +69,13 @@ export function brnCalendarMonthCells<D>(
 	const { dates } = context;
 	const first = brnCalendarMonthStart(dates, cursor);
 	const shown = brnCalendarSupports(context, context.today);
-	const entries = Array.from({ length: dates.monthsInYear(first) }, (_, value): Entry<D> => {
-		const date = brnCalendarMonthStart(dates, dates.set(first, { month: value }));
-		const exists = dates.getMonth(date) === value;
+	const entries = brnCalendarMonthsOfYear(dates, first).map(({ value, month: date }): Entry<D> => {
 		return {
 			date,
 			value,
-			selected: exists && brnCalendarSameMonth(dates, date, focused),
-			today: exists && shown && brnCalendarSameMonth(dates, date, context.today),
-			disabled: !exists || brnCalendarMonthOutOfRange(context, date),
+			selected: brnCalendarSameMonth(dates, date, focused),
+			today: shown && brnCalendarSameMonth(dates, date, context.today),
+			disabled: brnCalendarMonthOutOfRange(context, date),
 		};
 	});
 	return withTabStop(entries, dates.getMonth(first));
@@ -102,7 +101,7 @@ export function brnCalendarYearCells<D>(
 			disabled: dates.getYear(date) !== value || brnCalendarYearOutOfRange(context, date),
 		};
 	});
-	return withTabStop(entries, dates.getYear(first) - page.start);
+	return withTabStop(entries, dates.getYear(first));
 }
 
 export function brnCalendarViewCells<D>(
