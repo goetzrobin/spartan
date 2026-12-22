@@ -31,8 +31,11 @@ describe('HlmCombobox root id', () => {
 		fixture.destroy();
 	});
 
-	it('gives the id to the input only', () => {
+	it('gives a plain id to the input only', () => {
 		expect(ownersOf('plain')).toEqual(['plain']);
+	});
+
+	it('passes a bound id through the helm root to the input', () => {
 		expect(ownersOf('first')).toEqual(['bound']);
 	});
 });

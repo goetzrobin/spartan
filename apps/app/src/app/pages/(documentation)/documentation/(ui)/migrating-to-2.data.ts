@@ -1282,10 +1282,10 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'behaviour',
 				lib: 'both',
 				from: 'An `id` on the combobox root stays on the root element',
-				to: 'An `id` on the combobox root becomes the id of the control: the input, or the trigger when the input is inside the popup',
+				to: 'An `id` on the combobox root becomes the id of the control: the input, or the trigger when the input is inside the popup. A control with its own `id` keeps that one',
 				by: 'agent',
-				note: 'The id names the control, because a `<label for>` with that id must find it, as in Base UI. The root element itself has no id.',
-				step: 'Where a style, a script or a test finds the root element by its id, use a class or a `data-` attribute on the root instead.',
+				note: 'The id names the control, because a `<label for>` with that id must find it, as in Base UI. The root element itself has no id. The control keeps the first id it gets: a later change of a bound `[id]` does not reach it.',
+				step: 'Where a style, a script or a test finds the root element by its id, use a class or a `data-` attribute on the root instead. Where a bound `[id]` changes while the combobox is on the page, bind a fixed id.',
 			},
 			{
 				id: 'close-on-trigger-click-removed',
@@ -1305,7 +1305,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'BrnComboboxConfig',
 				by: 'agent',
 				note: 'The type has no type parameter any more, and some keys changed.',
-				step: 'Drop the type argument (`BrnComboboxConfig<T>` becomes `BrnComboboxConfig`) and check each key you set against the keys of the new type.',
+				step: 'Drop the type argument (`BrnComboboxConfig<T>` becomes `BrnComboboxConfig`) and check the keys you set: `filter` takes other arguments, and `filterOptions`, `itemToString`, `closeOnSelect` and `isSingleValuePresent` are gone.',
 			},
 			{
 				id: 'sym-provide-config',
@@ -1315,7 +1315,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'provideBrnComboboxConfig',
 				by: 'agent',
 				note: 'Same name. It takes the keys of 2.0, and a nested config now inherits each key it does not set. With helm, `provideHlmComboboxConfig` also takes the popup placement (`align`, `sideOffset`, ...).',
-				step: 'Drop the type argument (`provideBrnComboboxConfig<T>(...)` becomes `provideBrnComboboxConfig(...)`), keep the provider and check each key you set against the keys of the new type.',
+				step: 'Drop the type argument (`provideBrnComboboxConfig<T>(...)` becomes `provideBrnComboboxConfig(...)`), keep the provider and check the keys you set: `filter` takes other arguments, and `filterOptions`, `itemToString`, `closeOnSelect` and `isSingleValuePresent` are gone.',
 			},
 			{
 				id: 'sym-inject-config',

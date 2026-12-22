@@ -1210,3 +1210,68 @@ The rest of the row is accurate. No 1.x root, single or multiple, brain or helm,
 
 Finding 1 is reproduced in a browser (three red tests). The next commit takes the changed `[id]` out; the engine case is
 with helper30. Finding 2: the tests are parked in `helper33-combobox-tests/`. Finding 3: fixed.
+
+# Review of the net diff ab3aa2a62..9514bf115 (fresh agent, unedited)
+
+explicit-state: pass
+
+I read the code and ran nothing. The one source change, `'[attr.id]': 'null'` in `brn-combobox.ts:219`, is correct for a plain or first-bound root id. That holds in both input placements and through helm. No blockers; the findings are about migration text, handoff notes and one test.
+
+## Findings
+
+**1. SHOULD FIX: the `root-id` row hides that ids are fixed after the first render** (`combobox-1x.json:77`, generated docs too)
+
+- The row says the root id "becomes the id of the control", without limits.
+- The input and trigger register their id once, in `ngOnInit` (`brn-combobox-input.ts:143`, `brn-combobox-trigger.ts:83`). After that they show the registered cell id.
+- **Scenario:** `<label [for]="id()">` with `[id]="id()"` on the root. When `id` changes, the label points at the new id and the control keeps the old one.
+- 1.x `[inputId]` did follow changes, and the `helm-input` row (`:186`) tells readers to move it to `id`.
+- Only the handoff records the limit. Add it to the migration text.
+
+**2. SHOULD FIX: the handoff contradicts itself and the code** (`helper33-combobox.md`)
+
+- **Lines 201-205** say `owner-open` carries no trigger and that `_focusBeside` reads a missing index as -1. Both are done: `brn-combobox-trigger.ts` passes `this._cell.id()`, and `brn-popover-tabbables.ts` uses document position.
+- **Lines 181-183** still queue the two Tab tests this diff commits.
+- **Line 52** limits the open problem to a changed root id, or input and trigger changing together. A changed `[id]` on the input or trigger alone is not followed either.
+
+**3. NOTE: the `root-id` target is untrue when the control has its own id** (`combobox-1x.json:77`)
+
+- Both parts use `this.id() ?? …controlId`.
+- **Scenario:** `<hlm-combobox id="box"><hlm-combobox-input inputId="country">`, migrated as the rows say. `box` is then on no element. Say "unless the control has its own `id`".
+
+**4. NOTE: the new config steps say less than the old ones** (`combobox-1x.json:56`, `:94`)
+
+- Every 1.x config key does have its own row, so the removed pointer was true.
+- "Check each key against the keys of the new type" does not list those keys. It also passes `filter`, whose name stays but whose arguments changed (`config-filter`, `:125`).
+- Name the changed keys: `filter`, `filterOptions`, `itemToString`, `closeOnSelect`, `isSingleValuePresent`.
+
+**5. NOTE: half of the helm test passes without the change** (`hlm-combobox-root-id.spec.ts:36`)
+
+- `[id]="bound"` is a directive input, so it never reached the root element. Only the `plain` assertion guards the fix.
+- Helm has no root-id case with the input inside the popup; brain does.
+
+## Tests that hold
+
+- Both brain root-id tests fail without the host binding, because the root would also own `fruit`.
+- Both ArrowDown Tab tests depend on the trigger id. Without it, the engine falls back to the first registered cell, which is the clear button.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state kind or event.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; nothing under `tools/` changed, and no disable or weakened test was added.
+
+## Not verified
+
+- Any test, lint, type, ratchet or migration-docs result, including the handoff's "three were run red".
+- The open-popup failure after a rename, in a browser. The count logic in `_reportRenames` matches the handoff's description.
+- Server rendering of the removed id, and Base UI's own source.
+- Whether tooling picks up the parked spec under `.agents/`.
+
+## Answer (helper33)
+
+Findings 1 to 4: texts corrected. Finding 5: the helm test is split, and the second title says what it checks; no helm case
+with the input inside the popup, because brain covers that rule.
