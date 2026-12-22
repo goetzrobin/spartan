@@ -23,3 +23,25 @@ export function brnTabbables(root: ParentNode): HTMLElement[] {
 	);
 	return candidates.filter((element) => tabbableRadio(element, candidates));
 }
+
+function follows(element: Element, later: Element): boolean {
+	return (element.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
+function nearest(anchor: Element, step: 1 | -1, order: readonly HTMLElement[]): HTMLElement | null {
+	if (!anchor.isConnected) return null;
+	if (step === 1) return order.find((element) => follows(anchor, element)) ?? null;
+	return order.filter((element) => follows(element, anchor)).at(-1) ?? null;
+}
+
+export function brnTabbableBeside(anchor: Element, step: 1 | -1, skipped: Element | null): HTMLElement | null {
+	const root = anchor.getRootNode();
+	const shadow = root instanceof ShadowRoot ? root : null;
+	const order = brnTabbables(shadow ?? anchor.ownerDocument).filter(
+		(element) => !skipped?.contains(element) && element.checkVisibility({ visibilityProperty: true }),
+	);
+	const near = nearest(anchor, step, order);
+	if (near !== null) return near;
+	if (shadow !== null) return brnTabbableBeside(shadow.host, step, skipped);
+	return order.at(step === 1 ? 0 : -1) ?? null;
+}

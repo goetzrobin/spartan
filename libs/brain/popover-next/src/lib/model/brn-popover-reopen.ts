@@ -26,6 +26,17 @@ export function brnReopen(
 	return { state: opened, commands, ...brnAsked(request) };
 }
 
-export function brnAskToReopen(state: ClosingState, owner: BrnPopoverOwner, request: BrnPopoverChange): BrnPopoverStep {
+function brnAskToReopen(state: ClosingState, owner: BrnPopoverOwner, request: BrnPopoverChange): BrnPopoverStep {
 	return { state: { ...state, openRequested: owner, pressed: null }, commands: [], ...brnAsked(request) };
+}
+
+export function brnAskOrReopen(
+	state: ClosingState,
+	owner: BrnPopoverOwner,
+	request: BrnPopoverChange,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	return context.controlled
+		? brnAskToReopen(state, owner, request)
+		: brnReopen(state, owner, context, request, 'impatient');
 }

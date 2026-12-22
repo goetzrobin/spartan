@@ -46,7 +46,13 @@ const blurElsewhere: BrnPopoverEvent = {
 	via: 'focus',
 	to: { kind: 'elsewhere' },
 };
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+const press: BrnPopoverEvent = {
+	type: 'trigger-press',
+	trigger: T1,
+	input: 'mouse',
+	action: 'activate',
+	release: 'consumed',
+};
 
 function run(context: BrnPopoverContext, events: readonly BrnPopoverEvent[]) {
 	const steps: BrnPopoverStep[] = [];

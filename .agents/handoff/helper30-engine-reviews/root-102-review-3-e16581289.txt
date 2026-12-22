@@ -1,0 +1,115 @@
+explicit-state: changes needed
+
+Reviewed e16581289 against 4db780fdc by reading only. I ran no tests, so every order of events below is traced through the code, not reproduced. Paths are relative to `/home/user/spartan`. `hover.ts` is `libs/brain/popover-next/src/lib/brn-popover-hover.ts`. `model/` is `libs/brain/popover-next/src/lib/model/`.
+
+## Findings
+
+### 1. blocker, introduced: the popover closes while the pointer is on the nested overlay, over any web component in it
+- **Where:** `hover.ts:39-41` (`pointed`), used at `:230-232` and `:251-252`. The check behind it is plain `element.contains(node)` in `overlay-tree/brn-overlay-branch.ts:4,11`. Checklist 3 (untrue `hover-leave`).
+- **Order:**
+  1. A popover opens by hover. A select or popover is opened from inside it.
+  2. The content of that nested overlay holds an element with an open shadow root (a custom element, or an Angular `ViewEncapsulation.ShadowDom` component).
+  3. The pointer goes from the popup to the nested overlay: `hover-nested`, then `track-nested-exit`.
+  4. The first `pointermove` over the web component arrives.
+- **Outcome:**
+  - `composedPath()[0]` is a node inside the shadow root, and `contains()` does not cross a shadow boundary. `_inside` is therefore false, and the glue sends `hover-leave` from `nested`.
+  - With the default `closeDelay` of 0 the popover closes, and the nested overlay with it. With a longer delay, nothing takes the leave back (see finding 5).
+- **At the parent:** `event.target` was retargeted to the host in the light DOM, so `contains` was true and the popover stayed open.
+- **Same fault with an unowned popover:** when `activeTrigger()` is null, `popupEntered` sends nothing, so the tracker keeps running over the popover's own content. A web component there also counts as outside.
+- **Test gap:** the new shadow test (`brn-popover-hover.spec.ts`, "finds the pointer on it inside a shadow root too") covers only an overlay that lies inside a shadow root, not a shadow root inside the overlay.
+- **Explicit form:** test the whole `composedPath()` ("is any node of the path inside the content or the branch"), not only its first node. Add a test for each direction.
+
+### 2. blocker, introduced: a menu opened by a pen hover stays open for good
+- **Where:** `hover.ts:267-272` drops every pointer except the mouse. `libs/brain/menu-next/src/lib/brn-menu-trigger.ts:161` and `brn-menu-popup.ts:87,108` filter out only `touch`, so a pen opens the menu and starts tracking. `brn-menu-trigger-hover.spec.ts:466` asserts that a pen opens it. Checklist 1 (which pointer is being followed is not in the model).
+- **Order A:**
+  1. A pen hovers an `openOnHover` menu trigger and the menu opens.
+  2. The pen leaves the trigger on the popup's side, into the gap: `hover-cross`. The first aim is `trough`, so nothing is sent.
+  3. The pen moves away over the page, or is lifted out of range.
+- **Order B:** the pen goes from the root menu popup to a submenu popup (or another nested overlay): `hover-nested`. Then it goes to the page.
+- **Outcome:**
+  - Every later `pointermove` and the document's `pointerleave` have type `pen` and are ignored.
+  - The state stays `crossing` or `nested` with no timer. The menu stays open until a press outside, Escape, or a mouse move.
+- **At the parent:** the pen's moves were followed, and the menu closed in both orders.
+- **Not affected:** popover, tooltip, hover card and navigation menu let only the mouse in. A touch on a hybrid device is handled correctly there.
+- **Explicit form:** carry the pointer type in `hover-cross`, `hover-nested` and the two `track-*` commands, and follow that type. Ignoring only `touch` would be a smaller fix that also matches the menu's own filter. The new test "not a pen" asserts the wrong rule for the menu.
+
+### 3. should fix, introduced: a popover opened by program forgets that the pointer left its owner, and then stays open
+- **Where:** `model/brn-popover-crossing.ts:86-89` and `model/brn-popover-hover.ts:161-170`. Checklist 1 and 2.
+- **Hidden state:** whether the pointer came to the nested overlay from the owner trigger or from the popup.
+- **Order:**
+  1. `program-open` for T1, with `openOnHover` and the default `programPinReleasedBy: 'owner-leave'`.
+  2. The pointer rests on T1. A modal select inside is opened by keyboard, and its backdrop covers T1.
+  3. `triggerLeft` runs with the backdrop as `relatedTarget`, so the glue sends `hover-nested`.
+  4. Escape closes the select. The pointer moves on the page: `hover-leave` from `nested`.
+- **Outcome:** `ownerLeft` returns false, so the pin holds. No later hover leave from the page can close the popover.
+- **At the parent:** the backdrop was not in the branch, so the tracker ran with `from: T1`. The leave released the pin and the popover closed.
+- **Second order:** T1, then the gap, then a non-modal nested overlay, then the page. The parent kept the `from: T1` tracker and closed; now the popover stays open. T1 directly onto a non-modal overlay already stayed open at the parent.
+- **Note:** holding the pin is right after popup, then nested, then page. The commit message gives that intent but does not mention the trigger case.
+- **Explicit form:** store where the pointer came from, for example `exit: { kind: 'on-nested', cameFrom: BrnHoverSource }`, and let the leave use it. The tooltip uses `any-leave` and is not affected.
+
+### 4. should fix, introduced: trigger, then nested overlay, then gap, then popup now closes
+- **Where:** `hover.ts:245-256` (`_followNested` has no corridor). Checklist 2.
+- **Order:**
+  1. A popover is open by hover, and a non-modal overlay from inside it covers part of the trigger or the gap. An example is the tooltip of the popover's first button, opened by focus.
+  2. The pointer goes from the trigger onto that overlay, then into the uncovered gap, then towards the popup.
+- **Outcome:** the first move in the gap sends `hover-leave` from `nested`. With `closeDelay` 0 the popover closes before the pointer arrives.
+- **At the parent:** directly from the trigger to the overlay, nothing was tracked and the popover stayed open. Through the gap, the trigger's corridor still applied and `trough` kept it open.
+- **Explicit form:** the same origin field as in finding 3. When the pointer came from the trigger, a leave onto the page goes back to `crossing` with that corridor.
+
+### 5. should fix, already at the parent: a gap between the popup and a non-modal nested overlay still closes the popover with the pointer on the overlay
+- **Where:** `hover.ts:117-131`, `model/brn-popover-crossing.ts:112-117`. Checklist 3 and 5.
+- **Order:**
+  1. The pointer goes from the popup into a few pixels of page: `hover-leave` from `popup`, state `leaving`, tracker stopped.
+  2. The pointer enters the nested popup before `closeDelay` ends.
+- **Outcome:**
+  - Nothing observes the arrival, so the timer fires and both overlays close.
+  - The same happens for nested, gap, nested, and for a pointer that leaves the window from the nested overlay and returns to it.
+- **What this commit adds:** the model now accepts `leaving` + `hover-nested`, and the test "takes back a leave that still waits for its close delay" passes. No directive can send `hover-nested` after such a pointer leave. The only real sender in `leaving` is a pointer still on the trigger or popup after a focus leave.
+- **Explicit form:** keep the pointer followed while `leaving` until the timer ends, as a tracked field of that phase.
+
+### 6. should fix, introduced: the leave from `nested` has no table column
+- **Where:** `model/brn-popover-transition-table.spec.ts` has no `hover-leave` with `from: { kind: 'nested' }`. `model/brn-popover-explorer.spec.ts:67-68` sends leaves only from `popup` and T1. Checklist 5.
+- **Outcome:**
+  - The new source changes the result in `brnLeavesPending` and `ownerLeft`, but only two hand-written runs cover it (hovering, and program pin).
+  - Program pins with `any-leave`, press pins with a pending switch, `interacted`, `leaving` and `closed` with a pending open are undecided in the table.
+- **Explicit form:** add a `hover-leave/from-nested` column, and the same event to the explorer.
+
+### 7. should fix, extended by this commit: which tracker runs for a pinned popover is not in the state
+- **Where:** `model/brn-popover-crossing.ts:57` and `:87-88` both write `exit: 'tracked'`. The difference lives only in the closures made at `hover.ts:201-256`. Checklist 1.
+- **Hidden state:** whether the pointer is crossing or on a nested overlay, and from where. Two equal model states react differently to the same pointer move. Finding 3 follows from this.
+- **At the parent:** it already held for `from: trigger` against `from: popup`. This commit adds a third case.
+- **Explicit form:** replace `'tracked' | 'untracked'` with a union that names what is followed.
+
+### 8. note: a switch asked by focus survives `hover-nested`, but not the leave after it
+- **Where:** `model/brn-popover-crossing.ts:87` keeps it. `model/brn-popover-hover.ts:136-137` clears `pendingOpen` for every leave, whatever asked for it.
+- **Order:** the popover is pinned, focus on T2 asks for a switch with a delay, the pointer goes onto the nested overlay and then to the page before the delay ends.
+- **Outcome:** the switch is cancelled although focus is still on T2.
+- **At the parent:** already so for popup, nested, page. New for trigger directly to nested, where the parent tracked nothing.
+- **Explicit form:** a pointer leave clears only a pending open with `via: 'hover'`.
+
+### 9. note, already at the parent: a hover card can close by focus with the pointer on the nested overlay
+- **Where:** `libs/brain/hover-card-next/src/lib/brn-hover-card-parts.ts:65-70`.
+- **Order:** the pointer goes from the card to the nested overlay, so `_hovered` becomes false. A button in the card still has focus. A press on non-focusable content of the overlay blurs it with a null `relatedTarget`.
+- **Outcome:** `popupBlurred` sends a focus leave, `nested` becomes `leaving`, and the card closes under the pointer. With the pointer on the card itself, `_hovered` prevents this. The parent did the same from `crossing`.
+- **Explicit form:** decide from the model's phase (`nested` counts as hovered), not from the mutable field.
+
+### 10. note, already at the parent: a nested overlay that is closing or destroyed
+- The nested overlay leaves the tree when its close starts. A pointer move on its popup or backdrop during the exit animation counts as the page and closes the popover.
+- When it is destroyed under a resting pointer, the popover stays open until the next mouse move and then closes. It does not hang.
+
+## Orders checked without a further finding
+- **Pinned by a press:** `hover-nested` and the leave from it keep the pin.
+- **Switch asked by hover:** it is cancelled on reaching the overlay. At the parent it could fire with the pointer there.
+- **Aim timer:** `hover-intent` is cancelled on `crossing/triangle` to `nested`. The parent could close there.
+- **Tooltip:** its triggers and popup pass only the mouse, and `any-leave` still releases a program pin.
+- **Navigation menu:** `interacted` ignores both events, as before. The pointer lock stays on through `nested` and ends with `stop-hover-exit-tracking`, as it did through `crossing`.
+- **Menu:** submenus do not use the hover glue. Apart from the pen, root popup to submenu to page behaves as before.
+
+## Checklist
+1. **Stored state outside the model:** `hover.ts:201-256` (findings 2, 3, 7). `_stopBridge` at `hover.ts:44` is not new.
+2. **Re-derived modes:** where the pointer came from is lost on `nested` (findings 3, 4).
+3. **Untrue events:** `hover-leave` from `nested` while the pointer is on the overlay (finding 1). `hover-nested` itself is true wherever it is sent.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** no column for `hover-leave` from `nested` (finding 6). `hover-nested` is decided for every row, and a comparison of both versions of the table confirms that no existing cell changed. No `default:` and no optional state field found.
+6. **Coordination outside a model:** none new. `brn-overlay-branch.ts:11` only extends the existing branch lookup to the backdrop.
+7. **Ratchet:** none found. `tools/` is not touched, and no `eslint-disable` or allowlist entry was added. I did not run the ratchet, as instructed. `parity/baseline.json` goes from 381 to 382, which is a count of finished traces.

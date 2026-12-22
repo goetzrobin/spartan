@@ -17,17 +17,29 @@ function releasePending(owner: BrnPopoverOwner): boolean {
 	}
 }
 
-function releaseConsumed(state: OpenState): OpenState {
-	const owner = state.owner;
+function released(owner: BrnPopoverOwner): BrnPopoverOwner {
 	switch (owner.kind) {
 		case 'trigger': {
-			return owner.release === 'pending' ? { ...state, owner: { ...owner, release: 'consumed' } } : state;
+			return owner.release === 'pending' ? { ...owner, release: 'consumed' } : owner;
 		}
 		case 'program':
 		case 'area': {
-			return state;
+			return owner;
 		}
 	}
+}
+
+function releaseConsumed(state: OpenState): OpenState {
+	const owner = released(state.owner);
+	return owner === state.owner ? state : { ...state, owner };
+}
+
+export function brnRequestReleased<State extends { readonly openRequested: BrnPopoverOwner | null }>(
+	state: State,
+): State {
+	if (state.openRequested === null) return state;
+	const openRequested = released(state.openRequested);
+	return openRequested === state.openRequested ? state : { ...state, openRequested };
 }
 
 export function brnReleasedWhileOpen(

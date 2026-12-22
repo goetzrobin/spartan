@@ -17,7 +17,13 @@ const free = brnDefaultContext(false);
 const controlled = brnDefaultContext(true);
 const keeping: BrnPopoverContext = { ...free, keepMounted: true };
 
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+const press: BrnPopoverEvent = {
+	type: 'trigger-press',
+	trigger: T1,
+	input: 'mouse',
+	action: 'activate',
+	release: 'consumed',
+};
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const hoverOpen: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const openInput = (open: boolean): BrnPopoverEvent => ({ type: 'open-input', open });
@@ -54,7 +60,7 @@ const opens: readonly [string, BrnPopoverEvent][] = [
 	['area-press', { type: 'area-press', input: 'mouse', releaseDelay: brnMs(500) }],
 	['swipe-open', { type: 'swipe-open', trigger: T1, input: 'touch' }],
 	['program-open', { type: 'program-open', trigger: T1 }],
-	['owner-open', { type: 'owner-open', reason: 'input-change' }],
+	['owner-open', { type: 'owner-open', reason: 'input-change', trigger: null }],
 	['open-input', openInput(true)],
 	['hover-enter', { type: 'hover-enter', trigger: T1, delay: 0, via: 'hover', warm: false }],
 ];
@@ -459,7 +465,13 @@ describe('who owns a popover that opens again when its suspension ends', () => {
 });
 
 describe('the instant close of a popover that is suspended', () => {
-	const keyboard: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'keyboard', action: 'activate' };
+	const keyboard: BrnPopoverEvent = {
+		type: 'trigger-press',
+		trigger: T1,
+		input: 'keyboard',
+		action: 'activate',
+		release: 'consumed',
+	};
 
 	it('is kept when the suspension comes during the exit', () => {
 		expect(brnPopoverInstant(after(free, press, keyboard), 'press-popup')).toBe('click');

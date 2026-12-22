@@ -148,7 +148,10 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 		if (trigger === null || this.isDisabled()) return;
 		this._menubar.send({ type: 'trigger-pressed', entry: this._entry });
 		const before = this._popover.api.state();
-		const decision = this._popover.send({ type: 'trigger-press', trigger, input: from, action }, cause);
+		const decision = this._popover.send(
+			{ type: 'trigger-press', trigger, input: from, action, release: 'consumed' },
+			cause,
+		);
 		if (!brnDecisionOpens(before, decision)) return;
 		this._menu.send({ type: 'opening', highlight: highlight ?? 'none' });
 	}
