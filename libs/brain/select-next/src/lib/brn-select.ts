@@ -85,7 +85,6 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 @Directive({
 	selector: '[brnSelect],brn-select',
 	exportAs: 'brnSelect',
-	host: { '[attr.id]': 'null' },
 	providers: [
 		provideBrnPopoverInstantRule('press-popup'),
 		provideBrnSelectStore(brnSelectOptions),
@@ -120,6 +119,7 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 	],
+	host: { '[attr.id]': 'null' },
 })
 export class BrnSelect implements OnChanges, OnInit {
 	public readonly id = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
