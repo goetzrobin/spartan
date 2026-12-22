@@ -16,6 +16,7 @@ import { classes } from '@spartan-ng/helm/utils';
 				'loopFocus',
 				'openOnInputClick',
 				'submitOnItemClick',
+				'announceEqualValue',
 				'inline',
 				'limit',
 				'filter',

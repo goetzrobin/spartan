@@ -6,6 +6,7 @@ import {
 	type SimpleChanges,
 	ViewContainerRef,
 	booleanAttribute,
+	computed,
 	contentChildren,
 	inject,
 	input,
@@ -20,15 +21,17 @@ import {
 	brnComboboxAutoHighlightInput,
 	brnComboboxAutoHighlightOf,
 } from '@spartan-ng/brain/combobox-next';
-import { type BrnHighlightReason, brnBooleanOrTrue } from '@spartan-ng/brain/core';
+import { type BrnHighlightReason, brnBooleanOrTrue, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { brnFilterContains } from '@spartan-ng/brain/core/pure';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
 	BrnFormControl,
+	type BrnFormControlOptions,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
+import { injectBrnAutocompleteConfig } from './brn-autocomplete-config';
 import { BrnAutocompleteInputs } from './brn-autocomplete-inputs';
 import { BRN_AUTOCOMPLETE_OPTIONS, type BrnAutocompleteOptions } from './brn-autocomplete-options';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
@@ -93,6 +96,22 @@ function brnAutocompleteOptions(): BrnAutocompleteOptions {
 	};
 }
 
+function brnAutocompleteControlOptions(): BrnFormControlOptions<string> {
+	const injector = inject(Injector);
+	const config = injectBrnAutocompleteConfig();
+	return {
+		idPrefix: 'brn-autocomplete-',
+		equalProposal: computed(() => {
+			const announces = injector.get(BrnAutocomplete).announceEqualValue() ?? config.announceEqualValue;
+			return announces ? 'announced' : 'reported';
+		}),
+		empty: '',
+		labelTarget: false,
+		parse: (raw) => (raw === null || raw === undefined ? '' : String(raw)),
+		equal: (a, b) => a === b,
+	};
+}
+
 @Directive({
 	selector: '[brnAutocomplete],brn-autocomplete',
 	exportAs: 'brnAutocomplete',
@@ -100,14 +119,7 @@ function brnAutocompleteOptions(): BrnAutocompleteOptions {
 		provideBrnPopoverInstantRule('press-popup'),
 		{
 			provide: BRN_FORM_CONTROL_OPTIONS,
-			useValue: {
-				idPrefix: 'brn-autocomplete-',
-				equalProposal: 'announced',
-				empty: '',
-				labelTarget: false,
-				parse: (raw: unknown) => (raw === null || raw === undefined ? '' : String(raw)),
-				equal: (a: string, b: string) => a === b,
-			},
+			useFactory: brnAutocompleteControlOptions,
 		},
 		{ provide: BRN_AUTOCOMPLETE_OPTIONS, useFactory: brnAutocompleteOptions },
 		BrnAutocompleteStore,
@@ -146,6 +158,9 @@ export class BrnAutocomplete implements OnChanges, OnInit {
 	public readonly keepHighlight = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly openOnInputClick = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly announceEqualValue = input<boolean | undefined, unknown>(undefined, {
+		transform: brnOptionalBoolean,
+	});
 	public readonly submitOnItemClick = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly inline = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly limit = input<number | null | undefined>(undefined);

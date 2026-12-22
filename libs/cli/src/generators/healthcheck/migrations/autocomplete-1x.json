@@ -44,7 +44,7 @@
 			"from": "a pick of the item that is already the value closes the popup and calls the form's onChange, but valueChange stays silent",
 			"to": "the same pick also emits valueChange and valueChangeDetails once, with reason item-press",
 			"by": "notice",
-			"note": "As Base UI, which reports every pressed item. The form's onChange is called in both versions."
+			"note": "As Base UI, which reports every pressed item. The form's onChange is called in both versions. [announceEqualValue]=\"false\" keeps valueChange silent as in 1.x, and provideBrnAutocompleteConfig({ announceEqualValue: false }) does so for the whole app."
 		},
 		{
 			"id": "search-model",

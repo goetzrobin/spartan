@@ -14,6 +14,7 @@ import type { BrnAutocompleteMode } from './model/brn-autocomplete-model';
 			[mode]="mode()"
 			[autoHighlight]="autoHighlight()"
 			[keepHighlight]="keepHighlight()"
+			[announceEqualValue]="announceEqualValue()"
 			[openOnInputClick]="openOnInputClick()"
 			[filter]="filter()"
 			[value]="value()"
@@ -59,6 +60,7 @@ export class AutocompleteHost {
 	public readonly mode = signal<BrnAutocompleteMode | undefined>(undefined);
 	public readonly autoHighlight = signal<boolean | 'always' | undefined>(undefined);
 	public readonly keepHighlight = signal(false);
+	public readonly announceEqualValue = signal<boolean | undefined>(undefined);
 	public readonly openOnInputClick = signal(false);
 	public readonly filter = signal<((item: never, query: string) => boolean) | null | undefined>(undefined);
 	public readonly value = signal<string | null | undefined>(undefined);
