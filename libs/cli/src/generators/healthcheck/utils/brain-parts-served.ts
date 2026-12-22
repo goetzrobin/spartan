@@ -143,7 +143,9 @@ function lookAt(tree: Tree, parts: BrainParts): (file: string) => boolean {
 			if (components.some((component) => hasTemplateFile(file, component, template))) alone.add(template);
 		}
 	}
-	if (left.size > 0) for (const file of texts.keys()) if (!alone.has(file)) left.add(file);
+	// a string in a test is often a piece of a template, and no other file depends on it
+	const isTest = (file: string) => /\.(?:spec|test|cy|e2e-spec)\.ts$/.test(file);
+	if ([...left].some((file) => !isTest(file))) for (const file of texts.keys()) if (!alone.has(file)) left.add(file);
 	for (let size = -1; size !== left.size;) {
 		size = left.size;
 		for (const [file, named] of templates) {

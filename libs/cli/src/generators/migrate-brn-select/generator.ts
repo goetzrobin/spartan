@@ -12,12 +12,14 @@ export const BRAIN_SELECT_IMPORT = /['"]@spartan-ng\/brain\/select['"]/;
 /** The files of the helm select, which is built on the brain select. */
 const HELM_SELECT_FILE = /hlm-select(-.*)?\.ts$/;
 
+/** Whether a file has an element of the 1.x select that the fix cannot convert. */
+export const needsPerson = (file: string, text: string) =>
+	/<brn-select-/.test(text) || convertSelectTemplates(file, text) === null;
+
 /** Whether the fix leaves a file to a person. The brain select as attributes has no helm select in its place. */
 export const usesBrainSelectParts = (tree: Tree) =>
 	brainPartsServed(tree, {
-		isKept: (file, text) =>
-			/(?<![\w"'=-])brnSelect(?:[A-Z]\w*)?(?![\w-])|<brn-select-/.test(text) ||
-			convertSelectTemplates(file, text) === null,
+		isKept: (file, text) => /(?<![\w"'=-])brnSelect(?:[A-Z]\w*)?(?![\w-])/.test(text) || needsPerson(file, text),
 		changed: new RegExp(CHANGED_SELECT, 'g'),
 		library: '@spartan-ng/brain/select',
 		classes: ['BrnSelectImports'],

@@ -6,10 +6,15 @@ import {
 	openTagEnd,
 	removeAttribute,
 } from '../healthcheck/utils/overlay-migration';
-import { scanTemplateTags, type TemplateTag } from '../healthcheck/utils/template-tags';
+import { scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../healthcheck/utils/template-tags';
 
 /** What the fix changes in a template: the root of brain, and the parts only the select of 1.x had. */
 export const CHANGED_SELECT = /<(?:brn-select|hlm-option|hlm-select-scroll-(?:up|down))(?![\w-])/;
+
+/** An element of the select, of 1.x or of today. */
+const SELECT_ELEMENT = /<\/?(?:brn-select|hlm-select|hlm-option)(?![a-z])/;
+/** The inputs and outputs of the 1.x root that the helm select does not have. Some of them compile and do nothing. */
+const GONE_FROM_ROOT = ['multiple', 'open', 'openChange', 'openedChange', 'compareWith', 'closeDelay'];
 
 interface Element {
 	tag: TemplateTag;
@@ -50,7 +55,8 @@ const renamed = ({ tag, close }: Element, to: string): Edit[] => {
 
 /** The placeholder of a root, with its translation marker, which 2.0 has on the value. Null when no value takes it. */
 function movePlaceholder(template: string, root: Element, values: Element[]): Edit[] | null {
-	const isMoved = ({ name }: { name: string }) => name === 'placeholder' || name === 'i18n-placeholder';
+	const isMoved = ({ name, kind }: TemplateAttribute) =>
+		kind !== 'ref' && (name === 'placeholder' || name === 'i18n-placeholder');
 	const moved = root.tag.attributes.filter(isMoved);
 	if (moved.length === 0) return [];
 	const targets = values.filter((value) => isInside(value, root));
@@ -65,58 +71,78 @@ function movePlaceholder(template: string, root: Element, values: Element[]): Ed
 	];
 }
 
-/** The portal and the group a content needs in 2.0. Null when the content has another structural directive. */
-function wrapContent(content: Element, groups: Element[], portals: Element[]): Edit[] | null {
+/** The portal, the group and the scroll buttons of a content in 2.0. Null when it has another structural directive. */
+function wrapContent(content: Element, groups: Element[], portals: Element[], scrolls: Element[]): Edit[] | null {
 	const { tag, openEnd, close } = content;
 	if (close === null) return null;
 	const stars = tag.attributes.filter(({ kind }) => kind === 'star');
 	if (stars.some(({ name }) => name !== 'hlmSelectPortal')) return null;
+	const offset = tag.start + 1 + tag.name.length;
 	const edits: Edit[] = [];
 	if (stars.length === 0 && !portals.some((portal) => isInside(content, portal))) {
-		const offset = tag.start + 1 + tag.name.length;
 		edits.push({ start: offset, end: offset, text: ' *hlmSelectPortal' });
 		if (!groups.some((group) => isInside(group, content))) {
 			edits.push({ start: openEnd + 1, end: openEnd + 1, text: '<hlm-select-group>' });
 			edits.push({ start: close, end: close, text: '</hlm-select-group>' });
 		}
 	}
+	const hasScroll = tag.attributes.some(({ name }) => name === 'showScroll');
+	if (!hasScroll && scrolls.some((scroll) => isInside(scroll, content))) {
+		edits.push({ start: offset, end: offset, text: ' showScroll' });
+	}
 	return edits;
 }
 
-/** A template with the helm select in place of the 1.x one, or null when a part of it needs a person. */
-function convertTemplate(source: string): string | null {
+/** The changes that make a template use the helm select in place of the 1.x one, or null when it needs a person. */
+function editsOf(source: string): Edit[] | null {
 	const template = source.replace(/<!--[\s\S]*?(?:-->|$)/g, blank);
-	if (!CHANGED_SELECT.test(template)) return source;
+	if (!SELECT_ELEMENT.test(template)) return [];
 	const elements = elementsOf(template, /^(?:brn-select|hlm-select|hlm-option)(?:-|$)/);
-	const wrappers = elementsOf(template, /^ng-template$/);
-	if (elements === null || wrappers === null) return null;
+	if (elements === null) return null;
+	const wrappers = template.includes('hlmSelectPortal') ? elementsOf(template, /^ng-(?:template|container)$/) : [];
+	if (wrappers === null) return null;
+	// a closing tag whose element starts in another string
+	const closing = [...template.matchAll(/<\/(?:brn-select|hlm-select|hlm-option)(?![a-z])/g)].length;
+	if (closing !== elements.filter(({ close }) => close !== null).length) return null;
 
 	const named = (...names: string[]) => elements.filter(({ tag }) => names.includes(tag.name));
 	const portals = wrappers.filter(({ tag }) => tag.attributes.some(({ name }) => name === 'hlmSelectPortal'));
 	const roots = named('brn-select', 'hlm-select');
+	const scrolls = named('hlm-select-scroll-up', 'hlm-select-scroll-down');
 	// a select in a select, and a root without content
 	if (roots.some((root) => roots.some((other) => isInside(root, other)))) return null;
 	if (named('brn-select').some(({ close }) => close === null)) return null;
+	const isGone = ({ name, kind }: TemplateAttribute) => kind !== 'ref' && GONE_FROM_ROOT.includes(name);
+	if (roots.some(({ tag }) => tag.attributes.some(isGone))) return null;
 
 	const changes: (Edit[] | null)[] = [
 		...roots.map((root) => movePlaceholder(template, root, named('hlm-select-value'))),
-		...named('hlm-select-content').map((content) => wrapContent(content, named('hlm-select-group'), portals)),
+		...named('hlm-select-content').map((content) => wrapContent(content, named('hlm-select-group'), portals, scrolls)),
 		...named('brn-select').map((root) => renamed(root, 'hlm-select')),
 		...named('hlm-option').map((option) => renamed(option, 'hlm-select-item')),
-		...named('hlm-select-scroll-up', 'hlm-select-scroll-down').map(({ tag, openEnd, close }) => [
+		...scrolls.map(({ tag, openEnd, close }) => [
 			{ start: tag.start, end: close === null ? openEnd + 1 : template.indexOf('>', close) + 1, text: '' },
 		]),
 	];
-	const edits = changes.flatMap((change) => change ?? []);
-	return changes.includes(null) ? null : applyEdits(source, [{ row: '', line: 0, found: '', edits }]);
+	return changes.includes(null) ? null : changes.flatMap((change) => change ?? []);
 }
 
-/** Where the text of a TypeScript file can be a template: in its strings, and not in its comments or its code. */
-function stringsOf(content: string): { start: number; end: number }[] {
-	const strings: { start: number; end: number }[] = [];
+/**
+ * The strings of a TypeScript file, which can be templates. Comments and code are none. A template literal is one
+ * string, with its expressions blanked out; a string inside an expression is one of its own.
+ */
+function stringsOf(content: string): { start: number; text: string }[] {
+	const strings: { start: number; text: string }[] = [];
 	const walk = (node: ts.Node) => {
-		if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)) {
-			strings.push({ start: node.getStart(), end: node.end });
+		if (ts.isStringLiteralLike(node)) strings.push({ start: node.getStart(), text: node.getText() });
+		if (ts.isTemplateExpression(node)) {
+			const start = node.getStart();
+			let text = node.getText();
+			for (const { expression } of node.templateSpans) {
+				const [from, to] = [expression.pos - 2 - start, expression.end + 1 - start];
+				text = text.slice(0, from) + blank(text.slice(from, to)) + text.slice(to);
+			}
+			strings.push({ start, text });
 		}
 		ts.forEachChild(node, walk);
 	};
@@ -124,19 +150,19 @@ function stringsOf(content: string): { start: number; end: number }[] {
 	return strings;
 }
 
-/** The templates of a file with the helm select in place of the 1.x one, or null when one of them needs a person. */
+/**
+ * The templates of a file with the helm select in place of the 1.x one, or null when one of them needs a person. A file
+ * without a part of 1.x stays as it is.
+ */
 export function convertSelectTemplates(file: string, content: string): string | null {
 	if (!CHANGED_SELECT.test(content)) return content;
-	if (!file.endsWith('.ts')) return convertTemplate(content);
-	let result = '';
-	let offset = 0;
-	for (const { start, end } of stringsOf(content)) {
-		const text = content.slice(start, end);
-		if (!CHANGED_SELECT.test(text)) continue;
-		const converted = convertTemplate(text);
-		if (converted === null) return null;
-		result += content.slice(offset, start) + converted;
-		offset = end;
+	const strings = file.endsWith('.ts') ? stringsOf(content) : [{ start: 0, text: content }];
+	if (!strings.some(({ text }) => CHANGED_SELECT.test(text.replace(/<!--[\s\S]*?(?:-->|$)/g, blank)))) return content;
+	const edits: Edit[] = [];
+	for (const { start, text } of strings) {
+		const own = editsOf(text);
+		if (own === null) return null;
+		edits.push(...own.map((edit) => ({ ...edit, start: edit.start + start, end: edit.end + start })));
 	}
-	return result + content.slice(offset);
+	return applyEdits(content, [{ row: '', line: 0, found: '', edits }]);
 }

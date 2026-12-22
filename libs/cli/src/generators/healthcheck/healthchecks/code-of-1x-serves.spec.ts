@@ -674,8 +674,23 @@ describe('the 1.x fixes, on a file that serves templates which are not in a comp
 			],
 			[
 				'scroll parts in every form',
-				'<brn-select><hlm-select-scroll-up/><hlm-select-scroll-down class="x"></hlm-select-scroll-down><hlm-select-scroll-up /></brn-select>',
-				'<hlm-select></hlm-select>',
+				'<brn-select><hlm-select-content *hlmSelectPortal><hlm-select-scroll-up/><hlm-select-scroll-down class="x"></hlm-select-scroll-down><hlm-select-scroll-up /></hlm-select-content></brn-select>',
+				'<hlm-select><hlm-select-content showScroll *hlmSelectPortal></hlm-select-content></hlm-select>',
+			],
+			[
+				'two selects, one with a portal and a group',
+				`<brn-select><ng-container *hlmSelectPortal><hlm-select-content><hlm-select-group></hlm-select-group></hlm-select-content></ng-container></brn-select><brn-select>${CONTENT}</brn-select>`,
+				`<hlm-select><ng-container *hlmSelectPortal><hlm-select-content><hlm-select-group></hlm-select-group></hlm-select-content></ng-container></hlm-select><hlm-select>${DONE}</hlm-select>`,
+			],
+			[
+				'a value with a reference named placeholder',
+				'<brn-select placeholder="Pick"><hlm-select-value #placeholder /></brn-select>',
+				'<hlm-select><hlm-select-value placeholder="Pick" #placeholder /></hlm-select>',
+			],
+			[
+				'a template it does not need to read',
+				'<ng-template let-x="x"let-y="y"></ng-template><brn-select></brn-select>',
+				'<ng-template let-x="x"let-y="y"></ng-template><hlm-select></hlm-select>',
 			],
 			[
 				'two selects',
@@ -711,6 +726,132 @@ describe('the 1.x fixes, on a file that serves templates which are not in a comp
 			expect((await run(brnSelectHealthcheck)).fixable).toBe(false);
 
 			expect([tree.read(FILE, 'utf-8'), tree.read('app/part.html', 'utf-8')]).toEqual([component, template]);
+		});
+
+		it.each([
+			['a multiple select', '<hlm-select multiple><hlm-option></hlm-option></hlm-select>'],
+			[
+				'an output the root no longer has',
+				'<hlm-select (openChange)="f($event)"><hlm-option></hlm-option></hlm-select>',
+			],
+			['a content that closes itself', '<hlm-select><hlm-select-content /><hlm-option></hlm-option></hlm-select>'],
+			['a trigger without a value', '<hlm-select placeholder="Pick"><hlm-option></hlm-option></hlm-select>'],
+		])('names a template with %s, where its component has no brain import', async (_, template) => {
+			tree.write(FILE, "@Component({ imports: [HlmSelectImports], templateUrl: './part.html' })\nexport class A {}\n");
+			tree.write('app/part.html', template);
+
+			const report = await run(brnSelectHealthcheck);
+
+			expect(report.issues?.map(({ details }) => details?.split(':')[0])).toEqual(['app/part.html']);
+			expect(report.fixable).toBe(false);
+			expect(tree.read('app/part.html', 'utf-8')).toBe(template);
+		});
+
+		it('names the one template that keeps a module on brain', async () => {
+			tree.write(
+				FILE,
+				`${SELECT}@NgModule({ imports: [BrnSelectImports], declarations: [A, C] })\nexport class M {}\n`,
+			);
+			tree.write('app/c.html', '<hlm-select multiple><hlm-option></hlm-option></hlm-select>');
+
+			const { issues } = await run(brnSelectHealthcheck);
+
+			expect(issues?.find(({ details }) => details?.startsWith('app/c.html'))?.details).toContain('no script converts');
+		});
+
+		it.each([
+			[
+				'on the root',
+				'<hlm-select placeholder="Pick" ${args(x)}>VALUE<hlm-option></hlm-option></hlm-select>',
+				'<hlm-select ${args(x)}><hlm-select-value placeholder="Pick" /><hlm-select-item></hlm-select-item></hlm-select>',
+			],
+			[
+				'in a class of the content',
+				'<hlm-select-content class="${c}"><hlm-option></hlm-option></hlm-select-content>',
+				'<hlm-select-content *hlmSelectPortal class="${c}"><hlm-select-group><hlm-select-item></hlm-select-item></hlm-select-group></hlm-select-content>',
+			],
+			[
+				'with a string of its own',
+				"<brn-select>${ok ? '<hlm-option></hlm-option>' : ''}</brn-select>",
+				"<hlm-select>${ok ? '<hlm-select-item></hlm-select-item>' : ''}</hlm-select>",
+			],
+		])('converts a template literal with an expression %s', async (_, template, converted) => {
+			const story = (text: string) => `export const Story = { render: () => ({ template: \`${text}\` }) };\n`;
+			tree.write(FILE, story(template.replace('VALUE', VALUE)));
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read(FILE, 'utf-8')).toBe(story(converted));
+		});
+
+		it('leaves a template in two strings to a person', async () => {
+			const code = "export const VIEW = '<hlm-select-content>' + '<hlm-option></hlm-option></hlm-select-content>';\n";
+			tree.write(FILE, code);
+
+			expect((await run(brnSelectHealthcheck)).issues).toHaveLength(1);
+
+			expect(tree.read(FILE, 'utf-8')).toBe(code);
+		});
+
+		it.each([
+			[
+				'the end of a select in a string of its own',
+				"const A = '<hlm-option></hlm-option>';\nconst END = '</hlm-select-content>';\n",
+			],
+			[
+				'a portal that cannot be read',
+				'const A = \'<ng-template hlmSelectPortal let-x="x"let-y="y"><hlm-option></hlm-option></ng-template>\';\n',
+			],
+		])('leaves %s to a person', async (_, code) => {
+			tree.write(FILE, code);
+
+			expect((await run(brnSelectHealthcheck)).issues).toHaveLength(1);
+
+			expect(tree.read(FILE, 'utf-8')).toBe(code);
+		});
+
+		it('leaves a select of today alone, with one of 1.x in a comment', async () => {
+			const template = '<!-- <hlm-option> --><hlm-select><hlm-select-content></hlm-select-content></hlm-select>';
+			tree.write('app/part.html', template);
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read('app/part.html', 'utf-8')).toBe(template);
+		});
+
+		it('converts a select without a part of 1.x beside options in the same file', async () => {
+			tree.write(
+				FILE,
+				`const A = '<hlm-option></hlm-option>';\nconst B = '<hlm-select placeholder="Pick">${VALUE}<hlm-select-content></hlm-select-content></hlm-select>';\n`,
+			);
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read(FILE, 'utf-8')).toContain(
+				'<hlm-select><hlm-select-value placeholder="Pick" /><hlm-select-content *hlmSelectPortal><hlm-select-group></hlm-select-group></hlm-select-content></hlm-select>',
+			);
+		});
+
+		it('converts a module while a test has a piece of a template, and names the test', async () => {
+			tree.write(FILE, `${SELECT}@NgModule({ imports: [BrnSelectImports, HlmSelectImports] })\nexport class M {}\n`);
+			tree.write('app/a.spec.ts', "it('x', () => expect(html).toContain('<brn-select'));\n");
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read(FILE, 'utf-8')).toContain('imports: [HlmSelectImports]');
+			expect((await again()).issues?.map(({ details }) => details?.split(':')[0])).toEqual(['app/a.spec.ts']);
+		});
+
+		it('says nothing about a select in a comment', async () => {
+			tree.write('app/part.html', '<!-- <brn-select></brn-select> --><p></p>');
+
+			expect((await again()).issues).toBeUndefined();
+		});
+
+		it('says that the trigger shows the value', async () => {
+			tree.write(FILE, select('<brn-select></brn-select>'));
+
+			expect((await again()).issues?.[0].details).toContain('`itemToString`');
 		});
 
 		it('keeps a quoted template on its line, and the comments of the code', async () => {
