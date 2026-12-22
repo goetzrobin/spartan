@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
 import { find, get, settle } from './brn-navigation-menu-testing.test';
 
 const OPEN_WAIT = 120;
+const CLOSE_DELAY = 50;
 const listStyle = 'display: flex; gap: 8px; list-style: none; margin: 0; padding: 0';
 const popupStyle = 'display: block; background: white; border: 1px solid black';
 
@@ -376,6 +378,7 @@ describe('BrnNavigationMenu pointer lock on the way to the popup', () => {
 		});
 
 		afterEach(() => {
+			vi.useRealTimers();
 			fixture.destroy();
 		});
 
@@ -414,6 +417,7 @@ describe('BrnNavigationMenu pointer lock on the way to the popup', () => {
 		it('clears inline safePolygon pointer events when the pointer leaves the traversal path [nav-90]', async () => {
 			enter('nested-trigger-1');
 			await settle(fixture);
+			vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 			const exit = leaveTowardViewport('nested-trigger-1');
 			expect(get('nested-list').style.pointerEvents).toBe('none');
 			moveTo(exit.x - 60, exit.y + 200);
@@ -421,6 +425,12 @@ describe('BrnNavigationMenu pointer lock on the way to the popup', () => {
 			expect(get('nested-list').style.pointerEvents).toBe('');
 			expect(get('nested-trigger-1').getAttribute('aria-expanded')).toBe('true');
 			expect(find('nested-popup-1')).not.toBeNull();
+			vi.advanceTimersByTime(CLOSE_DELAY - 1);
+			await settle(fixture);
+			expect(get('nested-trigger-1').getAttribute('aria-expanded')).toBe('true');
+			vi.advanceTimersByTime(1);
+			await settle(fixture);
+			expect(get('nested-trigger-1').getAttribute('aria-expanded')).toBe('false');
 		});
 
 		it('keeps inline safePolygon pointer events when returning to the original trigger before traversing again [nav-91]', async () => {

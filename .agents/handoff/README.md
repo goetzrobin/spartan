@@ -65,10 +65,11 @@ page).
 as evidence: tooltip 52, select 56, menu 57, dialog 41, hover card 18, drawer 15, popover 13 and
 others. The check does not fail on it. Each needs its evidence or a test.
 
-`PARITY.md` is generated and committed, so nearly every merge to main makes the other open pull
-requests conflict in it. The fix each time: merge main, `git checkout --theirs PARITY.md`,
-`pnpm parity --map`, commit. Its "State" column is written by hand in `tools/parity/roadmap.json` and
-is out of date (it still says "not started" for select and combobox).
+`PARITY.md` is generated and not committed (`.gitignore` lists it): `pnpm parity --map` writes it
+locally, and CI prints it into the job summary of the `ratchet` job. A branch from before that change
+still has the file: when a merge of main conflicts in it, `git rm PARITY.md`. Its "State" column is
+written by hand in `tools/parity/roadmap.json` and is out of date (it still says "not started" for
+select and combobox).
 
 ## Open pull requests
 
@@ -155,10 +156,9 @@ The other `claude/*` branches (about 370) are merged or abandoned history. Nothi
    skips helm specs without a word: run those with the helm project's own test target.
 3. A fresh agent that sees only the diff runs `.agents/skills/explicit-state-review/SKILL.md`. Its
    verdict and findings go into the pull request body unedited.
-4. Merge `origin/main` into the branch (no rebase, no force-push). `PARITY.md` is generated: on a
-   conflict, take either side, regenerate it with `pnpm parity --map`, check with
-   `pnpm parity --map --check`, and finish the merge with `git commit --no-edit`.
-   (`pnpm parity --all --update` does not rewrite it.)
+4. Merge `origin/main` into the branch (no rebase, no force-push). `PARITY.md` is no longer in git: if
+   the merge conflicts in it (the branch changed it, main deleted it), `git rm PARITY.md`. Finish the
+   merge with `git commit --no-edit`.
 5. Draft pull request against `main` with `.github/PULL_REQUEST_TEMPLATE.md` filled in.
 6. Read the CI check runs. CI is the proof, not the local run. Merge with a merge commit when every
    job is green and the tree of main plus the branch has been tested (CI ran after the last change of

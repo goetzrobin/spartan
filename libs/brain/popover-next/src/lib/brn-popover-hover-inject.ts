@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { NgZone, type Signal, inject } from '@angular/core';
-import { BrnHoverGlue, type BrnHoverParts } from './brn-popover-hover';
+import { BrnHoverGlue } from './brn-popover-hover';
+import type { BrnHoverParts } from './brn-popover-hover-host';
 import { brnPopoverActiveTrigger } from './model/brn-popover-derived';
 import type { BrnPopoverEvent, BrnPopoverState } from './model/brn-popover-model';
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
