@@ -36,14 +36,18 @@ This file records the state of the select work for whoever continues it. `pnpm p
   - `4874c0fe`: the initial value keeps its shape (single or multiple) across a mode change.
   - `924fd645`, `4aa73f6a`: `created` is sent from `BrnSelect.ngOnInit`; from the store's constructor it threw when
     `aligned()` was read before a part existed.
-- After round 6 (pull request 174), pushed here, full gate not run on them yet:
-  - `a6413eb5` form control steps return the source of a value; `969ae81e` `BrnSelectGovernor` split out of the
-    store; `17020ac6` equal-value specs in six libraries; `a34b62ee` second writer pinned (owner decision: keep).
-  - `44c09fdc` merge of claude/select-round-6 (96ec9043, holds main 99c9b30c).
-  - `9873a4cd` content in `brn-select-value`; `9e0888be` click of a drag to select, highlight kept while closing.
-- Next: rows in `select-1x.json` for the 1.x names (allowed: that file and `pnpm migration-docs`; the list is in
-  `.agents/handoff/claude-helper38-migration.md` on `claude/helper38-migration`), then sel-213, 214, 219 (autofill with
-  field errors), sel-286, 288, 289 (labels), then the filter parts (about 90 traces, `filter-next`).
+- Select round 7, after round 6 (pull request 174, merged), on main c573d230. The gate of its head is running;
+  the report to the lead names the gated sha.
+  - form-control-next: the steps return the source of a value (kept, written, proposed), a settings change names its
+    kind. Output identical to main in 14,144 table cells and 749,632 runs of one and two events.
+  - `BrnSelectGovernor` split out of the store; `forceInvalid` on the root; content in `brn-select-value` and
+    `hlm-select-value`; the highlight stays while the popup closes; an opening is reported with the reason `none`.
+  - Equal-value specs in six libraries; the second-writer case pinned (owner decision: keep).
+  - `select-1x.json` is a full map: every 1.x selector, input, output and export has a row.
+  - A click dispatched on the item of a drag (sel-109) was built and taken out: with a real mouse it closed a popover
+    around the select. `brn-select-drag-in-popover.spec.ts` guards that. It waits for the engine.
+- Next: sel-213, 214, 219 (autofill with field errors), sel-286, 288, 289 (labels), then the filter parts (about 90
+  traces, `filter-next`).
 
 ## What the commits up to the gated sha hold (since select round 4, PR 162 = d24739a3)
 
@@ -124,6 +128,8 @@ None known.
 - sel-596: an element added to the page while open closes the popup on click.
 - sel-598, sel-600: a modal select does not close on an outside touch drag.
 - sel-558: focus returns at the start of the close.
+- sel-109, 110: the overlay tree takes a click that a component dispatches for the click that ends the press
+  (`model/brn-overlay-press.ts`, `clicked`).
 - sel-374 (and 372, 373, 375, 568, 569, which cannot fail without it): a press opens with `release: 'consumed'`
   (`brn-popover-owner.ts:104`), so `press-released-outside` does not close.
 - sel-352 (and 353), as menu-112: `program-close` on a controlled popover that is closed is dropped
