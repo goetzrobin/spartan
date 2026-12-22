@@ -225,13 +225,15 @@ How a swipe is tracked follows Base UI. The tests are in `brn-drawer-swipe-area-
 - Any finger of an area drives its touch swipe, as in Base UI.
 
 Recorded difference: a mouse and a pen are told apart by their id, where Base UI takes the move and the end of either
-(`useSwipeDismiss.ts:756`, `842`). The test is in `brn-drawer-swipe-area-sharing.spec.ts`.
+(`useSwipeDismiss.ts:756`, `844`). The test is in `brn-drawer-swipe-area-sharing.spec.ts`.
 
 These commands replay random gestures through Base UI's own `DrawerSwipeArea` and through the model, with 0 mismatches for
 one finger, two fingers on one area or on two, a finger outside the area, an area disabled meanwhile and a control inside
 the area when they were written. `BASE_UI_DIR` is a checkout of Base UI at the pinned commit. Not covered: three fingers.
 Known to differ: a drawer that something else opens and closes during a running swipe, and a parent that refuses the
-opening of a swipe whose only move no longer holds the button.
+opening of a swipe whose only move no longer holds the button. With a touch and a mouse swiping two areas at once, the
+end of one shows the popup where the other has it, where Base UI lets it settle open until the other one moves again
+(`DrawerSwipeArea.tsx`, `clearSwipeStyles`).
 
 ```bash
 export BASE_UI_DIR=../base-ui OUT=/tmp/swipe-area-replay.mjs

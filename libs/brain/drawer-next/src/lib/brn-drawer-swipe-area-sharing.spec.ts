@@ -165,7 +165,7 @@ describe('BrnDrawerSwipeArea beside other areas, fingers and openings, from Base
 		expect(pointer(area, 'pointermove', { x: 60, y: 300 }, 33, { buttons: 0 })).toBe(false);
 	});
 
-	it('matches a mouse and a pen by their id, where Base UI takes either (useSwipeDismiss.ts:756, 842)', async () => {
+	it('matches a mouse and a pen by their id, where Base UI takes either (useSwipeDismiss.ts:756, 844)', async () => {
 		const area = need('second');
 		pointer(area, 'pointerdown', { x: 50, y: 300 }, 1, { buttons: 1 });
 		await step(fixture);

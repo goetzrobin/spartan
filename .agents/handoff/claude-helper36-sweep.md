@@ -42,7 +42,8 @@ cancelled swipe of the swipe area (`1a71c52bf`) and `review-8` the four drag rul
 version of round 4, which was never pushed, `review-11` its rework (`5ede1171f`), and
 `review-12` the fixes and the frozen threshold (`8655d681b`, `2216bd172`). Its open finding, a press on a control, is
 taken up in `01ffb0841`, which `review-13` confirms together with the move to core/pure (`391e496c3`). `review-14` is a fresh agent that saw only the diff; its findings are fixed in the commit after it. `review-15` is its
-second read, which found that a tap on one area ended the wait of another; every area has its own gesture since then.
+second read, which found that a tap on one area ended the wait of another; every area has its own gesture since then,
+which `review-16` confirms (`03c2076c1`).
 
 ## Swipe area: what still differs from Base UI
 
