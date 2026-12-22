@@ -200,6 +200,21 @@ describe('BrnFormControl focus scope', () => {
 			expect(host.focused()).toBe(true);
 		});
 
+		it('loses the focus of an element that is registered again while focused, until the next focusin', async () => {
+			const view = await render(`<brn-test-registered-scope />`, { imports: [TestRegisteredScope] });
+			const { control } = view.fixture.debugElement.children[0]?.componentInstance as TestRegisteredScope;
+			const help = screen.getByTestId('help');
+			const unregister = control.focusRegions.register(help);
+			help.focus();
+			expect(control.focused()).toBe(true);
+			unregister();
+			control.focusRegions.register(help);
+			expect(control.focused()).toBe(false);
+			help.blur();
+			help.focus();
+			expect(control.focused()).toBe(true);
+		});
+
 		it('warns in development only, and no longer once an element is registered', () => {
 			const focus = { focused: vi.fn(), left: vi.fn() };
 			const regions = new BrnFormControlRegions(document.createElement('div'), 'registered', true, focus);

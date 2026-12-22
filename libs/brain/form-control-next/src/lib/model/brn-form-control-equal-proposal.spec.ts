@@ -61,6 +61,15 @@ describe('an equal proposal', () => {
 		expect(step.state).toMatchObject({ pending: { kind: 'announcing', queued: [{ value: true }] } });
 	});
 
+	test('a proposal made before the owner applied the last change is compared with the value it still gives', () => {
+		const first = nextBrnFormControlState(given, other, reportingEqual);
+		const emitted = nextBrnFormControlState(first.state, { type: 'change-announced', id: 1 }, reportingEqual);
+		expect(emitted.commands).toContainEqual({ type: 'emit-change', value: true });
+		expect(emitted.state).toMatchObject({ value: false, pending: { kind: 'none' } });
+		const back = nextBrnFormControlState(emitted.state, same, reportingEqual);
+		expect(back.commands).toEqual([{ type: 'settle-proposal', settle: asked, taken: true }]);
+	});
+
 	test('a queued proposal gets the answer that holds when the queue is worked off', () => {
 		const first = nextBrnFormControlState(bound, other, reportingEqual);
 		const queued = nextBrnFormControlState(first.state, other, reportingEqual);
