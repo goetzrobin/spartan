@@ -1,0 +1,84 @@
+explicit-state: changes needed
+
+There is no blocker. The answers to findings 1, 2 and 4 of review 18 work for the reported cases. The answer to finding 3 covers only the text, so an invalid date still crashes the calendar. The answer to finding 2 brings one small regression for text formats with a time. All of this is by reading committed code. I also ran two small `node` checks of `Date` and `Intl`, and no repo tests.
+
+## Findings
+
+**1. SHOULD FIX: an invalid date still crashes the picker once its calendar renders.**
+- **Where:** `brn-date-picker-store.ts:246-251` guards only the text. The throw comes from `zoned-date-adapter.ts` `_wall`.
+- **Confirmed:** by reading. `node` confirms `formatToParts(new Date(NaN))` throws `RangeError: Invalid time value`.
+- **Sequence:**
+  1. A form writes `new Date('')` into a picker with `timeZone`.
+  2. The field now shows the format's text, `NaN/NaN/NaN` in the test.
+  3. The user opens the popup. With `keepMounted` the calendar should fail without opening, because it is already mounted.
+  4. `brnCalendarRequestedPlace` (`model/brn-calendar-place.ts`, state `pristine`) starts from the selected value. `tabStopOf` calls `dates.startOfDay(NaN)`, and `_wall` throws inside the `place` computed, so the calendar's render fails.
+- The Hebrew, Hijri, Ethiopic and Buddhist zone adapters fail too. Their `startOfDay` goes straight to the zoned adapter without an invalid check.
+- **Fix:** let `BrnZonedDateAdapter` return NaN fields and an invalid `Date` for an invalid date, as the native adapter does. Then test opening the picker with this value. The new test never opens it.
+
+**2. SHOULD FIX (low): with a time in the format, a typed 01:00 can now be stored as 00:00.**
+- **Where:** `brn-date-picker-wall.ts:21-24`.
+- **Confirmed:** by reading. `node` with `TZ=Africa/Cairo` confirms that 00:00 and 01:00 on 25 April 2025 are the same `Date`.
+- **Sequence:** the browser is in Cairo, the picker is in `Europe/London`, and the format has a time. The user types `25/04/2025 01:00`. That `Date` equals the app's `startOfDay`, so the value becomes 00:00 London. The field still shows 01:00, because 00:00 does not exist in Cairo. Before this change the value was the correct 01:00.
+- **Cause:** `parse` returns only a `Date`, so the store cannot tell "no time" from "01:00". For day-only formats the new rule is right. For time formats it is right on every day whose midnight exists in the browser's zone.
+- **Fix:** accept it and record it. The handoff mentions only the display ("it shows the next hour"), not that a typed time is stored an hour early. Nor does it mention a skipped whole day: `Pacific/Apia`, 30 December 2011 becomes the 31st. The full fix would be a `parse` that can say it returned a day only.
+
+**3. SHOULD FIX (low), checklist item 3: the miss always says the focus is `elsewhere`, without looking.**
+- **Where:** `brn-calendar-runner.ts:55-58`. The other miss, at line 68, reads the real focus with `seen(...)`.
+- **Hidden state:** "the owner closed, so the focus was not moved". It is reported as "the focus is outside the days".
+- **Confirmed:** the constant, by reading. The effects below are also by reading only.
+- **In a normal popup it is harmless.** The popover returns the focus in the `write` phase, before this callback runs, so the blur has usually settled the model already. If the focus stays on a day, the model rests until the blur, which it then ignores.
+- **Where it goes wrong:** a `brnDatePickerCalendar` inside the picker but outside the popup, with the popup closed. I found no such example in the repo.
+  1. Day 15 has the focus and the user presses ArrowRight. The model goes to `moving` 16, then the miss puts it in `resting` 16. The browser focus stays on 15.
+  2. ArrowRight again starts from the button's own day, 15, and gives 16 again. The keyboard is stuck.
+  3. Before this commit the state stayed `moving` from 15, so the next key went to 17.
+- **Fix:** do not simply use `seen(...)`. After a pick by a click that leaves the focus on the old day, `on-day` would move the calendar's focused day back to the old one and emit `focusedDateChange`. Add a focus kind such as `owner-closed` that settles to `resting` and keeps the wanted day, with its own table column. Also document that the calendar belongs in the popup, or let `takesFocus` answer true outside it.
+
+**4. NOTE: the year check finds only some wrong adapters, and only once there is a date.**
+- **Where:** `brn-date-picker-wall.ts:4-9`.
+- An adapter that counts one year ahead, or counts months differently, still passes and stores a wrong date.
+- With an empty picker nothing is reported. After a calendar pick, the value has already gone to the form when the text throws on render. After typing, the error comes from the commit.
+- This is acceptable for a mistake in the app's code. Say in the handoff that it is a partial check.
+
+**5. NOTE: test gaps**
+- The Cairo and "keeps a time" tests call `brnSameWallDay` directly. If `_parsed` went back to `brnSameWallTime`, no test would fail.
+- The `min`, `max` and `dateDisabled` test covers existing behaviour, so it passes without this change. It checks only the calendar, not typed days.
+- The year test uses a fake pair. No test runs our own non-Gregorian adapters through the picker with a `timeZone`.
+- The runner test has the focus on `body`, so it cannot notice finding 3.
+
+## Your questions
+
+| Question | Answer |
+|---|---|
+| Can the miss lead to another focus command? | No. With `elsewhere` the model returns no command at all. |
+| Wrong state while closing, kept mounted or reopened? | Not in a popup. `arriving` and `moving` become `resting` with the wanted day kept; the `-asking` states become `resting-asking`. A late miss for another day is ignored. If the popup is open again before the render, the focus moves normally. A month change while closed now sends no focus command. |
+| Can the year check throw for a correct pair? | I found no case. The same instant in two zones is at most about a day apart, so years differ by at most 1. This holds at each calendar's new year, for BC years, and for Hijri dates outside its table, which are clamped. |
+| Persian | `JalaliDate` has no instant or zone, so both years are equal. The repo has no zone adapter for it, so `timeZone` gives the existing clear error unless the app provides one. |
+| Can a value crash a render? | An invalid date can (finding 1). The year check can only with a wrong adapter pair. |
+| Is the start-of-day rule right with a time? | Yes, except on days whose midnight the browser's zone skips (finding 2). A typed 00:00 stays the start of the day. |
+| Do `min`, `max` and the calendar agree with typed days? | Yes, by reading. Both use `brnCalendarUnavailable` with the same zone adapter and compare whole days. A typed day without a time now also equals the calendar's instant, so a `dateDisabled` function gets the same date from both. If `parse` returns a time, the function gets that time. |
+
+## Would the tests fail without the changes?
+
+| Test | Fails without the change? |
+|---|---|
+| Runner miss | Yes |
+| Invalid date text | Yes |
+| Year error | Yes |
+| Cairo start of day | Yes, for the helper only |
+| Keeps a time of the day | It pins behaviour that was already right |
+| `min`, `max`, closed days | No, coverage only |
+
+## Checklist
+1. Stored state outside the model: none found. The earlier finding at `brn-calendar-runner.ts:55` is answered.
+2. Re-derived modes: none found.
+3. Untrue events: finding 3, `brn-calendar-runner.ts:56`.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state, event, `default:` or optional field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. Nothing under `tools/` changed in these commits, and there is no new disable. The changed runner assertion is stricter than before.
+
+## What I did not check
+- I ran no unit, browser or type check, no lint and no ratchet report.
+- I did not reproduce findings 1 to 3 in a browser. I also did not check when each browser sends a blur for a hidden or removed day.
+- I did not check server rendering, third-party zone adapters, or dates near the limits of `Date`.
+- I did not re-review commits before `87899ae6a`, or findings 6 and 7 of review 18.

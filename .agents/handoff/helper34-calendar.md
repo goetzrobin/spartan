@@ -54,8 +54,49 @@ defaults and the error for an adapter that is not Gregorian and has no `getIsoDa
 
 ## Queue
 
-Before the list: the three LOW findings of `helper34-reviews/review-09-33cd1ede.txt`. Finding 3 of
-`review-10-8a0fb7e7.txt` (a clear is lost while the owner has not applied a date) waits for the form control.
+Finding 3 of `helper34-reviews/review-10-8a0fb7e7.txt` (a clear is lost while the owner has not applied a date)
+waits for the form control. The owner decides whether the three new members of `BrnDateAdapter` become optional.
+
+An adapter that begins inside a year leaves out months, so the month view of that year starts in another column
+than the next year (finding 3 of `review-12-410d17a30.txt`). Accepted; only a custom adapter can do this.
+
+A closed day at the calendar's own `min` or `max` still stops a page key, as in react-day-picker; only the ends of a
+date adapter are searched inward (finding 3 of `review-13-719675062.txt`).
+
+A form control that throws while it takes a picked day of another month, with a controlled `[month]`: the parent is
+never asked for that month, and the focus goes to the old day. `brn-calendar-failing-form.spec.ts` pins this. The fix
+waits for the `failed` outcome of the form control: the calendar hears it and then asks for the month (lead).
+
+`min`, `max`, `dateDisabled`, `today` and the value are instants, read in the zone. A format with a time can not show a
+time that the browser's own zone skips (daylight saving): it shows the next hour.
+
+An invalid `Date` in `value`, `month`, `defaultFocusedDate`, `min` or `startMonth` makes `hlm-calendar` throw, with and
+without a time zone. The red tests are in `helper34-tests/hlm-calendar-invalid.spec.ts.txt`. What the calendar shows
+instead is a decision of the owner. react-day-picker 10.0.3 ignores an invalid `selected`, `startMonth`, `endMonth` and
+`disabled` limit, and throws for an invalid `month`, `defaultMonth` and `today`.
+
+Known limits of `timeZone`, from `review-19-a57a215c5-time-zone.txt`: when the browser's zone skips midnight and the
+format has a time, a typed 01:00 is stored as 00:00, because `parse` returns only a `Date`. The comparison of the years
+finds only adapters that are more than a year apart. An invalid date throws in the calendar until helper37's fix of
+`BrnZonedDateAdapter` is in; then add a test that opens a picker with one.
+
+A `brnDatePickerCalendar` outside the popup moves the focus as any calendar does (`brn-date-picker-inline.spec.ts`). It
+once took no focus while the popup was closed, a regression of the `closeOnSelect` fix that `review-24` found.
+
+Open, from `review-24-f9aa38a7c-whole-diff.txt` (read in source, not run): when the validator of a date picker's form
+throws, the control of the calendar never hears the outcome, so later picks in that popup wait for ever and
+`closeOnSelect` does not close. Main has it too. Fix it with helper31's `failed` outcome, together with the month a
+throwing form keeps from the parent (`brn-calendar-failing-form.spec.ts` pins both cases of the month).
+
+Limit of a typed day: one that the BROWSER's zone skipped is lost inside `parse` (`review-25`, finding 2). In a browser in
+Samoa, 30/12/2011 is taken as the 31st with `timeZone="UTC"` and without a time zone.
+
+Open: `Tab` into a filled field selects its text, but the switch to the edit format drops the selection, so typing adds
+to the old text (`20/06/2024` and then `1` gives `20/06/20241`). Run in the helm field, one date.
+
+`timeZone` belongs on the date picker, never on its calendar. `displayFormat`, `editFormat` and `parse` get the picked day
+in the adapter of the app, so a function that converts to the time zone itself would do it twice. Say so in the docs page
+of the date picker when it is written.
 
 1. The date picker's multiple and range modes: `old-dp-22` to `31`, `38`, `39`. The lead accepted the design:
    `mode`, `minSelected`, `maxSelected`, values as the calendar has them, formats and `parse` of ONE date in every

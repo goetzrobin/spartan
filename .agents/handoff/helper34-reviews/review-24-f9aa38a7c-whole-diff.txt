@@ -1,0 +1,105 @@
+explicit-state: changes needed
+
+**Would I merge it?** Not as it stands. Finding 1 is a keyboard regression caused by this diff, and it sends an untrue event. Fix it first, or have the owner accept it explicitly. Findings 2 to 5 can follow, but 2 and 3 touch behaviour the pull request claims. The rest is sound: the time zone conversion, the page keys, the regenerated tables and the zone change while the popup is open all hold up in source.
+
+I reviewed `git diff f4b0cf281 f9aa38a7c` by reading only. `BP` = `libs/brain/date-picker-next/src/lib`, `BC` = `libs/brain/calendar-next/src/lib`.
+
+## Findings (verified in source unless marked)
+
+### 1. HIGH / blocker: arrow keys no longer move the focus in a calendar outside the popup, and the event reported there is untrue
+`BC/brn-calendar-runner.ts:55-58`, `BP/brn-date-picker-parts.ts:71-73`. Checklist item 3.
+
+- **Case:** a `brnDatePicker` with an inline `brnDatePickerCalendar`, popup closed, focus on 15 June. Press ArrowRight twice. On main, focus moves to the 16th and then the 17th. Now the tab stop goes to the 16th, focus stays on the 15th, and the second press does nothing. Page keys, Home and End use the same command, so they fail too.
+- **Pinned:** `brn-date-picker-inline.spec.ts` asserts this as a "limit". The handoff says such a calendar "belongs in the popup", but no error or warning tells the user.
+- **Untrue event:** the runner sends `day-focus-missed` with `{ kind: 'elsewhere' }` without looking at the active element. In that spec the focus is on a day of this calendar. The model goes to `resting` while a day button holds the DOM focus.
+- **Hidden state:** "this calendar is in the popup that has closed". `isOpen()` answers a different question.
+- **Fix:**
+  - `takesFocus()` returns false only when the calendar is inside the popup of its own popover and that popup is not open. Check against this popover's popup, because an inline picker can itself sit in another popover.
+  - The runner reports `seen(active, context)` instead of a fixed `elsewhere`.
+  - The inline spec then expects the focus on the 17th.
+
+### 2. MEDIUM: after a form error inside a date picker, further picks are lost
+`BP/brn-date-picker-parts.ts:83-97`, with `libs/brain/form-control-next/src/lib/model/brn-form-control-changes.ts:152-156, 189-196`. It exists on main, but the new throwing-form behaviour stops short of it.
+
+- **Case:** `<div brnDatePicker [formControl]="c">` whose validator throws. The user picks a day with Enter.
+  - The picker's control takes the value, then its form listener throws, so `settle` is never called.
+  - The calendar's own form control stays in `pending: 'governing'`. Every later pick is only added to `queued`.
+  - `pick-settled` is never sent, so `closeOnSelect` does not close the popup.
+- **Result:** with this change the focus moves to the picked day in a popup that stays open, and further picks there do nothing. A popup that is recreated recovers. One with `keepMounted` does not.
+- **Tests:** the new failing-form spec covers only a bare calendar. No date picker spec has a throwing form.
+- **Fix:** settle in the failure path too. The handoff plans a `failed` outcome of the form control, and that is the right place. Until then, record this case beside the controlled-month limit.
+
+### 3. MEDIUM: a throwing form drops the calendar's remaining outputs, although the model has moved
+`BC/model/brn-calendar-day-steps.ts:119-128`. `brnProgram` stores the state first and stops at the first command that throws. Only `focus-day` was moved ahead of `propose-change`.
+
+- **Uncontrolled month:** the calendar shows July, but neither `focusedDateChange` nor `monthChange` is emitted. A parent that follows `(monthChange)` still has June. The spec collects `months` but does not assert it in this case.
+- **Controlled month:** the state becomes `*-asking` with `asked: 1 July`, although the parent was never asked. The handoff records that the parent is not asked. It does not record the untrue state.
+- **Fix:** same as 2: a `failed` outcome after which the model asks for the month. For now, assert the uncontrolled case so the limit is visible.
+
+### 4. MEDIUM: with `timeZone`, the callbacks of one picker get two different kinds of date, and no public text says so
+`BP/brn-date-picker-store.ts:236-251`, `BP/brn-date-picker.ts:80`.
+
+- `displayFormat` and `editFormat` get a date shifted to the app's own zone, so `getDate()` is right. `dateDisabled`, `min` and `max` use the real instant.
+- **Wrong day closed:** browser in New York, `timeZone="Asia/Tokyo"`, `[dateDisabled]="d => d.getDay() === 0"`. Sunday 22 June 2025 starts at 11:00 on Saturday 21 June in New York. Sunday stays open and Monday 23 June is closed.
+- **Wrong text:** browser in Kiritimati, zone Tokyo, and a `displayFormat` that uses `Intl` with `timeZone: 'Asia/Tokyo'`. A picked 18 June shows as 17 June, because it is converted twice.
+- Only the agent handoff explains this, and it says the docs page is still to be written.
+- **Fix:** publish the contract with the input, in the docs page or the `skills/spartan` text. For closed days, recommend `{ dayOfWeek: [0] }` or an adapter in that zone. Later, consider passing the zone's adapter as a second argument, as the helm calendar formatters already get.
+
+### 5. LOW: a typed day that does not exist in the zone becomes another day without a warning
+`BP/brn-date-picker-wall.ts:22-25`, `BP/brn-date-picker-store.ts:236-244`.
+
+- **Case:** `timeZone="Pacific/Apia"`, typed `30/12/2011`. Samoa skipped that day. The result is 31 December 2011, which is accepted and submitted.
+- **Related, suspected:** a date at the very end of the `Date` range can become an invalid `Date` in a western zone. The NaN check runs only before the conversion.
+- **Fix:** after the conversion, compare year, month and day with the typed ones. Return `{ kind: 'invalid' }` when they differ.
+
+### 6. LOW: the error for a zone on the calendar can state something false
+`BC/brn-calendar-zones.ts:11-19`. With the same `timeZone` on both the picker and its calendar, the message still says the picker "would show and submit another day than the calendar". That is untrue for equal zones. Throwing is fine.
+
+**Fix:** "could show and submit another day". The fix step in the message is good.
+
+An unknown zone name gives only the browser's `RangeError: Invalid time zone specified: …`, with no input name or fix. The calendar already behaves this way.
+
+### 7. LOW: fixed waits in new tests
+`BP/brn-date-picker-popup.spec.ts` (100 ms) and `BP/brn-date-picker-text.spec.ts` (50 ms, twice) wait with `setTimeout`. The `spartan-review` skill forbids that. Wait for the render or for the end of the close instead.
+
+### 8. LOW: coverage gaps
+- No spec changes the zone from or to `undefined`.
+- No spec checks that the field text and the submitted value follow a zone change.
+- No spec types a day outside `min`/`max` in a zone.
+- No helm spec uses `timeZone`; only the docs snapshot covers `HlmDatePicker`.
+
+### Suspected, not measured: cost of a page key
+`BC/model/brn-calendar-keys.ts:53-70`. For an adapter with a first and last date (Hijri) and no open days, one page key can scan 3,660 days up to three times, where main scanned once. A slow `dateDisabled` function with the key held down could be felt. Native and zoned adapters return early.
+
+## Explicit-state checklist
+1. **Stored state outside the model:** none found. The calendar registration lives in the parts model.
+2. **Re-derived modes:** none found beyond the `isOpen()` stand-in in finding 1.
+3. **Untrue events:** finding 1. `time-zone-input` from the owner is true.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. The new `calendar` part has both events in its table, there is no `default:`, and there are no optional state fields.
+6. **Coordination outside a model:**
+   - `takesFocus` is read in the runner at render time (finding 1).
+   - The zone change goes from picker to store to each registered calendar, and each calendar's own model decides. I accept that.
+7. **Ratchet:** no file under `tools/` changed, and I found no new disable, cast or `any`. I did not run the ratchet.
+
+## What I checked and found right
+- **Tables:** I compared every changed entry with a script. All 556 changed outcomes only move `focus-day` ahead of the pick; state, result and the other commands are identical. Nothing was removed. The only additions are the entries of the new column `space-held-with-shift`, and they are plausible.
+- **Time zone:**
+  - Typed midnight maps to the start of the day in the zone, also where a zone skips midnight.
+  - Submission reads the day in the zone. An invalid value submits an empty string.
+  - A zone change keeps the focused calendar day, and text not yet committed is read in the new zone.
+  - Non-Gregorian adapters without an adapter for the zone get the error that names `provideDateAdapterInZone`.
+- **Time zone with `closeOnSelect`:** they fit together. If the parent keeps the popup open, the focus still moves to the day.
+- **Page keys:** correct at both ends, for a missing month or year, and with zero open days (the focus stays). A closed day at the app's own `min` or `max` still stops the key, for every adapter. The handoff records that as intended.
+- **Changed assertions, all justified:**
+  - The `getIsoDay` error now comes at the first render instead of at creation, because the zone is not known earlier.
+  - The month lists now assert the complete list, which is stricter.
+  - The canceled-pick test now also proves that the pick was asked for.
+- **New tests:** by reading, each can fail, except for the gaps in finding 8.
+- **Public API:** `timeZone` has the same name and default as on the calendar, and the docs snapshot matches for brain and helm. `BrnCalendarOwner` gained three required members, which breaks an outside implementer; the only one in the repo is updated.
+
+## What I did not check
+- I ran no tests, type check, lint, ratchet, build or browser.
+- I did not open a picker with an invalid date. The handoff says that throws in `hlm-calendar`, and keeps red tests outside the suite.
+- I did not read the third-party adapters in detail, nor review the screenshots or the end-to-end stories.
+- I did not read the earlier reviews in `helper34-reviews`. I did read the diff of `helper34-calendar.md`, which mentions some of their conclusions, before writing this.

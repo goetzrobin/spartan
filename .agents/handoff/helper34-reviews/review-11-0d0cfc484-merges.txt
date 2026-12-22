@@ -1,0 +1,71 @@
+explicit-state: pass
+
+I found nothing that must change at 0d0cfc484. No merge dropped a change of either side. Two semantic conflicts did come in with the merges, and later commits on this branch already fix both. There are three notes below. I only read committed code; "confirmed" means traced through it, nothing was run.
+
+## Findings
+
+### 1. Note, already fixed: 19af07e0 is broken as a commit
+**Where:** at 19af07e0, `libs/brain/date-picker-next/src/lib/brn-date-picker-parts.ts:77,81` and `brn-date-picker-store.ts:202`. Confirmed.
+- Main changed `BrnFormControlSettle` from a boolean to `'emitted' | 'repeated' | 'equal' | 'refused'`. The branch still called `settle(false)` and used the outcome as a boolean. There was no text conflict.
+- **Sequence at that commit:** pick a day and cancel the change. The outcome is `'refused'`, a truthy string, so the picker treats the pick as taken and `closeOnSelect` closes the popup. The types do not match either.
+- **Fix:** 8a0fb7e75 did it. At 0d0cfc484 no boolean settle call is left in the date picker. This only affects someone bisecting.
+
+### 2. Note, already fixed: 620f3854 misses the date picker in the CLI's floating-ui list
+**Where:** at 620f3854, `libs/cli/src/generators/base/lib/floating-ui.ts`. Confirmed.
+- Main brought the list and a spec that compares it with the real imports. The branch brought a date picker that imports `popover-next`, so the list was one name short.
+- **Sequence at that commit:** with brain 2.x, generate the helm date picker. `@floating-ui/dom` is not added, and the app does not build. From reading, "names every 2.x brain library that needs it" in `floating-ui.spec.ts` fails there too.
+- **Fix:** 1d33d1c35 did it.
+
+### 3. Note: the canceled case of the new test does not show that a pick was attempted
+**Where:** `libs/brain/date-picker-next/src/lib/brn-date-picker-repeated.spec.ts:40-48`. Confirmed.
+- The case expects two empty call lists and nothing else. If the click never reached the calendar, it would still pass.
+- The risk is small: the first case uses the same click and must emit.
+- **Optional fix:** let the `valueChangeDetails` handler be a spy that cancels, and expect it to have been called once.
+
+## Verdict per merge
+
+- **ba36b41f (calendar-round-3): correct.**
+  - The resulting tree is identical to its first parent. That is right, because the first parent had already merged the earlier commits of calendar-round-3.
+  - Every file the second parent changed existed in the first parent's history with the same content, except `PARITY.md`, `migrating-to-2.data.ts` and the ui docs snapshot.
+  - For the last two I read the difference: the first parent only adds rows or has the newer text. `PARITY.md` is generated.
+- **19af07e0 (main: form control, slider, drawer): clean text merge.** The two sides changed no file in common. It has the semantic conflict of finding 1.
+- **8164b007 (main: select, drawer test): correct.** `PARITY.md` was the only hand resolution. It has main's new Select numbers and the branch's date picker row.
+- **620f3854 (main: CLI migration): clean text merge.** It has the semantic conflict of finding 2.
+- **de5f28e8c (main: menu): correct.** `PARITY.md` was the only hand resolution. It has main's new Menu numbers and the branch's date picker row.
+
+For the last four merges, I compared every file changed on either side with that side's version. Only `PARITY.md`, `migrating-to-2.data.ts`, `migrations/README.md` and the ui docs snapshot differ. In the last three, the added and removed lines of both sides are all there. No conflict markers are left at 0d0cfc484.
+
+**Dependencies checked for semantic conflicts at 0d0cfc484**
+- **Popover trigger cell:** main added `virtualPressed`, `keyDown` and `clicked`. Only the submenu trigger uses them. The date picker's trigger and clear button use `register`, `rename`, `pointerDown`, `lastInput` and `id`, which work as before.
+- **`aria-controls`:** main moved it to `controlledId()` for menus only. `contentId()` is still right for the date picker, as in `BrnPopoverTrigger`.
+- **Form control:** the new `focusScope` defaults to `'host'`, the old behaviour. `popupChanged` and `equalProposal: 'refused'` still fit the date picker's use.
+- **core and core/pure:** the exported names main removed belong to the checkbox indicator and the menu polygon. Nothing in `libs`, `apps` or `tools` refers to them.
+- **Menu, select and drawer:** none of the five libraries imports them.
+- **CLI migrations:** every row of all the maps matches the docs data file, compared field by field except `example`. Main's new finding tests do not read the calendar or date picker maps.
+- **Parity:** the date picker row adds up to 924, the number in its baseline.
+
+## Verdict per commit
+
+- **1d33d1c35: correct and complete.** I recomputed the list from the committed sources with the rule of the spec. It gives exactly the 16 names now in the list. Calendar does not need floating-ui. `HELM_WITH_FLOATING_UI` includes the date picker through the same list.
+- **e42886357: proves what its message says.**
+  - `BrnCalendarRoot` has its own `BrnFormControl` on the element of `brnDatePickerCalendar`, so the test watches the calendar's control, not the picker's.
+  - If the picker answered the calendar `'refused'` for a normal pick, the first case would fail. If it answered `'emitted'` for a canceled pick, the second would fail. This closes finding 1 of review 10.
+  - Moving the lookup into `watchCalendar` leaves the older test's assertions unchanged.
+
+## Checklist
+
+1. **Stored state outside the model:** none found in the resolutions or the two commits.
+2. **Re-derived modes:** none found.
+3. **Untrue events:** none found.
+4. **Intercepted outputs:** none found. The new test subscribes to the form control's `valueChange`, not to a popover output.
+5. **Undecided pairs:** none found. The resolutions and the two commits add no state kind or event type.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. The only ratchet file a merge changed is `shared-vocabulary.json`, with main's `BrnFormControlOutcome` entry. Compared with main, the branch adds five date picker pages at 0 to `a11y-baseline.json`, and `baseline.json` is unchanged.
+
+## Not checked
+
+- I ran no test, type check, lint, build, ratchet, parity or migration-docs check. The ui docs snapshot and `PARITY.md` are checked by comparing texts, not by generating them again.
+- I did not run the mutations described for e42886357.
+- I did not review main's own code (menu, select, drawer, form control, CLI) beyond what the five libraries depend on, nor the branch's feature commits, which have their own reviews.
+- I did not compare the `example` fields of the migration rows.
+- I tested nothing in a browser, such as a date picker inside a drawer.

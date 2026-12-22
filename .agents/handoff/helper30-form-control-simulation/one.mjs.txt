@@ -1,0 +1,2 @@
+import {play} from './sim.mjs'; const sc=JSON.parse(process.argv[2]); const f={eq:'reported',touch:false,owner:'form',...sc};
+for(const n of [true,false]){ const r=play(n,f,true); console.log(n?'NEW ':'MAIN',r.bad.join(',')||'ok','value',r.value,'form',r.w.formVal,'\n   '+r.log.join(' | ')); }

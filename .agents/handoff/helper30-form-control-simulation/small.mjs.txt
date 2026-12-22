@@ -1,0 +1,8 @@
+import {play} from './sim.mjs';
+const A={listener:['w:x','dis','en','p:c','blur'],touched:['w:z','dis','p:d'],asker:['w:m','dis','p:e'],valueChange:['w:n','dis','p:f'],details:['p:c','w:q','dis','cancel']};
+const lists=(as,n)=>{let o=[[]],c=[[]];for(let i=0;i<n;i++){c=c.flatMap(l=>as.map(a=>[...l,a]));o=o.concat(c);}return o;};
+let n=0;const reg={};
+for(const limit of [1,2]) for(const eq of ['reported','refused']) for(const l of lists(A.listener,2)) for(const t of l.includes('blur')?lists(A.touched,1):[[]]) for(const s of lists(A.asker,2)) for(const v of lists(A.valueChange,2)) for(const d of lists(A.details,1)){
+ const sc={eq,limit,touch:false,owner:'form',plan:{listener:l,touched:t,asker:s,valueChange:v,details:d}}; n++; const a=play(true,sc),b=play(false,sc);
+ for(const x of a.bad){ const k=(b.bad.includes(x)?'both ':'REG ')+x; const e=reg[k]??={c:0,s:99}; e.c++; const z=Object.values(sc.plan).flat().length; if(z<e.s){e.s=z;e.ex=[]} if(z===e.s&&e.ex.length<3) e.ex.push(JSON.stringify(sc)); } }
+console.log(n,JSON.stringify(reg,null,1));
