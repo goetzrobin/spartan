@@ -27,7 +27,7 @@ import { find, get, input, settle, shownOnPage, until, wait } from './brn-combob
 				</div>
 			</div>
 		</div>
-		<button type="button" data-testid="outside">Outside</button>
+		<button type="button" data-testid="outside" style="position: fixed; right: 0; bottom: 0">Outside</button>
 	`,
 })
 class DropdownPressHost {
