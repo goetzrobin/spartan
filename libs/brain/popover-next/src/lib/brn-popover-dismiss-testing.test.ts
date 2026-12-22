@@ -134,3 +134,20 @@ export function clickMouse(target: Element): void {
 export function reasons(changes: readonly BrnPopoverChangeDetails[]): { open: boolean; reason: string }[] {
 	return changes.map(({ open, reason }) => ({ open, reason }));
 }
+
+export function touchEvent(target: Element, type: string, point: Touch, ended = false): boolean {
+	return target.dispatchEvent(
+		new TouchEvent(type, { bubbles: true, cancelable: true, touches: ended ? [] : [point], changedTouches: [point] }),
+	);
+}
+
+export function tapWithTouch(target: Element): void {
+	const point = touchAt(target, 0);
+	fire(target, 'pointerdown', { pointerType: 'touch' });
+	touchEvent(target, 'touchstart', point);
+	fire(target, 'pointerup', { pointerType: 'touch' });
+	touchEvent(target, 'touchend', point, true);
+	fire(target, 'mousedown');
+	fire(target, 'mouseup');
+	fire(target, 'click', { detail: 1 });
+}

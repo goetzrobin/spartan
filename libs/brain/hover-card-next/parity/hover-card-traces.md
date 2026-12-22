@@ -288,8 +288,8 @@ Called from PreviewCardRoot.detached-triggers.test.tsx with hover and focus as t
 17. `pc-103` **keeps a detached trigger working when wrappers are removed or added** (browser; covered)
     parts: "keeps a trigger working when an element is put around it and taken away again".
 
-18. `pc-141` **keeps focus in the popup when a controlled `triggerId` moves it to another trigger** (browser; gap)
-    New upstream in v1.10.0 in detachedTriggersConformanceTests › $mode triggers › multiple triggers. Upstream skips it for the preview card (`skipIf(!Close)`: no Close part): a not-applicable candidate for the owner, in the total until then.
+18. `pc-141` **keeps focus in the popup when a controlled `triggerId` moves it to another trigger** (browser; skipped upstream: packages/react/test/detachedTriggersConformanceTests.tsx:354, registered only when the component has a Close part)
+    New upstream in v1.10.0 in detachedTriggersConformanceTests › $mode triggers › multiple triggers. Out of the total by the owner's decision.
 
 ## Shared suite: viewportConformanceTests
 
@@ -354,7 +354,8 @@ Called from PreviewCardPositioner.test.tsx with a Viewport and `popup` as the de
 10. `pc-123` **updates positioning when Viewport mounts and unmounts** (browser; covered)
     viewport: "places by a transform without a viewport and by top and left with one, centred again each time". As in Base UI, the portal's positioner is placed with a transform when there is no viewport and switches to `left`/`top` when one mounts, and back.
 
-11. `pc-143` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
+11. `pc-143` **marks the anchor hidden while a scrolling ancestor clips it** (browser; covered)
+    brain (`brn-hover-card-shadow.spec.ts`): the same title.
     New upstream in v1.10.0 in positionerConformanceTests.
 
 ## Shared suite: popupDismissConformanceTests
@@ -392,18 +393,19 @@ Called from PreviewCardRoot.test.tsx since v1.10.0 (#6488 moved these tests out 
    New for the hover card in v1.10.0.
 3. `pc-152` **closes on an outside press that a listener on its target stops** (browser; covered)
    New for the hover card in v1.10.0.
-4. `pc-153` **stays open on a click inside after an outside click is stopped before its target** (browser; gap)
-   New for the hover card in v1.10.0. Upstream skips it for the hover card (`skipIf(mouse !== 'intentional')`): a not-applicable candidate for the owner, in the total until then.
+4. `pc-153` **stays open on a click inside after an outside click is stopped before its target** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:335, registered only when a mouse press outside is intentional)
+   New for the hover card in v1.10.0. Out of the total by the owner's decision.
 5. `pc-154` **$name on a press on $on of a scrolling outside element** (browser; gap)
    New for the hover card in v1.10.0.
-6. `pc-155` **closes on a press on $name when rendered in a shadow root** (browser; gap)
+6. `pc-155` **closes on a press on $name when rendered in a shadow root** (browser; covered)
+   brain (`brn-hover-card-shadow.spec.ts`): the same title.
    New for the hover card in v1.10.0.
 7. `pc-156` **registers its document touch listeners as passive** (browser; gap)
    New for the hover card in v1.10.0.
 8. `pc-157` **does not cancel the default action of an outside touchmove** (browser; covered)
    New for the hover card in v1.10.0.
-9. `pc-158` **stays open on a click on an element added to the page while open** (browser; gap)
-   New for the hover card in v1.10.0. Upstream skips it for the hover card (`skipIf(!ignoresElementsAddedWhileOpen)`): a not-applicable candidate for the owner, in the total until then.
+9. `pc-158` **stays open on a click on an element added to the page while open** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:507, registered only when ignoresElementsAddedWhileOpen is true)
+   New for the hover card in v1.10.0. Out of the total by the owner's decision.
 10. `pc-159` **$name on a press inside the $pressed of two instances opened in $order** (browser; covered)
     New for the hover card in v1.10.0.
 
@@ -441,17 +443,18 @@ Called from PreviewCardPortal.test.tsx since v1.10.0 (#6488), without `exhaustiv
    New for the hover card in v1.10.0.
 3. `pc-170` **renders the popup inside a container that is set after the first render** (browser; covered)
    New for the hover card in v1.10.0.
-4. `pc-171` **moves the popup when the container changes** (browser; gap)
+4. `pc-171` **moves the popup when the container changes** (browser; covered)
+   brain (`brn-hover-card-portal-conformance.spec.ts`): the same title.
    New for the hover card in v1.10.0.
 5. `pc-172` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    New for the hover card in v1.10.0.
 
 ### event propagation
 
-1. `pc-173` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; gap)
-   New for the hover card in v1.10.0.
-2. `pc-174` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
-   New for the hover card in v1.10.0.
+1. `pc-173` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; react-only: packages/react/test/portalConformanceTests.tsx:248, counts onClick calls on JSX ancestors and on portal props across nested portals. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
+   New for the hover card in v1.10.0. Out of the total by the owner's decision.
+2. `pc-174` **dispatches a bubbling event from the popup to React ancestors once** (browser; react-only: packages/react/test/portalConformanceTests.tsx:278, counts onClick calls on a JSX ancestor of the portal. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
+   New for the hover card in v1.10.0. Out of the total by the owner's decision.
 3. `pc-175` **dispatches a bubbling event from the popup to the portal element once** (browser; covered)
    New for the hover card in v1.10.0.
 

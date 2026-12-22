@@ -129,6 +129,15 @@ describe('<Select.Root /> browser autofill', () => {
 		expect((get('trigger').textContent ?? '').trim()).toBe('a');
 	});
 
+	it('emits valueChange when autofill matches the value the select already holds', async () => {
+		const fixture = await render((host) => host.initial.set('a'));
+
+		autofill('a');
+		await settle(fixture);
+
+		expect(fixture.componentInstance.changes).toEqual(['a']);
+	});
+
 	it('should handle browser autofill with object values [sel-208]', async () => {
 		const fixture = await render((host) => {
 			host.name.set('country');

@@ -37,15 +37,17 @@ import {
 	brnComboboxItemVisible,
 	brnComboboxListEmpty,
 } from './model/brn-combobox-derived';
-import { brnComboboxCollectionLabel } from './model/brn-combobox-items';
+import { brnComboboxCollectionLabel, brnComboboxCollectionValues } from './model/brn-combobox-items';
 import {
 	BRN_COMBOBOX_PASSED,
 	type BrnComboboxContext,
+	type BrnComboboxPlainEvent,
+	type BrnComboboxPressResult,
+	type BrnComboboxResult,
 	type BrnComboboxState,
-	type BrnComboboxStepResult,
+	brnComboboxPlainResult,
 } from './model/brn-combobox-model';
 import { brnComboboxForcedMounted } from './model/brn-combobox-mount';
-import { brnComboboxPressCause } from './model/brn-combobox-pick';
 import { brnComboboxVisibleEntries } from './model/brn-combobox-query';
 import { brnInitialComboboxState, nextBrnComboboxState } from './model/brn-combobox-steps';
 
@@ -61,6 +63,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	public readonly popover = inject(BrnPopover);
 	public readonly control = inject(BRN_FORM_CONTROL);
 	private readonly _options = inject(BRN_COMBOBOX_OPTIONS);
+	private readonly _collection = computed(() => brnComboboxCollectionValues(this._options.items()));
 	private readonly _target: BrnComboboxRunTarget = {
 		propose: (value, reason, cause) => {
 			const raw = value.kind === 'single' ? value.value : value.values;
@@ -91,7 +94,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		State,
 		BrnComboboxProgramEvent,
 		BrnComboboxProgramCommand,
-		BrnComboboxStepResult<Item>
+		BrnComboboxPressResult<Item, Event>
 	>({
 		initial: brnInitialComboboxState<Item, unknown, Event>({ kind: 'single', value: null }, null, this.context()),
 		update: (state, event) => nextBrnComboboxState(state, event, this.context()),
@@ -137,9 +140,13 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		});
 	}
 
-	public send(event: BrnComboboxProgramEvent): BrnComboboxStepResult<Item> {
+	public send(event: BrnComboboxProgramEvent): BrnComboboxPressResult<Item, Event> {
 		const outcome = this._program.send(event);
 		return outcome.kind === 'stepped' ? outcome.result : BRN_COMBOBOX_PASSED;
+	}
+
+	public sendPlain(event: BrnComboboxPlainEvent<Item, unknown, Event>): BrnComboboxResult {
+		return brnComboboxPlainResult(this.send(event));
 	}
 
 	public context(): BrnComboboxContext<Item, unknown> {
@@ -166,6 +173,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 					brnSelectStringLabel(value, options.itemToStringLabel()),
 				),
 			itemToStringValue: (value) => brnSelectStringValue(value, options.itemToStringValue()),
+			collection: this._collection(),
 		};
 	}
 
@@ -190,10 +198,6 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 
 	public selected(item: Item): boolean {
 		return brnComboboxItemSelected(this._program.state(), item, this.context());
-	}
-
-	public pressCause(item: Item): Event | null {
-		return brnComboboxPressCause(untracked(this._program.state), item);
 	}
 
 	public visible(item: Item): boolean {
@@ -235,6 +239,10 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 
 	public valueChanged(value: unknown): void {
 		this.send({ type: 'value-changed', value: this._valueOf(value, untracked(this.multiple)) });
+	}
+
+	public formWritten(): undefined {
+		return undefined;
 	}
 
 	public disabledChanged(): undefined {

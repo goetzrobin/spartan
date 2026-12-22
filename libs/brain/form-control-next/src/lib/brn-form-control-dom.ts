@@ -7,6 +7,13 @@ const ID = 'id';
 export const BRN_VISUALLY_HIDDEN_INPUT =
 	'position: absolute; clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0; padding: 0; width: 1px; height: 1px; margin: -1px;';
 
+const PINNED_BASE =
+	'position: fixed; clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0; padding: 0; margin: 0; top: 0; left: 0;';
+
+export const BRN_VISUALLY_HIDDEN_INPUT_PINNED = `${PINNED_BASE} width: 0; height: 0;`;
+
+export const BRN_VISUALLY_HIDDEN_INPUT_GROWN = `${PINNED_BASE} width: 1px; height: 1px;`;
+
 export function brnFocusIsVisible(event: FocusEvent): boolean {
 	return event.target instanceof Element && event.target.matches(FOCUS_VISIBLE);
 }

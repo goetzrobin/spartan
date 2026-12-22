@@ -1,0 +1,158 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { onTestFinished, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { BrnPopoverImports } from '../index';
+import { find, fire, get, settle, until } from './brn-popover-dismiss-testing.test';
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover [modal]="false" keepMounted [open]="open()" (openChange)="changed($event)">
+			<button brnPopoverTrigger data-testid="trigger">Open</button>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
+				<button data-testid="reopen" (click)="reopens.set(true)">Reopen on close</button>
+			</div>
+		</div>
+	`,
+})
+class ReopenHost {
+	public readonly open = signal(false);
+	public readonly reopens = signal(false);
+
+	protected changed(open: boolean): void {
+		this.open.set(open);
+		if (open || !this.reopens()) return;
+		this.reopens.set(false);
+		queueMicrotask(() => this.open.set(true));
+	}
+}
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover [modal]="false">
+			<button brnPopoverTrigger data-testid="trigger">Open</button>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">Content</div>
+		</div>
+		<div data-testid="outside" style="margin-top: 200px">Outside</div>
+	`,
+})
+class PlainHost {}
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover [modal]="false">
+			<button brnPopoverTrigger data-testid="parent-trigger">Parent</button>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="parent">
+				<button data-testid="inside-parent">Inside parent</button>
+				<div brnPopover [modal]="false" keepMounted>
+					<button brnPopoverTrigger data-testid="child-trigger">Child</button>
+					<div brnPopoverPopup *brnPopoverPortal data-testid="child">Child</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class NestedHost {}
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover [modal]="false">
+			<button brnPopoverTrigger>Open</button>
+			<div brnPopoverPopup *brnPopoverPortal="let context; container: box()">
+				<a href="#">First</a>
+				<a href="#">Last</a>
+			</div>
+		</div>
+		<a href="#">After</a>
+	`,
+})
+class IframeHost {
+	public readonly box = signal<HTMLElement | undefined>(undefined);
+}
+
+const shown = (id: string) => find(id)?.checkVisibility() === true;
+
+it('shows the focus ring of the trigger after a keyboard close when a keepMounted popup reopens before focus returns [popup-11]', async () => {
+	const fixture = TestBed.createComponent(ReopenHost);
+	onTestFinished(() => fixture.destroy());
+	await settle(fixture);
+	const trigger = get('trigger');
+	await userEvent.click(trigger);
+	await until(fixture, () => document.activeElement === find('reopen'));
+	fire(get('reopen'), 'click');
+	const focus = vi.spyOn(trigger, 'focus');
+
+	await userEvent.keyboard('{Escape}');
+	await until(fixture, () => trigger.getAttribute('aria-expanded') === 'true');
+
+	expect(focus).toHaveBeenCalledTimes(1);
+	expect(focus.mock.lastCall?.[0]).toMatchObject({ focusVisible: true });
+});
+
+it('leaves focus where the press put it when the browser does not support preventScroll [root-99]', async () => {
+	const nativeFocus = HTMLElement.prototype.focus;
+	const focus = vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function mockFocus(this: HTMLElement) {
+		nativeFocus.call(this);
+	});
+	onTestFinished(() => focus.mockRestore());
+	const fixture = TestBed.createComponent(PlainHost);
+	onTestFinished(() => fixture.destroy());
+	await settle(fixture);
+	await userEvent.click(get('trigger'));
+	await until(fixture, () => find('popup')?.contains(document.activeElement) === true);
+
+	await userEvent.click(get('outside'));
+	await until(fixture, () => find('popup') === null);
+	await settle(fixture);
+
+	expect(document.activeElement).not.toBe(get('trigger'));
+});
+
+it('closes only a kept-mounted nested popover on Escape from the parent while it is open, then the parent [root-109]', async () => {
+	const fixture = TestBed.createComponent(NestedHost);
+	onTestFinished(() => fixture.destroy());
+	await settle(fixture);
+	await userEvent.click(get('parent-trigger'));
+	await until(fixture, () => shown('parent'));
+	await userEvent.click(get('child-trigger'));
+	await until(fixture, () => shown('child'));
+	get('inside-parent').focus();
+	await settle(fixture);
+	expect(shown('child')).toBe(true);
+
+	await userEvent.keyboard('{Escape}');
+	await until(fixture, () => !shown('child'));
+	expect(shown('parent')).toBe(true);
+
+	await userEvent.keyboard('{Escape}');
+	await until(fixture, () => find('parent') === null);
+});
+
+it('moves focus from the end of the popup to the element after the trigger on Tab inside an iframe [popup-13]', async () => {
+	const iframe = document.body.appendChild(document.createElement('iframe'));
+	onTestFinished(() => iframe.remove());
+	const page = iframe.contentDocument;
+	if (page === null) throw new Error('the iframe has no document');
+	const box = page.body.appendChild(page.createElement('div'));
+	const fixture = TestBed.createComponent(IframeHost);
+	onTestFinished(() => fixture.destroy());
+	fixture.componentInstance.box.set(box);
+	box.append(fixture.nativeElement);
+	await settle(fixture);
+	const trigger = page.querySelector('button');
+	trigger?.focus();
+	trigger?.click();
+	await until(fixture, () => page.activeElement?.textContent === 'First');
+
+	await userEvent.keyboard('{Tab}{Tab}');
+
+	expect(page.activeElement?.textContent).toBe('After');
+});

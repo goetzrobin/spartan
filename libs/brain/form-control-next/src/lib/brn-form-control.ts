@@ -204,6 +204,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	public readonly fieldState = computed(() => brnFormControlFieldState(this._binding.forms(), this.invalid()));
 	public readonly labelId = this._views.labelId;
 	public readonly fieldDescribedBy = computed(() => this._binding.describedBy(null));
+	public readonly inField = this._binding.inField;
 	protected readonly _rendered = afterNextRender(() => this._program.send({ type: 'rendered' }));
 
 	ngOnChanges(changes: SimpleChanges<BrnFormControl<Value>>): void {
