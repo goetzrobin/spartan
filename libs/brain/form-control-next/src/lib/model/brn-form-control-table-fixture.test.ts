@@ -403,6 +403,8 @@ export const columns = {
 	'change-reported': { type: 'change-reported', id: PENDING_ID, write: 'written' },
 	'change-reported/failed': { type: 'change-reported', id: PENDING_ID, write: 'failed' },
 	'change-reported/stale': { type: 'change-reported', id: STALE_ID, write: 'written' },
+	'told-released': { type: 'told-released', told: { disabled: false, readonly: false, own: false } },
+	'told-released/other': { type: 'told-released', told: { disabled: true, readonly: true, own: true } },
 	'queue-resumed': { type: 'queue-resumed' },
 	'waiting-change-due': { type: 'waiting-change-due' },
 	'held-write-released': { type: 'held-write-released', value: true },
@@ -518,11 +520,17 @@ export function outcomeOf(
 type TestStep = ReturnType<typeof nextBrnFormControlState<boolean, string, string, string>>;
 type TestCommand = TestStep['commands'][number];
 
-const BETWEEN_STEPS = new Set<TestCommand['type']>(['release-held-write', 'resume-queue', 'answer-waiting-change']);
+const BETWEEN_STEPS = new Set<TestCommand['type']>([
+	'release-held-write',
+	'release-told',
+	'resume-queue',
+	'answer-waiting-change',
+]);
 
 function answersTo(command: TestCommand, write: BrnFormControlWrite): readonly TestEvent[] {
 	if (command.type === 'report-change') return [{ type: 'change-reported', id: command.id, write }];
 	if (command.type === 'release-held-write') return [{ type: 'held-write-released', value: command.value }];
+	if (command.type === 'release-told') return [{ type: 'told-released', told: command.told }];
 	if (command.type === 'resume-queue') return [{ type: 'queue-resumed' }];
 	return command.type === 'answer-waiting-change' ? [{ type: 'waiting-change-due' }] : [];
 }

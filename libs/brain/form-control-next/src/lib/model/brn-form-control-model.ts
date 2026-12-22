@@ -188,6 +188,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'change-governed'; readonly id: number; readonly outcome: BrnFormControlOutcome }
 	| { readonly type: 'change-reported'; readonly id: number; readonly write: BrnFormControlWrite }
 	| { readonly type: 'held-write-released'; readonly value: Value }
+	| { readonly type: 'told-released'; readonly told: BrnFormControlTold }
 	| { readonly type: 'queue-resumed' }
 	| { readonly type: 'waiting-change-due' }
 	| { readonly type: 'program-value-set'; readonly value: Value }
@@ -247,6 +248,7 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'report-field-blurred' }
 	| { readonly type: 'report-change'; readonly id: number; readonly listener: Change; readonly value: Value }
 	| { readonly type: 'release-held-write'; readonly value: Value }
+	| { readonly type: 'release-told'; readonly told: BrnFormControlTold }
 	| { readonly type: 'resume-queue' }
 	| { readonly type: 'answer-waiting-change' }
 	| { readonly type: 'emit-touched' }

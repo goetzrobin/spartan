@@ -102,6 +102,7 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'change-announced':
 		case 'change-governed':
 		case 'change-reported':
+		case 'told-released':
 		case 'queue-resumed':
 		case 'waiting-change-due':
 		case 'focused':
@@ -185,6 +186,7 @@ function ready<Value, Cause, Change, Touch>(
 			return brnSettingsChanged(state, event, context);
 		}
 		case 'default-value-input-changed':
+		case 'told-released':
 		case 'initialised': {
 			return brnValueKept(stay(state));
 		}

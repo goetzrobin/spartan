@@ -246,9 +246,9 @@ export function brnChangeReported<Value, Cause, Change, Touch>(
 		}
 		case 'reporting': {
 			if (state.pending.id !== id) return { state, commands: [], result: IGNORED };
-			const { value, settle, reported, held, queued } = state.pending;
+			const { value, settle, reported, told, held, queued } = state.pending;
 			const commands = brnReportedCommands<Value, Cause, Change, Touch>(value, settle, reported, write);
-			return brnReportEnded(state, { reported, held, queued, commands }, context);
+			return brnReportEnded(state, { reported, told, held, queued, commands }, context);
 		}
 	}
 }

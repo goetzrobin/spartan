@@ -25,9 +25,10 @@ describe('form control: a value that arrives while the form is told about a chan
 			neverComparable,
 		);
 		expect(step.state).toMatchObject({ value: true, pending: { kind: 'resuming', queued: [{ value: false }] } });
-		expect(step.commands.map(({ type }) => type).slice(0, 3)).toEqual([
+		expect(step.commands.map(({ type }) => type).slice(0, 4)).toEqual([
 			'await-field-render',
 			'release-held-write',
+			'release-told',
 			'resume-queue',
 		]);
 	});

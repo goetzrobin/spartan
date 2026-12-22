@@ -300,6 +300,19 @@ describe('BrnFormControl while its form handles a change', () => {
 		expect(control.disabled()).toBe(true);
 	});
 
+	it('hears that the form disabled it although the asker throws on the outcome', () => {
+		const { accessor, control, entries } = renderTold();
+		accessor.registerOnChange(() => {
+			accessor.setDisabledState(true);
+		});
+		expect(() => {
+			control.propose('b', 'none', null, () => {
+				throw new Error('asker failed');
+			});
+		}).toThrow('asker failed');
+		expect(entries).toEqual(['emitted b at b', 'heard disabled']);
+	});
+
 	it('refuses a change that waits when the form disables the control', () => {
 		const { accessor, control, entries, propose } = renderTold();
 		accessor.registerOnChange(() => {
