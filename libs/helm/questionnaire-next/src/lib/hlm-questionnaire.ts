@@ -11,6 +11,7 @@ import { provideHlmQuestionnaireConfigLayer } from './hlm-questionnaire.token';
 		{
 			directive: BrnQuestionnaire,
 			inputs: [
+				'id',
 				'items',
 				'defaultItem',
 				'item',

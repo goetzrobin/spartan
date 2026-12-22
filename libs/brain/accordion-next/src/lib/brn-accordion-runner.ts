@@ -39,6 +39,7 @@ function runPanelCommand(item: BrnAccordionItemRef, command: BrnAccordionInnerCo
 		case 'measure-panel':
 		case 'measure-natural':
 		case 'restore-styles':
+		case 'commit-size':
 		case 'reveal-panel':
 		case 'suppress-animation':
 		case 'rehide-panel':

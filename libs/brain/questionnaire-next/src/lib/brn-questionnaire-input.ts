@@ -12,7 +12,11 @@ import {
 import { BrnIds, brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
 import { brnQuestionnaireNativeValid } from './brn-questionnaire-dom';
 import { brnQuestionnaireParent } from './brn-questionnaire-program';
-import { type BrnQuestionnaireAnswerRef, brnQuestionnaireItemParent } from './brn-questionnaire-token';
+import {
+	BRN_QUESTIONNAIRE_ROOT,
+	type BrnQuestionnaireAnswerRef,
+	brnQuestionnaireItemParent,
+} from './brn-questionnaire-token';
 import { brnQuestionnaireAnswerKeyShortcuts } from './model/brn-questionnaire-keys';
 import type { BrnQuestionnaireAnswerFacts, BrnQuestionnaireInputType } from './model/brn-questionnaire-model';
 import {
@@ -31,7 +35,7 @@ const flag = (value: unknown): boolean => value !== undefined && value !== null 
 	host: {
 		'[attr.id]': '_generatedId',
 		'[attr.name]': 'selected() ? _owner()?.facts?.name ?? null : null',
-		'[attr.form]': 'selected() ? null : ""',
+		'[attr.form]': 'selected() ? _root.formId() : ""',
 		'[attr.type]': 'type()',
 		'[attr.value]': 'value() ?? defaultValue() ?? null',
 		'[attr.disabled]': 'disabled() || null',
@@ -45,6 +49,7 @@ const flag = (value: unknown): boolean => value !== undefined && value !== null 
 })
 export class BrnQuestionnaireInput implements OnChanges, OnInit {
 	private readonly _program = brnQuestionnaireParent();
+	protected readonly _root = inject(BRN_QUESTIONNAIRE_ROOT);
 	private readonly _item = brnQuestionnaireItemParent();
 	private readonly _element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
 	protected readonly _generatedId = inject(BrnIds).next('brn-questionnaire-input-');

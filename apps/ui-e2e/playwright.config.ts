@@ -5,6 +5,14 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const out = path.join(root, 'dist/.playwright/ui-e2e');
 const useBuild = process.env['VERIFY_TARGET'] === 'build';
+// The tests run in Chromium unless BRN_TEST_BROWSER names another Playwright browser.
+const BROWSERS = ['chromium', 'firefox', 'webkit'] as const;
+const DEVICES = { chromium: 'Desktop Chrome', firefox: 'Desktop Firefox', webkit: 'Desktop Safari' } as const;
+const requestedBrowser = process.env['BRN_TEST_BROWSER'] ?? 'chromium';
+const testBrowser = BROWSERS.find((browser) => browser === requestedBrowser);
+if (!testBrowser) {
+	throw new Error(`BRN_TEST_BROWSER must be one of ${BROWSERS.join(', ')}, not "${requestedBrowser}".`);
+}
 const baseURL = process.env['TEST_BASE_URL'] ?? (useBuild ? 'http://localhost:4300' : 'http://localhost:4200');
 
 export default defineConfig({
@@ -34,9 +42,9 @@ export default defineConfig({
 	projects: [
 		{
 			// The zoneless build runs as its own project, so its results and screenshots are kept apart.
-			name: process.env['VERIFY_ZONELESS'] ? 'zoneless' : 'chromium',
+			name: process.env['VERIFY_ZONELESS'] ? 'zoneless' : testBrowser,
 			use: {
-				...devices['Desktop Chrome'],
+				...devices[DEVICES[testBrowser]],
 				viewport: { width: 1000, height: 660 },
 				channel: process.env['PW_CHANNEL'] || undefined,
 			},

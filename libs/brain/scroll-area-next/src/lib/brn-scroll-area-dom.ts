@@ -30,7 +30,7 @@ const STYLE_MARKER = 'data-brn-scroll-area-styles';
 
 export function brnInstallScrollAreaStyles(document: Document, nonce: string | null): void {
 	const head = document.head;
-	if (head.querySelector(`style[${STYLE_MARKER}]`) !== null) return;
+	if (head.querySelectorAll(`style[${STYLE_MARKER}]`).length > 0) return;
 	const style = document.createElement('style');
 	style.setAttribute(STYLE_MARKER, '');
 	if (nonce !== null) style.setAttribute('nonce', nonce);

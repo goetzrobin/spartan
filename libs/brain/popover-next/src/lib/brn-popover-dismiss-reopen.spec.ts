@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, inputBinding, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { brnTouchEvent } from '@spartan-ng/brain/testing';
 import { type BrnPopoverContainer, BrnPopoverImports } from '../index';
 import type { BrnPopoverChangeDetails } from './brn-popover-api';
 import {
@@ -95,7 +96,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover popup dismiss conformance, re
 			await until(fixture, () => find('popup') !== null);
 
 			const moved = moveTouch(outside, distance);
-			outside.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [moved] }));
+			outside.dispatchEvent(brnTouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [moved] }));
 			expect(host.changes).toEqual([]);
 
 			startTouch(outside);

@@ -157,7 +157,10 @@ export function brnCollapsibleWaitEnded<P, R, S>(state: Live<P, R, S>, wait: Brn
 			if (state.kind !== 'leaving') return brnCollapsibleKept(state);
 			return {
 				state: { ...shared, kind: 'ending', extent: state.extent, motion: state.motion, step: 'painting' },
-				commands: [{ type: 'await-frame', wait: { kind: 'ending-frame', change } }],
+				commands: [
+					...(state.panel.kind === 'attached' ? [{ type: 'commit-size', panel: state.panel.panel } as const] : []),
+					{ type: 'await-frame', wait: { kind: 'ending-frame', change } },
+				],
 			};
 		}
 		case 'ending-frame': {

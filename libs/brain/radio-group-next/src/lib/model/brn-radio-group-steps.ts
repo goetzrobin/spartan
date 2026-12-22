@@ -68,8 +68,12 @@ function joined<Radio, Value, Cause>(state: Live<Radio>, radio: Radio): Step<Rad
 function left<Radio, Value, Cause>(state: Live<Radio>, radio: Radio): Step<Radio, Value, Cause> {
 	if (!state.radios.includes(radio)) return stay(state);
 	const radios = state.radios.filter((member) => member !== radio);
-	const focused = state.focused === radio ? null : state.focused;
-	return { state: { ...state, radios, focused }, commands: [], result: ACCEPTED };
+	if (state.focused !== radio) return { state: { ...state, radios }, commands: [], result: ACCEPTED };
+	return {
+		state: { ...state, kind: 'resting', radios, focused: null },
+		commands: [{ type: 'report-focus-lost' }],
+		result: ACCEPTED,
+	};
 }
 
 function live<Radio, Value, Cause>(

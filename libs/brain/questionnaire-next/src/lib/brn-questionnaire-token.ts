@@ -44,6 +44,7 @@ export type BrnQuestionnaireProgramCommand = BrnQuestionnaireCommand<
 
 export interface BrnQuestionnaireRootRef {
 	readonly context: Signal<BrnQuestionnaireContext>;
+	readonly formId: Signal<string>;
 	itemReported(name: string): void;
 }
 

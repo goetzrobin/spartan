@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { brnTouch, brnTouchEvent } from '@spartan-ng/brain/testing';
 import { brnChangeDetectionModes } from '../brn-popover-test-modes';
 import type { BrnEscapeOutcome, BrnOutsidePress, BrnOverlayKind, BrnOverlayOrigin } from './brn-overlay-registration';
 import { BrnOverlayTree } from './brn-overlay-tree';
@@ -77,13 +78,13 @@ function press(target: Element, end: Element = target): void {
 }
 
 function touches(target: Element, points: readonly (readonly [number])[]): Touch[] {
-	return points.map(([y], identifier) => new Touch({ identifier, target, clientX: 50, clientY: y }));
+	return points.map(([y], identifier) => brnTouch({ identifier, target, clientX: 50, clientY: y }));
 }
 
 function drag(target: Element, from: readonly (readonly [number])[], to: readonly (readonly [number])[]): void {
 	const init = { bubbles: true, composed: true };
-	target.dispatchEvent(new TouchEvent('touchstart', { ...init, touches: touches(target, from) }));
-	target.dispatchEvent(new TouchEvent('touchmove', { ...init, touches: touches(target, to) }));
+	target.dispatchEvent(brnTouchEvent('touchstart', { ...init, touches: touches(target, from) }));
+	target.dispatchEvent(brnTouchEvent('touchmove', { ...init, touches: touches(target, to) }));
 }
 
 function pressFocusing(target: HTMLElement): void {

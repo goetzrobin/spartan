@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
+import { brnTouch, brnTouchEvent } from '@spartan-ng/brain/testing';
 import { BrnPopoverImports } from '../index';
 import type { BrnPopoverChangeDetails } from './brn-popover-api';
 
@@ -98,18 +99,18 @@ export function pressMouse(target: Element, init: PointerEventInit = {}, pointer
 }
 
 export function touchAt(target: Element, clientX: number): Touch {
-	return new Touch({ identifier: 1, target, clientX, clientY: 0 });
+	return brnTouch({ identifier: 1, target, clientX, clientY: 0 });
 }
 
 export function startTouch(target: Element): Touch {
 	const start = touchAt(target, 0);
-	target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [start], changedTouches: [start] }));
+	target.dispatchEvent(brnTouchEvent('touchstart', { bubbles: true, touches: [start], changedTouches: [start] }));
 	return start;
 }
 
 export function moveTouch(target: Element, distance: number): Touch {
 	const moved = touchAt(target, distance);
-	target.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, touches: [moved], changedTouches: [moved] }));
+	target.dispatchEvent(brnTouchEvent('touchmove', { bubbles: true, touches: [moved], changedTouches: [moved] }));
 	return moved;
 }
 

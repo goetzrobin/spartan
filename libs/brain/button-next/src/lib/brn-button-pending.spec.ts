@@ -179,7 +179,7 @@ describe('BrnButton pending', () => {
 
 	it('keeps focus-visible while pending [ngbtn-57]', async () => {
 		const { view, button } = await setup();
-		await userEvent.keyboard('{Shift}');
+		await userEvent.keyboard('{Tab}');
 		button.focus();
 		view.fixture.detectChanges();
 		expect(button).toHaveAttribute('data-focus-visible', '');

@@ -98,8 +98,11 @@ test.describe('toast-next', () => {
 			await show(page);
 			const box = await toasts(page).first().boundingBox();
 			if (box === null) throw new Error('the toast has no box');
+			const viewport = page.viewportSize();
+			if (viewport === null) throw new Error('the page has no viewport size');
 			const x = box.x + box.width / 2;
-			const y = box.y + box.height / 2;
+			const y = box.y + 10;
+			expect(y + 90).toBeLessThan(viewport.height);
 			await page.mouse.move(x, y);
 			await page.mouse.down();
 			await page.mouse.move(x, y + 10, { steps: 2 });

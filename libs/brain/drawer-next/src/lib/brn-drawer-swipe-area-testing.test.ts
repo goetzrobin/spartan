@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
+import { brnTouch, brnTouchEvent } from '@spartan-ng/brain/testing';
 import { BrnDrawerImports, type BrnDrawerSwipeDirection } from '../index';
 import { need, settle } from './brn-drawer-testing.test';
 
@@ -84,15 +85,16 @@ export function pointer(
 	return element.dispatchEvent(stamped(event, time));
 }
 
-export function touch(element: HTMLElement, type: string, point: Point): void {
-	const item = new Touch({ identifier: 1, target: element, clientX: point.x, clientY: point.y });
+export function touch(element: HTMLElement, type: string, point: Point, time: number): void {
+	const item = brnTouch({ identifier: 1, target: element, clientX: point.x, clientY: point.y });
 	const ended = type === 'touchend' || type === 'touchcancel';
 	element.dispatchEvent(
-		new TouchEvent(type, {
+		brnTouchEvent(type, {
 			bubbles: true,
 			cancelable: true,
 			touches: ended ? [] : [item],
 			changedTouches: [item],
+			timeStamp: time,
 		}),
 	);
 }
@@ -115,16 +117,16 @@ export async function swipe(
 	};
 	const timeStep = options.timeStepMs ?? 16;
 	if (options.input === 'touch') {
-		for (const [type, point] of [
-			['touchstart', start],
-			['touchmove', near],
-			['touchmove', end],
+		for (const [type, point, time] of [
+			['touchstart', start, 1],
+			['touchmove', near, 1 + timeStep],
+			['touchmove', end, 1 + 2 * timeStep],
 		] as const) {
-			touch(element, type, point);
+			touch(element, type, point, time);
 			await step(fixture);
 		}
 		await options.beforeRelease?.();
-		touch(element, 'touchend', end);
+		touch(element, 'touchend', end, 1 + 3 * timeStep);
 		await step(fixture);
 		return;
 	}
@@ -151,10 +153,10 @@ export function pressOutside(target: Element = document.body): void {
 }
 
 export function pressOutsideTouch(target: Element = document.body): void {
-	const item = new Touch({ identifier: 1, target, clientX: 0, clientY: 0 });
+	const item = brnTouch({ identifier: 1, target, clientX: 0, clientY: 0 });
 	target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'touch' }));
-	target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [item], changedTouches: [item] }));
-	target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [item] }));
+	target.dispatchEvent(brnTouchEvent('touchstart', { bubbles: true, touches: [item], changedTouches: [item] }));
+	target.dispatchEvent(brnTouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [item] }));
 	target.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, pointerType: 'touch' }));
 	target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 }

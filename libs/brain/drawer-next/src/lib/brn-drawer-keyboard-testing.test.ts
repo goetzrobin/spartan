@@ -9,6 +9,7 @@ import {
 	type OnInit,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { brnTouch, brnTouchEvent } from '@spartan-ng/brain/testing';
 import { BrnDrawerImports, type BrnDrawerChangeDetails } from '../index';
 import { need, settle } from './brn-drawer-testing.test';
 
@@ -304,7 +305,7 @@ export function touchEvent(
 	changedTouches: Touch[],
 	touches: Touch[],
 ): TouchEvent {
-	return new TouchEvent(type, {
+	return brnTouchEvent(type, {
 		bubbles: true,
 		cancelable: true,
 		composed: true,
@@ -320,9 +321,9 @@ export function touchAt(
 	x: number,
 	y: number,
 ) {
-	const touch = new Touch({ identifier: 1, target, clientX: x, clientY: y });
+	const touch = brnTouch({ identifier: 1, target, clientX: x, clientY: y });
 	const ending = type === 'touchend' || type === 'touchcancel';
-	const event = new TouchEvent(type, {
+	const event = brnTouchEvent(type, {
 		bubbles: true,
 		cancelable: true,
 		composed: true,

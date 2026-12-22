@@ -13,6 +13,7 @@ import { type BrnFieldFormValues, BrnFieldImports, type BrnFormSubmitDetails } f
 import { itemAt, itemsOf } from '@spartan-ng/brain/testing';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { userEvent as browserUser } from 'vitest/browser';
 import { BrnRadioGroupImports } from '../index';
 import { group, inputOf, radios, tabIndexes } from './brn-radio-group-testing.test';
 
@@ -715,9 +716,8 @@ describe('BrnRadioRoot state attributes', () => {
 	});
 
 	it('marks the root while the keyboard focus is on the radio', async () => {
-		const user = userEvent.setup();
 		await render(`<div brnRadioGroup><brn-radio value="a" /></div>`, { imports });
-		await user.tab();
+		await browserUser.keyboard('{Tab}');
 		expect(radios()[0]?.closest('brn-radio')).toHaveAttribute('data-focus-visible', '');
 	});
 });

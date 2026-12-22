@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { brnTouch, brnTouchEvent } from '@spartan-ng/brain/testing';
 import { BrnDrawerImports } from '../index';
 import { stamped } from './brn-drawer-swipe-area-testing.test';
 import { need, settle } from './brn-drawer-testing.test';
@@ -41,8 +42,8 @@ interface TouchInit {
 }
 
 function fire(area: HTMLElement, type: 'touchstart' | 'touchmove' | 'touchend', init: TouchInit): void {
-	const item = new Touch({ identifier: 1, target: area, clientX: init.x, clientY: init.y });
-	const event = new TouchEvent(type, {
+	const item = brnTouch({ identifier: 1, target: area, clientX: init.x, clientY: init.y });
+	const event = brnTouchEvent(type, {
 		bubbles: true,
 		cancelable: init.cancelable ?? true,
 		touches: type === 'touchend' ? [] : [item],

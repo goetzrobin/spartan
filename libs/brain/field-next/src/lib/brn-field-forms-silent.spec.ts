@@ -49,7 +49,7 @@ class NameHost {
 	imports: [BrnFieldImports, ReactiveFormsModule],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<form>
+		<form (submit)="$event.preventDefault()">
 			<div brnField>
 				<input brnFieldControl [formControl]="first" />
 				<input brnFieldControl [formControl]="second" />

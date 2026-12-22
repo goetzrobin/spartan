@@ -1,3 +1,4 @@
+import { brnTouch, brnTouchEvent } from '@spartan-ng/brain/testing';
 import { stamped } from './brn-drawer-swipe-area-testing.test';
 import { need, settle } from './brn-drawer-testing.test';
 import { closes, fakeOverflow, render, restoreAll, restores } from './brn-drawer-touch-testing.test';
@@ -8,8 +9,8 @@ afterEach(() => {
 });
 
 function timedTouch(target: HTMLElement, type: 'touchstart' | 'touchmove' | 'touchend', y: number, time: number) {
-	const item = new Touch({ identifier: 1, target, clientX: 0, clientY: y });
-	const event = new TouchEvent(type, {
+	const item = brnTouch({ identifier: 1, target, clientX: 0, clientY: y });
+	const event = brnTouchEvent(type, {
 		bubbles: true,
 		cancelable: true,
 		composed: true,

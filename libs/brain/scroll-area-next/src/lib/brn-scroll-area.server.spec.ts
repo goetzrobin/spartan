@@ -33,6 +33,33 @@ class HeldApp {
 	protected readonly _held = inject(PendingTasks).run(() => new Promise<void>((resolve) => setTimeout(resolve, HELD)));
 }
 
+const NESTED_MASK =
+	'linear-gradient(to bottom, transparent 0, ' +
+	'black min(40px, var(--scroll-area-overflow-y-start, 0px)), ' +
+	'black calc(100% - min(40px, var(--scroll-area-overflow-y-end, 40px))), transparent 100%)';
+
+@Component({
+	selector: 'brn-test-server-app',
+	imports: [BrnScrollAreaImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnScrollArea>
+			<div brnScrollAreaViewport data-testid="outer" [style.mask-image]="_mask">
+				<div brnScrollAreaContent>
+					<div brnScrollArea>
+						<div brnScrollAreaViewport data-testid="inner" [style.mask-image]="_mask">
+							<div brnScrollAreaContent></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	`,
+})
+class NestedMaskApp {
+	protected readonly _mask = NESTED_MASK;
+}
+
 function renderApp(app: Type<unknown>, errors: unknown[] = []): Promise<string> {
 	const handler: ErrorHandler = {
 		handleError: (error: unknown) => {
@@ -96,5 +123,13 @@ describe('BrnScrollArea on the server', () => {
 		expect(viewport).not.toContain('--scroll-area-overflow');
 		expect(viewport).toContain('tabindex="-1"');
 		expect(html).not.toContain('translate3d');
+	});
+
+	it('renders the stylesheet into the server html, and keeps the nested mask page up to date', async () => {
+		const html = await renderApp(NestedMaskApp);
+		const styles = html.match(/<style data-brn-scroll-area-styles[^>]*>[^<]*<\/style>/g) ?? [];
+		const body = (/<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? '').replace(/ ng-version="[^"]*"/, '');
+		expect(styles).toHaveLength(1);
+		await expect(styles.join('') + body).toMatchFileSnapshot('./__tests__/brn-scroll-area-nested-mask-hydration.html');
 	});
 });

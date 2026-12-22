@@ -56,7 +56,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'live/asking': {
 		'thumb-registered': 'live/asking | accepted | []',
-		'thumb-unregistered': 'live/asking | accepted | []',
+		'thumb-unregistered': 'live/asking | accepted | [{"type":"release-focus"}]',
 		'thumb-unregistered/first': 'live/asking | accepted | []',
 		'label-registered': 'live/asking | accepted | []',
 		'label-registered/custom-id': 'live/asking | accepted | []',
@@ -100,7 +100,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	'live/pressed': {
 		'thumb-registered': 'live/pressed | accepted | []',
 		'thumb-unregistered': 'live/pressed | accepted | []',
-		'thumb-unregistered/first': 'live/pressed | accepted | []',
+		'thumb-unregistered/first': 'live/pressed | accepted | [{"type":"release-focus"}]',
 		'label-registered': 'live/pressed | ignored | []',
 		'label-registered/custom-id': 'live/pressed | accepted | []',
 		'label-id-changed': 'live/pressed | accepted | []',
@@ -145,7 +145,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	'live/pressed/asking': {
 		'thumb-registered': 'live/pressed/asking | accepted | []',
 		'thumb-unregistered': 'live/pressed/asking | accepted | []',
-		'thumb-unregistered/first': 'live/pressed/asking | accepted | []',
+		'thumb-unregistered/first': 'live/pressed/asking | accepted | [{"type":"release-focus"}]',
 		'label-registered': 'live/pressed/asking | ignored | []',
 		'label-registered/custom-id': 'live/pressed/asking | accepted | []',
 		'label-id-changed': 'live/pressed/asking | accepted | []',
@@ -191,7 +191,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	'live/pressed/touch-pending': {
 		'thumb-registered': 'live/pressed/touch-pending | accepted | []',
 		'thumb-unregistered': 'live/pressed/touch-pending | accepted | []',
-		'thumb-unregistered/first': 'live/pressed/touch-pending | accepted | []',
+		'thumb-unregistered/first': 'live/pressed/touch-pending | accepted | [{"type":"release-focus"}]',
 		'label-registered': 'live/pressed/touch-pending | ignored | []',
 		'label-registered/custom-id': 'live/pressed/touch-pending | accepted | []',
 		'label-id-changed': 'live/pressed/touch-pending | accepted | []',
@@ -236,7 +236,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	'live/pressed/touch-pending/asking': {
 		'thumb-registered': 'live/pressed/touch-pending/asking | accepted | []',
 		'thumb-unregistered': 'live/pressed/touch-pending/asking | accepted | []',
-		'thumb-unregistered/first': 'live/pressed/touch-pending/asking | accepted | []',
+		'thumb-unregistered/first': 'live/pressed/touch-pending/asking | accepted | [{"type":"release-focus"}]',
 		'label-registered': 'live/pressed/touch-pending/asking | ignored | []',
 		'label-registered/custom-id': 'live/pressed/touch-pending/asking | accepted | []',
 		'label-id-changed': 'live/pressed/touch-pending/asking | accepted | []',
@@ -283,7 +283,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	'live/pressed/touch-tracked': {
 		'thumb-registered': 'live/pressed/touch-tracked | accepted | []',
 		'thumb-unregistered': 'live/pressed/touch-tracked | accepted | []',
-		'thumb-unregistered/first': 'live/pressed/touch-tracked | accepted | []',
+		'thumb-unregistered/first': 'live/pressed/touch-tracked | accepted | [{"type":"release-focus"}]',
 		'label-registered': 'live/pressed/touch-tracked | ignored | []',
 		'label-registered/custom-id': 'live/pressed/touch-tracked | accepted | []',
 		'label-id-changed': 'live/pressed/touch-tracked | accepted | []',
@@ -329,7 +329,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	'live/pressed/touch-tracked/asking': {
 		'thumb-registered': 'live/pressed/touch-tracked/asking | accepted | []',
 		'thumb-unregistered': 'live/pressed/touch-tracked/asking | accepted | []',
-		'thumb-unregistered/first': 'live/pressed/touch-tracked/asking | accepted | []',
+		'thumb-unregistered/first': 'live/pressed/touch-tracked/asking | accepted | [{"type":"release-focus"}]',
 		'label-registered': 'live/pressed/touch-tracked/asking | ignored | []',
 		'label-registered/custom-id': 'live/pressed/touch-tracked/asking | accepted | []',
 		'label-id-changed': 'live/pressed/touch-tracked/asking | accepted | []',

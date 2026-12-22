@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { brnTouch, brnTouchEvent } from '@spartan-ng/brain/testing';
 import { page, userEvent } from 'vitest/browser';
 import { BrnContextMenuImports } from '../index';
 import { BRN_OUTSIDE_PRESS_GUARD_MS } from './model/brn-context-menu-guard';
@@ -31,8 +32,8 @@ async function settle(fixture: ComponentFixture<unknown>, ms = 0): Promise<void>
 }
 
 function touchStart(target: Element, x: number, y: number): void {
-	const touch = new Touch({ identifier: 0, target, clientX: x, clientY: y });
-	target.dispatchEvent(new TouchEvent('touchstart', { touches: [touch], bubbles: true, cancelable: true }));
+	const touch = brnTouch({ identifier: 0, target, clientX: x, clientY: y });
+	target.dispatchEvent(brnTouchEvent('touchstart', { touches: [touch], bubbles: true, cancelable: true }));
 }
 
 @Component({

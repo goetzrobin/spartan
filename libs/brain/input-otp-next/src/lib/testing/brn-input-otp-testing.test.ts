@@ -45,7 +45,9 @@ export function hiddenInput(): HTMLInputElement | null {
 export function pasteText(target: HTMLElement, text: string): void {
 	const clipboardData = new DataTransfer();
 	clipboardData.setData('text/plain', text);
-	fireEvent(target, new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+	const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true });
+	Object.defineProperty(event, 'clipboardData', { value: clipboardData });
+	fireEvent(target, event);
 }
 
 export function pasteWithError(target: HTMLElement, error: Error): void {

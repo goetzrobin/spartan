@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import type { BrnPopoverChangeDetails, BrnPopoverContainer } from '@spartan-ng/brain/popover-next';
+import { brnTouch, brnTouchEvent } from '@spartan-ng/brain/testing';
 import { BrnMenuImports } from '../index';
 
 @Component({
@@ -132,12 +133,12 @@ export function clickMouse(target: Element): void {
 }
 
 export function touchAt(target: Element, clientX: number): Touch {
-	return new Touch({ identifier: 1, target, clientX, clientY: 0 });
+	return brnTouch({ identifier: 1, target, clientX, clientY: 0 });
 }
 
 export function touch(target: Element, type: string, point: Touch, ended = false): boolean {
 	return target.dispatchEvent(
-		new TouchEvent(type, { bubbles: true, cancelable: true, touches: ended ? [] : [point], changedTouches: [point] }),
+		brnTouchEvent(type, { bubbles: true, cancelable: true, touches: ended ? [] : [point], changedTouches: [point] }),
 	);
 }
 

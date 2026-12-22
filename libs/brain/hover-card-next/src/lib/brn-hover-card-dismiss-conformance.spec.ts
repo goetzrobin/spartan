@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { type ComponentFixture, ComponentFixtureAutoDetect, TestBed } from '@angular/core/testing';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
+import { brnTouch, brnTouchEvent } from '@spartan-ng/brain/testing';
 import { BrnHoverCardImports } from '../index';
 
 const modes: [string, (Provider | EnvironmentProviders)[]][] = [
@@ -96,12 +97,12 @@ function clickMouse(target: Element): void {
 }
 
 function touchAt(target: Element, clientX: number): Touch {
-	return new Touch({ identifier: 1, target, clientX, clientY: 0 });
+	return brnTouch({ identifier: 1, target, clientX, clientY: 0 });
 }
 
 function touch(target: Element, type: string, point: Touch, ended = false): boolean {
 	return target.dispatchEvent(
-		new TouchEvent(type, { bubbles: true, cancelable: true, touches: ended ? [] : [point], changedTouches: [point] }),
+		brnTouchEvent(type, { bubbles: true, cancelable: true, touches: ended ? [] : [point], changedTouches: [point] }),
 	);
 }
 

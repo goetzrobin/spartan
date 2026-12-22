@@ -215,6 +215,10 @@ export const columns = {
 	'wait-ended/opening-frame': { event: { type: 'wait-ended', wait: { kind: 'opening-frame', change: CHANGE } } },
 	'wait-ended/entered': { event: { type: 'wait-ended', wait: { kind: 'entered', change: CHANGE } } },
 	'wait-ended/closing-frame': { event: { type: 'wait-ended', wait: { kind: 'closing-frame', change: CHANGE } } },
+	'wait-ended/closing-frame/detached': {
+		event: { type: 'wait-ended', wait: { kind: 'closing-frame', change: CHANGE } },
+		start: withoutPanel,
+	},
 	'wait-ended/ending-frame': { event: { type: 'wait-ended', wait: { kind: 'ending-frame', change: CHANGE } } },
 	'wait-ended/exited': { event: { type: 'wait-ended', wait: { kind: 'exited', change: CHANGE } } },
 	'wait-ended/reveal-decision': {
