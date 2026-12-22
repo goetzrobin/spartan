@@ -6,6 +6,7 @@ import {
 	brnScrollAreaStopScrolling,
 	brnScrollAreaUnchanged,
 } from './brn-scroll-area-activity';
+import { brnScrollAreaCapturing } from './brn-scroll-area-derived';
 import { brnScrollAreaIsRtl, brnScrollAreaShared } from './brn-scroll-area-geometry';
 import type {
 	BrnScrollAreaCapture,
@@ -59,10 +60,8 @@ function brnScrollAreaSnapOf<Part, Source>(
 function brnScrollAreaReplaced<Part, Source>(
 	state: BrnScrollAreaLive<Part>,
 ): readonly BrnScrollAreaCommand<Part, Source>[] {
-	if (state.kind !== 'dragging') return [];
-	const thumb = state.parts.thumbs[state.orientation];
-	if (thumb === null || state.capture.kind === 'not-requested') return [];
-	return [{ type: 'release-pointer', thumb: thumb.part, pointerId: state.pointerId }];
+	const capturing = brnScrollAreaCapturing(state);
+	return capturing === null ? [] : [{ type: 'release-pointer', ...capturing }];
 }
 
 export function brnScrollAreaPressed<Part, Source>(
