@@ -33,6 +33,11 @@ export function watchStaysOpen(page: Page, trigger: string, popup: string, watch
 	return measure(page, { trigger, from: 'pointerleave', popup, until: 'closing' }, watchMs);
 }
 
+// The same, from the pointer entering an element, such as the popup it moves to.
+export function watchStaysOpenOnceOver(page: Page, over: string, popup: string, watchMs: number): Promise<Elapsed> {
+	return measure(page, { trigger: over, from: 'pointerenter', popup, until: 'closing' }, watchMs);
+}
+
 interface Measurement {
 	readonly trigger: string;
 	readonly from: 'pointerenter' | 'pointerleave';

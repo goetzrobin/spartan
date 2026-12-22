@@ -1,0 +1,69 @@
+explicit-state: pass
+
+The verdict line covers the skill's seven items only, and all are "none found". Outside the checklist I have two "should fix" findings and four notes. No blocker. I ran nothing; everything below comes from reading code and git.
+
+Paths: `model/` = /home/user/spartan/libs/brain/popover-next/src/lib/model/, `glue` = /home/user/spartan/libs/brain/popover-next/src/lib/brn-popover-hover.ts.
+
+## Findings
+
+**1. Should fix: a leave by the pointer is still not taken back, though the message and a model test read as if it were.** (verified by reading)
+- `model/brn-popover-crossing.ts:132` handles the event, but the glue does not send it in the ordinary pointer case. `hover-nested` has only three senders: `triggerLeft` (glue:48), `popupLeft` (glue:108) and the `move` listener in `_follow`.
+- Once a hover-opened popover is `leaving/following`, tracking has stopped (`brnCrossingSettled`). Nothing then reports the pointer arriving on the nested overlay from the page.
+- Sequence:
+  1. Outer and inner cards are open, with the pointer on the inner one (outer is `nested`).
+  2. The pointer slips onto the page. `_followNested` sends `hover-leave`, so outer becomes `leaving` and tracking stops. Inner starts its own close delay.
+  3. The pointer returns to the inner card within the delay. Inner's `popupEntered` cancels inner's close; outer gets no event.
+  4. Outer's `hover-close` elapses. Outer closes and releases inner under the pointer.
+- Base UI keeps both open here. The outer popup runs no timer while a child is open; it waits for `nodeHoverClose` (`useHoverPopupInteraction.mjs`), and re-entering the child clears the child's timer (`hoverIntent.mjs`, `onPopupMouseEnter`).
+- The gap predates this commit. However, "Reaching the overlay now takes that leave back, as returning to the trigger does" only holds for a focus leave.
+- `model/brn-popover-crossing.spec.ts:257` and `:263` use `leave` (`via: 'hover'`, from the popup) followed by `nested`, an order the glue does not normally produce. They make the case look covered.
+- Fix: report the arrival truthfully (an engine/glue change), or narrow the message and use `focusLeft` in those two tests. Add a browser test for "inner, page, inner again within the delay".
+
+**2. Should fix: a new difference from Base UI is not recorded.** (verified by reading)
+- The new browser test at `libs/brain/hover-card-next/src/lib/brn-hover-card-nested.spec.ts:100` has focus leave the outer trigger, then the pointer reach the inner card, and expects both open.
+- In Base UI, a blur of the trigger to an element outside the popup calls `setOpen(false)` after a 0 ms timeout (`useFocus.mjs:133-160`). Pointer entry does not cancel that timeout, so Base UI closes the outer card.
+- AGENTS.md says Base UI wins and differences are recorded. The commit touches no parity file. `root-102` in `libs/brain/popover-next/parity/popover-traces.md:303` records only "stays open while the pointer is on the nested overlay", not that a focus close is revoked.
+- Fix: add this to `root-102` or to the hover card notes, with the owner's decision.
+
+**3. Note: the result depends on the order of two near-simultaneous events.** (verified by reading)
+- Focus leaves, then the pointer reaches the inner card: both stay open (new).
+- The pointer reaches the inner card, then focus leaves:
+  - `nested` becomes `leaving` through `leaveHovering`, and tracking stops.
+  - Later moves inside the inner card send nothing, so both close under the pointer.
+- One way to get there is clicking a focusable element in the inner card while the outer trigger has focus. `onFocusOut` in `brn-hover-card-trigger.ts` excludes only the card's own content (`brnFocusStaysInside`), whereas `popupBlurred` also excludes nested overlays.
+- The second order matches Base UI and the rule pinned by the new test at `brn-hover-card-nested.spec.ts:114`. It needs a stated decision, not necessarily a code change.
+
+**4. Note: a changed table cell is not named in the message.** (verified by reading)
+- Two cells changed in `model/brn-popover-transition-table.spec.ts`: `leaving/following` (:8015) and `leaving/following/sibling-open` (:10579).
+- The message mentions only the focus leave. The second cell means a leave caused by a hovered sibling is also revoked, and no named test covers that intent.
+- I found no route to it today. Only `brn-submenu-trigger.ts` sends `trigger-unhighlighted`, and submenu popups return before `popupLeft` (`brn-menu-popup.ts`, `onPointerLeave`).
+- Name it in the message, or have `reachNestedLeaving` decide by `endReason`.
+
+**5. Note: "as returning to the trigger does" is not true for pins.** (verified by reading)
+- Returning to the trigger restores a leaving pin (`comeBackWhileLeaving` calls `brnBackToPin`). Reaching a nested overlay does not (`model/brn-popover-crossing.ts:106-111`).
+- Sequence: `program-open`, focus leaves the trigger, the pointer reaches the nested overlay, `hover-close` elapses. The popover closes under the pointer.
+- The message states this outcome and the test at `:271` pins it, so it is deliberate. The reason for the asymmetry is not given.
+
+**6. Note: some new assertions pass without the change.** (worked out by reading, not run)
+- `brn-hover-card-nested.spec.ts:114`: describes behaviour that already existed.
+- `brn-popover-crossing.spec.ts:271`: the old test renamed; a valid guard for pins.
+- `brn-popover-crossing.spec.ts:263`, the `early` half: a press while `leaving/following` already pinned as `early-click`. The `late` half does need the change.
+- The tests at `:249`, `:257` and `brn-hover-card-nested.spec.ts:100` should fail without the change.
+
+## Checked and in order
+
+- **Left open for good:** no such state found. After the take-back the mode is `nested` with tracking on. Moving to the page or leaving the window sends `hover-leave`; from the trigger side it sends `hover-cross`. Returning to the popup or trigger ends tracking.
+- **Timers:** `hover-close` is cancelled on the take-back. `patient-click` is restarted, and `BrnPopoverTimers.start` cancels the running one first. `brnPatienceElapsed` handles `nested`, and both timers are cancelled when the popover stops following hover.
+- **Tracking:** `track-nested-exit` replaces any earlier listener (`_listen`). `brnCrossingSettled` stops it on every exit from a tracked mode, including closing.
+- **Patience:** the reset to `impatient` matches `comeBackWhileLeaving`.
+- **Controlled popover:** a close request still pending is kept on the take-back, the same as when returning to the trigger.
+
+## Checklist
+
+1. Stored state outside the model: none found. The change is in the pure model; the new constant is an immutable command.
+2. Re-derived modes: none found. The code switches on the explicit `returnsTo`.
+3. Untrue events: none found. No sender changed. The order used in two model tests is finding 1.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state kind or event, the `returnsTo` switch lists all five values with no `default:`, and both changed cells are in the table.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The commit has no diff under `tools/`, no new disable and no weakened rule. `pnpm ratchet` was not run, as instructed.

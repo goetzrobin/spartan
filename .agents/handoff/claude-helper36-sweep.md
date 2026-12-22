@@ -5,7 +5,7 @@ scroller, questionnaire, composite, command.
 
 ## State
 
-- Gated: the last commit of this branch, as the final report to the lead names it. Main is merged up to `29190987`.
+- Gated: the last commit of this branch, as the final report to the lead names it. Main is merged up to `75fbc421`.
 - No red or parked tests.
 
 ## Sort of the 53 open traces
@@ -38,7 +38,23 @@ branch; `review-1` (`c4587e3d`), `review-2` (`0549abd9`) and `review-3` (`2923da
 `review-4` reads what came after `2923daef`, `review-5` the second round on the drag (`433d4e69f` to `cee434890`),
 `review-6` its fixes (`09f93f25d`), `review-7` the
 cancelled swipe of the swipe area (`1a71c52bf`) and `review-8` the four drag rules the owner decided
-(`50d30048c`), and `review-9` its fixes and the shared swipe reversal (`d7c0c0661`, `cc43a6941`).
+(`50d30048c`), and `review-9` its fixes and the shared swipe reversal (`d7c0c0661`, `cc43a6941`). `review-10` reads the first
+version of round 4, which was never pushed, `review-11` its rework (`5ede1171f`), and
+`review-12` the fixes and the frozen threshold (`8655d681b`, `2216bd172`). Its open finding, a press on a control, is
+taken up in `01ffb0841`, which `review-13` confirms together with the move to core/pure (`391e496c3`). `review-14` is a fresh agent that saw only the diff; its findings are fixed in the commit after it. `review-15` is its
+second read, which found that a tap on one area ended the wait of another; every area has its own gesture since then,
+which `review-16` confirms (`03c2076c1`).
+
+## Swipe area: what still differs from Base UI
+
+- A drawer that something else opens and closes while a swipe runs. A test needs a browser swipe with the button held,
+  `api.open()` and `api.close()` between two moves, and the expected result taken from Base UI's own component, for
+  which the replay has the option `ext`.
+- A parent that refuses the opening of a swipe whose only move no longer holds the button. A test needs an `openChange`
+  that cancels, a `pointerdown`, one `pointermove` with `buttons: 0`, and a count of the asked openings. The replay has
+  the option `refuse`.
+- Three fingers. A test needs a `TouchEvent` with three touches, one of them outside the area. The replay has the option
+  `three`, and its mismatches have to be sorted first.
 
 ## Gotchas
 

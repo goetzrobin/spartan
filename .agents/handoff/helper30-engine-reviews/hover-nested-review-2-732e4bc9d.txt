@@ -1,0 +1,80 @@
+explicit-state: changes needed
+
+I found no blocker and no regression that a shipped component can reach. The core fix holds: the pointer goes nested overlay -> page -> back within the delay, having come from the popup. It covers only part of what the message claims, and its browser test does not prove the new listener. I judged everything by reading code; nothing was run. "Verified" means I followed the code path.
+
+Paths are relative to /home/user/spartan/libs/brain/popover-next/src/lib unless given in full.
+
+## Findings, most severe first
+
+**1. The slip is still not taken back when the pointer had come from the trigger.** Should fix (item 5). The behaviour is older; the gap in this fix is new. Verified.
+- Where: `brn-popover-hover.ts:249-263` (`_leaveNested`, case `trigger`), `model/brn-popover-leave-open.ts:19-23`.
+- Sequence:
+  1. The pointer goes from the trigger to the nested overlay, directly or through the corridor: `hover-nested {from: trigger}`, state `nested`.
+  2. It slips to the page. The glue sends `hover-cross`, not `hover-leave`, so the state is `crossing`.
+  3. The point is outside the aim zone, so `hover-leave` arrives in `crossing`. `nestedLeave` answers `elsewhere`, giving `leaving/following` and `stop-hover-exit-tracking`.
+  4. The pointer returns within the close delay. Nothing listens, and `hover-nested` would be ignored anyway.
+  5. `hover-close` elapses and the popover closes under the pointer.
+- If the page point lies in the trough or triangle, tracking continues and the return works.
+- Hidden state: "the pointer was on a nested overlay before this crossing". No test covers this path.
+- Explicit form: let `crossing` record that it came from `nested`, or let every leave by pointer keep watching for the overlay (this also fixes finding 2).
+
+**2. Leaving the outer popup over a gap towards the open nested overlay still closes both.** Should fix or record as a difference. Older than this change. Verified.
+- Where: `brn-popover-hover.ts:90-104`, `model/brn-popover-hover.ts:205-227`.
+- Sequence:
+  1. The inner card is open with a gap to the outer popup.
+  2. The pointer leaves the outer popup with `relatedTarget` on the page, so the glue sends `hover-leave {from: popup}` from a plain hovering phase. State is `leaving/following`, with no listener.
+  3. The pointer reaches the inner card within the delay. Only the inner popover gets `popupEntered`.
+  4. The outer popover closes and releases the inner one with it.
+- Base UI does not start a close here: with an open descendant, `onFloatingMouseLeave` only waits for the child to close (`utils/popups/interactions/useHoverPopupInteraction.mjs:61-65`, `:71-80`).
+- The message says "comes back to an overlay in it", so a reader may think this case is covered.
+
+**3. The new hover card test passes without the new listener.** Should fix (test). New. Verified.
+- Where: `/home/user/spartan/libs/brain/hover-card-next/src/lib/brn-hover-card-nested.spec.ts:100-113`, helper `moveIntoInner`.
+- On the way back, the helper dispatches `pointerleave` on the **outer** card with `relatedTarget` inner. The pointer was on the page, so a browser would not send that event.
+- `popupLeft` turns it into `hover-nested` by itself. With `_awaitNestedReturn` empty, or `track-nested-return` not routed in the runner, the test would still be green.
+- The listener is covered only by the glue unit test (`brn-popover-hover.spec.ts:321`) and the command only by model tests. Nothing tests model, runner and glue together.
+- Fix: return with `pointerenter` on inner plus `moveOver(inner)` only.
+
+**4. `nestedLeave` works out a mode with an `if` chain.** Should fix, small (items 2 and 5). New. Verified.
+- Where: `model/brn-popover-leave-open.ts:19-23`; used again at `:52`.
+- It derives `leaves-nested / left-nested / elsewhere` from `kind`, `phase` and `returnsTo`, and everything unnamed falls into `elsewhere`. A new phase or return kind would land there without a compile or lint error, which is what the no-`default:` rule prevents. Finding 1 is an example: `crossing` falls in unnoticed.
+- Explicit form: exhaustive switches over `mode.kind`, `mode.phase` and `mode.returnsTo`, as `brn-popover-tracking.ts` does.
+
+**5. Release events give up the return from `nested` but not from `leaving/nested`.** Note. New. Verified in the model; no shipped component reaches it.
+- Where: `model/brn-popover-sibling.ts:97`, `model/brn-popover-hover.ts:211-214`, and these cells of the new table row: `trigger-unhighlighted`, `trigger-unhighlighted/sibling-delayed`, `parent-released` (after-delay).
+- From `nested` they lead to `leaving/following` and stop tracking. From `leaving/nested` the state stays, so a later `hover-nested` takes the leave back although the parent let go. `trigger-abandoned` does give it up, so the cells disagree.
+- Submenus send these events but never enter `nested`: their popup returns before `popupLeft`. `release-children` always uses timing `now`.
+- Decide the cells on purpose, or name them in the message.
+
+**6. The navigation menu's pointer lock can last longer in one narrow case.** Note. New. Read, not reproduced.
+- Where: `/home/user/spartan/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-pointer-lock.ts:69-71`.
+- It releases the lock only on `stop-hover-exit-tracking`. That command used to come at the start of the leave from `nested`; now it comes at the close or the return.
+- It needs a nested overlay reached from the trigger, the popup never entered, and then the pointer leaving the window. The lock then stays for up to the close delay. In every other path `popup-entered` or the crossing has already released it.
+
+**7. A refused close leaves the document listeners running.** Note. New. Verified.
+- Where: `model/brn-popover-close-request.ts:97-109`.
+- `leaving/nested`, then `hover-close` elapses, and the close is cancelled or a controlled `open` stays true. The state stays `leaving/nested` with no timer, and `pointermove`/`pointerleave` stay attached until the next enter, close, focus leave or destroy.
+- They do end, and the return still works, so this is a cost and not a leak. No test covers it, and the table has no `hover-close` column (older).
+
+**8. Dead branch.** Note. New.
+- `brnUntrackedByPointer(state, via)` (`model/brn-popover-tracking.ts:66-75`) now has two callers, both passing the literal `'hover'`. The `focus` case is unreachable; call `brnUntracked` directly.
+
+## The seven checklist answers
+1. Stored state outside the model: nothing new of a new kind. `from` lives in the listener's closure, the same pattern as `track-nested-exit`; `_stopBridge` is older.
+2. Re-derived modes: finding 4.
+3. Untrue events: none found. `hover-nested` is sent only when the pointer is seen on the overlay.
+4. Intercepted outputs: none found.
+5. Undecided pairs: the new row has all 126 columns. There is no `default:` and no optional field on a state type. See findings 1, 4 and 5.
+6. Coordination outside a model: none found.
+7. Ratchet: nothing under `tools/` changed. I did not run the ratchet. No `eslint-disable`, no allowlist growth.
+
+## Checked and in order
+- **Base UI claim about focus:** correct. The trigger's blur closes after a 0 ms timeout without looking at the pointer (`utils/popups/interactions/useFocus.mjs:123-161`). Exceptions are focus leaving the page, or moving into the popup, a focus guard or another trigger.
+- **Moved code:** the tracking functions equal the old ones apart from the new `nested` cases. The host interfaces moved unchanged, and no import of the old location remains.
+- **Listeners and timers:** `_listen` removes the previous pair first. Every way out of `leaving/nested` emits `stop-hover-exit-tracking`, and destroy calls `hover.stop()`. A close delay of 0 still goes through `setTimeout`, so the close cannot run before the new listener is attached.
+- **Closing overlays:** an overlay in its exit animation has already left the tree, so moving over it does not take the leave back.
+- **Leaves by focus:** a leave by focus from `nested` or `leaving/nested` drops the return and closes.
+- **Other consumers of the exit commands:** the runner, the behaviour pass-through and the navigation menu lock are the only ones in `libs/brain` and `libs/helm`.
+- **Transition table:** the three `hover-leave` cells are the only changed cells, as the message says. Both `leaving/following` rows match the base. The new row differs from `leaving/following` only in `hover-nested`, the extra stop command, and three focus leaves plus `trigger-abandoned` that lead to `following`.
+- **Assertions:** none weakened. The changed one in `brn-popover-crossing.spec.ts` moves the stop command from the leave to the close, as intended.
+- **Tests that also pass on 8cd8b8adb:** these are guards, not proof of the change. Both focus tests in the hover card spec; in the model spec "does not take back a leave by focus", "closes when the pointer leaves the overlay again" and "does not start the close delay again".
