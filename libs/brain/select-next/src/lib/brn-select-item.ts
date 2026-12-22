@@ -16,7 +16,6 @@ import { type BrnPointerType, brnPointerTypeOf, brnPx } from '@spartan-ng/brain/
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnSelectMeasuredPart } from './brn-select-align-dom';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
-import { brnSelectReleaseClick } from './brn-select-release-dom';
 import type { BrnSelectItemRef } from './brn-select-runner';
 import { BrnSelectStore } from './brn-select-store';
 import type { BrnSelectClick } from './model/brn-select-model';
@@ -132,9 +131,8 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	}
 
 	protected onMouseUp(event: MouseEvent): void {
-		const result = this._select.send({ type: 'item-released', key: this });
-		if (result.request === 'mouse-click') this.element.dispatchEvent(brnSelectReleaseClick(event, 'mouse'));
-		if (result.request === 'pen-click') this.element.dispatchEvent(brnSelectReleaseClick(event, 'pen'));
+		const result = this._select.send({ type: 'item-released', key: this, cause: event });
+		if (result.request === 'close') this._popover.send({ type: 'item-press' }, event);
 	}
 
 	protected onClick(event: MouseEvent): void {

@@ -320,10 +320,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
 3. `sel-108` **should not select an unselected item within the selected delay when aligned with the trigger** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-quick-selection-aligned.spec.ts`: "should not select an unselected item within the selected delay when aligned with the trigger".
-4. `sel-109` **should call onClick when selecting via drag-to-select (mousedown on trigger, mouseup on item)** (browser; covered)
-   rewrite brn-select-drag-click.spec.ts: "should call onClick when selecting via drag-to-select (mousedown on trigger, mouseup on item)". An allowed release focuses the item and dispatches one mouse click, which commits. Fails without the dispatch.
-5. `sel-110` **does not fire click handlers on a disabled item during drag-to-select** (browser; covered)
-   rewrite brn-select-drag-click.spec.ts: "does not fire click handlers on a disabled item during drag-to-select". Fails when a release on a disabled item asks for a click and the item lets it through.
+4. `sel-109` **should call onClick when selecting via drag-to-select (mousedown on trigger, mouseup on item)** (browser; missing feature)
+   Open, engine: the release selects the item, but fires no click on it. A click dispatched on the item reaches the overlay tree, which takes it for the click that ends the press (`libs/brain/popover-next/src/lib/model/brn-overlay-press.ts`, `clicked`): it drops the start of the press, and the browser's own click on the body then closes a popover around the select. brn-select-drag-in-popover.spec.ts holds that with a real mouse. The engine has to tell the two clicks apart.
+5. `sel-110` **does not fire click handlers on a disabled item during drag-to-select** (browser; missing feature)
+   Open with sel-109: no release fires a click yet, so a port of this test could not fail.
 6. `sel-111` **should not select a disabled item via drag-to-select** (browser; covered)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
 7. `sel-112` **should not select on mouseup that follows a touch interaction** (browser; covered)

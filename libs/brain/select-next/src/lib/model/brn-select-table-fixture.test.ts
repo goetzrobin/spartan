@@ -30,7 +30,7 @@ import {
 	type BrnSelectedValue,
 	brnInitialSelectState,
 } from './brn-select-model';
-import { brnSelectClickableKey, brnSelectGuardAllows, brnSelectPressedKey } from './brn-select-press';
+import { brnSelectGuardAllows, brnSelectPressedKey } from './brn-select-press';
 import { nextBrnSelectState } from './brn-select-steps';
 
 export type Key = string;
@@ -59,7 +59,6 @@ export type Row =
 	| 'open/placed-fixed'
 	| 'open/refused'
 	| 'open/anchored'
-	| 'open/awaiting-click'
 	| 'open/pen-over'
 	| 'open/dragged'
 	| 'closing/placed'
@@ -333,7 +332,6 @@ export const starts: Record<Row, State> = {
 	'open/refused': after(measuring({ ...MEASURE, pinchZoomed: true }), [SIZED]),
 	'open/dragged': after(open, [{ type: 'item-dragged', dy: px(8) }]),
 	'open/anchored': after(closed, [{ type: 'popup-opened' }, { type: 'selection-guard-elapsed' }], UNALIGNED),
-	'open/awaiting-click': after(ready, [{ type: 'item-released', key: 'a' }]),
 	'open/pen-over': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'pen' }]),
 	'closing/placed': after(placed, [{ type: 'popup-closed' }]),
 	'open/touched': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'touch' }]),
@@ -471,8 +469,8 @@ export const columns = {
 	'item-pointer-down/touch': sent({ type: 'item-pointer-down', key: 'a', pointerType: 'touch' }),
 	'item-pointer-down/unknown': sent({ type: 'item-pointer-down', key: 'e', pointerType: 'mouse' }),
 	'item-dragged': sent({ type: 'item-dragged', dy: px(8) }),
-	'item-released': sent({ type: 'item-released', key: 'a' }),
-	'item-released/selected': sent({ type: 'item-released', key: 'b' }),
+	'item-released': sent({ type: 'item-released', key: 'a', cause: 'mouseup' }),
+	'item-released/selected': sent({ type: 'item-released', key: 'b', cause: 'mouseup' }),
 	'item-clicked': sent(clicked('a', { kind: 'pointer', pointerType: 'mouse' })),
 	'item-clicked/touch': sent(clicked('a', { kind: 'pointer', pointerType: 'touch' })),
 	'item-clicked/disabled-item': sent(clicked('d', { kind: 'pointer', pointerType: 'touch' })),
@@ -768,7 +766,6 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		[state.alignment.kind !== 'pending' && state.alignment.kind !== 'anchored', alignmentName(state.alignment)],
 		[brnSelectGuardAllows(state.gesture.guard, true), 'selected-ok'],
 		[brnSelectGuardAllows(state.gesture.guard, false), 'unselected-ok'],
-		[state.gesture.kind === 'awaiting-click', `click-due=${brnSelectClickableKey(state.gesture) ?? ''}`],
 		[state.gesture.kind === 'pressing', `pressed=${brnSelectPressedKey(state.gesture) ?? ''}`],
 		[state.gesture.pointerType !== 'mouse', `pointer=${state.gesture.pointerType}`],
 		[dragOf(state.gesture.guard) !== 0, `drag=${dragOf(state.gesture.guard)}`],
@@ -907,7 +904,6 @@ export function rowOf(state: State): Row {
 	if (state.autoScroll !== null) return 'open/scrolling';
 	if (state.gesture.pointerType === 'touch') return 'open/touched';
 	if (state.gesture.pointerType === 'pen') return 'open/pen-over';
-	if (state.gesture.kind === 'awaiting-click') return 'open/awaiting-click';
 	if (state.list.kind === 'present') return 'open/listed';
 	if (state.alignment.kind === 'sizing') return 'open/sizing';
 	if (state.alignment.kind === 'placed')
@@ -926,8 +922,6 @@ function describeRequest(request: Step['result']['request']): string | null {
 		case 'close': {
 			return 'closes';
 		}
-		case 'mouse-click':
-		case 'pen-click':
 		case 'open':
 		case 'tab-forward':
 		case 'tab-backward': {
