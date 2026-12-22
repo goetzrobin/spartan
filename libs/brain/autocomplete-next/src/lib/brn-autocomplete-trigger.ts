@@ -61,7 +61,8 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 	});
 
 	ngOnInit(): void {
-		this._cell.register(this._popover.owner(), toBrnTriggerId(this.triggerId()));
+		const key = this.id() ?? `${this._store.control.controlId()}-trigger`;
+		this._cell.register(this._popover.owner(), toBrnTriggerId(key));
 	}
 
 	ngOnDestroy(): void {

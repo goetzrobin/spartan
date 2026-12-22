@@ -712,3 +712,128 @@ Model files are in `libs/brain/autocomplete-next/src/lib/model/`, directives one
 6. **Coordination outside a model:** none found.
 7. **Ratchet:** none found. `tools/ratchet` is unchanged in this range, and I saw no new `eslint-disable`. I did not run the ratchet.
 ```
+
+## The `id` of the root, first version (rename in the popover), at `6a257a713`
+
+Findings 1 to 4 are fixed by the second version. 5 to 7 are gone with the rename or covered by tests.
+
+```text
+explicit-state: changes needed
+
+Everything below is traced from source; nothing was run (read-only). Paths are under `libs/brain` unless noted.
+
+**1. Blocker (item 1): changing the root id while the popup is open from the trigger detaches the popup. New on this branch.**
+- Steps: `[id]="id()"` root with an input and a trigger, neither with its own id. Click the trigger, then change `id`.
+- `autocomplete-next/src/lib/brn-autocomplete.ts:193` renames both cells in one tick. `popover-next/src/lib/brn-popover-handle.ts:147-161` counts two changes and sends `trigger-recycled, kept: false` instead of `trigger-renamed`.
+- The owner becomes `programOwner(null, null, oldId)` (`model/brn-popover-rename.ts`, `brnRecycleTrigger`). The old id resolves to no element, so the positioner gets `data-anchor-hidden` (`brn-popover-positioning.ts:126-132`). Helm makes that `invisible` (`libs/helm/autocomplete-next/src/lib/hlm-autocomplete-content.ts:11`).
+- Main keeps the old ids, so its popup stays.
+- Hidden state: "one owner renamed its parts" versus "a list reused its elements", guessed from a count per microtask.
+
+**2. Blocker (item 1): after an id change, a popup opened by typing can anchor to the clear button. New on this branch.**
+- Steps: input, trigger, clear, in that order. Change the root id, then type.
+- `_rename` deletes and re-adds the map entry (`brn-popover-handle.ts:125-129`). `BrnAutocompleteClear` is never renamed (`brn-autocomplete-parts.ts:65`). The order becomes clear, input, trigger.
+- Typing opens with `trigger: null`, which anchors to the first map entry (`brn-popover-registry.ts:117-122`).
+- With `openOnInputClick` and an empty value, that clear button is `hidden`.
+- Similar case: a trigger with its own id also moves ahead of the input.
+
+Explicit form for 1 and 2, either:
+- Register each cell under a stable id and bind the host `[id]` to `_ownId`. No rename, content query or `renamed()` is then needed, and 3 and 5 go away too. Cost: `triggerId` in the open-change details would no longer be the DOM id.
+- Engine change needed: renames keep map order, and a root rename is its own event.
+
+**3. Should fix: the change does not reach helm.**
+- Steps: `<div hlmAutocomplete [id]="id()">`, change `id`.
+- `libs/helm/autocomplete-next/src/lib/hlm-autocomplete.ts:10-24` does not list `'id'`, so only `BrnFormControl.id` is set. `BrnAutocomplete` gets no `changes.id`, and input and trigger keep the old id.
+- Main has the same symptom. `hlm-select.ts` lists `'id'` and has a spec for the change; autocomplete needs both.
+- The plain-id half does work in helm.
+
+**4. Should fix: with the input inside the popup, the root id is on no element.**
+- The input gets `<id>-input`, the trigger `<id>-trigger`, and the root now has none.
+- Base UI gives the root id to the trigger there (`ComboboxTrigger.tsx:90`), as `combobox-next/src/lib/brn-combobox-trigger.ts:75` does.
+- Main has the wrong trigger id too, but a plain id was still on the root. The handoff line "the input alone has it" is untrue here.
+
+**5. Note: an input or trigger inside a child component's own template is not renamed.** `contentChildren` does not see it. Main has the same symptom, and so does select.
+
+**6. Note: test gaps.**
+- By trace, all three tests fail on main.
+- Removing the trigger's own `ngOnChanges` (`brn-autocomplete-trigger.ts:68`) would fail none of the new tests.
+- Not covered: a change while open, a clear button, an input in the popup, helm.
+
+**7. Note: `renamed()` is public on two exported directives.** Select and combobox do the same. It is a parent-to-child command; the stable-id form removes it.
+
+**Checked, no problem found**
+- Order: Angular sets both `id` inputs of the root before its hooks run, so `renamed()` reads the new id. A child id changing in the same pass settles in the child's own `ngOnChanges`.
+- First change: skipped; `ngOnInit` registers the current id.
+- Nested autocompletes: the outer query matches them, but each part recomputes its own id, so it is a no-op.
+- Portalled inputs: created from the declared template, so the query finds them.
+- Inputs added later register the current id; removed ones unregister.
+- ARIA: list and active-descendant ids do not derive from the root id.
+- Server and hydration: the constant `null` binding removes the attribute on the server too.
+
+**Checklist**
+1. Stored state outside the model: findings 1 and 2 (map order and a microtask count in existing engine code, newly reached). No new mutable fields.
+2. Re-derived modes: none found in the diff.
+3. Untrue events: `trigger-recycled` for a plain rename (finding 1), sent by the engine.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new kinds or events.
+6. Coordination outside a model: `brn-autocomplete.ts:193` loops over its parts (findings 1 and 7).
+7. Ratchet: no baseline, allowlist or disable in the diff. `pnpm ratchet` was not run.
+```
+
+## The `id` of the root, second version, at `a3969cf5f`
+
+Findings 1 to 3 are fixed after it. 4 and 5 are in the handoff as known limits. The fix has had no fresh review.
+
+```text
+explicit-state: changes needed
+
+Everything below is traced from the code. Nothing was run and no file was changed.
+
+**1. Blocker: a trigger placed before a page input stops working.** Items 1 and 6. `libs/brain/autocomplete-next/src/lib/brn-autocomplete-trigger.ts:58-64`
+- **Steps:** render `<div brnAutocomplete><button brnAutocompleteTrigger>…</button><input brnAutocompleteInput /> …popup…</div>`, with or without an `id`, then click the button.
+- **Cause:**
+  - The model starts with `inputPlacement: 'in-popup'` (`model/brn-autocomplete-steps.ts:62`).
+  - The trigger's `ngOnInit` runs before the input's, so it registers the key `controlId`.
+  - The input then sends `beside-trigger` and registers the same `controlId` (`brn-autocomplete-input.ts:124-125`).
+  - `registerTrigger` does `Map.set`, so the input overwrites the trigger (`popover-next/src/lib/brn-popover-handle.ts:106-107`).
+- **Effect:**
+  - The trigger's click sends the shared key, whose press setting is now the input's `'ignored'`. `pressWhileClosed` leaves the popover closed, and only `focus-input` runs.
+  - The button is also missing from `triggerElements()` and `triggerAt()`, which outside-press and hover checks read.
+- **Same collision:** a page input that mounts later (`@if`), or replaces a popup input, after the trigger has registered.
+- **Page ids:** these correct themselves, so an id-only test would not catch this.
+- **On main:** no. There the key is always `<controlId>-trigger`. Combobox has the same initial placement, but its `rename-triggers` command moves the trigger's key before the input registers.
+- **Hidden state:** "which placement the model had when the trigger initialised", frozen into the key.
+- **Explicit form:** make the key independent of placement, `toBrnTriggerId(this.id() ?? `${controlId}-trigger`)`, and leave `triggerId` computed for the page only. No engine change is needed.
+
+**2. Should fix: the tests miss finding 1.** `brn-autocomplete-root-id.spec.ts:16-50`
+- Every page-input host puts the input first. The only trigger-first host has its input in the popup.
+- Add trigger-first with a page input: click opens at the trigger, a second click closes, and typing anchors to the input. Add an input that mounts late.
+- The static-id, changed-id, own-id and in-popup tests should fail on main. The two anchor tests ("stays open…", "opens at the input…") should pass on main, because they guard against the abandoned rename.
+
+**3. Should fix: one handoff sentence is false for this code.** `.agents/handoff/helper31-autocomplete.md`, "The `id` of the root"
+- It says `triggerId` differs from the page id "for the trigger when the input is inside the popup". At init both are `controlId`, so they match.
+- They differ in the opposite case, a trigger before a page input (finding 1). The fix above makes the sentence true.
+- The other claims about current behaviour match the code. I did not verify the history of the rename attempt.
+
+**4. Note: the root id can end up on no element, or on two.** `brn-autocomplete-trigger.ts:58-61`
+- **None:** remove a page input. `input-removed` leaves the placement at `beside-trigger`, so the trigger stays `<id>-trigger` and `<label for>` reaches nothing.
+- **Two:** use a page input and a popup input together. When the popup one registers, the trigger takes the root id the page input still has. Base UI's id rules give the same duplicate.
+- **On main:** the "none" case exists for a bound id. The "two" case is new.
+
+**5. Note: a field label does not name the trigger.** `brn-autocomplete-trigger.ts:23-37`
+- With the input in the popup, the trigger has no `aria-labelledby`. Base UI sets it (`ComboboxTrigger.tsx:167`).
+- `labelTarget: false` also means `brnFieldLabel` renders no `for`. A native `<label for="rootId">` does reach the trigger.
+- Main has this too.
+
+**Checked, no problem found**
+- **Key read as a DOM id, or the reverse:** none. The autocomplete popup sets no `aria-labelledby`. Anchor and focus return look elements up by key.
+- **First render and server:** by trace, host ids settle after the input registers, and `[attr.id]: null` removes a static root id. No spec covers root ids on the server or at hydration.
+
+**Checklist**
+1. Stored state outside the model: finding 1 (key frozen from init order); no new mutable fields.
+2. Re-derived modes: none found.
+3. Untrue events: none found in the diff; under finding 1 a `trigger-press` carries a key that now belongs to the input.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state kinds or events.
+6. Coordination outside a model: finding 1 (init order decides who owns the key).
+7. Ratchet: none found; no changes under `tools/`, no new disables. I did not run the ratchet report.
+```

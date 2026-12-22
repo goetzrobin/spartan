@@ -52,6 +52,25 @@ class InPopupHost {
 	public readonly id = signal('first');
 }
 
+@Component({
+	imports: [BrnAutocompleteImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnAutocomplete id="city" style="padding: 40px">
+			<button brnAutocompleteTrigger data-testid="trigger" style="margin-right: 300px">Open</button>
+			@if (hasInput()) {
+				<input brnAutocompleteInput data-testid="input" />
+			}
+			<div brnAutocompletePopup *brnAutocompletePortal data-testid="popup">
+				<div brnAutocompleteList><div brnAutocompleteItem value="alpha">alpha</div></div>
+			</div>
+		</div>
+	`,
+})
+class TriggerFirstHost {
+	public readonly hasInput = signal(true);
+}
+
 describe('BrnAutocomplete id', () => {
 	let fixture: ComponentFixture<unknown>;
 
@@ -143,5 +162,35 @@ describe('BrnAutocomplete id', () => {
 		await settle(fixture);
 		expect(owners('second')).toEqual([get('trigger')]);
 		expect(owners('second-input')).toEqual([input()]);
+	});
+
+	describe.each([
+		{ arrives: 'with the trigger', late: false },
+		{ arrives: 'later', late: true },
+	])('with the trigger before an input that arrives $arrives', ({ late }) => {
+		async function triggerFirst(): Promise<void> {
+			const created = TestBed.createComponent(TriggerFirstHost);
+			fixture = created;
+			created.componentInstance.hasInput.set(!late);
+			await settle(fixture);
+			created.componentInstance.hasInput.set(true);
+			await settle(fixture);
+		}
+
+		it('gives the id to the input alone', async () => {
+			await triggerFirst();
+			expect(owners('city')).toEqual([input()]);
+			expect(owners('city-trigger')).toEqual([get('trigger')]);
+		});
+
+		it('opens at the trigger and closes with a second click on it', async () => {
+			await triggerFirst();
+			await userEvent.click(get('trigger'));
+			await settle(fixture);
+			expectAnchoredTo('trigger');
+			await userEvent.click(get('trigger'));
+			await settle(fixture);
+			await expect.poll(() => document.querySelector('[data-testid="popup"]')).toBeNull();
+		});
 	});
 });
