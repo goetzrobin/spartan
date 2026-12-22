@@ -2,19 +2,30 @@ import type { BrnTextDirection } from '@spartan-ng/brain/core';
 import {
 	brnCalendarInYear,
 	brnCalendarMonthStart,
+	brnCalendarSameMonth,
 	brnCalendarShiftMonthStart,
 	brnCalendarShiftYearStart,
 } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarSettledPickingState } from './brn-calendar-model';
 import { BRN_CALENDAR_VIEW_COLUMNS, BRN_CALENDAR_YEARS_PER_PAGE, brnCalendarYearPage } from './brn-calendar-view-cells';
 
+function shiftedYears<D>({ dates }: BrnCalendarContext<D>, cursor: D, years: number): D {
+	const target = brnCalendarShiftYearStart(dates, cursor, years);
+	return dates.getYear(target) === dates.getYear(cursor) + years ? target : cursor;
+}
+
+function shiftedMonths<D>({ dates }: BrnCalendarContext<D>, cursor: D, months: number): D {
+	const target = brnCalendarShiftMonthStart(dates, cursor, months);
+	return brnCalendarSameMonth(dates, brnCalendarShiftMonthStart(dates, target, -months), cursor) ? target : cursor;
+}
+
 function shiftedCells<D>(state: BrnCalendarSettledPickingState<D>, context: BrnCalendarContext<D>, cells: number): D {
 	switch (state.kind) {
 		case 'months': {
-			return brnCalendarShiftMonthStart(context.dates, state.cursor, cells);
+			return shiftedMonths(context, state.cursor, cells);
 		}
 		case 'years': {
-			return brnCalendarShiftYearStart(context.dates, state.cursor, cells);
+			return shiftedYears(context, state.cursor, cells);
 		}
 	}
 }
@@ -71,10 +82,10 @@ export function brnCalendarViewKeyTarget<D>(
 			return brnCalendarMonthStart(dates, edgeOf(state, context, true));
 		}
 		case 'PageUp': {
-			return brnCalendarShiftYearStart(dates, state.cursor, -yearsPerPage(state));
+			return shiftedYears(context, state.cursor, -yearsPerPage(state));
 		}
 		case 'PageDown': {
-			return brnCalendarShiftYearStart(dates, state.cursor, yearsPerPage(state));
+			return shiftedYears(context, state.cursor, yearsPerPage(state));
 		}
 	}
 	return null;

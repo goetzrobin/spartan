@@ -44,7 +44,7 @@ import {
 	type BrnCalendarOwner,
 	type BrnCalendarRef,
 } from './brn-calendar-token';
-import { brnCalendarDayKey } from './model/brn-calendar-dates';
+import { brnCalendarDayKey } from './model/brn-calendar-availability';
 import {
 	BRN_CALENDAR_INITIAL,
 	type BrnCalendarCommand,
@@ -266,7 +266,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	}
 
 	public key(date: D): string {
-		return brnCalendarDayKey(this.dates(), date);
+		return brnCalendarDayKey(this.context(), date);
 	}
 
 	public monthKey(month: D): string {

@@ -46,6 +46,7 @@ export function brnCalendarContextOf<D>(
 		month: source.month() ?? null,
 		min: source.min() ?? owner?.min() ?? null,
 		max: source.max() ?? owner?.max() ?? null,
+		supported: dates.supportedDates(),
 		...brnCalendarNavMonths(dates, source.startMonth() ?? null, source.endMonth() ?? null),
 		dateDisabled: source.dateDisabled() ?? owner?.dateDisabled() ?? BRN_CALENDAR_NEVER,
 		dateHidden: source.dateHidden() ?? BRN_CALENDAR_NEVER,

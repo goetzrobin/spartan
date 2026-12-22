@@ -69,6 +69,7 @@ export const BRN_CALENDAR_TABLE_CONTEXT: BrnCalendarContext<Date> = {
 	max: null,
 	navStart: null,
 	navEnd: null,
+	supported: null,
 	dateHidden: () => false,
 	showOutsideDays: true,
 	modifiers: {},

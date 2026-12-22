@@ -2,6 +2,7 @@ import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
 	type BrnCalendarDates,
 	brnCalendarCompareDays,
+	brnCalendarMonthEnd,
 	brnCalendarShiftDays,
 	brnCalendarWeekStart,
 } from './brn-calendar-dates';
@@ -31,13 +32,20 @@ function firstWeekDate<D>(dates: BrnCalendarDates<D>, date: D, year: number, rul
 	return dates.startOfDay(dates.set(date, { year, month: 0, day: rules.firstWeekContainsDate }));
 }
 
+function nextYearDate<D>(dates: BrnCalendarDates<D>, date: D, year: number, rules: BrnCalendarWeekRules): D {
+	const wanted = firstWeekDate(dates, date, year + 1, rules);
+	if (dates.getYear(wanted) !== year) return wanted;
+	const lastMonth = dates.set(dates.startOfMonth(date), { month: dates.monthsInYear(date) - 1 });
+	return brnCalendarShiftDays(dates, brnCalendarMonthEnd(dates, lastMonth), rules.firstWeekContainsDate);
+}
+
 export function brnCalendarWeekYearStart<D>(
 	dates: BrnCalendarDates<D>,
 	date: D,
 	rules: BrnCalendarWeekRules,
 ): D | null {
 	const year = dates.getYear(date);
-	const next = brnCalendarWeekStart(dates, firstWeekDate(dates, date, year + 1, rules), rules.weekStartsOn);
+	const next = brnCalendarWeekStart(dates, nextYearDate(dates, date, year, rules), rules.weekStartsOn);
 	if (brnCalendarCompareDays(dates, date, next) >= 0) return next;
 	const current = brnCalendarWeekStart(dates, firstWeekDate(dates, date, year, rules), rules.weekStartsOn);
 	if (brnCalendarCompareDays(dates, date, current) >= 0) return current;

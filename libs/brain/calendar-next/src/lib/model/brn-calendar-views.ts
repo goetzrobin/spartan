@@ -3,16 +3,17 @@ import {
 	brnCalendarAfterNavEnd,
 	brnCalendarBeforeMin,
 	brnCalendarBeforeNavStart,
+	brnCalendarDayKey,
 	brnCalendarEarliest,
 	brnCalendarLatest,
 	brnCalendarNearestEnabledInMonth,
 	type BrnCalendarSearchStep,
+	brnCalendarSupports,
 	brnCalendarUnavailable,
 } from './brn-calendar-availability';
 import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
 	brnCalendarCompareMonths,
-	brnCalendarDayKey,
 	brnCalendarInYear,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
@@ -20,7 +21,6 @@ import {
 	brnCalendarSameMonth,
 	brnCalendarShiftDays,
 	brnCalendarShiftMonthStart,
-	brnCalendarSupports,
 	brnCalendarWeekEnd,
 	brnCalendarWeekStart,
 } from './brn-calendar-dates';
@@ -79,7 +79,7 @@ export function brnCalendarWeeks<D>(context: BrnCalendarContext<D>, month: D): r
 export function brnCalendarShownDay<D>(context: BrnCalendarContext<D>, month: D, key: string): D | null {
 	const shown = brnCalendarMonths(context, month)
 		.flatMap((each) => brnCalendarWeeks(context, each).flat())
-		.find((date) => brnCalendarDayKey(context.dates, date) === key);
+		.find((date) => brnCalendarDayKey(context, date) === key);
 	return shown ?? null;
 }
 
@@ -135,7 +135,7 @@ export function brnCalendarDayMarks<D>(
 	date: D,
 ): BrnCalendarDayMarks {
 	const { dates } = context;
-	const outside = !brnCalendarSameMonth(dates, date, month) || !brnCalendarSupports(dates, date);
+	const outside = !brnCalendarSameMonth(dates, date, month) || !brnCalendarSupports(context, date);
 	const selection = brnCalendarDaySelection(dates, context.selection, date);
 	const hidden = brnCalendarDayHidden(context, date, outside);
 	const modifiers = Object.keys(context.modifiers).filter((name) =>

@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import {
+	BrnDateAdapterToken,
 	BrnNativeDateAdapter,
 	BrnUtcDateAdapter,
 	brnHijriDateAdapter,
 	provideHijriDateAdapter,
+	type BrnDateAdapter,
 } from '@spartan-ng/brain/date-time';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -23,6 +25,7 @@ import { brnCalendarNavMonths } from './model/brn-calendar-availability';
 import type { BrnCalendarContext } from './model/brn-calendar-model';
 import { calendarContext } from './model/brn-calendar-table-fixture.test';
 import { brnCalendarYearCells } from './model/brn-calendar-view-cells';
+import { brnCalendarViewKeyTarget } from './model/brn-calendar-view-keys';
 import { brnCalendarViewStepTarget } from './model/brn-calendar-view-steps';
 import { brnCalendarYearOptions } from './model/brn-calendar-views';
 import {
@@ -39,7 +42,12 @@ const LAST = utc(2077, 11, 16);
 const SUNDAY_WEEKS: BrnCalendarWeekRules = { weekStartsOn: 0, firstWeekContainsDate: 1 };
 
 const context = (): BrnCalendarContext<Date> =>
-	calendarContext({ dates: hijri, today: LAST, ...brnCalendarNavMonths(hijri, null, null) });
+	calendarContext({
+		dates: hijri,
+		today: LAST,
+		supported: hijri.supportedDates(),
+		...brnCalendarNavMonths(hijri, null, null),
+	});
 
 describe('the months of a date adapter with a first and a last date', () => {
 	const months = (start: Date | null, end: Date | null): readonly string[] => {
@@ -77,6 +85,18 @@ describe('the months of a date adapter with a first and a last date', () => {
 		expect(open(LAST)).toEqual([1500]);
 	});
 
+	it('keep the cell of a key that would go past them', () => {
+		const target = (kind: 'months' | 'years', cursor: Date, key: string): string =>
+			iso(brnCalendarViewKeyTarget({ kind, focused: cursor, month: cursor, cursor }, context(), key, 'ltr'));
+		const june = hijri.add(FIRST, { months: 5 });
+		const next = hijri.add(FIRST, { years: 1 });
+		expect([target('months', june, 'PageUp'), target('months', FIRST, 'ArrowLeft')]).toEqual([iso(june), iso(FIRST)]);
+		expect([target('years', next, 'ArrowUp'), target('years', next, 'PageUp')]).toEqual([iso(next), iso(next)]);
+		expect(target('years', next, 'ArrowLeft')).toBe(iso(FIRST));
+		const last = hijri.startOfMonth(hijri.subtract(LAST, { months: 5 }));
+		expect(target('months', last, 'PageDown')).toBe(iso(last));
+	});
+
 	it('end the pages of the month view and of the year view', () => {
 		for (const kind of ['months', 'years'] as const) {
 			const target = (cursor: Date, step: 1 | -1): string =>
@@ -101,6 +121,13 @@ describe('the week numbers at the first and the last date', () => {
 	it('counts the week that begins the year after the last year', () => {
 		expect(number(utc(2077, 11, 8), BRN_CALENDAR_ISO_WEEK_RULES)).toBe(50);
 		expect(number(utc(2077, 11, 15), BRN_CALENDAR_ISO_WEEK_RULES)).toBe(1);
+		expect(number(utc(2077, 11, 14), SUNDAY_WEEKS)).toBe(1);
+	});
+
+	it('leaves the last week in the last year when the next one has too few days in it', () => {
+		const rules: BrnCalendarWeekRules = { weekStartsOn: 6, firstWeekContainsDate: 4 };
+		expect(number(utc(2077, 11, 6), rules)).toBe(50);
+		expect(number(utc(2077, 11, 13), rules)).toBe(51);
 	});
 });
 
@@ -136,6 +163,17 @@ describe('a calendar at the first and the last date of its date adapter', () => 
 			expect(new Set(keys).size).toBe(keys.length);
 			fixture.destroy();
 		}
+	});
+
+	it.each([
+		['before the first', at(1900, 1, 1), '1343-0-1'],
+		['after the last', at(2200, 1, 1), '1500-11-30'],
+	])('can be entered with the keyboard when its value is long %s date', async (_name, value, key) => {
+		await shown(value, (host) => {
+			host.tabStop.set('next-enabled-day');
+			host.value.set(value);
+		});
+		expect(tabbable()).toHaveAttribute('data-brn-calendar-day', key);
 	});
 
 	it('has no month before the first and after the last', async () => {
@@ -178,5 +216,19 @@ describe('a calendar at the first and the last date of its date adapter', () => 
 			host.startMonth.set(at(2077, 11, 16));
 		});
 		expect(open().filter((day) => text(day) === '16')).toHaveLength(1);
+	});
+});
+
+describe('a calendar whose date adapter begins and ends inside a month', () => {
+	it('closes the days of these months that are not supported', async () => {
+		const native = new BrnNativeDateAdapter();
+		const limited: BrnDateAdapter<Date> = Object.assign(Object.create(native), {
+			supportedDates: () => ({ first: at(2025, 8, 15), last: at(2025, 8, 20) }),
+		});
+		TestBed.configureTestingModule({ providers: [{ provide: BrnDateAdapterToken, useValue: limited }] });
+		await renderCalendar((host) => host.defaultFocusedDate.set(at(2025, 8, 17)));
+		const open = days().filter((day) => !day.disabled);
+		expect(open.map(text)).toEqual(['15', '16', '17', '18', '19', '20']);
+		expect(text(tabbable())).toBe('17');
 	});
 });

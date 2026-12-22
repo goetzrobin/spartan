@@ -1,10 +1,12 @@
+import type { BrnSupportedDates } from '@spartan-ng/brain/date-time';
 import {
 	brnCalendarCompareDays,
+	brnCalendarIsoDay,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
+	brnCalendarSameDay,
 	brnCalendarShiftDays,
 	type BrnCalendarDates,
-	type BrnCalendarSupportedDates,
 } from './brn-calendar-dates';
 import { brnCalendarDateMatches, type BrnCalendarMatchers } from './brn-calendar-matchers';
 
@@ -14,6 +16,7 @@ export interface BrnCalendarLimits<D> {
 	readonly max: D | null;
 	readonly navStart: D | null;
 	readonly navEnd: D | null;
+	readonly supported: BrnSupportedDates<D> | null;
 	readonly dateDisabled: BrnCalendarMatchers<D>;
 	readonly dateHidden: BrnCalendarMatchers<D>;
 }
@@ -23,7 +26,7 @@ export interface BrnCalendarNavMonths<D> {
 	readonly navEnd: D | null;
 }
 
-function supportedDate<D>(dates: BrnCalendarDates<D>, { first, last }: BrnCalendarSupportedDates<D>, date: D): D {
+function supportedDate<D>(dates: BrnCalendarDates<D>, { first, last }: BrnSupportedDates<D>, date: D): D {
 	if (brnCalendarCompareDays(dates, date, first) < 0) return first;
 	return brnCalendarCompareDays(dates, date, last) > 0 ? last : date;
 }
@@ -34,16 +37,28 @@ export function brnCalendarNavMonths<D>(
 	endMonth: D | null,
 ): BrnCalendarNavMonths<D> {
 	const supported = dates.supportedDates();
-	if (supported === null) {
-		return {
-			navStart: startMonth === null ? null : brnCalendarMonthStart(dates, startMonth),
-			navEnd: endMonth === null ? null : brnCalendarMonthEnd(dates, endMonth),
-		};
-	}
+	const start = startMonth === null ? null : brnCalendarMonthStart(dates, startMonth);
+	const end = endMonth === null ? null : brnCalendarMonthEnd(dates, endMonth);
+	if (supported === null) return { navStart: start, navEnd: end };
+	const first = supportedDate(dates, supported, startMonth ?? supported.first);
+	const last = supportedDate(dates, supported, endMonth ?? supported.last);
 	return {
-		navStart: brnCalendarMonthStart(dates, supportedDate(dates, supported, startMonth ?? supported.first)),
-		navEnd: brnCalendarMonthEnd(dates, supportedDate(dates, supported, endMonth ?? supported.last)),
+		navStart: supportedDate(dates, supported, brnCalendarMonthStart(dates, first)),
+		navEnd: supportedDate(dates, supported, brnCalendarMonthEnd(dates, last)),
 	};
+}
+
+export function brnCalendarSupports<D>(
+	{ dates, supported }: Pick<BrnCalendarLimits<D>, 'dates' | 'supported'>,
+	date: D,
+): boolean {
+	return supported === null || brnCalendarSameDay(dates, supportedDate(dates, supported, date), date);
+}
+
+export function brnCalendarDayKey<D>(limits: Pick<BrnCalendarLimits<D>, 'dates' | 'supported'>, date: D): string {
+	const { dates } = limits;
+	if (!brnCalendarSupports(limits, date)) return `beyond-${brnCalendarIsoDay(dates, date)}`;
+	return `${dates.getYear(date)}-${dates.getMonth(date)}-${dates.getDate(date)}`;
 }
 
 export function brnCalendarEarliest<D>(limits: BrnCalendarLimits<D>): D | null {
@@ -141,7 +156,7 @@ export function brnCalendarNearestEnabledInMonth<D>(limits: BrnCalendarLimits<D>
 export function brnCalendarSettle<D>(limits: BrnCalendarLimits<D>, date: D): D {
 	const day = limits.dates.startOfDay(date);
 	if (!brnCalendarUnavailable(limits, day)) return day;
-	return brnCalendarFindEnabled(limits, day, 1) ?? brnCalendarFindEnabled(limits, day, -1) ?? day;
+	return brnCalendarResolve(limits, day, 1) ?? brnCalendarResolve(limits, day, -1) ?? day;
 }
 
 export function brnCalendarResolve<D>(limits: BrnCalendarLimits<D>, target: D, step: BrnCalendarSearchStep): D | null {

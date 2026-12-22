@@ -53,6 +53,10 @@ export class BrnCalendarDay<D> {
 	}
 
 	protected _keyPressed(event: KeyboardEvent): void {
+		if (event.repeat && (event.key === 'Enter' || event.key === ' ')) {
+			event.preventDefault();
+			return;
+		}
 		this._calendar.send({
 			type: 'key-pressed',
 			key: event.key,

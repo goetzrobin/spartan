@@ -636,7 +636,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'a date adapter of your own implements BrnDateAdapter without supportedDates',
 				to: 'BrnDateAdapter requires supportedDates(), the first and last date its calendar supports, or null',
 				by: 'agent',
-				note: 'The adapters of spartan have it. The calendar does not go before the month of first or after the month of last, also when startMonth or endMonth lies outside.',
+				note: 'The adapters of spartan have it. The calendar does not go before the month of first or after the month of last, also when startMonth or endMonth lies outside. The year select then lists every year between them: yearsBefore and yearsAfter count only for a calendar without a limit.',
 				step: 'Add supportedDates() to each class or object that implements BrnDateAdapter. Return null when the calendar has no limit, else { first, last }, both at the start of the day.',
 			},
 			{
