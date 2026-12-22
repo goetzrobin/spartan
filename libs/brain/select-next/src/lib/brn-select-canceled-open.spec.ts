@@ -9,7 +9,7 @@ import { accessible, get, settle, until } from './brn-select-testing.test';
 	imports: [BrnSelectImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnSelect (openChangeDetails)="reported($event)">
+		<div brnSelect [open]="open()" (openChangeDetails)="reported($event)">
 			<button brnSelectTrigger data-testid="trigger"><brn-select-value /></button>
 			<div brnSelectPopup *brnSelectPortal>
 				<div brnSelectItem value="a">a</div>
@@ -18,6 +18,7 @@ import { accessible, get, settle, until } from './brn-select-testing.test';
 	`,
 })
 class CancelingHost {
+	public readonly open = signal<boolean | undefined>(undefined);
 	public readonly select = viewChild.required(BrnSelect);
 	public readonly cancelsOpen = signal(true);
 	public readonly cancels = signal(0);
@@ -33,9 +34,13 @@ class CancelingHost {
 }
 
 describe('SelectRoot.test.tsx › closing', () => {
-	it('does not report a close after the parent canceled an open [sel-353]', async () => {
+	it.each([
+		{ kind: 'controlled', open: false },
+		{ kind: 'uncontrolled', open: undefined },
+	])('does not report a close after the parent canceled an open of a $kind select [sel-353]', async ({ open }) => {
 		const fixture = TestBed.createComponent(CancelingHost);
 		const host = fixture.componentInstance;
+		host.open.set(open);
 		await settle(fixture);
 
 		await userEvent.click(get('trigger'));

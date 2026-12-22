@@ -946,7 +946,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 1. `sel-352` **reports a close after the parent declined an open without canceling it** (browser; covered)
    rewrite brn-select-declined-open.spec.ts: "reports no close after the parent declined an open without canceling it, where Base UI reports one". Recorded difference: Base UI's store counts the last request as the state of a controlled popup until the `open` prop changes, so it reports the close (`packages/react/src/utils/popups/store.ts:393-396`); its test says the store cannot tell a declined open from a late one (`packages/react/src/select/root/SelectRoot.test.tsx:7948`). Our engine leaves the popup closed, so there is nothing to close. The same rule as menu-112. Fails when the engine reports a close from closed.
 2. `sel-353` **does not report a close after the parent canceled an open** (browser; covered)
-   rewrite brn-select-canceled-open.spec.ts: "does not report a close after the parent canceled an open". The select is uncontrolled here, where upstream controls `open` (`packages/react/src/select/root/SelectRoot.test.tsx:7952`): only there does the cancel decide whether it opens. The report itself cannot fail on its own, because the engine reports no close from closed (sel-352). Fails when the open is not canceled.
+   rewrite brn-select-canceled-open.spec.ts: "does not report a close after the parent canceled an open of a $kind select". It runs on a controlled select, as upstream, and on an uncontrolled one, where the cancel decides whether it opens. The report itself cannot fail on its own, because the engine reports no close from closed (sel-352). Fails when the open is not canceled.
 3. `sel-354` **does not notify the interactions of a close that onOpenChange cancels** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
 4. `sel-355` **keeps the highlight on the item while the popup animates out** (browser; covered)
@@ -2303,6 +2303,8 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
     e2e manual: "should be scrollable".
 21. `selng-21` **renders on the server without touching the DOM** (server; gap)
     Reading: the item scrolls itself into view only in a browser (`isPlatformBrowser`).
+22. `selng-22` **closes and opens a non-modal select on a click on its label** (browser; covered)
+    rewrite brn-select-label-press.spec.ts: "closes and opens a non-modal select again". Base UI has no test for it, but its code does the same: the press on the label closes the popup (`packages/react/src/utils/popups/interactions/useDismiss.ts:746`), then the click the browser passes on opens it (`packages/react/src/utils/popups/interactions/useClick.ts:192`). Fails when that click is ignored.
 
 ## 1.x
 

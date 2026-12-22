@@ -55,10 +55,10 @@ This file records the state of the select work for whoever continues it. `pnpm p
   - `BrnSelectValueBase` is the value part; `BrnSelectValue` and `HlmSelectValue` both host it, so text written straight
     into the helm element is measured.
   - Open for the owner: a label click on an open non-modal select closes it and opens it again, as Base UI does.
-  - Left from review 7: rename triggers from the popover's registry, not a content query (`brn-select.ts:150`); name the
-    event after the next press and cancel its listener once the click came; two value parts share one slot; the titles
-    in `brn-select-label-press.spec.ts`; a controlled case for sel-353; a trace for the label of a non-modal select.
-- Next: the notes above, then the filter parts (about 90 traces, `filter-next`), then ng-primitives.
+  - Left from review 7: rename triggers from the popover's registry, not a content query (`brn-select.ts:150`; the
+    combobox has the same gap, so an engine request); cancel the next-press listener once the click came; two value
+    parts share one slot.
+- Next: the filter parts (about 90 traces, `filter-next`), then ng-primitives.
 
 ## What the commits up to the gated sha hold (since select round 4, PR 162 = d24739a3)
 
