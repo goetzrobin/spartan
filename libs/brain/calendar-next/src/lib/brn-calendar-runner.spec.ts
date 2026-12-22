@@ -65,6 +65,15 @@ describe('the focus-day command of the calendar runner', () => {
 		expect(document.activeElement).toBe(before);
 	});
 
+	it('reports the day of this calendar that has the focus when the owner has closed it', () => {
+		const focused = new Date(2026, 4, 14);
+		const button = dayButton(focused, 'days-1');
+		element.append(button, dayButton(date, 'days-1'));
+		button.focus();
+		expect(run(element, date, false)).toEqual([{ date, focus: { kind: 'on-day', date: focused } }]);
+		expect(document.activeElement).toBe(button);
+	});
+
 	it('reports a miss when no day button of this calendar shows the day', () => {
 		element.append(dayButton(date, 'days-2'), dayButton(new Date(2026, 4, 16), 'days-1'));
 		expect(run(element, date)).toEqual([{ date, focus: elsewhere }]);

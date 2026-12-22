@@ -69,7 +69,7 @@ describe('a date picker opened by its trigger', () => {
 				await userEvent.keyboard('{Enter}');
 			}
 			await vi.waitFor(() => expect(screen.queryByTestId('popup')).toBeNull());
-			await new Promise((resolve) => setTimeout(resolve, 100));
+			await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 			expect(trigger()).toHaveFocus();
 			expect(trigger()).toHaveTextContent('Mon Jul 01 2024');
 		},

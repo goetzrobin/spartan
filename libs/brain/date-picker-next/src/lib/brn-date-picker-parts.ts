@@ -45,6 +45,7 @@ import type { BrnDatePickerRequest } from './model/brn-date-picker-text-model';
 export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormControlGovernor<BrnCalendarValue<D>> {
 	private readonly _store = inject<BrnDatePickerStore<D>>(BrnDatePickerStore);
 	private readonly _popover = inject(BrnPopover);
+	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	public readonly min = this._store.options.min;
 	public readonly max = this._store.options.max;
@@ -69,7 +70,7 @@ export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormCon
 	}
 
 	public takesFocus(): boolean {
-		return this._popover.isOpen();
+		return this._popover.isOpen() || this._popover.parts.content()?.contains(this._element) !== true;
 	}
 
 	public selectionKept(cause: Event): void {
