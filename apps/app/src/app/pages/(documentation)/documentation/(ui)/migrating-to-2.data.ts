@@ -5767,8 +5767,8 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'showTicks, maxTicks, tickLabelInterval, formatTick and brnSliderTick render tick marks',
 				to: 'Not available in the primitive',
 				by: 'agent',
-				note: 'Base UI has no tick part; its docs render the marks in the app the same way.',
-				step: 'Render the marks in the app inside brnSliderControl, each absolutely positioned at its percentage of the range, for example @for (tick of [0, 25, 50, 75, 100]; track tick) { <span class="absolute top-full" [style.inset-inline-start.%]="((tick - min) / (max - min)) * 100">{{ tick }}</span> }.',
+				note: 'Base UI has no tick part; its docs render the marks in the app too.',
+				step: 'Render the marks in the app inside brnSliderControl, which needs position: relative, each centred on its percentage of the range, for example @for (tick of [0, 25, 50, 75, 100]; track tick) { <span class="absolute top-full -translate-x-1/2" [style.inset-inline-start.%]="((tick - min) / (max - min)) * 100">{{ tick }}</span> }. They line up with the thumb when thumbAlignment is center; hlm-slider defaults to edge.',
 			},
 			{
 				id: 'inverted',
