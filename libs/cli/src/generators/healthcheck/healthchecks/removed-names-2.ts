@@ -162,14 +162,16 @@ export function findRemovedNames(text: string): RemovedName[] {
 			if (name === 'brnTabs' && value) add({ map: 'tabs', row: 'value-controlled' }, start, raw);
 			// on another element, change can be the event of a native input inside
 			if (name === 'change' && (kind !== 'output' || !/-toggle-group$/.test(element))) continue;
+			// the browser has an event of this name, and 1.x had searchChange
+			if (name === 'search' && kind === 'output') continue;
 			for (const { input, is } of inputs) if (input === name) add(is, start, raw);
 		}
 	}
 	for (const { start } of callsOf(text, ['injectBrnDialogContext'])) {
 		add({ map: 'dialog', row: 'context-options' }, start, 'injectBrnDialogContext(options)');
 	}
-	for (const { start, properties } of callsOf(text, ['provideBrnComboboxConfig'])) {
-		for (const property of properties ?? []) {
+	for (const { start, written } of callsOf(text, ['provideBrnComboboxConfig'])) {
+		for (const property of written) {
 			const row = rowOf(COMBOBOX_CONFIG, property);
 			if (row !== undefined) add(row, start, `provideBrnComboboxConfig({ ${property} })`);
 		}
