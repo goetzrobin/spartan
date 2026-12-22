@@ -1,0 +1,74 @@
+explicit-state: pass
+
+Method: I read the code with `git show` and `git diff` only. I ran no tests, no typecheck and no `pnpm ratchet`. Line numbers for menu files outside the popup, and for the engine, are from `helper29-round6-merge`.
+
+Part 1 (`94c57279b..claude/helper29-menu`) changes two spec files and no production code. Part 2 I read against the full engine diff between `claude/helper29-menu` and the merge.
+
+## Findings
+
+No blockers and no should-fix items. Three notes:
+
+1. **note, item 5 (test guard):** `libs/brain/menu-next/src/lib/model/brn-menu-list-model.spec.ts`, `columns`.
+   - Hidden state: "whether every list event type has a column".
+   - The change makes the rows exhaustive by state kind. The columns are still only `satisfies Record<string, BrnMenuListEvent<string>>`, so a fourth event type would get no column, and neither the compiler nor a test would object.
+   - All three current event types do have columns, so no pair is undecided today.
+   - The main menu table already has this guard: `brn-menu-transition-table.spec.ts:1662`, "has a column for every event type declared in BrnMenuEvent".
+   - Proposed form: group the columns by `BrnMenuListEvent<string>['type']`, the way `byKind` groups the rows.
+
+2. **note, test coverage for part 2:** `libs/brain/menu-next/src/lib/brn-menu-initial-focus.spec.ts`.
+   - Root popups are covered for undefined, null, true, false, an element and functions. Submenu popups are covered only for `undefined` and `true`.
+   - Submenu `null`, `false`, element and function, and an explicit `initialFocus` on a popup that has a `brnMenuList`, are correct by reading. I found no test for them in this spec or in `brn-menu-list-part.spec.ts`.
+
+3. **note, engine, not introduced by the reviewed diff:** `libs/brain/popover-next/src/lib/brn-popover.ts:101`.
+   - The new `outsidePress` input is accepted and validated, but nothing outside a spec uses it.
+   - `brnOutsidePressPolicies` (`model/brn-popover-outside-press.ts:12`) is called only from its own spec, and `behavior.outsidePress()` (`brn-popover-behavior.ts:75`) has no reader.
+   - The menu does not forward this input, so menus are unaffected.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. The popup adds no field, timer or signal. It passes its existing `initialFocus` input signal to the registration (`brn-menu-popup.ts:58`), and the engine reads it through a `computed` (`brn-popover-registry.ts:70`).
+2. **Re-derived modes:** none found. The default at `brn-menu-popup.ts:66` is a direct choice: root gives the list or the popup, submenu gives `false`.
+3. **Untrue events:** none found. The popup's sends are the same as in `claude/helper29-menu`.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No state kind or event type is added by the reviewed change. See note 1 for the missing guard.
+6. **Coordination outside a model:** none found. The precedence "explicit input, then component default" is one expression in the engine (`brn-popover.ts:172`).
+7. **Ratchet:** none found. `tools/ratchet/baseline.json` is byte-identical on `claude/helper29-menu`, `origin/claude/engine-round-5-6` and the merge. The merge changes nothing under `tools/ratchet` compared with the engine branch. I did not run the ratchet itself.
+
+## Initial focus after the merge
+
+- **Before:** `behavior.initialFocus()` returned `input ?? default`.
+- **After:** the host returns `parts.initialFocus() ?? behavior.initialFocus()` (`brn-popover.ts:172`). `parts.initialFocus()` is the registered popup's input, and the behavior returns only the default (`brn-menu-popup.ts:66`).
+- Both use `??` on the same input signal, so the result is the same for every value. How the value is then resolved (`brn-popover-focus-mover.ts:219-229`) is also unchanged.
+
+| `initialFocus` | Root | Root with `brnMenuList` | Submenu | Same as before |
+|---|---|---|---|---|
+| `undefined` or `null` | popup element | newest list element | `false`, focus does not move | yes |
+| `true` | engine's default target in the popup | same | same | yes |
+| `false` | no move (`false` does not fall through `??`) | same | same | yes |
+| element | that element | same | same | yes |
+| function | called with the input type; `undefined` gives no move, `null` gives `true` | same | same | yes |
+
+- **Two sources, one lifetime:** the input now comes from the registered popup, and the default from the last constructed one. When no popup is registered, `content()` is null as well and `_focusPopup` returns before it asks for a target. The two cannot give a wrong target.
+- **When the engine asks for focus:** pinned openings still ask. Hover openings ask only when `hoverOpenFocus` is `'initial'`. The default is `'none'` and no menu library sets it, so hover-opened menus and submenus still take no initial focus.
+- **Helm:** the dropdown, context menu and menubar content and sub-content still forward `initialFocus` to `BrnMenuPopup`.
+
+## Fit with the other engine changes
+
+- **Registration type:** `initialFocus` is now a required registration field, and the popup supplies it. The other `registerContent` callers I checked pass a signal or `null`.
+- **Focus recovery:** `popup-focus-lost` now carries `lastTabbable`. Only `BrnPopoverPopup` sends it. The menu popup uses `BrnPopoverPopupBase`, so it is unaffected.
+- **Hover aim:** `hover-aim` now needs `side`. The engine's hover glue sends it, not the menu. `hover.popupEntered` and `hover.popupLeft` are not touched by the engine diff.
+- **Pointer reversal:** the engine default is `'ignored'`, and the menu keeps its own submenu path model, so the two do not both act.
+- **`suspended` state:** no menu directive switches exhaustively over the popover state. They test `kind === 'open'` or use engine helpers. `suspended` is not a forwarded input of `brnMenu` or `brnSubmenu`.
+
+## Assertions and tables
+
+- **Changed or deleted assertions:** none in either part.
+- **`brn-menu-bridge-siblings.spec.ts`, [ngmenu-78]:** `vi.advanceTimersByTime(150)` was added before `vi.useRealTimers()`. The assertions are unchanged and the test is stronger. Fake timers still pending used to be dropped at the switch; now a leftover rest or idle timer would fire and could fail the test. In the model none should be pending, because `submenu-pointer-entered` for the opening item ends the grace and cancels its timer.
+- **`brn-menu-list-model.spec.ts`, starts:** the `none` row went from the constant `BRN_NO_MENU_LIST` to the literal `{ kind: 'none' }`. A new test asserts that the constant equals it, so nothing is lost.
+- **`brn-menu-list-model.spec.ts`, added tests:** "has the rows of every state kind" and "starts without a list".
+- **Existing transition-table cells changed:** none.
+- **Tests made weaker:** none.
+
+## Correctness bugs
+
+I found no event sequence that gives a wrong result in the reviewed change.

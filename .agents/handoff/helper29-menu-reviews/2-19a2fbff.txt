@@ -1,0 +1,55 @@
+explicit-state: changes needed
+
+Reviewed 19a2fbff (HEAD of claude/helper29-menu) against its parent. Vitest and Playwright were not run, as instructed. `pnpm ratchet --only explicitState --report` was run once: "ok, no count is above its baseline". Neither of the first two findings changes checkbox behaviour. Finding 1 was moved in unchanged; finding 2 is new in this commit.
+
+**Findings**
+
+1. **Blocker (the skill's class for an untrue event; predates this commit, moved unchanged)**: checklist item 3, `libs/brain/core/pure/src/indicator-presence-steps.ts:140-156`
+   - Hidden state: "whether the wait really completed".
+   - `framePassed` turns outcome `refused` (no frame could be scheduled) into `frame-passed`. `animationsFinished` turns `interrupted` into `animations-finished`. Both events state something that did not happen.
+   - It matters more now, because the model becomes the shared vocabulary in core/pure and the menu is next to use it. The spec asserts the mapping (`indicator-presence-transition-table.spec.ts`, "settles at once when no frame can be awaited").
+   - Explicit form: add `frame-unavailable` and `animations-interrupted` events with their own table columns and the same outcomes. select-next already does this (`libs/brain/select-next/src/lib/model/brn-select-indicator-steps.ts:170-190`), and `popover-next/src/lib/model/brn-popover-size.ts:101-124` has the same split. Neutral names such as `frame-ended` would also be true.
+   - If the owner wants this commit to stay a pure move, this can be a follow-up before the menu adopts the model.
+
+2. **Should fix (new in this commit)**: checklist items 3 and 7, `libs/brain/core/pure/src/indicator-presence-model.ts:22` with `libs/brain/core/src/time/brn-indicator-presence.ts:32-38,102-119`
+   - Hidden fact: "which events code outside core may cause".
+   - The contract says `BrnIndicatorPresenceOutsideEvent = never`. The driver, however, exports `attached`, `keepMountedChanged`, `displayChanged` and `destroyed`, each a one-line `send` of an event. checkbox-next calls all four from outside the home library (`brn-checkbox-indicator-program.ts:12,18`, `brn-checkbox-indicator-presence.ts:44,52`, `brn-checkbox-indicator.ts:32`).
+   - `overlay-true-events` only inspects methods named `send`, so it cannot see these calls. The 0 for this model therefore does not show that the contract holds. The commit body gives avoiding outside sends as the reason for the single commit.
+   - Explicit form: declare `BrnIndicatorPresenceOutsideEvent = Extract<BrnIndicatorPresenceEvent, { type: 'attached' | 'keep-mounted-input-changed' | 'display-changed' | 'destroyed' }>`, so `frame-passed` and `animations-finished` stay internal.
+   - If the driver then exposes a `send` typed by the full event, the rule checks each call. It would probably report `notAnAdapter`, because the checkbox files listen to no DOM event. That finding should stay visible for the owner; do not route around it. If the named methods are kept, the contract should still list these four events.
+
+3. **Note (the pairing could also be written before this commit)**: checklist item 5, `brn-indicator-presence.ts:28-30,34,70-79`
+   - `attached(shown, keepMounted)` accepts `keepMounted: false` for a `host` surface. The model would then command `mount`/`unmount`, and the runner ignores both, so model and DOM disagree about what is mounted.
+   - checkbox-next always passes `true` for a host (`brn-checkbox-indicator.ts:32-35`), so nothing is wrong today. A second consumer can now get it wrong.
+   - Explicit form: offer `keepMounted` only for the `slot` kind. Two positional booleans are also easy to swap; a named object is safer.
+
+4. **Note**: checklist item 6, `brn-indicator-presence.ts:37,116-118`
+   - The driver holds the `DestroyRef`, but each consumer must remember to report `destroyed()`. A consumer that forgets leaves the model in a live state after teardown.
+   - Explicit form: the driver sends `destroyed` itself. This would change the order relative to `indicator-removed` in checkbox-next, so do it deliberately.
+
+5. **Note (documentation and API, no checklist item)**
+   - `libs/brain/checkbox-next/parity/checkbox-next-traces.md:68-69` still says the three models have their tables in checkbox-next's `model/` and names `brn-checkbox-indicator-transition-table.spec.ts`. That file no longer exists there.
+   - `libs/brain/checkbox-next/src/index.ts` drops the public exports of the indicator model and steps (`BrnCheckboxIndicatorState`, `nextBrnCheckboxIndicatorState` and the rest) without aliases. No other use exists in the repo, but it is a public API change that the commit message does not mention.
+   - select-next's variant and radio-group-next's hand-written presence remain as duplicates. The handoff file already records both.
+
+**Checklist**
+
+1. Stored state outside the model: none found. The driver's state is in `brnProgram`; waits are in the existing `BrnTimeExecutor`. The `destroyRef.destroyed` read at `brn-indicator-presence.ts:86` is a moved teardown guard.
+2. Re-derived modes: none found. The old `slot === null ? host : ...` pair of nullables became an explicit `BrnIndicatorSurface` union (`brn-indicator-presence.ts:28-30`), which is an improvement.
+3. Untrue events: `indicator-presence-steps.ts:143-144` and `:152-153` (finding 1); contract contradicted by the driver's methods, `indicator-presence-model.ts:22` (finding 2). No event is sent to another component's popover.
+4. Intercepted outputs: none found.
+5. Undecided pairs: no table gap, no `default:`, no optional state field. All 10 rows by 12 columns are present, and the coverage test reads the new model path. One unguarded API pairing, `brn-indicator-presence.ts:34` (finding 3).
+6. Coordination outside a model: no cross-instance decision found. Teardown reporting is left to each consumer, `brn-indicator-presence.ts:37` (finding 4).
+7. Ratchet: no baseline, allowlist or `tools/` file changed, and no `eslint-disable` added. No test was weakened: apart from the renames, the spec differs only in imports, the describe title and the file path it reads. The named methods do put these sends out of reach of `overlay-true-events` (finding 2).
+
+**Behaviour comparison (libs/brain/checkbox-next)**
+
+From reading the old and new code line by line, I found no difference in what is sent, when, or in which order; the claim of neutrality holds.
+- **Model:** after applying the renames, the model file is identical, and the steps file differs only in its import lines.
+- **Construction:** the injection order is the same: checkbox, `DestroyRef`, `Injector`, `ChangeDetectorRef`, `NgZone`, then the executor, the program and `BrnCheckboxProgram`. The executor therefore still registers its destroy callback before the checkbox one. `indicator-added` is still sent last in construction.
+- **Display change:** `checkbox.shown()` is still read untracked before the send, and `markForCheck()` still follows it.
+- **Attach and keepMounted:** `attached` is still sent from `ngOnInit`, reading `shown` and then `keepMounted`, with `true` for a host. `keep-mounted-input-changed` keeps its first-change guard.
+- **Waits:** a finished wait still sends and then marks for check. `await-animations` keeps the destroyed guard, the `afterNextRender` phase and injector, and still looks up the element inside the callback.
+- **Mount and unmount:** `mount` creates the view and then marks for check; `unmount` clears the container; both remain no-ops for a host.
+- **Teardown:** `indicator-removed` is still sent before `destroyed`.
+- **Only differences:** type and function names, the surface union, named methods in place of the generic `send`, and the removed public exports.

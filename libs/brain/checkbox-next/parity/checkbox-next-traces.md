@@ -66,7 +66,7 @@ is `brn-checkbox-base-ui-form.spec.ts`, `indicator` is `brn-checkbox-indicator.s
 `brn-checkbox.server.spec.ts`. `helm` is
 `libs/helm/checkbox-next/src/lib/hlm-checkbox.spec.ts` and `e2e` is
 `apps/ui-e2e/src/checkbox-next/checkbox-next.spec.ts`. The three models have their own tables in `model/`
-(`brn-checkbox-transition-table.spec.ts`, `brn-checkbox-indicator-transition-table.spec.ts`,
+(`brn-checkbox-transition-table.spec.ts`, `libs/brain/core/pure/src/indicator-presence-transition-table.spec.ts`,
 `brn-checkbox-group-transition-table.spec.ts`), and the form control has
 `libs/brain/form-control-next/src/lib/model/brn-form-control-transition-table.spec.ts` and
 `brn-form-control-governed.spec.ts`.

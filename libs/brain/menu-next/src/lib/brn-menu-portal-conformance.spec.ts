@@ -133,6 +133,25 @@ describe.each(brnChangeDetectionModes)('BrnMenu portal conformance (%s)', (_mode
 			expect(get('container').contains(get('popup'))).toBe(true);
 		});
 
+		it('moves the popup when the container changes [menu-882]', async () => {
+			const fixture = TestBed.createComponent(ContainerHost);
+			fixtures.push(fixture);
+			await settle(fixture);
+			const popup = get('popup');
+			expect(container.contains(popup)).toBe(false);
+
+			fixture.componentRef.setInput('container', container);
+			await settle(fixture);
+			expect(container.contains(get('popup'))).toBe(true);
+			expect(get('popup')).toBe(popup);
+
+			fixture.componentRef.setInput('container', undefined);
+			await settle(fixture);
+			expect(get('popup')).toBe(popup);
+			expect(popup.isConnected).toBe(true);
+			expect(container.contains(popup)).toBe(false);
+		});
+
 		it.each([
 			{ name: 'an ancestor', ancestor: true },
 			{ name: 'a later sibling', ancestor: false },
@@ -174,5 +193,17 @@ describe.each(brnChangeDetectionModes)('BrnMenu portal conformance (%s)', (_mode
 				expect(parents).toEqual(new Set([get('container')]));
 			},
 		);
+	});
+
+	it('dispatches a bubbling event from the popup to the portal element once [menu-886]', async () => {
+		await renderInto(null);
+		const portal = get('popup').closest('brn-popover-positioner');
+		if (portal === null) throw new Error('the popup is not in a portal element');
+		const clicks: Event[] = [];
+		portal.addEventListener('click', (event) => clicks.push(event));
+
+		get('popup').click();
+
+		expect(clicks).toHaveLength(1);
 	});
 });

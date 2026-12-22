@@ -31,5 +31,6 @@ export * from './helpers/visually-hidden';
 export * from './helpers/wait-for-element-animations';
 export * from './helpers/zone-free';
 export * from './time/brn-finite-animations';
+export * from './time/brn-indicator-presence';
 export * from './time/brn-time';
 export * from './time/brn-time-executor';

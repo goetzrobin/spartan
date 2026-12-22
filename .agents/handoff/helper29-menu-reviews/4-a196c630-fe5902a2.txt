@@ -1,0 +1,85 @@
+explicit-state: pass
+
+Scope: `git diff a196c630 fe5902a2` (24 files, all in `libs/brain/menu-next`). I read the code at `fe5902a2`. As instructed, I ran no tests. I also did not run `pnpm ratchet --report`, so the ratchet answer comes from the diff and from reading the code, not from a measured count. Paths below are relative to `libs/brain/menu-next/src/lib/` unless they say otherwise.
+
+## Findings
+
+There are no blockers and no "should fix" items. These are notes; none is a violation of a checklist item.
+
+1. **note** (correctness, model): `model/brn-menu-lifecycle.ts:83,115-118`
+   - The new `focus: 'inside'` branch returns no focus ask, so a focus request left over from the opening is no longer cleared.
+   - Event sequence, traced by hand:
+     - The state is `opening/first`.
+     - `key-moved next` with `ENTRIES` leaves `focusing = {item: 'a', reason: 'keyboard'}`.
+     - `rendered` arrives with `open: true`, `focus: 'inside'` and entries `UNREACHABLE`.
+   - Before: the step always asked for `focus-popup` with reason `none`, so `requestAfter` returned null (`model/brn-menu-focus-request.ts:13,22`).
+   - Now: `step.focus` is null, so the `rendered` case returns the old request (`model/brn-menu-focus-request.ts:42,54`). A later `item-focused a` would report `keyboard` instead of `none` (`model/brn-menu-highlight.ts:31`).
+   - `opening/none` with nothing highlighted already kept its request in the same way before this change.
+   - I could not show this in a browser. It needs a key between the popup mounting and its first render, and an item that never reports the focus.
+   - Explicit form: decide whether `rendered` ends a pending request, and add an `opening/first/focusing` row to the table.
+
+2. **note** (next to item 5): `model/brn-menu-table-fixture.test.ts:142-150`
+   - `rendered` gained a `focus` field, but `inside` is tabled only with unreachable entries.
+   - "Reachable entry, focus inside" (the item still takes focus) and "closed, focus inside" have no column.
+   - The first is covered only by the browser test at `brn-menu-initial-focus.spec.ts:125`.
+   - Explicit form: add `rendered/focus-inside` and `rendered/closed-focus-inside`.
+
+3. **note** (documentation): `model/brn-menu-model.ts:94`
+   - The comment says `inside` means `initialFocus` moved focus there. `brn-menu-runner.ts:49-51` reports `inside` for any focus within the popup, whatever put it there. The event is true; the comment is narrower than the fact.
+
+4. **note** (for the owner to confirm): `parity/menu-traces.md:2300,2302`
+   - `menu-884` and `menu-885` gain the words "decided by the owner" on their react-only notes. Nothing in the diff supports that claim, and I cannot verify it.
+   - Both traces were already react-only, so no trace changed status.
+   - The evidence lines of `menu-112`, `menu-114`, `menu-123` and `ngmenu-72` now quote the renamed tests. The trace titles and their `covered` status are unchanged.
+
+## Checklist
+
+1. **Stored state outside the model:** none found.
+   - The keydown listener added in the `BrnSubmenuTrigger` constructor (`brn-submenu-trigger.ts:123-131`) holds no state. It sends `key-down` to the trigger cell's model.
+   - `brnMenuIndicatorPresence` (`brn-menu-indicator-owner.ts:63-88`) keeps its state in the presence program and the owner program.
+2. **Re-derived modes:** none found.
+   - The change removes one: the DOM check behind `focus-popup(focus-outside)` moved out of the runner and into the model as `rendered.focus` (`model/brn-menu-lifecycle.ts:83`).
+3. **Untrue events:** none found.
+   - `key-down` is sent from a real keydown on the trigger (`brn-submenu-trigger.ts:124-130`).
+   - `rendered` is sent from `afterNextRender`, with focus read at that moment (`brn-menu-runner.ts:89-101`).
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found.
+   - There is no new state kind or event type, no `default:` and no optional state field. The new table column has a cell in every row. See note 2 for the combinations of the new field.
+6. **Coordination outside a model:** none found.
+   - Whether the popup takes focus after rendering is now decided in `model/brn-menu-lifecycle.ts:71-89`.
+7. **Ratchet:** none found.
+   - Nothing under `tools/` changed: no baseline, allowlist or rule. The diff adds no `eslint-disable`, `@ts-*`, `any` or `as unknown as`.
+
+## Changed or deleted existing assertions
+
+No test or assertion was deleted. Three expected values changed, because the `when` field was removed from the command:
+
+- `model/brn-menu-focus-request.spec.ts:108`: `{ type: 'focus-popup', when: 'always' }` -> `{ type: 'focus-popup' }`
+- `model/brn-menu-steps.spec.ts:54`: `[{ type: 'focus-popup', when: 'focus-outside' }]` -> `[{ type: 'focus-popup' }]`
+- `model/brn-menu-steps.spec.ts:65` and `:220`: `[{ type: 'focus-popup', when: 'always' }]` -> `[{ type: 'focus-popup' }]`
+
+Existing test inputs that send `rendered` now also carry `focus: 'outside'`.
+
+Four tests were renamed with their bodies unchanged. In each case the new title matches what the body already asserted:
+
+- `brn-menu-trigger-hover.spec.ts:316` (`menu-112`): "reports a close after the parent declined..." -> "reports no close after the parent declined..., unlike Base UI"
+- `brn-menu-root-b-handle-requests.spec.ts:65` (`menu-114`): "...in one tick twice" -> "...in one tick once, unlike Base UI"
+- `brn-menu-root-b-hover-commit.spec.ts:102` (`menu-123`): "...after the hover event has been dispatched" -> "...while the hover event is dispatched, unlike Base UI"
+- `brn-menu-bridge-root.spec.ts:118` (`ngmenu-72`): "leaves the crossed sibling row itself inert..." -> "leaves the crossed sibling row hit-testable but closed and unfocused..., unlike ng-primitives"
+
+## Changed existing transition-table cells
+
+Two cells in `model/brn-menu-transition-table.spec.ts` changed. The resulting state is the same in both; only the command label differs:
+
+- `opening/first` x `rendered/unreachable` (line 77): `... | focus-popup(focus-outside)` -> `... | focus-popup`
+- `opening/last` x `rendered/unreachable` (line 136): `... | focus-popup(focus-outside)` -> `... | focus-popup`
+
+The old "leave focus that is already inside" behaviour is now the new column `rendered/unreachable-focus-inside`, which sends no command in those two rows. The label function in `model/brn-menu-table-outcome.test.ts:51` was simplified to match.
+
+## Correctness bugs
+
+The only sequence I can show is note 1, at model level. By reading, these three changes are sound:
+
+- **Enter after a screen reader press whose click never came.** `BrnMenuItem.onKeyDown` clicks the element synchronously (`brn-menu-item.ts:193`), before the trigger's own keydown handler ran, so the held press swallowed that click. The capture listener now clears the press first. It is tested at `brn-submenu-trigger-press.spec.ts:115`.
+- **Indicators registering in `ngOnInit`.** The owner can no longer read `checked` before a radio item's required `value` is set. It is tested in `brn-menu-radio-indicator-values.spec.ts`.
+- **The `ngOnChanges` filters** (`brn-menu-checks.ts:101,152,203`). Together with the sends in `onClick` and `select`, they cover every source `checked` is computed from.

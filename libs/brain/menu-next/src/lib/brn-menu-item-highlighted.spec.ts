@@ -1,16 +1,19 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
-import { BrnMenuImports, type BrnMenuHighlightDetails } from '../index';
+import { BrnMenu, BrnMenuImports, type BrnMenuHighlightDetails } from '../index';
 import { focused, get, settle, until } from './brn-menu-testing.test';
 
 @Component({
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnMenu [modal]="false" (itemHighlighted)="details.push($event)">
+		<div brnMenu #menu="brnMenu" [modal]="false" (itemHighlighted)="details.push($event)">
 			<button brnMenuTrigger data-testid="trigger">Toggle</button>
 			<div brnMenuPopup *brnMenuPortal data-testid="menu" style="min-width: 120px">
+				@if (inserted()) {
+					<div brnMenuItem data-testid="zero">Zero</div>
+				}
 				<div brnMenuItem data-testid="one">One</div>
 				<div brnMenuItem data-testid="two">Two</div>
 				<ng-container brnSubmenu>
@@ -24,7 +27,9 @@ import { focused, get, settle, until } from './brn-menu-testing.test';
 	`,
 })
 class HighlightHost {
+	public readonly menu = viewChild.required<BrnMenu>('menu');
 	public readonly details: BrnMenuHighlightDetails[] = [];
+	public readonly inserted = signal(false);
 }
 
 function moveOver(target: HTMLElement): PointerEvent {
@@ -122,5 +127,60 @@ describe('BrnMenu itemHighlighted', () => {
 		expect(last()?.reason).toBe('pointer');
 		expect(last()?.event).toBeInstanceOf(FocusEvent);
 		expect(last()?.event?.target).toBe(get('three'));
+	});
+
+	it('does not report a stale highlight reason for a later list change [menu-104]', async () => {
+		await openWithKeyboard();
+		await userEvent.keyboard('{ArrowDown}');
+		await until(fixture, () => {
+			expect(focused()).toBe('two');
+		});
+		expect(last()?.reason).toBe('keyboard');
+		const reported = fixture.componentInstance.details.length;
+
+		fixture.componentInstance.inserted.set(true);
+		await until(fixture, () => {
+			expect(get('zero')).not.toBeNull();
+		});
+		expect(fixture.componentInstance.details).toHaveLength(reported);
+		expect(focused()).toBe('two');
+	});
+
+	it('reports highlights correctly after onItemHighlighted is removed and added back [menu-105]', async () => {
+		const seen: BrnMenuHighlightDetails[] = [];
+		await openWithKeyboard();
+		const removed = fixture.componentInstance.menu().itemHighlighted.subscribe((details) => seen.push(details));
+		removed.unsubscribe();
+		await userEvent.keyboard('{ArrowDown}');
+		await until(fixture, () => {
+			expect(focused()).toBe('two');
+		});
+		expect(seen).toEqual([]);
+
+		const added = fixture.componentInstance.menu().itemHighlighted.subscribe((details) => seen.push(details));
+		await userEvent.keyboard('{ArrowDown}');
+		await until(fixture, () => {
+			expect(focused()).toBe('three');
+		});
+		expect(seen.at(-1)?.item).toBe(get('three'));
+		expect(seen.at(-1)?.reason).toBe('keyboard');
+		added.unsubscribe();
+	});
+
+	it('reports clearing a highlight made before onItemHighlighted was added [menu-106]', async () => {
+		const seen: BrnMenuHighlightDetails[] = [];
+		await openWithClick();
+		moveOver(get('one'));
+		await until(fixture, () => {
+			expect(focused()).toBe('one');
+		});
+
+		const added = fixture.componentInstance.menu().itemHighlighted.subscribe((details) => seen.push(details));
+		get('one').dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse', relatedTarget: document.body }));
+		await until(fixture, () => {
+			expect(seen.at(-1)?.item).toBeNull();
+		});
+		expect(seen.at(-1)?.reason).toBe('pointer');
+		added.unsubscribe();
 	});
 });
