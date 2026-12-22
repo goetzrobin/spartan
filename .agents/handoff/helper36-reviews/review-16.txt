@@ -1,0 +1,69 @@
+explicit-state: pass
+
+Re-check of findings A, B and C at 03c2076c1 on `claude/helper36-sweep`, against Base UI v1.10.0. The change is be00dcc97. The merge on top of it changes nothing in `drawer-next`, `toast-next`, `core` or `popover-next`. Besides the three points, the swipe area code and its tests were read once more as a whole. Paths without a prefix are under `libs/brain/drawer-next/src/lib/`. `useSwipeDismiss.ts` and `DrawerSwipeArea.tsx` are the upstream files.
+
+The sequences marked "replayed" were run through the real model in a small Node script. The upstream side was read from the source, not run.
+
+## The three findings
+
+**A. A tap on another area ended the wait of the first: fixed.** `model/brn-drawer-swipe-areas.ts` keeps one gesture per area and routes each event by its `area`.
+
+- Replayed: area A waits over a cross-axis scroller, over a scroller, and over a button. Area B is tapped, and then the first finger moves. A opens the drawer in all three cases, as in Base UI.
+- Replayed: the same tap while A already swipes. A goes on and opens the drawer.
+- Replayed: B opens the drawer while A waits. A's wait ends, B's swipe goes on, and lifting the finger of A changes nothing.
+- A touch whose end was lost can no longer block another area, which was the other half of the problem.
+
+**B. The popup jumped before a restarted swipe had gone 1px: fixed.** `shown` is now the last offset that was applied. Replayed with a 200px popup: after a restart the popup stays at 100px at half a pixel, goes to 199px at 1px, and stays there when the pointer moves back under 1px. A swipe that opened the drawer itself follows every move, also behind the press. Both match `onProgress` in `DrawerSwipeArea.tsx`.
+
+**C. Two small points: fixed.**
+- `shown` no longer depends on the phase. The visual reads only `shown`, so `opened` together with a kept offset is now the normal case and not a contradiction.
+- The hit test runs only in the three waiting kinds. The model decides that in `brnDrawerSwipeAreaReadsControl`, and the event says `not-observed` otherwise.
+
+## Findings
+
+No blockers and nothing that should be fixed before merging. Four notes.
+
+### 1. Note: when the area that moved the popup last ends, the popup goes back to the other area's offset
+`model/brn-drawer-swipe-driver.ts`, `brnDrawerSwipeDriver` (`.at(-1)`), tested in `model/brn-drawer-swipe-areas.spec.ts` ("shows the popup where the area that moved it last has put it").
+
+Replayed: a touch on A puts the popup at 100px, a mouse on B puts it at 150px, and the mouse is released. Our popup goes back to 100px at once. In Base UI, the end of B clears the swipe styles of the popup (`clearSwipeStyles`), so it settles open until A moves again or renders.
+
+This needs a touch and a mouse or pen swiping two areas at the same time. Two fingers cannot do it, because moves with two fingers do not swipe. Only the picture differs. Our behaviour is reasonable. One sentence in `parity/drawer-traces.md` would record it.
+
+### 2. Note: a wrong line number for the recorded difference between mouse and pen
+`parity/drawer-traces.md` and the title of the last test in `brn-drawer-swipe-area-sharing.spec.ts` cite `useSwipeDismiss.ts:756, 842`. Line 842 is the end of `handleEnd`. `handleMove` starts at 844.
+
+### 3. Note: an event that changes nothing still makes a new state object
+`model/brn-drawer-swipe-areas.ts`, `placed` and `inEvery`.
+
+The single-gesture model returned the same state for such an event. Now every hover move over an idle area gives a new `{ gestures: [] }`, so `swipeDriver` is computed again each time. The driver without a swipe is a constant and the gesture of an idle area is a constant, so the change stops there. It costs a little time and has no visible effect. Returning `state` when the area was idle and stays idle would avoid it.
+
+### 4. Note: the type of a public member is not exported
+`BrnDrawerRootRef.swipeAreas` is public through `src/index.ts`, but its type `BrnDrawerSwipeAreasState` is not exported there. The older `swipeDriver` member has the same gap. The single-gesture model is exported.
+
+## Looked at for new problems, and found in order
+
+- **The click guard with two areas.** The popover's swipe guard remembers one area only (`libs/brain/popover-next/src/lib/model/brn-popover-swipe-guard.ts`), and two areas can now start a swipe each. This was traced by reading for a tap on B while A runs, for A ending before B, and for B being removed while A runs. In the first two cases the release click is still ignored. In the third the guard is lifted early, which upstream does too: its unmount effect sets `outsidePressEnabledRef` to true. A press elsewhere between the two ends can lift the guard at a slightly different moment than upstream.
+- **Events for all areas.** `drawer-opened` and `area-popup-mounted` reach every gesture. Every running swipe gets the closed offset, and every wait ends.
+- **An area that is disabled or removed** drops only its own gesture.
+- **Order of the gestures.** An area moves to the end when it is pressed from idle, when it starts to swipe, or when it applies a new offset. Starting to swipe without an applied offset does not change what the popup shows, because the driver skips such a gesture.
+- **The transition table.** The `/other-area` and `/sibling-area` columns are gone, which is right: the single-gesture model no longer sees another area. The routing has its own tests in `model/brn-drawer-swipe-areas.spec.ts`. No remaining cell was changed to a different outcome.
+- **The new tests can fail.** The browser test for a tap on a second area would fail on the previous commit, whose model lost the wait in the earlier replay. The 1px test would fail with the previous `shown`. The test for a mouse and a pen would fail if either id were accepted.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. Which area moved the popup last is the order of `gestures`. That is data of the model, set in one place (`placed`) and tested.
+2. **Re-derived modes:** none found.
+3. **Untrue events:** none found. Each event names the area whose directive saw it. A hit test that was not made is reported as `not-observed`.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. The switches over event types and state kinds list every case, there is no `default:` branch, and no state field is optional.
+6. **Coordination outside a model:** none found. What happens between areas is decided in `model/brn-drawer-swipe-areas.ts` and `model/brn-drawer-swipe-driver.ts`.
+7. **Ratchet:** be00dcc97 changes nothing under `tools/`: no raised baseline, no grown allowlist, no weakened rule.
+
+## Not checked
+
+- Vitest, Playwright, nx, the ratchet report, the type check, lint and the formatter were not run, as instructed. The verdict comes from reading and from the script.
+- Base UI itself and the replay named in `drawer-traces.md` were not run, and nothing under `.agents/handoff` was read. The sentence there about 0 mismatches is not confirmed.
+- Three or more fingers, and the differences that `drawer-traces.md` lists as known.
+- Real devices, Safari, iframes and closed shadow roots.
+- What the merges of `origin/main` brought in outside the drawer.

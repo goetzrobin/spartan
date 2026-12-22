@@ -1,0 +1,113 @@
+explicit-state: changes needed
+
+Reviewed 1ee62b66b against Base UI 37df60d92. I read every file at HEAD, because the working tree still held the mutation (`crossAxisTarget: false` in `brn-drawer-swipe-area-part.ts:212`). I bundled the HEAD model outside the repo and ran event sequences through it. "Probe" below means that run. The upstream results come from reading its code, not from running it. I did not run vitest, Playwright, or the ratchet report. No blockers.
+
+Paths are under `libs/brain/drawer-next/src/lib/` unless noted.
+
+## Findings the commit introduces
+
+**1. should fix: a real second finger gives a different result from Base UI, and the new test plays a sequence no browser produces**
+- Where: `brn-drawer-swipe-area-part.ts:198`, `model/brn-drawer-swipe-area.ts:240-250`, `brn-drawer-swipe-area-tracking.spec.ts:26-32, 68-80`. Checklist items 2 and 5.
+- Why: a `touchend` reaches the area only for a finger that went down on the area, so a second `touchstart` always comes first.
+  - Upstream `handleStart` (`useSwipeDismiss.ts:601-633`) has no finger-count check. It restarts the swipe from `touches[0]`, and `onSwipeStart` sets `openedBySwipeRef = false` (`DrawerSwipeArea.tsx:316-323`).
+  - When either finger then lifts, the direction is undefined and `openedBySwipe` is false, so upstream leaves the drawer open.
+  - Ours drops the second `touchstart` in the directive, and the model ignores `area-pressed` while swiping. Any lift then judges the old gesture.
+  - Probe: press, 40px move, second finger down, second finger up after a rest gives `close-drawer`. Before this commit the second finger was ignored and the swipe went on.
+- Hidden state: "the gesture was restarted by another finger".
+- Fix:
+  - Send the second press to the model, either as `area-pressed` or as an explicit `area-finger-added` event carrying `touches[0]`.
+  - Let it restart the gesture (new origin, track, axis and scroll, `opened: false`) and decide its cell in every row.
+  - Dispatch the second `touchstart` in the test and expect `[true]`.
+  - If closing is what you want, record it as a deliberate difference instead of "follows Base UI".
+
+**2. should fix: "the browser still owns this touch" is worked out from two fields**
+- Where: `model/brn-drawer-swipe-area.ts:168-173, 205`, `model/brn-drawer-swipe-area-geometry.ts:62`. Checklist item 2.
+- Why: `scroll === 'scroller-in-control' || brnDrawerSwipeAreaContested(axis)` is a mode the state does not name.
+  - Line 172 has to force `axis` back to `'unlocked'`, because the axis means nothing while a scroller is in control.
+  - `Contested` also covers `cross-axis`, where the touch is already lost, not contested.
+- Fix: give the state separate kinds, for example `awaiting-axis`, `awaiting-scroll-edge`, `left-to-browser` and `swiping`. Only `swiping` carries the axis lock, track and `opened`. This also fixes finding 6.
+
+**3. should fix: two reachable states and one press have no table entry**
+- Where: `model/brn-drawer-swipe-area-transition-table.spec.ts:60-67, 90-98`. Checklist item 5.
+- Why: a touch over both a swipe-axis scroller and a cross-axis target gives `arbitrating/scroller-in-control`, then `cross-axis/scroller-in-control`.
+  - The probe reaches both, and their outcomes match upstream. Nothing pins them.
+  - The first is new in this commit; the second was already missing.
+  - `unlocked/scroller-yielded` is also reachable and missing (older).
+- Fix: add the three rows and an `area-pressed/on-scroller-over-cross-axis` column. Add a sequence test: vertical wins in mid scroll (nothing opens), then the scroll edge is reached (opens).
+
+**4. note: `ownsAxis` has no effect**
+- Where: `model/brn-drawer-swipe-area-scroll.ts:17, 57`, `model/brn-drawer-swipe-area.ts:160-170`.
+- Why: when the axis is contested, `move` returns before it uses `scroll`. Otherwise `ownsAxis` is always true. No test can fail if it is removed.
+- Fix: do the contested return first, then compute `scroll` without that field.
+
+**5. should fix: the parity note claims more than is true**
+- Where: `parity/drawer-traces.md:193-201`.
+- Why:
+  - All cited line numbers are correct.
+  - "The end of any finger ends a touch swipe" leaves out the restart in finding 1.
+  - The cross-axis bullet leaves out three things: the cross-axis ignore marker; that sideways travel must also lead by more than 2px; and that such a touch opens only after 6px along the swipe axis, not at 1px. "Sideways" is also wrong for left and right drawers.
+  - "Each point with a test" does not hold for the 6px limit, since the browser test moves 20px. Nor does it hold for the ignore marker, which no swipe-area test uses.
+- Fix: correct the bullets. Add browser cases for `data-brn-swipe-ignore="x"` and for 5px versus 6px.
+
+**DOM reading, `brnDrawerTouchCrossTarget` (`brn-drawer-dom.ts:211-223`): note**
+- The axis, marker value and stop at `body` match upstream `createTouchGesture`.
+- Two differences remain:
+  - Upstream starts from `composedPath()[0]` and walks through shadow roots and slots, for both the scroller and the marker. Ours uses `event.target`, `parentElement` and native `closest`, so a sideways scroller or marker outside the area's shadow root is missed and the drawer opens at 1px. The walk in `nearestScroller` is older; its use here is new.
+  - Upstream falls back to the event target when nothing is found at the point. Ours returns false.
+- Fix: one shared ancestor walk that crosses shadow roots, plus the fallback. Pass the cross axis itself instead of encoding it as `'right'` or `'down'`.
+
+## Older findings
+
+**6. should fix: `data-swiping` and the outside-press guard start before the swipe does**
+- Where: `model/brn-drawer-swipe-area-derived.ts:22`, `model/brn-drawer-swipe-area.ts:135`.
+- Why: upstream sets both only when the swipe starts. Ours keeps `data-swiping` on for a whole native scroll (probe). The viewport note for `drw-109` already describes the upstream rule. The new `arbitrating` state makes this easy to fix.
+- Fix: start both when the touch is claimed.
+
+**7. should fix: 1px of sideways jitter discards a flick**
+- Where: `model/brn-drawer-swipe-area.ts:174, 230`.
+- Why: the track records the raw x and y offset. Upstream records only the swipe axis, damped (`useSwipeDismiss.ts:705-730`). Probe: a 40px flick, then a move of 1px sideways, then release closes the drawer. The same flick without jitter keeps it open.
+- Fix: record `brnDrawerDragOffset(direction, false, offset)`, as `brn-drawer-steps.ts:72` does.
+
+**8. note: a short, slow move without a held button emits nothing**
+- Where: `releaseAfterMove`, `model/brn-drawer-swipe-area.ts:223-232`.
+- Why: upstream runs the whole move first (open at 1px), then the release, so by its code it reports open and then close. The commit rewrote this function but kept the old result.
+- Fix: run `move`, then `release`, or record the difference.
+
+**9. note: pointer ends are matched by id**
+- Upstream ends the swipe on any non-touch pointer end. Ours is stricter and that is not recorded. One line in the parity note is enough.
+
+## What matches upstream
+
+- **Axis:** the 1px start, the direction re-check on every move, and ties going to the horizontal axis. Arbitration happens once, and velocity counts from the press.
+- **Scroller in control:** the direction is taken fresh when the scroller yields.
+- **Release and cancel:** both are decided from the last move.
+
+## Table changes
+
+| Change | Verdict |
+|---|---|
+| `area-released/short` column removed | Justified. The event no longer carries a position. `area-released` now covers short and slow, `/flick` covers speed, and "past the threshold" is a separate test run for release and cancel. |
+| Row `open-axis/scroller-in-control` removed | Justified. The state can no longer be reached, and upstream has no direction before the swipe starts. The "touch that a scroller kept" case covers its release. |
+| `unlocked` + `area-released`: opened, now does not | Justified by `useSwipeDismiss.ts:761-764`. |
+| `open-axis` and `scroller-yielded` + `area-released`: now close | Justified: 20px, slow, under the threshold. |
+| `scroller-in-control` moves stay `unlocked` | Justified. |
+| `cross-axis` row now starts from a cross-axis press | Justified. Without such a target upstream never gives the touch away. |
+| New `arbitrating` row and `over-cross-axis` column | Correct, but incomplete (finding 3). |
+
+No existing check was weakened.
+
+## Can the browser tests fail for the right reason?
+
+- **First pixel, sideways start, release from the last move:** yes. By reading, each fails on the old model.
+- **Sideways scroller:** yes. With `crossAxisTarget: false` the third move opens the drawer. It would also pass on the old model, so it guards against a regression and does not prove the fix.
+- **Second finger:** it fails on the old model, but its sequence is unrealistic and it fixes the wrong result (finding 1).
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: `model/brn-drawer-swipe-area.ts:168-173, 205` (finding 2); the dropped restart (finding 1).
+3. Untrue events: none found. The second `touchstart` is dropped, not misreported.
+4. Intercepted outputs: none found.
+5. Undecided pairs: `brn-drawer-swipe-area-transition-table.spec.ts:60-98` (finding 3). No `default:` branch and no optional state field.
+6. Coordination outside a model: none found across instances.
+7. Ratchet: no baseline, allowlist, lint-disable or `tools/` change in the diff. Report not run.
