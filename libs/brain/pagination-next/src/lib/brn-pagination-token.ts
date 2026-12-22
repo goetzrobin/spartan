@@ -36,9 +36,8 @@ export const BRN_PAGINATION = new InjectionToken<BrnPaginationRef>('BrnPaginatio
 
 export const BRN_PAGINATION_CONTROL_ROLE = new InjectionToken<BrnPaginationControlRole>('BrnPaginationControlRole');
 
-export const BRN_PAGINATION_CONTROL: Omit<BrnFormControlOptions<number>, 'idPrefix'> = {
+export const BRN_PAGINATION_CONTROL: Omit<BrnFormControlOptions<number>, 'idPrefix' | 'equalProposal'> = {
 	empty: BRN_PAGINATION_FIRST_PAGE,
-	equalProposal: 'refused',
 	parse: brnParsePage,
 	equal: (a, b) => a === b,
 };

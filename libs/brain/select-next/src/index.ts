@@ -22,6 +22,7 @@ export * from './lib/brn-select-labels';
 export * from './lib/brn-select-list';
 export * from './lib/brn-select-options';
 export * from './lib/brn-select-popup';
+export * from './lib/brn-select-run-dom';
 export * from './lib/brn-select-runner';
 export * from './lib/brn-select-scroll-arrow';
 export * from './lib/brn-select-store';

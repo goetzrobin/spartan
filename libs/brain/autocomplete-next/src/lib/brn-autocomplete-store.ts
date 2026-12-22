@@ -228,6 +228,10 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		this.send({ type: 'value-changed', value });
 	}
 
+	public formWritten(): undefined {
+		return undefined;
+	}
+
 	public disabledChanged(): undefined {
 		return undefined;
 	}
