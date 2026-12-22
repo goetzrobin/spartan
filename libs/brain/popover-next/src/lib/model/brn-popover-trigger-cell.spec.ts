@@ -1,5 +1,6 @@
 import { type BrnTriggerId, toBrnTriggerId } from './brn-popover-model';
 import {
+	type BrnTriggerCellClick,
 	type BrnTriggerCellCommand,
 	type BrnTriggerCellEvent,
 	type BrnTriggerCellState,
@@ -23,7 +24,7 @@ const b = toBrnTriggerId('b');
 const linkA: Link = { for: a };
 const linkB: Link = { for: b };
 
-const at = (registration: BrnTriggerLink<Owner, Link>): State => ({ registration, lastInput: 'touch' });
+const at = (registration: BrnTriggerLink<Owner, Link>): State => ({ registration, lastInput: 'touch', press: 'none' });
 const unregistered = at({ kind: 'unregistered' });
 const registeringA = at({ kind: 'registering', owner, id: a });
 const registeringB = at({ kind: 'registering', owner, id: b });
@@ -39,17 +40,25 @@ const events = {
 	'payload-changed': { type: 'payload-changed' },
 	unregister: { type: 'unregister' },
 	'pointer-down': { type: 'pointer-down', input: 'pen' },
+	'virtual-press': { type: 'virtual-press' },
+	'key-down': { type: 'key-down' },
+	clicked: { type: 'clicked' },
 } satisfies Record<string, Event>;
 
 type Column = keyof typeof events;
-type Outcome = readonly [State, readonly Command[]];
+type Outcome = readonly [State, readonly Command[], BrnTriggerCellClick?];
 
-const states = { unregistered, registering: registeringA, registered: registeredA } satisfies Record<
-	BrnTriggerLink<Owner, Link>['kind'],
-	State
->;
+const virtual = (state: State): State => ({ ...state, lastInput: 'keyboard', press: 'virtual' });
+const registeredVirtual = virtual(registeredA);
 
-const pen = (state: State): State => ({ ...state, lastInput: 'pen' });
+const states = {
+	unregistered,
+	registering: registeringA,
+	registered: registeredA,
+	'registered/virtual': registeredVirtual,
+} satisfies Record<BrnTriggerLink<Owner, Link>['kind'] | 'registered/virtual', State>;
+
+const pen = (state: State): State => ({ ...state, lastInput: 'pen', press: 'none' });
 
 const table: Record<keyof typeof states, Record<Column, Outcome>> = {
 	unregistered: {
@@ -61,6 +70,9 @@ const table: Record<keyof typeof states, Record<Column, Outcome>> = {
 		'payload-changed': [unregistered, []],
 		unregister: [unregistered, []],
 		'pointer-down': [pen(unregistered), []],
+		'virtual-press': [virtual(unregistered), []],
+		'key-down': [unregistered, []],
+		clicked: [unregistered, [], 'free'],
 	},
 	registering: {
 		register: [registeringA, []],
@@ -71,6 +83,9 @@ const table: Record<keyof typeof states, Record<Column, Outcome>> = {
 		'payload-changed': [registeringA, []],
 		unregister: [unregistered, []],
 		'pointer-down': [pen(registeringA), []],
+		'virtual-press': [virtual(registeringA), []],
+		'key-down': [registeringA, []],
+		clicked: [registeringA, [], 'free'],
 	},
 	registered: {
 		register: [registeredA, []],
@@ -81,6 +96,22 @@ const table: Record<keyof typeof states, Record<Column, Outcome>> = {
 		'payload-changed': [registeredA, [{ type: 'notify-payload', link: linkA }]],
 		unregister: [unregistered, [{ type: 'unlink', link: linkA }]],
 		'pointer-down': [pen(registeredA), []],
+		'virtual-press': [virtual(registeredA), []],
+		'key-down': [registeredA, []],
+		clicked: [registeredA, [], 'free'],
+	},
+	'registered/virtual': {
+		register: [registeredVirtual, []],
+		'linked/same-id': [registeredVirtual, [{ type: 'unlink', link: linkA }]],
+		'linked/other-id': [registeredVirtual, [{ type: 'unlink', link: linkB }]],
+		'rename/new-id': [virtual(registeringB), [{ type: 'relink', link: linkA, id: b }]],
+		'rename/same-id': [registeredVirtual, []],
+		'payload-changed': [registeredVirtual, [{ type: 'notify-payload', link: linkA }]],
+		unregister: [virtual(unregistered), [{ type: 'unlink', link: linkA }]],
+		'pointer-down': [pen(registeredA), []],
+		'virtual-press': [registeredVirtual, []],
+		'key-down': [{ ...registeredVirtual, press: 'none' }, []],
+		clicked: [{ ...registeredVirtual, press: 'none' }, [], 'consumed'],
 	},
 };
 
@@ -91,8 +122,8 @@ const rows = Object.entries(table).flatMap(([kind, columns]) =>
 describe('nextBrnTriggerCell', () => {
 	it.each(rows)('$kind x $column', ({ kind, column, outcome }) => {
 		const state = states[kind as keyof typeof states];
-		const [expected, commands] = outcome;
-		expect(nextBrnTriggerCell(state, events[column as Column])).toEqual({ state: expected, commands, result: null });
+		const [expected, commands, result = 'free'] = outcome;
+		expect(nextBrnTriggerCell(state, events[column as Column])).toEqual({ state: expected, commands, result });
 	});
 
 	it('has one outcome for every state kind and event variant', () => {
@@ -106,6 +137,9 @@ describe('nextBrnTriggerCell', () => {
 			'payload-changed': true,
 			unregister: true,
 			'pointer-down': true,
+			'virtual-press': true,
+			'key-down': true,
+			clicked: true,
 		};
 		expect(new Set(Object.values(events).map((event) => event.type))).toEqual(new Set(Object.keys(types)));
 	});
@@ -119,6 +153,7 @@ describe('nextBrnTriggerCell', () => {
 		expect(brnInitialTriggerCell<Owner, Link>()).toEqual({
 			registration: { kind: 'unregistered' },
 			lastInput: 'mouse',
+			press: 'none',
 		});
 	});
 

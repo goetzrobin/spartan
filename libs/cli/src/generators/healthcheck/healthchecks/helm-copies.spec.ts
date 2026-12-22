@@ -5,7 +5,7 @@ import { loadOrInitConfig } from '../../../utils/config';
 import { helmDigest } from '../../../utils/helm-files';
 import { HealthcheckStatus } from '../healthchecks';
 import { runHealthcheck } from '../utils/runner';
-import { helmCopiesHealthcheck } from './helm-copies';
+import { hasHelmOfEarlierRelease, helmCopiesHealthcheck } from './helm-copies';
 import { paginationPageHealthcheck } from './pagination-page';
 
 vi.mock('enquirer', () => ({ prompt: vi.fn() }));
@@ -54,6 +54,7 @@ const NEW_PAGINATION = vi.hoisted(() => ({
 }));
 
 vi.mock('../../base/lib/render-helm', () => ({
+	unstyledHelmLibrary: vi.fn(async () => ({})),
 	helmLibraryNames: vi.fn(async () => ['accordion', 'pagination', 'tabs']),
 	loadStyleMap: vi.fn(async () => ({})),
 	renderHelmLibrary: vi.fn(async (name: string, alias: string) =>
@@ -72,7 +73,11 @@ vi.mock('../helm/released-helm-files.json', async () => {
 		await vi.importActual<typeof import('../../../utils/helm-files')>('../../../utils/helm-files');
 	const entries = (name: string, files: Record<string, string>) =>
 		Object.entries(files).map(([file, text]) => [`${name}/${file}`, { [digest(text, '@spartan-ng/helm')]: ['vega'] }]);
-	const files = Object.fromEntries([...entries('accordion', OLD), ...entries('pagination', OLD_PAGINATION)]);
+	const files = Object.fromEntries([
+		...entries('accordion', OLD),
+		...entries('accordion', { 'lib/hlm-accordion-base.ts': '', 'lib/hlm-accordion-user.ts': '' }),
+		...entries('pagination', OLD_PAGINATION),
+	]);
 	return { default: { format: HELM_DIGEST_FORMAT, files } };
 });
 
@@ -122,6 +127,21 @@ describe('Helm copies', () => {
 			Object.fromEntries(Object.entries(NEW).map(([file, text]) => [at(file), helmDigest(text, '@spartan-ng/helm')])),
 		);
 		expect((await run()).status).toBe(HealthcheckStatus.Success);
+	});
+
+	it('works on the tree of an Angular CLI workspace, which throws for a file that is not there', async () => {
+		write(OLD);
+		const read = tree.read.bind(tree);
+		vi.spyOn(tree, 'read').mockImplementation((path: string, encoding?: BufferEncoding) => {
+			if (!tree.exists(path)) throw new TypeError("Cannot read properties of null (reading 'toString')");
+			return encoding ? read(path, encoding) : read(path);
+		});
+
+		expect((await run()).fixable).toBe(true);
+		await fix();
+
+		expect(tree.exists(at('lib/hlm-accordion-item.ts'))).toBe(true);
+		expect(await hasHelmOfEarlierRelease(tree, alias())).toBe(false);
 	});
 
 	it('takes a copy that only a formatter changed as unchanged', async () => {
@@ -333,6 +353,26 @@ describe('Helm copies', () => {
 
 		expect(tree.exists(at('lib/hlm-accordion-icon.ts'))).toBe(true);
 		expect(tree.read(at('index.ts'), 'utf-8')).toBe(NEW['index.ts']);
+	});
+
+	it('removes an obsolete file with the obsolete file that imports it, in one run', async () => {
+		write(OLD);
+		const base = 'export const BASE = 1;\n';
+		const user = "import { BASE } from './hlm-accordion-base';\nexport const USER = BASE;\n";
+		tree.write(at('lib/hlm-accordion-base.ts'), base);
+		tree.write(at('lib/hlm-accordion-user.ts'), user);
+		updateJson(tree, 'components.json', (json) => ({
+			...json,
+			helmFiles: {
+				[at('lib/hlm-accordion-base.ts')]: helmDigest(base, '@spartan-ng/helm'),
+				[at('lib/hlm-accordion-user.ts')]: helmDigest(user, '@spartan-ng/helm'),
+			},
+		}));
+
+		await fix();
+
+		expect(tree.exists(at('lib/hlm-accordion-user.ts'))).toBe(false);
+		expect(tree.exists(at('lib/hlm-accordion-base.ts'))).toBe(false);
 	});
 
 	it('takes a record of an earlier digest format as unknown, and never overwrites the file', async () => {

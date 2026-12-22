@@ -1,6 +1,7 @@
 import { applicationGenerator, E2eTestRunner, UnitTestRunner } from '@nx/angular/generators';
 import type { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { helmDigest, recordHelmFiles } from '../../utils/helm-files';
 import { migrateToggleGenerator } from './generator';
 
 // patch some imports to avoid running the actual code
@@ -124,5 +125,44 @@ describe('migrate-toggle generator', () => {
 
 		const content = tree.read('app/src/app/app.component.ts', 'utf-8');
 		expect(content).toContain(`import { BrnToggleGroup, BrnToggleGroupItem } from '@spartan-ng/brain/toggle-group';`);
+	});
+
+	it('should not rename BrnToggleGroup in a file that imports the helm toggle', async () => {
+		const helm = `
+			import { BrnToggleGroup } from '@spartan-ng/brain/toggle-group';
+			import { ToggleVariants } from '@spartan-ng/helm/toggle';
+
+			@Directive({ hostDirectives: [{ directive: BrnToggleGroup, inputs: ['type'] }] })
+			export class HlmToggleGroup {}
+			`;
+		tree.write('libs/ui/toggle-group/src/lib/hlm-toggle-group.ts', helm);
+
+		await migrateToggleGenerator(tree, { skipFormat: true });
+
+		expect(tree.read('libs/ui/toggle-group/src/lib/hlm-toggle-group.ts', 'utf-8')).toBe(helm);
+	});
+
+	it('should keep BrnToggle and its import where it is a host directive', async () => {
+		const directive = `
+			import { BrnToggle } from '@spartan-ng/brain/toggle';
+
+			@Directive({ hostDirectives: [{ directive: BrnToggle, inputs: ['state'] }] })
+			export class MyToggle {}
+			`;
+		tree.write('app/src/app/my-toggle.ts', directive);
+
+		await migrateToggleGenerator(tree, { skipFormat: true });
+
+		expect(tree.read('app/src/app/my-toggle.ts', 'utf-8')).toBe(directive);
+	});
+
+	it('should not change a helm copy that components.json records as generated', async () => {
+		const copy = `import { BrnToggle } from '@spartan-ng/brain/toggle';\nexport const parts = { imports: [BrnToggle] };\n`;
+		tree.write('libs/ui/toggle/src/lib/hlm-part.ts', copy);
+		recordHelmFiles(tree, { 'libs/ui/toggle/src/lib/hlm-part.ts': helmDigest(copy, '@spartan-ng/helm') });
+
+		await migrateToggleGenerator(tree, { skipFormat: true });
+
+		expect(tree.read('libs/ui/toggle/src/lib/hlm-part.ts', 'utf-8')).toBe(copy);
 	});
 });

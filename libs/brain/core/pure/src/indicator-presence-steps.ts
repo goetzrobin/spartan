@@ -1,22 +1,22 @@
-import type { BrnTimeOutcomes } from '@spartan-ng/brain/core';
 import type {
-	BrnCheckboxIndicatorEvent,
-	BrnCheckboxIndicatorLive,
-	BrnCheckboxIndicatorState,
-	BrnCheckboxIndicatorStep,
-} from './brn-checkbox-indicator-model';
+	BrnIndicatorPresenceEvent,
+	BrnIndicatorPresenceLive,
+	BrnIndicatorPresenceState,
+	BrnIndicatorPresenceStep,
+} from './indicator-presence-model';
+import type { BrnTimeOutcomes } from './time-outcomes';
 
-type Live = Exclude<BrnCheckboxIndicatorState, { readonly kind: 'detached' | 'destroyed' }>;
+type Live = Exclude<BrnIndicatorPresenceState, { readonly kind: 'detached' | 'destroyed' }>;
 
-function stay(state: BrnCheckboxIndicatorState): BrnCheckboxIndicatorStep {
+function stay(state: BrnIndicatorPresenceState): BrnIndicatorPresenceStep {
 	return { state, commands: [] };
 }
 
-function settings(state: Live): BrnCheckboxIndicatorLive {
+function settings(state: Live): BrnIndicatorPresenceLive {
 	return { keepMounted: state.keepMounted, change: state.change };
 }
 
-function detached(state: BrnCheckboxIndicatorState, event: BrnCheckboxIndicatorEvent): BrnCheckboxIndicatorStep {
+function detached(state: BrnIndicatorPresenceState, event: BrnIndicatorPresenceEvent): BrnIndicatorPresenceStep {
 	switch (event.type) {
 		case 'attached': {
 			const live = { keepMounted: event.keepMounted, change: 0 };
@@ -29,13 +29,15 @@ function detached(state: BrnCheckboxIndicatorState, event: BrnCheckboxIndicatorE
 		case 'keep-mounted-input-changed':
 		case 'display-changed':
 		case 'frame-passed':
-		case 'animations-finished': {
+		case 'frame-unavailable':
+		case 'animations-finished':
+		case 'animations-interrupted': {
 			return stay(state);
 		}
 	}
 }
 
-function displayChanged(state: Live, shown: boolean): BrnCheckboxIndicatorStep {
+function displayChanged(state: Live, shown: boolean): BrnIndicatorPresenceStep {
 	const change = state.change + 1;
 	const next = { keepMounted: state.keepMounted, change };
 	switch (state.kind) {
@@ -58,7 +60,7 @@ function displayChanged(state: Live, shown: boolean): BrnCheckboxIndicatorStep {
 	}
 }
 
-function keepMountedChanged(state: Live, keepMounted: boolean): BrnCheckboxIndicatorStep {
+function keepMountedChanged(state: Live, keepMounted: boolean): BrnIndicatorPresenceStep {
 	if (state.keepMounted === keepMounted) return stay(state);
 	const next: Live = { ...state, keepMounted };
 	switch (state.kind) {
@@ -73,7 +75,7 @@ function keepMountedChanged(state: Live, keepMounted: boolean): BrnCheckboxIndic
 	}
 }
 
-function live(state: Live, event: BrnCheckboxIndicatorEvent): BrnCheckboxIndicatorStep {
+function live(state: Live, event: BrnIndicatorPresenceEvent): BrnIndicatorPresenceStep {
 	switch (event.type) {
 		case 'attached': {
 			return stay(state);
@@ -84,11 +86,13 @@ function live(state: Live, event: BrnCheckboxIndicatorEvent): BrnCheckboxIndicat
 		case 'display-changed': {
 			return displayChanged(state, event.shown);
 		}
-		case 'frame-passed': {
+		case 'frame-passed':
+		case 'frame-unavailable': {
 			if (state.kind !== 'starting' || state.change !== event.change) return stay(state);
 			return { state: { kind: 'shown', ...settings(state) }, commands: [] };
 		}
-		case 'animations-finished': {
+		case 'animations-finished':
+		case 'animations-interrupted': {
 			if (state.kind !== 'ending' || state.change !== event.change) return stay(state);
 			return {
 				state: { kind: 'hidden', ...settings(state) },
@@ -101,10 +105,10 @@ function live(state: Live, event: BrnCheckboxIndicatorEvent): BrnCheckboxIndicat
 	}
 }
 
-export function nextBrnCheckboxIndicatorState(
-	state: BrnCheckboxIndicatorState,
-	event: BrnCheckboxIndicatorEvent,
-): BrnCheckboxIndicatorStep {
+export function nextBrnIndicatorPresenceState(
+	state: BrnIndicatorPresenceState,
+	event: BrnIndicatorPresenceEvent,
+): BrnIndicatorPresenceStep {
 	switch (state.kind) {
 		case 'destroyed': {
 			return stay(state);
@@ -121,15 +125,15 @@ export function nextBrnCheckboxIndicatorState(
 	}
 }
 
-export function brnCheckboxIndicatorStarting(state: BrnCheckboxIndicatorState): boolean {
+export function brnIndicatorPresenceStarting(state: BrnIndicatorPresenceState): boolean {
 	return state.kind === 'starting';
 }
 
-export function brnCheckboxIndicatorEnding(state: BrnCheckboxIndicatorState): boolean {
+export function brnIndicatorPresenceEnding(state: BrnIndicatorPresenceState): boolean {
 	return state.kind === 'ending';
 }
 
-export type BrnCheckboxIndicatorWaitEnd =
+export type BrnIndicatorPresenceWaitEnd =
 	| { readonly command: 'after-frame'; readonly token: number; readonly outcome: BrnTimeOutcomes['after-frame'] }
 	| {
 			readonly command: 'after-animations';
@@ -137,25 +141,29 @@ export type BrnCheckboxIndicatorWaitEnd =
 			readonly outcome: BrnTimeOutcomes['after-animations'];
 	  };
 
-function framePassed(change: number, outcome: BrnTimeOutcomes['after-frame']): BrnCheckboxIndicatorEvent {
+function framePassed(change: number, outcome: BrnTimeOutcomes['after-frame']): BrnIndicatorPresenceEvent {
 	switch (outcome) {
-		case 'completed':
-		case 'refused': {
+		case 'completed': {
 			return { type: 'frame-passed', change };
 		}
-	}
-}
-
-function animationsFinished(change: number, outcome: BrnTimeOutcomes['after-animations']): BrnCheckboxIndicatorEvent {
-	switch (outcome) {
-		case 'completed':
-		case 'interrupted': {
-			return { type: 'animations-finished', change };
+		case 'refused': {
+			return { type: 'frame-unavailable', change };
 		}
 	}
 }
 
-export function brnCheckboxIndicatorWaitEnded(ended: BrnCheckboxIndicatorWaitEnd): BrnCheckboxIndicatorEvent {
+function animationsFinished(change: number, outcome: BrnTimeOutcomes['after-animations']): BrnIndicatorPresenceEvent {
+	switch (outcome) {
+		case 'completed': {
+			return { type: 'animations-finished', change };
+		}
+		case 'interrupted': {
+			return { type: 'animations-interrupted', change };
+		}
+	}
+}
+
+export function brnIndicatorPresenceWaitEnded(ended: BrnIndicatorPresenceWaitEnd): BrnIndicatorPresenceEvent {
 	switch (ended.command) {
 		case 'after-frame': {
 			return framePassed(ended.token, ended.outcome);

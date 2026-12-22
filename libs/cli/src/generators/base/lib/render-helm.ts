@@ -44,6 +44,18 @@ export async function helmTemplatePaths(name: string, libsDir = path.join(UI_DIR
 	return Object.keys(await readTemplates(path.join(libsDir, name, 'files')));
 }
 
+/** The templates of a helm library as a release without a style wrote them: the alias filled in, the placeholders kept. */
+export async function unstyledHelmLibrary(
+	name: string,
+	importAlias: string,
+	libsDir = path.join(UI_DIR, 'libs'),
+): Promise<Record<string, string>> {
+	const templates = Object.entries(await readTemplates(path.join(libsDir, name, 'files')));
+	return Object.fromEntries(
+		templates.map(([file, text]) => [file, text.replaceAll('<%- importAlias %>', importAlias)]),
+	);
+}
+
 /** The names of the helm libraries this CLI has templates for. */
 export async function helmLibraryNames(libsDir = path.join(UI_DIR, 'libs')): Promise<string[]> {
 	const entries = await fs.readdir(libsDir, { withFileTypes: true });
