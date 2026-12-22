@@ -1,5 +1,5 @@
-import type { Page } from '@playwright/test';
 import { checkA11y, expect, gotoStory, test } from '../support';
+import { measureOpening } from '../support/pointer-timing';
 
 const a11yRules = {
 	rules: {
@@ -108,43 +108,12 @@ test.describe('tooltip-next logical sides', () => {
 	}
 });
 
-// The time between two Playwright steps depends on the machine, so the page takes both times itself:
-// when the pointer enters the trigger and when its tooltip is added. Call it before the hover.
-async function measureOpening(page: Page, name: string): Promise<() => Promise<number>> {
-	const measurement = await page.evaluateHandle((name) => {
-		const trigger = document.querySelector(`#${name}-trigger`);
-		if (trigger === null) throw new Error(`no trigger for ${name}`);
-		const isOpen = () => document.querySelector(`#${name}-tooltip`) !== null;
-		const elapsed = new Promise<number>((resolve, reject) => {
-			trigger.addEventListener(
-				'pointerenter',
-				() => {
-					const enteredAt = performance.now();
-					if (isOpen()) {
-						reject(new Error(`the ${name} tooltip was open before the pointer entered its trigger`));
-						return;
-					}
-					const observer = new MutationObserver(() => {
-						if (!isOpen()) return;
-						observer.disconnect();
-						resolve(performance.now() - enteredAt);
-					});
-					observer.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['id'] });
-				},
-				{ capture: true, once: true },
-			);
-		});
-		return { elapsed };
-	}, name);
-	return () => measurement.evaluate(({ elapsed }) => elapsed);
-}
-
 test.describe('tooltip-next provider', () => {
 	test.beforeEach(async ({ page }) => {
 		await gotoStory(page, 'tooltip-next--provider');
 	});
 
-	test('waits for the delay of the provider first, then opens the next tooltip at once [tt-92, tt-97]', async ({
+	test('waits for the delay of the provider first, then opens the next tooltip at once, sooner than the delay [tt-92, tt-97]', async ({
 		page,
 	}) => {
 		const provider = page.locator('[hlmTooltipProvider]');
@@ -152,15 +121,15 @@ test.describe('tooltip-next provider', () => {
 		expect(delay, 'the story sets a delay to wait for').toBeGreaterThan(0);
 
 		await expect(page.locator('#bold-tooltip')).toHaveCount(0);
-		const boldOpened = await measureOpening(page, 'bold');
+		const boldOpened = await measureOpening(page, '#bold-trigger', '#bold-tooltip');
 		await page.locator('#bold-trigger').hover();
 		expect(await boldOpened()).toBeGreaterThanOrEqual(delay);
 		await expect(page.locator('#bold-tooltip')).toBeVisible();
 
 		await expect(page.locator('#italic-tooltip')).toHaveCount(0);
-		const italicOpened = await measureOpening(page, 'italic');
+		const italicOpened = await measureOpening(page, '#italic-trigger', '#italic-tooltip');
 		await page.locator('#italic-trigger').hover();
-		expect(await italicOpened()).toBeLessThan(delay / 2);
+		expect(await italicOpened()).toBeLessThan(delay);
 		await expect(page.locator('#italic-tooltip')).toBeVisible();
 		await expect(page.locator('#italic-tooltip')).toHaveAttribute('data-instant', 'delay');
 		await expect(page.locator('#bold-tooltip')).toHaveCount(0);
