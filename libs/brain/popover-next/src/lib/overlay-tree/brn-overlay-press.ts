@@ -1,8 +1,15 @@
 import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
-import type { BrnOverlayTouchDrag } from '../model/brn-overlay-touch';
+import type { BrnOverlayPressEvent } from '../model/brn-overlay-press';
+import {
+	type BrnOverlayPressInput,
+	type BrnOverlayPressMoment,
+	brnPressCloses,
+} from '../model/brn-overlay-press-policy';
+import type { BrnOverlayTouchStart } from '../model/brn-overlay-touch';
 import type { BrnPressedControl } from '../model/brn-popover-focus-model';
 import type { BrnOutsideTarget } from '../model/brn-popover-model';
 import type { BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
+import { brnPressSpot } from './brn-overlay-scrollbar';
 
 const FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
@@ -84,6 +91,25 @@ export function brnClickedOutside(
 	});
 }
 
+export function brnTakesPress(
+	overlay: BrnOverlayRegistration,
+	input: BrnOverlayPressInput,
+	moment: BrnOverlayPressMoment,
+): boolean {
+	return overlay.takesOutsidePress() && brnPressCloses(overlay.pressPolicy(), input, moment);
+}
+
+export function brnReachedBy(
+	overlays: readonly BrnOverlayRegistration[],
+	event: MouseEvent,
+	input: BrnOverlayPressInput,
+	moment: BrnOverlayPressMoment,
+): readonly BrnOverlayRegistration[] {
+	const path = brnPathElements(event);
+	const place = { press: brnClickPress(path), hit: event.composedPath()[0] ?? null, path, start: null };
+	return brnClickedOutside(overlays, place, () => true).filter((overlay) => brnTakesPress(overlay, input, moment));
+}
+
 export function brnTouchStart(event: TouchEvent): { fingers: number; x: BrnPx; y: BrnPx; path: Element[] } {
 	const [touch] = Array.from(event.touches);
 	return {
@@ -96,13 +122,10 @@ export function brnTouchStart(event: TouchEvent): { fingers: number; x: BrnPx; y
 
 export function brnDraggedOutside(
 	overlays: readonly BrnOverlayRegistration[],
-	start: BrnOverlayTouchDrag<Element, BrnOverlayRegistration>,
+	{ path, open }: BrnOverlayTouchStart<Element, BrnOverlayRegistration>,
 ): BrnOverlayRegistration[] {
-	return overlays.filter((overlay, index) => {
-		if (!start.open.includes(overlay) || (overlay.backdrop?.() ?? null) !== null) return false;
-		const family = overlays.slice(index);
-		return !family.some((member) => brnOverlayContains(member, start.path));
-	});
+	const place = { press: brnClickPress(path), hit: path[0] ?? null, path, start: null };
+	return brnClickedOutside(overlays, place, (overlay) => open.includes(overlay));
 }
 
 export function brnPressedInside(
@@ -118,4 +141,23 @@ export function brnReleasedWithin(
 	path: readonly Element[],
 ): BrnOverlayRegistration[] {
 	return overlays.filter((_overlay, index) => overlays.slice(index).some((member) => brnOverlayContains(member, path)));
+}
+
+export function brnPointerDown(
+	overlays: readonly BrnOverlayRegistration[],
+	event: PointerEvent,
+): BrnOverlayPressEvent<Element, BrnOverlayRegistration, Event> {
+	const path = brnPathElements(event);
+	const input = event.pointerType === 'touch' ? 'touch' : 'mouse';
+	return {
+		type: 'pointer-down',
+		path,
+		button: event.button === 0 ? 'primary' : 'other',
+		open: overlays,
+		inside: brnPressedInside(overlays, path),
+		press: event,
+		input,
+		sloppy: brnReachedBy(overlays, event, input, 'press'),
+		on: brnPressSpot(event),
+	};
 }

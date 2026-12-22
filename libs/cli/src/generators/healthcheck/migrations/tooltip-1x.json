@@ -24,7 +24,7 @@
 			"from": "brnTooltip / hlmTooltip (the text or template bound on the trigger)",
 			"to": null,
 			"by": "agent",
-			"note": "Removed. The tooltip is a root, a trigger and portaled content, as in Base UI. A plain hlmTooltip=\"text\" still compiles, because hlmTooltip is the selector of the root, and shows no tooltip. The health check rewrites a fixed text on the helm tooltip where the template shows that nothing else changes, and leaves the rest.",
+			"note": "Removed. The tooltip is a root, a trigger and portaled content, as in Base UI. The old text or template does not compile with strictTemplates, and without it throws: hlmTooltip got the text \"Save\". The health check rewrites a fixed text on the helm tooltip where the template shows that nothing else changes, and leaves the rest.",
 			"step": "Put <ng-container hlmTooltip> around the element, replace [hlmTooltip] on it with hlmTooltipTrigger, and write <hlm-tooltip-content *hlmTooltipPortal>{{ text }}</hlm-tooltip-content> behind it. A text that can be null or empty showed no tooltip in 1.x: bind [disabled]=\"!text\" on the ng-container, or an empty tooltip opens. The 2.0 tooltip opens after 600ms, has no arrow of its own and stands 4px away instead of 8px: write delay=\"0\" on the trigger, <hlm-tooltip-arrow /> in the content and sideOffset=\"8\" on the ng-container to keep each. A [disabled] on the element reaches the trigger too, so use it only on an element that passes it on, as hlmBtn does. In brain the names start with brn, and the content is an element with brnTooltipPopup."
 		},
 		{
