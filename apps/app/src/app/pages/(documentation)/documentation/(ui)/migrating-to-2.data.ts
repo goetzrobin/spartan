@@ -4981,6 +4981,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too.",
 			},
 			{
+				id: 'behaviour-scrollbar-press',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'a click whose press was on the scrollbar of an outside element closes the popover',
+				to: 'a press on the scrollbar of an outside element, and the click after it, does not close the popover',
+				by: 'notice',
+				note: 'As in Base UI for the press itself; a click counts by where its press began. Chromium sends no click after a press on a scrollbar, so only events that code sends are affected there. Firefox and WebKit are not checked yet. A scrollbar that takes no space, or that has nothing to scroll, counts as content.',
+			},
+			{
 				id: 'nested-config',
 				kind: 'behaviour',
 				lib: 'brain',
@@ -8145,7 +8154,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'brnTooltip / hlmTooltip (the text or template bound on the trigger)',
 				to: null,
 				by: 'agent',
-				note: 'Removed. The tooltip is a root, a trigger and portaled content, as in Base UI. A plain hlmTooltip="text" still compiles, because hlmTooltip is the selector of the root, and shows no tooltip. The health check rewrites a fixed text on the helm tooltip where the template shows that nothing else changes, and leaves the rest.',
+				note: 'Removed. The tooltip is a root, a trigger and portaled content, as in Base UI. The old text or template does not compile with strictTemplates, and without it throws: hlmTooltip got the text "Save". The health check rewrites a fixed text on the helm tooltip where the template shows that nothing else changes, and leaves the rest.',
 				step: 'Put <ng-container hlmTooltip> around the element, replace [hlmTooltip] on it with hlmTooltipTrigger, and write <hlm-tooltip-content *hlmTooltipPortal>{{ text }}</hlm-tooltip-content> behind it. A text that can be null or empty showed no tooltip in 1.x: bind [disabled]="!text" on the ng-container, or an empty tooltip opens. The 2.0 tooltip opens after 600ms, has no arrow of its own and stands 4px away instead of 8px: write delay="0" on the trigger, <hlm-tooltip-arrow /> in the content and sideOffset="8" on the ng-container to keep each. A [disabled] on the element reaches the trigger too, so use it only on an element that passes it on, as hlmBtn does. In brain the names start with brn, and the content is an element with brnTooltipPopup.',
 			},
 			{
