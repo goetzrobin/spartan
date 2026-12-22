@@ -8,7 +8,7 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 - Pull request 179 (`claude/calendar-systems-round-1`) holds this branch up to `23d496ab`.
 - After it: `monthsInYear`, the years 0 to 99 in the UTC adapter, `supportedDates`, the `calendar` setting of
   hlm-calendar and its rendered tests. The last fully gated sha is in the last report to the lead.
-- Red tests: none. Open in this range: Hijri, and rdp-682, 707, 798, 827.
+- Red tests: none. Open in this range: Hijri only.
 
 ## Design
 
@@ -23,8 +23,7 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 
 ## Queue
 
-1. The Gregorian day of a date as a required adapter member, so that a form submits it in every calendar
-   (helper34 uses it in `brnCalendarSubmission`). Then rdp-682, 707, 798 and 827.
+1. helper34 makes `brnCalendarSubmission` submit `getIsoDay`, so that a form sends the Gregorian day in every calendar.
 2. Hijri: copy only the month table of @tabby_ai/hijri-converter 1.0.5, with both MIT notices in
    `hijri-month-starts.LICENSE.txt` and one asset line in `libs/brain/ng-package.json`. The adapter clamps to
    1 August 1924 and 16 November 2077, as upstream. rdp-833 to 838 need helper34's use of `supportedDates`.
@@ -36,6 +35,7 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 
 ## Gotchas
 
+- Node 22 aborts in `formatToParts` for Telugu with a month and a year of these calendars; helm asks for the era there.
 - Run `pnpm nx test tools --skip-nx-cache`: the cached run can be green after a change of helm.
 - Do not push while a gate runs: the pre-push lint and the gate together run out of memory.
 - Playwright's expected Chromium is missing in the container. Use a vitest config outside the repository that
