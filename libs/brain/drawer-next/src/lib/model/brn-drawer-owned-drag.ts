@@ -25,6 +25,12 @@ export function brnDrawerOwnedAfter(
 	return {
 		toward,
 		firstTravel,
-		reversal: brnDrawerReversalAfter({ before: reversal, firstTravel, travelSinceTurn, threshold, oneWay: !bothWays }),
+		reversal: brnDrawerReversalAfter({
+			before: reversal,
+			firstTravel,
+			travelSinceTurn,
+			threshold,
+			directions: bothWays ? ['up', 'down'] : [toward],
+		}),
 	};
 }
