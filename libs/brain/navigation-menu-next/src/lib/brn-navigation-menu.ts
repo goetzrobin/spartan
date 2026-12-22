@@ -31,15 +31,13 @@ import { BrnNavigationMenuMotion } from './brn-navigation-menu-motion';
 import {
 	type BrnNavigationMenuLandmark,
 	type BrnNavigationMenuLevel,
+	brnNavigationMenuDismissal,
 	brnNavigationMenuLandmark,
+	brnNavigationMenuTowards,
 	brnNavigationMenuFollows as follows,
 } from './brn-navigation-menu-placement';
 import { BrnNavigationMenuPointerLock } from './brn-navigation-menu-pointer-lock';
-import type {
-	BrnNavigationMenuDirection,
-	BrnNavigationMenuItemRef,
-	BrnNavigationMenuStop,
-} from './brn-navigation-menu-refs';
+import type { BrnNavigationMenuItemRef, BrnNavigationMenuStop } from './brn-navigation-menu-refs';
 import { BrnNavigationMenuRegistry } from './brn-navigation-menu-registry';
 import { BRN_NAVIGATION_MENU_FINAL_FOCUS } from './model/brn-navigation-menu-final-focus';
 import { brnNavigationMenuIsInstant } from './model/brn-navigation-menu-instant';
@@ -148,7 +146,8 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 		if (state.kind !== 'open' || state.switchedFrom === null) return null;
 		const from = this._itemOf(state.switchedFrom);
 		const to = this.active();
-		return from === null || to === null ? null : this._towards(follows(from.element, to.element));
+		if (from === null || to === null) return null;
+		return brnNavigationMenuTowards(this.element, this.settings.orientation(), follows(from.element, to.element));
 	});
 
 	constructor() {
@@ -158,6 +157,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 		);
 		this.popover.behavior.use({
 			outsidePress: brnDragOutsidePress,
+			...brnNavigationMenuDismissal(() => this.popover.parts.positioner() !== null),
 			initialFocus: () => (input) => input !== null && input !== 'keyboard',
 			popupPress: () => 'keeps-hover',
 			finalFocus: () => BRN_NAVIGATION_MENU_FINAL_FOCUS,
@@ -289,11 +289,5 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 	private _itemOf(trigger: BrnTriggerId | null): BrnNavigationMenuItemRef | null {
 		if (trigger === null) return null;
 		return this.registry.items().find((item) => item.trigger() === trigger) ?? null;
-	}
-
-	private _towards(forward: boolean): BrnNavigationMenuDirection {
-		if (this.settings.orientation() === 'vertical') return forward ? 'down' : 'up';
-		const rtl = getComputedStyle(this.element).direction === 'rtl';
-		return forward === rtl ? 'left' : 'right';
 	}
 }
