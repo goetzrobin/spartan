@@ -179,6 +179,7 @@ describe.each(zones)('option B, a calendar with an invalid date, %s', (_zone, pr
 			['a min', '[min]="march"'],
 			['a first month', '[startMonth]="march"'],
 			['a value', '[value]="later"'],
+			['a date to focus', '[defaultFocusedDate]="later"'],
 		])('takes the clock instead beside %s', async (_name, attributes) => {
 			await both(attributes, bad, undefined, providers, '[today]="GIVEN"');
 			expect(look('given')).toEqual(look('unset'));

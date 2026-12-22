@@ -111,3 +111,73 @@ Review of `25d905491..740c2d948`. No vitest or Playwright. I bundled the calenda
 I did not verify the red/green run or the type check. My script covers the native adapter only.
 
 **Verdict: no, not as it stands. Correct items 1-5 and define "ignored" for the value (6) first; the A, B and C columns otherwise follow their definitions.**
+
+## Third review, of 26c4ac0dc
+
+The conditions of findings 1 to 6 are in the table. Findings 7 to 11 stay here only. The typed date test now expects the
+exact date, and `today` beside `defaultFocusedDate` has a test. The other missing tests are not written.
+
+Review of `25d905491..26c4ac0dc`. I bundled the calendar's pure model with the native adapter and ran every calendar row beside about 25 other input sets. "Run" means that script, not a browser. The zoned adapter's `compare` also gives -1 for NaN (run); I did not run it through the grid. `T` = `.agents/handoff/claude-helper37-invalid-dates.md`, `C` / `P` = the calendar / picker spec.
+
+## A cell is wrong
+
+None for the input given alone, or beside the inputs its cell names.
+
+## Right, but leaves out a condition
+
+**Medium**
+
+1. **T:71 `min`, "throws"** (run). With a valid `startMonth` it does not throw. The calendar is identical to one without `min`, because `brnCalendarEarliest` falls back to `navStart`. This is the closest to a wrong cell, since it has no footnote.
+2. **T:100 picker `value`, "no calendar on opening"** (model run, picker wiring read). Footnote (1) applies here too. With a valid picker `min`, the popup opens on the month of `min`. A valid `month` or `startMonth` on the inner calendar does the same.
+3. **T:75 `today`** (run).
+   - With `month` set, the tab stop also moves: 1 June instead of 15 June.
+   - The year select keeps its years when `startMonth` and `endMonth` are both valid.
+4. **T:65 `defaultFocusedDate`, "no error if `month` or `value` is set"** (run). With `month` August, the tab stop is 1 August instead of 15 August. The `value` row states this effect; this one does not.
+5. **T:74 `endMonth`, "the next button is off"** (run). With a valid later `max` the button works. The 8 weeks and the empty year select remain.
+6. **T:67 list that starts with one** (run). It also counts for `maxSelected`; only T:68 says so. Any invalid entry also counts for `minSelected` and `required`, so the last valid date can be removed.
+
+**Low**
+
+7. **T:72 `max`** (run). With a valid `endMonth`, the month select no longer disables the months after it.
+8. **T:70 end of a range** (run). `{ start: null, end: bad }` throws; the cell assumes a start.
+9. **T:69 start of a range** (run). With `month` set, picking a day after the end restarts the range instead of extending it.
+10. **T:66 and T:70** (run). With `preserveTime`, picking a day gives another invalid date, so a pick does not repair the value.
+11. **T:101 picker `min`** (model run, wiring read). The calendar opens if the inner calendar has a valid `startMonth`. Typed dates are still refused.
+
+The remaining rows held in every combination, including `{ from, to }` with `excludeDisabled`. Picker typed-text cells are by reading.
+
+## Parked tests
+
+| Test      | Row                     | Proves column B? |
+| --------- | ----------------------- | ---------------- |
+| C:92-98   | T:64, 65                | yes              |
+| C:103     | null = not set (T:6)    | yes              |
+| C:109-118 | T:66-74                 | yes, for drawing |
+| C:124-129 | T:66 with (1)           | yes              |
+| C:132     | T:68                    | yes              |
+| C:139-147 | T:77                    | yes              |
+| C:149-153 | T:76-81                 | yes              |
+| C:155     | T:81                    | yes              |
+| C:173-184 | T:75                    | yes              |
+| P:38, 45  | T:100, field and button | yes              |
+| P:50      | T:100-104, opening      | yes              |
+| P:64      | T:101-104, typing       | weakly           |
+
+The calendar tests compare with a calendar without the bad date. A fix that only stops the throw, or drops a whole range, fails.
+
+**Weak (confirmed by reading):** P:74 only checks that the value is not null, so a wrong or invalid date would pass. It should expect 10 June 2025. P:75 proves nothing, because a refused text also stays in the field.
+
+**Overclaim:** T:20 says the tests want the error for `defaultFocusedDate` "with every other input set". They cover only `month`, `value` and `min`.
+
+**No test for:**
+
+- `today` beside `defaultFocusedDate`, which T:75 names
+- a list start, range start or `defaultValue` beside `min` or `startMonth` (footnote 1)
+- `defaultFocusedDate` beside `startMonth`
+- a list that starts with a bad date and `maxSelected`
+- the combinations in findings 1, 2, 5 and 7-11
+- T:105, typed text that parses to an invalid date (not bold)
+
+Every bold cell has at least one red test. By my model, 58 calendar and 14 picker tests per zone are red, and the total is 206; both match T:135. I did not run the specs.
+
+**Verdict: no "Today" cell is wrong on its own terms, but six rows (T:65, 67, 71, 74, 75, 100) leave out a condition that matters; every parked test asserts what its row says, except that the typed-date test (P:64) is too weak to prove the right date is taken.**

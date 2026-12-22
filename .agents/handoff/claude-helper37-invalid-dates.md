@@ -17,7 +17,7 @@ answer B are parked in `helper37-tests/`.
    which throws an unnamed `RangeError: Invalid time value`, as ours does today.
 3. react-day-picker also throws for an invalid `today`. B as worded ignores it, and the parked tests follow the wording.
 4. `defaultFocusedDate` has no counterpart in react-day-picker. The nearest is `defaultMonth`, which throws, but only
-   when `month` is not set. The parked tests want our error for `defaultFocusedDate` with every other input set.
+   when `month` is not set. B wants our error for `defaultFocusedDate` whatever else is set. The parked tests cover it beside `month`, `value` and `min`.
 5. Few inputs are really ignored today. Many do not throw and still break something without an error: `max` turns the
    next button off, `endMonth` always shows 8 weeks, `{ before: bad }` disables every day. The cause is that `compare` of
    the adapters returns -1 when one date is NaN.
@@ -59,28 +59,33 @@ the days, the buttons, the selects and the tab stop are the same as in a calenda
 the unnamed `RangeError: Invalid time value`, which comes from `Intl` in `hlm-calendar.formats.ts`. **Bold** in column B
 marks a difference from today. Column C is a named error in every row.
 
-| Input                                            | Today                                                                                                               | react-day-picker                             | A                    | B                       |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------- | ----------------------- |
-| `month`                                          | throws (1)                                                                                                          | throws                                       | ignored              | **named error**         |
-| `defaultFocusedDate`                             | throws (1); no error if `month` or `value` is set                                                                   | none (`defaultMonth` throws)                 | ignored              | **named error**         |
-| `value`, `defaultValue`, one date                | throws (1); if `month` is set, the tab stop can be on the wrong day                                                 | ignored                                      | ignored              | **ignored**             |
-| `value`, a list that starts with one             | throws (1); if `month` is set, the tab stop is on the wrong day                                                     | ignored                                      | ignored              | **ignored**             |
-| `value`, a list that ends with one               | drawn right, but it counts for `maxSelected`                                                                        | ignored when drawn                           | ignored              | **ignored**             |
-| `value`, start of a range                        | throws (1); if `month` is set, the end has no start mark and no tab stop                                            | selects no day                               | the end stays        | **the end stays**       |
-| `value`, end of a range                          | every day after the start is marked as inside the range                                                             | selects no day                               | the start stays      | **the start stays**     |
-| `min`                                            | throws                                                                                                              | none                                         | ignored              | **ignored**             |
-| `max`                                            | the next button is off                                                                                              | none                                         | ignored              | **ignored**             |
-| `startMonth`                                     | throws                                                                                                              | ignored, but the year select loses its years | ignored              | **ignored**             |
-| `endMonth`                                       | 8 weeks, the next button is off, the year select loses its years                                                    | ignored, but the year select loses its years | ignored              | **ignored**             |
-| `today`                                          | throws (1); if `month`, `value` or `defaultFocusedDate` is set, no day is today and the year select loses its years | throws, also if `month` is set               | the clock is used    | **the clock is used**   |
-| `dateDisabled`: a date, a list, `{ after }`      | ignored                                                                                                             | ignored                                      | ignored              | ignored                 |
-| `dateDisabled`: `{ from, to }` with one bad side | no day is disabled, but with `excludeDisabled` a range over the good side cannot be picked                          | ignored when drawn                           | ignored              | **ignored**             |
-| `dateDisabled`: `{ before }`                     | every day is disabled                                                                                               | ignored                                      | ignored              | **ignored**             |
-| `dateDisabled`: `{ before: bad, after }`         | every day is disabled                                                                                               | only `after` counts                          | only `after` counts  | **only `after` counts** |
-| `dateDisabled`: `{ before, after: bad }`         | only `before` counts                                                                                                | only `before` counts                         | only `before` counts | only `before` counts    |
-| `dateHidden`, `modifiers`                        | drawn as `dateDisabled`: `{ before }` hides or marks every day                                                      | as `disabled`                                | as `dateDisabled`    | **as `dateDisabled`**   |
+| Input                                            | Today                                                                                                                                                         | react-day-picker                             | A                    | B                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | -------------------- | ----------------------- |
+| `month`                                          | throws (1)                                                                                                                                                    | throws                                       | ignored              | **named error**         |
+| `defaultFocusedDate`                             | throws (1); no error if `month` or `value` is set, but the tab stop can be on the wrong day                                                                   | none (`defaultMonth` throws)                 | ignored              | **named error**         |
+| `value`, `defaultValue`, one date                | throws (1); if `month` is set, the tab stop can be on the wrong day                                                                                           | ignored                                      | ignored              | **ignored**             |
+| `value`, a list that starts with one             | throws (1); if `month` is set, the tab stop is on the wrong day; it counts for `maxSelected`                                                                  | ignored                                      | ignored              | **ignored**             |
+| `value`, a list that ends with one               | drawn right, but it counts for `maxSelected`                                                                                                                  | ignored when drawn                           | ignored              | **ignored**             |
+| `value`, start of a range                        | throws (1); if `month` is set, the end has no start mark and no tab stop                                                                                      | selects no day                               | the end stays        | **the end stays**       |
+| `value`, end of a range                          | every day after the start is marked as inside the range                                                                                                       | selects no day                               | the start stays      | **the start stays**     |
+| `min`                                            | throws; ignored if a valid `startMonth` is set                                                                                                                | none                                         | ignored              | **ignored**             |
+| `max`                                            | the next button is off                                                                                                                                        | none                                         | ignored              | **ignored**             |
+| `startMonth`                                     | throws                                                                                                                                                        | ignored, but the year select loses its years | ignored              | **ignored**             |
+| `endMonth`                                       | 8 weeks, the next button is off (not beside a valid `max`), the year select loses its years                                                                   | ignored, but the year select loses its years | ignored              | **ignored**             |
+| `today`                                          | throws (1); if `month`, `value` or `defaultFocusedDate` is set, no day is today, the tab stop can be on the wrong day and the year select loses its years (3) | throws, also if `month` is set               | the clock is used    | **the clock is used**   |
+| `dateDisabled`: a date, a list, `{ after }`      | ignored                                                                                                                                                       | ignored                                      | ignored              | ignored                 |
+| `dateDisabled`: `{ from, to }` with one bad side | no day is disabled, but with `excludeDisabled` a range over the good side cannot be picked                                                                    | ignored when drawn                           | ignored              | **ignored**             |
+| `dateDisabled`: `{ before }`                     | every day is disabled                                                                                                                                         | ignored                                      | ignored              | **ignored**             |
+| `dateDisabled`: `{ before: bad, after }`         | every day is disabled                                                                                                                                         | only `after` counts                          | only `after` counts  | **only `after` counts** |
+| `dateDisabled`: `{ before, after: bad }`         | only `before` counts                                                                                                                                          | only `before` counts                         | only `before` counts | only `before` counts    |
+| `dateHidden`, `modifiers`                        | drawn as `dateDisabled`: `{ before }` hides or marks every day                                                                                                | as `disabled`                                | as `dateDisabled`    | **as `dateDisabled`**   |
 
 (1) With a valid `min` or `startMonth` it does not throw. The calendar opens the month of that limit.
+
+(3) Not if `startMonth` and `endMonth` are both valid.
+
+"Today" describes the input alone or beside the inputs that the cell names. Other inputs can change the details. The
+third review lists the ones it found, with `minSelected`, `preserveTime` and valid limits.
 
 react-day-picker was run for the first render only, not for a pick. `today` beside `defaultFocusedDate`, and `month`,
 `value` and `defaultFocusedDate` beside a limit in the picker, are by reading.
@@ -95,17 +100,20 @@ of the Luxon adapter returns 0 for NaN, so there an invalid date in `dateDisable
 
 react-day-picker has no date picker, so the column is left out.
 
-| Input                                              | Today                                                                                                         | A                         | B                             | C                     |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------- | --------------------- |
-| `value`, `defaultValue`, form control              | "Invalid Date" on the button and in the field, a text of NaN in the focused field (2), no calendar on opening | empty, the calendar opens | **empty, the calendar opens** | named error on render |
-| `min`                                              | no calendar on opening, a typed date is refused                                                               | ignored                   | **ignored**                   | named error           |
-| `max`                                              | the next button is off, typed dates are taken                                                                 | ignored                   | **ignored**                   | named error           |
-| `dateDisabled`, a date                             | ignored                                                                                                       | ignored                   | ignored                       | named error           |
-| `dateDisabled` `{ before }`                        | every day is disabled, a typed date is refused                                                                | ignored                   | **ignored**                   | named error           |
-| typed text that `parse` turns into an invalid date | invalid text, no value                                                                                        | the same                  | the same                      | the same              |
+| Input                                              | Today                                                                                                             | A                         | B                             | C                     |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------- | --------------------- |
+| `value`, `defaultValue`, form control              | "Invalid Date" on the button and in the field, a text of NaN in the focused field (2), no calendar on opening (4) | empty, the calendar opens | **empty, the calendar opens** | named error on render |
+| `min`                                              | no calendar on opening, a typed date is refused                                                                   | ignored                   | **ignored**                   | named error           |
+| `max`                                              | the next button is off, typed dates are taken                                                                     | ignored                   | **ignored**                   | named error           |
+| `dateDisabled`, a date                             | ignored                                                                                                           | ignored                   | ignored                       | named error           |
+| `dateDisabled` `{ before }`                        | every day is disabled, a typed date is refused                                                                    | ignored                   | **ignored**                   | named error           |
+| typed text that `parse` turns into an invalid date | invalid text, no value                                                                                            | the same                  | the same                      | the same              |
 
 (2) The tests use an `editFormat` that gives "NaN/NaN/NaN". The default format gives "Invalid Date". By reading, a
 `displayFormat` built on `Intl` throws when the page renders.
+
+(4) By reading, with a valid `min`, or a valid `month` or `startMonth` on the calendar inside, the popup does open a
+calendar, on that month.
 
 "No calendar on opening" is the unnamed RangeError in the console and a popup without its grid. `month` and
 `defaultFocusedDate` belong to the calendar inside the popup. With B their error comes when the popup opens, not when
@@ -132,7 +140,7 @@ To run them, copy each file without `.txt` into `src/lib` of its library.
 | `helper37-tests/hlm-calendar-invalid-option-b.spec.ts.txt`    | `libs/helm/calendar-next`    |
 | `helper37-tests/hlm-date-picker-invalid-option-b.spec.ts.txt` | `libs/helm/date-picker-next` |
 
-Run on main at 25d905491: 206 tests, 144 red and 62 green, the same 72 red with and without a time zone (58 for the
+Run on main at 25d905491: 208 tests, 146 red and 62 green, the same 73 red with and without a time zone (59 for the
 calendar, 14 for the date picker). The bold cells above have red tests, and the green tests hold what must stay. The
 type check of `libs/helm` passes with both files in place. The calendar tests draw two calendars, one with the invalid
 date and one without it, and compare them, so a fix that only stops the throw does not pass.

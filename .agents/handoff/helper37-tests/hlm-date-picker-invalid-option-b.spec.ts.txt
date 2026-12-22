@@ -71,7 +71,6 @@ describe.each(zones)('option B, a date picker with an invalid date, %s', (_zone,
 		await shown(`[formControl]="given.control" ${attributes}`, { control, limit }, inputGroup(), providers);
 		await userEvent.fill(field(), '10/06/2025');
 		await userEvent.tab();
-		expect(control.value).not.toBeNull();
-		expect(field()).not.toHaveValue('');
+		expect(control.value).toEqual(new Date(2025, 5, 10));
 	});
 });
