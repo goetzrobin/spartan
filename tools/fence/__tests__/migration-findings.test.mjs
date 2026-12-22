@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { fenceProblems } from '../fence-message.mjs';
 
 // `describeFinding` of the CLI builds its message from a row of a migration map. For the maps in `MAPS` this
-// test renders every row, so the text of a new row is checked too. The health checks `Tooltip 2.0` and
-// `Names 2.0 does not have` report only some rows of their maps. For them it renders the rows they list, and
+// test renders every row, so the text of a new row is checked too. The health checks `Tooltip 2.0`,
+// `Select 2.0` and `Names 2.0 does not have` report only some rows of their maps. For them it renders the rows they list, and
 // their types let a finding take no other row.
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -18,6 +18,7 @@ const { describeFinding, rowsById } = jiti(path.join(HEALTHCHECK, 'utils/overlay
 
 const { MENU_LIST_ROWS } = jiti(path.join(HEALTHCHECK, 'healthchecks/menus-2.ts'));
 const { TOOLTIP_ROWS_COVERED } = jiti(path.join(HEALTHCHECK, 'healthchecks/tooltip-2.ts'));
+const { SELECT_ROWS_COVERED } = jiti(path.join(HEALTHCHECK, 'healthchecks/select-2.ts'));
 const { REMOVED_NAMES_MAPS, REMOVED_NAMES_ROWS } = jiti(path.join(HEALTHCHECK, 'healthchecks/removed-names-2.ts'));
 
 const MAPS = ['popover', 'hover-card', 'context-menu', 'menubar', 'dropdown-menu'];
@@ -102,6 +103,15 @@ describe('the messages of the rows that Tooltip 2.0 reports', () => {
 		it(`${id}, for a person`, () => checkRow(rows, rows.get(id), false));
 		it(`${id}, for the health check`, () => checkRow(rows, rows.get(id), true));
 	}
+});
+
+describe('the messages of the rows that Select 2.0 reports', () => {
+	const rows = mapOf('select');
+	const ids = new Set(SELECT_ROWS_COVERED);
+
+	it('has rows', () => assert.ok(ids.size >= 28, `${ids.size} rows`));
+
+	for (const id of ids) it(`${id}, for a person`, () => checkRow(rows, rows.get(id), false));
 });
 
 describe('the messages of the rows that Names 2.0 does not have reports', () => {
