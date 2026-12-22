@@ -238,12 +238,13 @@ async function scanLibrary(
 /**
  * Compares every helm library of the project with the helm this CLI generates. Null before
  * `@spartan-ng/brain` 2.0, where the check does not run. A file of the user's own in a library folder,
- * one spartan never generated, is not looked at.
+ * one spartan never generated, is not looked at. `only` names the one library to look at.
  */
-export async function scanHelmCopies(tree: Tree, importAlias: string): Promise<HelmLibrary[] | null> {
+export async function scanHelmCopies(tree: Tree, importAlias: string, only?: string): Promise<HelmLibrary[] | null> {
 	if (!isRewriteReleased(tree)) return null;
 	const renderer = createRenderer(importAlias);
-	const libraries = installedLibraries(tree, importAlias, await helmLibraryNames());
+	const names = (await helmLibraryNames()).filter((name) => only === undefined || name === only);
+	const libraries = installedLibraries(tree, importAlias, names);
 	return Promise.all(libraries.map((library) => scanLibrary(tree, library, importAlias, renderer)));
 }
 
@@ -428,8 +429,7 @@ export function describeHelmLibrary(library: HelmLibrary, importAlias: string): 
  * are left alone. Returns the paths it changed. `only` names the one library to replace.
  */
 export async function updateHelmCopies(tree: Tree, importAlias: string, only?: string): Promise<string[]> {
-	const scanned = (await scanHelmCopies(tree, importAlias)) ?? [];
-	const libraries = scanned.filter(({ name }) => only === undefined || name === only);
+	const libraries = (await scanHelmCopies(tree, importAlias, only)) ?? [];
 	const renderer = createRenderer(importAlias);
 	const changed: string[] = [];
 	const record: Record<string, string | null> = {};
