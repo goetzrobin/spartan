@@ -784,6 +784,73 @@ describe('the 1.x fixes, on a file that serves templates which are not in a comp
 			expect(tree.read(FILE, 'utf-8')).toBe(story(converted));
 		});
 
+		it.each([
+			'placeholder="Pick a ${NAME}"',
+			'[placeholder]="${JSON.stringify(p)}"',
+			'placeholder="${ args.placeholder }"',
+		])('moves %s with its expression', async (placeholder) => {
+			tree.write(FILE, `export const VIEW = \`<brn-select class="x" ${placeholder}>${VALUE}</brn-select>\`;\n`);
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read(FILE, 'utf-8')).toBe(
+				`export const VIEW = \`<hlm-select class="x"><hlm-select-value ${placeholder} /></hlm-select>\`;\n`,
+			);
+		});
+
+		it('leaves a placeholder with a template in its expression to a person', async () => {
+			const code = `export const VIEW = \`<brn-select placeholder="\${f('<hlm-option></hlm-option>')}">${VALUE}</brn-select>\`;\n`;
+			tree.write(FILE, code);
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read(FILE, 'utf-8')).toBe(code);
+		});
+
+		it.each(['open', '[(open)]', '(openedChange)', '[compareWith]', 'closeDelay'])(
+			'leaves a root with %s to a person',
+			async (name) => {
+				tree.write('app/part.html', `<hlm-select ${name}="x"><hlm-option></hlm-option></hlm-select>`);
+
+				expect((await run(brnSelectHealthcheck)).fixable).toBe(false);
+			},
+		);
+
+		it('converts a root with a reference named open', async () => {
+			tree.write('app/part.html', '<brn-select #open></brn-select>');
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read('app/part.html', 'utf-8')).toBe('<hlm-select #open></hlm-select>');
+		});
+
+		it('gives scroll buttons only to the content that had them, once', async () => {
+			const content = (attributes: string, inner = '') =>
+				`<hlm-select-content${attributes} *hlmSelectPortal>${inner}</hlm-select-content>`;
+			const scroll = '<hlm-select-scroll-up />';
+			tree.write('app/part.html', content('') + content('', scroll) + content(' showScroll', scroll));
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read('app/part.html', 'utf-8')).toBe(content('') + content(' showScroll') + content(' showScroll'));
+		});
+
+		it('keeps multiple on 2.0, where it is an input of the select, and the scroll buttons are always there', async () => {
+			writeJson(tree, 'package.json', { dependencies: { '@spartan-ng/brain': '^2.0.0' } });
+			tree.write(
+				'app/part.html',
+				'<hlm-select multiple><hlm-select-content *hlmSelectPortal><hlm-select-scroll-up /><hlm-option></hlm-option></hlm-select-content></hlm-select>',
+			);
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read('app/part.html', 'utf-8')).toBe(
+				'<hlm-select multiple><hlm-select-content *hlmSelectPortal><hlm-select-item></hlm-select-item></hlm-select-content></hlm-select>',
+			);
+			tree.write('app/open.html', '<hlm-select open><hlm-option></hlm-option></hlm-select>');
+			expect((await again()).issues?.[0].details).toContain('`<hlm-select multiple>`');
+		});
+
 		it('leaves a template in two strings to a person', async () => {
 			const code = "export const VIEW = '<hlm-select-content>' + '<hlm-option></hlm-option></hlm-select-content>';\n";
 			tree.write(FILE, code);
@@ -832,15 +899,18 @@ describe('the 1.x fixes, on a file that serves templates which are not in a comp
 			);
 		});
 
-		it('converts a module while a test has a piece of a template, and names the test', async () => {
-			tree.write(FILE, `${SELECT}@NgModule({ imports: [BrnSelectImports, HlmSelectImports] })\nexport class M {}\n`);
-			tree.write('app/a.spec.ts', "it('x', () => expect(html).toContain('<brn-select'));\n");
+		it.each(['spec', 'test', 'cy', 'e2e', 'e2e-spec'])(
+			'converts a module while a %s has a piece of a template, and names it',
+			async (kind) => {
+				tree.write(FILE, `${SELECT}@NgModule({ imports: [BrnSelectImports, HlmSelectImports] })\nexport class M {}\n`);
+				tree.write(`app/a.${kind}.ts`, "it('x', () => expect(html).toContain('<brn-select'));\n");
 
-			await run(brnSelectHealthcheck);
+				await run(brnSelectHealthcheck);
 
-			expect(tree.read(FILE, 'utf-8')).toContain('imports: [HlmSelectImports]');
-			expect((await again()).issues?.map(({ details }) => details?.split(':')[0])).toEqual(['app/a.spec.ts']);
-		});
+				expect(tree.read(FILE, 'utf-8')).toContain('imports: [HlmSelectImports]');
+				expect((await again()).issues?.map(({ details }) => details?.split(':')[0])).toEqual([`app/a.${kind}.ts`]);
+			},
+		);
 
 		it('says nothing about a select in a comment', async () => {
 			tree.write('app/part.html', '<!-- <brn-select></brn-select> --><p></p>');
@@ -938,6 +1008,16 @@ describe('the 1.x fixes, on a file that serves templates which are not in a comp
 
 		expect(report.issues).toHaveLength(1);
 		expect(report.fixable).toBe(false);
+	});
+
+	it('leave a shared array while a test renders a brain part with it', async () => {
+		const shared = `${COLLAPSIBLE}export const SHARED = [BrnCollapsibleImports];\n`;
+		tree.write(FILE, shared);
+		tree.write('app/a.spec.ts', "it('x', () => render('<div brnCollapsible></div>', { imports: [SHARED] }));\n");
+
+		await run(brainCollapsibleHealthcheck);
+
+		expect(tree.read(FILE, 'utf-8')).toBe(shared);
 	});
 
 	it('write one import for two of the brain collapsible', async () => {

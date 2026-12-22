@@ -6,22 +6,24 @@ import migrateBrnSelectGenerator, {
 	usesBrainSelectParts,
 } from '../../migrate-brn-select/generator';
 import { HealthcheckSeverity, type Healthcheck } from '../healthchecks';
+import { mayBeOn2 } from '../utils/code-of-1x';
 
 export const brnSelectHealthcheck: Healthcheck = {
 	name: 'Brain Select',
 	async detect(tree, failure, _, { importAlias }) {
 		const keepsBrain = usesBrainSelectParts(tree);
+		const isOn2 = mayBeOn2(tree);
 		for (const file of selectFilesOf1x(tree)) {
 			const contents = tree.read(file, 'utf-8') ?? '';
-			if (needsPerson(file, contents)) {
+			if (needsPerson(file, contents, isOn2)) {
 				failure(
-					`${file}: a template has a 1.x select that no script converts. It binds what the helm select does not have, or has a part that is not in this template. Fix: write \`<hlm-select>\` or \`<hlm-select-multiple>\` with a \`<hlm-select-content *hlmSelectPortal>\` by hand.`,
+					`${file}: a template has a 1.x select that no script converts. It binds what the helm select does not have, or its parts do not stand in this template as the script expects them. Fix: write \`<hlm-select>\` or \`${isOn2 ? '<hlm-select multiple>' : '<hlm-select-multiple>'}\` with a \`<hlm-select-content *hlmSelectPortal>\` by hand.`,
 					HealthcheckSeverity.Error,
 					false,
 				);
 				continue;
 			}
-			const isChanged = convertSelect(file, contents) !== contents;
+			const isChanged = convertSelect(file, contents, isOn2) !== contents;
 			if (!isChanged && !BRAIN_SELECT_IMPORT.test(contents)) continue;
 			if (!isChanged || keepsBrain(file)) {
 				failure(
