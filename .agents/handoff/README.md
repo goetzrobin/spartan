@@ -388,8 +388,8 @@ Older, still open:
 - `navsrc-8` and `nav-127` (navigation menu) and `drawer-next.spec.ts:151` (drawer flick) depend on
   the time between pointer steps. `navsrc-8` is fixed in PR 195; `nav-127` is assigned; the drawer
   flick test states the time of each event since PR 200.
-- `brnProgram` on main drops every queued event behind a command or an `update` that throws, so a
-  form control can stay in `announcing` for good. The new loop rule is on `claude/helper30-program`.
+- `brnProgram` no longer drops the events that wait when a command or an `update` throws. The commands behind
+  the one that throws are still skipped, so a form control can still stay in `announcing` (next point).
 - Waiting states that never end after a failure, found by reading every command list. O1 to O5 and
   O9 (a failed form write never answers: a toggle or checkbox in a group bound to a form stays dead,
   a control stops reporting to its field, combobox text no longer follows the value, calendar focus
