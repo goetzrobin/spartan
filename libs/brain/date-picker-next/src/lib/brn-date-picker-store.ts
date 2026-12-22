@@ -1,5 +1,10 @@
 import { afterNextRender, computed, inject, Injectable, Injector, type Provider, untracked } from '@angular/core';
-import { brnCalendarIsoDay, brnCalendarNavMonths, brnCalendarUnavailable } from '@spartan-ng/brain/calendar-next';
+import {
+	brnCalendarIsoDay,
+	brnCalendarReachOf,
+	brnCalendarSupports,
+	brnCalendarUnavailable,
+} from '@spartan-ng/brain/calendar-next';
 import { BrnIds, brnProgram, type BrnProgramOutcome, brnRegistered } from '@spartan-ng/brain/core';
 import { injectDateAdapter } from '@spartan-ng/brain/date-time';
 import {
@@ -62,6 +67,7 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 	public readonly options = inject(BRN_DATE_PICKER_OPTIONS) as BrnDatePickerOptions<D>;
 	private readonly _dates = injectDateAdapter<D>();
 	private readonly _injector = inject(Injector);
+	private readonly _reach = computed(() => brnCalendarReachOf(this._dates, null, null));
 	public readonly labelSource = inject(BrnIds).next('brn-date-picker-label-target-');
 	private readonly _parts = brnProgram<
 		BrnDatePickerPartsState<BrnDatePickerControlPart, HTMLElement>,
@@ -97,8 +103,7 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 			dates: this._dates,
 			min: this.options.min() ?? null,
 			max: this.options.max() ?? null,
-			supported: this._dates.supportedDates(),
-			...brnCalendarNavMonths(this._dates, null, null),
+			...this._reach(),
 			dateDisabled: this.options.dateDisabled() ?? false,
 			dateHidden: false,
 		};
@@ -216,7 +221,11 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 	private _parsed(text: string): BrnDatePickerParsed<D> {
 		if (text === '') return { kind: 'empty' };
 		const value = this.options.parse()(text) ?? null;
-		return value === null || Number.isNaN(this._dates.getTime(value)) ? { kind: 'invalid' } : { kind: 'parsed', value };
+		if (value === null || Number.isNaN(this._dates.getTime(value))) return { kind: 'invalid' };
+		const { supported } = this._reach();
+		return brnCalendarSupports({ dates: this._dates, supported }, value)
+			? { kind: 'parsed', value }
+			: { kind: 'invalid' };
 	}
 
 	private _awaitOwner(): void {

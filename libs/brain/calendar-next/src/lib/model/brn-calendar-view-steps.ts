@@ -1,5 +1,5 @@
 import { brnCalendarNearestEnabledInMonth, type BrnCalendarSearchStep } from './brn-calendar-availability';
-import { brnCalendarInYear, brnCalendarMonthStart, brnCalendarShiftYearStart } from './brn-calendar-dates';
+import { brnCalendarInYear, brnCalendarMonthStart } from './brn-calendar-dates';
 import { brnCalendarMoved } from './brn-calendar-focusing';
 import type {
 	BrnCalendarCommand,
@@ -21,8 +21,8 @@ import {
 	brnCalendarSameCell,
 } from './brn-calendar-picking';
 import { brnCalendarAdopted, type BrnCalendarPlace, brnCalendarPlace, brnCalendarWindow } from './brn-calendar-place';
-import { BRN_CALENDAR_YEARS_PER_PAGE, brnCalendarViewCells, brnCalendarYearPage } from './brn-calendar-view-cells';
-import { brnCalendarViewKeyTarget } from './brn-calendar-view-keys';
+import { brnCalendarViewCells } from './brn-calendar-view-cells';
+import { brnCalendarViewKeyTarget, brnCalendarViewStepTarget } from './brn-calendar-view-keys';
 import { brnCalendarNavigationLocked, brnCalendarStepTarget, brnCalendarYearOutOfRange } from './brn-calendar-views';
 import { brnCalendarZoneChanged } from './brn-calendar-zone';
 
@@ -57,29 +57,6 @@ function focusingCell<D, Cause>(
 ): readonly BrnCalendarCommand<D, Cause>[] {
 	const stop = brnCalendarViewCells(state, context).find((cell) => cell.tabStop);
 	return stop === undefined ? [] : [{ type: 'focus-cell', view: brnCalendarPickingView(state), date: stop.date }];
-}
-
-export function brnCalendarViewStepTarget<D>(
-	state: BrnCalendarSettledPickingState<D>,
-	context: BrnCalendarContext<D>,
-	step: BrnCalendarSearchStep,
-): D | null {
-	const { dates } = context;
-	switch (state.kind) {
-		case 'months': {
-			const target = brnCalendarShiftYearStart(dates, state.cursor, step);
-			const stays = dates.getYear(target) === dates.getYear(state.cursor);
-			return stays || brnCalendarYearOutOfRange(context, target) ? null : target;
-		}
-		case 'years': {
-			const page = brnCalendarYearPage(context, state.cursor);
-			const wanted = step < 0 ? page.start - 1 : page.end + 1;
-			const edge = brnCalendarInYear(dates, state.cursor, wanted);
-			return dates.getYear(edge) !== wanted || brnCalendarYearOutOfRange(context, edge)
-				? null
-				: brnCalendarShiftYearStart(dates, state.cursor, step * BRN_CALENDAR_YEARS_PER_PAGE);
-		}
-	}
 }
 
 export function brnCalendarNavigationBlocked<D>(
@@ -140,11 +117,14 @@ function cellKeyPressed<D, Cause>(
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
 	if (context.disabled || event.modifiers.length > 0) return brnCalendarIgnored(state);
+	const prevented: BrnCalendarCommand<D, Cause> = { type: 'prevent-default', cause: event.cause };
+	if (event.repeat && (event.key === 'Enter' || event.key === ' ')) {
+		return { state, commands: [prevented], result: 'ignored' };
+	}
 	const cell = brnCalendarMonthStart(context.dates, event.cell);
 	const origin = brnCalendarPickingAt(state, keyOrigin(state, context, cell));
 	const target = brnCalendarViewKeyTarget(origin, context, event.key, event.direction);
 	if (target === null) return brnCalendarIgnored(state);
-	const prevented: BrnCalendarCommand<D, Cause> = { type: 'prevent-default', cause: event.cause };
 	if (brnCalendarCellOutOfRange(origin, context, target)) return { state, commands: [prevented], result: 'ignored' };
 	const moved = brnCalendarSameCell(origin, context, target, cell)
 		? brnCalendarPickingAt(origin, target)

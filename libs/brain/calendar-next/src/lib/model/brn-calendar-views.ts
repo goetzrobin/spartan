@@ -60,13 +60,16 @@ export function brnCalendarMonths<D>(context: BrnCalendarContext<D>, month: D): 
 }
 
 export function brnCalendarWeeks<D>(context: BrnCalendarContext<D>, month: D): readonly (readonly D[])[] {
-	const { dates, weekStartsOn, navEnd } = context;
+	const { dates, weekStartsOn, navEnd, supported } = context;
+	const monthFirst = brnCalendarWeekStart(dates, brnCalendarMonthStart(dates, month), weekStartsOn);
+	const reach = supported === null ? monthFirst : brnCalendarWeekStart(dates, supported.first, weekStartsOn);
+	const first = dates.compare(reach, monthFirst) > 0 ? reach : monthFirst;
 	const monthLast = brnCalendarWeekEnd(dates, brnCalendarMonthEnd(dates, month), weekStartsOn);
 	const navLast = navEnd === null ? monthLast : brnCalendarWeekEnd(dates, navEnd, weekStartsOn);
 	const last = dates.compare(navLast, monthLast) < 0 ? navLast : monthLast;
 	const weeks: D[][] = [];
 	for (
-		let start = brnCalendarWeekStart(dates, brnCalendarMonthStart(dates, month), weekStartsOn);
+		let start = first;
 		weeks.length < WEEKS_LIMIT &&
 		(dates.compare(start, last) <= 0 || (context.fixedWeeks && weeks.length < FIXED_WEEKS));
 		start = brnCalendarShiftDays(dates, start, BRN_CALENDAR_DAYS_PER_WEEK)

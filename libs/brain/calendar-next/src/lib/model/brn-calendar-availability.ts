@@ -35,8 +35,8 @@ export function brnCalendarNavMonths<D>(
 	dates: BrnCalendarDates<D>,
 	startMonth: D | null,
 	endMonth: D | null,
+	supported: BrnSupportedDates<D> | null = dates.supportedDates(),
 ): BrnCalendarNavMonths<D> {
-	const supported = dates.supportedDates();
 	const start = startMonth === null ? null : brnCalendarMonthStart(dates, startMonth);
 	const end = endMonth === null ? null : brnCalendarMonthEnd(dates, endMonth);
 	if (supported === null) return { navStart: start, navEnd: end };
@@ -46,6 +46,15 @@ export function brnCalendarNavMonths<D>(
 		navStart: supportedDate(dates, supported, brnCalendarMonthStart(dates, first)),
 		navEnd: supportedDate(dates, supported, brnCalendarMonthEnd(dates, last)),
 	};
+}
+
+export function brnCalendarReachOf<D>(
+	dates: BrnCalendarDates<D>,
+	startMonth: D | null,
+	endMonth: D | null,
+): Pick<BrnCalendarLimits<D>, 'navStart' | 'navEnd' | 'supported'> {
+	const supported = dates.supportedDates();
+	return { supported, ...brnCalendarNavMonths(dates, startMonth, endMonth, supported) };
 }
 
 export function brnCalendarSupports<D>(

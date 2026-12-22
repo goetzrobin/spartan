@@ -4,6 +4,7 @@ import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
+	brnCalendarSameMonth,
 	brnCalendarShiftDays,
 	brnCalendarShiftMonths,
 	brnCalendarShiftYears,
@@ -40,6 +41,18 @@ function homeEndEnd<D>(context: BrnCalendarContext<D>, date: D): D {
 	}
 }
 
+function shiftedMonths<D>({ dates, supported }: BrnCalendarContext<D>, date: D, step: BrnCalendarSearchStep): D {
+	const target = brnCalendarShiftMonths(dates, date, step);
+	if (supported === null || !brnCalendarSameMonth(dates, target, date)) return target;
+	return step < 0 ? supported.first : supported.last;
+}
+
+function shiftedYears<D>({ dates, supported }: BrnCalendarContext<D>, date: D, step: BrnCalendarSearchStep): D {
+	const target = brnCalendarShiftYears(dates, date, step);
+	if (supported === null || dates.getYear(target) === dates.getYear(date) + step) return target;
+	return step < 0 ? supported.first : supported.last;
+}
+
 function shiftedKeyMove<D>(
 	context: BrnCalendarContext<D>,
 	key: string,
@@ -47,12 +60,12 @@ function shiftedKeyMove<D>(
 	forward: BrnCalendarSearchStep,
 ): BrnCalendarKeyMove<D> | null {
 	const month = (step: BrnCalendarSearchStep): BrnCalendarKeyMove<D> => ({
-		target: brnCalendarShiftMonths(context.dates, date, step),
+		target: shiftedMonths(context, date, step),
 		step,
 		limits: context,
 	});
 	const year = (step: BrnCalendarSearchStep): BrnCalendarKeyMove<D> => ({
-		target: brnCalendarShiftYears(context.dates, date, step),
+		target: shiftedYears(context, date, step),
 		step,
 		limits: context,
 	});
@@ -110,10 +123,10 @@ export function brnCalendarKeyMove<D>(
 			return { target: end, step: -1, limits: span };
 		}
 		case 'PageUp': {
-			return { target: brnCalendarShiftMonths(dates, date, -1), step: -1, limits: context };
+			return { target: shiftedMonths(context, date, -1), step: -1, limits: context };
 		}
 		case 'PageDown': {
-			return { target: brnCalendarShiftMonths(dates, date, 1), step: 1, limits: context };
+			return { target: shiftedMonths(context, date, 1), step: 1, limits: context };
 		}
 	}
 	return null;

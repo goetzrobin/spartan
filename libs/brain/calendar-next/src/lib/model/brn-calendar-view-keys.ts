@@ -1,4 +1,5 @@
 import type { BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnCalendarSearchStep } from './brn-calendar-availability';
 import {
 	brnCalendarInYear,
 	brnCalendarMonthStart,
@@ -8,6 +9,13 @@ import {
 } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarSettledPickingState } from './brn-calendar-model';
 import { BRN_CALENDAR_VIEW_COLUMNS, BRN_CALENDAR_YEARS_PER_PAGE, brnCalendarYearPage } from './brn-calendar-view-cells';
+import { brnCalendarYearOutOfRange } from './brn-calendar-views';
+
+export function brnCalendarInYearShown<D>(context: BrnCalendarContext<D>, cursor: D, year: number): D {
+	const { dates, supported } = context;
+	const first = supported === null ? year : Math.max(year, dates.getYear(supported.first));
+	return brnCalendarInYear(dates, cursor, supported === null ? first : Math.min(first, dates.getYear(supported.last)));
+}
 
 function shiftedYears<D>({ dates }: BrnCalendarContext<D>, cursor: D, years: number): D {
 	const target = brnCalendarShiftYearStart(dates, cursor, years);
@@ -49,7 +57,7 @@ function edgeOf<D>(state: BrnCalendarSettledPickingState<D>, context: BrnCalenda
 		}
 		case 'years': {
 			const page = brnCalendarYearPage(context, state.cursor);
-			return brnCalendarInYear(dates, state.cursor, last ? page.end : page.start);
+			return brnCalendarInYearShown(context, state.cursor, last ? page.end : page.start);
 		}
 	}
 }
@@ -89,4 +97,31 @@ export function brnCalendarViewKeyTarget<D>(
 		}
 	}
 	return null;
+}
+
+export function brnCalendarViewStepTarget<D>(
+	state: BrnCalendarSettledPickingState<D>,
+	context: BrnCalendarContext<D>,
+	step: BrnCalendarSearchStep,
+): D | null {
+	const { dates } = context;
+	switch (state.kind) {
+		case 'months': {
+			const target = brnCalendarShiftYearStart(dates, state.cursor, step);
+			const stays = dates.getYear(target) === dates.getYear(state.cursor);
+			return stays || brnCalendarYearOutOfRange(context, target) ? null : target;
+		}
+		case 'years': {
+			const page = brnCalendarYearPage(context, state.cursor);
+			const wanted = step < 0 ? page.start - 1 : page.end + 1;
+			const edge = brnCalendarInYear(dates, state.cursor, wanted);
+			return dates.getYear(edge) !== wanted || brnCalendarYearOutOfRange(context, edge)
+				? null
+				: brnCalendarInYearShown(
+						context,
+						state.cursor,
+						dates.getYear(state.cursor) + step * BRN_CALENDAR_YEARS_PER_PAGE,
+					);
+		}
+	}
 }

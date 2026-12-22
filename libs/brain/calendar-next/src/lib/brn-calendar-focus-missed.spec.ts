@@ -37,6 +37,7 @@ describe('a missed day focus leaves the focus on the day it came from', () => {
 			back.state,
 			{
 				type: 'key-pressed',
+				repeat: false,
 				key: 'ArrowRight',
 				modifiers: [],
 				direction: 'ltr',

@@ -5,6 +5,7 @@ import type { CalendarColumnCase } from './brn-calendar-table-view-columns.test'
 const shifted = (key: string) =>
 	({
 		type: 'key-pressed',
+		repeat: false,
 		key,
 		modifiers: ['Shift'],
 		direction: 'ltr',
@@ -36,10 +37,83 @@ const requiredDate = {
 };
 
 export const BRN_CALENDAR_TABLE_EXTEND_COLUMNS = {
+	'key-pressed/enter-held': {
+		event: {
+			type: 'key-pressed',
+			repeat: true,
+			key: 'Enter',
+			modifiers: [],
+			direction: 'ltr',
+			date: day('2026-05-20'),
+			cause: 'key',
+		},
+		context: {},
+	},
+	'key-pressed/space-held': {
+		event: {
+			type: 'key-pressed',
+			repeat: true,
+			key: ' ',
+			modifiers: [],
+			direction: 'ltr',
+			date: day('2026-05-20'),
+			cause: 'key',
+		},
+		context: {},
+	},
+	'key-pressed/arrow-held': {
+		event: {
+			type: 'key-pressed',
+			repeat: true,
+			key: 'ArrowRight',
+			modifiers: [],
+			direction: 'ltr',
+			date: day('2026-05-20'),
+			cause: 'key',
+		},
+		context: {},
+	},
+	'cell-key-pressed/enter-held': {
+		event: {
+			type: 'cell-key-pressed',
+			repeat: true,
+			key: 'Enter',
+			modifiers: [],
+			direction: 'ltr',
+			cell: day('2026-05-20'),
+			cause: 'key',
+		},
+		context: {},
+	},
+	'cell-key-pressed/space-held': {
+		event: {
+			type: 'cell-key-pressed',
+			repeat: true,
+			key: ' ',
+			modifiers: [],
+			direction: 'ltr',
+			cell: day('2026-05-20'),
+			cause: 'key',
+		},
+		context: {},
+	},
+	'cell-key-pressed/arrow-held': {
+		event: {
+			type: 'cell-key-pressed',
+			repeat: true,
+			key: 'ArrowRight',
+			modifiers: [],
+			direction: 'ltr',
+			cell: day('2026-05-20'),
+			cause: 'key',
+		},
+		context: {},
+	},
 	'day-pressed/the-required-date-read-only': { event: press, context: { ...requiredDate, readOnly: true } },
 	'key-pressed/enter-on-the-required-date': {
 		event: {
 			type: 'key-pressed',
+			repeat: false,
 			key: 'Enter',
 			modifiers: [],
 			direction: 'ltr',
@@ -56,6 +130,7 @@ export const BRN_CALENDAR_TABLE_EXTEND_COLUMNS = {
 	'key-pressed/enter-on-a-day-beyond': {
 		event: {
 			type: 'key-pressed',
+			repeat: false,
 			key: 'Enter',
 			modifiers: [],
 			direction: 'ltr',
@@ -67,6 +142,7 @@ export const BRN_CALENDAR_TABLE_EXTEND_COLUMNS = {
 	'key-pressed/enter-on-a-day-beyond-month-held': {
 		event: {
 			type: 'key-pressed',
+			repeat: false,
 			key: 'Enter',
 			modifiers: [],
 			direction: 'ltr',
@@ -78,6 +154,7 @@ export const BRN_CALENDAR_TABLE_EXTEND_COLUMNS = {
 	'key-pressed/arrow-on-a-day-beyond': {
 		event: {
 			type: 'key-pressed',
+			repeat: false,
 			key: 'ArrowRight',
 			modifiers: [],
 			direction: 'ltr',
@@ -89,6 +166,7 @@ export const BRN_CALENDAR_TABLE_EXTEND_COLUMNS = {
 	'key-pressed/arrow-on-a-day-beyond-month-held': {
 		event: {
 			type: 'key-pressed',
+			repeat: false,
 			key: 'ArrowRight',
 			modifiers: [],
 			direction: 'ltr',
@@ -100,6 +178,7 @@ export const BRN_CALENDAR_TABLE_EXTEND_COLUMNS = {
 	'key-pressed/arrow-on-a-day-beyond-that-is-the-last': {
 		event: {
 			type: 'key-pressed',
+			repeat: false,
 			key: 'ArrowRight',
 			modifiers: [],
 			direction: 'ltr',

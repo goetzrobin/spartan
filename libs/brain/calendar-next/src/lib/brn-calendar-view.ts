@@ -9,6 +9,7 @@ function cellKeyPressed<D>(event: KeyboardEvent, direction: BrnTextDirection, ce
 	return {
 		type: 'cell-key-pressed',
 		key: event.key,
+		repeat: event.repeat,
 		modifiers: brnCalendarModifiersOf(event),
 		direction,
 		cell,

@@ -174,6 +174,9 @@ function keyPressed<D, Cause>(
 	const place = brnCalendarPlace(state, context);
 	const origin = keyOrigin(state, context, event.date);
 	if (event.modifiers.length === 0 && (event.key === 'Enter' || event.key === ' ')) {
+		if (event.repeat) {
+			return { state, commands: [{ type: 'prevent-default', cause: event.cause }], result: 'ignored' };
+		}
 		if (brnCalendarDayDisabled(context, origin)) return brnCalendarIgnored(state);
 		const focused = brnCalendarReach(context, place, origin);
 		const moved = keyMoved<D, Cause>(state, context, place, event.date, focused);

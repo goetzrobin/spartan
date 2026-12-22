@@ -93,7 +93,15 @@ describe('the calendar model under a held month', () => {
 	it('keeps the origin and stores the asked day, then lands on it', () => {
 		const asked = nextBrnCalendarState<Date, string>(
 			{ kind: 'active', focused: day('2026-05-31'), month: day('2026-05-01') },
-			{ type: 'key-pressed', key: 'ArrowRight', modifiers: [], direction: 'ltr', date: day('2026-05-31'), cause: 'k' },
+			{
+				type: 'key-pressed',
+				repeat: false,
+				key: 'ArrowRight',
+				modifiers: [],
+				direction: 'ltr',
+				date: day('2026-05-31'),
+				cause: 'k',
+			},
 			may,
 		);
 		expect(calendarRowOf(asked.state)).toBe('active-asking 2026-05-31 in 2026-05-01 asked 2026-06-01');
@@ -115,6 +123,7 @@ describe('the calendar model under a held month', () => {
 	it('asks again for a key that repeats before the day focus has moved', () => {
 		const key = {
 			type: 'key-pressed',
+			repeat: false,
 			key: 'ArrowRight',
 			modifiers: [],
 			direction: 'ltr',

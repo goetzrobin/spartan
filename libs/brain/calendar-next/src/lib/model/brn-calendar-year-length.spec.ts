@@ -4,8 +4,7 @@ import { brnCalendarKeyMove } from './brn-calendar-keys';
 import { nextBrnCalendarState } from './brn-calendar-steps';
 import { calendarContext } from './brn-calendar-table-fixture.test';
 import { brnCalendarMonthCells, brnCalendarYearCells } from './brn-calendar-view-cells';
-import { brnCalendarViewKeyTarget } from './brn-calendar-view-keys';
-import { brnCalendarViewStepTarget } from './brn-calendar-view-steps';
+import { brnCalendarViewKeyTarget, brnCalendarViewStepTarget } from './brn-calendar-view-keys';
 import { brnCalendarMonthOptions, brnCalendarYearOptions } from './brn-calendar-views';
 
 const MONTH = 28;

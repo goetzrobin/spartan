@@ -134,8 +134,8 @@
 			"from": "a date adapter of your own implements BrnDateAdapter without supportedDates",
 			"to": "BrnDateAdapter requires supportedDates(), the first and last date its calendar supports, or null",
 			"by": "agent",
-			"step": "Add supportedDates() to each class or object that implements BrnDateAdapter. Return null when the calendar has no limit, else { first, last }, both at the start of the day.",
-			"note": "The adapters of spartan have it. The calendar does not go before the month of first or after the month of last, also when startMonth or endMonth lies outside. The year select then lists every year between them: yearsBefore and yearsAfter count only for a calendar without a limit."
+			"step": "Add supportedDates() to each class or object that implements BrnDateAdapter. Return null when the calendar has no limit, else { first, last }, both at the start of the day. add, subtract, set, startOfMonth and endOfMonth must not throw for a date outside them: return the nearest supported day.",
+			"note": "The adapters of spartan have it. The calendar does not go before the month of first or after the month of last, also when startMonth or endMonth lies outside. It closes the other days of these two months, and a date picker refuses to take them as text. The year select then lists every year between them: yearsBefore and yearsAfter count only for a calendar without a limit."
 		}
 	]
 }

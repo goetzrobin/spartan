@@ -21,12 +21,12 @@ import {
 	ymd,
 	type BrnTestCalendar,
 } from './brn-calendar-host.test';
-import { brnCalendarNavMonths } from './model/brn-calendar-availability';
+import { brnCalendarNavMonths, brnCalendarReachOf } from './model/brn-calendar-availability';
+import { brnCalendarKeyMove } from './model/brn-calendar-keys';
 import type { BrnCalendarContext } from './model/brn-calendar-model';
 import { calendarContext } from './model/brn-calendar-table-fixture.test';
-import { brnCalendarYearCells } from './model/brn-calendar-view-cells';
-import { brnCalendarViewKeyTarget } from './model/brn-calendar-view-keys';
-import { brnCalendarViewStepTarget } from './model/brn-calendar-view-steps';
+import { brnCalendarMonthCells, brnCalendarYearCells } from './model/brn-calendar-view-cells';
+import { brnCalendarViewKeyTarget, brnCalendarViewStepTarget } from './model/brn-calendar-view-keys';
 import { brnCalendarYearOptions } from './model/brn-calendar-views';
 import {
 	BRN_CALENDAR_ISO_WEEK_RULES,
@@ -45,8 +45,7 @@ const context = (): BrnCalendarContext<Date> =>
 	calendarContext({
 		dates: hijri,
 		today: LAST,
-		supported: hijri.supportedDates(),
-		...brnCalendarNavMonths(hijri, null, null),
+		...brnCalendarReachOf(hijri, null, null),
 	});
 
 describe('the months of a date adapter with a first and a last date', () => {
@@ -95,6 +94,32 @@ describe('the months of a date adapter with a first and a last date', () => {
 		expect(target('years', next, 'ArrowLeft')).toBe(iso(FIRST));
 		const last = hijri.startOfMonth(hijri.subtract(LAST, { months: 5 }));
 		expect(target('months', last, 'PageDown')).toBe(iso(last));
+	});
+
+	it('keep the month of the cursor when End or a page button reaches the last year', () => {
+		const spring = hijri.set(LAST, { month: 2, day: 1 });
+		const at1490 = hijri.subtract(spring, { years: 10 });
+		const years = (cursor: Date) => ({ kind: 'years', focused: cursor, month: cursor, cursor }) as const;
+		expect(iso(brnCalendarViewKeyTarget(years(spring), context(), 'End', 'ltr'))).toBe(iso(spring));
+		expect(iso(brnCalendarViewStepTarget(years(at1490), context(), 1))).toBe(iso(spring));
+	});
+
+	it('do not mark a cell as today when today lies outside them', () => {
+		const later = { ...context(), today: utc(2200, 1, 1) };
+		expect(brnCalendarYearCells(later, LAST, LAST).some(({ today }) => today)).toBe(false);
+		expect(brnCalendarMonthCells(later, LAST, LAST).some(({ today }) => today)).toBe(false);
+		expect(brnCalendarYearCells(context(), LAST, LAST).filter(({ today }) => today)).toHaveLength(1);
+	});
+
+	it('are where the page keys end on a day, as at a min and a max', () => {
+		const target = (date: Date, key: string, shift: readonly 'Shift'[] = []): string =>
+			iso(brnCalendarKeyMove(context(), key, shift, date, 'ltr')?.target ?? null);
+		const middle = hijri.add(FIRST, { days: 14 });
+		const inFirstYear = hijri.add(middle, { months: 5 });
+		expect([target(middle, 'PageUp'), target(inFirstYear, 'PageUp', ['Shift'])]).toEqual([iso(FIRST), iso(FIRST)]);
+		const late = hijri.subtract(LAST, { days: 14 });
+		const inLastYear = hijri.subtract(late, { months: 5 });
+		expect([target(late, 'PageDown'), target(inLastYear, 'PageDown', ['Shift'])]).toEqual([iso(LAST), iso(LAST)]);
 	});
 
 	it('end the pages of the month view and of the year view', () => {
@@ -176,6 +201,18 @@ describe('a calendar at the first and the last date of its date adapter', () => 
 		expect(tabbable()).toHaveAttribute('data-brn-calendar-day', key);
 	});
 
+	it('does not pick again while Enter or Space is held down, and still moves with a held arrow', async () => {
+		const { host, update } = await shown(at(2025, 6, 15));
+		tabbable()?.focus();
+		await update();
+		for (const key of ['Enter', ' ']) expect(press(tabbable(), key, { repeat: true }).defaultPrevented).toBe(true);
+		await update();
+		expect(host.changes).toEqual([]);
+		press(tabbable(), 'ArrowRight', { repeat: true });
+		await update();
+		expect(ymd(host.focusChanges.at(-1))).toBe('2025-6-16');
+	});
+
 	it('has no month before the first and after the last', async () => {
 		const { fixture } = await shown(at(1924, 8, 1));
 		expect([previous(), next()].map((button) => button.hasAttribute('aria-disabled'))).toEqual([true, false]);
@@ -230,5 +267,6 @@ describe('a calendar whose date adapter begins and ends inside a month', () => {
 		const open = days().filter((day) => !day.disabled);
 		expect(open.map(text)).toEqual(['15', '16', '17', '18', '19', '20']);
 		expect(text(tabbable())).toBe('17');
+		expect(grids()[0]?.querySelectorAll('tbody tr')).toHaveLength(2);
 	});
 });

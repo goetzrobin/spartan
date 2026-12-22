@@ -1,3 +1,4 @@
+import { brnCalendarSupports } from './brn-calendar-availability';
 import { brnCalendarInYear, brnCalendarMonthStart, brnCalendarSameMonth } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarState, BrnCalendarView } from './brn-calendar-model';
 import { type BrnCalendarPlace } from './brn-calendar-place';
@@ -66,13 +67,14 @@ export function brnCalendarMonthCells<D>(
 ): readonly BrnCalendarViewCell<D>[] {
 	const { dates } = context;
 	const first = brnCalendarMonthStart(dates, cursor);
+	const shown = brnCalendarSupports(context, context.today);
 	const entries = Array.from({ length: dates.monthsInYear(first) }, (_, value): Entry<D> => {
 		const date = brnCalendarMonthStart(dates, dates.set(first, { month: value }));
 		return {
 			date,
 			value,
 			selected: brnCalendarSameMonth(dates, date, focused),
-			today: brnCalendarSameMonth(dates, date, context.today),
+			today: shown && brnCalendarSameMonth(dates, date, context.today),
 			disabled: brnCalendarMonthOutOfRange(context, date),
 		};
 	});
@@ -86,6 +88,7 @@ export function brnCalendarYearCells<D>(
 ): readonly BrnCalendarViewCell<D>[] {
 	const { dates } = context;
 	const first = brnCalendarMonthStart(dates, cursor);
+	const shown = brnCalendarSupports(context, context.today);
 	const page = brnCalendarYearPage(context, first);
 	const entries = Array.from({ length: BRN_CALENDAR_YEARS_PER_PAGE }, (_, index): Entry<D> => {
 		const value = page.start + index;
@@ -94,7 +97,7 @@ export function brnCalendarYearCells<D>(
 			date,
 			value,
 			selected: value === dates.getYear(focused),
-			today: value === dates.getYear(context.today),
+			today: shown && value === dates.getYear(context.today),
 			disabled: dates.getYear(date) !== value || brnCalendarYearOutOfRange(context, date),
 		};
 	});

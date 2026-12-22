@@ -1,7 +1,7 @@
 import type { BrnCalendarSettings } from './brn-calendar-config';
 import { BRN_CALENDAR_NEVER, type BrnCalendarDateDisabled, type BrnCalendarDateHidden } from './brn-calendar-control';
 import type { BrnCalendarOwner } from './brn-calendar-token';
-import { brnCalendarNavMonths } from './model/brn-calendar-availability';
+import { brnCalendarReachOf } from './model/brn-calendar-availability';
 import type { BrnCalendarDates } from './model/brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarModifiers } from './model/brn-calendar-model';
 import { brnCalendarSelectionOf, type BrnCalendarValue } from './model/brn-calendar-selection';
@@ -46,8 +46,7 @@ export function brnCalendarContextOf<D>(
 		month: source.month() ?? null,
 		min: source.min() ?? owner?.min() ?? null,
 		max: source.max() ?? owner?.max() ?? null,
-		supported: dates.supportedDates(),
-		...brnCalendarNavMonths(dates, source.startMonth() ?? null, source.endMonth() ?? null),
+		...brnCalendarReachOf(dates, source.startMonth() ?? null, source.endMonth() ?? null),
 		dateDisabled: source.dateDisabled() ?? owner?.dateDisabled() ?? BRN_CALENDAR_NEVER,
 		dateHidden: source.dateHidden() ?? BRN_CALENDAR_NEVER,
 		showOutsideDays: source.showOutsideDays() ?? true,

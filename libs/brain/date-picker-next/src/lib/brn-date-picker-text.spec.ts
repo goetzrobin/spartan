@@ -134,13 +134,17 @@ describe('a typed text and a typed time', () => {
 		await expect(jalali('')).rejects.toThrow(BRN_DATE_PICKER_PARSE_MISSING);
 	});
 
-	it.each(['1900-01-01', '2100-01-01'])('refuses a typed date its calendar does not have (%s)', async (text) => {
+	it.each([
+		['1900-01-01', 'refuse'],
+		['2100-01-01', 'refuse'],
+		['1900-01-01', 'accept'],
+	] as const)('refuses a typed date its calendar does not have (%s, %s)', async (text, outOfRange) => {
 		const changed = vi.fn();
 		await render(
 			`<div brnDatePicker [parse]="parse" (valueChange)="changed($event)"><input brnDatePickerInput aria-label="Date" /></div>`,
 			{
 				imports: datePickerImports,
-				providers: provideHijriDateAdapter(),
+				providers: [...provideHijriDateAdapter(), provideBrnDatePickerConfig({ outOfRange })],
 				componentProperties: { changed, parse: (day: string) => new Date(`${day}T00:00:00`) },
 			},
 		);

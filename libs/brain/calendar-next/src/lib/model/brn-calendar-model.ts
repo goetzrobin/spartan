@@ -81,6 +81,7 @@ export type BrnCalendarEvent<D, Cause> =
 	| {
 			readonly type: 'key-pressed';
 			readonly key: string;
+			readonly repeat: boolean;
 			readonly modifiers: readonly BrnModifierKey[];
 			readonly direction: BrnTextDirection;
 			readonly date: D;
@@ -99,6 +100,7 @@ export type BrnCalendarEvent<D, Cause> =
 	| {
 			readonly type: 'cell-key-pressed';
 			readonly key: string;
+			readonly repeat: boolean;
 			readonly modifiers: readonly BrnModifierKey[];
 			readonly direction: BrnTextDirection;
 			readonly cell: D;
