@@ -12,7 +12,7 @@ answer B are parked in `helper37-tests/`.
 ## Read before you decide
 
 1. `BrnDateAdapter` has no `isValid`. The check that exists is `Number.isNaN(dates.getTime(date))`, which the date
-   picker already uses for typed text (`brn-date-picker-store.ts:226`). It works for every adapter.
+   picker already uses for typed text (`brn-date-picker-store.ts:241`). It works for every adapter.
 2. react-day-picker does not throw on purpose. It has no check for an invalid date. The date reaches date-fns `format`,
    which throws an unnamed `RangeError: Invalid time value`, as ours does today.
 3. react-day-picker also throws for an invalid `today`. B as worded ignores it, and the parked tests follow the wording.
@@ -27,6 +27,8 @@ answer B are parked in `helper37-tests/`.
    a clear error. A and B repair it.
 8. The date picker checks `min`, `max` and `dateDisabled` twice: in its calendar and for typed text
    (`brn-date-picker-store.ts`, `inRange`). A fix has to reach both.
+
+The date picker was not run with its own `timeZone` input, which came with pull request 238.
 
 ## Two rules to confirm with A or B
 
@@ -121,14 +123,14 @@ the page renders. No parked test covers that.
 
 ## Tests that would change
 
-- On main: none, for A, B or C, by reading. No test on main gives an invalid date to an input.
-  `brn-calendar-submission.spec.ts:29` calls the model function directly and expects an empty string, which stays right
-  as long as the check sits at the inputs.
+- One test on main changes with every answer: `brn-date-picker-zone.spec.ts:171`, "shows an invalid date of the parent as
+  the format does, and submits nothing". Line 174 expects "NaN/NaN/NaN" in the field. A and B make the field empty, C
+  throws. Its other assertion, that nothing is submitted, stays with A and B.
+- By reading, no other test on main gives an invalid date to an input. `brn-calendar-submission.spec.ts:29` calls the
+  model function directly and expects an empty string, which stays right as long as the check sits at the inputs.
 - `hlm-calendar-controlled.react-day-picker.spec.ts` "InvalidMonth" [rdp-507] is about a month outside the limits, not
   about an invalid date. It stays.
-- On `claude/date-picker-time-zone` (pull request 238): `brn-date-picker-zone.spec.ts:174` expects "NaN/NaN/NaN" for an
-  invalid value. A and B make it an empty field, C an error. Its assertion changes with every answer.
-- `helper34-tests/hlm-calendar-invalid.spec.ts.txt` on `claude/helper34-calendar` is written for A. With B its rows
+- `helper34-tests/hlm-calendar-invalid.spec.ts.txt`, also parked, is written for A. With B its rows
   `month` and `defaultFocusedDate` must go.
 
 ## The parked tests
@@ -140,7 +142,7 @@ To run them, copy each file without `.txt` into `src/lib` of its library.
 | `helper37-tests/hlm-calendar-invalid-option-b.spec.ts.txt`    | `libs/helm/calendar-next`    |
 | `helper37-tests/hlm-date-picker-invalid-option-b.spec.ts.txt` | `libs/helm/date-picker-next` |
 
-Run on main at 25d905491: 208 tests, 146 red and 62 green, the same 73 red with and without a time zone (59 for the
+Run on main at d10362805, with the same result for each test as at 25d905491: 208 tests, 146 red and 62 green, the same 73 red with and without a time zone (59 for the
 calendar, 14 for the date picker). The bold cells above have red tests, and the green tests hold what must stay. The
 type check of `libs/helm` passes with both files in place. The calendar tests draw two calendars, one with the invalid
 date and one without it, and compare them, so a fix that only stops the throw does not pass.
