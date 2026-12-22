@@ -27,6 +27,10 @@ export class BrnSliderGovernor implements BrnFormControlGovernor<BrnSliderNumeri
 		return;
 	}
 
+	public formWritten(): undefined {
+		return undefined;
+	}
+
 	public disabledChanged(disabled: boolean): void {
 		this._slider.send({ type: 'disabled-changed', disabled });
 	}

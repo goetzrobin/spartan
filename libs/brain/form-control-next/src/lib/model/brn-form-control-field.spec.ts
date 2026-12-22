@@ -12,9 +12,12 @@ const governed: BrnFormControlContext<boolean> = {
 describe('a control that reports to its field', () => {
 	test('waits for the render after its own value changed, then reports the value it holds by then', () => {
 		const set = nextBrnFormControlState(ready, { type: 'program-value-set', value: true }, context);
-		expect(set.commands).toEqual([{ type: 'relay-value', value: true }, { type: 'await-field-render' }]);
+		expect(set.commands).toEqual([
+			{ type: 'relay-value', value: true, source: 'written' },
+			{ type: 'await-field-render' },
+		]);
 		const again = nextBrnFormControlState(set.state, { type: 'program-value-set', value: false }, context);
-		expect(again.commands).toEqual([{ type: 'relay-value', value: false }]);
+		expect(again.commands).toEqual([{ type: 'relay-value', value: false, source: 'written' }]);
 		const rendered = nextBrnFormControlState(again.state, { type: 'field-render-passed' }, context);
 		expect(rendered.commands).toEqual([{ type: 'report-field-value', value: false }]);
 		const late = nextBrnFormControlState(rendered.state, { type: 'field-render-passed' }, context);
@@ -24,7 +27,7 @@ describe('a control that reports to its field', () => {
 
 	test('leaves the field to its governor when it is governed', () => {
 		const set = nextBrnFormControlState(ready, { type: 'program-value-set', value: true }, governed);
-		expect(set.commands).toEqual([{ type: 'relay-value', value: true }]);
+		expect(set.commands).toEqual([{ type: 'relay-value', value: true, source: 'written' }]);
 		const rendered = nextBrnFormControlState(set.state, { type: 'field-render-passed' }, governed);
 		expect(rendered.result.decision).toBe('ignored');
 		expect(rendered.commands).toEqual([]);

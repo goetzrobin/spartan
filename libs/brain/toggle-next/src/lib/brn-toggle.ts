@@ -101,6 +101,7 @@ export class BrnToggle<T = unknown> implements BrnToggleGroupMember, OnInit {
 			this._proposeToGroup(pressed, cause, settle);
 		},
 		valueChanged: () => undefined,
+		formWritten: () => undefined,
 		disabledChanged: () => undefined,
 	};
 	protected readonly _ariaDisabled = computed(() => brnToggleGroupedDisabled(this._group !== null, this.isDisabled()));

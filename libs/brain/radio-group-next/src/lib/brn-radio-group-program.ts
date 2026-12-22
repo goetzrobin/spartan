@@ -84,6 +84,10 @@ export class BrnRadioGroupProgram implements BrnFormControlGovernor<unknown>, Br
 		this._program.send({ type: 'display-changed' });
 	}
 
+	public formWritten(): undefined {
+		return undefined;
+	}
+
 	public disabledChanged(): void {
 		this._program.send({ type: 'display-changed' });
 	}
