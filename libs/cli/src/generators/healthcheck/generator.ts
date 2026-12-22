@@ -23,6 +23,7 @@ import { dataState2Healthcheck } from './healthchecks/data-state-2';
 import { dialogRefHealthcheck } from './healthchecks/dialog-ref';
 import { dialogRoleHealthcheck } from './healthchecks/dialog-role';
 import { field2Healthcheck } from './healthchecks/field-2';
+import { floatingUiHealthcheck } from './healthchecks/floating-ui';
 import { helmCopiesHealthcheck } from './healthchecks/helm-copies';
 import { helmImportsHealthcheck } from './healthchecks/helm-imports';
 import { hlmImportHealthcheck } from './healthchecks/hlm';
@@ -44,21 +45,26 @@ import { moduleImportsHealthcheck } from './healthchecks/module-imports';
 import { namingConventionHealthcheck } from './healthchecks/naming-conventions';
 import { paginationPageHealthcheck } from './healthchecks/pagination-page';
 import { popover2Healthcheck } from './healthchecks/popover-2';
+import { removedNames2Healthcheck } from './healthchecks/removed-names-2';
 import { resizable2Healthcheck } from './healthchecks/resizable-2';
 import { scaffoldIntegrityHealthcheck } from './healthchecks/scaffold-integrity';
 import { sheet2Healthcheck } from './healthchecks/sheet-2';
 import { sonnerHealthcheck } from './healthchecks/sonner';
 import { tabs2Healthcheck } from './healthchecks/tabs-2';
+import { tooltip2Healthcheck } from './healthchecks/tooltip-2';
 import { versionHealthcheck } from './healthchecks/version';
 import type { HealthcheckGeneratorSchema } from './schema';
 import { jsonReport, printReport } from './utils/reporter';
+import { isRewriteReleased } from './utils/rewrite-files';
 import { runHealthcheck } from './utils/runner';
+import { upgradeMessage } from './utils/upgrade-message';
 
 export async function healthcheckGenerator(tree: Tree, options: HealthcheckGeneratorSchema & { angularCli?: boolean }) {
 	logger.info('Running healthchecks...');
 
 	const healthchecks: Healthcheck[] = [
 		versionHealthcheck,
+		floatingUiHealthcheck,
 		brainImportsHealthcheck,
 		coreImportsHealthcheck,
 		helmIconHealthcheck,
@@ -93,6 +99,8 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		cnHealthcheck,
 		popover2Healthcheck,
 		hoverCard2Healthcheck,
+		tooltip2Healthcheck,
+		removedNames2Healthcheck,
 		menus2Healthcheck,
 		resizable2Healthcheck,
 		tabs2Healthcheck,
@@ -111,6 +119,7 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 	const reports: HealthcheckReport[] = [];
 	const fixed = new Set<string>();
 
+	const startedReleased = isRewriteReleased(tree);
 	const importAlias = await getImportAlias(tree, options.angularCli);
 
 	for (const healthcheck of healthchecks) {
@@ -119,7 +128,11 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		reports.push(report);
 	}
 
-	for (const report of reports) {
+	// the version fix runs last: every check looked at the versions from before it, and its fix must see the same
+	const isVersion = ({ healthcheck }: HealthcheckReport) => healthcheck === versionHealthcheck;
+	const inFixOrder = [...reports.filter((report) => !isVersion(report)), ...reports.filter(isVersion)];
+
+	for (const report of inFixOrder) {
 		if (report.status !== HealthcheckStatus.Failure || !report.fixable || !isHealthcheckFixable(report.healthcheck)) {
 			continue;
 		}
@@ -137,6 +150,12 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		if (fix && (await report.healthcheck.fix(tree, { angularCli: options.angularCli, importAlias }))) {
 			fixed.add(report.name);
 		}
+	}
+
+	if (!startedReleased && isRewriteReleased(tree)) {
+		const dependencies = reports.find(isVersion);
+		if (dependencies) dependencies.reason = upgradeMessage(options.angularCli ?? false);
+		logger.warn(upgradeMessage(options.angularCli ?? false));
 	}
 
 	if (options.json) {
