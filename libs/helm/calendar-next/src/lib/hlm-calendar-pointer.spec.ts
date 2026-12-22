@@ -54,4 +54,22 @@ describe('a mouse press on a day outside the shown month', () => {
 		await screen.findByRole('grid', { name: 'July 2026' });
 		await vi.waitFor(() => expect(screen.getByRole('button', { name: /^Wednesday, July 1, 2026/ })).toHaveFocus());
 	});
+
+	it.each([
+		{ asked: 'August 2026', month: new Date(2026, 7, 1), day: 'Saturday, August 15, 2026' },
+		{ asked: 'July 2026', month: new Date(2026, 6, 1), day: 'Saturday, July 4, 2026' },
+	])(
+		'keeps focus on a day when the parent shows $asked before the press is finished',
+		async ({ asked, month, day }) => {
+			const shown = signal(today);
+			await render(`<hlm-calendar [month]="shown()" [today]="today" />`, {
+				imports: [...HlmCalendarImports],
+				componentProperties: { shown, today },
+			});
+			screen.getByRole('button', { name: 'Saturday, July 4, 2026' }).focus();
+			shown.set(month);
+			await screen.findByRole('grid', { name: asked });
+			await vi.waitFor(() => expect(screen.getByRole('button', { name: day })).toHaveFocus());
+		},
+	);
 });

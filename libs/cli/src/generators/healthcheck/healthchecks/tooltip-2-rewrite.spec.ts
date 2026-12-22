@@ -282,6 +282,7 @@ describe('the rewrite of the 1.x tooltip', () => {
 
 	it.each([
 		['provideBrnTooltipDefaultOptions({ showDelay: 300 })', false],
+		["provideBrnTooltipDefaultOptions({ 'showDelay': 300 })", false],
 		['provideBrnTooltipDefaultOptions(options)', false],
 		["provideBrnTooltipDefaultOptions({ position: 'right' })", true],
 		['provideHlmTooltipConfig({ delay: 300 })', false],

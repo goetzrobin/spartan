@@ -1,0 +1,18 @@
+import { InjectionToken } from '@angular/core';
+import type { BrnCalendarDateDisabled } from '@spartan-ng/brain/calendar-next';
+import type { BrnDatePickerFormat, BrnDatePickerParse } from './brn-date-picker-config';
+import type { BrnDatePickerOutOfRange } from './model/brn-date-picker-text-model';
+
+export interface BrnDatePickerOptions<D> {
+	closeOnSelect(): boolean;
+	openOnClick(): boolean;
+	outOfRange(): BrnDatePickerOutOfRange;
+	displayFormat(): BrnDatePickerFormat<D>;
+	editFormat(): BrnDatePickerFormat<D>;
+	parse(): BrnDatePickerParse<D>;
+	min(): D | undefined;
+	max(): D | undefined;
+	dateDisabled(): BrnCalendarDateDisabled<D> | undefined;
+}
+
+export const BRN_DATE_PICKER_OPTIONS = new InjectionToken<BrnDatePickerOptions<unknown>>('BrnDatePickerOptions');

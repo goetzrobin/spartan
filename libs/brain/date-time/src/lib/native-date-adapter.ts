@@ -1,3 +1,4 @@
+import { brnIsoDay } from '@spartan-ng/brain/core/pure';
 import type { BrnDateAdapter, BrnDateUnits, BrnDuration } from './date-adapter';
 
 const YEARS_PER_GREGORIAN_CYCLE = 400;
@@ -149,6 +150,24 @@ export class BrnNativeDateAdapter implements BrnDateAdapter<Date> {
 	 */
 	getMonth(date: Date): number {
 		return date.getMonth();
+	}
+	/**
+	 * Get the number of months in the year of the date.
+	 */
+	monthsInYear(_date: Date): number {
+		return 12;
+	}
+
+	/**
+	 * Get the Gregorian day as YYYY-MM-DD.
+	 */
+	getIsoDay(date: Date): string | null {
+		if (Number.isNaN(date.getTime())) return null;
+		return brnIsoDay(date.getFullYear(), date.getMonth() + 1, date.getDate());
+	}
+
+	supportedDates(): null {
+		return null;
 	}
 
 	/**
