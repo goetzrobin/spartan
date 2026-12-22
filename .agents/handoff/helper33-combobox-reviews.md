@@ -1139,3 +1139,74 @@ No blockers.
 - I ran no tests, type check, lint, ratchet or parity script, as instructed. Compilation and behaviour are judged from reading only.
 - I did not check whether each `covered` trace is backed by a real test.
 - I did not review main's engine work (hover-nested, press policy, drawer) beyond what touches these events.
+
+# Review of 39693969b and e185c7682 (fresh agent, unedited)
+
+explicit-state: changes needed
+
+I read the code only and ran nothing. Closed comboboxes look correct. An open popup breaks when the root id changes.
+
+## Findings
+
+**1. BLOCKER: changing the root `[id]` while the popup is open detaches the popup from its trigger** (item 3, untrue event)
+`libs/brain/combobox-next/src/lib/brn-combobox.ts:260-263`
+
+The new loop renames the input and the trigger in one synchronous pass. Both are registered as triggers with the same popover handle. The handle collects renames until a microtask. It sends `trigger-renamed` only when `changes === 1` (`popover-next/src/lib/brn-popover-handle.ts:145-162`). Here there are two changes, so it sends `trigger-recycled, kept: false`, although no element was reused for another row. `brnRecycleTrigger` (`model/brn-popover-rename.ts:127`) then replaces the owner with `programOwner(null, null, <old id>)`.
+
+- **Input inside the popup, opened by its trigger, no `[anchor]` or registered anchor part** (the shape of `PopupInputHost`):
+  - **The popup hides.** `positioningAnchor()` returns null and the old trigger id is no longer registered, so `brn-popover-positioning.ts:126-132` sets `data-anchor-hidden`. Helm maps that to `invisible` (`hlm-combobox-content.ts:11`). `aria-expanded` stays `true`.
+  - **Tab goes to the wrong place.** The owner's trigger is now null, so `triggerElement(null)` returns the first registered trigger (`brn-popover-registry.ts:117-121`). Inputs are renamed first, so that is the popup's own input. Tab out is therefore computed from the input, not the trigger, which undoes what the test commit pins.
+- **Input beside the trigger, opened by clicking the trigger:** the popup stays placed, because it anchors to the input. The next trigger click does not close it. The removed id differs from the new trigger id, so `model/brn-popover-press.ts:109-131` treats the press as a handover and requests `open: true`. The in-popup case takes the same path.
+- **Same failure when the input's and the trigger's own `[id]` change in one pass** (`PartIdHost`, if open). It does not happen when only one id changes, for example when the input has its own fixed id.
+
+Before this commit the ids went stale, but the open popup kept its owner.
+
+_Hidden state:_ whether several renames are one combobox being renamed or a list reusing its elements. The handle guesses this from a count.
+_Explicit form:_ engine change needed. The handle needs a rename that states its meaning, such as one batch of `{from, to}` pairs for the same elements, which sends a true `trigger-renamed` for the active one. Do not work around it with rename order or delays.
+
+**2. SHOULD FIX: the open-popup test passes with finding 1 present**
+`libs/brain/combobox-next/src/lib/brn-combobox-root-id.spec.ts:106-121`
+
+"…and stays open" checks only the ids and `aria-expanded`, which reads `isOpen()`. Also assert:
+
+- the positioner has no `data-anchor-hidden`;
+- a trigger click closes the popup;
+- Tab lands after the trigger.
+
+Add the beside-trigger case, opened by its trigger. No test covers an id that is unset (`undefined`).
+
+**3. NOTE: the last sentence of the migration step is loose for helm**
+`libs/cli/src/generators/healthcheck/migrations/combobox-1x.json:84`
+
+"An `id` on the input itself keeps working" holds for the brain inputs and `hlmComboboxChipInput`. In 1.x, `<hlm-combobox-input>` takes `inputId`; a plain `id` stays on the wrapper. The existing `<hlm-combobox-input>` row says this, so point to it or limit the sentence.
+
+The rest of the row is accurate. No 1.x root, single or multiple, brain or helm, declares an `id` input, so the id stays on the root. The generated docs row matches the JSON.
+
+## Cases checked by reading, no fault found
+
+- **Lifecycle:** inputs are set before `ngOnChanges`, so `controlId()` is current when the loop runs. A rename before registration is a no-op, and `ngOnInit` then registers the current id.
+- **Static id:** the null `attr.id` host binding removes the root's copy. Helm forwards `id` to `BrnCombobox`.
+- **Unset id:** falls back to the generated or derived id.
+- **Other id holders:** the hidden input's id is computed from `controlId()`. List and popup ids do not depend on the root id. Chips hold none.
+- **Labels and fields:** the form control re-registers its id and resolves its label again after render.
+
+## Checklist
+
+1. Stored state outside the model: none found. The new `inputs` list uses `brnProgram`.
+2. Re-derived modes: none found in the diff. The count in `brn-popover-handle.ts:150-161` is existing code this change now reaches.
+3. Untrue events: finding 1.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state kind or event type.
+6. Coordination outside a model: none found beyond finding 1.
+7. Ratchet: none found. No file under `tools/` changed, and no disable, allowlist or weakened test was added.
+
+## Not verified
+
+- Finding 1 is traced through source, not reproduced in a browser.
+- Tests, lint, types, `pnpm ratchet` and the migration-docs check were not run, as instructed.
+- Server rendering of the removed root id, and Base UI parity against its source.
+
+## Answer (helper33)
+
+Finding 1 is reproduced in a browser (three red tests). The next commit takes the changed `[id]` out; the engine case is
+with helper30. Finding 2: the tests are parked in `helper33-combobox-tests/`. Finding 3: fixed.

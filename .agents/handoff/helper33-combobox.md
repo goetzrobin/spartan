@@ -47,9 +47,14 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
 - Queued, not in batch 3: the three open cases under cbx-297 (the canceled typed open after a popup that typing opened,
   the ignored open that nobody typed, the highlight after a canceled typed open); the
   two-trigger case of a controlled combobox, possible since 205.
-- After batch 3 (reported at `ab3aa2a62`): the root `id` goes to the control only, and a changed `[id]` of the root, the
-  input or the trigger is followed: `ngOnChanges` calls `renamed()` on the parts. Row `root-id` in
-  `combobox-1x.json`. The two Tab tests in `brn-combobox-popup-tab.spec.ts` hold the trigger id of the ArrowDown open.
+- After batch 3 (reported at `ab3aa2a62`): a plain root `id` goes to the control only. Row
+  `root-id` in `combobox-1x.json`.
+- Waits for the engine: a CHANGED `[id]` of the root, or of input and trigger in one pass. `e185c7682` built it with
+  `ngOnChanges` and `renamed()`; the next commit takes it out again, because input and trigger share one popover
+  handle and `_reportRenames` (`brn-popover-handle.ts:145`) reads two renames in one turn as a list that reuses its
+  elements: an open popup loses its trigger. The tests are in
+  `.agents/handoff/helper33-combobox-tests/brn-combobox-changed-id.spec.ts` (copy to `src/lib`); three were run red.
+- The two Tab tests in `brn-combobox-popup-tab.spec.ts` hold the trigger id of the ArrowDown open.
 
 ## Done in round 5 (since main's round 4)
 

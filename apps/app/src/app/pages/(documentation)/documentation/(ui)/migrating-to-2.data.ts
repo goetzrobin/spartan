@@ -1285,7 +1285,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'An `id` on the combobox root becomes the id of the control: the input, or the trigger when the input is inside the popup',
 				by: 'agent',
 				note: 'A `<label for>` with that id finds the control, as in Base UI. The root element itself has no id.',
-				step: 'Where a style, a script or a test finds the root element by its id, use a class or a `data-` attribute on the root instead. An `id` on the input itself keeps working.',
+				step: 'Where a style, a script or a test finds the root element by its id, use a class or a `data-` attribute on the root instead. An `id` on `brnComboboxInput` keeps working; for `<hlm-combobox-input>` see its own row.',
 			},
 			{
 				id: 'close-on-trigger-click-removed',

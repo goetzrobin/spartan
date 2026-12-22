@@ -1,12 +1,9 @@
 import {
-	DestroyRef,
 	Directive,
 	ElementRef,
 	InjectionToken,
-	type OnChanges,
 	type OnDestroy,
 	type OnInit,
-	type SimpleChanges,
 	booleanAttribute,
 	computed,
 	inject,
@@ -29,7 +26,6 @@ import {
 	brnComboboxPressHighlighted,
 } from './brn-combobox-keys';
 import { brnComboboxHearAnswer } from './brn-combobox-open-answer';
-import { BrnComboboxPartsRegistry } from './brn-combobox-parts-registry';
 import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
 import type { BrnComboboxInputPlacement, BrnComboboxPressResult } from './model/brn-combobox-model';
@@ -93,7 +89,7 @@ function brnComboboxInputField(): BrnFieldRef | null {
 		'(click)': 'onClick($event)',
 	},
 })
-export class BrnComboboxInput implements OnChanges, OnInit, OnDestroy {
+export class BrnComboboxInput implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
@@ -113,12 +109,12 @@ export class BrnComboboxInput implements OnChanges, OnInit, OnDestroy {
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _chips = inject(BrnComboboxChips, { optional: true });
 	private readonly _placement = injectInputPlacement();
-	public readonly element: BrnComboboxTextField = inject<ElementRef<BrnComboboxTextField>>(ElementRef).nativeElement;
-	protected readonly _plain = this.element.tagName === 'INPUT';
+	private readonly _element: BrnComboboxTextField = inject<ElementRef<BrnComboboxTextField>>(ElementRef).nativeElement;
+	protected readonly _plain = this._element.tagName === 'INPUT';
 	protected readonly _aria = computed(() => this._plain || this._popover.isOpen());
 	protected readonly _fieldState = this._placement !== 'in-popup';
 	private readonly _cell = new BrnPopoverTriggerCell({
-		element: this.element,
+		element: this._element,
 		disabled: () => this._disabled(),
 		payload: () => undefined,
 		closeDelay: () => 0,
@@ -144,21 +140,9 @@ export class BrnComboboxInput implements OnChanges, OnInit, OnDestroy {
 		return highlighted === null || highlighted.element.id === '' ? null : highlighted.element.id;
 	});
 
-	constructor() {
-		inject(DestroyRef).onDestroy(inject(BrnComboboxPartsRegistry).inputs.register(this));
-	}
-
-	ngOnChanges(changes: SimpleChanges<BrnComboboxInput>): void {
-		if (changes.id?.firstChange === false) this.renamed();
-	}
-
 	ngOnInit(): void {
 		this._store.send({ type: 'input-registered', placement: this._placement });
 		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));
-	}
-
-	public renamed(): void {
-		this._cell.rename(toBrnTriggerId(this._ownId()));
 	}
 
 	ngOnDestroy(): void {
@@ -168,7 +152,7 @@ export class BrnComboboxInput implements OnChanges, OnInit, OnDestroy {
 	protected onInput(event: Event): void {
 		const result = this._store.send({
 			type: 'input-edited',
-			value: this.element.value,
+			value: this._element.value,
 			typed: typedInput(event),
 			composing: event instanceof InputEvent && event.isComposing,
 			cause: event,
@@ -177,16 +161,16 @@ export class BrnComboboxInput implements OnChanges, OnInit, OnDestroy {
 	}
 
 	protected onCompositionEnd(event: Event): void {
-		this._requested(this._store.send({ type: 'composition-ended', value: this.element.value, cause: event }), event);
+		this._requested(this._store.send({ type: 'composition-ended', value: this._element.value, cause: event }), event);
 	}
 
 	protected onKeyDown(event: Event): void {
 		if (!(event instanceof KeyboardEvent)) return;
-		const press = brnComboboxKeyPress(event, this.element);
+		const press = brnComboboxKeyPress(event, this._element);
 		const result = this._store.send({
 			type: 'key-pressed',
 			press,
-			direction: brnTextDirectionOf(this.element),
+			direction: brnTextDirectionOf(this._element),
 			chips: this._chips === null ? { kind: 'outside' } : { kind: 'inside', count: this._store.chips().length },
 			cause: event,
 		});
