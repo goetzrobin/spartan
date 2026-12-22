@@ -63,9 +63,12 @@ apply. This file holds what changed since.
 - `hoverFocus: 'none' | 'taken'` on the open state says whether a hover open took the focus (behaviour
   member `hoverOpenFocus: 'initial'`). It is set once, when the popover opens, and `brnHoldsFocus` reads
   it: focus-out closes such a popup, the trigger's guards and Tab work, replaced content gets the focus.
-- A popover that opens again after a suspension is an open by its parent (`model/brn-popover-resume.ts`):
-  owned by the program, pinned, with the initial focus. It does not remember a hovered trigger. An
-  attempt to remember it (6365efed) had a stale case for every order of leaving, pressing and disabling.
+- A popover that the suspension itself closed opens again as an open by its parent
+  (`model/brn-popover-resume.ts`): owned by the program, pinned, with the initial focus. A popover that
+  its parent had closed (`open` false) keeps the hover that owned it, with or without a suspension in
+  between, as before this branch. a8acb8188 had dropped that hover; the ninth review found it. Compared
+  with a9ed8f12 over all orders of 28 events up to nine deep, the only difference left is the end of a
+  suspension with `open` true, which now opens.
 
 ## Open bug
 
@@ -123,7 +126,7 @@ the brain config they are skipped without a word.
 12. Reopening during the exit (`open` false then true, or the end of a suspension), older than this branch:
     with several triggers and no trigger id the popup jumps to the first trigger, and `by: { kind: 'prop',
 keeps }` remembers a hovered trigger although the pointer left or the trigger is gone. Round 6 tried
-    "stay at the trigger" three times and took it out again (reviews 5 to 8 in `helper30-engine-reviews/`).
+    "stay at the trigger" three times and took it out again (reviews 5 to 9 in `helper30-engine-reviews/`).
     A design must answer these orders first, each with a table row:
     - the trigger is removed or renamed during the exit, or in the same render that opens it again;
     - `ownerRemoved: 'close'` must not close what the parent just opened;
