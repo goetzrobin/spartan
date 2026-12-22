@@ -80,6 +80,7 @@ describe('BrnSlider inverted', () => {
 		['horizontal', 'ltr', { ArrowRight: 19, ArrowLeft: 21, ArrowUp: 21, ArrowDown: 19 }],
 		['horizontal', 'rtl', { ArrowRight: 21, ArrowLeft: 19, ArrowUp: 21, ArrowDown: 19 }],
 		['vertical', 'ltr', { ArrowRight: 21, ArrowLeft: 19, ArrowUp: 19, ArrowDown: 21 }],
+		['vertical', 'rtl', { ArrowRight: 19, ArrowLeft: 21, ArrowUp: 19, ArrowDown: 21 }],
 	] as const)('flips the arrow keys along the slider only (%s, %s)', async (orientation, dir, expected) => {
 		for (const [key, value] of Object.entries({ ...expected, PageUp: 30, PageDown: 10, Home: 0, End: 100 })) {
 			const { host, fixture } = await rendered({ orientation, dir });

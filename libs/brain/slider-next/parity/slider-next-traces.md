@@ -26,16 +26,17 @@ the aria attributes.
 
 ## The model
 
-`src/lib/model/`: the state is `live` (the thumbs in DOM order with their measured width and height, the control's, whether a
-label part is rendered and its custom id, the active and the last used thumb, the gesture and the open question) or `destroyed`. The gesture is `idle` or
+`src/lib/model/`: the state is `live` (the thumbs in DOM order with their measured width and height and whether each is disabled, the control's, whether a
+label part is rendered and its custom id, the active and the last used thumb, how many presses there were, the gesture and the open question) or `destroyed`. The gesture is `idle` or
 `pressed` (its number, the press input, thumb index, the grab, inset size, the values at the press, the last applied value and its
 reason). The press input owns the ids: `pointer` and `touch-pending` have the pointer, `touch-tracked` the pointer and
 the finger, `touch-started` (with the count of its moves, 0 to 2) and `touch-dragged` the finger of a touch that no
-accepted `pointerdown` came before. The grab is `thumb` (with the offset of the pointer from its middle) or `range`
+accepted `pointerdown` came before. The grab is `thumb` (with the offset of the pointer from its middle, or none
+after a press on the track) or `range`
 (with the value under the pointer at the press, `rangeDrag`). `rangeDrag` is `none` (default), `range` (the indicator moves all thumbs) or
 `only` (so do the thumbs and the keys, and the track does nothing). A range with a disabled thumb
 does not move, by pointer, key or native input; a plain drag that pushes a disabled neighbour is unchanged. The question is `quiet` or `asking` (the proposal that `valueChangeDetails` announced and whether it was
-canceled). The value itself is the form control's, passed in the context, so no fact is stored twice. Events are what the
+canceled). The value itself is the form control's, passed in the context, so no value is stored twice. Events are what the
 directives observe (`control-pressed`, `pointer-moved`, `pointer-released`, `pointer-cancelled`, `control-touched`, `touch-moved`, `touch-ended`, `thumb-key-pressed`,
 `thumb-input-changed`, `thumb-focused`, `thumb-blurred`, `thumb-disabled-changed`, `thumb-registered`,
 `thumb-unregistered`, `thumb-resized`, `control-resized`, `label-registered`, `label-unregistered`, `label-clicked`,

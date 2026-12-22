@@ -14,7 +14,7 @@ import type {
 } from './brn-slider-model';
 import { brnSliderLength } from './brn-slider-model';
 import { brnSliderClamp, brnSliderIsArray, brnSliderKeepsDistance, brnSliderRoundToStep } from './brn-slider-numbers';
-import { brnSliderHoldOf, brnSliderShifted, brnSliderSomeDisabled } from './brn-slider-range';
+import { brnSliderHoldOf, brnSliderInSteps, brnSliderShifted, brnSliderSomeDisabled } from './brn-slider-range';
 
 interface BrnSliderPlace {
 	readonly point: BrnPx;
@@ -48,7 +48,11 @@ function finger(gesture: Pressed, context: BrnSliderContext, at: BrnSliderPlace)
 	switch (grab.kind) {
 		case 'range': {
 			if (pressedValues.length !== values.length) return null;
-			const value = brnSliderShifted(pressedValues, rawValueAt(insetSize, at, context) - grab.from, context);
+			const value = brnSliderShifted(
+				pressedValues,
+				brnSliderInSteps(rawValueAt(insetSize, at, context) - grab.from, context),
+				context,
+			);
 			return { value, thumbIndex, swapped: false };
 		}
 		case 'thumb': {

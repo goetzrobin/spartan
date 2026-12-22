@@ -47,11 +47,14 @@ export function brnSliderHoldOf(
 	}
 }
 
+export function brnSliderInSteps(by: number, context: BrnSliderContext): number {
+	return Math.round(by / context.step) * context.step;
+}
+
 export function brnSliderShifted(values: readonly number[], by: number, context: BrnSliderContext): readonly number[] {
-	const { min, max, step } = context;
+	const { min, max } = context;
 	const lowest = min - Math.min(...values);
 	const highest = max - Math.max(...values);
-	const delta = Number.isFinite(by) ? Math.round(by / step) * step : by;
-	const kept = brnSliderClamp(delta, lowest, highest);
+	const kept = brnSliderClamp(by, lowest, highest);
 	return values.map((value) => brnSliderFixed(value + kept));
 }

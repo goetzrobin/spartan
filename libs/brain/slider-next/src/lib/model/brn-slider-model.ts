@@ -152,7 +152,7 @@ export type BrnSliderEvent<Cause> =
 			readonly index: number;
 			readonly value: number;
 	  }
-	| { readonly type: 'thumb-disabled-changed'; readonly index: number; readonly disabled: boolean }
+	| { readonly type: 'thumb-disabled-changed'; readonly id: string; readonly disabled: boolean }
 	| { readonly type: 'disabled-changed'; readonly disabled: boolean }
 	| { readonly type: 'thumb-focused'; readonly index: number }
 	| { readonly type: 'thumb-blurred'; readonly index: number }

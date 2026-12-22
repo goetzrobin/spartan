@@ -163,7 +163,7 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 
 	ngOnChanges(changes: SimpleChanges<BrnSliderThumb>): void {
 		if (changes.disabledInput === undefined || changes.disabledInput.firstChange) return;
-		this._slider.send({ type: 'thumb-disabled-changed', index: untracked(this.index), disabled: this.disabledInput() });
+		this._slider.send({ type: 'thumb-disabled-changed', id: untracked(this.thumbId), disabled: this.disabledInput() });
 	}
 
 	private _keyPressed(event: KeyboardEvent): void {

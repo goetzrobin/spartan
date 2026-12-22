@@ -71,6 +71,36 @@ describe('BrnSlider rangeDrag', () => {
 		expect(host.changes).toEqual([expected]);
 	});
 
+	it.each([
+		['PageUp', [40, 60]],
+		['PageDown', [20, 40]],
+	])('moves every thumb by the large step with %s when a step is larger', async (key, expected) => {
+		const { host } = await renderSlider((h) => {
+			h.defaultValue.set([30, 50]);
+			h.thumbCount.set(2);
+			h.step.set(25);
+			h.rangeDrag.set('only');
+		});
+		thumbInput(1).focus();
+		fireEvent.keyDown(thumbInput(1), { key });
+		expect(host.changes).toEqual([expected]);
+	});
+
+	it('knows which thumb was enabled while there were fewer values than thumbs', async () => {
+		const { host, update } = await renderSlider((h) => {
+			h.value.set([20]);
+			h.thumbCount.set(2);
+			h.disabledThumbs.set([1]);
+			h.rangeDrag.set('range');
+		});
+		host.disabledThumbs.set([]);
+		await update();
+		host.value.set([20, 60]);
+		await update();
+		drag(indicator(), 40, 50);
+		expect(host.changes).toEqual([[30, 70]]);
+	});
+
 	it('moves one thumb with a key when the range only drags by its range part', async () => {
 		const { host } = await rendered('range');
 		thumbInput(1).focus();

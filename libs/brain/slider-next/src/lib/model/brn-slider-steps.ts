@@ -109,10 +109,18 @@ function unregistered<Cause>(state: Live, id: string): BrnSliderStep<Cause> {
 	};
 }
 
-function thumbDisabled<Cause>(state: Live, index: number, disabled: boolean): BrnSliderStep<Cause> {
+function thumbDisabled<Cause>(
+	state: Live,
+	id: string,
+	disabled: boolean,
+	context: BrnSliderContext,
+): BrnSliderStep<Cause> {
+	const position = state.thumbs.findIndex((thumb) => thumb.id === id);
+	if (position === -1) return brnSliderIgnored(state);
+	const index = context.values.length > 1 ? position : 0;
 	const lost = disabled && state.active === index;
-	if (!lost && (state.thumbs[index]?.disabled ?? disabled) === disabled) return brnSliderIgnored(state);
-	const thumbs = state.thumbs.map((thumb, at) => (at === index ? { ...thumb, disabled } : thumb));
+	if (!lost && state.thumbs[position]?.disabled === disabled) return brnSliderIgnored(state);
+	const thumbs = state.thumbs.map((thumb) => (thumb.id === id ? { ...thumb, disabled } : thumb));
 	return {
 		state: { ...state, thumbs, active: lost ? null : state.active },
 		commands: lost ? [{ type: 'release-focus' }] : [],
@@ -211,7 +219,7 @@ function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSlid
 			};
 		}
 		case 'thumb-disabled-changed': {
-			return thumbDisabled(state, event.index, event.disabled);
+			return thumbDisabled(state, event.id, event.disabled, context);
 		}
 		case 'disabled-changed': {
 			return brnSliderDisabled(state, event.disabled);
