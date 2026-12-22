@@ -1783,6 +1783,129 @@ The "leaves … to a person" tests check `fixable: false` and unchanged files. T
 - The items listed as out of scope.
 ```
 
+## Second review by the same agent of 69971db9, unedited
+
+HIGH 1, MEDIUM 1 and MEDIUM 2 are handled in `044a376a`. Open: a select without a 1.x part in its own template file, whose
+options are in another component, keeps its placeholder and gets no portal, without a report; an expression that writes
+`multiple` is not seen; prose that names `<hlm-select>` in a file with a 1.x select leaves the file by hand.
+
+```text
+# Second review by the same agent: 69971db9
+
+**Verdict: request changes.**
+
+Most of the first review is closed, and my inputs now give the right result or a named report. But the commit adds one silent loss of code: a `placeholder` whose value has a `${}` expression is rewritten with spaces. It also lets a fix break tests without reporting them, in the collapsible check as well as the select check.
+
+Paths are relative to `libs/cli/src/generators/`. In the inputs:
+- `T` = `<hlm-select-trigger><hlm-select-value /></hlm-select-trigger>`
+- `C` = `<hlm-select-content><hlm-option value="1">One</hlm-option></hlm-select-content>`
+
+## New findings
+
+### HIGH 1. An expression in a placeholder is deleted (regression, ran)
+
+`migrate-brn-select/convert-select.ts:64`
+
+`stringsOf` now blanks the `${}` expressions out of a template literal. `movePlaceholder` copies the attribute from that blanked text, and the original is removed.
+
+| Input in a story | Result on the value |
+|---|---|
+| `<brn-select placeholder="${args.placeholder}">` + T + C | `placeholder="                   "` |
+| `<hlm-select placeholder="${args.placeholder}">` + T + C | same |
+| `<brn-select class="x" placeholder="Pick a ${NAME}">` + T + C | `placeholder="Pick a        "` |
+| `<brn-select [placeholder]="${JSON.stringify(p)}">` + T + C | `[placeholder]="                    "` |
+
+The check offers the fix, the user's expression is gone, and the second run has no issues. Before this commit the `<brn-select>` forms were left by hand. The `<hlm-select>` form kept the expression, on the wrong element.
+
+Expected: copy the attribute from the original text, and add a test with an expression in the placeholder.
+
+### MEDIUM 1. A test that relies on a shared module or array is broken and not reported (regression, ran)
+
+`healthcheck/utils/brain-parts-served.ts:147-148`
+
+The comment says that no other file depends on a string in a test. That is true, but the test can depend on the other files. A test that cannot be converted no longer keeps the shared code on brain, so the parts it uses disappear. The function is shared, so the collapsible check is affected too.
+
+- **Collapsible:** `shared.ts` is a module, or `export const SHARED = [BrnCollapsibleImports] as const`. `a.spec.ts` renders `<div brnCollapsible><button brnCollapsibleTrigger></button></div>` with it. The shared file now gets `HlmCollapsibleImports`, the spec stays, and the second run has no issues.
+- **Select:** the same with `<div brnSelect></div>` in the spec. The second run has no issues.
+
+Before, both shared files were left and reported. An unknown attribute on a `div` compiles, so only a failing assertion shows the problem.
+
+In my toggle example (a module and a `brnToggle` in a spec) nothing changed.
+
+Expected: ignore a test only when its strings are pieces of a template. A test with a whole brain part should still count, or at least be reported.
+
+### MEDIUM 2. On brain 2.x the advice contradicts another check (new, ran)
+
+`healthcheck/healthchecks/brn-select.ts:18`
+
+The new message says to write `<hlm-select-multiple>`. On `^2.0.0` the check "Names 2.0 does not have" reports that element: "was removed in 2.0 … Fix: write `<hlm-select multiple>`". A person who follows the first message gets the second one.
+
+In the other direction, a file on `^2.0.0` with `<hlm-select multiple>`, as that second check advises, and one 1.x select next to it is now left by hand. `multiple` is in `GONE_FROM_ROOT` for every version. Before, the 1.x select was converted.
+
+Expected: one answer per brain version, for the message and for the list.
+
+### LOW
+
+- `convert-select.ts:99`: every string of a file with a 1.x part is now read. `const TITLE = 'Uses <hlm-select> here'` beside a normal component leaves the whole file by hand. Regression, ran.
+- `convert-select.ts:115`: inputs that come from an expression are not seen. `<brn-select ${args.multiple ? "multiple" : ""}>` is converted to a single select. It was by hand before. By reading, `argsToTemplate(args)` with such args has the same problem. Regression, ran for the first form.
+- `migrate-brn-select/generator.ts:17`: `<brn-select-value>` in an HTML comment or in JSDoc is reported on every run. It was reported before too, but the message now says that a template has such a select. Ran.
+- `brain-parts-served.ts:147`: test files with other names, such as `a.e2e.ts`, still block shared code. Ran.
+- `brn-select.ts:18`: the message does not cover two common causes, `*ngIf` on the content and a `placeholder` without a value. Read.
+
+## 1. The findings of the first review
+
+| Finding | State | Evidence |
+|---|---|---|
+| HIGH 1, not reported | **Closed** | All my inputs name the right file, including `c.html` in the module app and the `^2.0.0` cases |
+| HIGH 2, `${}` converted in part | **Closed for the reported inputs** | All four stories are converted whole. The fix causes the new HIGH 1 |
+| HIGH 3, `multiple`, `openChange` | **Closed** for written attributes | Plain and bound `multiple`, `[(open)]`, `(openChange)` and `[compareWith]` are left and named. See MEDIUM 2 for 2.x |
+| HIGH 4, trigger shows the value | **Answered as announced** | The line is in every finding that offers the fix, also for a module without a template. The conversion is unchanged |
+| MEDIUM 1, select without a 1.x part | **Partly closed** | Fixed within one `.ts` file, and strings joined with `+` are now left and named. Still open when that select is in its own `.html` file (`convert-select.ts:158`): no portal, `placeholder` on the root, no report |
+| MEDIUM 2, stray `<brn-select` string | **Closed** for `.spec`, `.test`, `.cy` and `.e2e-spec` | The module app is converted and the spec is named. The price is the new MEDIUM 1 |
+| MEDIUM 3, scroll buttons | **Closed** | The content gets `showScroll` |
+| LOW, placeholder without a value | **Open** | Still by hand, also for `placeholder=""`, but now named |
+| LOW, unreadable `ng-template` | **Closed** | Read only when the template has `hlmSelectPortal` |
+| LOW, portal on `ng-container` | **Closed** for `ng-container` | On another element, such as a `div`, it is still not seen (read) |
+| LOW, `#placeholder` | **Closed** | |
+| LOW, commented-out `<brn-select>` | **Closed** | Open for `<brn-select-…>`, see above |
+| LOW, `hlmSelectValue` template | **Open** | Kept as it is |
+| LOW, selectors in tests and styles | **Open** | |
+
+## 2. Did the commit break something?
+
+- **The 400 formatted templates:** all are converted, all parse, and none has an issue on the second run. The formatted variants of each template again have the same syntax tree. Only the 40 variants of the template with scroll buttons differ from the previous commit, because of `showScroll`.
+- **The 59 other inputs of the first review:** none gives a new parse error or a wrong conversion.
+- **`${}` in stories:** right in the class of the content, in the trigger, on the root, between options, and in a nested `items.map(...)` literal. Wrong in a placeholder (HIGH 1). An unquoted `[disabled]=${d}` is left and named.
+- **Tests as `.spec.ts`:** a piece of a template is named and blocks nothing. A test that uses a shared module or array can break (MEDIUM 1).
+- **Left without need:** the prose string and the 2.x `multiple` case above.
+
+## 3. Do the new tests prove it?
+
+Seven of my eight surviving mutations are now caught. The one that still survives is the `$` branch for a comment without an end.
+
+I added eight mutations for the new code. Two are caught: the count of closing tags, and `<brn-select-` in `needsPerson`. Six survive:
+
+| Surviving mutation | What is untested |
+|---|---|
+| `GONE_FROM_ROOT` reduced to `multiple` and `openChange` | `open`, `openedChange`, `compareWith`, `closeDelay` |
+| A reference such as `#open` counts as an input | The `kind !== 'ref'` check on the root |
+| Scroll buttons of any content count | Two selects, one with scroll buttons |
+| `showScroll` is added although it is there | A content that already has it |
+| Only `.spec.ts` counts as a test | `.test`, `.cy`, `.e2e-spec` |
+| The end of an expression is blanked one character shorter | The boundary of `${}` |
+
+No test has an expression inside a `placeholder`, which would have caught HIGH 1. None has a test file that needs a shared module, which would have caught MEDIUM 1.
+
+The existing tests pass: 200 in the select, collapsible and `code-of-1x` spec files.
+
+## Not checked
+
+- Runtime behaviour in a browser, and whether the broken specs in MEDIUM 1 really fail when run.
+- The full `nx g healthcheck` command with all checks in order, and `formatFiles` after the fix.
+- Lint, type check and build of the commit.
+- The items that were out of scope in the first review.
+```
+
 ## Next
 
 1. A decision about the second built app, see State.
