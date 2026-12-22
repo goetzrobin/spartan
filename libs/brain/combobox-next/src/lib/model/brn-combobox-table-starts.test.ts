@@ -36,6 +36,7 @@ export type Row =
 	| 'closed/awaiting-autofill'
 	| 'closed/items-rendering'
 	| 'open/items-rendering'
+	| 'closing/items-rendering'
 	| 'closed/autofill-unlisted';
 
 const ARROW_DOWN: Event = {
@@ -85,11 +86,13 @@ export const starts: Record<Row, State> = {
 	'closed/autofill-unlisted': after(listed(single('Banana')), [AUTOFILLED]),
 	'closed/items-rendering': after(listed(single('Banana')), [LIST_RENDERED, AUTOFILLED, APPLE_CHANGED]),
 	'open/items-rendering': after(open, [LIST_RENDERED, AUTOFILLED, APPLE_CHANGED]),
+	'closing/items-rendering': after(open, [LIST_RENDERED, AUTOFILLED, APPLE_CHANGED, { type: 'popup-closed' }]),
 	destroyed: { kind: 'destroyed' },
 };
 
 export function rowOf(state: State): Row {
 	if (state.kind === 'open' && state.list === 'rendering') return 'open/items-rendering';
+	if (state.kind === 'closing' && state.list === 'rendering') return 'closing/items-rendering';
 	if (state.kind === 'closed' && state.list === 'rendering') return 'closed/items-rendering';
 	if (state.kind === 'closed' && state.autofill.kind === 'awaiting') {
 		return state.list === 'rendered' ? 'closed/awaiting-autofill' : 'closed/autofill-unlisted';

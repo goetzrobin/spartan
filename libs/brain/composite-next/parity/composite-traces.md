@@ -96,14 +96,14 @@ Every upstream test is one trace, in file order, under its file and describe blo
     `[highlightedIndex]` with `(highlightedIndexChange)`. The input points the highlight; the root also moves on its own and reports it, as an Angular two-way binding does.
 13. `cmp-13` **uncontrolled mode** (browser)
 14. `cmp-14` **uses an active item explicit index as the initial highlighted index** (browser)
-15. `cmp-148` **ignores focus and arrow keys from children portaled outside the root** (browser; gap)
-    New upstream in v1.10.0 (#6070). An input rendered by the root but portaled to `document.body` keeps its caret on ArrowRight and the tab stop does not move. No test of the rewrite places a portaled element under the root.
+15. `cmp-148` **ignores focus and arrow keys from children portaled outside the root** (browser)
+    New upstream in v1.10.0 (#6070). An input rendered by the root but portaled to `document.body` keeps its caret on ArrowRight and the tab stop does not move. Ported in `brn-composite-base-ui-root.spec.ts` with an input the host moves to `document.body`: Angular's events follow the DOM, so the root never sees them.
 16. `cmp-15` **keeps native input behavior when the native target differs from the synthetic target** (browser)
 17. `cmp-16` **sets default prevention to $prevented for $key with $orientation orientation** (browser)
 18. `cmp-17` **updates the order of items** (browser)
 19. `cmp-18` **updates the order of items when their containers are reordered** (browser)
-20. `cmp-149` **scrolls the active item into view on mount when the root is not positioned** (browser; gap)
-    New upstream in v1.10.0 (#6526). The scroll root is not positioned and the items sit in a positioned wrapper, so the item's `offsetParent` is the wrapper, not the root. Ours: "scrolls to the active item when the list first renders" uses a positioned root, so it does not prove this.
+20. `cmp-149` **scrolls the active item into view on mount when the root is not positioned** (browser)
+    New upstream in v1.10.0 (#6526). The scroll root is not positioned and the items sit in a positioned wrapper, so the item's `offsetParent` is the wrapper, not the root. Ported in `brn-composite-base-ui-root.spec.ts`. The offset is measured as Base UI's `getLayoutOffset` does (`internals/composite/composite.ts:112-131`): both `offsetParent` chains, borders included, less what the scrollers in between have scrolled.
 
 ### list › Home and End keys
 

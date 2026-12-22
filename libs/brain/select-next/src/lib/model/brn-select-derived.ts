@@ -38,15 +38,16 @@ export function brnSelectCurrentValue<Key, Value, List, Mark, Part>(
 export function brnSelectHighlightedKey<Key, Value, List, Mark, Part>(
 	state: BrnSelectState<Key, Value, List, Mark, Part>,
 ): Key | null {
-	if (state.kind !== 'open') return null;
-	return state.highlight.kind === 'item' ? state.highlight.key : null;
-}
-
-export function brnSelectHighlightedIndex<Key, Value, List, Mark, Part>(
-	state: BrnSelectState<Key, Value, List, Mark, Part>,
-): number {
-	if (state.kind !== 'open') return -1;
-	return state.highlight.kind === 'item' ? state.highlight.index : -1;
+	switch (state.kind) {
+		case 'closed':
+		case 'destroyed': {
+			return null;
+		}
+		case 'closing':
+		case 'open': {
+			return state.highlight.kind === 'item' ? state.highlight.key : null;
+		}
+	}
 }
 
 export function brnSelectAnchor<Key, Value, List, Mark, Part>(

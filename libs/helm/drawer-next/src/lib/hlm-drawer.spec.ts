@@ -32,6 +32,22 @@ class DrawerHost {
 	imports: [HlmDrawerImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
+		<hlm-drawer [initialFocus]="initialFocus()">
+			<button hlmDrawerTrigger data-testid="trigger">Open Drawer</button>
+			<hlm-drawer-content *hlmDrawerPortal data-testid="content">
+				<input data-testid="field" aria-label="Name" />
+			</hlm-drawer-content>
+		</hlm-drawer>
+	`,
+})
+class FocusDrawerHost {
+	public readonly initialFocus = signal<boolean | undefined>(undefined);
+}
+
+@Component({
+	imports: [HlmDrawerImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
 		<hlm-drawer swipeDirection="down">
 			<button hlmDrawerTrigger data-testid="outer-trigger">Open Drawer</button>
 			<hlm-drawer-content *hlmDrawerPortal data-testid="outer">
@@ -145,6 +161,19 @@ describe('HlmDrawer', () => {
 		expect(overlays()).toHaveLength(0);
 		expect(fixture.componentInstance.opens).toEqual([true, false]);
 		expect(document.activeElement).toBe(get('trigger'));
+	});
+
+	it.each([
+		{ initialFocus: undefined, focused: () => popup('content') },
+		{ initialFocus: true, focused: () => get('field') },
+	])('moves focus into the drawer when it opens (initialFocus: $initialFocus)', async ({ initialFocus, focused }) => {
+		fixture.destroy();
+		const drawer = TestBed.createComponent(FocusDrawerHost);
+		drawer.componentInstance.initialFocus.set(initialFocus);
+		await settle(drawer);
+		await press(drawer, 'trigger');
+		expect(focused()).toHaveFocus();
+		drawer.destroy();
 	});
 
 	it('renders the swipe handle before the content only when showSwipeHandle is set', async () => {

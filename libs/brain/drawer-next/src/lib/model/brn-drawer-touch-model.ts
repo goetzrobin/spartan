@@ -1,6 +1,11 @@
 import type { BrnPointerType } from '@spartan-ng/brain/core/pure';
 import type { BrnDrawerPoint } from './brn-drawer-gesture';
-import type { BrnDrawerPointerSample, BrnDrawerSwipeDirection, BrnDrawerSwipeSource } from './brn-drawer-model';
+import type {
+	BrnDrawerPointerSample,
+	BrnDrawerSwipeBaseline,
+	BrnDrawerSwipeDirection,
+	BrnDrawerSwipeSource,
+} from './brn-drawer-model';
 
 export type BrnDrawerTouchScroll = 'no-scroller' | 'scroller-in-control' | 'scroller-yielded';
 
@@ -76,7 +81,7 @@ interface BrnDrawerTouchSwipeSample {
 export type BrnDrawerTouchReleaseCause = 'tracked-touch-ended' | 'other-touch-ended' | 'touch-cancelled';
 
 export type BrnDrawerTouchCommand =
-	| ({ readonly type: 'press-swipe' } & BrnDrawerTouchSwipeSample)
+	| ({ readonly type: 'press-swipe'; readonly baseline: BrnDrawerSwipeBaseline } & BrnDrawerTouchSwipeSample)
 	| ({ readonly type: 'drive-swipe' } & BrnDrawerTouchSwipeSample)
 	| ({ readonly type: 'release-swipe'; readonly cause: BrnDrawerTouchReleaseCause } & BrnDrawerTouchSwipeSample)
 	| { readonly type: 'cancel-swipe'; readonly source: BrnDrawerSwipeSource };
