@@ -968,3 +968,99 @@ The main case works. "an" typed, popup closing, "ch" typed, open canceled: the l
 
 I changed nothing in the repository. The scripts are in `/tmp/claude-0/s/227023184015/scratchpad/review-refused` (`/tmp/claude-0/s/227023184015/scratchpad/review-refused/run.ts` is the sequence file).
 ```
+
+## Review of `61f90dc56` and `dbdee091b`
+
+````text
+```text
+explicit-state: changes needed
+```
+
+0 blockers, 3 "should fix", 3 notes. All behaviour findings are in `61f90dc56`. `dbdee091b` changes no behaviour and I found nothing wrong in it.
+
+I read both diffs and the files they touch. I bundled the pure model at HEAD and at `dedb6338f` (the version before the fix) and ran event sequences through both. I also searched HEAD exhaustively, up to 8 steps deep, against a small oracle I wrote from the Base UI source. The oracle covers single select with uncontrolled text, for the visible list and the text only.
+
+With the input in the popup, the only mismatches come from finding 2. With the input beside the trigger, finding 1 also shows up.
+
+Paths are under `/home/user/spartan/libs/brain/combobox-next/src/lib/`.
+
+## Findings
+
+**1. `model/brn-combobox-closing-text.ts:31-34`, fed by `:78-91` and `:109-115`. A canceled typed open after a popup that was itself opened by typing no longer goes back to the frozen list. Regression in `61f90dc56`. Item 2. Should fix.**
+- **Hidden state:** "the user typed the text that opened this popup". The text is written while the state is still `closed`, which has no field for it. The popup then opens with `query: 'untouched'` and closes as `untouched { query: 'an' }`. `askedFrom` treats that as "nobody typed" and releases it before any answer.
+- **Scenario (run; input beside the trigger, uncontrolled text):**
+  1. Type "an" in the closed combobox. It opens with `[b]`.
+  2. Press Escape.
+  3. Type "ch" during the exit animation, and a listener cancels that open.
+
+  | Version | List after the cancel |
+  |---|---|
+  | HEAD | `closing "ch" [c] released-changed` |
+  | `dedb6338f` | `closing "ch" [b] untouched="an"` |
+  | Base UI, by its source | `[b]` |
+
+- **Why Base UI keeps `[b]`:** `setInputValue` sets `queryChangedAfterOpen` while the popup is closed (AriaCombobox.tsx:727). The close then stores `closeQuery = 'an'` (838-843), and the canceled open returns before releasing it (826).
+- **Reachable:** yes, by reading the directives. It needs no controlled input, only a listener that cancels a typed open. Opening by typing is the ordinary flow.
+- **Same hidden state, older symptom (run):** Banana selected, type "Banana" from closed, close, reopen during the exit. Ours lists `[b]`; the oracle lists everything.
+- **Controlled text behaves differently (run):** the parent's echo arrives after the open, so the close is `left`, not `untouched`.
+- **Explicit form:** give `closed` the same `query: untouched | changed` field, set by a typed edit and carried into `open`. The close then becomes `left` and the existing `asking` path handles it. Do not go back to restoring `untouched`; that brings back finding 2 of the last review.
+- **Missing test:** `brn-combobox-open-answer.spec.ts:87-94` only covers a popup opened without typing.
+
+**2. `model/brn-combobox-closing-text.ts:49`. A granted open that did not come from typing is ignored, so a later canceled one restores text Base UI has already released. Item 2. Should fix, or record the difference.**
+- **Hidden state:** "an open was already granted during this close". All four directives now send `open-granted`, but the model drops it unless the text is `asking`. The `closing/in-popup` table cell says `same`.
+- **Scenario (run; popup input, controlled `[open]`):**
+  1. Open, type "an", close.
+  2. Click the input. The open is not canceled, but the parent does not follow it.
+     - Ours: `"an" [b] left`.
+     - Base UI, by its source: `handleInterruptedReopen(false)` runs at once (832-835), so the text is `""` and every item is listed.
+  3. Type "ch", and a listener cancels. Ours shows `[b]`; the oracle shows `[c]`.
+- **Reachable:** yes, by reading, but only with a parent that ignores or delays the open. A parent that follows immediately gets the right result, because `popup-opened` clears the text.
+- **Age:** step 2 behaved the same in `dedb6338f`. What is new is that the event now arrives and is dropped.
+- **Explicit form:** let `open-granted` on `left` do what a reopen does (ask to clear, then release). It then needs to know whether typing asked; `asking` versus `left` already says that.
+- **Related gap:** `brn-combobox-trigger.ts:126` (the trigger's click) does not pass its answer on, so that fix would miss trigger clicks. The handoff note "every part that asks for an open hands the answer" (`.agents/handoff/helper33-combobox.md:39-40`) is not true for it either.
+
+**3. `model/brn-combobox-model.ts:51`. `released { query: 'untouched' }` can no longer occur. Items 2 and 5. Should fix (small).**
+- `released` is built in only two places (`brn-combobox-closing-text.ts:33` and `:50`), both with `'changed'`. No table row contains `released-untouched`.
+- **Dead code:** the `'untouched'` arm in `model/brn-combobox-query.ts:67-70`, and the choice in `brn-combobox-closing-text.ts:133-135`.
+- **Failing scenario:** none; users cannot reach it. The type permits a state that has no table row.
+- **Explicit form:** `{ kind: 'released' }`, with reopening returning `'changed'`.
+
+**4. `model/brn-combobox-open-answer.spec.ts:96-104`. The new test fixes a highlight rule that differs from Base UI's source. Note.**
+- **Scenario (run):** "an" typed, Banana hovered, close, type "ch", canceled. HEAD keeps Banana highlighted and reports nothing. `dedb6338f` dropped it and reported `none@-1`.
+- **Base UI, by its source:** `maybeOpenOnInput` calls `clearHighlight` after `setOpen` without checking for a cancel, when auto-highlight is off (ComboboxInput.tsx:235-239).
+- **Older, related (run, same in both versions):** type "ana" instead and let it open. Banana stays highlighted, so Enter should pick it, by reading `openKey`. Base UI's source clears that highlight too.
+- **Reachable:** yes, by reading. This partly reverses finding 6 of the last review, which had not established what Base UI does. Decide which rule is wanted and record it.
+
+**5. `brn-combobox-open-answer.ts:14-16`. `no-request` leaves the model in `asking`. Note.**
+- **Hidden state:** "the question was never answered". `asking` would then wait for the next unrelated answer.
+- **Reachable:** I found no way. The popover's `closed` and `closing` states always produce a request for `owner-open`. `open` does not, but the combobox has then already left `closing`. I did not fully trace a suspended popover.
+
+**6. Browser coverage. Note.** The only new browser test covers the trigger's arrow key. Nothing in a browser covers a canceled typed open with text that really changes, which is where finding 1 shows.
+
+## Checklist
+
+1. **Stored state outside the model:** none found.
+2. **Re-derived modes:** findings 1, 2 and 3.
+3. **Untrue events:** none found. `open-granted` and `open-refused` are sent only with the matching answer from `popover.send`. After `dbdee091b`, each directive sends `owner-open` itself, to its own popover, with a literal type. `BrnComboboxOutsideEvent` stays `never`.
+4. **Intercepted outputs:** none found. The code reads the return value of `send` and does not subscribe or cancel.
+5. **Undecided pairs:** no missing pair found. `open-granted` has a cell in the table files, `asking` has its own row, and there is no `default:` or optional field. Finding 3 is an unreachable variant.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. Neither commit touches `tools/`, and I saw no new `eslint-disable`.
+
+## Fixed since the last review
+
+- A later refusal no longer undoes an earlier granted typing request.
+- Text typed after a truly untouched close stays live when its open is refused.
+- A canceled arrow key on the trigger is forgotten.
+- An answer that arrives while the combobox is `open` no longer changes the text or re-settles the list.
+
+## Could not verify
+
+- Every Base UI result comes from reading the v1.10.0 source or from my oracle, not from running Base UI. The oracle has no highlight, multiple selection, composition or controlled text.
+- Reachability comes from reading the directives and the popover code. Nothing ran in a browser.
+- I ran no vitest, Playwright, typecheck, lint, commitlint, ratchet or parity, so I cannot say the new specs pass.
+- I read the large table diffs only in part.
+- Composition (IME) had only a spot check. After an untouched close, a composition whose open is granted but not followed keeps the frozen query, whereas Base UI's source follows the live text. That is a possible small difference I did not pursue.
+
+I changed nothing in the repository. The scripts are in `/tmp/claude-0/s/227023184015/scratchpad/review-asking`: `/tmp/claude-0/s/227023184015/scratchpad/review-asking/sim.ts` is the oracle comparison and `/tmp/claude-0/s/227023184015/scratchpad/review-asking/one.ts` holds the sequences for findings 1 and 2.
+````

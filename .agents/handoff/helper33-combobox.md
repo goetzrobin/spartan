@@ -168,10 +168,14 @@ controlled open state", ...); replace a note only when its trace closes. Known b
 2. helper30's two-trigger case: `.agents/handoff/helper30-engine-tests/brn-combobox-two-triggers.spec.ts` on
    `claude/helper30-engine`. A controlled combobox has to give its parent a trigger id. After that branch
    lands, commit the two Tab tests for a popup opened with ArrowDown.
-3. The open Base UI traces by upstream file, then ng-primitives, then 1.x.
-4. `brn-combobox-item.ts` must not work out a link press from `href` (held until the engine's `press` commit is
+3. The rest of the last review (`61f90dc56`, in the reviews file), recorded under cbx-297. All need an open that a
+   listener cancels or the parent ignores, during the close animation: give `closed` the same `query` field as
+   `open`; let `open-granted` release a `left` text whoever asked, the trigger click included; drop
+   `released { query }`, which is always `changed`; decide the highlight rule after a canceled typed open.
+4. The open Base UI traces by upstream file, then ng-primitives, then 1.x.
+5. `brn-combobox-item.ts` must not work out a link press from `href` (held until the engine's `press` commit is
    on main).
-5. Narrow `BrnComboboxCloseReason` after autocomplete-next has adopted `BrnComboboxPressRequest`; the lead
+6. Narrow `BrnComboboxCloseReason` after autocomplete-next has adopted `BrnComboboxPressRequest`; the lead
    sequences it. Then delete the `close` / `item-press` branch in `brn-combobox-input.ts`.
 
 Triggers and chips register with their nearest combobox too (`brn-combobox-parts-registry.ts`) and are read in page order.
