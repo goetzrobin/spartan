@@ -26360,6 +26360,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnSliderThumbCollision | undefined",
           },
           {
+            "name": "rangeDrag",
+            "required": false,
+            "type": "BrnSliderRangeDrag | undefined",
+          },
+          {
+            "name": "inverted",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
             "name": "dir",
             "required": false,
             "type": "BrnTextDirection | undefined",
@@ -26572,6 +26582,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "thumbCollisionBehavior",
             "required": false,
             "type": "BrnSliderThumbCollision | undefined",
+          },
+          {
+            "name": "rangeDrag",
+            "required": false,
+            "type": "BrnSliderRangeDrag | undefined",
+          },
+          {
+            "name": "inverted",
+            "required": false,
+            "type": "boolean | undefined",
           },
           {
             "name": "format",
