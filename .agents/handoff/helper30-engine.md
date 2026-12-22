@@ -207,11 +207,13 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     command can depend on an earlier one (mount, then focus).
 24. helper32 builds the rename of triggers whose root id changed, after this branch is on main. In the same
     unit: two or more renames in one go are taken for a reused list, and an open popover loses its trigger.
-25. From helper33, the lead decides on priority:
-    - `announce-opened` carries only `by`. Combobox needs the reason of the request that was granted, also when
-      a controlled parent answers it, and none when the parent opened without a request;
-    - a close that a controlled parent refuses is not announced. Base UI clears the combobox input on the close
-      request (cbx-452).
+25. From helper33:
+    - an open request that a listener canceled: nothing to build. `popover.send(...)` returns the decision,
+      `kind: 'refused'` for a canceled request (`model/brn-popover-decision.ts`). Combobox reads it (cbx-297);
+    - open, not urgent: the engine announces no close REQUEST. Base UI clears the combobox input when a close is
+      requested and not canceled, also when a controlled parent keeps the popup open (cbx-452,
+      `ComboboxRoot.test.tsx`, "unfreezes filtering when a controlled open ignores the close request"). Name
+      the owner's decision of 2026-12-20 on declined opens beside it. Design note to the lead first.
 26. From the review of the last two pieces of pull request 205 (`pr-205-unreviewed-pieces-8953d4e70.txt`), no
     blocker:
     - 2.1, first: `hover-nested` in `leaving` is ignored for every `returnsTo`. For `following` (opened by
