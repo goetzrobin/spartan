@@ -113,12 +113,18 @@ export function injectBrnCalendarSettings(inputs: BrnCalendarConfigInputs): BrnC
 	};
 }
 
+const YEAR_SIDES: Record<BrnCalendarYearKey, { readonly side: string; readonly month: string }> = {
+	yearsBefore: { side: 'before', month: 'startMonth' },
+	yearsAfter: { side: 'after', month: 'endMonth' },
+};
+
 function wholeYears(name: BrnCalendarYearKey, years: number): number {
 	if (Number.isInteger(years)) return years;
+	const { side, month } = YEAR_SIDES[name];
 	throw new Error(
 		`BrnCalendar: ${name} must be a whole number, got ${years}. ` +
-			'The year select lists that many years beside this year. ' +
-			`Fix: set \`${name}\` to a whole number such as 10.`,
+			`The year select lists that many years ${side} the year of today. ` +
+			`Fix: set \`${name}\` to a whole number such as 10, or set \`${month}\`, whose year then ends the list on that side.`,
 	);
 }
 
