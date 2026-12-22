@@ -64,10 +64,7 @@ describe('calendar selection', () => {
 					end: null,
 				},
 			);
-			expect(brnCalendarSelectionValue(brnCalendarSelectionOf(range, day('2026-05-15')))).toEqual({
-				start: null,
-				end: null,
-			});
+			expect(brnCalendarSelectionValue(brnCalendarSelectionOf(range, day('2026-05-15')))).toBeNull();
 		});
 
 		it('reads a range once as empty, started or complete', () => {
@@ -196,6 +193,13 @@ describe('calendar selection', () => {
 				true,
 			);
 			expect(brnCalendarValuesEqual(dates, { start: noon, end: null }, { start: noon, end: noon })).toBe(false);
+		});
+
+		it('takes null and a range without dates for the same value', () => {
+			expect(brnCalendarValuesEqual(dates, null, { start: null, end: null })).toBe(true);
+			expect(brnCalendarValuesEqual(dates, { start: null, end: null }, null)).toBe(true);
+			expect(brnCalendarValuesEqual(dates, { start: day('2026-05-15'), end: null }, null)).toBe(false);
+			expect(brnCalendarValuesEqual(dates, { start: null, end: null }, [])).toBe(false);
 		});
 
 		it('is filled by a date, a non-empty list or a range with an end set', () => {

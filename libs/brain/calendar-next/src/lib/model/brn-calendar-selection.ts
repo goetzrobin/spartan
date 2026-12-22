@@ -45,7 +45,7 @@ export function brnCalendarSelectionValue<D>(selection: BrnCalendarSelection<D>)
 			return selection.value;
 		}
 		case 'range': {
-			return brnCalendarRangeOf(selection.value);
+			return selection.value.kind === 'empty' ? null : brnCalendarRangeOf(selection.value);
 		}
 	}
 }
@@ -173,6 +173,10 @@ export function brnCalendarValueFilled<D>(value: BrnCalendarValue<D>): boolean {
 	return value !== null;
 }
 
+function withoutEmptyRange<D>(value: BrnCalendarValue<D>): BrnCalendarValue<D> {
+	return isRange(value) && !brnCalendarValueFilled(value) ? null : value;
+}
+
 export type BrnCalendarSameDates<D> = (a: D, b: D) => boolean;
 
 function sameOrBothNull<D>(same: BrnCalendarSameDates<D>, a: D | null, b: D | null): boolean {
@@ -181,9 +185,11 @@ function sameOrBothNull<D>(same: BrnCalendarSameDates<D>, a: D | null, b: D | nu
 
 export function brnCalendarValuesMatch<D>(
 	same: BrnCalendarSameDates<D>,
-	a: BrnCalendarValue<D>,
-	b: BrnCalendarValue<D>,
+	first: BrnCalendarValue<D>,
+	second: BrnCalendarValue<D>,
 ): boolean {
+	const a = withoutEmptyRange(first);
+	const b = withoutEmptyRange(second);
 	if (isList(a) || isList(b)) {
 		return (
 			isList(a) &&

@@ -27,6 +27,16 @@
 			"note": "1.x clamped the focused day and then showed its month, so the result was usually the same; 2.0 decides the shown month first and moves the focused day with it. 1.x did nothing when the day it aimed at was rejected by dateDisabled; 2.0 takes the nearest enabled day of the month, and does nothing only when the month has none."
 		},
 		{
+			"id": "calendar-range-value",
+			"kind": "input",
+			"lib": "both",
+			"from": "startDate and endDate on the range calendar, two models of one date each",
+			"to": "value on the calendar with mode=\"range\": { start, end }, or null for an empty range",
+			"by": "agent",
+			"step": "Bind value and valueChange in place of the two models. Read value?.start and value?.end, because the value is null while no date is selected.",
+			"note": "null is what Validators.required takes as empty. The calendar never gives { start: null, end: null }, but takes it from the app as an empty range. A range with a start and no end counts as filled."
+		},
+		{
 			"id": "calendar-range-one-day-clear",
 			"kind": "behaviour",
 			"lib": "both",
