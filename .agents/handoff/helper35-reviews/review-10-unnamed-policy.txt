@@ -1,0 +1,34 @@
+explicit-state: pass
+
+Scope: `git show 523a5d3ff -- libs`: five files, all under `libs/brain/popover-next/src/lib/`, each read in full. Paths below are relative to that directory and lines are as of that commit.
+
+Not run, because of the read-only limits: `pnpm ratchet --only explicitState --report`, typecheck, lint and tests. Item 7 is therefore answered from the diff, not from a fresh count.
+
+## Findings
+
+None under the seven checklist items.
+
+One remark outside the checklist. It does not affect the verdict.
+
+- `model/brn-popover-outside-press.ts:5`, `note`. `'unnamed'` says that the component did not choose; it does not say what the overlay does.
+  - What it does is decided in `model/brn-overlay-press-policy.ts:37`: drag without a backdrop, intentional with one.
+  - The type is exported (`src/index.ts:71`) and has no value for drag. `BrnPressPolicies` only allows `intentional` and `sloppy`.
+  - Concrete case: a component that needs drag on purpose can only return `'unnamed'` or leave `outsidePress` out. If the default changes later, that component changes with it and no type error shows it. This is the ambiguity the commit removes for `by-backdrop`, in a smaller form.
+  - Nothing goes wrong today, because no library names a policy.
+  - Possible form: name the value for its behaviour, for example `'drag-by-backdrop'`, and keep `brn-popover-behavior.ts:76` as the one place that makes it the default. The other defaults in that class already name a behaviour (`'owner-leave'`, `'ends-hover'`, `'cover-on-touch'`).
+
+## Claims checked
+
+- "No library names it yet, so no overlay behaves differently" holds. A search of `libs` and `apps` at this commit finds no `outsidePress` in any behavior source passed to `behavior.use({...})`. The only component value is the fallback at `brn-popover-behavior.ts:76`, and it gives the same result as before: `brnDragPressPolicy(cover)`.
+- The app setting still wins over the component. `brnAppPressPolicies` (`model/brn-popover-outside-press.ts:7-9`) returns the same values as the removed switch for `intentional`, `sloppy` and a per-pointer object.
+- The removed `brnOutsidePressPolicies` has no remaining reference in `libs`, `apps` or `tools/ratchet`, and `src/index.ts` did not export it.
+
+## Checklist
+
+1. Stored state outside the model: none found. The diff adds no field, container, timer, signal or effect. `brn-popover-behavior.ts:76` changes only a returned literal. The mutable `_source` at line 46 was there before and is not touched.
+2. Re-derived modes: none found. `model/brn-overlay-press-policy.ts:36-38` tests one value at a time. The diff removes the compound condition `setting === 'component' && component === 'by-backdrop'`, which hid whether the component had named a policy, and makes that an explicit value.
+3. Untrue events: none found. The diff sends no event and changes no event type.
+4. Intercepted outputs: none found. The diff does not touch `openChange`, `openChangeDetails` or `openChangeComplete`.
+5. Undecided pairs: none found. The diff adds no state kind, event type, `default:` branch or optional field. `'unnamed'` is a policy value, not a state kind or event, so it needs no transition-table entry. `model/brn-overlay-press-policy.spec.ts:37` and `:41-50` cover `'unnamed'` and `'by-backdrop'`, each with and without a backdrop.
+6. Coordination outside a model: none found. The policy is resolved per overlay by a pure function in `model/`, and nothing is decided across instances.
+7. Ratchet: none found. The commit changes no file under `tools/`, so no baseline or allowlist moved, and it adds no `eslint-disable`. No test is weakened: the seven rows in `model/brn-popover-outside-press.spec.ts:7-15` are unchanged and now go through `brnRegisteredPressPolicy`, the function the runner calls. The one changed assertion, `model/brn-overlay-press-policy.spec.ts:37`, follows the renamed default, and a new test covers `by-backdrop`.

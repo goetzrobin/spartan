@@ -1,5 +1,10 @@
 import { Directive, inject } from '@angular/core';
-import { BrnPopover, provideBrnPopoverFamily, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
+import {
+	BrnPopover,
+	brnDragOutsidePress,
+	provideBrnPopoverFamily,
+	provideBrnPopoverInstantRule,
+} from '@spartan-ng/brain/popover-next';
 
 @Directive({
 	selector: '[brnHoverCard],brn-hover-card',
@@ -39,6 +44,7 @@ export class BrnHoverCard {
 	constructor() {
 		this._popover.parts.inline.enable();
 		this._popover.behavior.use({
+			outsidePress: brnDragOutsidePress,
 			ownerChanged: (change) => {
 				this._popover.parts.inline.ownerChanged(change);
 			},

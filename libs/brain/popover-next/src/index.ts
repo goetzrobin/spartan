@@ -47,6 +47,7 @@ export {
 	type BrnPopoverPositionKey,
 	type InjectBrnPopoverConfig,
 } from './lib/inject-brn-popover';
+export { brnDragOutsidePress } from './lib/model/brn-overlay-press-policy';
 export { BRN_FINAL_FOCUS_TRIGGER } from './lib/model/brn-popover-context';
 export type { BrnFocusable, BrnPressedControl } from './lib/model/brn-popover-focus-model';
 export type {
@@ -68,7 +69,12 @@ export type {
 	BrnReleaseTiming,
 	BrnTriggerPress,
 } from './lib/model/brn-popover-model';
-export type { BrnComponentOutsidePress, BrnOutsidePressSetting } from './lib/model/brn-popover-outside-press';
+export type {
+	BrnNamedOutsidePress,
+	BrnOutsidePressScene,
+	BrnOutsidePressSetting,
+	BrnOverlayPressPolicy,
+} from './lib/model/brn-popover-outside-press';
 export type { BrnPopoverBubbles, BrnPopoverFinalFocus } from './lib/model/brn-popover-step-model';
 export type { BrnTriggerRenamedBy } from './lib/model/brn-popover-trigger-cell';
 export { brnPressedControlOn } from './lib/overlay-tree/brn-overlay-press';

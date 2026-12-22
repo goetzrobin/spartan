@@ -17,7 +17,7 @@ import type {
 	BrnTriggerFocused,
 	BrnTriggerPress,
 } from './model/brn-popover-model';
-import type { BrnComponentOutsidePress } from './model/brn-popover-outside-press';
+import type { BrnNamedOutsidePress, BrnOutsidePressScene } from './model/brn-popover-outside-press';
 import type { BrnPopoverOwnerChange } from './model/brn-popover-owner-change';
 import type { BrnPopoverBubbles, BrnPopoverFinalFocus } from './model/brn-popover-step-model';
 
@@ -49,7 +49,7 @@ export type BrnPopoverBehaviorContext = Pick<
 export interface BrnPopoverBehavior {
 	closeOnEscape(): boolean;
 	closeOnOutsidePress(): boolean;
-	outsidePress(): BrnComponentOutsidePress;
+	outsidePress(scene: BrnOutsidePressScene): BrnNamedOutsidePress;
 	closeWatcher(): boolean;
 	ignoresAdded(): boolean;
 	closeOnFocusOut(): boolean;
@@ -81,3 +81,9 @@ export interface BrnPopoverBehavior {
 }
 
 export type { BrnInitialEntry } from './model/brn-popover-entering';
+
+export type BrnNamedPopoverBehavior = Partial<BrnPopoverBehavior> & Pick<BrnPopoverBehavior, 'outsidePress'>;
+
+export type BrnAddedPopoverBehavior = Omit<Partial<BrnPopoverBehavior>, 'outsidePress'> & {
+	readonly outsidePress?: never;
+};
