@@ -48,6 +48,7 @@ export class BrnDrawerSwipeEvents {
 		brnDrawerClearsSelection(popup);
 		this._drawer.send({
 			type: 'swipe-pressed',
+			baseline: 'first-move',
 			source: brnDrawerPointerSource(event),
 			pointer: brnDrawerPointerSample(event),
 		});

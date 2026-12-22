@@ -1,4 +1,4 @@
-import type { BrnActivationDirection, BrnMs, BrnPx } from '@spartan-ng/brain/core/pure';
+import { type BrnActivationDirection, type BrnMs, type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
 
 export interface BrnDrawerPoint {
 	readonly x: BrnPx;
@@ -37,6 +37,8 @@ export const BRN_DRAWER_MIN_VELOCITY_DURATION = 50;
 export const BRN_DRAWER_MIN_RELEASE_VELOCITY_DURATION = 4;
 export const BRN_DRAWER_MAX_RELEASE_VELOCITY_AGE = 80;
 export const BRN_DRAWER_MIN_VELOCITY_SAMPLE_DISTANCE = 1;
+
+export const BRN_DRAWER_NO_OFFSET: BrnDrawerPoint = { x: brnPx(0), y: brnPx(0) };
 
 const STILL: BrnDrawerVelocity = { x: 0, y: 0 };
 
@@ -77,6 +79,42 @@ export function brnDrawerAttribute(direction: BrnActivationDirection, x: number,
 		return 'cross-axis';
 	}
 	return along >= BRN_DRAWER_AXIS_LOCK_SLOP ? 'drawer-axis' : 'unattributed';
+}
+
+export function brnDrawerDragToward(
+	direction: BrnActivationDirection,
+	snaps: boolean,
+	offset: BrnDrawerPoint,
+): BrnActivationDirection | null {
+	const horizontal = Math.abs(offset.x) >= Math.abs(offset.y);
+	const sideways = offset.x > 0 ? 'right' : 'left';
+	const upright = offset.y > 0 ? 'down' : 'up';
+	const along = horizontal ? sideways : upright;
+	const bothWays = snaps && !horizontal && (direction === 'down' || direction === 'up');
+	return bothWays || along === direction ? along : null;
+}
+
+export function brnDrawerDragOffset(
+	direction: BrnActivationDirection,
+	snaps: boolean,
+	offset: BrnDrawerPoint,
+): BrnDrawerPoint {
+	const damped = (delta: BrnPx, allowed: boolean): BrnPx =>
+		allowed ? delta : brnPx(Math.sign(delta) * Math.sqrt(Math.abs(delta)));
+	switch (direction) {
+		case 'down': {
+			return { x: brnPx(0), y: damped(offset.y, snaps || offset.y > 0) };
+		}
+		case 'up': {
+			return { x: brnPx(0), y: damped(offset.y, snaps || offset.y < 0) };
+		}
+		case 'right': {
+			return { x: damped(offset.x, offset.x > 0), y: brnPx(0) };
+		}
+		case 'left': {
+			return { x: damped(offset.x, offset.x < 0), y: brnPx(0) };
+		}
+	}
 }
 
 function trackKind(from: BrnDrawerPoint, to: BrnDrawerPoint): BrnDrawerTrackKind {

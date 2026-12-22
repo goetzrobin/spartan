@@ -6925,7 +6925,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hiddenInputFocusable",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "multiple",
@@ -6950,22 +6950,22 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "highlightItemOnHover",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "keepHighlight",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "loopFocus",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "openOnInputClick",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "limit",
@@ -7046,6 +7046,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "defaultOpen",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
           },
           {
             "name": "side",
@@ -7383,7 +7388,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hiddenInputFocusable",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "multiple",
@@ -7408,22 +7413,22 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "highlightItemOnHover",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "keepHighlight",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "loopFocus",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "openOnInputClick",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "limit",
@@ -7504,6 +7509,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "defaultOpen",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
           },
           {
             "name": "side",
@@ -11347,6 +11357,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "brnDrawer",
         "inputs": [
           {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
+          },
+          {
             "name": "swipeDirection",
             "required": false,
             "type": "BrnDrawerSwipeDirection",
@@ -11380,11 +11395,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeOnEscape",
             "required": false,
             "type": "boolean | undefined",
-          },
-          {
-            "name": "initialFocus",
-            "required": false,
-            "type": "BrnInitialFocus",
           },
           {
             "name": "dialogRole",
@@ -11664,6 +11674,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "initialFocus",
+            "required": false,
+            "type": "BrnInitialFocus | undefined",
+          },
+          {
             "name": "swipeDirection",
             "required": false,
             "type": "BrnDrawerSwipeDirection",
@@ -11697,11 +11712,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "closeOnEscape",
             "required": false,
             "type": "boolean | undefined",
-          },
-          {
-            "name": "initialFocus",
-            "required": false,
-            "type": "BrnInitialFocus",
           },
           {
             "name": "dialogRole",
@@ -17151,6 +17161,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "number | undefined",
           },
+          {
+            "name": "releasedRoom",
+            "required": false,
+            "type": "BrnMessageScrollerReleasedRoom | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -17296,6 +17311,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "scrollMargin",
             "required": false,
             "type": "number | undefined",
+          },
+          {
+            "name": "releasedRoom",
+            "required": false,
+            "type": "BrnMessageScrollerReleasedRoom | undefined",
           },
         ],
         "models": [],

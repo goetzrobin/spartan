@@ -1,0 +1,60 @@
+explicit-state: changes needed
+
+I judged the current files at HEAD (0549abd9), read only. The six earlier findings are fixed. There are no blockers, but two "should fix" items and two notes remain. **All four come from code that predates this unit, and I missed them in my first pass.** The first two sit on the paths you asked me to check. "Ours" results come from running the model in a node one-off; the Base UI side is from reading its source.
+
+All paths are under `/home/user/spartan/libs/brain/drawer-next/src/lib/`.
+
+## Remaining findings
+
+**1. should fix: a dismissal by travel alone also clears the snap point**
+- **Where:** `model/brn-drawer-steps.ts:126-140` (`cleared`) and `restored` in `model/brn-drawer-step-helpers.ts`. Checklist item 2.
+- **Hidden state:** "whether this dismissal changed the snap point". It is guessed from `snapPoints === null` and `context.snapPoints.length`.
+- **Base UI:** when `onRelease` returns `undefined`, `setActiveSnapPoint(null)` is never called and `pendingSwipeCloseSnapPointRef` stays unset. This covers a horizontal drawer with snap points, and a vertical one whose snap points are all invalid.
+- **Ours:** direction right, `['100px']`, dragged 120px of 200px emits `swipe-dismissed: null` before `request-swipe-close`. This has three effects:
+  - The app gets an extra `snapPointChange(null)`.
+  - Cancelling that change blocks the close (`brnDrawerDecided`).
+  - A refused close emits an extra `swipe-refused`.
+- **Fix:** make the decision explicit, for example `{ kind: 'dismiss', scalar, snap: 'cleared' | 'kept' }`, with `releaseByThreshold` returning `kept`. In `BrnDrawerDismissal`, replace `restore` with `{ kind: 'kept' } | { kind: 'cleared', restore }`, and let `restored` emit only for `cleared`. The reset to the default on close stays, because Base UI does that too. Test the commands for right + snap points, both when the close is accepted and when it is refused. `drw-168` checks only `opens`.
+
+**2. should fix: progress is wrong when there is no snap point range, and the parent report now depends on it**
+- **Where:** `model/brn-drawer-derived.ts:128-131` (`base + along`), read by `brnDrawerParentReport` at `model/brn-drawer-step-helpers.ts:77-81`.
+- **When:** a horizontal drawer with snap points, or a vertical one with a single usable snap point.
+- **Base UI:** `snapPointRange` is null, so it uses the hook's raw progress: travel / size, without the snap offset. Ours adds the snap offset, which for a horizontal drawer is a height added to a width.
+
+| Case (200x200 popup, `['100px']`) | Ours | Base UI |
+|---|---|---|
+| Right, first move, no travel | progress 0.5 | 0 |
+| Right, to 30 and back to 0 | 0.5, still `reported` | 0, report ended |
+| Down, to 30 and back to 0 | 0.5, still `reported` | 0, report ended |
+
+- **Effect:** backdrop, indent and parent jump to 0.5 on the first move, and the parent keeps `data-nested-drawer-swiping` at zero travel.
+- **Fix:** without a range, compute progress from `state.offset` alone, clamped to 0..1, with no `base` and no snap damping. For a horizontal drawer that is the whole fix. For a vertical drawer with one snap point, Base UI measures along the direction the drag first took. An upward drag therefore also has progress, and a drifting drag has 0. To match that, store the direction on `swiping` (for example `toward: 'dismiss' | 'expand'`), or record the difference in `parity/drawer-traces.md`. Add the three rows above to `brn-drawer-parent-report.spec.ts`.
+
+**3. note: `releaseByThreshold` differs from the hook's fallback in two edge cases**
+- **Where:** `model/brn-drawer-release.ts:89-93`.
+- **Reversal:** the hook skips the dismissal when `cancelledSwipeRef` is set. This matters only for a horizontal drawer with snap points. A drag whose first real move is 150px and then returns to 120px (threshold 100) is cancelled in Base UI and dismissed in ours.
+- **All snap points invalid, vertical drawer:** Base UI allows both directions, so an upward drag past the threshold also dismisses. If the drag was never attributed, its threshold is the 40px default, not half the popup.
+- **Fix:** record both as justified differences, or model the reversal as a field of `swiping`.
+
+**4. note: `STILL` is defined twice as a point**
+- **Where:** `model/brn-drawer-steps.ts:54` and `model/brn-drawer-derived.ts`.
+- **Fix:** export one from `brn-drawer-gesture.ts`.
+
+## What you asked me to check
+
+- **`brnDrawerParentReport`:** its logic matches `updateNestedSwipeActive` followed by `applySwipeProgress`. Progress <= 0 wins over the 10px mark, and between 0 and 10px the previous value stays. It is right without snap points and with two or more distinct vertical ones. Elsewhere its input is wrong (finding 2).
+- **Release with scalar null:** right. Base UI never calls `startSwipeRelease` on this path, so strength falls back to 1. A diagonal drag of 150px on a 200px popup now dismisses. The threshold comparison is strict, as upstream: 101 dismisses and 100 does not. Only the snap point side effect is off (finding 1).
+- **`BrnDrawerPress` / `BrnDrawerSwipe` split:** right. `pressed` no longer has `offset` or `parentReport`. The first move starts from `quiet`, and a release without a move uses a zero offset. No optional fields or casts were added.
+- **Other changes:** `brnDrawerSwiping` is now a type guard, the 10px constant has one definition, and the (0,0) rows are pinned.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: finding 1.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. The second commit adds no state kind or event type.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The explicit-state report has no drawer-next findings, no count is above its baseline, and the unit changes no ratchet file.
+
+**Changed tests in the second commit:** none weakened. `brn-drawer-measure.spec.ts` only drops an unused argument and keeps every expected value. The new tests are correct for the cases they cover.

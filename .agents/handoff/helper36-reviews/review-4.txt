@@ -1,0 +1,73 @@
+explicit-state: pass
+
+There are no explicit-state findings. There is one "should fix", a documentation claim outside the seven checklist items, and three notes.
+
+## Findings
+
+**1. should fix: the `drag-from-first-move` row is false for one kind of touch drag**
+- **Where:** `libs/cli/src/generators/healthcheck/migrations/drawer-1x.json:93-94`, and the same text in `apps/app/src/app/pages/(documentation)/documentation/(ui)/migrating-to-2.data.ts:1945`. This is outside the checklist (accuracy of the migration text).
+- **The claim:** "A drag is measured from the first move after the press, so a flick needs at least two moves to close the drawer".
+- **Where it holds:** mouse and pen (`brn-drawer-viewport.ts:51`, `baseline: 'first-move'`), and touch that does not start in a scroller.
+- **Where it fails:** a touch that starts in an overflowing scroller already at its swipe edge.
+  - `yielded()` in `libs/brain/drawer-next/src/lib/model/brn-drawer-touch.ts:113-115` presses with `baseline: 'press'` and the touchstart position as origin. The travel since the press is kept, and one move is enough.
+  - I ran the two models together with one 60px touchmove and then touchend. With a scroller: `pressed -> swiping -> dismissing`. Without one: `pressed -> drifting -> resting`.
+- **Upstream does the same:** in `useSwipeDismiss.ts` `handleMove`, `startFromPress` applies when `scrollTarget != null` ("keeps the travel since the press so quick flicks can dismiss"). The code is right; only the row is wrong.
+- **Fix, in both files:**
+  - `to`: "A drag is measured from the first move after the press, so a flick needs at least two moves to close the drawer. A touch drag that takes over from a scroller at its edge is still measured from the press."
+  - Limit the note's test advice the same way: "A test that swipes with one synthetic pointermove …" is fine as it stands, because it names pointermove.
+
+**2. note: the expected first-move distance is a bare number**
+- **Where:** `apps/ui-e2e/src/drawer-next/drawer-next.spec.ts:128`
+- `const firstMove = 4` depends on `drag()` (lines 47-54) splitting half the distance into 5 steps. Changing the steps there breaks this test without an obvious reason.
+- **Fix:** put the step count in a shared constant and compute it: `40 / 2 / DRAG_STEPS`.
+
+**3. note: the e2e flick now has a shorter measured time**
+- **Where:** `apps/ui-e2e/src/drawer-next/drawer-next.spec.ts:87`
+- The start time is now the first `pointermove`, no longer `pointerdown`. All events are dispatched synchronously. If the first move and the `pointerup` got the same `timeStamp`, `brnDrawerReleaseMotion` would give velocity 0 and the drawer would stay open.
+- I did not observe this. It could only make the test fail, never pass wrongly.
+- **Fix, if it ever shows up:** wait one animation frame between the first and the second move.
+
+**4. note: the handoff names a review file that is not there yet**
+- **Where:** `.agents/handoff/claude-helper36-sweep.md:36-38`
+- It says the full texts, including `review-4`, are in `helper36-reviews/`. That directory stops at `review-3.txt`.
+- **Fix:** add this review's text as `review-4.txt`.
+
+## Points you asked me to verify
+
+**`brnDrawerDragToward`:** unchanged. I compared the old and new expressions over all 4 directions, with and without snap points, for x and y from -4 to 4. That is 648 cases with 0 differences, including zero offsets and diagonals.
+
+**New transition-table rows:** they set up the states they name, and the cells are right. I ran the spec file outside vitest with a small stub: 290 checks passed, 0 failed.
+- **`pressed/from-press`:** has `baseline: 'press'`. It differs from `pressed` only at `swipe-moved`, which gives `swiping` instead of `drifting`. That is correct, because the 30px count from the press.
+- **`dismissing/kept`:**
+  - A 150px push to the right on a 200px wide popup passes the 100px threshold. `releaseByThreshold` then returns `snapPoint: 'kept'` although snap points exist.
+  - The `refused` cell proves the state: it emits nothing, while the cleared row emits a swipe change.
+  - The row builds with direction `right` and is then stepped with the `down` context. No cell in it reads the direction, so this is harmless.
+- **`awaiting-close/kept`:** the five cells that restore (`swipe-pressed`, `opened`, `hidden`, and both `open-input-frame-ended`) correctly drop the swipe emit. `closed` still emits the default snap point, because `dismissedFrom` does so whenever snap points are listed.
+
+**Changed tests:** no assertion is weakened.
+- **Drawer drag:** 40 became an exact 36. This matches upstream `handleMoveCore`, which resets the origin and start time on the first move when `trackDrag` is on.
+- **Drawer flick:** the added first move is needed for the same reason. The velocity path is still what closes the drawer.
+- **Questionnaire:**
+  - The three titles match the test page.
+  - A skipped item's inputs really have no name (`brn-questionnaire-views.ts:229-231`), so the old locator could not find it.
+  - `toBeHidden` would also pass on a locator that matches nothing, but the same locator is later checked with `toBeVisible`. Unit specs still cover the input names.
+- **Scroll area:** stricter than before. The not-hovering check now has a known pointer position, and the hovered state is checked too. The test title contradicts the always-visible assertions, but that is the recorded `ng-sa-1` difference and predates this change.
+
+**The row's claim about the 1.x drawer:** true.
+- `_pointerStart` is set on `pointerdown` and never reset; the cross-axis reset touches only `_pointerStartX` and `_pointerStartY`.
+- The velocity uses the distance and time since the press, so one fast move closes the drawer.
+- The usual 1.x guards still apply: 500 ms after opening and scrolled content (vertical drawers only), and the 2px or 10px threshold.
+
+**The row's claim about the new drawer:** true except for the scroller case in finding 1.
+
+## Checklist
+
+1. Stored state outside the model: none found. The only production code change is a pure function, `brn-drawer-gesture.ts:84-95`.
+2. Re-derived modes: none found. `bothWays` at `brn-drawer-gesture.ts:93` is unchanged and works out a direction from the inputs, not a hidden mode.
+3. Untrue events: none found. No production code that sends events changed.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state kind or event type. The three new rows each fill all 26 columns, and `Record<Row, Record<Column, string>>` enforces that.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. Nothing under `tools/ratchet/` changed in the diff, there is no new disable comment or allowlist entry, and no rule or test is weakened. `pnpm ratchet --only explicitState --report` says "ok, no count is above its baseline".
+
+I edited nothing in the repository and ran no vitest, Playwright, nx or formatter. The e2e and helm browser tests were judged by reading, not by running them.
