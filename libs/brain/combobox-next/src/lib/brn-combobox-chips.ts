@@ -23,7 +23,8 @@ export class BrnComboboxChips {
 	protected onMouseDown(event: MouseEvent): void {
 		if (!brnComboboxInputAreaTarget(event, this.element, null)) return;
 		const request = brnComboboxSendInputAreaPress(this._store, event).request;
-		if (request.kind === 'open') this._popover.send({ type: 'owner-open', reason: request.reason }, event);
+		if (request.kind === 'open')
+			this._popover.send({ type: 'owner-open', reason: request.reason, trigger: null }, event);
 	}
 }
 
@@ -65,7 +66,8 @@ export class BrnComboboxChip {
 
 	private _requested(result: BrnComboboxResult, cause: Event): void {
 		const request = result.request;
-		if (request.kind === 'open') this._popover.send({ type: 'owner-open', reason: request.reason }, cause);
+		if (request.kind === 'open')
+			this._popover.send({ type: 'owner-open', reason: request.reason, trigger: null }, cause);
 	}
 }
 

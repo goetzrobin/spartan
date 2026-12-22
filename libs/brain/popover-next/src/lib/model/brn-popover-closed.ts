@@ -16,6 +16,7 @@ import type {
 	BrnPopoverStep,
 } from './brn-popover-model';
 import { brnSettledOwner, brnWithoutRequest, brnWithoutRequestFrom } from './brn-popover-owner';
+import { brnRequestReleased } from './brn-popover-release-gesture';
 import {
 	brnAreaOwner,
 	brnAsked,
@@ -145,7 +146,7 @@ function pressWhileClosed(
 			return withoutPendingHover(state, unchanged(state));
 		}
 		case 'toggles': {
-			const owner = brnPressOwner(press.trigger, press.input, press.action);
+			const owner = brnPressOwner(press);
 			return withoutPendingHover(state, requestOpen(state, owner, 'trigger-press', context));
 		}
 	}
@@ -175,7 +176,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		}
 		case 'swipe-open': {
 			if (!brnSwipeOpens(context, event.trigger)) return unchanged(state);
-			const owner = brnPressOwner(event.trigger, event.input, 'activate');
+			const owner = brnPressOwner({ ...event, action: 'activate', release: 'consumed' });
 			return withoutPendingHover(state, requestOpen(state, owner, 'swipe', context));
 		}
 		case 'program-close':
@@ -186,6 +187,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			return withoutPendingHover(state, unchanged(state));
 		}
 		case 'hover-cross':
+		case 'hover-nested':
 		case 'hover-aim': {
 			return unchanged(state);
 		}
@@ -201,6 +203,10 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'trigger-disabled': {
 			const forgotten = brnWithoutRequestFrom(state, event.trigger);
 			return state.pendingOpen?.trigger === event.trigger ? forgetHover(forgotten) : unchanged(forgotten);
+		}
+		case 'press-released-outside':
+		case 'press-released-inside': {
+			return unchanged(brnRequestReleased(state));
 		}
 		case 'anchor-pressed': {
 			return unchanged(state.openRequested === null ? state : { ...state, pressed: event.pressed });
@@ -275,8 +281,6 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'popup-opener-press':
 		case 'item-press':
 		case 'popup-tab':
-		case 'press-released-outside':
-		case 'press-released-inside':
 		case 'program-unmount': {
 			return unchanged(state);
 		}

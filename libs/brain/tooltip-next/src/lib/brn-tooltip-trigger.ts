@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { brnBooleanOrTrue, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
+	type BrnGestureRelease,
 	brnOptionalMilliseconds,
 	BrnPopover,
 	type BrnPopoverHandle,
@@ -206,16 +207,17 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
-		if (event.button === 0) this._press(brnPressInput(event), event);
+		if (event.button === 0) this._press(brnPressInput(event), 'pending', event);
 	}
 
 	protected onClick(event: MouseEvent): void {
-		if (event.detail === 0) this._press(brnPressInput(event), event);
+		if (event.detail === 0) this._press(brnPressInput(event), 'consumed', event);
 	}
 
-	private _press(input: BrnPressInput, cause: Event): void {
+	private _press(input: BrnPressInput, release: BrnGestureRelease, cause: Event): void {
 		const trigger = this._registered();
-		if (trigger !== null) this._popover()?.send({ type: 'trigger-press', trigger, input, action: 'activate' }, cause);
+		if (trigger !== null)
+			this._popover()?.send({ type: 'trigger-press', trigger, input, action: 'activate', release }, cause);
 	}
 
 	protected onFocus(): void {

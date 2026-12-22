@@ -15,6 +15,9 @@ import {
 } from './brn-popover-dismiss-testing.test';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
+const VERTICAL = { clientWidth: 90, clientHeight: 100, scrollWidth: 90, scrollHeight: 300 };
+const HORIZONTAL = { clientWidth: 100, clientHeight: 90, scrollWidth: 300, scrollHeight: 90 };
+
 describe.each(brnChangeDetectionModes)('BrnPopover popup dismiss conformance (%s)', (_mode, providers) => {
 	describe('one instance', () => {
 		let fixture: ComponentFixture<DismissHost>;
@@ -103,6 +106,57 @@ describe.each(brnChangeDetectionModes)('BrnPopover popup dismiss conformance (%s
 
 				expect(reasons(host.changes)).toEqual([{ open: false, reason: 'outside-press' }]);
 			});
+
+			it.each([
+				{ name: 'stays open', on: 'a vertical scrollbar', layout: VERTICAL, direction: 'ltr', offset: [95, 50] },
+				{
+					name: 'stays open',
+					on: 'a left vertical scrollbar in RTL',
+					layout: VERTICAL,
+					direction: 'rtl',
+					offset: [5, 50],
+				},
+				{ name: 'stays open', on: 'a horizontal scrollbar', layout: HORIZONTAL, direction: 'ltr', offset: [50, 95] },
+				{
+					name: 'closes',
+					on: 'the content beside a vertical scrollbar',
+					layout: VERTICAL,
+					direction: 'ltr',
+					offset: [50, 50],
+				},
+				{
+					name: 'closes',
+					on: 'the content beside a left vertical scrollbar in RTL',
+					layout: VERTICAL,
+					direction: 'rtl',
+					offset: [50, 50],
+				},
+				{
+					name: 'closes',
+					on: 'the content above a horizontal scrollbar',
+					layout: HORIZONTAL,
+					direction: 'ltr',
+					offset: [50, 50],
+				},
+			])(
+				'$name on a press on $on of a scrolling outside element [dismiss-conformance-11]',
+				({ name, layout, direction, offset: [offsetX, offsetY] }) => {
+					const outside = get('outside');
+					outside.style.overflowX = 'auto';
+					outside.style.direction = direction;
+					const sizes = { ...layout, offsetWidth: 100, offsetHeight: 100 };
+					for (const [key, value] of Object.entries(sizes)) Object.defineProperty(outside, key, { value });
+					const at = (event: Event) => {
+						Object.defineProperties(event, { offsetX: { value: offsetX }, offsetY: { value: offsetY } });
+					};
+					const types = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'];
+					for (const type of types) window.addEventListener(type, at, { capture: true, once: true });
+
+					clickMouse(outside);
+
+					expect(reasons(host.changes)).toEqual(name === 'closes' ? [{ open: false, reason: 'outside-press' }] : []);
+				},
+			);
 
 			it('does not cancel the default action of an outside touchmove [dismiss-conformance-14]', () => {
 				const outside = get('outside');
