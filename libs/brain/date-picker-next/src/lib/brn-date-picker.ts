@@ -1,0 +1,89 @@
+import { computed, Directive, inject, input } from '@angular/core';
+import { brnCalendarControlOptions, type BrnCalendarDateDisabled } from '@spartan-ng/brain/calendar-next';
+import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
+import { injectDateAdapter } from '@spartan-ng/brain/date-time';
+import {
+	BRN_FORM_CONTROL_GOVERNOR,
+	BRN_FORM_CONTROL_OPTIONS,
+	BrnFormControl,
+} from '@spartan-ng/brain/form-control-next';
+import { BRN_POPOVER_ANCHOR_SOURCE, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
+import { type BrnDatePickerFormat, type BrnDatePickerParse, injectBrnDatePickerConfig } from './brn-date-picker-config';
+import type { BrnDatePickerOptions } from './brn-date-picker-options';
+import { BrnDatePickerStore, provideBrnDatePickerStore } from './brn-date-picker-store';
+
+function brnDatePickerOptions<D>(): BrnDatePickerOptions<D> {
+	const picker = inject<BrnDatePicker<D>>(BrnDatePicker);
+	return {
+		closeOnSelect: picker.closesOnSelect,
+		openOnClick: picker.opensOnClick,
+		outOfRange: () => picker.config.outOfRange,
+		displayFormat: () => picker.displayFormat() ?? picker.config.displayFormat,
+		editFormat: () => picker.editFormat() ?? picker.config.editFormat,
+		parse: () => picker.parse() ?? picker.config.parse,
+		min: picker.min,
+		max: picker.max,
+		dateDisabled: picker.dateDisabled,
+	};
+}
+
+@Directive({
+	selector: '[brnDatePicker],brn-date-picker',
+	exportAs: 'brnDatePicker',
+	providers: [
+		provideBrnPopoverInstantRule('press-popup'),
+		{
+			provide: BRN_FORM_CONTROL_OPTIONS,
+			useFactory: () => ({ ...brnCalendarControlOptions(injectDateAdapter()), idPrefix: 'brn-date-picker-' }),
+		},
+		provideBrnDatePickerStore(brnDatePickerOptions),
+		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnDatePickerStore },
+		{ provide: BRN_POPOVER_ANCHOR_SOURCE, useExisting: BrnDatePickerStore },
+	],
+	hostDirectives: [
+		{
+			directive: BrnFormControl,
+			inputs: ['value', 'defaultValue', 'disabled', 'readonly: readOnly', 'required', 'id', 'name', 'form'],
+			outputs: ['valueChange', 'valueChangeDetails', 'touched'],
+		},
+		{
+			directive: BrnPopover,
+			inputs: ['open', 'defaultOpen', 'side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'keepMounted'],
+			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
+		},
+	],
+	host: {
+		'[attr.id]': 'null',
+		'[attr.name]': 'null',
+	},
+})
+export class BrnDatePicker<D> {
+	public readonly config = injectBrnDatePickerConfig<D>();
+
+	public readonly closeOnSelect = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly openOnClick = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly displayFormat = input<BrnDatePickerFormat<D> | undefined, BrnUnset<BrnDatePickerFormat<D>>>(
+		undefined,
+		{ transform: brnOptional },
+	);
+	public readonly editFormat = input<BrnDatePickerFormat<D> | undefined, BrnUnset<BrnDatePickerFormat<D>>>(undefined, {
+		transform: brnOptional,
+	});
+	public readonly parse = input<BrnDatePickerParse<D> | undefined, BrnUnset<BrnDatePickerParse<D>>>(undefined, {
+		transform: brnOptional,
+	});
+	public readonly min = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
+	public readonly max = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
+	public readonly dateDisabled = input<BrnCalendarDateDisabled<D> | undefined, BrnUnset<BrnCalendarDateDisabled<D>>>(
+		undefined,
+		{ transform: brnOptional },
+	);
+
+	private readonly _popover = inject(BrnPopover);
+	private readonly _control = inject<BrnFormControl<D | null>>(BrnFormControl);
+	public readonly closesOnSelect = computed(() => this.closeOnSelect() ?? this.config.closeOnSelect);
+	public readonly opensOnClick = computed(() => this.openOnClick() ?? this.config.openOnClick);
+	public readonly api = this._popover.api;
+	public readonly isOpen = this._popover.isOpen;
+	public readonly value = this._control.value;
+}

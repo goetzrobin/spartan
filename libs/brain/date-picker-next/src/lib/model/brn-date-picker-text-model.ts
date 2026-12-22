@@ -6,9 +6,9 @@ export type BrnDatePickerTextState =
 	| { readonly kind: 'showing' }
 	| { readonly kind: 'focused' }
 	| { readonly kind: 'editing'; readonly text: string }
-	| { readonly kind: 'clearing'; readonly text: string }
-	| { readonly kind: 'awaiting-owner'; readonly text: string }
-	| { readonly kind: 'rejected'; readonly text: string };
+	| { readonly kind: 'proposing'; readonly text: string; readonly focused: boolean }
+	| { readonly kind: 'awaiting-owner'; readonly text: string; readonly focused: boolean }
+	| { readonly kind: 'rejected'; readonly text: string; readonly focused: boolean };
 
 export type BrnDatePickerParsed<Value> =
 	{ readonly kind: 'empty' } | { readonly kind: 'parsed'; readonly value: Value } | { readonly kind: 'invalid' };
@@ -25,7 +25,7 @@ export type BrnDatePickerTextEvent<Value, Cause> =
 	| { readonly type: 'clear-pressed'; readonly cause: Cause }
 	| { readonly type: 'value-changed' }
 	| { readonly type: 'proposal-settled'; readonly taken: boolean }
-	| { readonly type: 'owner-rendered' }
+	| { readonly type: 'render-passed' }
 	| {
 			readonly type: 'date-picked';
 			readonly value: Value | null;

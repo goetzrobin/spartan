@@ -45,9 +45,12 @@ export const BRN_DATE_PICKER_TEXT_STARTS = {
 	showing: { kind: 'showing' },
 	focused: { kind: 'focused' },
 	editing: { kind: 'editing', text: 'june' },
-	clearing: { kind: 'clearing', text: 'nope' },
-	'awaiting-owner': { kind: 'awaiting-owner', text: 'nope' },
-	rejected: { kind: 'rejected', text: 'nope' },
+	proposing: { kind: 'proposing', text: 'nope', focused: false },
+	'proposing/focused': { kind: 'proposing', text: 'nope', focused: true },
+	'awaiting-owner': { kind: 'awaiting-owner', text: 'nope', focused: false },
+	'awaiting-owner/focused': { kind: 'awaiting-owner', text: 'nope', focused: true },
+	rejected: { kind: 'rejected', text: 'nope', focused: false },
+	'rejected/focused': { kind: 'rejected', text: 'nope', focused: true },
 } satisfies Record<string, State>;
 
 export const BRN_DATE_PICKER_TEXT_COLUMNS = {
@@ -94,8 +97,8 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 	'proposal-settled/taken': { event: { type: 'proposal-settled', taken: true }, context: mayHeld },
 	'proposal-settled/refused': { event: { type: 'proposal-settled', taken: false }, context: mayHeld },
 	'proposal-settled/refused-over-nothing': { event: { type: 'proposal-settled', taken: false }, context: {} },
-	'owner-rendered/kept': { event: { type: 'owner-rendered' }, context: mayHeld },
-	'owner-rendered/cleared': { event: { type: 'owner-rendered' }, context: {} },
+	'render-passed/kept': { event: { type: 'render-passed' }, context: mayHeld },
+	'render-passed/cleared': { event: { type: 'render-passed' }, context: {} },
 	'clear-pressed': { event: { type: 'clear-pressed', cause: 'clear' }, context: { value: 'may' } },
 	'clear-pressed/over-nothing': { event: { type: 'clear-pressed', cause: 'clear' }, context: {} },
 	'clear-pressed/disabled': { event: { type: 'clear-pressed', cause: 'clear' }, context: { disabled: true } },
@@ -124,23 +127,31 @@ export type TextColumn = keyof typeof BRN_DATE_PICKER_TEXT_COLUMNS;
 function told(command: BrnDatePickerTextCommand<string, string>): string {
 	switch (command.type) {
 		case 'propose-value': {
-			return `propose ${command.value ?? 'none'} by ${command.reason}`;
+			return `propose ${command.value ?? 'none'} by ${command.reason} for ${command.cause}`;
 		}
 		case 'propose-pick': {
-			return `propose picked ${command.value ?? 'none'}`;
+			return `propose picked ${command.value ?? 'none'} for ${command.cause}${settles(command.settle)}`;
+		}
+		case 'refuse-pick': {
+			return `refuse-pick${settles(command.settle)}`;
 		}
 		case 'open-popover': {
-			return `open by ${command.reason}`;
+			return `open by ${command.reason} for ${command.cause}`;
 		}
-		case 'refuse-pick':
-		case 'await-owner':
 		case 'close-popover':
 		case 'close-after-pick':
-		case 'focus-input':
 		case 'prevent-default': {
+			return `${command.type} for ${command.cause}`;
+		}
+		case 'await-owner':
+		case 'focus-input': {
 			return command.type;
 		}
 	}
+}
+
+function settles(answer: (taken: boolean) => void): string {
+	return answer === settle ? ' to the calendar' : ' to nobody';
 }
 
 export function textRowOf(state: State): string {
@@ -152,12 +163,10 @@ export function textRowOf(state: State): string {
 		case 'editing': {
 			return `editing "${state.text}"`;
 		}
-		case 'clearing':
-		case 'awaiting-owner': {
-			return `${state.kind} "${state.text}"`;
-		}
+		case 'proposing':
+		case 'awaiting-owner':
 		case 'rejected': {
-			return `rejected "${state.text}"`;
+			return `${state.kind}${state.focused ? '/focused' : ''} "${state.text}"`;
 		}
 	}
 }

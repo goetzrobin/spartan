@@ -1,0 +1,230 @@
+import { signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { BrnFormControl, type BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
+import { render, screen } from '@testing-library/angular';
+import { userEvent } from 'vitest/browser';
+import { provideBrnDatePickerConfig } from '../index';
+import { at, datePickerImports, editFormat, field, parse } from './brn-date-picker-host.test';
+
+const may = at(2024, 5, 20);
+
+async function typed(text: string): Promise<void> {
+	field().focus();
+	await new Promise((resolve) => setTimeout(resolve));
+	await userEvent.fill(field(), text);
+}
+
+async function left(): Promise<void> {
+	field().blur();
+	await new Promise((resolve) => setTimeout(resolve));
+}
+
+async function picker(
+	attributes: string,
+	properties: object = {},
+	providers: ReturnType<typeof provideBrnDatePickerConfig>[] = [],
+) {
+	const view = await render(
+		`<div brnDatePicker [editFormat]="editFormat" [parse]="parse" ${attributes}>
+			<input brnDatePickerInput aria-label="Date" />
+			<button brnDatePickerClear aria-label="Clear date"></button>
+			<brn-date-picker-inputs />
+			<brn-test-date-popup />
+		</div>`,
+		{
+			imports: [...datePickerImports, ReactiveFormsModule],
+			providers,
+			componentProperties: { editFormat, parse, ...properties },
+		},
+	);
+	await view.fixture.whenStable();
+	return view;
+}
+
+describe('the owner of the date and an invalid text', () => {
+	it('shows the kept date when the owner takes note of the clear and keeps its date', async () => {
+		const changed = vi.fn();
+		await picker('[value]="may" (valueChange)="changed($event)"', { may, changed });
+		await typed('nope');
+		await left();
+		expect(changed).toHaveBeenCalledExactlyOnceWith(null);
+		await vi.waitFor(() => expect(field()).toHaveValue(may.toDateString()));
+	});
+
+	it('keeps the text when the owner writes the clear back', async () => {
+		const value = signal<Date | null>(may);
+		await picker('[value]="value()" (valueChange)="value.set($event)"', { value });
+		await typed('nope');
+		await left();
+		await vi.waitFor(() => expect(value()).toBeNull());
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(field()).toHaveValue('nope');
+	});
+
+	it('keeps the text and empties the form control', async () => {
+		const form = new FormControl<Date | null>(may);
+		await picker('[formControl]="form"', { form });
+		await typed('nope');
+		await left();
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(form.value).toBeNull();
+		expect(form.touched).toBe(true);
+		expect(field()).toHaveValue('nope');
+	});
+
+	it('shows the kept date when the change is canceled', async () => {
+		const cancel = (details: BrnFormControlChangeDetails<Date | null>): void => {
+			details.cancel();
+		};
+		await picker('[defaultValue]="may" (valueChangeDetails)="cancel($event)"', { may, cancel });
+		await typed('nope');
+		await left();
+		await vi.waitFor(() => expect(field()).toHaveValue(may.toDateString()));
+	});
+
+	it('keeps a typed date that the owner refuses while there is no date', async () => {
+		const cancel = (details: BrnFormControlChangeDetails<Date | null>): void => {
+			details.cancel();
+		};
+		await picker('(valueChangeDetails)="cancel($event)"', { cancel });
+		await typed('15/06/2024');
+		await left();
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(field()).toHaveValue('15/06/2024');
+	});
+
+	it('keeps an invalid text when the form is reset over it, as 1.x', async () => {
+		const form = new FormControl<Date | null>(null);
+		await picker('[formControl]="form"', { form });
+		await typed('nope');
+		await left();
+		form.reset();
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(field()).toHaveValue('nope');
+	});
+});
+
+describe('a typed date outside the allowed days', () => {
+	const june = at(2024, 6, 15);
+
+	it.each([
+		{ limit: 'min', attributes: '[min]="day"', day: at(2024, 6, 16) },
+		{ limit: 'max', attributes: '[max]="day"', day: at(2024, 6, 14) },
+		{ limit: 'dateDisabled', attributes: '[dateDisabled]="day"', day: june },
+	])('is refused by default and its text stays: $limit', async ({ attributes, day }) => {
+		const changed = vi.fn();
+		await picker(`${attributes} (valueChange)="changed($event)"`, { day, changed });
+		await typed('15/06/2024');
+		await left();
+		expect(changed).not.toHaveBeenCalled();
+		expect(field()).toHaveValue('15/06/2024');
+	});
+
+	it('is taken with outOfRange accept in the config, as 1.x', async () => {
+		const changed = vi.fn();
+		await picker('[min]="day" (valueChange)="changed($event)"', { day: at(2024, 6, 16), changed }, [
+			provideBrnDatePickerConfig({ outOfRange: 'accept' }),
+		]);
+		await typed('15/06/2024');
+		await left();
+		expect(changed).toHaveBeenCalledExactlyOnceWith(june);
+		expect(field()).toHaveValue(june.toDateString());
+	});
+
+	it('takes the first and the last allowed day', async () => {
+		const changed = vi.fn();
+		await picker('[min]="june" [max]="june" (valueChange)="changed($event)"', { june, changed });
+		await typed('15/06/2024');
+		await left();
+		expect(changed).toHaveBeenCalledExactlyOnceWith(june);
+	});
+});
+
+describe('the keys and buttons of the field', () => {
+	it('commits on Enter and never submits the form', async () => {
+		const submitted = vi.fn((event: Event) => {
+			event.preventDefault();
+		});
+		const changed = vi.fn();
+		await render(
+			`<form (submit)="submitted($event)">
+				<div brnDatePicker name="day" [editFormat]="editFormat" [parse]="parse" (valueChange)="changed($event)">
+					<input brnDatePickerInput aria-label="Date" />
+					<brn-date-picker-inputs />
+				</div>
+				<button>Save</button>
+			</form>`,
+			{ imports: datePickerImports, componentProperties: { submitted, changed, editFormat, parse } },
+		);
+		await typed('15/06/2024');
+		await userEvent.keyboard('{Enter}');
+		await userEvent.keyboard('{Enter}');
+		expect(changed).toHaveBeenCalledExactlyOnceWith(at(2024, 6, 15));
+		expect(submitted).not.toHaveBeenCalled();
+		const form = document.querySelector('form');
+		if (form === null) throw new Error('no form');
+		expect(new FormData(form).getAll('day')).toEqual(['2024-06-15']);
+	});
+
+	it('opens the popup with the down arrow, and with a press only when openOnClick is set', async () => {
+		const open = signal(false);
+		await picker('[openOnClick]="open()"', { open });
+		await userEvent.click(field());
+		expect(screen.queryByTestId('popup')).toBeNull();
+		await userEvent.keyboard('{ArrowDown}');
+		await screen.findByTestId('popup');
+		await userEvent.keyboard('{Escape}');
+		await vi.waitFor(() => expect(screen.queryByTestId('popup')).toBeNull());
+		open.set(true);
+		await userEvent.click(field());
+		await screen.findByTestId('popup');
+	});
+
+	it('clears the date, moves focus to the field and hides the button', async () => {
+		const changed = vi.fn();
+		await picker('[defaultValue]="may" (valueChange)="changed($event)"', { may, changed });
+		const clear = screen.getByRole('button', { name: 'Clear date' });
+		await userEvent.click(clear);
+		expect(changed).toHaveBeenCalledExactlyOnceWith(null);
+		expect(field()).toHaveValue('');
+		expect(field()).toHaveFocus();
+		await vi.waitFor(() => expect(clear).toHaveAttribute('hidden'));
+	});
+
+	it('leaves a read-only and a disabled date alone', async () => {
+		const changed = vi.fn();
+		const off = signal(false);
+		await picker('[defaultValue]="may" [readOnly]="true" [disabled]="off()" (valueChange)="changed($event)"', {
+			may,
+			changed,
+			off,
+		});
+		field().focus();
+		await userEvent.keyboard('{ArrowDown}');
+		expect(screen.queryByTestId('popup')).toBeNull();
+		expect(field()).toHaveAttribute('readonly');
+		expect(screen.getByRole('button', { name: 'Clear date' })).toBeDisabled();
+		off.set(true);
+		await vi.waitFor(() => expect(field()).toBeDisabled());
+		expect(changed).not.toHaveBeenCalled();
+	});
+});
+
+describe('the answer to a proposal of the field', () => {
+	it.each([
+		{ owner: 'itself', attributes: '', taken: true },
+		{ owner: 'a value input', attributes: '[value]="null"', taken: true },
+		{ owner: 'a form control', attributes: '[formControl]="form"', taken: true },
+		{ owner: 'a canceled change', attributes: '(valueChangeDetails)="$event.cancel()"', taken: false },
+		{ owner: 'an equal date', attributes: '[defaultValue]="may"', taken: false },
+	])('comes before the proposal returns: $owner', async ({ attributes, taken }) => {
+		const view = await picker(attributes, { may, form: new FormControl<Date | null>(null) });
+		const control = view.fixture.debugElement
+			.query(By.directive(BrnFormControl))
+			.injector.get<BrnFormControl<Date | null>>(BrnFormControl);
+		const settle = vi.fn();
+		control.propose(may, 'input-change', new Event('blur'), settle);
+		expect(settle).toHaveBeenCalledExactlyOnceWith(taken);
+	});
+});

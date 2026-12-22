@@ -16,7 +16,7 @@ export function brnDatePickerText<Value>(
 			return context.value === null ? '' : context.editText(context.value);
 		}
 		case 'editing':
-		case 'clearing':
+		case 'proposing':
 		case 'awaiting-owner':
 		case 'rejected': {
 			return state.text;
