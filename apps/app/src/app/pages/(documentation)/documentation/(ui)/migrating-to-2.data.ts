@@ -6499,7 +6499,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/select-next',
 			helm: '@spartan-ng/helm/select-next',
 		},
-		healthChecks: [],
+		healthChecks: ['Select 2.0'],
 		rows: [
 			{
 				id: 'touched-on-blur',

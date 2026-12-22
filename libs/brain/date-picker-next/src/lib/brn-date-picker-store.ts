@@ -12,6 +12,7 @@ import {
 } from '@spartan-ng/brain/form-control-next';
 import {
 	type BrnAnchor,
+	brnDragOutsidePress,
 	BrnPopover,
 	type BrnPopoverAnchorSource,
 	type BrnPopoverAnnouncement,
@@ -124,6 +125,7 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<BrnCalendar
 
 	constructor() {
 		this.popover.behavior.use({
+			outsidePress: brnDragOutsidePress,
 			announces: () => true,
 			announced: (announcement) => {
 				this._announced(announcement);

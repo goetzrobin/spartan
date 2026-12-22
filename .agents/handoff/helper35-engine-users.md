@@ -5,7 +5,11 @@ card, and the popover tests that need no engine change. Popover source is off li
 
 ## Shas
 
-- Last fully gated sha: `c162dcbae`. The long checks ran on `527077c60`, which has the same `.ts` files.
+- Last fully gated sha: `258299003` (item 1 and step A, merged with main `ea0a7c4a`), without Playwright. The last
+  Playwright run was on `efb595a3d`. The merges of main
+  `e67a57d2` and of the date picker branch (`efa36447b`, pull request 189), the policy in the model
+  (`brnOpenPressPolicy`) and the policy of the date picker come after it and need the next full gate. The date picker
+  names `brnDragOutsidePress`, which is what it got before, and takes the policy of the popover in step B.
 - The review texts, unedited: `.agents/handoff/helper35-reviews/`.
 
 ## Sort of the open traces (at main f6574b27, 119 open)
@@ -79,10 +83,19 @@ then "drag".
 
 ### Next unit, in this order
 
-1. Open: `'by-backdrop'` means two things, "the component named it" and "nobody named anything"
-   (`brn-popover-behavior.ts:76`, `brnRegisteredPressPolicy`). Make them two values. No component names it today.
-2. Each component names its policy from the table above, with a migration row where a touch user sees a change.
-   "drag" leaves the union with the last one.
+1. Done: a component that names no policy has the value `'unnamed'`, and `'by-backdrop'` always follows the
+   backdrop (`brnRegisteredPressPolicy`). No behaviour change.
+2. Step A, done: `behavior.use` requires `outsidePress` and may be called once per overlay, a second call throws.
+   `behavior.add` is for directives that only add. The policy gets `{ modal, cover }`: the setting as configured, and whether a backdrop is there now. Every library names
+   `brnDragOutsidePress`, as before. `brn-popover-library-policies.server.spec.ts` reads the libraries from disk.
+   Blocked, before step B: the open state records `modal` in place of `blocksPage`, so `brnConfiguredModal` goes. Local
+   branch `claude/helper35-modal-field`, not tested; helper30 reviews the diff before the gate.
+   Two navigation menu tests need a quick browser, on main as well: nav-90 fails when a frame comes 20 ms late, and
+   navsrc-6 failed 1 of 6 runs on main.
+   Step B, next: one commit per group with the policy from the table above, ported tests and a migration row that
+   names `outsidePress: 'intentional'`. Tell the owner of each library first. helper30 asks for three orders: a
+   press outside a select and its popover, a press inside the popover but outside the select, and a trigger that
+   opens on the press. Step C: "drag", `'unnamed'` and `'by-backdrop'` leave the types.
 3. The helm popover forwards `outsidePress`.
 4. A Playwright test that presses a real scrollbar beside an overlay under "sloppy".
 

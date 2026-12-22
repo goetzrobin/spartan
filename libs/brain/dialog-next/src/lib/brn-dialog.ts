@@ -12,6 +12,7 @@ import {
 	BrnPopoverPortal,
 	BrnPopoverTitle,
 	BrnPopoverTrigger,
+	brnDragOutsidePress,
 	brnPopoverPresent,
 	provideBrnPopoverFamily,
 	provideBrnPopoverInstantRule,
@@ -76,6 +77,7 @@ export class BrnDialog {
 
 	constructor() {
 		this._popover.behavior.use({
+			outsidePress: brnDragOutsidePress,
 			closeOnEscape: () => this.settings.closeOnEscape(),
 			closeOnOutsidePress: () => !this.settings.disablePointerDismissal() && this._nesting.count() === 0,
 			closeOnFocusOut: () => !this.settings.disablePointerDismissal(),
