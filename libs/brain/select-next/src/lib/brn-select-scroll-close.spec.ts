@@ -25,6 +25,7 @@ async function openAndScroll(providers: Provider[]) {
 	await settle(fixture);
 	await userEvent.click(get('trigger'));
 	await until(fixture, () => expect(accessible('listbox')).not.toBeNull());
+	await settle(fixture, 50);
 	window.scrollTo(0, 40);
 	await settle(fixture, 200);
 	expect(window.scrollY).toBe(40);

@@ -1,0 +1,82 @@
+explicit-state: pass
+
+All seven checklist items are "none found". The commit adds one spec and changes text; it touches no library code. There is one should-fix (missing scope in the migration step) and five notes.
+
+## Findings
+
+**1. should fix. The migration step does not say how far the config reaches.** `libs/cli/src/generators/healthcheck/migrations/select-1x.json:486`, same text in `migrating-to-2.data.ts:6326`.
+- In 1.x `scrollStrategy` was an input on one select. The replacement is a provider that applies to everything below it.
+- `provideHlmSelectConfig` reaches every helm select below it. `provideBrnPopoverConfig` reaches every component that hosts `BrnPopover`: menu, combobox, autocomplete, dialog, hover card, tooltip, navigation menu. I found no code in the other brain or helm libraries that sets its own `scrollBehavior`; the tooltip only offers the input.
+- Failure: someone migrates one brain select with `scrollStrategy="close"` and puts the provider on the page component or in the app config. The menus and other popovers there now close on scroll too.
+- The combobox row already says it: "for the comboboxes below a provider" (`combobox-1x.json:338`). Say the same here, and advise providing it on an element around that select only.
+- Confirmed by reading the config and host directives, not run.
+
+**2. note. The spec does not show that the two inputs are needed.** `libs/brain/select-next/src/lib/brn-select-scroll-close.spec.ts:28`.
+- It scrolls with `window.scrollTo`. The page lock is only `overflow: hidden` on `<html>` (`brn-popover-page-state.ts:53-58`), and a script can still scroll such a page.
+- Failure: if a non-modal, unaligned select wrongly locked the page, both tests would still pass although a user could not scroll.
+- `brn-select-scroll-lock.spec.ts:113` covers the missing lock separately, so the claim is tested, just not here.
+- Confirmed: the lock code. The browser behaviour is from general knowledge, not run.
+
+**3. note. Possible timing race in the first test.** Same spec, lines 26-28.
+- The scroll listener is added one animation frame after positioning starts (`brn-popover-scroll-watch.ts:42`, `brn-time-executor.ts:78-81`). The test scrolls as soon as the listbox is visible.
+- Failure: if the click returns within that frame, the scroll event fires before the listener exists, the popup stays open, and the test fails after 3 seconds.
+- `brn-popover-scroll.spec.ts:63` waits three frames first. An `await settle(fixture)` before the scroll would remove the race.
+- Suspected. The real click's round trip normally takes longer than a frame.
+
+**4. note. The helm route has no scroll test.** `provideHlmSelectConfig({ scrollBehavior: 'close' })` is typed and forwarded, but `hlm-select-config.spec.ts` checks only other keys. They use the same generic code, so the risk is low. Confirmed.
+
+**5. note. 2.0 closes on more scrolls than 1.x, and the row does not say so.**
+- 2.0 listens on the document in the capture phase, so any scroll outside the popup closes it (`brn-popover-scroll-watch.ts:23, 36-41`).
+- 1.x closed for the page, `cdkScrollable` containers and the anchor's own scroll containers (`brn-overlay.service.ts:150-189`).
+- Failure: an unrelated plain scrolling box, such as a chat log that scrolls itself, closes an open select in 2.0 but not in 1.x.
+- Confirmed by reading.
+
+**6. note. The step does not cover every 1.x value.** It names block, a page that keeps scrolling, and `'close'`. It says nothing about `null` (which meant block, `brn-overlay.service.ts:287`) or other CDK strategy objects such as noop. The popover row does (`popover-1x.json:85`). Confirmed; the gap predates this commit.
+
+## Question 1: the `scroll-strategy` row
+
+Every sentence is true for brain and helm. The gaps are findings 1, 5 and 6.
+
+**Path**
+1. Helm: `provideHlmSelectConfig` goes through `popoverKeys` and `popoverLayer` (`hlm-select.token.ts:12-28`), which `HlmSelect` provides as a popover config layer (`hlm-select.ts:8`).
+2. Brain: `provideBrnPopoverConfig` sets the popover config token (`brn-popover-settings.ts:71`).
+3. Both meet in `injectBrnPopoverConfig` (`brn-popover.ts:120, 138`). Brain config also works for a helm select, unless the helm config sets the same key.
+4. `start-positioning` starts the scroll watch (`brn-popover-runner.ts:173-175`), which listens only when the value is `'close'` (`brn-popover-scroll-watch.ts:33`).
+5. A scroll outside the popup sends `scroll`, and `brn-popover-page-events.ts:12-14` requests the close.
+
+**Are both inputs needed?** Yes, for a user's page scroll after a mouse or keyboard open. Neither is needed for the close itself; they only keep the page scrollable. `brn-popover-scroll-lock.ts:17` locks when the select is modal, or when the popup is placed over the trigger:
+- Only `[modal]="false"`: the aligned popup still locks the page. If alignment is refused, it unlocks again.
+- Only `[alignItemWithTrigger]="false"`: modal still locks the page.
+- After a touch, the popup never aligns, so only `modal` matters, and only when the popup is about as wide as the screen.
+
+**Compared with 1.x:** `'close'` was a real value and closed on scroll. The default was `'reposition'`, with the popup beside the trigger, so the two inputs also restore the 1.x placement.
+
+**Docs data file:** `note` and `step` match the JSON exactly (compared by script).
+
+## Question 2: the spec
+
+- **First test:** yes, it would fail if the config did nothing. The listbox must be visible before the scroll, `scrollY` must be 40, and the listbox must then disappear within 3 seconds.
+- **Second test:** yes, it proves the contrast. It uses the same host and steps without the provider, and the listbox must still be there. So the config causes the close in the first test. The first test does not check that the close reason is `scroll`.
+
+## Question 3: trace note and handoff
+
+- **sel-374** (`select-traces.md:1018`): true. `brn-select-trigger.ts:149` is the right line and sends `pending` for a mouse. `press-released-outside` would then close (`brn-popover-release-gesture.ts:52-53`). The select has no `mouseup` listener that sends it.
+- **`helper32-select.md`:** true. The engine change (`ee8d7e6e`) came in with pull request 205. Both release events are in the list that outside code may send. Reviews 8 to 10 are in the folder. The pen remark is worded as a possibility.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found in this diff. `brn-select-trigger.ts:149` still derives `release` from the input type; it is unchanged here and the handoff lists it.
+3. Untrue events: none found in this diff (same existing line for a pen).
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. Nothing under `tools/` changed.
+
+## Not checked
+
+- I ran nothing: no tests, lint, ratchet, type check or build. Whether the new spec passes is unverified.
+- I did not compare the "5px reach" with Base UI's source.
+- I did not test a real touch, pen or wheel.
+- I did not check the claims inside the added file `review-10-1d370479.txt` beyond those that overlap with the questions above.
+- I did not review the commits after e21e6425.

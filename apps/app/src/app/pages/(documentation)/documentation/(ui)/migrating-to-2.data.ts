@@ -6332,8 +6332,8 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'scrollStrategy',
 				to: 'modal',
 				by: 'agent',
-				note: 'A select is modal by default, which locks page scrolling while it is open. A popup that opens over its trigger locks it as well, also in a non-modal select. After a touch the page is locked only when the popup is about as wide as the screen; otherwise it scrolls and the popup follows the trigger. The root has no input for scrollBehavior; it comes from the config.',
-				step: 'Remove scrollStrategy for a block strategy: the page cannot scroll behind an open select, except after a touch. For a page that keeps scrolling, set [modal]="false" and [alignItemWithTrigger]="false" on the root; the popup follows the trigger. For \'close\', set the same two inputs and provide scrollBehavior: \'close\' with provideHlmSelectConfig, or with provideBrnPopoverConfig for the brain select.',
+				note: "A select is modal by default, which locks page scrolling while it is open. A popup that opens over its trigger locks it as well, also in a non-modal select. After a touch the page is locked only when the popup is about as wide as the screen; otherwise it scrolls and the popup follows the trigger. The root has no input for scrollBehavior; it comes from the config. With 'close', any scroll outside the popup closes the select, not only one that moves the trigger.",
+				step: 'Remove scrollStrategy for a block strategy or null: the page cannot scroll behind an open select, except after a touch. For a page that keeps scrolling, set [modal]="false" and [alignItemWithTrigger]="false" on the root; the popup follows the trigger. For \'close\', set the same two inputs and provide scrollBehavior: \'close\' with provideHlmSelectConfig, or with provideBrnPopoverConfig for the brain select. Provide it on an element around that select only: it applies to every select below it, and the brain one to every popover, menu and dialog as well.',
 			},
 			{
 				id: 'attr-data-hidden',
