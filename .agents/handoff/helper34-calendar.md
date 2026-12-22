@@ -63,6 +63,14 @@ than the next year (finding 3 of `review-12-410d17a30.txt`). Accepted; only a cu
 A closed day at the calendar's own `min` or `max` still stops a page key, as in react-day-picker; only the ends of a
 date adapter are searched inward (finding 3 of `review-13-719675062.txt`).
 
+A form control that throws while it takes a picked day of another month, with a controlled `[month]`: the parent is
+never asked for that month, and the focus goes to the old day. `brn-calendar-failing-form.spec.ts` pins this. The fix
+waits for the `failed` outcome of the form control: the calendar hears it and then asks for the month (lead).
+
+`timeZone` belongs on the date picker, never on its calendar. `displayFormat`, `editFormat` and `parse` get the picked day
+in the adapter of the app, so a function that converts to the time zone itself would do it twice. Say so in the docs page
+of the date picker when it is written.
+
 1. The date picker's multiple and range modes: `old-dp-22` to `31`, `38`, `39`. The lead accepted the design:
    `mode`, `minSelected`, `maxSelected`, values as the calendar has them, formats and `parse` of ONE date in every
    mode, joined with `displaySeparator` and `editSeparator`.
