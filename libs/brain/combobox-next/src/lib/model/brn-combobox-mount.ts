@@ -114,7 +114,7 @@ function settledAwaitingRender<Key, Value, Cause>(
 			return byValue;
 		}
 		case 'rendered': {
-			const commands = [...byValue.commands, { type: 'await-items-render' } as const];
+			const commands = [...byValue.commands, { type: 'await-list-render' } as const];
 			return { ...byValue, state: { ...state, list: 'rendering' }, commands };
 		}
 	}
@@ -137,19 +137,25 @@ function settled<Key, Value, Cause>(
 	};
 }
 
+function listsItem<Key, Value, Cause>(state: BrnComboboxState<Key, Value, Cause>, key: Key): boolean {
+	return state.kind !== 'destroyed' && state.entries.some((entry) => entry.key === key);
+}
+
 export function brnComboboxAutofillSettled<Key, Value, Cause>(
 	step: Step<Key, Value, Cause>,
 	event: BrnComboboxEvent<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
 	switch (event.type) {
+		case 'item-changed': {
+			return listsItem(step.state, event.entry.key) ? settledAwaitingRender(step, context) : step;
+		}
 		case 'item-added':
-		case 'item-changed':
 		case 'collection-changed':
 		case 'labels-changed': {
 			return settledAwaitingRender(step, context);
 		}
-		case 'added-items-rendered': {
+		case 'list-changes-rendered': {
 			return settledByLabels(step, context);
 		}
 		case 'list-rendered': {

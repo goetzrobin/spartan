@@ -6,20 +6,19 @@ export const LISTED_CLOSING_ROWS: Record<
 > = {
 	'closing/list-rendered': {
 		'item-added':
-			'closing "Banana" value=Banana [a b*@1/none c d e] list-rendering close-query="" | - | await items render',
+			'closing "Banana" value=Banana [a b*@1/none c d e] list-rendering close-query="" | - | await list render',
 		'item-added/first':
-			'closing "Banana" value=Banana [e a b*@2/none c d] list-rendering close-query="" | - | report b@2 none, scroll b, await items render',
+			'closing "Banana" value=Banana [e a b*@2/none c d] list-rendering close-query="" | - | report b@2 none, scroll b, await list render',
 		'item-changed':
-			'closing "Banana" value=Banana [a b*@1/none c d] list-rendering close-query="" | - | await items render',
-		'item-changed/unknown':
-			'closing "Banana" value=Banana [a b*@1/none c d] list-rendering close-query="" | - | await items render',
+			'closing "Banana" value=Banana [a b*@1/none c d] list-rendering close-query="" | - | await list render',
+		'item-changed/unknown': 'same | - | -',
 		'item-removed': 'closing "Banana" value=Banana [a c d] list-rendered close-query="" | - | report none@-1 none',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'closing "Banana" value=Banana [a b*@1/none c d] list-rendered close-query="" | - | -',
 		'labels-changed':
-			'closing "Blueberry" value=Banana [a b*@1/none c d] list-rendering close-query="" | - | input "Blueberry" none, await items render',
+			'closing "Blueberry" value=Banana [a b*@1/none c d] list-rendering close-query="" | - | input "Blueberry" none, await list render',
 		'collection-changed':
-			'closing "Banana" value=Banana [a b*@1/none c d] list-rendering close-query="" | - | await items render',
+			'closing "Banana" value=Banana [a b*@1/none c d] list-rendering close-query="" | - | await list render',
 		'value-changed':
 			'closing "Cherry" value=Cherry [a b*@1/none c d] list-rendered close-query="" | - | input "Cherry" none',
 		'value-changed/echo': 'same | - | -',
@@ -132,8 +131,8 @@ export const LISTED_CLOSING_ROWS: Record<
 		'chip-key-pressed/read-only': 'same | - | -',
 		'list-rendered': 'same | - | -',
 		'list-removed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
-		'added-items-rendered': 'same | - | -',
-		'added-items-rendered/label-match': 'same | - | -',
+		'list-changes-rendered': 'same | - | -',
+		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] list-rendered pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] list-rendered keyboard | - | -',
 		'popup-closed': 'same | - | -',
@@ -276,9 +275,9 @@ export const LISTED_CLOSING_ROWS: Record<
 			'closing "Banana" value=Banana [a b*@1/none c d] forced list-rendered autofill="elderberry" close-query="" | - | -',
 		'list-removed':
 			'closing "Banana" value=Banana [a b*@1/none c d] forced autofill="elderberry" close-query="" | - | -',
-		'added-items-rendered':
+		'list-changes-rendered':
 			'closing "Banana" value=Banana [a b*@1/none c d] forced list-rendered autofill="elderberry" close-query="" | - | -',
-		'added-items-rendered/label-match':
+		'list-changes-rendered/label-match':
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=none forced list-rendered close-query="" | - | propose Date none by none',
 		'popup-opened':
 			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" pointer | - | -',

@@ -129,8 +129,8 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'chip-key-pressed/read-only': 'same | - | -',
 		'list-rendered': 'open "" value=[Banana Cherry] [a b*@1/none c d] user-query list-rendered pointer | - | -',
 		'list-removed': 'same | - | -',
-		'added-items-rendered': 'same | - | -',
-		'added-items-rendered/label-match': 'same | - | -',
+		'list-changes-rendered': 'same | - | -',
+		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed': 'closing "" value=[Banana Cherry] [a b*@1/none c d] user-query close-query="" | - | -',
@@ -265,8 +265,8 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'list-rendered':
 			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query list-rendered pointer | - | -',
 		'list-removed': 'same | - | -',
-		'added-items-rendered': 'same | - | -',
-		'added-items-rendered/label-match': 'same | - | -',
+		'list-changes-rendered': 'same | - | -',
+		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed':

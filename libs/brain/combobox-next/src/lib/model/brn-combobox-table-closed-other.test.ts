@@ -104,8 +104,8 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'chip-key-pressed/read-only': 'closed "" value=null [a b c d] | - | -',
 		'list-rendered': 'closed "" value=null [a b c d] list-rendered opening=first | - | -',
 		'list-removed': 'same | - | -',
-		'added-items-rendered': 'same | - | -',
-		'added-items-rendered/label-match': 'same | - | -',
+		'list-changes-rendered': 'same | - | -',
+		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened': 'open "" value=null [a*@0/keyboard b c d] pointer | - | report a@0 keyboard, scroll a',
 		'popup-opened/keyboard': 'open "" value=null [a*@0/keyboard b c d] keyboard | - | report a@0 keyboard, scroll a',
 		'popup-closed': 'closed "" value=null [a b c d] | - | -',
@@ -225,8 +225,8 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'chip-key-pressed/read-only': 'same | - | -',
 		'list-rendered': 'closed "" value=[Banana Cherry] [a b c d] user-query list-rendered | - | -',
 		'list-removed': 'same | - | -',
-		'added-items-rendered': 'same | - | -',
-		'added-items-rendered/label-match': 'same | - | -',
+		'list-changes-rendered': 'same | - | -',
+		'list-changes-rendered/label-match': 'same | - | -',
 		'popup-opened':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer | - | report b@1 none, scroll b',
 		'popup-opened/keyboard':

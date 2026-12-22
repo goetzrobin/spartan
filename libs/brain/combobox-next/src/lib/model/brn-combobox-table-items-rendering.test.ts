@@ -128,8 +128,9 @@ export const ITEMS_RENDERING_ROWS: Record<
 		'chip-key-pressed/read-only': 'same | - | -',
 		'list-rendered': 'closed "Banana" value=Banana [a b c d] forced list-rendered autofill="elderberry" | - | -',
 		'list-removed': 'closed "Banana" value=Banana [a b c d] forced autofill="elderberry" | - | -',
-		'added-items-rendered': 'closed "Banana" value=Banana [a b c d] forced list-rendered autofill="elderberry" | - | -',
-		'added-items-rendered/label-match':
+		'list-changes-rendered':
+			'closed "Banana" value=Banana [a b c d] forced list-rendered autofill="elderberry" | - | -',
+		'list-changes-rendered/label-match':
 			'closed "Banana" value=Banana [a b c d] pending=none forced list-rendered | - | propose Date none by none',
 		'popup-opened':
 			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" pointer | - | report b@1 none, scroll b',
@@ -279,9 +280,9 @@ export const ITEMS_RENDERING_ROWS: Record<
 		'list-rendered':
 			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendered autofill="elderberry" pointer | - | -',
 		'list-removed': 'open "Banana" value=Banana [a b*@1/none c d] forced autofill="elderberry" pointer | - | -',
-		'added-items-rendered':
+		'list-changes-rendered':
 			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendered autofill="elderberry" pointer | - | -',
-		'added-items-rendered/label-match':
+		'list-changes-rendered/label-match':
 			'open "Banana" value=Banana [a b*@1/none c d] pending=none forced list-rendered pointer | - | propose Date none by none',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
