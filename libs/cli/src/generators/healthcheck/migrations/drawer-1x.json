@@ -84,6 +84,15 @@
 			"to": "Opening the drawer focuses the popup itself",
 			"by": "notice",
 			"note": "As Base UI's Drawer.Popup, so a drawer with a field does not open the virtual keyboard on a phone. Set [initialFocus]=\"true\" on the drawer to focus the first tabbable element again."
+		},
+		{
+			"id": "drag-from-first-move",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "A drag is measured from the press, so a flick that arrives as a single pointer move closes the drawer",
+			"to": "A drag is measured from the first move after the press, so a flick needs at least two moves to close the drawer",
+			"by": "notice",
+			"note": "As Base UI's Drawer.Popup, so the popup does not jump when the first move arrives far from the press. A test that swipes with one synthetic pointermove needs a second one: the first sets the start of the drag."
 		}
 	]
 }
