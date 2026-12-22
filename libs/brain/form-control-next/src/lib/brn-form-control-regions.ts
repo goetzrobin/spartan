@@ -41,8 +41,12 @@ export class BrnFormControlRegions {
 	>({
 		initial: BRN_REGION_FOCUS_NONE,
 		update: (state, event) => nextBrnRegionFocus(state, event, this._scope),
-		run: () => {
-			this._focus.left({ type: 'focus-lost' });
+		run: (command) => {
+			switch (command.type) {
+				case 'lose-focus': {
+					this._focus.left({ type: 'focus-lost' });
+				}
+			}
 		},
 	});
 

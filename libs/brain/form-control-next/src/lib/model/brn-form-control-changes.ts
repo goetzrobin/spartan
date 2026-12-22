@@ -199,11 +199,11 @@ export function brnChangeAnnounced<Value, Cause, Change, Touch>(
 					const touched = touches ? { ...state, touched: true } : state;
 					const owner = brnOwnerAsked(touched, id, value, context);
 					return announced(owner.state, queued, context, [
+						...owner.commands,
 						...(listener === null ? [] : [{ type: 'report-change' as const, listener, value }]),
 						{ type: 'emit-change', value },
 						...(touches ? [{ type: 'emit-touched' as const }] : []),
 						...settled<Value, Cause, Change, Touch>(settle, 'emitted'),
-						...owner.commands,
 					]);
 				}
 			}

@@ -96,6 +96,18 @@ describe('BrnFormControl with a controlled value', () => {
 		expect(parent.emitted).toEqual(['b', 'b']);
 	});
 
+	it.each(answers)('waits for one render only, also when the asker throws (%s)', async (answer) => {
+		const { parent, control, propose, rendered } = await renderParent(answer, false);
+		expect(() => {
+			control.propose('b', 'none', null, () => {
+				throw new Error('asker failed');
+			});
+		}).toThrow('asker failed');
+		await rendered();
+		propose('b');
+		expect(parent.emitted).toEqual(['b', 'b']);
+	});
+
 	it.each(answers)(
 		'compares with the old value when the parent applies a change after the render (%s)',
 		async (answer) => {

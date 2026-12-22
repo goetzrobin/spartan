@@ -1900,7 +1900,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-canceled': 'ready/input | accepted | {"pending":{"kind":"none"}} | []',
 		'change-canceled/stale': 'ready/input/announcing | ignored | {} | []',
 		'change-announced':
-			'ready/input/awaiting-answer | accepted | {"owner":{"kind":"input","answer":{"kind":"awaited","id":1,"value":true}},"pending":{"kind":"none"}} | [{"type":"emit-change","value":true},{"type":"await-owner-render","id":1}]',
+			'ready/input/awaiting-answer | accepted | {"owner":{"kind":"input","answer":{"kind":"awaited","id":1,"value":true}},"pending":{"kind":"none"}} | [{"type":"await-owner-render","id":1},{"type":"emit-change","value":true}]',
 		'change-announced/stale': 'ready/input/announcing | ignored | {} | []',
 		'change-governed': 'ready/input/announcing | ignored | {} | []',
 		'change-governed/vetoed': 'ready/input/announcing | ignored | {} | []',

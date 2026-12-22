@@ -95,9 +95,9 @@ describe('an equal proposal', () => {
 		const first = nextBrnFormControlState(given, other, reportingEqual);
 		const emitted = nextBrnFormControlState(first.state, { type: 'change-announced', id: 1 }, reportingEqual);
 		expect(emitted.commands).toEqual([
+			{ type: 'await-owner-render', id: 1 },
 			{ type: 'emit-change', value: true },
 			{ type: 'settle-proposal', settle: asked, outcome: 'emitted' },
-			{ type: 'await-owner-render', id: 1 },
 		]);
 		const back = nextBrnFormControlState(emitted.state, same, reportingEqual);
 		expect(back.commands).toEqual([{ type: 'announce-change', id: 2, value: false, reason: 'none', cause: 'click' }]);
