@@ -3,7 +3,6 @@ import {
 	ElementRef,
 	Injectable,
 	Injector,
-	type Provider,
 	afterNextRender,
 	computed,
 	inject,
@@ -29,13 +28,14 @@ import { BRN_FINAL_FOCUS_TRIGGER, BrnPopover, type BrnPopoverAnnouncement } from
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
 import { brnAutocompleteFormBeside } from './brn-autocomplete-form-beside';
 import { brnAutocompleteOpenModality } from './brn-autocomplete-open-modality';
-import { BRN_AUTOCOMPLETE_OPTIONS, type BrnAutocompleteOptions } from './brn-autocomplete-options';
+import { BRN_AUTOCOMPLETE_OPTIONS } from './brn-autocomplete-options';
 import {
 	type BrnAutocompleteProgramCommand,
 	type BrnAutocompleteProgramEvent,
 	type BrnAutocompleteRunTarget,
 	brnRunAutocompleteCommand,
 } from './brn-autocomplete-runner';
+import { brnAutocompleteAnswer } from './model/brn-autocomplete-answer';
 import {
 	brnAutocompleteGroupHidden,
 	brnAutocompleteHiddenInputOwns,
@@ -66,8 +66,8 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	private readonly _host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _target: BrnAutocompleteRunTarget = {
 		propose: (value, reason, cause) => {
-			this.control.propose(value, reason, cause, (taken) => {
-				this.send(taken ? { type: 'value-taken', value } : { type: 'value-refused' });
+			this.control.propose(value, reason, cause, (outcome) => {
+				this.send(brnAutocompleteAnswer(outcome, value));
 			});
 		},
 		highlighted: (key, index, reason, event) => {
@@ -237,7 +237,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		_cause: globalThis.Event,
 		settle: BrnFormControlSettle,
 	): void {
-		settle(false);
+		settle('refused');
 	}
 
 	public valueChanged(value: string): void {
@@ -292,8 +292,4 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 			}
 		}
 	}
-}
-
-export function provideBrnAutocompleteStore(options: () => BrnAutocompleteOptions): Provider[] {
-	return [{ provide: BRN_AUTOCOMPLETE_OPTIONS, useFactory: options }, BrnAutocompleteStore];
 }
