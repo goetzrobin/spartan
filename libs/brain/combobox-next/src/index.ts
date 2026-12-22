@@ -1,4 +1,5 @@
 import { BrnCombobox } from './lib/brn-combobox';
+import { BrnComboboxAnchor } from './lib/brn-combobox-anchor';
 import { BrnComboboxChip, BrnComboboxChipRemove, BrnComboboxChips } from './lib/brn-combobox-chips';
 import { BrnComboboxCollection } from './lib/brn-combobox-collection';
 import { BrnComboboxEmpty } from './lib/brn-combobox-empty';
@@ -11,6 +12,7 @@ import { BrnComboboxList, BrnComboboxPopup, BrnComboboxPortal } from './lib/brn-
 import { BrnComboboxTrigger } from './lib/brn-combobox-trigger';
 
 export * from './lib/brn-combobox';
+export * from './lib/brn-combobox-anchor';
 export * from './lib/brn-combobox-chips';
 export * from './lib/brn-combobox-collection';
 export * from './lib/brn-combobox-config';
@@ -45,6 +47,7 @@ export const BrnComboboxImports = [
 	BrnCombobox,
 	BrnComboboxInput,
 	BrnComboboxInputGroup,
+	BrnComboboxAnchor,
 	BrnComboboxTrigger,
 	BrnComboboxPortal,
 	BrnComboboxPopup,

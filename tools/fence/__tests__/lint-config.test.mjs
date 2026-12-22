@@ -1,6 +1,8 @@
+import { ESLint } from 'eslint';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { fenceProblems } from '../fence-message.mjs';
 
 // The messages the shared ESLint configs give no-restricted-imports and no-restricted-syntax. ESLint
@@ -61,5 +63,21 @@ describe('shared ESLint config messages follow the fence-message grammar', () =>
 			[...PENDING].filter((message) => !options.has(message)),
 			[],
 		);
+	});
+});
+
+describe('the next-generation rules', () => {
+	const eslint = new ESLint({ cwd: fileURLToPath(new URL('../../..', import.meta.url)) });
+	const rules = ['no-restricted-imports', 'no-restricted-syntax', '@nx/workspace-next-effect-needs-reason'];
+	const rulesOf = async (file) => {
+		const config = await eslint.calculateConfigForFile(file);
+		return rules.map((rule) => config?.rules?.[rule]);
+	};
+
+	it('hold the filter program of core as they hold a -next file, and no other helper of core', async () => {
+		const expected = await rulesOf('libs/brain/filter-next/src/lib/brn-filter-program.ts');
+		for (const [index, rule] of rules.entries()) assert.equal(expected[index]?.[0], 2, rule);
+		assert.deepEqual(await rulesOf('libs/brain/core/src/helpers/brn-filter-program.ts'), expected);
+		assert.notDeepEqual(await rulesOf('libs/brain/core/src/helpers/brn-program.ts'), expected);
 	});
 });

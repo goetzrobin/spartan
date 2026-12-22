@@ -19,7 +19,7 @@ Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser
 
 A family (`it.each`, `describe.for`) is one line.
 
-Four rules of a drag that no upstream test covers follow Base UI, each with a test in
+Five rules of a drag that no upstream test covers follow Base UI, each with a test in
 `brn-drawer-threshold-release.spec.ts` (model and browser):
 
 - A horizontal drawer with snap points stays open when the drag turned back, if the first move that took the axis was
@@ -28,10 +28,13 @@ Four rules of a drag that no upstream test covers follow Base UI, each with a te
   first move, without travel, already counts as one to the left (`useSwipeDismiss.ts:682-689`).
 - A down or up drawer whose snap points are all invalid dismisses in both directions (`DrawerViewport.tsx:146-149`).
 - A drag of such a drawer that never took its axis dismisses past 40px (`useSwipeDismiss.ts:34`, `185-188`, `446-452`).
+- That threshold is fixed at the press and again when the drag takes its axis, so a popup resized during the drag does
+  not move it (`useSwipeDismiss.ts:446-452`, `690`). An owned drag without snap points is measured against the size at the
+  release (`DrawerViewport.tsx:433`).
 - Only a down drawer resists an overdrag past its fully open edge (`DrawerViewport.tsx:300`).
 
-None of the four has a migration row: they need snap points, and the 1.x drawer has none (`libs/brain/drawer/src/lib/brn-drawer.ts`,
-`brn-drawer-handle.ts`: its only distance is `closeThreshold`). This command replays 300,000 random drags through the
+None of them has a migration row: the 1.x drawer has no snap points and one distance of its own, `closeThreshold`
+(`libs/brain/drawer/src/lib/brn-drawer.ts`, `brn-drawer-handle.ts`). This command replays 300,000 random drags through the
 model and through Base UI's own helpers and prints the number of mismatches, 0 when it was written, with a few examples.
 It leaves out fast flicks, the release of a vertical drawer with valid snap points and a popup resized during a drag:
 
@@ -195,6 +198,48 @@ Added upstream in v1.10.0 (64e6cdf, #6426): `packages/react/test/dialogPopupKeyT
 ## DrawerSwipeArea.test.tsx
 
 The swipe area is an element at the edge of the page that opens the drawer when swiped.
+
+How a swipe is tracked follows Base UI. The tests are in `brn-drawer-swipe-area-tracking.spec.ts`,
+`brn-drawer-swipe-area-sharing.spec.ts`, `brn-drawer-swipe-area-cancel.spec.ts` and the transition table of the swipe area:
+
+- The swipe opens at 1px (`DrawerSwipeArea.tsx:339`) and takes its direction from the longer axis, looked at again on
+  every move until it is the opening one (`useSwipeDismiss.ts:680-691`).
+- A touch that starts over a cross-axis scroller, or over an ignore marker for that axis, waits: from 6px along the swipe
+  axis it is a swipe, and from 6px across it, leading by more than 2px, it is the browser's for good
+  (`useSwipeDismiss.ts:509-542`, `1197-1229`). A touch over a scroller of the swipe axis waits for its edge
+  (`useSwipeDismiss.ts:550-599`). Until then the area is not swiping (`useSwipeDismiss.ts:1185-1190`).
+- A second finger restarts the swipe (`useSwipeDismiss.ts:601-633`, `DrawerSwipeArea.tsx:316-323`), and the end of any
+  finger ends it (`useSwipeDismiss.ts:756`, `1046-1047`), so the drawer that the first finger opened stays open. Where the
+  second finger would have to wait, the running swipe goes on instead and is decided as usual.
+- A press that still waits ends when something else opens the drawer, also when the drawer closes again before the next
+  move (`DrawerSwipeArea.tsx:138`, `388-397`).
+- A move with two fingers does not swipe, but the scroll edge is judged from where it ended (`useSwipeDismiss.ts:960-963`).
+- Every area of a drawer has a gesture of its own, as every area of Base UI has its own `useSwipeDismiss`. The area that
+  moved the popup last shows where it is.
+- The popup follows a swipe from 1px on and stays where it was before that (`DrawerSwipeArea.tsx`, `onProgress`).
+- A press on a button, link, field or label inside the area waits until the point is beside it (`useSwipeDismiss.ts:41`,
+  `418-421`, `619-632`, `882-930`). A touch then keeps the travel since the press, a mouse swipe starts where it left the
+  control and captures the pointer only then. A prevented move ends the wait of a mouse (`useSwipeDismiss.ts:883-889`).
+- A release and a cancel are decided from the last move (`useSwipeDismiss.ts:761-764`). A move without a held button is
+  a move and then a release (`useSwipeDismiss.ts:869-879`, `937-943`), so a short one opens the drawer and closes it.
+- Any finger of an area drives its touch swipe, as in Base UI.
+
+Recorded difference: a mouse and a pen are told apart by their id, where Base UI takes the move and the end of either
+(`useSwipeDismiss.ts:756`, `844`). The test is in `brn-drawer-swipe-area-sharing.spec.ts`.
+
+These commands replay random gestures through Base UI's own `DrawerSwipeArea` and through the model, with 0 mismatches for
+one finger, two fingers on one area or on two, a finger outside the area, an area disabled meanwhile and a control inside
+the area when they were written. `BASE_UI_DIR` is a checkout of Base UI at the pinned commit. Not covered: three fingers.
+Known to differ: a drawer that something else opens and closes during a running swipe, and a parent that refuses the
+opening of a swipe whose only move no longer holds the button. With a touch and a mouse swiping two areas at once, the
+end of one shows the popup where the other has it, where Base UI lets it settle open until the other one moves again
+(`DrawerSwipeArea.tsx`, `clearSwipeStyles`).
+
+```bash
+export BASE_UI_DIR=../base-ui OUT=/tmp/swipe-area-replay.mjs
+node --input-type=module < .agents/handoff/helper36-engine-tests/swipe-area-replay/build.mjs.txt
+OPT='{"n":200000,"two":true,"ctl":true}' node $OUT
+```
 
 1. `drw-74` **opens the drawer when swiped in the open direction** (browser)
 2. `drw-75` **does not open when the swipe direction never locks to the open direction** (browser)

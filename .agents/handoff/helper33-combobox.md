@@ -28,6 +28,26 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
 - After it on this branch: the app-wide config (`provideBrnComboboxConfig`, `provideHlmComboboxConfig`, with
   shadcn's placement as the helm default), the 1.x config keys and helm parts in `combobox-1x.json`, and the
   notes of the batch 2 review. The last gated sha is in the last report to the lead.
+- Batch 2 is on main (PR 178). The config batch and the anchor fix (`20d0ec71`) are pull request 184.
+- PR 184 is merged. The reviews of batch 3 are in `helper33-combobox-reviews.md`.
+- Batch 3, on top of 184: 507/1127 (Base UI 428/843). Trigger attributes, controlled open, comparator, and
+  reopening during the close animation. The facts it added to the model, all in `brn-combobox-model.ts`:
+  - open `query: untouched | changed`: whether the text changed since this open. Set where the text changes.
+  - closing `text: untouched { query } | left { query, text } | asking { left } | released { query }`: what the close
+    left behind and the query that filters meanwhile. Typing asks for the open (`asking`); `open-granted` releases the
+    text for the rest of that close, as Base UI's `setCloseQuery(null)` does (AriaCombobox.tsx:832), and
+    `open-refused` takes it back. Every part
+    that asks for an open hands the answer of its `popover.send` to `brnComboboxHearAnswer`.
+    `dedb6338f` holds the first version of this although its subject says `docs`: its `fix` commit was rejected.
+  - open `opening: awaiting-clear { at }`: an arrow key reopened, and the parent has not answered the clear.
+  - event `input-value-seeded`: the initial text, which is not a change.
+  - context `inputValue: own | given { value }`, and `collection: null` when `[items]` is not bound.
+- `87250c538` merges main `e94356ac9` (engine pull request 205). Both sides are kept: every `owner-open` names its
+  trigger and its answer still goes to `brnComboboxHearAnswer`; `trigger-press` carries `release: 'consumed'`.
+- Queued, not in batch 3: the three open cases under cbx-297 (the canceled typed open after a popup that typing opened,
+  the ignored open that nobody typed, the highlight after a canceled typed open); a changed root `[id]` that the input
+  and trigger do not follow, and a plain root `id` that is on the page twice (built and tested, comes next); the two
+  Tab tests and the two-trigger case, both possible since 205.
 
 ## Done in round 5 (since main's round 4)
 
@@ -136,45 +156,40 @@ Built as designed (form-control-next commits, then combobox, then select):
   inside-for-press-only registration (cbx-8, 14, 15, 16, 28; ports are ready in git history).
 - Bare `autoHighlight` attribute means on (transform added).
 
-## Still-open combobox traces, grouped by what blocks them
+## Still-open combobox traces
 
-Grouped mechanically from the trace notes; the trace file is authoritative.
+`pnpm parity combobox --report` lists them. Many notes in the trace file are stale ("No readOnly input", "No
+controlled open state", ...); replace a note only when its trace closes. Known blockers:
 
-- Hidden input: cbx-833 (and sel-509) need a root option for `focusable` (owner decision).
-- Owner / sequencing: cbx-540, 541, 544 (core cause), cbx-522 (engine must tell defaultOpen from
-  owner-open), cbx-623, cbx-440, cbx-443 (inputValueChange at mount), cbx-620, cbx-483 (need a
-  Combobox.Value part: design first), cbx-566..574 (need `inline`), cbx-11 (form-control
-  `allowPropagation`), ngcbx-78 (recorded difference).
-- cbx-435: a port passes but no mutation fails it (left open).
-
-#### engine (11)
-
-cbx-8, cbx-11, cbx-14, cbx-15, cbx-16, cbx-28, cbx-253, cbx-277, cbx-299, cbx-306, cbx-379
-
-#### owner decision / design pending (1)
-
-cbx-858
-
-#### missing feature (Base UI API we lack) (334)
-
-cbx-32, cbx-63, cbx-64, cbx-101, cbx-127, cbx-130, cbx-151, cbx-158, cbx-159, cbx-160, cbx-161, cbx-162, cbx-164, cbx-165, cbx-168, cbx-170, cbx-171, cbx-172, cbx-181, cbx-182, cbx-186, cbx-188, cbx-190, cbx-194, cbx-195, cbx-196, cbx-198, cbx-199, cbx-200, cbx-201, cbx-203, cbx-204, cbx-205, cbx-206, cbx-207, cbx-208, cbx-209, cbx-210, cbx-211, cbx-212, cbx-213, cbx-215, cbx-216, cbx-217, cbx-220, cbx-222, cbx-231, cbx-232, cbx-233, cbx-234, cbx-242, cbx-244, cbx-251, cbx-252, cbx-258, cbx-259, cbx-260, cbx-270, cbx-278, cbx-279, cbx-280, cbx-281, cbx-283, cbx-284, cbx-285, cbx-286, cbx-287, cbx-288, cbx-295, cbx-304, cbx-849, cbx-307, cbx-308, cbx-309, cbx-320, cbx-321, cbx-322, cbx-323, cbx-324, cbx-325, cbx-326, cbx-327, cbx-328, cbx-329, cbx-330, cbx-333, cbx-338, cbx-342, cbx-350, cbx-373, cbx-376, cbx-377, cbx-382, cbx-383, cbx-384, cbx-390, cbx-404, cbx-405, cbx-442, cbx-446, cbx-451, cbx-452, cbx-454, cbx-457, cbx-458, cbx-459, cbx-460, cbx-461, cbx-462, cbx-463, cbx-464, cbx-465, cbx-466, cbx-467, cbx-469, cbx-471, cbx-472, cbx-474, cbx-475, cbx-477, cbx-478, cbx-479, cbx-480, cbx-489, cbx-493, cbx-494, cbx-495, cbx-496, cbx-497, cbx-499, cbx-500, cbx-509, cbx-511, cbx-512, cbx-518, cbx-526, cbx-527, cbx-540, cbx-541, cbx-544, cbx-550, cbx-551, cbx-552, cbx-555, cbx-556, cbx-560, cbx-566, cbx-567, cbx-575, cbx-583, cbx-584, cbx-599, cbx-600, cbx-601, cbx-602, cbx-603, cbx-604, cbx-605, cbx-609, cbx-632, cbx-634, cbx-637, cbx-638, cbx-639, cbx-641, cbx-649, cbx-650, cbx-657, cbx-659, cbx-660, cbx-662, cbx-677, cbx-678, cbx-682, cbx-688, cbx-691, cbx-692, cbx-693, cbx-694, cbx-695, cbx-696, cbx-697, cbx-698, cbx-699, cbx-700, cbx-701, cbx-702, cbx-705, cbx-707, cbx-708, cbx-709, cbx-710, cbx-724, cbx-725, cbx-726, cbx-727, cbx-728, cbx-729, cbx-730, cbx-731, cbx-732, cbx-733, cbx-744, cbx-745, cbx-751, cbx-755, cbx-756, cbx-757, cbx-758, cbx-759, cbx-765, cbx-766, cbx-774, cbx-775, cbx-776, cbx-777, cbx-778, cbx-779, cbx-780, cbx-782, cbx-836, cbx-837, cbx-838, cbx-840, cbx-841, cbx-894, cbx-895, cbx-897, cbx-898, cbx-899, cbx-900, cbx-901, cbx-904, cbx-905, cbx-906, ngcbx-1, ngcbx-2, ngcbx-3, ngcbx-4, ngcbx-5, ngcbx-6, ngcbx-7, ngcbx-8, ngcbx-9, ngcbx-10, ngcbx-18, ngcbx-19, ngcbx-20, ngcbx-21, ngcbx-22, ngcbx-23, ngcbx-24, ngcbx-25, ngcbx-26, ngcbx-27, ngcbx-28, ngcbx-29, ngcbx-30, ngcbx-31, ngcbx-32, ngcbx-33, ngcbx-34, ngcbx-35, ngcbx-36, ngcbx-37, ngcbx-38, ngcbx-39, ngcbx-40, ngcbx-41, ngcbx-42, ngcbx-43, ngcbx-44, ngcbx-45, ngcbx-46, ngcbx-61, ngcbx-65, ngcbx-69, ngcbx-71, ngcbx-80, ngcbx-81, ngcbx-82, ngcbx-97, ngcbx-120, ngcbx-121, ngcbx-122, ngcbx-124, ngcbx-134, ngcbx-135, ngcbx-136, ngcbx-137, ngcbx-138, ngcbx-139, ngcbx-140, ngcbx-141, ngcbx-142, ngcbx-143, ngcbx-144, ngcbx-145, ngcbx-146, ngcbx-147, ngcbx-148, ngcbx-149, ngcbx-150, ngcbx-151, ngcbx-152, ngcbx-153, ngcbx-154, ngcbx-155, ngcbx-156, ngcbx-157, ngcbx-158, ngcbx-159, ngcbx-160, ngcbx-161, ngcbx-162, ngcbx-163, ngcbx-164, ngcbx-165, ngcbx-166, ngcbx-167, ngcbx-168, ngcbx-169, ngcbx-170, ngcbx-171, ngcbx-172, ngcbx-173, ngcbx-174, ngcbx-175, ngcbx-176, ngcbx-186, ngcbx-187, ngcbx-188, ngcbx-196, ngcbx-197
-
-#### plain work (gap) (268)
-
-cbx-9, cbx-87, cbx-140, cbx-147, cbx-187, cbx-254, cbx-268, cbx-274, cbx-296, cbx-297, cbx-298, cbx-300, cbx-301, cbx-302, cbx-303, cbx-332, cbx-335, cbx-339, cbx-364, cbx-852, cbx-435, cbx-440, cbx-443, cbx-450, cbx-453, cbx-473, cbx-476, cbx-481, cbx-483, cbx-486, cbx-487, cbx-856, cbx-857, cbx-501, cbx-502, cbx-503, cbx-504, cbx-505, cbx-506, cbx-507, cbx-508, cbx-510, cbx-513, cbx-514, cbx-515, cbx-516, cbx-517, cbx-519, cbx-520, cbx-522, cbx-531, cbx-535, cbx-553, cbx-568, cbx-569, cbx-570, cbx-571, cbx-572, cbx-573, cbx-574, cbx-590, cbx-592, cbx-593, cbx-598, cbx-606, cbx-607, cbx-616, cbx-618, cbx-620, cbx-859, cbx-623, cbx-624, cbx-625, cbx-636, cbx-654, cbx-655, cbx-656, cbx-658, cbx-690, cbx-703, cbx-704, cbx-711, cbx-712, cbx-713, cbx-714, cbx-715, cbx-716, cbx-717, cbx-718, cbx-719, cbx-720, cbx-721, cbx-722, cbx-723, cbx-734, cbx-735, cbx-736, cbx-737, cbx-738, cbx-739, cbx-740, cbx-741, cbx-742, cbx-743, cbx-746, cbx-747, cbx-750, cbx-860, cbx-861, cbx-862, cbx-769, cbx-771, cbx-772, cbx-773, cbx-781, cbx-783, cbx-784, cbx-785, cbx-786, cbx-787, cbx-788, cbx-789, cbx-790, cbx-791, cbx-792, cbx-793, cbx-794, cbx-795, cbx-796, cbx-797, cbx-798, cbx-799, cbx-801, cbx-802, cbx-803, cbx-804, cbx-805, cbx-806, cbx-807, cbx-808, cbx-809, cbx-813, cbx-816, cbx-817, cbx-818, cbx-820, cbx-821, cbx-822, cbx-823, cbx-824, cbx-825, cbx-827, cbx-829, cbx-832, cbx-833, cbx-834, cbx-835, cbx-839, cbx-863, cbx-864, cbx-865, cbx-866, cbx-867, cbx-748, cbx-868, cbx-749, cbx-869, cbx-870, cbx-871, cbx-872, cbx-873, cbx-874, cbx-875, cbx-876, cbx-877, cbx-878, cbx-879, cbx-880, cbx-881, cbx-882, cbx-883, cbx-884, cbx-885, cbx-886, cbx-887, cbx-888, cbx-889, cbx-890, cbx-891, cbx-892, cbx-893, cbx-896, cbx-902, cbx-903, cbx-907, cbx-908, cbx-909, cbx-910, cbx-911, cbx-912, cbx-913, cbx-914, cbx-915, cbx-917, cbx-919, ngcbx-11, ngcbx-12, ngcbx-13, ngcbx-14, ngcbx-15, ngcbx-16, ngcbx-17, ngcbx-56, ngcbx-59, ngcbx-60, ngcbx-62, ngcbx-63, ngcbx-64, ngcbx-67, ngcbx-68, ngcbx-70, ngcbx-72, ngcbx-75, ngcbx-78, ngcbx-104, ngcbx-105, ngcbx-106, ngcbx-107, ngcbx-113, ngcbx-115, ngcbx-118, ngcbx-123, ngcbx-125, ngcbx-126, ngcbx-127, ngcbx-128, ngcbx-129, ngcbx-130, ngcbx-131, ngcbx-132, ngcbx-133, ngcbx-177, ngcbx-178, ngcbx-179, ngcbx-180, ngcbx-181, ngcbx-182, ngcbx-183, ngcbx-184, ngcbx-189, ngcbx-190, ngcbx-191, ngcbx-192, ngcbx-193, ngcbx-194, ngcbx-195, ngcbx-198, ngcbx-199, ngcbx-200, ngcbx-201, ngcbx-202, ngcbx-203, ngcbx-204, cbng-1, cbng-2, cbng-3, cbng-16, cbng-17
+- cbx-452 (the input is cleared when a controlled `open` ignores the close): the popover does not tell its
+  owner that a close was refused. Engine candidate.
+- cbx-285, cbx-540, 541, 544, cbx-8, 14, 15, 16, 28: engine or core changes named under "Decisions given".
+- cbx-620, 483: need a Combobox.Value part. cbx-566..574: need `inline`. cbx-435: no mutation fails a port.
 
 ## Queue, in order
 
-1. Gate, review and report the config batch.
-2. The open Base UI traces in batches by upstream file (see item 5).
-3. (Held until the engine helper's `press` commit is on main.) Review note 5: `brn-combobox-item.ts` must not work out a link press from `href`; the directive sends
-   the click with the facts as event data and the model's result says what kind of press it was.
-4. cbx-649 and 650 test Autocomplete; file, line and assertion were sent to the lead for its helper.
-5. The open Base UI traces by upstream file, then ng-primitives, then 1.x. cbx-285 stays open: its engine
-   gap (close and unmount in one batch) is with the engine helper.
-6. Narrow `BrnComboboxCloseReason` to the owner reasons only after autocomplete-next has adopted
-   `BrnComboboxPressRequest`; the lead sequences it. Then delete the `close` / `item-press` branch in
-   `brn-combobox-input.ts`.
+1. A one-way `[value]`: the list marks the pick although the control keeps its value. Design note to helper31
+   and the lead first, on helper31's `BrnFormControlOutcome`; then the row `value-controlled` in
+   `combobox-1x.json` with a test. Same scenario in select: helper32.
+2. helper30's two-trigger case: `.agents/handoff/helper30-engine-tests/brn-combobox-two-triggers.spec.ts` on
+   `claude/helper30-engine`. A controlled combobox has to give its parent a trigger id. After that branch
+   lands, commit the two Tab tests for a popup opened with ArrowDown.
+3. The rest of the last review (`61f90dc56`, in the reviews file), recorded under cbx-297. All need an open that a
+   listener cancels or the parent ignores, during the close animation: give `closed` the same `query` field as
+   `open`; let `open-granted` release a `left` text whoever asked, the trigger click included; drop
+   `released { query }`, which is always `changed`; decide the highlight rule after a canceled typed open.
+4. The open Base UI traces by upstream file, then ng-primitives, then 1.x.
+5. `brn-combobox-item.ts` must not work out a link press from `href` (held until the engine's `press` commit is
+   on main).
+6. Narrow `BrnComboboxCloseReason` after autocomplete-next has adopted `BrnComboboxPressRequest`; the lead
+   sequences it. Then delete the `close` / `item-press` branch in `brn-combobox-input.ts`.
+
+Triggers and chips register with their nearest combobox too (`brn-combobox-parts-registry.ts`) and are read in page order.
+
+The anchor of the popup, in order (`brnComboboxAnchorOf` and `BrnCombobox.positioningAnchor`): the `[anchor]`
+input, the last registered `brnComboboxAnchor` (helm's chips box is one), the pressed trigger when the input is in
+the popup, the last registered input group, the input. shadcn passes a ref by hand (`useComboboxAnchor`); Angular
+parts register with their root instead.
 
 Waiting for an engine change (popover-next): `owner-open` carries no trigger, so a popup opened with
 ArrowDown has no owner trigger and the engine uses the first registered cell. With the input inside the
@@ -183,6 +198,8 @@ and Tab the first tabbable element of the page. Wanted: a trigger on `owner-open
 does not read a missing index as -1. The test: that template with `defaultValue`, focus the trigger, press
 ArrowDown, then Tab (expect the element after the trigger) or Shift+Tab (expect the trigger). The edge check
 in `BrnComboboxPopup.onKeyDown` is a copy of the one in `BrnPopoverPopup`; one exported helper would do.
+
+Engine wish: an announcement of a close REQUEST (cbx-452); helper30 has it queued.
 
 `limit` is an input only, not a config key: it applies only with `[items]`, as Base UI tests (cbx-564), so an
 app-wide limit would be ignored silently by every other combobox. The helm config lists the
@@ -199,6 +216,10 @@ Review notes, decided:
 
 ## Gotchas
 
+- The migration tests need generated files: `pnpm nx run app:generate-ui-docs` first, as CI does (ci.yml, step
+  `parity`). Without them four of the test files fail.
+- Browser stories against a build: `VERIFY_BUILD=1 pnpm nx build app --skip-nx-cache`, then `VERIFY_TARGET=build`
+  with `playwright test -c apps/ui-e2e/playwright.config.ts combobox`.
 - `pnpm ratchet` beside `nx run-many` ran a 16 GB machine out of memory; run them one after the other.
 - Commit before running mutations; restore with `git checkout -- <file>`.
 - The pre-commit hook regenerates stale CLI templates under `libs/cli`; check

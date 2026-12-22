@@ -22,7 +22,7 @@ import { ExplorerStore } from './explorer-store';
 			<div class="flex items-baseline justify-between">
 				<h3 class="text-sm font-medium">Rebuilt primitives</h3>
 				@if (_totals(); as totals) {
-					<span class="text-muted-foreground font-mono text-xs tabular-nums">
+					<span class="text-muted-foreground font-mono text-xs tabular-nums" data-explorer-count>
 						{{ totals.done }} / {{ totals.total }} traces done
 					</span>
 				} @else if (_parity.isLoading()) {
@@ -35,12 +35,12 @@ import { ExplorerStore } from './explorer-store';
 						<div class="flex items-start justify-between gap-2">
 							<div class="flex flex-col">
 								<span class="text-sm font-medium">{{ row.component.title }}</span>
-								<span class="text-muted-foreground text-xs">
+								<span class="text-muted-foreground text-xs" data-explorer-count>
 									{{ row.component.stories.length }} {{ row.component.stories.length === 1 ? 'story' : 'stories' }}
 								</span>
 							</div>
 							@if (row.parity; as parity) {
-								<span hlmBadge variant="secondary" class="font-mono tabular-nums">
+								<span hlmBadge variant="secondary" class="font-mono tabular-nums" data-explorer-count>
 									{{ parity.done }}/{{ parity.total }}
 								</span>
 							} @else if (_parity.isLoading()) {
@@ -53,6 +53,7 @@ import { ExplorerStore } from './explorer-store';
 								class="h-1.5"
 								[value]="parity.percent"
 								[attr.aria-label]="row.component.title + ' traces done'"
+								data-explorer-count
 							>
 								<hlm-progress-indicator />
 							</hlm-progress>

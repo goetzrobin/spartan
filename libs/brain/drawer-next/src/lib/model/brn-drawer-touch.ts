@@ -1,7 +1,7 @@
-import type { BrnPointerType } from '@spartan-ng/brain/core/pure';
-import { type BrnDrawerPoint, brnDrawerAttribute, brnDrawerDisplacement } from './brn-drawer-gesture';
+import { type BrnPointerType, type BrnPxPoint, brnSwipeDisplacement } from '@spartan-ng/brain/core/pure';
+import { brnDrawerAttribute } from './brn-drawer-gesture';
 import type { BrnDrawerPointerSample, BrnDrawerSwipeBaseline, BrnDrawerSwipeSource } from './brn-drawer-model';
-import { brnDrawerSameSource } from './brn-drawer-step-helpers';
+import { brnDrawerPointOf, brnDrawerSameSource } from './brn-drawer-step-helpers';
 import type {
 	BrnDrawerTouchCommand,
 	BrnDrawerTouchContext,
@@ -27,17 +27,13 @@ export function brnInitialDrawerTouchState(): BrnDrawerTouchState {
 	return IDLE;
 }
 
-function pointOf(sample: BrnDrawerPointerSample): BrnDrawerPoint {
-	return { x: sample.clientX, y: sample.clientY };
-}
-
 function stay(state: BrnDrawerTouchState, result: BrnDrawerTouchResult): BrnDrawerTouchStep {
 	return { state, commands: [], result };
 }
 
 function tracked(
 	source: BrnDrawerSwipeSource,
-	point: BrnDrawerPoint,
+	point: BrnPxPoint,
 	target: BrnDrawerTouchTarget,
 	context: BrnDrawerTouchContext,
 ): BrnDrawerTouchState {
@@ -64,7 +60,7 @@ function started(
 	context: BrnDrawerTouchContext,
 ): BrnDrawerTouchStep {
 	if (state.kind === 'after-pen-press') return { state: IDLE, commands: [], result: NONE };
-	const next = tracked(event.source, pointOf(event.sample), event.target, context);
+	const next = tracked(event.source, brnDrawerPointOf(event.sample), event.target, context);
 	const ended = abandoned(state);
 	if (!pressed(next)) return { state: next, commands: ended, result: NONE };
 	const press: BrnDrawerTouchCommand = {
@@ -82,11 +78,11 @@ function driven(state: BrnDrawerTouchState, move: BrnDrawerTouchMove, prevent: b
 }
 
 function scrolled(state: OnDrawerAxis, move: BrnDrawerTouchMove, context: BrnDrawerTouchContext): BrnDrawerTouchStep {
-	const point = pointOf(move.sample);
+	const point = brnDrawerPointOf(move.sample);
 	const moved: OnDrawerAxis = { ...state, last: point };
 	if (state.scroll === 'no-scroller') return driven(moved, move, move.cancelable);
 	if (move.scroller.kind !== 'overflowing') return stay(moved, { kind: 'block', prevent: move.cancelable });
-	const delta = brnDrawerDisplacement(context.swipeDirection, point.x - state.last.x, point.y - state.last.y);
+	const delta = brnSwipeDisplacement(context.swipeDirection, point.x - state.last.x, point.y - state.last.y);
 	if (delta === 0) {
 		return state.scroll === 'scroller-yielded' ? driven(moved, move, false) : stay(moved, LEAVE);
 	}
@@ -117,7 +113,7 @@ function yielded(state: OnDrawerAxis, move: BrnDrawerTouchMove): BrnDrawerTouchS
 
 function entered(state: OutsidePopup, move: BrnDrawerTouchMove): BrnDrawerTouchStep {
 	if (!move.pressesPopup) return stay(state, LEAVE);
-	const point = pointOf(move.sample);
+	const point = brnDrawerPointOf(move.sample);
 	const axis: OnDrawerAxis = {
 		kind: 'on-drawer-axis',
 		source: state.source,
@@ -133,14 +129,14 @@ function claimed(state: PendingSlop, move: BrnDrawerTouchMove, context: BrnDrawe
 	if (state.scroll === 'scroller-in-control') {
 		return scrolled({ ...state, kind: 'on-drawer-axis', claim: 'drawer-not-pressed' }, move, context);
 	}
-	const point = pointOf(move.sample);
+	const point = brnDrawerPointOf(move.sample);
 	const axis: OnDrawerAxis = { ...state, kind: 'on-drawer-axis', last: point, claim: 'drawer-pressed' };
 	return pressedAt(axis, move, move.sample, move.cancelable, 'first-move');
 }
 
 function arbitrated(state: PendingSlop, move: BrnDrawerTouchMove, context: BrnDrawerTouchContext): BrnDrawerTouchStep {
 	if (!move.cancelable) return stay({ kind: 'yielded-to-scroll', source: state.source }, LEAVE);
-	const point = pointOf(move.sample);
+	const point = brnDrawerPointOf(move.sample);
 	switch (brnDrawerAttribute(context.swipeDirection, point.x - state.origin.x, point.y - state.origin.y)) {
 		case 'cross-axis': {
 			return stay({ kind: 'yielded-to-scroll', source: state.source }, LEAVE);
@@ -179,7 +175,7 @@ function moved(
 		case 'pending-slop':
 		case 'on-drawer-axis': {
 			if (move.fingers === 2 || move.selectsText || !context.swipeEnabled) {
-				return stay({ ...state, last: pointOf(move.sample) }, LEAVE);
+				return stay({ ...state, last: brnDrawerPointOf(move.sample) }, LEAVE);
 			}
 			return state.kind === 'pending-slop' ? arbitrated(state, move, context) : scrolled(state, move, context);
 		}
