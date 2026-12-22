@@ -8,7 +8,6 @@ export interface BrnToastPoint {
 
 export const BRN_TOAST_SWIPE_THRESHOLD = 40;
 export const BRN_TOAST_MIN_DRAG = 1;
-export const BRN_TOAST_REVERSE_CANCEL = 10;
 
 export function brnToastPoint(x: number, y: number): BrnToastPoint {
 	return { x: brnPx(x), y: brnPx(y) };
@@ -37,28 +36,6 @@ export function brnToastDamped(dx: number, dy: number, directions: readonly BrnA
 			? Math.sign(delta) * Math.abs(delta) ** 0.5
 			: delta;
 	return brnToastPoint(damp(dx, 'left', 'right'), damp(dy, 'up', 'down'));
-}
-
-export function brnToastCancelBaseline(
-	baseline: BrnToastPoint,
-	position: BrnToastPoint,
-	movement: BrnToastPoint,
-): BrnToastPoint {
-	const clamp = (pos: number, base: number, move: number) =>
-		(move < 0 && pos > base) || (move > 0 && pos < base) ? pos : base;
-	return brnToastPoint(clamp(position.x, baseline.x, movement.x), clamp(position.y, baseline.y, movement.y));
-}
-
-export function brnToastCancelsReverse(
-	directions: readonly BrnActivationDirection[],
-	maxDisplacement: number,
-	currentDisplacement: number,
-): boolean {
-	return (
-		!(directions.includes('left') && directions.includes('right')) &&
-		!(directions.includes('up') && directions.includes('down')) &&
-		maxDisplacement - currentDisplacement >= BRN_TOAST_REVERSE_CANCEL
-	);
 }
 
 export function brnToastDismissDirection(

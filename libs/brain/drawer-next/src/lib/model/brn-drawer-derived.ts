@@ -61,14 +61,11 @@ export function brnDrawerSwipeMovement(state: BrnDrawerState, context: BrnDrawer
 	if (!brnDrawerSwiping(state) && state.kind !== 'dismissing' && state.kind !== 'dismissed') {
 		return BRN_DRAWER_NO_OFFSET;
 	}
-	const vertical = context.swipeDirection === 'down' || context.swipeDirection === 'up';
-	if (!vertical || context.snapPoints.length === 0 || !brnDrawerSwiping(state)) {
+	if (context.swipeDirection !== 'down' || context.snapPoints.length === 0 || !brnDrawerSwiping(state)) {
 		return state.offset;
 	}
 	const base = brnDrawerActiveResolved(state, context)?.offset ?? 0;
-	const sign = context.swipeDirection === 'down' ? 1 : -1;
-	const movement = brnDrawerSnapPointSwipeMovement(base, sign * state.offset.y);
-	return { x: state.offset.x, y: brnPx(sign * movement) };
+	return { x: state.offset.x, y: brnPx(brnDrawerSnapPointSwipeMovement(base, state.offset.y)) };
 }
 
 export interface BrnDrawerSnapPointRange {
@@ -112,9 +109,12 @@ function snapPointSwipeProgress(live: BrnDrawerDragging, context: BrnDrawerConte
 	return clampUnit((offset - range.minOffset) / range.range);
 }
 
+export function brnDrawerTakesBothWays(context: BrnDrawerContext): boolean {
+	return context.snapPoints.length > 0 && (context.swipeDirection === 'down' || context.swipeDirection === 'up');
+}
+
 function progressDirection(state: BrnDrawerDragging, context: BrnDrawerContext): BrnDrawerSwipeDirection | null {
-	const vertical = context.swipeDirection === 'down' || context.swipeDirection === 'up';
-	if (!vertical || context.snapPoints.length === 0) return context.swipeDirection;
+	if (!brnDrawerTakesBothWays(context)) return context.swipeDirection;
 	return state.kind === 'swiping' ? state.toward : null;
 }
 

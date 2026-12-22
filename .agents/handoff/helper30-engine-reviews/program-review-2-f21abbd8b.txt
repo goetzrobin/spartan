@@ -1,0 +1,118 @@
+explicit-state: changes needed
+
+By reading only; I ran no tests and changed nothing. The loop in `brn-program.ts` does what the commits say. I found one further consumer that must change first (B1), and one condition on the form-control fix that is already planned (B2).
+
+Paths are relative to `/tmp/claude-0/s/898061016637/scratchpad/prog/libs/brain` unless noted. "Base" is 863e71dfb.
+
+## Blockers
+
+**B1. questionnaire-next submits the form after a failed write (new consumer, worse than base)**
+- **Where:** `questionnaire-next/src/lib/model/brn-questionnaire-navigation.ts:126-136` (`brnSkip`). It lists `emit-value` and then `submit-form` in one step. The runner is `brn-questionnaire-program.ts:153-168`.
+- **Order:**
+  1. The last, optional item is bound to a form control whose validator throws. Angular runs validators synchronously inside the registered change function.
+  2. The user presses Skip, which sends `skip-pressed`. The commands are `sync-answers`, `emit-value`, `submit-form`, then any `emit-status`.
+  3. `emit-value` throws.
+- **Base:** the step stopped, so nothing was submitted.
+- **Now:** `submit-form` runs and schedules `requestSubmit()`. The `submitted` event checks only the questionnaire's own state, so it does not prevent the submit. The app gets a submit while the control's status is stale.
+- **Not covered by the planned fixes:** questionnaire-next has its own value accessor and does not use form-control-next.
+- **Hidden state:** "whether the skipped value reached the form".
+- **Explicit form:** a state such as `submitting: awaiting-value`. The runner sends `value-emitted` after `change(...)` returns, and only that event lists `submit-form`.
+- **Checklist item:** 3, since the command is no longer true.
+
+**B2. The form-control-next fix must also stop two submits in other libraries (worse than base until then)**
+
+The known failed write is `form-control-next/src/lib/model/brn-form-control-changes.ts:181-190`. Its order is `report-change` (throws), `emit-change`, `settle-proposal` with `taken: true`, then `relay-value`. Two libraries turn that into a real submit:
+- **input-otp-next:** the last digit is typed with `autoSubmit` on. `proposal-settled` (taken) and `value-changed` are both queued. `brn-input-otp-rules.ts:44-65` then lists `emit-complete` and `submit-form`.
+- **autocomplete-next:** an item is picked with `submitOnItemClick` on. The model is already in `awaiting-value`, so `relay-value` alone reaches `request-submit` (`brn-autocomplete-input.ts:111-112`). It does not read `taken: true`.
+
+What the fix must do:
+- Leaving out the settle, or not sending `taken: true`, is enough for OTP but not for autocomplete.
+- It must send `settle(false)` before `relay-value`, or not relay at all. `value-refused` clears the armed submit (`brn-autocomplete-steps.ts:209-214`).
+- slider-next also emits `commit-change` on `taken: true` (`brn-slider-steps.ts:57-70`).
+- Add one test per submit.
+
+## Should fix
+
+**S1. An old test title is now false.** `core/src/helpers/brn-program.spec.ts:66` says "drops the queue when a step throws, so the next send steps again".
+- A throw no longer drops the queue, and AGENTS.md now says "Only `dispose` drops events".
+- The test never queues anything, so it cannot prove its title.
+- Suggested title: "steps the next send after an update that threw".
+
+**S2. The AGENTS.md paragraph is correct in outline but incomplete** (`AGENTS.md:145-148` of the tree). Missing or misleading:
+- "A throw stops nothing" is too strong. An event whose `update` throws is lost: its state does not change and it has no commands.
+- `send` does not return its result when it throws, so the caller's code after it does not run (for example `preventDefault()` from the result).
+- The rule covers `brnProgram` only. Some engines still stop at the first throw: `popover-next/src/lib/brn-popover-runner.ts:78`, `navigation-menu-next/src/lib/brn-navigation-menu.ts:174,190`, `tooltip-next/src/lib/brn-tooltip.ts:191` and `popover-next/src/lib/brn-popover-viewport.ts:254`.
+- "Let the first command report its result as an event" should say the event is sent only after success. A `finally` would report success for a failure.
+- Its last clause applies to queued events too: a later event is stepped although an earlier one failed.
+
+**S3. Outcomes with no test:**
+- a queued event's command throws and nothing else does;
+- an event sent by a later command, after an earlier command threw;
+- a queued event disposes the program while more events wait and an error is held;
+- a nested program throws an `AggregateError` into the outer one;
+- identity of the single error. "Throws the error itself" compares only the message, so a new `Error` with the same text would pass. Use `toBe`.
+
+## Notes
+
+**N1. A cancel can be lost and its answer still stepped.**
+- **Order:** form-control-next queues `change-canceled`, then `change-announced`. A second proposal is waiting and the control refuses equal values. The app's `compareWith` throws while `change-canceled` is stepped, which compares with the old value. `change-announced` then succeeds, comparing with the new value, and the cancelled change is applied.
+- **Base:** the queue was dropped, and the control stayed in `announcing` and accepted no more changes.
+- Neither is right. It needs a comparer that throws for one value only, so I do not call it a blocker.
+
+**N2. Loops that used to end.** A command that sends its own event again and then throws now repeats forever.
+- The only case I found is `toast-next/src/lib/brn-toast-runner.ts:91`: an updater that calls `update(id, sameUpdater)` and then throws.
+- Without the throw it also looped on base, so this is an app bug that the throw used to hide.
+
+**N3. Error shape.** Nested programs can give an `AggregateError` inside an `AggregateError`. An app that catches its own error class around `setValue()` can now receive an `AggregateError` instead.
+
+**N4. command-next.** If the app's `filter` throws, `value-changed` fails and `change-accepted` is still stepped. This does nothing today, because `autoHighlight` is `'always'` (`brn-command-context.ts:23`).
+
+## The loop itself
+
+- **Errors:** none lost, repeated or kept for a later send. The list is local to each `send`.
+- **`update` of the first event throws:** same as base.
+- **Dispose during a step:** the remaining commands run, the queue is dropped and the error is still thrown.
+- **App output listeners:** Angular 21.2.26 catches errors in `output()` listeners. The realistic sources of a throw are form change functions, callback inputs, comparers and filters, storage, and view creation or destruction.
+
+**Better than base:**
+- **toast:** a throwing `onClose` no longer leaves the toast in `ending` forever.
+- **select:** a failed Enter commit no longer leaves the item stuck in `echoing`.
+- **drawer:** the swipe guard is released if opening throws.
+- **resizable:** reports still go out when `setItem` throws.
+
+**Tests:** apart from S1 and the identity point in S3, each new test can fail and proves its title. "Throws undefined" and "keeps no error" are regression guards that base should also pass.
+
+## Coverage of command lists
+
+- **Complete** (every multi-command list and its runner):
+  - scroll-area, toast, questionnaire, dialog, checkbox, command;
+  - pagination, avatar, and the button announcer;
+  - the two `brnProgram` cells of navigation-menu;
+  - date-picker, which has a model but no runner yet, so nothing can break there; its lists are fine under the new rule.
+- **Nearly complete** (all list-building sites found by grep, a few helper files not opened):
+  - calendar: not `asking`, `zone`, `day-focus`
+  - message-scroller: not `reconcile`
+  - tabs: not `contents`, `registry`, `slots-rest`
+  - drawer: not the end of `brn-drawer-keyboard.ts`
+  - form-control: not `label`, `settings`
+  - input-otp: not `keys`
+  - slider: not the end of the touch file
+- **Partly:** autocomplete, combobox, select, filter, field, menu, resizable, radio-group, collapsible, accordion, composite, toggle-group, and the `brnProgram` cells of popover.
+- **Grep only:** switch, toggle, progress, context-menu, menubar, and tooltip's own loops.
+- **Not at all:** alert-dialog, hover-card, input, separator, sheet, textarea, and all of helm.
+
+## Checklist
+
+1. Stored state outside the model: none found; the error list lives for one `send`.
+2. Re-derived modes: none found.
+3. Untrue events or commands: B1, B2, N1.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no state kind or event type was added.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; the diff touches only `AGENTS.md`, `brn-program.ts` and its spec.
+
+## Not checked
+
+- I did not run anything: vitest, Playwright, tsc, lint and ratchet were off limits. Every event order above is traced from the code.
+- I did not check whether specs in other libraries expect the old stop-at-first-throw behaviour.
+- I have not seen the two fixes in progress.

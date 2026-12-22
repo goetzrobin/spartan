@@ -229,7 +229,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		}
 		const input = this._cell.lastInput();
 		if (input !== 'touch' && input !== 'keyboard' && this.openOnHover()) return;
-		this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate' }, event);
+		this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate', release: 'consumed' }, event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
@@ -252,7 +252,10 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			this._openWithKeyboard('activate', cause);
 			return;
 		}
-		this._popover.send({ type: 'trigger-press', trigger, input: 'keyboard', action: 'activate' }, cause);
+		this._popover.send(
+			{ type: 'trigger-press', trigger, input: 'keyboard', action: 'activate', release: 'consumed' },
+			cause,
+		);
 	}
 
 	private _openWithKeyboard(action: BrnPressAction, cause: Event): void {
@@ -263,7 +266,10 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			return;
 		}
 		const before = this._popover.api.state();
-		const decision = this._popover.send({ type: 'trigger-press', trigger, input: 'keyboard', action }, cause);
+		const decision = this._popover.send(
+			{ type: 'trigger-press', trigger, input: 'keyboard', action, release: 'consumed' },
+			cause,
+		);
 		if (!brnDecisionOpens(before, decision)) return;
 		this._submenu.send({ type: 'opening', highlight: 'first' });
 	}

@@ -9,7 +9,13 @@ const T1 = toBrnTriggerId('t1');
 const plain = brnDefaultContext(false);
 const controlled = brnDefaultContext(true);
 
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+const press: BrnPopoverEvent = {
+	type: 'trigger-press',
+	trigger: T1,
+	input: 'mouse',
+	action: 'activate',
+	release: 'consumed',
+};
 const hoverNow: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0, via: 'hover', warm: false };
 const popupEnter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 0, via: 'hover', warm: false };
 const popupLeave: BrnPopoverEvent = {
