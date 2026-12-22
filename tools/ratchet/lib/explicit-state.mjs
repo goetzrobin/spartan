@@ -6,11 +6,12 @@ export const PURE_BUCKET = 'core-pure';
 export const EXPLICIT_STATE_FILES = [
 	'libs/brain/*-next/src/**/*.ts',
 	'libs/brain/core/src/time/**/*.ts',
+	'libs/brain/core/src/helpers/brn-filter-program.ts',
 	'libs/brain/core/pure/**/*.ts',
 ];
 
 const COMPONENT = /^libs\/brain\/([^/]+-next)\/src\//;
-const SHARED = /^libs\/brain\/core\/src\/time\//;
+const SHARED = /^libs\/brain\/core\/src\/(?:time\/|helpers\/brn-filter-program\.ts$)/;
 const PURE = /^libs\/brain\/core\/pure\//;
 const MODEL_FILE = /^libs\/brain\/[^/]+-next\/src\/(?:.*\/)?model\/[^/]+\.ts$/;
 
