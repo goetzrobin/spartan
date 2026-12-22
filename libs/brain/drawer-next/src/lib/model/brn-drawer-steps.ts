@@ -81,6 +81,7 @@ function move(
 		offset,
 		track: brnDrawerRecordSample(track, { offset, time: pointer.time }),
 		turn,
+		threshold: owned?.threshold ?? state.threshold,
 		parentReport: state.kind === 'pressed' ? 'quiet' : state.parentReport,
 	};
 	return { ...dragging, parentReport: brnDrawerParentReport(dragging, context) };
@@ -105,6 +106,7 @@ function release(state: Tracking, source: BrnDrawerSwipeSource, time: BrnMs, con
 		reversed: state.kind === 'swiping' && state.reversal === 'reversed',
 		motion: brnDrawerReleaseMotion(state.startTime, state.track, { offset, time }),
 		size: brnDrawerSwipeSize(state.layout, context),
+		threshold: state.threshold,
 		snapPoints,
 		active: brnDrawerActiveResolved(state, context),
 		sequential: context.snapToSequentialPoints,

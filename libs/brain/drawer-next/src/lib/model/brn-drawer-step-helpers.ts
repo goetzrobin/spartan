@@ -1,5 +1,10 @@
 import { brnPx } from '@spartan-ng/brain/core/pure';
-import { type BrnDrawerDragging, brnDrawerSwipeProgress } from './brn-drawer-derived';
+import {
+	type BrnDrawerDragging,
+	brnDrawerSwipeProgress,
+	brnDrawerSwipeSize,
+	brnDrawerTakesBothWays,
+} from './brn-drawer-derived';
 import { type BrnDrawerSample, brnDrawerDisplacement, brnDrawerStartTrack } from './brn-drawer-gesture';
 import type {
 	BrnDrawerChangeReason,
@@ -18,7 +23,11 @@ import type {
 	BrnDrawerStep,
 	BrnDrawerSwipeSource,
 } from './brn-drawer-model';
-import { BRN_DRAWER_MIN_SWIPE_THRESHOLD } from './brn-drawer-release';
+import {
+	BRN_DRAWER_DEFAULT_SWIPE_THRESHOLD,
+	BRN_DRAWER_MIN_SWIPE_THRESHOLD,
+	brnDrawerSwipeThreshold,
+} from './brn-drawer-release';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 
 export type Pressed = Extract<BrnDrawerLive, { readonly kind: 'pressed' }>;
@@ -251,6 +260,9 @@ export function press(
 			startTime: pointer.time,
 			track: brnDrawerStartTrack(start),
 			turn: { from: origin, last: origin },
+			threshold: brnDrawerTakesBothWays(context)
+				? BRN_DRAWER_DEFAULT_SWIPE_THRESHOLD
+				: brnDrawerSwipeThreshold(brnDrawerSwipeSize(live.layout, context)),
 		},
 		commands: captured(source),
 	};

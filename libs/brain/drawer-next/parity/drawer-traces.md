@@ -19,7 +19,7 @@ Layers: **model** (events into `next()`), **tree** (the overlay tree), **browser
 
 A family (`it.each`, `describe.for`) is one line.
 
-Four rules of a drag that no upstream test covers follow Base UI, each with a test in
+Five rules of a drag that no upstream test covers follow Base UI, each with a test in
 `brn-drawer-threshold-release.spec.ts` (model and browser):
 
 - A horizontal drawer with snap points stays open when the drag turned back, if the first move that took the axis was
@@ -28,9 +28,12 @@ Four rules of a drag that no upstream test covers follow Base UI, each with a te
   first move, without travel, already counts as one to the left (`useSwipeDismiss.ts:682-689`).
 - A down or up drawer whose snap points are all invalid dismisses in both directions (`DrawerViewport.tsx:146-149`).
 - A drag of such a drawer that never took its axis dismisses past 40px (`useSwipeDismiss.ts:34`, `185-188`, `446-452`).
+- That threshold is fixed at the press and again when the drag takes its axis, so a popup resized during the drag does
+  not move it (`useSwipeDismiss.ts:446-452`, `690`). An owned drag without snap points is measured against the size at the
+  release (`DrawerViewport.tsx:433`).
 - Only a down drawer resists an overdrag past its fully open edge (`DrawerViewport.tsx:300`).
 
-None of the four has a migration row: they need snap points, and the 1.x drawer has none (`libs/brain/drawer/src/lib/brn-drawer.ts`,
+None of them has a migration row: those of snap points need what the 1.x drawer does not have (`libs/brain/drawer/src/lib/brn-drawer.ts`,
 `brn-drawer-handle.ts`: its only distance is `closeThreshold`). This command replays 300,000 random drags through the
 model and through Base UI's own helpers and prints the number of mismatches, 0 when it was written, with a few examples.
 It leaves out fast flicks, the release of a vertical drawer with valid snap points and a popup resized during a drag:

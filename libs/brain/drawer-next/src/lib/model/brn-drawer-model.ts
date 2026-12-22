@@ -43,6 +43,7 @@ export interface BrnDrawerPress {
 	readonly startTime: BrnMs;
 	readonly track: BrnDrawerTrack;
 	readonly turn: BrnDrawerTurn;
+	readonly threshold: BrnPx;
 }
 
 export interface BrnDrawerOwnedDrag {

@@ -18,7 +18,7 @@ export interface BrnDrawerReversalMove {
 	readonly directions: readonly BrnActivationDirection[];
 	readonly firstTravel: BrnPx;
 	readonly travelSinceTurn: BrnPx;
-	readonly threshold: number;
+	readonly threshold: BrnPx;
 }
 
 export function brnDrawerTurn({ from, last }: BrnDrawerTurn, position: BrnDrawerPoint): BrnDrawerTurn {
