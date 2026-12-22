@@ -55,11 +55,11 @@ export function brnCheckWholeNumber(name: string, value: number): void {
 
 function existingDay(system: BrnCalendarSystem, { year, month, day }: BrnCalendarDay): BrnCalendarDay {
 	const months = system.monthsInYear(year);
-	if (!Number.isInteger(month) || month < 0 || month >= months) {
+	if (month < 0 || month >= months) {
 		throw brnMissingMonthError(system.name, year, month, months);
 	}
 	const days = system.daysInMonth(year, month);
-	if (!Number.isInteger(day) || day < 1 || day > days) {
+	if (day < 1 || day > days) {
 		throw new RangeError(
 			`Day ${day} does not exist in month ${month} of the ${system.name} year ${year}. This month has ${days} days. Fix: pass a \`day\` from 1 to ${days}.`,
 		);

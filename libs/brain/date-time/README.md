@@ -4,9 +4,9 @@ Secondary entry point of `@spartan-ng/brain`. It can be used by importing from `
 
 ## The Hijri calendar
 
-`provideHijriDateAdapter` counts in the Umm al-Qura calendar from 1 August 1924 to 16 November 2077. A step of months or
-years, the start or end of a month, and a year, month or day that is set move a date outside to the nearest end. A step
-of days or hours does not.
+`provideHijriDateAdapter` counts in the Umm al-Qura calendar from 1 August 1924 to 16 November 2077. For a date outside,
+a step of months or years, the start or end of a month, and a year, month or day that is set count from the nearest end:
+the start of the month of 1 January 2100 is 18 October 2077. A step of days or hours counts from the date itself.
 
 Its table of month starts is copied unchanged from `@tabby_ai/hijri-converter` 1.0.5. The notices are in
 `src/lib/hijri-month-starts.LICENSE.txt`. Two things to know about it:

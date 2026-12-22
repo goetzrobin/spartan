@@ -229,6 +229,6 @@ describe('calendar system date adapters', () => {
 		expect(() => adapter.set(date, { month: 1.5 })).toThrow(`\`month\` is 1.5. ${reason} \`month\`.`);
 		expect(() => adapter.create({ day: 1.5 })).toThrow(`\`day\` is 1.5. ${reason} \`day\`.`);
 		expect(() => adapter.add(date, { months: 1.5 })).toThrow(`\`months\` is 1.5. ${reason} \`months\`.`);
-		expect(() => adapter.subtract(date, { years: 1.5 })).toThrow(/^`years` is -1\.5\./);
+		expect(() => adapter.subtract(date, { years: 1.5 })).toThrow(`\`years\` is 1.5. ${reason} \`years\`.`);
 	});
 });

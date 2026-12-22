@@ -14,6 +14,12 @@ function isInvalid(date: Date): boolean {
 	return Number.isNaN(date.getTime());
 }
 
+function checkSteps(date: Date, years: number, months: number): void {
+	if (isInvalid(date)) return;
+	brnCheckWholeNumber('years', years);
+	brnCheckWholeNumber('months', months);
+}
+
 export class BrnCalendarSystemDateAdapter implements BrnDateAdapter<Date> {
 	private readonly _civil: BrnDateAdapter<Date>;
 	private readonly _system: BrnCalendarSystem;
@@ -45,10 +51,12 @@ export class BrnCalendarSystemDateAdapter implements BrnDateAdapter<Date> {
 	}
 
 	add(date: Date, { years = 0, months = 0, days = 0, ...time }: BrnDuration): Date {
+		checkSteps(date, years, months);
 		return this._civil.add(this._shift(date, years, months, days), time);
 	}
 
 	subtract(date: Date, { years = 0, months = 0, days = 0, ...time }: BrnDuration): Date {
+		checkSteps(date, years, months);
 		return this._civil.subtract(this._shift(date, -years, -months, -days), time);
 	}
 
@@ -173,8 +181,6 @@ export class BrnCalendarSystemDateAdapter implements BrnDateAdapter<Date> {
 	private _shift(date: Date, years: number, months: number, days: number): Date {
 		if (isInvalid(date)) return date;
 		if (years === 0 && months === 0) return this._civil.add(date, { days });
-		brnCheckWholeNumber('years', years);
-		brnCheckWholeNumber('months', months);
 		const from = this._day(date);
 		const month = this._system.shiftMonths(this._system.shiftYears(from, years), months);
 		const target = brnDayNumberOf(this._system, brnClampDay(this._system, month, from.day));
