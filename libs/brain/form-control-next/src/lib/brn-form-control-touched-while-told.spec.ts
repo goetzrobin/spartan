@@ -88,8 +88,8 @@ class TestBound {
 		TestGovernor,
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: TestGovernor },
 	],
-	hostDirectives: [{ directive: BrnFormControl, inputs: ['readonly'] }],
 	changeDetection: ChangeDetectionStrategy.OnPush,
+	hostDirectives: [{ directive: BrnFormControl, inputs: ['readonly'] }],
 	template: '',
 })
 class TestWatched {
