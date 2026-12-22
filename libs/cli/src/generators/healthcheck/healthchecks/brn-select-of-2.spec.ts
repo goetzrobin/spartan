@@ -344,12 +344,12 @@ describe('Brain Select, for the select of 2.0', () => {
 				'`class="flex gap-2"`',
 				'`hlmSelectPlaceholder` or `brnSelectPlaceholder`',
 				'put its text in `placeholder` on the `<hlm-select-value>`, or one with markup',
-				'in the `@else` of `@if (selected.value() !== null)`; ',
-				'a `placeholder` on the select without a `<hlm-select-value>` in it, or with one that has a `placeholder` already: keep one, on the value',
+				'in the `@else` of `@if (selected.value() !== null)`, or of a test for an empty list in a multiple select; ',
+				'a `placeholder` on the select without a `<hlm-select-value>` in it, or with one that has a `placeholder` already: keep one, on the value, and add a `<hlm-select-value>` where there is none',
 				'`value="a"`',
 				'multiple select with []',
 				'`<hlm-select-placeholder>`',
-				'One with markup goes',
+				'One with markup goes into the content of `<hlm-select-value #selected="hlmSelectValue">`, in the `@else` of `@if (selected.value() !== null)`, or of a test for an empty list in a multiple select.',
 				'`<hlm-select-values-content>`',
 			];
 			const offsets = parts.map((part) => issues?.[0].details?.indexOf(part));
