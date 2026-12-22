@@ -10,7 +10,6 @@ import { awaiting, dismissed, dismissing } from './brn-drawer-dismiss-steps';
 import {
 	BRN_DRAWER_NO_OFFSET,
 	brnDrawerDragOffset,
-	brnDrawerDragToward,
 	brnDrawerRecordSample,
 	brnDrawerReleaseMotion,
 	brnDrawerStartTrack,
@@ -26,7 +25,9 @@ import type {
 	BrnDrawerStep,
 	BrnDrawerSwipeSource,
 } from './brn-drawer-model';
+import { brnDrawerOwnedAfter } from './brn-drawer-owned-drag';
 import { brnDrawerRelease } from './brn-drawer-release';
+import { brnDrawerTurn } from './brn-drawer-reversal';
 import {
 	type Tracking,
 	brnDrawerParentReport,
@@ -68,18 +69,18 @@ function move(
 	}
 	const { origin, startTime, track } = based(state, pointer);
 	const moved = sampleOf(origin, pointer);
-	const snaps = context.snapPoints.length > 0;
-	const offset = brnDrawerDragOffset(context.swipeDirection, snaps, moved.offset);
-	const toward =
-		state.kind === 'swiping' ? state.toward : brnDrawerDragToward(context.swipeDirection, snaps, moved.offset);
+	const offset = brnDrawerDragOffset(context.swipeDirection, context.snapPoints.length > 0, moved.offset);
+	const turn = brnDrawerTurn(state.turn, { x: pointer.clientX, y: pointer.clientY });
+	const owned = brnDrawerOwnedAfter(state, moved.offset, turn, context);
 	const dragging: BrnDrawerDragging = {
 		...shared(state),
-		...(toward === null ? ({ kind: 'drifting' } as const) : ({ kind: 'swiping', toward } as const)),
+		...(owned === null ? ({ kind: 'drifting' } as const) : ({ kind: 'swiping', ...owned } as const)),
 		source: state.source,
 		origin,
 		startTime,
 		offset,
 		track: brnDrawerRecordSample(track, { offset, time: pointer.time }),
+		turn,
 		parentReport: state.kind === 'pressed' ? 'quiet' : state.parentReport,
 	};
 	return { ...dragging, parentReport: brnDrawerParentReport(dragging, context) };
@@ -101,6 +102,7 @@ function release(state: Tracking, source: BrnDrawerSwipeSource, time: BrnMs, con
 	const decision = brnDrawerRelease({
 		swipeDirection: context.swipeDirection,
 		attributed: state.kind === 'swiping',
+		reversed: state.kind === 'swiping' && state.reversal === 'reversed',
 		motion: brnDrawerReleaseMotion(state.startTime, state.track, { offset, time }),
 		size: brnDrawerSwipeSize(state.layout, context),
 		snapPoints,

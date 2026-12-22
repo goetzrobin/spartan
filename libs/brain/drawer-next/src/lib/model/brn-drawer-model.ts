@@ -2,6 +2,7 @@ import type { BrnTimeOutcomes } from '@spartan-ng/brain/core';
 import { type BrnActivationDirection, type BrnMs, type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import type { BrnDrawerPoint, BrnDrawerTrack } from './brn-drawer-gesture';
+import type { BrnDrawerReversal, BrnDrawerTurn } from './brn-drawer-reversal';
 import type { BrnDrawerSnapPoint } from './brn-drawer-snap-points';
 
 export type BrnDrawerSwipeDirection = BrnActivationDirection;
@@ -41,6 +42,13 @@ export interface BrnDrawerPress {
 	readonly origin: BrnDrawerPoint;
 	readonly startTime: BrnMs;
 	readonly track: BrnDrawerTrack;
+	readonly turn: BrnDrawerTurn;
+}
+
+export interface BrnDrawerOwnedDrag {
+	readonly toward: BrnDrawerSwipeDirection;
+	readonly firstTravel: number;
+	readonly reversal: BrnDrawerReversal;
 }
 
 export interface BrnDrawerSwipe extends BrnDrawerPress {
@@ -66,7 +74,7 @@ export type BrnDrawerPhase =
 	| { readonly kind: 'resting' }
 	| ({ readonly kind: 'pressed'; readonly baseline: BrnDrawerSwipeBaseline } & BrnDrawerPress)
 	| ({ readonly kind: 'drifting' } & BrnDrawerSwipe)
-	| ({ readonly kind: 'swiping'; readonly toward: BrnDrawerSwipeDirection } & BrnDrawerSwipe)
+	| ({ readonly kind: 'swiping' } & BrnDrawerOwnedDrag & BrnDrawerSwipe)
 	| ({ readonly kind: 'dismissing' } & BrnDrawerDismissal)
 	| ({ readonly kind: 'awaiting-close' } & BrnDrawerDismissal)
 	| ({ readonly kind: 'dismissed' } & BrnDrawerDismissed);
