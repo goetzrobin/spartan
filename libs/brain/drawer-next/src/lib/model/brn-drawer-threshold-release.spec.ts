@@ -128,4 +128,13 @@ describe('BrnDrawer drags decided by their travel, from Base UI useSwipeDismiss.
 		expect(brnDrawerSwipeMovement(dragged(up, [[0, 49]]), up)).toEqual({ x: 0, y: 49 });
 		expect(brnDrawerSwipeMovement(dragged(base, [[0, -49]]), base)).toEqual({ x: 0, y: -7 });
 	});
+
+	it('stops resisting once the release dismisses the drawer', () => {
+		const pulledUp = dragged(invalid, [[0, -120]]);
+		const release: BrnDrawerEvent = { type: 'swipe-released', source: mouse, time: brnMs(9000) };
+		const ended = nextBrnDrawerState(pulledUp, release, invalid).state;
+		expect(ended.kind).toBe('dismissing');
+		expect(brnDrawerSwipeMovement(pulledUp, invalid).y).toBeCloseTo(-Math.sqrt(120));
+		expect(brnDrawerSwipeMovement(ended, invalid)).toEqual({ x: 0, y: -120 });
+	});
 });
