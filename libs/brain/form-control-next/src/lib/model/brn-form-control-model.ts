@@ -69,9 +69,14 @@ export type BrnFormControlLabel =
 
 export type BrnFormControlFieldReport = { readonly kind: 'none' } | { readonly kind: 'awaiting-render' };
 
+export type BrnFormControlValueSource = 'written' | 'proposed';
+
+export type BrnFormControlFormWrite = { readonly kind: 'awaited' } | { readonly kind: 'seen' };
+
 export interface BrnFormControlSettings<Value, Change, Touch> {
 	readonly value: Value;
 	readonly initialValue: Value;
+	readonly formWrite: BrnFormControlFormWrite;
 	readonly owner: BrnFormControlOwner<Change, Touch>;
 	readonly disabledByInput: boolean;
 	readonly disabledByForm: boolean;
@@ -189,7 +194,8 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 			readonly cause: Cause;
 	  }
 	| { readonly type: 'settle-proposal'; readonly settle: BrnFormControlSettle; readonly taken: boolean }
-	| { readonly type: 'relay-value'; readonly value: Value }
+	| { readonly type: 'relay-value'; readonly value: Value; readonly source: BrnFormControlValueSource }
+	| { readonly type: 'relay-form-written'; readonly value: Value }
 	| { readonly type: 'relay-disabled'; readonly disabled: boolean }
 	| { readonly type: 'relay-readonly'; readonly readonly: boolean }
 	| { readonly type: 'await-field-render' }
@@ -225,6 +231,7 @@ export function brnInitialFormControlState<Value, Cause, Change, Touch>(
 		kind: 'configuring',
 		value,
 		initialValue: value,
+		formWrite: { kind: 'awaited' },
 		owner: { kind: 'self' },
 		disabledByInput: false,
 		disabledByForm: false,

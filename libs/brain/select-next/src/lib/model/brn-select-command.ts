@@ -31,6 +31,7 @@ export type BrnSelectCommand<Key, Value, List, Mark, Part, Cause> =
 	| { readonly type: 'focus-popup' }
 	| { readonly type: 'settle-opening'; readonly opening: number }
 	| { readonly type: 'reconcile-items' }
+	| { readonly type: 'capture-initial' }
 	| { readonly type: 'focus-trigger' }
 	| { readonly type: 'scroll-list'; readonly top: BrnPx }
 	| { readonly type: 'measure-list'; readonly source: BrnSelectListSource<List> }

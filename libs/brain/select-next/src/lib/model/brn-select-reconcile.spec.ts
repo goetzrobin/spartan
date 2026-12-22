@@ -6,6 +6,7 @@ import {
 	describeCommands,
 	entry,
 	listed,
+	listedWithoutInitial,
 	MEASURE,
 	multiple,
 	opened,
@@ -22,7 +23,11 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 	const left = [removed('b'), removed('d')] as const;
 
 	it('resets a single value whose item left to the initial value when that still has an item', () => {
-		const state = step(settled(single('apple')), { type: 'value-changed', value: single('banana') }).state;
+		const state = step(settled(single('apple')), {
+			type: 'value-changed',
+			value: single('banana'),
+			source: 'written',
+		}).state;
 		const removal = step(state, left[0]);
 		expect(describeCommands(removal.commands)).toBe('reconcile items, reset aligned height');
 		expect(describeCommands(step(removal.state, { type: 'items-settled' }).commands)).toBe('propose apple none');
@@ -96,5 +101,55 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 		const result = step(scrolled, changed(entry('a', 'Apple')));
 		expect(result.state).toMatchObject({ arrows: { up: true, down: true } });
 		expect(result.commands).toEqual([]);
+	});
+});
+
+describe('what freezes the initial value of a select', () => {
+	const written = after(listedWithoutInitial(single('banana')), [{ type: 'form-written', value: single('banana') }]);
+
+	it('keeps the written value once a proposed change lands, also when the select itself proposed it', () => {
+		const repaired = after(written, [removed('b'), { type: 'items-settled' }]);
+		expect(repaired).toMatchObject({ initial: { kind: 'written', value: single('banana') } });
+		const landed = step(repaired, { type: 'value-changed', value: single(null), source: 'proposed' }).state;
+		expect(landed).toMatchObject({ initial: { kind: 'known', value: single('banana') } });
+		const later = step(landed, { type: 'value-changed', value: single('cherry'), source: 'written' }).state;
+		expect(later).toMatchObject({ initial: { kind: 'known', value: single('banana') } });
+	});
+
+	it('lets a form replace the value captured after the first render, and nothing else', () => {
+		const captured = after(listedWithoutInitial(single(null)), [{ type: 'initialised' }]);
+		expect(captured).toMatchObject({ initial: { kind: 'captured', value: single(null) } });
+		const set = step(captured, { type: 'value-changed', value: single('cherry'), source: 'written' }).state;
+		expect(set).toMatchObject({ initial: { kind: 'captured', value: single(null) } });
+		const byForm = step(captured, { type: 'form-written', value: single('apple') }).state;
+		expect(byForm).toMatchObject({ initial: { kind: 'written', value: single('apple') } });
+		const picked = step(captured, { type: 'value-changed', value: single('cherry'), source: 'proposed' }).state;
+		expect(picked).toMatchObject({ initial: { kind: 'known', value: single(null) } });
+	});
+
+	it('freezes the value held before a change that is proposed before the first render', () => {
+		const picked = step(listedWithoutInitial(single('banana')), {
+			type: 'value-changed',
+			value: single('cherry'),
+			source: 'proposed',
+		}).state;
+		expect(picked).toMatchObject({ initial: { kind: 'known', value: single('banana') } });
+	});
+
+	it('keeps the value a form wrote when the select changes its mode before a pick', () => {
+		const list = after(listedWithoutInitial(multiple()), [{ type: 'form-written', value: multiple() }]);
+		const changedMode = step(list, { type: 'mode-changed', value: single('banana') }).state;
+		expect(changedMode).toMatchObject({ initial: { kind: 'written', value: single('banana') } });
+		const picked = step(changedMode, { type: 'value-changed', value: single('cherry'), source: 'proposed' }).state;
+		const removal = after(picked, [removed('c')]);
+		expect(describeCommands(step(removal, { type: 'items-settled' }).commands)).toBe('propose banana none');
+	});
+
+	it('has no single value to fall back to when the initial value was a list', () => {
+		const captured = after(listedWithoutInitial(multiple('banana')), [{ type: 'initialised' }]);
+		const changedMode = step(captured, { type: 'mode-changed', value: single('cherry') }).state;
+		expect(changedMode).toMatchObject({ initial: { kind: 'captured', value: multiple('banana') } });
+		const removal = after(changedMode, [removed('c')]);
+		expect(describeCommands(step(removal, { type: 'items-settled' }).commands)).toBe('propose null none');
 	});
 });
