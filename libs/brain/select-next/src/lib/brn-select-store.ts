@@ -1,7 +1,12 @@
 import { DestroyRef, Injectable, Injector, NgZone, type Provider, computed, inject, untracked } from '@angular/core';
 import { type BrnPressInput, BrnTimeExecutor, brnMs, brnProgram, brnPx } from '@spartan-ng/brain/core';
 import { BRN_FORM_CONTROL } from '@spartan-ng/brain/form-control-next';
-import { BrnPopover, type BrnPopoverAnnouncement, brnPopoverPlacedBy } from '@spartan-ng/brain/popover-next';
+import {
+	BrnPopover,
+	type BrnPopoverAnnouncement,
+	brnDragOutsidePress,
+	brnPopoverPlacedBy,
+} from '@spartan-ng/brain/popover-next';
 import {
 	brnSelectSerializedFilled,
 	brnSelectStringLabel,
@@ -130,6 +135,7 @@ export class BrnSelectStore {
 
 	constructor() {
 		this.popover.behavior.use({
+			outsidePress: brnDragOutsidePress,
 			announces: () => true,
 			keepsMounted: () => brnSelectKeepsItemsMounted(untracked(this._program.state), this.context()),
 			announced: (announcement) => {

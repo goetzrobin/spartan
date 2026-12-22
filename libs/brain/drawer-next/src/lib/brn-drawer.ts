@@ -224,7 +224,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 
 	constructor() {
 		brnDrawerGuardReleaseClicks(this._popover);
-		this._popover.behavior.use({
+		this._popover.behavior.add({
 			closeWatcher: () => brnDrawerAndroid(this._view),
 			initialFocus: () => this.initialFocus() ?? (() => this._popover.parts.content()),
 			announces: () => true,
