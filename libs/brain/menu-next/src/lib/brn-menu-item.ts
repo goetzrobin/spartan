@@ -21,6 +21,7 @@ import {
 } from '@spartan-ng/brain/core';
 import { BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { BrnMenuGroup } from './brn-menu-group';
+import { brnMenuControlIn, brnMenuSpokenText } from './brn-menu-item-dom';
 import { BrnMenuItemShortcut } from './brn-menu-item-shortcut';
 import { type BrnMenuItemFocusability, type BrnMenuItemRef, BrnMenuStore } from './brn-menu-store';
 import { type BrnMenuFocusedControl, brnMenuTextEntryFocused } from './model/brn-menu-hover';
@@ -59,19 +60,6 @@ export interface BrnMenuItemActivateDetails {
 	readonly reason: BrnMenuChangeReason;
 	readonly event: Event;
 	cancel(): void;
-}
-
-function spokenText(node: Node): string {
-	if (node instanceof Element && node.getAttribute('aria-hidden') === 'true') return '';
-	if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
-	return Array.from(node.childNodes, spokenText).join('');
-}
-
-export function brnMenuControlIn(content: HTMLElement | null, node: EventTarget | null): BrnMenuFocusedControl {
-	if (!(node instanceof Node) || content?.contains(node) !== true) return { kind: 'outside-menu' };
-	if (node instanceof HTMLTextAreaElement) return { kind: 'textarea' };
-	if (node instanceof HTMLInputElement) return { kind: 'input', type: node.type };
-	return node instanceof HTMLElement && node.isContentEditable ? { kind: 'editable' } : { kind: 'other' };
 }
 
 function staticAttribute(name: string): string | null {
@@ -138,7 +126,7 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 			this._press(cause);
 		},
 		focusability: () => this._focusability(),
-		label: () => this.label() ?? spokenText(this.element),
+		label: () => this.label() ?? brnMenuSpokenText(this.element),
 		submenu: () => this._kind.submenu,
 		unhighlighted: (cause) => {
 			this._kind.unhighlighted(cause);
@@ -281,7 +269,7 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 		const toItem = this.menu.itemAt(event.relatedTarget) !== null;
 		if (!this._submenuOpen()) {
 			this.menu.reporting(event, 'pointer', () =>
-				this.menu.filter?.itemsLeft(brnPointerTypeOf(event), toItem ? 'another-item' : 'outside'),
+				this.menu.filter?.list.itemsLeft(brnPointerTypeOf(event), toItem ? 'another-item' : 'outside'),
 			);
 		}
 		this.menu.send(

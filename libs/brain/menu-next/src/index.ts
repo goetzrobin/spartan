@@ -35,12 +35,8 @@ export {
 	type BrnMenuConfig,
 } from './lib/brn-menu-config';
 export { BrnMenuEmpty } from './lib/brn-menu-empty';
-export {
-	BrnMenuFilter,
-	type BrnMenuAutoHighlight,
-	type BrnMenuFilterChangeDetails,
-	type BrnMenuFilterFn,
-} from './lib/brn-menu-filter';
+export { BrnMenuFilter } from './lib/brn-menu-filter';
+export type { BrnMenuAutoHighlight, BrnMenuFilterChangeDetails, BrnMenuFilterFn } from './lib/brn-menu-filter-types';
 export { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
 export { BrnMenuHandle, createBrnMenuHandle } from './lib/brn-menu-handle';
 export { BrnMenuClear, BrnMenuInput } from './lib/brn-menu-input';

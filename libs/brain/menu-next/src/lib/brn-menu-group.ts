@@ -73,7 +73,7 @@ export class BrnMenuGroup implements OnInit, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
-		this.menu?.filter?.groupRemoved(this.filterKey);
+		this.menu?.filter?.list.groupRemoved(this.filterKey);
 	}
 }
 

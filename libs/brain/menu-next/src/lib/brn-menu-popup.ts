@@ -12,7 +12,7 @@ import {
 	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
-import { brnMenuControlIn } from './brn-menu-item';
+import { brnMenuControlIn } from './brn-menu-item-dom';
 import { injectBrnMenuLabelledBy } from './brn-menu-label';
 import { BRN_MENU_KEY_RELAY, BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
 import { brnMenuTextEntryFocused } from './model/brn-menu-hover';

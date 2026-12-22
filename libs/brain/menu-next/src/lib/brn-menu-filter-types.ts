@@ -1,0 +1,22 @@
+import type { BrnFilterValueChangeReason } from '@spartan-ng/brain/filter-next';
+
+export type BrnMenuFilterFn = (itemText: string, query: string) => boolean;
+
+export type BrnMenuAutoHighlight = boolean | 'always';
+
+export interface BrnMenuFilterChangeDetails {
+	readonly value: string;
+	readonly reason: BrnFilterValueChangeReason;
+	cancel(): void;
+}
+
+export interface BrnMenuInputRef {
+	readonly element: HTMLElement;
+	focus(): void;
+	write(value: string): void;
+}
+
+export function brnMenuAutoHighlightInput(value: unknown): BrnMenuAutoHighlight {
+	if (value === 'always') return value;
+	return value === true || value === '' || value === 'true';
+}

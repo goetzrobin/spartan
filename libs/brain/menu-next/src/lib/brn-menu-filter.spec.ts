@@ -195,7 +195,8 @@ describe('BrnMenuFilter', () => {
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnMenu [open]="true">
+		<div brnMenu>
+			<button brnMenuTrigger data-testid="plain-trigger">Open</button>
 			<div brnMenuPopup *brnMenuPortal><input brnMenuInput /></div>
 		</div>
 	`,
@@ -204,8 +205,13 @@ class PlainMenuHost {}
 
 it('throws when a filter part is rendered in a plain menu [menu-164]', async () => {
 	const handleError = vi.fn<(error: unknown) => void>();
-	TestBed.configureTestingModule({ providers: [{ provide: ErrorHandler, useValue: { handleError } }] });
+	TestBed.configureTestingModule({
+		providers: [{ provide: ErrorHandler, useValue: { handleError } }],
+		rethrowApplicationErrors: false,
+	});
 	const fixture = TestBed.createComponent(PlainMenuHost);
+	await settle(fixture);
+	get('plain-trigger').click();
 	await settle(fixture);
 
 	expect(handleError).toHaveBeenCalledWith(

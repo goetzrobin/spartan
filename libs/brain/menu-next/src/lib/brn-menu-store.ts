@@ -2,11 +2,9 @@ import {
 	DestroyRef,
 	ElementRef,
 	Injectable,
-	InjectionToken,
 	Injector,
 	NgZone,
 	type Provider,
-	type Signal,
 	computed,
 	inject,
 	untracked,
@@ -16,7 +14,6 @@ import {
 	type BrnPressInput,
 	type BrnTextDirection,
 	BrnTimeExecutor,
-	type BrnUnhighlightCause,
 	brnMs,
 	brnProgram,
 	brnPx,
@@ -32,6 +29,14 @@ import {
 	brnMenuTimerEnded,
 	brnRunMenuCommand,
 } from './brn-menu-runner';
+import {
+	BRN_MENU_HIGHLIGHT_REPORTER,
+	BRN_MENU_OPTIONS,
+	BRN_MENU_PARENT,
+	type BrnMenuItemRef,
+	type BrnMenuListRef,
+	type BrnMenuOptions,
+} from './brn-menu-store-types';
 import { brnMenuListOf } from './model/brn-menu-list-model';
 import {
 	BRN_MENU_FREE,
@@ -59,59 +64,19 @@ export const BRN_SAFE_POLYGON_ROW_REACH = brnPx(8);
 
 export type { BrnMenuItemFocusability };
 
-export interface BrnMenuHighlightDetails {
-	/** The item now highlighted, or null when no item is. */
-	readonly item: HTMLElement | null;
-	readonly reason: BrnHighlightReason;
-	/** The DOM event that led to the change, or null when none did. */
-	readonly event: Event | null;
-	readonly label: string | null;
-}
-
-export interface BrnMenuHighlightReporter {
-	reportHighlight(details: BrnMenuHighlightDetails): void;
-}
-
-/** Provided by the directive that owns a menu's store and reports its highlight changes. */
-export const BRN_MENU_HIGHLIGHT_REPORTER = new InjectionToken<BrnMenuHighlightReporter>('BrnMenuHighlightReporter');
-
-export interface BrnMenuItemRef {
-	readonly element: HTMLElement;
-	id(): string | null;
-	/** The key of the filter group the item is in, or null outside a filterable menu's group. */
-	group(): string | null;
-	/** Clicks the item as the event that chose it did, with its modifier keys. */
-	press(cause: KeyboardEvent): void;
-	focusability(): BrnMenuItemFocusability;
-	label(): string | null;
-	submenu(): BrnMenuStore | null;
-	unhighlighted(cause: BrnUnhighlightCause): void;
-	rested(): void;
-	abandoned(): void;
-}
-
-export interface BrnMenuListRef {
-	readonly element: HTMLElement;
-	readonly id: Signal<string>;
-}
-
-export interface BrnMenuOptions {
-	loopFocus(): boolean;
-	orientation(): BrnMenuOrientation;
-	highlightItemOnHover(): boolean;
-	disabled(): boolean;
-	skipDisabled(): boolean;
-}
-
-export const BRN_MENU_OPTIONS = new InjectionToken<BrnMenuOptions>('BrnMenuOptions');
-
-export const BRN_MENU_PARENT = new InjectionToken<BrnMenuStore | null>('BrnMenuParent');
-
-export type BrnMenuRelayed = 'handled' | 'close' | 'unhandled';
-
-export type BrnMenuKeyRelay = (event: KeyboardEvent) => BrnMenuRelayed;
-
-export const BRN_MENU_KEY_RELAY = new InjectionToken<BrnMenuKeyRelay>('BrnMenuKeyRelay');
+export {
+	BRN_MENU_HIGHLIGHT_REPORTER,
+	BRN_MENU_KEY_RELAY,
+	BRN_MENU_OPTIONS,
+	BRN_MENU_PARENT,
+	type BrnMenuHighlightDetails,
+	type BrnMenuHighlightReporter,
+	type BrnMenuItemRef,
+	type BrnMenuKeyRelay,
+	type BrnMenuListRef,
+	type BrnMenuOptions,
+	type BrnMenuRelayed,
+} from './brn-menu-store-types';
 
 type Item = BrnMenuItemRef;
 
@@ -137,7 +102,7 @@ export class BrnMenuStore {
 		isOpen: () => this.popover.isOpen(),
 		entries: () => this.entries(),
 		highlight: (item, reason) => {
-			this.filter?.highlight(item, reason);
+			this.filter?.list.highlight(item, reason);
 		},
 		send: (event) => {
 			this.send(event);
@@ -163,7 +128,7 @@ export class BrnMenuStore {
 	public readonly controlledId = computed(() => this.list()?.id() ?? this.popover.contentId());
 	/** `virtual` while the input of a filter keeps the focus and the filter highlights the items. */
 	public readonly focusModel = computed<BrnMenuFocusModel>(() =>
-		this.filter === null || this.filter.input() === null ? 'roving' : 'virtual',
+		(this.filter?.input() ?? null) === null ? 'roving' : 'virtual',
 	);
 	public readonly highlighted = computed(() =>
 		this.filter !== null && this.focusModel() === 'virtual'
@@ -223,11 +188,11 @@ export class BrnMenuStore {
 			}
 			case 'announce-closed': {
 				this.send({ type: 'closed' });
-				this.filter?.closed();
+				this.filter?.list.closed();
 				return;
 			}
 			case 'announce-hidden': {
-				this.filter?.popupHidden();
+				this.filter?.list.hidden();
 				return;
 			}
 			case 'announce-positioned': {

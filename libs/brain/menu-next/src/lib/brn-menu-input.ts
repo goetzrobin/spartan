@@ -2,8 +2,8 @@ import { Directive, ElementRef, type OnDestroy, booleanAttribute, computed, inje
 import { brnModifiersOf } from '@spartan-ng/brain/core';
 import type { BrnFilterKeyPress } from '@spartan-ng/brain/filter-next';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
-import type { BrnMenuInputRef } from './brn-menu-filter';
 import { injectBrnMenuFilter } from './brn-menu-filter-part';
+import type { BrnMenuInputRef } from './brn-menu-filter-types';
 import { BrnMenuStore } from './brn-menu-store';
 
 const IME_KEY_CODE = 229;
@@ -41,9 +41,9 @@ function keyPressOf(event: KeyboardEvent, field: HTMLInputElement): BrnFilterKey
 		'(compositionend)': 'onCompositionEnd($event)',
 		'(keydown)': 'onKeyDown($event)',
 		'(focus)': 'onFocus($event)',
-		'(blur)': '_filter.inputBlurred()',
-		'(pointerdown)': '_filter.inputPressed()',
-		'(mouseenter)': '_filter.inputHovered()',
+		'(blur)': '_filter.list.inputBlurred()',
+		'(pointerdown)': '_filter.list.inputPressed()',
+		'(mouseenter)': '_filter.list.inputHovered()',
 	},
 })
 export class BrnMenuInput implements OnDestroy {
@@ -99,7 +99,7 @@ export class BrnMenuInput implements OnDestroy {
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (event.defaultPrevented) return;
 		const result = this._menu.reporting(event, 'keyboard', () =>
-			this._filter.keyPressed(keyPressOf(event, this._element)),
+			this._filter.list.keyPressed(keyPressOf(event, this._element)),
 		);
 		if (result.preventDefault) event.preventDefault();
 		if (result.stopPropagation) event.stopPropagation();
@@ -133,7 +133,7 @@ export class BrnMenuClear {
 	protected onClick(event: MouseEvent): void {
 		if (this._disabled()) return;
 		this._menu.reporting(event, 'none', () => {
-			this._filter.clearPressed();
+			this._filter.list.clearPressed();
 		});
 	}
 }

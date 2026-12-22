@@ -1,0 +1,14 @@
+import type { BrnMenuFocusedControl } from './model/brn-menu-hover';
+
+export function brnMenuSpokenText(node: Node): string {
+	if (node instanceof Element && node.getAttribute('aria-hidden') === 'true') return '';
+	if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+	return Array.from(node.childNodes, brnMenuSpokenText).join('');
+}
+
+export function brnMenuControlIn(content: HTMLElement | null, node: EventTarget | null): BrnMenuFocusedControl {
+	if (!(node instanceof Node) || content?.contains(node) !== true) return { kind: 'outside-menu' };
+	if (node instanceof HTMLTextAreaElement) return { kind: 'textarea' };
+	if (node instanceof HTMLInputElement) return { kind: 'input', type: node.type };
+	return node instanceof HTMLElement && node.isContentEditable ? { kind: 'editable' } : { kind: 'other' };
+}

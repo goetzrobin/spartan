@@ -17,11 +17,8 @@ import { type BrnHighlightReason, type BrnPointerType, brnProgram } from '@spart
 import {
 	type BrnFilterCommand,
 	type BrnFilterContext,
-	type BrnFilterKeyPress,
-	type BrnFilterKeyResult,
 	type BrnFilterMatching,
 	type BrnFilterModality,
-	type BrnFilterPointerExit,
 	BrnFilterProgram,
 	type BrnFilterValueChangeReason,
 	brnFilterClearShown,
@@ -38,6 +35,13 @@ import {
 import { brnRevealInList } from './brn-menu-dom';
 import { brnMenuFilterEntryOf, brnMenuFilterRead } from './brn-menu-filter-items';
 import { BRN_MENU_FILTER } from './brn-menu-filter-token';
+import {
+	type BrnMenuAutoHighlight,
+	type BrnMenuFilterChangeDetails,
+	type BrnMenuFilterFn,
+	type BrnMenuInputRef,
+	brnMenuAutoHighlightInput,
+} from './brn-menu-filter-types';
 import { type BrnMenuItemRef, BrnMenuStore } from './brn-menu-store';
 import {
 	BRN_MENU_FILTER_WITHOUT_INPUT,
@@ -48,27 +52,6 @@ import {
 	nextBrnMenuFilterState,
 } from './model/brn-menu-filter-model';
 
-export type BrnMenuFilterFn = (itemText: string, query: string) => boolean;
-
-export type BrnMenuAutoHighlight = boolean | 'always';
-
-export interface BrnMenuFilterChangeDetails {
-	readonly value: string;
-	readonly reason: BrnFilterValueChangeReason;
-	cancel(): void;
-}
-
-export interface BrnMenuInputRef {
-	readonly element: HTMLElement;
-	focus(): void;
-	write(value: string): void;
-}
-
-function autoHighlightInput(value: unknown): BrnMenuAutoHighlight {
-	if (value === 'always') return value;
-	return value === true || value === '' || value === 'true';
-}
-
 /** Filters the items of the menu it is placed on by the text typed into its `brnMenuInput`. */
 @Directive({
 	selector: '[brnMenuFilter]',
@@ -78,7 +61,7 @@ function autoHighlightInput(value: unknown): BrnMenuAutoHighlight {
 export class BrnMenuFilter implements OnChanges, OnInit {
 	/** Decides whether an item matches the query; `null` shows every item, for a list filtered outside. */
 	public readonly filter = input<BrnMenuFilterFn | null | undefined>(undefined);
-	public readonly autoHighlight = input<BrnMenuAutoHighlight, unknown>(false, { transform: autoHighlightInput });
+	public readonly autoHighlight = input<BrnMenuAutoHighlight, unknown>(false, { transform: brnMenuAutoHighlightInput });
 	public readonly locale = input<Intl.LocalesArgument>(undefined);
 	public readonly value = input<string | undefined>(undefined);
 	public readonly defaultValue = input<string>('');
@@ -94,7 +77,8 @@ export class BrnMenuFilter implements OnChanges, OnInit {
 		return filter === null ? { kind: 'off' } : { kind: 'test', test: filter ?? this._contains() };
 	});
 
-	private readonly _list = new BrnFilterProgram<BrnMenuItemRef>({
+	/** The query, the items it matches and the highlighted one. */
+	public readonly list = new BrnFilterProgram<BrnMenuItemRef>({
 		matching: untracked(this._matching),
 		context: () => untracked(() => this._context()),
 		run: (command) => {
@@ -115,20 +99,20 @@ export class BrnMenuFilter implements OnChanges, OnInit {
 	});
 
 	public readonly input = computed(() => brnMenuFilterInputOf(this._program.state()));
-	public readonly highlighted = computed(() => brnFilterHighlighted(this._list.state()));
+	public readonly highlighted = computed(() => brnFilterHighlighted(this.list.state()));
 	public readonly highlightReason = computed<BrnHighlightReason>(() => {
-		const highlight = brnFilterHighlightOfState(this._list.state());
+		const highlight = brnFilterHighlightOfState(this.list.state());
 		return highlight.kind === 'item' ? highlight.reason : 'none';
 	});
-	public readonly inputValue = computed(() => brnFilterInputValue(this._list.state()));
-	public readonly inputHighlighted = computed(() => brnFilterInputHighlighted(this._list.state()));
-	public readonly empty = computed(() => brnFilterEmpty(this._list.state()));
-	public readonly clearable = computed(() => brnFilterClearShown(this._list.state()));
+	public readonly inputValue = computed(() => brnFilterInputValue(this.list.state()));
+	public readonly inputHighlighted = computed(() => brnFilterInputHighlighted(this.list.state()));
+	public readonly empty = computed(() => brnFilterEmpty(this.list.state()));
+	public readonly clearable = computed(() => brnFilterClearShown(this.list.state()));
 
 	constructor() {
 		inject(DestroyRef).onDestroy(() => {
 			this._program.send({ type: 'destroyed' });
-			this._list.destroyed();
+			this.list.destroyed();
 		});
 	}
 
@@ -136,33 +120,29 @@ export class BrnMenuFilter implements OnChanges, OnInit {
 		const menu = this._injector.get(BrnMenuStore);
 		const value = this.value();
 		menu.reporting(null, 'none', () => {
-			if (changes.filter !== undefined || changes.locale !== undefined) this._list.matchingChanged(this._matching());
-			if (changes.value !== undefined && value !== undefined) this._list.valueChanged(value);
+			if (changes.filter !== undefined || changes.locale !== undefined) this.list.matchingChanged(this._matching());
+			if (changes.value !== undefined && value !== undefined) this.list.valueChanged(value);
 		});
 	}
 
 	ngOnInit(): void {
-		if (this.value() === undefined && this.defaultValue() !== '') this._list.valueChanged(this.defaultValue());
+		if (this.value() === undefined && this.defaultValue() !== '') this.list.valueChanged(this.defaultValue());
 	}
 
 	public shows(item: BrnMenuItemRef): boolean {
-		return brnFilterItemMatched(this._list.state(), item);
+		return brnFilterItemMatched(this.list.state(), item);
 	}
 
 	public groupHidden(key: string): boolean {
-		return brnFilterGroupHidden(this._list.state(), key);
+		return brnFilterGroupHidden(this.list.state(), key);
 	}
 
 	public groupAdded(key: string): void {
-		this._list.groupRegistered({ key, parent: null, retained: false });
-	}
-
-	public groupRemoved(key: string): void {
-		this._list.groupRemoved(key);
+		this.list.groupRegistered({ key, parent: null, retained: false });
 	}
 
 	public itemAdded(item: BrnMenuItemRef): void {
-		this._list.itemRegistered(untracked(() => brnMenuFilterEntryOf(item)));
+		this.list.itemRegistered(untracked(() => brnMenuFilterEntryOf(item)));
 		this._program.send({ type: 'items-changed' });
 	}
 
@@ -171,7 +151,7 @@ export class BrnMenuFilter implements OnChanges, OnInit {
 	}
 
 	public itemRemoved(item: BrnMenuItemRef): void {
-		this._list.itemRemoved(item);
+		this.list.itemRemoved(item);
 	}
 
 	public contentMutated(): void {
@@ -187,61 +167,25 @@ export class BrnMenuFilter implements OnChanges, OnInit {
 	}
 
 	public edited(value: string, composing: boolean): void {
-		this._list.inputEdited(value, composing);
+		this.list.inputEdited(value, composing);
 		if (!composing) this._program.send({ type: 'input-edited' });
 	}
 
 	public compositionEnded(value: string): void {
-		this._list.compositionEnded(value);
+		this.list.compositionEnded(value);
 		this._program.send({ type: 'input-edited' });
 	}
 
-	public keyPressed(press: BrnFilterKeyPress): BrnFilterKeyResult {
-		return this._list.keyPressed(press);
-	}
-
 	public inputFocused(fromItem: boolean): void {
-		this._list.inputFocused(fromItem ? 'item' : 'elsewhere', false);
-	}
-
-	public inputBlurred(): void {
-		this._list.inputBlurred();
-	}
-
-	public inputPressed(): void {
-		this._list.inputPressed();
-	}
-
-	public inputHovered(): void {
-		this._list.inputHovered();
-	}
-
-	public clearPressed(): void {
-		this._list.clearPressed();
-	}
-
-	public highlight(item: BrnMenuItemRef, reason: BrnHighlightReason): void {
-		this._list.highlight(item, reason);
+		this.list.inputFocused(fromItem ? 'item' : 'elsewhere', false);
 	}
 
 	public itemHovered(item: BrnMenuItemRef, pointerType: BrnPointerType): void {
-		this._list.itemHovered(item, pointerType, true);
-	}
-
-	public itemsLeft(pointerType: BrnPointerType, to: BrnFilterPointerExit): void {
-		this._list.itemsLeft(pointerType, to);
+		this.list.itemHovered(item, pointerType, true);
 	}
 
 	public opened(modality: BrnFilterModality): void {
-		this._list.opened(modality, { kind: 'none' });
-	}
-
-	public closed(): void {
-		this._list.closed();
-	}
-
-	public popupHidden(): void {
-		this._list.hidden();
+		this.list.opened(modality, { kind: 'none' });
 	}
 
 	private _context(): BrnFilterContext {
@@ -271,8 +215,8 @@ export class BrnMenuFilter implements OnChanges, OnInit {
 			},
 		});
 		if (decision.signal.aborted) return;
-		if (untracked(this.value) === undefined) this._list.valueChanged(value);
-		this._list.accepted(value, reason);
+		if (untracked(this.value) === undefined) this.list.valueChanged(value);
+		this.list.accepted(value, reason);
 		this.valueChange.emit(value);
 	}
 
@@ -312,9 +256,9 @@ export class BrnMenuFilter implements OnChanges, OnInit {
 			}
 			case 'read-items': {
 				this._injector.get(BrnMenuStore).reporting(null, 'none', () => {
-					const { changed, order } = untracked(() => brnMenuFilterRead(this._list.state()));
-					for (const entry of changed) this._list.itemChanged(entry);
-					this._list.itemsOrdered(order);
+					const { changed, order } = untracked(() => brnMenuFilterRead(this.list.state()));
+					for (const entry of changed) this.list.itemChanged(entry);
+					this.list.itemsOrdered(order);
 				});
 				return;
 			}
