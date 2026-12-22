@@ -1,5 +1,6 @@
 import { formatFiles, type Tree } from '@nx/devkit';
-import { brainPartsServed, visitCodeOf1x } from '../healthcheck/utils/code-of-1x';
+import { brainPartsServed } from '../healthcheck/utils/brain-parts-served';
+import { visitCodeOf1x } from '../healthcheck/utils/code-of-1x';
 import type { MigrateBrnSelectGeneratorSchema } from './schema';
 
 /** What a template with the 1.x select had and 2.0 never had. */
@@ -10,11 +11,15 @@ export const BRAIN_SELECT_IMPORT = /['"]@spartan-ng\/brain\/select['"]/;
 /** The files of the helm select, which is built on the brain select. */
 export const HELM_SELECT_FILE = /hlm-select(-.*)?\.ts$/;
 
-/** Whether a file serves the brain select as attributes, which has no helm select in its place. */
+/** Whether the fix leaves a file to a person. The brain select as attributes has no helm select in its place. */
 export const usesBrainSelectParts = (tree: Tree) =>
 	brainPartsServed(tree, {
-		part: /(?<![\w"'=-])brnSelect(?:[A-Z]\w*)?(?![\w-])/,
+		kept: /(?<![\w"'=-])brnSelect(?:[A-Z]\w*)?(?![\w-])/,
+		changed: /<brn-select/g,
 		library: '@spartan-ng/brain/select',
+		classes: ['BrnSelectImports'],
+		roots: ['BrnSelectImports'],
+		helm: /\bHlmSelect(?:Imports)?\b/,
 		isHelm: (file) => HELM_SELECT_FILE.test(file),
 	});
 
@@ -50,7 +55,7 @@ function updateImports(tree: Tree, keepsBrain: (file: string) => boolean) {
 		if (BRAIN_SELECT_IMPORT.test(content) && !keepsBrain(path)) {
 			content = content
 				.replace(/import\s*\{\s*BrnSelectImports,?\s*\}\s*from\s*['"]@spartan-ng\/brain\/select['"];?/g, '')
-				.replace(/BrnSelectImports,?\s?/g, '');
+				.replace(/(?:\.\.\.)?BrnSelectImports,?\s?/g, '');
 		}
 
 		tree.write(path, content);

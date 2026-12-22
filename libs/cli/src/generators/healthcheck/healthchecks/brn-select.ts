@@ -26,10 +26,10 @@ export const brnSelectHealthcheck: Healthcheck = {
 				return;
 			}
 
-			if (BRAIN_SELECT_IMPORT.test(contents)) {
+			if (BRAIN_SELECT_IMPORT.test(contents) || contents.includes('<brn-select')) {
 				const canFix = !keepsBrain(file);
 				failure(
-					`${file}: the select package (@spartan-ng/brain/select) is deprecated. The select now lives in the helm library ${importAlias}/select. Fix: import from \`${importAlias}/select\`, ${canFix ? 'or accept the fix that `nx g @spartan-ng/cli:healthcheck` offers' : 'and move the brain parts of its templates by hand'}.`,
+					`${file}: the select package (@spartan-ng/brain/select) is deprecated. The select now lives in the helm library ${importAlias}/select. Fix: import from \`${importAlias}/select\`, ${canFix ? 'or accept the fix that `nx g @spartan-ng/cli:healthcheck` offers' : 'and move what it uses of the brain select by hand'}.`,
 					HealthcheckSeverity.Error,
 					canFix,
 				);

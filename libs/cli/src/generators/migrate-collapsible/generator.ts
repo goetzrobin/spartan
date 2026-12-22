@@ -1,5 +1,6 @@
 import { formatFiles, type Tree } from '@nx/devkit';
-import { brainPartsServed, visitCodeOf1x } from '../healthcheck/utils/code-of-1x';
+import { brainPartsServed } from '../healthcheck/utils/brain-parts-served';
+import { visitCodeOf1x } from '../healthcheck/utils/code-of-1x';
 import { HELM_COLLAPSIBLE_FILES } from './helm-collapsible-files';
 import type { MigrateCollapsibleGeneratorSchema } from './schema';
 
@@ -9,11 +10,15 @@ export const BRN_COLLAPSIBLE = /(?<![\w-])brn-collapsible/;
 /** The import of the brain collapsible, in either quotes. */
 export const BRAIN_COLLAPSIBLE_IMPORT = /['"]@spartan-ng\/brain\/collapsible['"]/;
 
-/** Whether a file serves the root or the content as attributes, which the helm elements do not replace. */
+/** Whether the fix leaves a file to a person. The helm elements do not replace the root and the content as attributes. */
 export const usesBrainCollapsibleParts = (tree: Tree) =>
 	brainPartsServed(tree, {
-		part: /(?<![\w"'=-])brnCollapsible(?:Content)?(?![\w-])/,
+		kept: /(?<![\w"'=-])brnCollapsible(?:Content)?(?![\w-])/,
+		changed: /<brn-collapsible|\sbrnCollapsibleTrigger\b/g,
 		library: '@spartan-ng/brain/collapsible',
+		classes: ['BrnCollapsibleImports', 'BrnCollapsible', 'BrnCollapsibleTrigger', 'BrnCollapsibleContent'],
+		roots: ['BrnCollapsibleImports', 'BrnCollapsible'],
+		helm: /\bHlmCollapsible(?:Imports)?\b/,
 		isHelm: (file) => HELM_COLLAPSIBLE_FILES.some((name) => file.endsWith(name)),
 	});
 
@@ -44,11 +49,12 @@ function updateImports(tree: Tree, keepsBrain: (file: string) => boolean) {
 		}
 
 		if (BRAIN_COLLAPSIBLE_IMPORT.test(content) && !keepsBrain(path)) {
+			const hasHelm = /import\s*\{[^}]*\bHlmCollapsibleImports\b/.test(content);
 			const updatedContent = content
 				// Handle `import { * } from '@spartan-ng/brain/collapsible';` including multi-line imports
 				.replace(
 					/import\s*\{[^}]*\}\s*from\s*['"]@spartan-ng\/brain\/collapsible['"];?/g,
-					"import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';",
+					hasHelm ? '' : "import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';",
 				)
 				// Replace `BrnCollapsibleImports` with optional comma and whitespace
 				.replace(/\bBrnCollapsibleImports\b/g, 'HlmCollapsibleImports')
