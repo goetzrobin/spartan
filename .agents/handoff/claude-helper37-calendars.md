@@ -35,8 +35,8 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 
 ## Gotchas
 
-- The 1.x calendar and 2.x read the same `persian-date.ts`. From 20 March 2124 it differs from Intl for one Jalali year
-  (1503): Intl takes 1502 as a common year, ours as a leap year. Not looked into.
+- The 1.x calendar and 2.x read the same `persian-date.ts`. It differs from Intl by a day in some Jalali years, first in
+  1503 (from 20 March 2124), then in 1602, 1635 and others: 33 years up to 2999. Not looked into which one is right.
 - Node 22 aborts in `formatToParts` for Telugu with a month and a year of these calendars; helm asks for the era there.
 - Run `pnpm nx test tools --skip-nx-cache`: the cached run can be green after a change of helm.
 - Do not push while a gate runs: the pre-push lint and the gate together run out of memory.
