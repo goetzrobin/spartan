@@ -162,6 +162,14 @@ describe('the same day and time in the adapter of another time zone', () => {
 		expect(iso(brnSameWallDay(cairo, london, typed))).toBe('2025-04-24T23:00:00.000Z');
 	});
 
+	it('limit: takes a typed 01:00 for the start of the day when the first one skips midnight that day', () => {
+		const typed = cairo.create({ year: 2025, month: 3, day: 25, hour: 1, minute: 0, second: 0, millisecond: 0 });
+		expect(iso(typed)).toBe(iso(cairo.startOfDay(typed)));
+		expect(london.getHours(brnSameWallDay(cairo, london, typed))).toBe(0);
+		const nextDay = cairo.add(typed, { days: 1 });
+		expect(london.getHours(brnSameWallDay(cairo, london, nextDay))).toBe(1);
+	});
+
 	it('keeps a time of the day', () => {
 		const typed = cairo.create({ year: 2025, month: 5, day: 18, hour: 14, minute: 30, second: 0, millisecond: 0 });
 		expect(iso(brnSameWallDay(cairo, london, typed))).toBe('2025-06-18T13:30:00.000Z');
