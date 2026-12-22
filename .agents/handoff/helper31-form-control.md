@@ -21,6 +21,8 @@ A governed control (a checkbox in a group, a toggle in a toggle group) never wai
 - Apply a change before the next render. A parent that applies it later, for example after a request, still gives the old value: a proposal back to that value in the meantime counts as equal and is not emitted. The test "compares with the old value when the parent applies a change after the render" shows it.
 - The control does not see a parent that applies `b` and goes back to `a` by itself, all before one render. A second `b` in that time counts as repeated and is not emitted.
 
+- A listener that runs a full application tick before it applies the change (`appRef.tick()`, then `value.set(...)`) ends the wait too early, because a render did pass. A way back before the next render is then not emitted.
+
 **Open.** Many controls compare with, or build on, the rendered value before they propose: slider, input-otp, pagination, calendar, the groups, the clear, Escape and item press of autocomplete, and the toggle of a checkbox, switch or toggle. Two members changed before one render lose the first change (a spec of the checkbox group is named "known gap"), and a way back is not proposed there. The plan is to expose the latest value on `BrnFormControlRef`.
 
 Autocomplete stays in `typing: 'typed'` after a typed change that the parent does not answer with a new value (it refuses, or the user typed the way back before the render). A later value of the parent then counts as typed. The plan is an event after the owner's render.
@@ -32,7 +34,7 @@ Autocomplete stays in `typing: 'typed'` after a typed change that the parent doe
 - `emitted`: the change was emitted.
 - `repeated`: the owner has not answered the same change yet. Nothing was emitted.
 - `equal`: the control already has the value. Nothing was emitted; with `'reported'` the form was told.
-- `refused`: disabled, read-only, vetoed or canceled. A group also answers `refused` to a queued member whose value it already has.
+- `refused`: disabled, read-only, vetoed or canceled. A group also answers `refused` to a queued member whose value it already has, and a toggle group that may not be empty when its last item is switched off.
 
 `valueChangeDetails` announces a change before the outcome is known, so that a listener can cancel it. A grouped member and the slider announce a change there that then turns out to be `repeated`; `valueChange` stays silent.
 
@@ -48,7 +50,9 @@ A governor answers its member with the same outcome. The member emits only on `e
 
 ## The last review, unedited
 
-A fresh agent read b61c5dc2a. After it: finding 1 is fixed with a spec, 3, 4 and 6 are done, 5 is written down above, 2 is on the list for autocomplete.
+A fresh agent read b61c5dc2a. After it: finding 1 is fixed with a spec, 3 and 4 are written down above, as is 5, and 2 is on the list for autocomplete. 6 stays: a `switch` over a union with one member is an unnecessary condition for lint.
+
+A second reader of that fix found no reason to hold it, and one older problem: when `settle` throws while another proposal is queued, `brnProgram` drops the rest of the commands and the queued change stays `announcing`. Main has it too.
 
 ```text
 explicit-state: changes needed
