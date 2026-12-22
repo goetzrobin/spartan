@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
+import { injectBrnQuestionnaireConfig } from './brn-questionnaire-config';
 import { BrnQuestionnaireDescription } from './brn-questionnaire-description';
 import { BrnQuestionnaireError } from './brn-questionnaire-error';
 import { brnQuestionnaireParent } from './brn-questionnaire-program';
@@ -57,6 +58,7 @@ const flag = (value: unknown): boolean => value !== undefined && value !== null 
 		'[attr.disabled]': 'disabled() || null',
 		'[attr.hidden]': '!active() || null',
 		'[attr.inert]': '!active() || null',
+		'[attr.name]': '_nameAttribute()',
 		'(focusout)': '_focusLeft()',
 	},
 })
@@ -64,6 +66,7 @@ export class BrnQuestionnaireItem implements BrnQuestionnaireItemHost, ControlVa
 	private readonly _program = brnQuestionnaireParent();
 	private readonly _element = inject<ElementRef<HTMLFieldSetElement>>(ElementRef).nativeElement;
 	private readonly _hostName = inject(new HostAttributeToken('name'), { optional: true });
+	private readonly _config = injectBrnQuestionnaireConfig();
 	private readonly _hostRequired = inject(new HostAttributeToken('required'), { optional: true }) !== null;
 	private readonly _hostDisabled = inject(new HostAttributeToken('disabled'), { optional: true }) !== null;
 
@@ -94,6 +97,7 @@ export class BrnQuestionnaireItem implements BrnQuestionnaireItemHost, ControlVa
 	private readonly _errors = contentChildren(BrnQuestionnaireError, { descendants: true });
 
 	public readonly name = computed(() => this._hostName ?? this.nameInput());
+	protected readonly _nameAttribute = computed(() => (this._config.itemNameAttribute ? this.name() : null));
 	public readonly required = computed(() => this._hostRequired || this.requiredInput());
 	private readonly _facts = computed<BrnQuestionnaireItemFacts>(() => ({
 		name: this.name(),

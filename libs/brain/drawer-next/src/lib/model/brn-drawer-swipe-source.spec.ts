@@ -41,14 +41,22 @@ function after(events: readonly BrnDrawerEvent[]): BrnDrawerState {
 	);
 }
 
-type Row = 'pressed-by-mouse' | 'pressed-by-finger' | 'swiping-by-finger';
+type Row = 'pressed-by-mouse' | 'pressed-by-finger' | 'drifting-by-finger' | 'swiping-by-finger';
 
 const rows: Record<Row, () => BrnDrawerState> = {
-	'pressed-by-mouse': () => after([{ type: 'swipe-pressed', source: mouse, pointer: pointer(0, 10) }]),
-	'pressed-by-finger': () => after([{ type: 'swipe-pressed', source: finger, pointer: pointer(0, 10) }]),
+	'pressed-by-mouse': () =>
+		after([{ type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: pointer(0, 10) }]),
+	'pressed-by-finger': () =>
+		after([{ type: 'swipe-pressed', baseline: 'first-move', source: finger, pointer: pointer(0, 10) }]),
+	'drifting-by-finger': () =>
+		after([
+			{ type: 'swipe-pressed', baseline: 'first-move', source: finger, pointer: pointer(0, 10) },
+			{ type: 'swipe-moved', source: finger, pointer: pointer(0, 10) },
+		]),
 	'swiping-by-finger': () =>
 		after([
-			{ type: 'swipe-pressed', source: finger, pointer: pointer(0, 10) },
+			{ type: 'swipe-pressed', baseline: 'first-move', source: finger, pointer: pointer(0, 10) },
+			{ type: 'swipe-moved', source: finger, pointer: pointer(0, 10) },
 			{ type: 'swipe-moved', source: finger, pointer: pointer(20, 30) },
 		]),
 };
@@ -76,7 +84,7 @@ const columns: Record<Column, BrnDrawerEvent> = {
 
 const table: Record<Row, Record<Column, string>> = {
 	'pressed-by-mouse': {
-		'moved/mouse': 'swiping | ',
+		'moved/mouse': 'drifting | ',
 		'moved/finger': 'pressed | ',
 		'moved/other-finger': 'pressed | ',
 		'released/mouse': 'resting | release-pointer',
@@ -87,13 +95,23 @@ const table: Record<Row, Record<Column, string>> = {
 	},
 	'pressed-by-finger': {
 		'moved/mouse': 'pressed | ',
-		'moved/finger': 'swiping | ',
+		'moved/finger': 'drifting | ',
 		'moved/other-finger': 'pressed | ',
 		'released/mouse': 'pressed | ',
 		'released/finger': 'resting | ',
 		'cancelled/mouse': 'pressed | ',
 		'cancelled/finger': 'resting | ',
 		'cancelled/other-finger': 'pressed | ',
+	},
+	'drifting-by-finger': {
+		'moved/mouse': 'drifting | ',
+		'moved/finger': 'swiping | ',
+		'moved/other-finger': 'drifting | ',
+		'released/mouse': 'drifting | ',
+		'released/finger': 'resting | ',
+		'cancelled/mouse': 'drifting | ',
+		'cancelled/finger': 'resting | ',
+		'cancelled/other-finger': 'drifting | ',
 	},
 	'swiping-by-finger': {
 		'moved/mouse': 'swiping | ',
@@ -125,12 +143,12 @@ describe('BrnDrawer swipe source', () => {
 		const initial = after([]);
 		const byMouse = nextBrnDrawerState(
 			initial,
-			{ type: 'swipe-pressed', source: mouse, pointer: pointer(0, 10) },
+			{ type: 'swipe-pressed', baseline: 'first-move', source: mouse, pointer: pointer(0, 10) },
 			context,
 		);
 		const byFinger = nextBrnDrawerState(
 			initial,
-			{ type: 'swipe-pressed', source: finger, pointer: pointer(0, 10) },
+			{ type: 'swipe-pressed', baseline: 'first-move', source: finger, pointer: pointer(0, 10) },
 			context,
 		);
 		expect(byMouse.commands).toEqual([{ type: 'capture-pointer', pointerId: 1 }]);

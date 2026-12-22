@@ -36,6 +36,10 @@ import {
 	brnMessageScrollerTargetDue,
 } from './brn-message-scroller-reconcile';
 import {
+	brnMessageScrollerDrainReleasedRoom,
+	brnMessageScrollerReleasedMode,
+} from './brn-message-scroller-released-room';
+import {
 	brnMessageScrollerAnchorChanged,
 	brnMessageScrollerDropObserver,
 	brnMessageScrollerIntersections,
@@ -71,6 +75,7 @@ function autoScrollSwitched<Part, Watch>(draft: Draft<Part, Watch>, was: boolean
 			return brnMessageScrollerWithMode(told, { kind: state.kind, turn: state.turn, room: state.room, after: then });
 		}
 		case 'free-scrolling':
+		case 'free-over-released-room':
 		case 'settling-jump': {
 			return told;
 		}
@@ -89,7 +94,11 @@ function mountedEmpty<Part, Watch>(draft: Draft<Part, Watch>): Draft<Part, Watch
 
 function configure<Part, Watch>(draft: Draft<Part, Watch>, next: BrnMessageScrollerSettings): Draft<Part, Watch> {
 	const previous = draft.state.settings;
-	const set = brnMessageScrollerPatch(draft, { settings: next });
+	const patched = brnMessageScrollerPatch(draft, { settings: next });
+	const set =
+		patched.state.kind === 'free-over-released-room' || patched.state.kind === 'free-scrolling'
+			? brnMessageScrollerWithMode(patched, brnMessageScrollerReleasedMode(patched.state))
+			: patched;
 	const armed =
 		next.autoScroll && set.state.items.count === 0
 			? brnMessageScrollerWithMode(set, { kind: 'following-bottom' })
@@ -108,7 +117,7 @@ function configure<Part, Watch>(draft: Draft<Part, Watch>, next: BrnMessageScrol
 		if (next.autoScroll && rebuilt.state.kind === 'following-bottom' && rebuilt.state.items.count > 0) {
 			return brnMessageScrollerToEnd(rebuilt, 'auto').draft;
 		}
-		return brnMessageScrollerCommit(rebuilt);
+		return brnMessageScrollerDrainReleasedRoom(rebuilt, brnMessageScrollerCommit);
 	}
 	return previous.scrollEdgeThreshold === next.scrollEdgeThreshold ? rebuilt : brnMessageScrollerCommit(rebuilt);
 }

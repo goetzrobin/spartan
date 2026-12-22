@@ -45,6 +45,7 @@ import { brnComboboxCollectionValues } from './model/brn-combobox-items';
 import {
 	BRN_COMBOBOX_PASSED,
 	type BrnComboboxContext,
+	type BrnComboboxEntry,
 	type BrnComboboxPlainEvent,
 	type BrnComboboxPressResult,
 	type BrnComboboxResult,
@@ -88,8 +89,8 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		keepMounted: (keep) => {
 			this.popover.behaviorKeepChanged(keep);
 		},
-		awaitItemsRender: () => {
-			afterNextRender(() => this.send({ type: 'added-items-rendered' }), { injector: this._injector });
+		awaitListRender: () => {
+			afterNextRender(() => this.send({ type: 'list-changes-rendered' }), { injector: this._injector });
 		},
 		renameTriggers: () => {
 			this._options.renameTriggers();
@@ -247,9 +248,16 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	}
 
 	public labelsChanged(): void {
+		this.send({ type: 'labels-changed', entries: this._relabelled() });
+	}
+
+	public collectionChanged(): void {
+		this.send({ type: 'collection-changed', entries: this._relabelled() });
+	}
+
+	private _relabelled(): readonly BrnComboboxEntry<Item, unknown>[] {
 		const state = untracked(this._program.state);
-		if (state.kind === 'destroyed') return;
-		this.send({ type: 'labels-changed', entries: state.entries.map((entry) => brnComboboxEntryOf(entry.key)) });
+		return state.kind === 'destroyed' ? [] : state.entries.map((entry) => brnComboboxEntryOf(entry.key));
 	}
 
 	private _valueOf(value: unknown, multiple: boolean): BrnSelectedValue<unknown> {

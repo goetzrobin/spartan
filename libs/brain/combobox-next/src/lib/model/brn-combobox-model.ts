@@ -174,6 +174,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	| { readonly type: 'item-removed'; readonly key: Key }
 	| { readonly type: 'matching-changed' }
 	| { readonly type: 'labels-changed'; readonly entries: readonly BrnComboboxEntry<Key, Value>[] }
+	| { readonly type: 'collection-changed'; readonly entries: readonly BrnComboboxEntry<Key, Value>[] }
 	| { readonly type: 'value-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'mode-changed'; readonly value: BrnSelectedValue<Value> }
 	| { readonly type: 'value-settled'; readonly taken: boolean }
@@ -238,7 +239,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	  }
 	| { readonly type: 'list-rendered' }
 	| { readonly type: 'list-removed' }
-	| { readonly type: 'added-items-rendered' }
+	| { readonly type: 'list-changes-rendered' }
 	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality }
 	| { readonly type: 'popup-closed' }
 	| { readonly type: 'popup-hidden' }
@@ -271,7 +272,7 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 	| { readonly type: 'focus-input' }
 	| { readonly type: 'focus-chip'; readonly index: number }
 	| { readonly type: 'rename-triggers' }
-	| { readonly type: 'await-items-render' }
+	| { readonly type: 'await-list-render' }
 	| { readonly type: 'keep-mounted'; readonly keep: boolean }
 	| { readonly type: 'forward-focus'; readonly to: BrnComboboxFocusTarget };
 
