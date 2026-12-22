@@ -9,7 +9,7 @@ These traces came from the sonner inventory (`libs/brain/sonner/parity/sonner-tr
 
 The layer is `model` for the tests of Base UI's store (`store.test.ts`) and ng-primitives' timer (`toast-timer.test.ts`), which test plain data and time without a page; every other test renders, so its layer is `browser`.
 
-A trace the sonner inventory marked react-only or not applicable is open here, with the sonner reason below it as a candidate: whether it is out for toast-next is the owner's decision. A trace that a test of toast-next now closes no longer carries the candidate note (owner decision 190).
+The react-only traces were decided by the owner on 21 December; each names the upstream line.
 
 toast-next has no 1.x: the 1.x toast is the sonner port, whose 1.x tests stay in the sonner inventory.
 
@@ -68,7 +68,9 @@ Base UI does, each with the reason.
    placed by the consumer's CSS. It has no placement, offset or gap option, and creates no container per
    placement (`viewport/ToastViewport.tsx`; `ToastManagerAddOptions` has no placement). Nothing is added to the
    body, before the first toast or on the server. Owner decision ("let's keep what we have for placements and
-   position attributes"): no placement option, so these traces are recorded as not applicable. ng-primitives
+   position attributes"): no placement option, so `ngtoast-46`,
+   `47`, `48` and `52` are tests of what our one viewport does, and the other seven, which need a placement to be
+   passed in, stay not applicable. ng-primitives
    evidence at 9c4c57d: `placement`, the four offsets and `gap` in `config/toast-config.ts:8-33`, `63`; a container
    per placement in `toast/toast-manager.ts:84-87`, `250-256`, all of them created ahead in `234-244`;
    `data-position-x` / `-y` in `toast/toast.ts:23-24`, `159-164`. The `TopCenter` story places a viewport with its
@@ -90,10 +92,14 @@ Base UI does, each with the reason.
     `data-expanded` on the root while the timers pause and has none of these. On top of Base UI, the owner asked for
     ng-primitives' `--toast-duration` and `data-paused` (`toast/toast.ts:30-31`, `143-149` at 9c4c57d): the root
     sets `--toast-duration` to its timer's delay and `data-paused` while its timer is stopped or it has none
-    (`ngtoast-71` to `ngtoast-73`; the `CountdownBar` story). The other three traces stay open for the owner.
+    (`ngtoast-71` to `ngtoast-73`; the `CountdownBar` story). The other three are recorded as
+    tests of what ours does: every timer runs, and the gap belongs to the CSS of the toast (owner decision of 21 December).
 14. **The portal has no element of its own** (`toast-34`). Base UI's `Toast.Portal` renders a `div` that takes
     props. `*brnToastPortal` is a structural directive that moves its template's nodes; there is no host element to
-    forward attributes, style or class to. This trace stays open for the owner.
+    forward attributes, style or class to. The trace is a test of that (owner decision of 21 December).
+15. **There is no render function** (`toast-168`, `toast-171`, `toast-174`). Base UI's title and description take a
+    `render` prop. Here the attribute form goes on an element of your own, which always has an id, and the element form
+    stays in the DOM, hidden, when it has nothing to show (owner decision of 21 December).
 
 # Base UI toast tests
 
@@ -170,7 +176,8 @@ Base UI does, each with the reason.
 ## ToastPortal.test.tsx
 
 1. `toast-34` **describeConformance in ToastPortal.test.tsx** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: ref type and render prop.
+   Recorded difference 14, as a test: upstream (`toast/portal/ToastPortal.test.tsx:9`) puts the class, the style and the
+   attributes on the portal's own `div`; here they go on the element that carries `*brnToastPortal`, a child of the body.
 
 ## ToastPositioner.test.tsx
 
@@ -192,17 +199,13 @@ Base UI does, each with the reason.
 
 1. `toast-41` **syncs a changed timeout before descendant layout effects** (browser)
 2. `toast-42` **syncs a changed limit before descendant layout effects** (browser)
-3. `toast-43` **does not sync provider props from an abandoned render** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: React render and layout effect timing.
+3. `toast-43` **does not sync provider props from an abandoned render** (browser; react-only: packages/react/src/toast/provider/ToastProvider.test.tsx:107, a transition that React suspends and throws away; Angular has no abandoned render)
 
 ### React.Activity
 
-1. `toast-44` **pauses the auto-dismiss timer while hidden and resumes it with the remaining time once revealed** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: `React.Activity`.
-2. `toast-45` **keeps the timer paused after reveal while the viewport is still hovered** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: `React.Activity`.
-3. `toast-46` **does not start the timer of a toast updated while hidden until it is revealed** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: `React.Activity`.
+1. `toast-44` **pauses the auto-dismiss timer while hidden and resumes it with the remaining time once revealed** (browser; react-only: packages/react/src/toast/provider/ToastProvider.test.tsx:203, React.Activity hides a subtree and tears its effects down; Angular has no such mode)
+2. `toast-45` **keeps the timer paused after reveal while the viewport is still hovered** (browser; react-only: packages/react/src/toast/provider/ToastProvider.test.tsx:230, React.Activity, as toast-44)
+3. `toast-46` **does not start the timer of a toast updated while hidden until it is revealed** (browser; react-only: packages/react/src/toast/provider/ToastProvider.test.tsx:256, React.Activity, as toast-44)
 
 ## ToastRoot.test.tsx
 
@@ -298,8 +301,7 @@ Base UI does, each with the reason.
 6. `toast-109` **does not extend the remaining time across repeated pause/resume cycles** (model)
 7. `toast-110` **restarts the full delay when the clock jumped past the timeout before pausing** (model)
 8. `toast-111` **re-pauses timers after the last timed toast becomes untimed** (model)
-9. `toast-112` **does not consume the remaining time twice when paused while the provider effect is torn down** (model)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: provider effect teardown.
+9. `toast-112` **does not consume the remaining time twice when paused while the provider effect is torn down** (model; react-only: packages/react/src/toast/store.test.ts:443, the provider effect is torn down while React.Activity hides it, as toast-44)
 10. `toast-113` **accumulates active time across hover cycles so the toast still dismisses** (model)
 
 ## ToastTitle.test.tsx
@@ -399,14 +401,10 @@ Base UI does, each with the reason.
 
 ## isRenderableNode.test.ts
 
-1. `toast-158` **treats renderable primitives as content** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: React node checks.
-2. `toast-159` **treats non-rendering values as empty** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: React node checks.
-3. `toast-160` **recurses into arrays** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: React node checks.
-4. `toast-161` **requires an element whose children are renderable** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: React node checks.
+1. `toast-158` **treats renderable primitives as content** (browser; react-only: packages/react/src/toast/utils/isRenderableNode.test.ts:6, decides whether a React node renders; our text is a string or null)
+2. `toast-159` **treats non-rendering values as empty** (browser; react-only: packages/react/src/toast/utils/isRenderableNode.test.ts:13, as toast-158; that null and the empty string are empty is tested in toast-173)
+3. `toast-160` **recurses into arrays** (browser; react-only: packages/react/src/toast/utils/isRenderableNode.test.ts:21, arrays of React nodes, as toast-158)
+4. `toast-161` **requires an element whose children are renderable** (browser; react-only: packages/react/src/toast/utils/isRenderableNode.test.ts:31, children of a React element, as toast-158)
 
 ## useToastLabelPart.test.tsx
 
@@ -424,18 +422,22 @@ Base UI does, each with the reason.
 1. `toast-167` **renders content passed through the render prop** (browser)
    Ported with the attribute form on a `div`, Angular's render element.
 2. `toast-168` **renders content passed through a render function** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: render function.
+   Recorded difference 15, as a test: the attribute form on your own element takes the place of the render function
+   (`utils/useToastLabelPart.test.tsx:124`), and its content is yours.
 3. `toast-169` **wires ${attribute} to a part rendered through the render prop** (browser)
    Ported with the attribute form on a `div`, Angular's render element.
 4. `toast-170` **wires ${attribute} to the id of the render element** (browser)
    Ported with the attribute form on a `div` with its own `id`, see difference 2.
 5. `toast-171` **does not add ${attribute} when the render element removes the id** (browser)
+   Recorded difference 15, as a test: upstream (`utils/useToastLabelPart.test.tsx:148`) leaves the id off and the root
+   unlabelled; here a part without an id gets one and labels the root.
 6. `toast-172` **renders the toast ${field} through a childless render prop** (browser)
    Ported with the element form, see difference 1.
 7. `toast-173` **does not render a childless render prop when there is no content** (browser)
    Ported with the element form, which stays in the DOM hidden, see difference 1.
 8. `toast-174` **does not render when a render function returns no element** (browser)
-   Candidate for react-only or not applicable, for the owner to decide. The sonner inventory had: render prop.
+   Recorded difference 15, as a test: upstream (`utils/useToastLabelPart.test.tsx:168`) renders nothing; here the part
+   stays in the DOM, hidden, and does not label the root (difference 1).
 
 ### <$name />
 
@@ -655,9 +657,15 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 
 ### NgpToastManager behaviour › live regions
 
-1. `ngtoast-46` **adds a container for every placement before the first toast** (browser; not applicable; recorded difference 8, owner decision: no placements)
-2. `ngtoast-47` **shows a toast in the container created ahead of it, whatever its placement** (browser; not applicable; recorded difference 8, owner decision: no placements)
-3. `ngtoast-48` **removes the containers when the manager is destroyed** (browser; not applicable; recorded difference 8, owner decision: no placements)
+1. `ngtoast-46` **adds a container for every placement before the first toast** (browser)
+   Recorded difference 8, as a test: one viewport, not one container per placement, is there before the first toast
+   (`toast/tests/toast-manager-behaviour.test.ts:155`).
+2. `ngtoast-47` **shows a toast in the container created ahead of it, whatever its placement** (browser)
+   Recorded difference 8, as a test: the toast appears in the one viewport that was there before it
+   (`toast/tests/toast-manager-behaviour.test.ts:174`).
+3. `ngtoast-48` **removes the containers when the manager is destroyed** (browser)
+   Recorded difference 8, as a test: the portaled viewport leaves the body with its provider
+   (`toast/tests/toast-manager-behaviour.test.ts:185`).
 
 ### NgpToastManager behaviour › live regions › with a component-provided manager
 
@@ -669,7 +677,8 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 ### NgpToastManager behaviour › live regions
 
 1. `ngtoast-51` **waits for the first toast to add the containers when the document has no body yet** (browser; not applicable; recorded difference 8, owner decision: no placements)
-2. `ngtoast-52` **does not add the containers on the server** (browser; not applicable; recorded difference 8, owner decision: no placements)
+2. `ngtoast-52` **does not add the containers on the server** (server)
+   Recorded difference 8, as a test: the server renders no portaled viewport (`toast/tests/toast-manager-behaviour.test.ts:260`).
 
 ### NgpToastManager behaviour › auto-dismiss
 
@@ -723,7 +732,11 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 9. `ngtoast-73` **sets data-paused on persistent toasts** (browser)
    Built on top of Base UI on the owner's request, see difference 13.
 10. `ngtoast-74` **sets data-paused on background toasts in sequential mode** (browser)
+    Recorded difference 13, as a test: with two toasts neither is paused; ng-primitives pauses the one behind
+    (`toast/tests/toast-primitive.test.ts:122`).
 11. `ngtoast-75` **exposes the configured gap as a custom property** (browser)
+    Recorded difference 13, as a test: the toast has `--toast-index` and no gap property; ng-primitives sets
+    `--ngp-toast-gap` (`toast/tests/toast-primitive.test.ts:140`). The gap belongs to the CSS of the toast.
 
 ### NgpToast › swipe to dismiss
 
@@ -805,6 +818,8 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 3. `ngtoast-109` **stops the timer when the toast becomes persistent, and starts it when it stops being** (browser)
 4. `ngtoast-110` **stays paused while hovered, then runs the new duration in full** (browser)
 5. `ngtoast-111` **keeps a toast behind the front one paused with sequential** (browser)
+   Recorded difference 13, as a test: the timer of the toast behind runs and closes it; ng-primitives holds it until the
+   front one is dismissed (`toast/tests/toast-update.test.ts:265`).
 6. `ngtoast-112` **counts each restart in restarts()** (browser)
    Ported with Base UI's `updateKey`, which counts each update (`store.ts:262-264` at 37df60d), as the counterpart of
    `restarts()` (owner decision 189); ng-primitives counts restarts in `toast.ts:203-206` at 9c4c57d (`timerRestarts`, line 207).
@@ -812,7 +827,9 @@ New in v1.10.0 (Base UI pull 6352, abb553d): a toast pressed with the pointer re
 ### NgpToastRef.update() › inside an effect
 
 1. `ngtoast-113` **does not make an effect that calls update() follow the toasts** (browser)
+   `updateKey` is the counterpart of `restarts()`, see `ngtoast-112`. (`brn-toast-ngp-effects.spec.ts`)
 2. `ngtoast-114` **does not make an effect that calls show() follow the context of the toast** (browser)
+   Ported with `add()`. (`brn-toast-ngp-effects.spec.ts`)
 
 ### NgpToastRef.update()
 

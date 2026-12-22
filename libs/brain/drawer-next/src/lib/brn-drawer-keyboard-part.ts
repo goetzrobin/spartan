@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Directive, InjectionToken, Injector, NgZone, afterNextRender, inject } from '@angular/core';
 import { BrnTimeExecutor, brnProgram, brnPx } from '@spartan-ng/brain/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { brnDrawerAndroid } from './brn-drawer-dom';
 import {
 	brnDrawerActiveElement,
 	brnDrawerContainedField,
@@ -49,11 +50,6 @@ export const BRN_DRAWER_VIRTUAL_KEYBOARD = new InjectionToken<BrnDrawerVirtualKe
 
 const CAPTURE: AddEventListenerOptions = { capture: true };
 const PASSIVE: AddEventListenerOptions = { capture: true, passive: true };
-
-function brnDrawerAndroid(view: Window): boolean {
-	const platform = view.navigator.platform.toLowerCase();
-	return platform === 'android' || view.navigator.userAgent.toLowerCase().includes('android');
-}
 
 @Directive({
 	selector: '[brnDrawerVirtualKeyboardProvider],brn-drawer-virtual-keyboard-provider',
@@ -179,7 +175,7 @@ export class BrnDrawerVirtualKeyboardProvider implements BrnDrawerVirtualKeyboar
 			open: this._popover.isOpen(),
 			modal: this._popover.activeModal() === true,
 			nestedOpen: this.drawer.nestedCount() > 0,
-			android: this._view !== null && brnDrawerAndroid(this._view),
+			android: brnDrawerAndroid(this._view),
 		};
 	}
 
