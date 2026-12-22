@@ -1,0 +1,49 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { BrnPopoverImports } from '../index';
+import { find, fire, get, settle, until } from './brn-popover-dismiss-testing.test';
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover [finalFocus]="finalFocus">
+			<button brnPopoverTrigger data-testid="trigger">Open</button>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
+				<button brnPopoverClose data-testid="close">Close</button>
+			</div>
+		</div>
+	`,
+})
+class CloseTypeHost {
+	public readonly closeTypes: string[] = [];
+	protected readonly finalFocus = (_reason: string, closeType: string) => {
+		this.closeTypes.push(closeType);
+		return true;
+	};
+}
+
+describe('BrnPopover close type of the close part', () => {
+	it.each([
+		{ name: 'no click count after a mouse press', pointerType: 'mouse', detail: 0, closeType: 'keyboard' },
+		{ name: 'a click count after a touch press', pointerType: 'touch', detail: 1, closeType: 'touch' },
+		{ name: 'a click count after a pen press', pointerType: 'pen', detail: 1, closeType: 'pen' },
+		{ name: 'a click count after a mouse press', pointerType: 'mouse', detail: 1, closeType: 'mouse' },
+	])(
+		'passes the close type of a click without a pointer type and $name [focus-conformance-23, focus-conformance-24]',
+		async ({ pointerType, detail, closeType }) => {
+			const fixture = TestBed.createComponent(CloseTypeHost);
+			await settle(fixture);
+			get('trigger').click();
+			await until(fixture, () => find('close') !== null);
+
+			fire(get('close'), 'pointerdown', { pointerType });
+			get('close').dispatchEvent(new PointerEvent('click', { bubbles: true, detail, pointerType: '' }));
+			await settle(fixture);
+
+			const { closeTypes } = fixture.componentInstance;
+			fixture.destroy();
+			expect(closeTypes).toEqual([closeType]);
+		},
+	);
+});

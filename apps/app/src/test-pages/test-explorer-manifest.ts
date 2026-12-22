@@ -171,6 +171,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'multiple', name: 'Multiple', args: [] },
+				{ id: 'range-extending', name: 'Range Extending', args: [] },
 				{ id: 'range', name: 'Range', args: [] },
 				{ id: 'month-and-year-selection', name: 'Month And Year Selection', args: [] },
 				{ id: 'disabled-dates', name: 'Disabled Dates', args: [] },

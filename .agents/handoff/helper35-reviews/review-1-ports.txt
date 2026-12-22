@@ -1,0 +1,49 @@
+explicit-state: pass
+
+Findings: none.
+
+Checklist
+1. Stored state outside the model: none found. The change touches no production file under `libs/brain/*-next` or `libs/helm/*-next`, only specs, one test helper, parity files, `PARITY.md` and handoff files. The mutable arrays and signals are in spec host components.
+2. Re-derived modes: none found.
+3. Untrue events: none found. Specs dispatch DOM events or call the public api/handle. `UnmountOnClose` (`libs/brain/popover-next/src/lib/brn-popover-open-lifetime.spec.ts:20`) calls `unmount()` on its own popover.
+4. Intercepted outputs: none found. Spec hosts only listen as consumers, or use the public `cancel()` / `preventUnmountOnClose()` on the change details.
+5. Undecided pairs: none found. No state kind, event type or switch changed.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The diff changes nothing under `tools/`, and `pnpm ratchet --only explicitState --report` says "ok, no count is above its baseline". There is no new `eslint-disable`, ts-ignore, `.skip` or `.only`. The parity `done` baselines went up (popover 336 to 379, hover card 186 to 189), which matches the 43 + 3 traces newly marked covered.
+
+---
+
+# Extra notes: tests that could pass without proving their title
+
+Read against Base UI 37df60d. I ran no tests; everything below comes from reading the source. Notes 1 and 2 affect the parity count and should be fixed before the PR.
+
+**1. `title-8`, `title-9`, `description-5`, `description-6`: the fixture avoids the shape that fails (should fix)**
+- Where: `libs/brain/popover-next/src/lib/brn-popover-part-ids.spec.ts:27-49`.
+- Upstream (`PopoverTitle.test.tsx:120-145`) has a conditional old title above a **static** new title. Our fixture also wraps the new parts in `@if (withNew())`, and no test ever changes `withNew`.
+- In the upstream shape the static title registers first and the `@if` one last. `titleId` takes `.at(-1)` (`brn-popover-registry.ts:151`), so the old title wins and upstream's first assertion fails.
+- The branch already knows this for titles: `.agents/handoff/helper35-engine-tests/popover-two-titles.spec.ts.txt` is a red test for it, and the handoff lists it as an open bug. Descriptions register the same way.
+- The four traces still say "covered ... the same title" and do not mention the bug.
+- Fix: use the upstream shape and leave the four as gaps until the engine is fixed, or have the owner record the difference in the traces.
+
+**2. `root-93`: the descendant never calls `unmount` (should fix)**
+- Where: `brn-popover-open-lifetime.spec.ts`, "completes closing once when a popup descendant calls unmount in the pass that applies a pending unmount".
+- `api.close(); api.unmount();` runs synchronously. `program-unmount` in `closing` goes to `finishClose(..., true)`, then `unmount-view`, then `view.destroy()` (`brn-popover-portal.ts:94-98`). The view is gone before change detection can pass `false` to `UnmountOnClose`, so its `ngOnChanges` never calls `unmount()`.
+- The test would pass with the directive removed. The trace text ("while a directive in the popup unmounts in `ngOnChanges`") describes something that does not happen.
+- Fix: count the directive's calls and assert at least one. If the case cannot be reached in Angular, it is a recorded difference for the owner, not a covered trace. The old line calling it a react-only candidate was removed.
+
+**3. `root-94`: same directive, no proof that it ran (note)**
+- Here the call probably does happen, during the change detection pass that applies `open=false`. Nothing asserts it, so a close that finishes on its own would also pass. The same call counter fixes it.
+
+**4. `detached-conformance-18`: only half the upstream cases (should fix)**
+- Upstream runs it for `contained` and `detached` triggers (`detachedTriggersConformanceTests.tsx:238`). `MovedHost` in `brn-popover-kept-content.spec.ts` has detached triggers only. Add the contained case or say so in the trace.
+
+**5. `root-92`: "as soon as" is not tested (note)**
+- Upstream flushes microtasks and then asserts. Ours uses `until`, which polls for over a second, so a delayed close would pass. The close reason is not asserted either.
+
+**6. Alert dialog "stays open on an outside click" (note)**
+- Where: `brn-alert-dialog-dismiss-conformance.spec.ts`. Upstream clicks the `[role="presentation"]` backdrop. Ours clicks `document.body` at (5, 5) and never checks that the backdrop received it, although the `adlg-15` trace names the backdrop as the target. Click the backdrop directly.
+
+**7. `conformance-35`: "from the first commit" (note)**
+- Upstream records every node from the first commit. Ours takes the reference after `settle`, so an earlier replacement would be missed. This is unlikely in Angular.
+
+I compared the other newly covered traces with their upstream tests and found no gap that would let them pass without proving the title. `root-97` / `root-98` and `root-106` / `root-110` also act as positive controls for each other.

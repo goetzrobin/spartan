@@ -52,8 +52,9 @@ such trace, the terminal table prints their count, and `--json` has them under `
 
 ## Tests upstream never runs
 
-`skipped upstream` is for a Base UI or ng-primitives test that its own library never runs for the
-component: an `it.skip`, `describe.skip` or `skipIf` that is always true in the upstream CI, or a test of a
+`skipped upstream` is for a test of an upstream library (Base UI, ng-primitives or the third-party library
+shadcn builds on) that its own library never runs for the component: an `it.skip`, a `test.todo` without a
+body, `describe.skip` or `skipIf` that is always true in the upstream CI, or a test of a
 shared suite that the component's call does not register (an option it leaves out, or a branch of the
 suite it never takes). The note names the line of that skip at the pinned commit, with its path from the
 upstream repository root, and may add why after a comma:
