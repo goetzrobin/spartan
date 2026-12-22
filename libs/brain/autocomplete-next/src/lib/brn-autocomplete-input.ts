@@ -119,6 +119,11 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 
 	ngOnChanges(changes: SimpleChanges<BrnAutocompleteInput>): void {
 		if (changes.disabled) this._store.send({ type: 'disabled-changed', disabled: untracked(this._disabled) });
+		if (changes.id?.firstChange === false) this.renamed();
+	}
+
+	public renamed(): void {
+		this._cell.rename(toBrnTriggerId(untracked(this._ownId)));
 	}
 
 	ngOnInit(): void {

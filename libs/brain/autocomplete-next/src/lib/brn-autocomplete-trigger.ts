@@ -1,12 +1,15 @@
 import {
 	Directive,
 	ElementRef,
+	type OnChanges,
 	type OnDestroy,
 	type OnInit,
+	type SimpleChanges,
 	booleanAttribute,
 	computed,
 	inject,
 	input,
+	untracked,
 } from '@angular/core';
 import {
 	BrnPopover,
@@ -37,7 +40,7 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 		'(click)': 'onClick($event)',
 	},
 })
-export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
+export class BrnAutocompleteTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
@@ -60,6 +63,14 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));
+	}
+
+	ngOnChanges(changes: SimpleChanges<BrnAutocompleteTrigger>): void {
+		if (changes.id?.firstChange === false) this.renamed();
+	}
+
+	public renamed(): void {
+		this._cell.rename(toBrnTriggerId(untracked(this._ownId)));
 	}
 
 	ngOnDestroy(): void {
