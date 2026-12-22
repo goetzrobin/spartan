@@ -1,0 +1,94 @@
+explicit-state: pass
+
+All seven checklist items are clean. Findings 1 and 2 of the last review are answered correctly. I found no way for this commit to submit a wrong day. The merge has no semantic conflict. Two low text or message findings remain, plus one older fault outside this commit that does submit a wrong day. I read committed code only; nothing was run.
+
+## Findings
+
+**1. A brain date picker without form inputs can still throw, late, inside a `brnForm`.** Note, low. Confirmed by reading.
+- **Where:**
+  - `libs/brain/date-picker-next/src/lib/brn-date-picker-members.ts:8` (`formValue` reads the store's `submission`).
+  - It is reached from `form-control-next/src/lib/brn-form-control-handle.ts:43-45`, `field-next/src/lib/brn-form-cell.ts` (`valuesOf`) and `field-next/src/lib/brn-field-cell.ts:139`.
+- **Sequence:**
+  - An own Buddhist adapter lacks `getIsoDay`. The template is `<form brnForm>` with a named `brnField` and a `brnDatePicker`, but no `<brn-date-picker-inputs>`.
+  - The page renders and the user picks a day.
+  - On submit, or when any field of that form runs its `validate` function, the form collects its values and `submission` throws. `formSubmit` is not emitted.
+- **Texts affected:** the comment on `getIsoDay` in `date-adapter.ts`, the note of `calendar-adapter-iso-day` and the error text all tie the error to form inputs. The note also says it comes "when it is rendered".
+- **Who is affected:** brain only. The helm date picker always has the inputs. A calendar has no members provider, so its `formValue` is the date itself and this does not apply.
+- **Fix:** text only. For example: "with form inputs, or a named date picker in a `brnForm`, there when the form reads its values".
+
+**2. With a time zone, the error does not say which adapter is at fault.** Note, low. Confirmed by reading.
+- **Where:** `libs/brain/core/pure/src/date-adapter-defaults.ts:41`.
+- **Sequence:** the main adapter has `getIsoDay`. The one from `provideDateAdapterInZone` lacks it and is not Gregorian. The calendar says "The date adapter has no getIsoDay", and the developer looks at the adapter that does have it.
+- **Relation to the last review:** old finding 4 has the same cause (a wrapped adapter). Leaving it was acceptable, but the commit now makes the time zone case reachable on purpose.
+- **Fix:** one phrase covers both: "The date adapter (or the one for the time zone, or the one it wraps) has no getIsoDay".
+
+**3. Older fault, not from this commit: a date picker whose calendar has a `timeZone` submits the neighbouring day.** Should fix, separately. Confirmed by reading, not run.
+- **Where:** `libs/brain/date-picker-next/src/lib/brn-date-picker-store.ts:141` uses the injected adapter. `calendar-next/src/lib/model/brn-calendar-selection.ts`, `brnCalendarPicking`, uses the zone's `startOfDay`.
+- **Sequence:**
+  - The browser is in New York, with the native adapter and `<hlm-calendar hlmDatePickerCalendar timeZone="Asia/Tokyo">`. The user picks 18 June 2025.
+  - The value is midnight in Tokyo, which is 17 June 11:00 in New York.
+  - The hidden input gets `2025-06-17`. A text field with a local format shows the 17th too.
+- **Status:** the last review raised this as a possibility; the read path confirms it. I found no date picker test with a time zone.
+- **Fix:** give the date picker the time zone and let store and calendar use the same adapter. Until then, document that the calendar's `timeZone` is not supported inside a date picker.
+
+## Answers to the last review
+
+| # | Judgement |
+|---|---|
+| 1 | Right. The check sits in `brnCalendarSubmission` and gets `this.dates()`, the adapter in use. A bound `timeZone` is set by then, and a later zone change is checked again. The spec covers the error and the false error. The date picker checks the injected adapter in its constructor, which is correct because its store uses that one. |
+| 2 | Right for the calendar. Only the inputs template reads the calendar's `submission`, and the key no longer needs the ISO day. The spec covers `supportedDates` without `getIsoDay`, and that the keys stay unique. For the date picker, finding 1 above is the rest. |
+| 3 | Right. The title now says "in UTC", which is what the test proves. |
+| 4 | Left as it is: acceptable, see finding 2 above. |
+
+## The texts
+
+- **`monthsInYear` and `supportedDates`:** comments and rows are true.
+- **`getIsoDay`:** true for both helm components, for the brain calendar, and for the brain date picker with inputs. The one gap is finding 1.
+- **"When it is rendered":** a calendar in a popup is rendered when the popup opens, so an adapter fault that exists only in the time zone shows there. The text still holds.
+- **`getTime` and error text:** the contract is stated in the comment, the row and the error. The error's "also without a name" is right.
+- **Docs copy:** the from, to, note and step texts of the three rows match the JSON.
+
+## New faults looked for
+
+- **The changed key:**
+  - It is used in the day, month and cell attributes, the label ids, the `track` of the helm grid, and `brnCalendarShownDay`.
+  - Every use compares it for equality with a key made by the same function. Nothing parses it; one spec tests only the `beyond-` prefix.
+  - Both sides normalise with `startOfDay`, so a time of day or a daylight saving change does not split a day.
+  - A negative number is harmless, because no CSS selector contains the value.
+  - It also works when `getTime` is not in milliseconds.
+- **The check inside a computed:**
+  - It has no side effects. Angular keeps the error and computes again when the zone or context changes, so a corrected zone recovers.
+  - `now()` only decides whether to throw and does not reach the value.
+  - An invalid `now()` gives null, and the check per date still runs.
+  - The extra cost is one `now()` and one ISO day per recomputation.
+- **Time zones:** each zone adapter is checked with its own `startOfDay`. The 16-hour window covers every zone.
+- **Signature:** `brnCalendarSubmission`, exported by calendar-next, now also requires `now()`. Its only callers are the root and one spec, and both pass full adapters. The commit body does not mention it.
+
+## Merge 9e0d9ced9
+
+- It is clean, with an empty combined diff and remerge diff.
+- Against the branch it changes eight files:
+  - the 1.x date picker e2e spec;
+  - the hover card and tooltip e2e specs, with a new shared pointer helper;
+  - a collapsible spec;
+  - the select and tooltip health checks.
+- None of them touches calendar-next, date-picker-next, date-time, `core/pure` or helm, and none depends on the adapter interface.
+- It brings in four `test.skip` for the 1.x caret test. They come from main and are commented as the owner's decision of 22 December 2026. They do not touch date-picker-next.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found; no event is added or sent.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state kind or event type, and the optional members are on adapter interfaces, not on a state type.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. Neither the commit nor the merge touches `tools/ratchet`, and the commit adds no `eslint-disable` and weakens no test.
+
+## Not checked
+
+- No test, type check, lint, ratchet, build, browser or server render was run. That the specs pass is from reading only.
+- Finding 3 was not reproduced in a browser.
+- The date maths inside the Hijri, Hebrew, Ethiopic and Jalali adapters.
+- The rest of the branch below b0bfae31c. It adds five lines to `tools/ratchet/a11y-baseline.json` compared with main; I did not look at why.
+- The content of the merged select, tooltip and hover card changes, beyond their not touching the calendar code.

@@ -213,5 +213,5 @@ export class ExplorerRail {
 	protected readonly _docs = computed(() => this._store.component()?.docs ?? null);
 	protected readonly _repository = REPOSITORY;
 	protected readonly _stories = `${REPOSITORY}/tree/main/apps/ui-stories/stories`;
-	protected readonly _parity = `${REPOSITORY}/blob/main/PARITY.md`;
+	protected readonly _parity = `${REPOSITORY}/blob/main/tools/parity/README.md#the-map`;
 }

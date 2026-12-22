@@ -10,21 +10,23 @@ import { HlmMenubarImports } from '@spartan-ng/helm/menubar-next';
 			<ng-container hlmMenubarMenu align="end" sideOffset="8">
 				<button hlmMenubarTrigger>File</button>
 				<hlm-menubar-content *hlmMenubarPortal="let ctx; context: { name: file }">
-					<hlm-menubar-label>{{ ctx.name }}</hlm-menubar-label>
-					<button hlmMenubarItem (activateDetails)="done.set('Copied')">Copy</button>
-					<ng-container hlmMenubarSub>
-						<button hlmMenubarSubTrigger>
-							Share
-							<hlm-menubar-sub-trigger-indicator />
+					<hlm-menubar-group>
+						<hlm-menubar-label>{{ ctx.name }}</hlm-menubar-label>
+						<button hlmMenubarItem (activateDetails)="done.set('Copied')">Copy</button>
+						<ng-container hlmMenubarSub>
+							<button hlmMenubarSubTrigger>
+								Share
+								<hlm-menubar-sub-trigger-indicator />
+							</button>
+							<hlm-menubar-sub-content *hlmMenubarPortal>
+								<button hlmMenubarItem (activateDetails)="done.set('Sent')">Email</button>
+							</hlm-menubar-sub-content>
+						</ng-container>
+						<button hlmMenubarCheckboxItem [checked]="pinned()" (checkedChange)="pinned.set($event)">
+							Pinned
+							<hlm-menubar-checkbox-item-indicator />
 						</button>
-						<hlm-menubar-sub-content *hlmMenubarPortal>
-							<button hlmMenubarItem (activateDetails)="done.set('Sent')">Email</button>
-						</hlm-menubar-sub-content>
-					</ng-container>
-					<button hlmMenubarCheckboxItem [checked]="pinned()" (checkedChange)="pinned.set($event)">
-						Pinned
-						<hlm-menubar-checkbox-item-indicator />
-					</button>
+					</hlm-menubar-group>
 					<hlm-menubar-radio-group [value]="view()" (valueChange)="view.set($event)">
 						<button hlmMenubarRadioItem value="list">
 							List

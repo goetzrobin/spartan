@@ -16,7 +16,7 @@ export function brnDatePickerText<Value>(
 			return context.value === null ? '' : context.editText(context.value);
 		}
 		case 'editing':
-		case 'clearing':
+		case 'proposing':
 		case 'awaiting-owner':
 		case 'rejected': {
 			return state.text;
@@ -43,6 +43,27 @@ export function brnDatePickerTyped<Value>(
 					return context.inRange(parsed.value) ? parsed : { kind: 'invalid' };
 				}
 			}
+		}
+	}
+}
+
+export function brnDatePickerLocked(
+	context: Pick<BrnDatePickerTextContext<unknown>, 'disabled' | 'readOnly'>,
+): boolean {
+	return context.disabled || context.readOnly;
+}
+
+export function brnDatePickerTextRejected(state: BrnDatePickerTextState): boolean {
+	switch (state.kind) {
+		case 'showing':
+		case 'focused':
+		case 'editing':
+		case 'proposing':
+		case 'awaiting-owner': {
+			return false;
+		}
+		case 'rejected': {
+			return true;
 		}
 	}
 }

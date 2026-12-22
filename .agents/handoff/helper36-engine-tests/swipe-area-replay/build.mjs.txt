@@ -1,0 +1,35 @@
+import { createRequire } from 'node:module';
+import path from 'node:path';
+
+const root = process.cwd();
+const { build } = createRequire(path.join(root, 'package.json'))('esbuild');
+const here = path.join(root, '.agents/handoff/helper36-engine-tests/swipe-area-replay/');
+const upstream = path.join(path.resolve(process.env.BASE_UI_DIR), 'packages/');
+const shimmed =
+	/useStableCallback$|useIsoLayoutEffect$|utils\/owner$|shadowDom$|\/scrollable$|getElementAtPoint$|DialogRootContext$|DrawerRootContext$|DrawerProviderContext$|useBaseUiId$|popupStoreUtils$|popups\/event$|internals\/noop$|useRenderElement$|createBaseUIEventDetails$/;
+
+await build({
+	entryPoints: [`${here}replay.ts.txt`],
+	bundle: true,
+	platform: 'node',
+	format: 'esm',
+	loader: { '.txt': 'ts' },
+	tsconfig: path.join(root, 'tsconfig.base.json'),
+	logLevel: 'error',
+	outfile: process.env.OUT,
+	plugins: [
+		{
+			name: 'base-ui',
+			setup(plugin) {
+				plugin.onResolve({ filter: /^react$/ }, () => ({ path: `${here}react.ts.txt` }));
+				plugin.onResolve({ filter: /^@upstream\// }, () => ({
+					path: `${upstream}react/src/drawer/swipe-area/DrawerSwipeArea.tsx`,
+				}));
+				plugin.onResolve({ filter: /.*/ }, (args) => {
+					if (args.importer.startsWith(upstream) && shimmed.test(args.path)) return { path: `${here}shims.ts.txt` };
+					if (args.path.startsWith('@base-ui/utils/')) return { path: `${upstream}utils/src/${args.path.slice(15)}.ts` };
+				});
+			},
+		},
+	],
+});

@@ -192,7 +192,7 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 		}
 		case 'await-next-press': {
 			brnSelectAwaitNextPress(target.injector.get(DOCUMENT), target.destroyRef, () => {
-				target.send({ type: 'trigger-press-ended' });
+				target.send({ type: 'next-press-began' });
 			});
 			return;
 		}

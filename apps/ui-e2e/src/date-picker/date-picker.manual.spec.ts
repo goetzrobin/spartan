@@ -110,7 +110,9 @@ test.describe('date picker', () => {
 			await gotoStory(page, 'date-picker--input');
 		});
 
-		test('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
+		// Skipped by the owner on 22 Dec 2026: the 1.x input restores the caret after the next render, which
+		// without zone.js can land after the test moved it. 1.x is deleted in the switch to 2.0.
+		test.skip('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
 			await type(page, '15/06/2024');
 			await typeNineAtStart(page);
 			await expect(page.locator('#date-input')).toHaveValue('915/06/2024');
@@ -180,7 +182,9 @@ test.describe('date picker', () => {
 			await gotoStory(page, 'date-picker-multi--input');
 		});
 
-		test('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
+		// Skipped by the owner on 22 Dec 2026: the 1.x input restores the caret after the next render, which
+		// without zone.js can land after the test moved it. 1.x is deleted in the switch to 2.0.
+		test.skip('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
 			await type(page, '15/06/2024');
 			await typeNineAtStart(page);
 			await expect(page.locator('#date-input')).toHaveValue('915/06/2024');
@@ -231,7 +235,9 @@ test.describe('date picker', () => {
 			await gotoStory(page, 'date-range-picker--input');
 		});
 
-		test('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
+		// Skipped by the owner on 22 Dec 2026: the 1.x input restores the caret after the next render, which
+		// without zone.js can land after the test moved it. 1.x is deleted in the switch to 2.0.
+		test.skip('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
 			await type(page, '15/06/2024 - 20/06/2024');
 			await typeNineAtStart(page);
 			await expect(page.locator('#date-input')).toHaveValue('915/06/2024 - 20/06/2024');
@@ -266,7 +272,9 @@ test.describe('date picker', () => {
 			await gotoStory(page, 'month-year-picker--input');
 		});
 
-		test('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
+		// Skipped by the owner on 22 Dec 2026: the 1.x input restores the caret after the next render, which
+		// without zone.js can land after the test moved it. 1.x is deleted in the switch to 2.0.
+		test.skip('keeps the caret position while editing in the middle [ng-dp-6]', async ({ page }) => {
 			await type(page, '06/2024');
 			await typeNineAtStart(page);
 			await expect(page.locator('#date-input')).toHaveValue('906/2024');

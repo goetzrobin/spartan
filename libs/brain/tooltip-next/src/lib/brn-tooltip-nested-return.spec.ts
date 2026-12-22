@@ -1,0 +1,87 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { BrnTooltipImports } from '../index';
+
+@Component({
+	imports: [BrnTooltipImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<span brnTooltip style="margin: 150px">
+			<button brnTooltipTrigger delay="0" closeDelay="40" data-testid="outer-trigger">Outer</button>
+			<span brnTooltipPopup *brnTooltipPortal data-testid="outer">
+				<span brnTooltip>
+					<button brnTooltipTrigger delay="0" closeDelay="40" data-testid="inner-trigger">Inner</button>
+					<span brnTooltipPopup *brnTooltipPortal data-testid="inner">Inner content</span>
+				</span>
+			</span>
+		</span>
+		<button data-testid="outside">Outside</button>
+	`,
+})
+class NestedReturnHost {}
+
+function find(id: string): HTMLElement | null {
+	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+}
+
+function get(id: string): HTMLElement {
+	const element = find(id);
+	if (element === null) throw new Error(`no element with data-testid="${id}"`);
+	return element;
+}
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+async function settle(fixture: ComponentFixture<unknown>, ms = 0): Promise<void> {
+	if (ms > 0) await wait(ms);
+	for (let pass = 0; pass < 3; pass++) {
+		fixture.detectChanges();
+		await fixture.whenStable();
+		await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+	}
+}
+
+function pointer(type: string, target: Element, relatedTarget: Element | null = null): void {
+	target.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse', relatedTarget }));
+}
+
+function moveOver(target: Element): void {
+	target.dispatchEvent(
+		new PointerEvent('pointermove', { pointerType: 'mouse', bubbles: true, clientX: 3000, clientY: 3000 }),
+	);
+}
+
+describe('BrnTooltip inside a tooltip', () => {
+	it('keeps both open when the pointer slips from the inner one to the page and comes back in time, and closes both when it stays away', async () => {
+		const fixture = TestBed.createComponent(NestedReturnHost);
+		await settle(fixture);
+		pointer('pointerenter', get('outer-trigger'));
+		await settle(fixture, 20);
+		pointer('pointerleave', get('outer-trigger'), get('outer'));
+		pointer('pointerenter', get('outer'));
+		pointer('pointerenter', get('inner-trigger'));
+		await settle(fixture, 20);
+		pointer('pointerleave', get('inner-trigger'), get('inner'));
+		pointer('pointerleave', get('outer'), get('inner'));
+		pointer('pointerenter', get('inner'));
+		await settle(fixture, 100);
+		expect(find('outer')).not.toBeNull();
+		expect(find('inner')).not.toBeNull();
+
+		pointer('pointerleave', get('inner'), get('outside'));
+		moveOver(get('outside'));
+		await wait(5);
+		pointer('pointerenter', get('inner'));
+		moveOver(get('inner'));
+		await settle(fixture, 100);
+		expect(find('outer')).not.toBeNull();
+		expect(find('inner')).not.toBeNull();
+
+		pointer('pointerleave', get('inner'), get('outside'));
+		moveOver(get('outside'));
+		await settle(fixture, 100);
+		expect(find('outer')).toBeNull();
+		expect(find('inner')).toBeNull();
+		fixture.destroy();
+	});
+});

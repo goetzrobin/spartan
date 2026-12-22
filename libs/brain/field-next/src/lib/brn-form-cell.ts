@@ -75,8 +75,8 @@ export function brnFormCell(submitted: (details: BrnFormSubmitDetails) => void):
 	const injector = inject(Injector);
 	const run = (command: BrnFormCommand<Event, BrnFormFieldRef>): void => {
 		switch (command.type) {
-			case 'validate-fields': {
-				for (const field of command.fields) field.requestValidation(command.submit);
+			case 'validate-field': {
+				command.field.requestValidation(command.submit);
 				return;
 			}
 			case 'settle-submit': {

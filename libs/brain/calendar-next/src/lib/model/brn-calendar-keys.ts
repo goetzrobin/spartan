@@ -2,11 +2,12 @@ import type { BrnModifierKey, BrnTextDirection } from '@spartan-ng/brain/core';
 import { type BrnCalendarLimits, type BrnCalendarSearchStep, brnCalendarWithin } from './brn-calendar-availability';
 import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
-	BRN_CALENDAR_MONTHS_PER_YEAR,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
+	brnCalendarSameMonth,
 	brnCalendarShiftDays,
 	brnCalendarShiftMonths,
+	brnCalendarShiftYears,
 	brnCalendarWeekEnd,
 	brnCalendarWeekStart,
 } from './brn-calendar-dates';
@@ -40,31 +41,48 @@ function homeEndEnd<D>(context: BrnCalendarContext<D>, date: D): D {
 	}
 }
 
+function shiftedMonths<D>({ dates, supported }: BrnCalendarContext<D>, date: D, step: BrnCalendarSearchStep): D {
+	const target = brnCalendarShiftMonths(dates, date, step);
+	if (supported === null || !brnCalendarSameMonth(dates, target, date)) return target;
+	return brnCalendarShiftDays(dates, step < 0 ? supported.first : supported.last, step);
+}
+
+function shiftedYears<D>({ dates, supported }: BrnCalendarContext<D>, date: D, step: BrnCalendarSearchStep): D {
+	const target = brnCalendarShiftYears(dates, date, step);
+	if (supported === null || dates.getYear(target) === dates.getYear(date) + step) return target;
+	return brnCalendarShiftDays(dates, step < 0 ? supported.first : supported.last, step);
+}
+
 function shiftedKeyMove<D>(
 	context: BrnCalendarContext<D>,
 	key: string,
 	date: D,
 	forward: BrnCalendarSearchStep,
 ): BrnCalendarKeyMove<D> | null {
-	const by = (months: number, step: BrnCalendarSearchStep): BrnCalendarKeyMove<D> => ({
-		target: brnCalendarShiftMonths(context.dates, date, months * step),
+	const month = (step: BrnCalendarSearchStep): BrnCalendarKeyMove<D> => ({
+		target: shiftedMonths(context, date, step),
+		step,
+		limits: context,
+	});
+	const year = (step: BrnCalendarSearchStep): BrnCalendarKeyMove<D> => ({
+		target: shiftedYears(context, date, step),
 		step,
 		limits: context,
 	});
 	switch (key) {
 		case 'ArrowRight': {
-			return by(1, forward);
+			return month(forward);
 		}
 		case 'ArrowLeft': {
-			return by(1, forward === 1 ? -1 : 1);
+			return month(forward === 1 ? -1 : 1);
 		}
 		case 'ArrowDown':
 		case 'PageDown': {
-			return by(BRN_CALENDAR_MONTHS_PER_YEAR, 1);
+			return year(1);
 		}
 		case 'ArrowUp':
 		case 'PageUp': {
-			return by(BRN_CALENDAR_MONTHS_PER_YEAR, -1);
+			return year(-1);
 		}
 	}
 	return null;
@@ -105,10 +123,10 @@ export function brnCalendarKeyMove<D>(
 			return { target: end, step: -1, limits: span };
 		}
 		case 'PageUp': {
-			return { target: brnCalendarShiftMonths(dates, date, -1), step: -1, limits: context };
+			return { target: shiftedMonths(context, date, -1), step: -1, limits: context };
 		}
 		case 'PageDown': {
-			return { target: brnCalendarShiftMonths(dates, date, 1), step: 1, limits: context };
+			return { target: shiftedMonths(context, date, 1), step: 1, limits: context };
 		}
 	}
 	return null;

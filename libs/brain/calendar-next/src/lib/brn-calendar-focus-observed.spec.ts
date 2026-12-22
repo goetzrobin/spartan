@@ -45,7 +45,7 @@ describe('BrnCalendarRoot (a missed day focus)', () => {
 		if (outside === undefined) throw new Error('no outside day');
 		outside.focus();
 		await update();
-		expect(root.state().kind).toBe('resting');
+		expect(root.state().kind).toBe('beyond');
 		expect(document.querySelectorAll('[data-focused]')).toHaveLength(0);
 	});
 });

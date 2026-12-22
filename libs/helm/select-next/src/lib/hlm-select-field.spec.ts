@@ -147,6 +147,7 @@ describe('HlmSelect in a field', () => {
 	it('moves the trigger to the new id when the id of the select changes', async () => {
 		const { container, fixture } = await render(IdHost);
 		expect(trigger(container).id).toBe('first');
+		expect(container.querySelectorAll('[id="first"]')).toHaveLength(1);
 
 		fixture.componentInstance.id.set('second');
 		fixture.detectChanges();

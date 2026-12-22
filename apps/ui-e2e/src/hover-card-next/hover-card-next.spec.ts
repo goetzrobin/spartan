@@ -1,5 +1,12 @@
 import { checkA11y, expect, gotoStory, test } from '../support';
-import { measureAdding, measureClosing, measureOpening, measureRemoval } from '../support/pointer-timing';
+import {
+	measureAdding,
+	measureClosing,
+	measureOpening,
+	measureRemoval,
+	watchStaysOpen,
+	watchStaysOpenOnceOver,
+} from '../support/pointer-timing';
 
 const a11yRules = {
 	rules: {
@@ -22,8 +29,9 @@ test.describe('hover-card-next', () => {
 		await expect(card).toBeVisible();
 		await checkA11y(page, undefined, a11yRules);
 
+		const closed = await watchStaysOpen(page, '#profile-link', '#profile-card', 500);
 		await page.locator('#card-link').hover();
-		await page.waitForTimeout(500);
+		expect(await closed(), 'the card stays open').toBe(Infinity);
 		await expect(card).toBeVisible();
 
 		await page.mouse.move(5, 5);
@@ -156,8 +164,11 @@ test.describe('hover-card-next with a real pointer', () => {
 		await expect(page.locator('#outer-card')).toBeVisible();
 		await moveTo(page, '#inner-link');
 		await expect(page.locator('#inner-card')).toBeVisible();
+		const outerClosed = await watchStaysOpenOnceOver(page, '#inner-card', '#outer-card', 600);
+		const innerClosed = await watchStaysOpenOnceOver(page, '#inner-card', '#inner-card', 600);
 		await moveTo(page, '#inner-card');
-		await page.waitForTimeout(600);
+		expect(await outerClosed(), 'the outer card stays open').toBe(Infinity);
+		expect(await innerClosed(), 'the inner card stays open').toBe(Infinity);
 		await expect(page.locator('#outer-card')).toBeVisible();
 		await expect(page.locator('#inner-card')).toBeVisible();
 

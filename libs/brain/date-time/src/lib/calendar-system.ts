@@ -7,8 +7,17 @@ export interface BrnCalendarDay extends BrnCalendarMonth {
 	readonly day: number;
 }
 
+export interface BrnDayNumberRange {
+	readonly first: number;
+	readonly last: number;
+}
+
+export type BrnMissingDay = 'throws' | 'moves-to-nearest';
+
 export interface BrnCalendarSystem {
 	readonly name: string;
+	readonly supportedDays: BrnDayNumberRange | null;
+	readonly missingDay: BrnMissingDay;
 	fromDayNumber(dayNumber: number): BrnCalendarDay;
 	toDayNumber(date: BrnCalendarDay): number;
 	monthsInYear(year: number): number;
@@ -37,16 +46,39 @@ export function brnMissingMonthError(calendar: string, year: number, month: numb
 	);
 }
 
-export function brnDayNumberOf(system: BrnCalendarSystem, { year, month, day }: BrnCalendarDay): number {
+export function brnCheckWholeNumber(name: string, value: number): void {
+	if (Number.isInteger(value)) return;
+	throw new RangeError(
+		`\`${name}\` is ${value}. A calendar counts in whole years, months and days. Fix: pass a whole number as \`${name}\`.`,
+	);
+}
+
+function existingDay(system: BrnCalendarSystem, { year, month, day }: BrnCalendarDay): BrnCalendarDay {
 	const months = system.monthsInYear(year);
-	if (!Number.isInteger(month) || month < 0 || month >= months) {
+	if (month < 0 || month >= months) {
 		throw brnMissingMonthError(system.name, year, month, months);
 	}
 	const days = system.daysInMonth(year, month);
-	if (!Number.isInteger(day) || day < 1 || day > days) {
+	if (day < 1 || day > days) {
 		throw new RangeError(
 			`Day ${day} does not exist in month ${month} of the ${system.name} year ${year}. This month has ${days} days. Fix: pass a \`day\` from 1 to ${days}.`,
 		);
 	}
-	return system.toDayNumber({ year, month, day });
+	return { year, month, day };
+}
+
+function nearestDay(system: BrnCalendarSystem, { year, month, day }: BrnCalendarDay): BrnCalendarDay {
+	const found = system.shiftMonths({ year, month: 0 }, month);
+	return brnClampDay(system, found, Math.max(day, 1));
+}
+
+export function brnDayNumberOf(system: BrnCalendarSystem, date: BrnCalendarDay): number {
+	switch (system.missingDay) {
+		case 'throws': {
+			return system.toDayNumber(existingDay(system, date));
+		}
+		case 'moves-to-nearest': {
+			return system.toDayNumber(nearestDay(system, date));
+		}
+	}
 }

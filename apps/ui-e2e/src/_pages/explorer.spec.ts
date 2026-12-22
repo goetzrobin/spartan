@@ -1,9 +1,29 @@
 import { type Page } from '@playwright/test';
-import { expect, STORY_ROOT, test } from '../support';
+import { expect, EXPLORER_COUNTS, STORY_ROOT, test } from '../support';
 
 async function openExplorer(page: Page, query = ''): Promise<void> {
 	await page.goto(`/test${query}`);
 	await page.locator(`${STORY_ROOT}[data-test-ready]`).waitFor();
+}
+
+/**
+ * The event log prints when each event arrived, in seconds since the preview loaded, read from
+ * `performance.now()` of the explorer's own window. That clock stands still in a test that ends with rows
+ * in the log, so each row reads 0.00s on every run and the final screenshot does not differ by how fast
+ * the machine was. The preview's window keeps its clock. `page.clock` cannot do this: `setFixedTime`
+ * leaves `performance.now()` running, and `pauseAt` stops the timers the preview needs to load.
+ */
+async function freezeExplorerClock(page: Page): Promise<void> {
+	await page.addInitScript(() => {
+		if (window.top === window) performance.now = () => 0;
+	});
+}
+
+/** The story in the preview has rendered and the explorer shows it: the loading spinner is gone. */
+async function previewLoaded(page: Page): Promise<void> {
+	const preview = page.locator('iframe[data-explorer=preview]');
+	await expect(preview.contentFrame().locator(`${STORY_ROOT}[data-test-ready]`)).toBeAttached();
+	await expect(page.locator('[data-explorer=preview-loading]')).toHaveCount(0);
 }
 
 async function componentIds(page: Page, group: string): Promise<(string | null)[]> {
@@ -13,7 +33,7 @@ async function componentIds(page: Page, group: string): Promise<(string | null)[
 }
 
 test.describe('the test explorer at /test', () => {
-	test.use({ viewport: { width: 1280, height: 800 } });
+	test.use({ viewport: { width: 1280, height: 800 }, finalScreenshotMask: EXPLORER_COUNTS });
 
 	test('renders the rail, the story list split into rebuilt, upstream 1.x and replaced 1.x, and the overview', async ({
 		page,
@@ -31,9 +51,10 @@ test.describe('the test explorer at /test', () => {
 		expect(next).toContain('popover-next');
 		expect(next.every((id) => id?.endsWith('-next'))).toBe(true);
 		expect(upstream).toContain('sonner');
-		expect(upstream).toContain('date-picker');
+		expect(upstream).toContain('badge');
 		expect(upstream.some((id) => id?.endsWith('-next'))).toBe(false);
 		expect(legacy).toContain('popover');
+		expect(legacy).toContain('date-picker');
 		expect(legacy.every((id) => next.includes(`${id}-next`))).toBe(true);
 		await expect(
 			page.locator('[data-explorer=upstream]').getByText('1.x from spartan, not rebuilt yet', { exact: true }),
@@ -74,11 +95,13 @@ test.describe('the test explorer at /test', () => {
 		await page.locator(`${STORY_ROOT}[data-test-ready]`).waitFor();
 		await expect(page.locator('[data-explorer=title]')).toHaveText('Default');
 		await expect(page.locator('a[data-story="popover-next/default"]')).toHaveAttribute('aria-current', 'page');
+		await previewLoaded(page);
 	});
 
 	test('the event log shows the open and the close of a popover in the preview, with their reasons', async ({
 		page,
 	}) => {
+		await freezeExplorerClock(page);
 		await openExplorer(page, '?story=popover-next/default');
 		const frame = page.locator('iframe[data-explorer=preview]').contentFrame();
 		await frame.locator(`${STORY_ROOT}[data-test-ready]`).waitFor();
@@ -91,9 +114,11 @@ test.describe('the test explorer at /test', () => {
 		await frame.locator('#edit-profile').press('Escape');
 		await expect(log.first()).toContainText('close · escape-key');
 		await expect(log).toHaveCount(2);
+		await expect(log.locator('[data-slot=explorer-event-time]')).toHaveText(['0.00s', '0.00s']);
 	});
 
 	test('a dialog opened from code reports its open and close too', async ({ page }) => {
+		await freezeExplorerClock(page);
 		await openExplorer(page, '?story=dialog-next/dynamic-component');
 		const frame = page.locator('iframe[data-explorer=preview]').contentFrame();
 		await frame.locator(`${STORY_ROOT}[data-test-ready]`).waitFor();
@@ -109,6 +134,7 @@ test.describe('the test explorer at /test', () => {
 		await expect(log.nth(0)).toContainText('close · open-input');
 		await expect(log.nth(1)).toContainText('close · escape-key');
 		await expect(log.nth(2)).toContainText('open · open-input');
+		await expect(log.locator('[data-slot=explorer-event-time]')).toHaveText(['0.00s', '0.00s', '0.00s']);
 	});
 
 	test('the filter narrows the list to the matching components and stories', async ({ page }) => {
@@ -143,6 +169,7 @@ test.describe('the test explorer at /test', () => {
 
 		await expect(palette).toBeHidden();
 		await expect(page).toHaveURL(/[?&]story=hover-card-next%2Fsides/);
+		await previewLoaded(page);
 	});
 
 	test.describe('below 1024px', () => {
@@ -160,6 +187,7 @@ test.describe('the test explorer at /test', () => {
 
 			await expect(navigation).toBeHidden();
 			await expect(page).toHaveURL(/[?&]story=tooltip-next%2Fdefault/);
+			await previewLoaded(page);
 
 			await page.locator('[data-explorer=open-inspector]').click();
 			const inspector = page.locator('[data-explorer=inspector-sheet]');
