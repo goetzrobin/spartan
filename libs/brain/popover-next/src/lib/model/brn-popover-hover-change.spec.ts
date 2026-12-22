@@ -19,7 +19,13 @@ const leave: BrnPopoverEvent = {
 	from: { kind: 'trigger', trigger: T1 },
 	via: 'hover',
 };
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+const press: BrnPopoverEvent = {
+	type: 'trigger-press',
+	trigger: T1,
+	input: 'mouse',
+	action: 'activate',
+	release: 'consumed',
+};
 
 function after(...events: BrnPopoverEvent[]): BrnPopoverState {
 	return events.reduce(

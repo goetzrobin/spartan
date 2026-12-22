@@ -31,8 +31,8 @@ const T1 = toBrnTriggerId('t1');
 const T2 = toBrnTriggerId('t2');
 
 const events: readonly BrnPopoverEvent[] = [
-	{ type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' },
-	{ type: 'trigger-press', trigger: T2, input: 'keyboard', action: 'activate' },
+	{ type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate', release: 'consumed' },
+	{ type: 'trigger-press', trigger: T2, input: 'keyboard', action: 'activate', release: 'consumed' },
 	{ type: 'area-press', input: 'touch', releaseDelay: brnMs(500) },
 	{ type: 'item-press' },
 	{ type: 'press-released-outside' },
@@ -86,6 +86,7 @@ const resumedOpen: BrnPopoverEvent = { type: 'suspended-input', suspended: false
 const crossingAndFocus: readonly BrnPopoverEvent[] = [
 	{ type: 'hover-cross', closeDelay: brnMs(0), from: { kind: 'trigger', trigger: T1 }, exit: { x: 0, y: 0 } },
 	{ type: 'hover-aim', zone: 'trough', side: 'right', sample: { kind: 'seen', x: -3, y: 0, at: 10 } },
+	{ type: 'hover-nested', from: { kind: 'trigger', trigger: T1 } },
 	{ type: 'popup-focus-lost', lastTabbable: null },
 ];
 
@@ -351,7 +352,7 @@ describe('BrnPopover model, every event order', () => {
 
 const placementEvents: readonly BrnPopoverEvent[] = [
 	...events,
-	{ type: 'trigger-press', trigger: T1, input: 'touch', action: 'activate' },
+	{ type: 'trigger-press', trigger: T1, input: 'touch', action: 'activate', release: 'consumed' },
 	{ type: 'behavior-placement-changed', owned: false },
 	{ type: 'behavior-placement-changed', owned: true },
 	{ type: 'positioned' },

@@ -5,7 +5,13 @@ import { toBrnTriggerId } from './brn-popover-model';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 const T1 = toBrnTriggerId('t1');
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+const press: BrnPopoverEvent = {
+	type: 'trigger-press',
+	trigger: T1,
+	input: 'mouse',
+	action: 'activate',
+	release: 'consumed',
+};
 const escape: BrnPopoverEvent = { type: 'escape-key' };
 
 function run(events: BrnPopoverEvent[], context: BrnPopoverContext = brnDefaultContext(false)): BrnPopoverStep[] {

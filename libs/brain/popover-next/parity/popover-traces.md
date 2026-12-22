@@ -300,8 +300,8 @@ Base UI's Popover uses the press-popup rule (`getPressPopupInstantType`, plus `f
 1. `root-101` **closes only a tooltip open inside it on the first Escape, and itself on the next** (browser; covered)
    helm (`hlm-popover-families.spec.ts`): the same title.
    New upstream since 315eba7.
-1. `root-102` **currently closes a hover-opened popover when the pointer leaves it for a select popup opened inside it** (browser; gap)
-   By the owner's decision ours stays open, where Base UI closes the popover (packages/react/src/popover/root/PopoverRoot.test.tsx:3802). Not true yet: a modal select opened by keyboard or by a click event closes the popover and the select, because the select's backdrop counts as leaving. Open until the engine is fixed.
+1. `root-102` **currently closes a hover-opened popover when the pointer leaves it for a select popup opened inside it** (browser; covered)
+   libs/helm/popover-next: helm-popover-select-hover.spec.ts: "currently closes a hover-opened popover when the pointer leaves it for a select popup opened inside it". Recorded difference, by the owner's decision ("ours stays open"): Base UI closes both, the title says so; ours keeps the popover open while the pointer is on the select or its backdrop, modal or not, opened by a press, a key or a click. The pointer on a nested overlay is a state of its own (`hovering`, phase `nested`, event `hover-nested`). The popover closes, and the select with it, once the pointer is on the page or leaves the window. After the select is dismissed it closes when the pointer moves on the page.
    New upstream since 315eba7.
 1. `root-103` **currently closes a hover-opened popover when the pointer leaves it for a tooltip popup opened inside it** (browser; covered)
    helm (`hlm-popover-hover-families.spec.ts`): the same title. Recorded difference, by the owner's decision: Base UI closes the popover (packages/react/src/popover/root/PopoverRoot.test.tsx:3756) and its test calls that current behaviour, not the desired one. It stays open: the tooltip popup counts as part of the popover it was opened in.

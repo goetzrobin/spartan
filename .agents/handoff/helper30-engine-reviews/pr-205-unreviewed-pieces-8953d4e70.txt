@@ -1,0 +1,109 @@
+explicit-state: changes needed
+
+**There is no blocker in either piece.** The verdict is "changes needed" only because the skill allows `pass` solely when every item is "none found". Everything here comes from reading the code at 8953d4e70. Nothing was run, so each event order still needs a test.
+
+## Piece 1: merge resolution in `libs/brain/select-next/src/lib/brn-select-trigger.ts`
+
+**The resolution is correct: both sides survive.**
+- **From `^1`:** `release` is passed on every path, with the same values as before:
+  - mousedown: `pending`, or `consumed` for touch
+  - click with `detail === 0`: `consumed`
+  - open by key: `consumed`
+- **From `^2` (main):** all of this is intact:
+  - `trigger-pressed` is sent before the press
+  - `trigger-clicked` with its `toggle` request
+  - id and label registration, and `renamed()`
+- **New combination:** the label click sends `consumed`. That is right, because a click comes after the button is up.
+- **Other senders:** I checked every non-spec `trigger-press` sender in brain and helm. None lacks `release`.
+
+**Is each `release` value true?**
+
+| Input | Sent | True? |
+|---|---|---|
+| Mouse, on mousedown | `pending` | yes |
+| Touch, on the mousedown after the tap | `consumed` | yes |
+| Keyboard, or a click from code (`detail === 0`) | `consumed` | yes |
+| Label click | `consumed` | yes |
+| Pen, where mousedown fires with pointerdown | `pending` | yes |
+| Pen, where the browser sends mousedown only after the tap | `pending` | **no**, see 1.1 |
+
+**Event orders checked, no wrong or untrue event found**
+- **Press on the trigger, release elsewhere:** no click reaches the trigger. `awaiting-click` ends at the next `pointerdown`, which is captured before that press's mousedown. A later label click therefore opens.
+- **Press elsewhere, release on the trigger:** the trigger gets no click, so nothing is sent. If a `<label>` wraps the trigger, the label forwards one click and the select toggles once with `consumed`.
+- **Press on the trigger, release on the text of a wrapping label:** the forwarded click is absorbed by `awaiting-click`, so there is no double toggle.
+- **Label click while open:** in a modal select the backdrop takes the press and it closes. In a non-modal select the outside press closes it and the click opens it again. That is main's intended behaviour and has a test.
+- **Disabled trigger:** the native `disabled` attribute stops mouse events and label forwarding, and `_press` also returns early.
+
+**Findings**
+
+**1.1 `brn-select-trigger.ts:149`, checklist 3. Untrue `pending` for some pens. Severity: should fix, not a blocker.**
+- **Order:** on a device that treats a stylus like a finger (I expect iPad and Android; not tested): pointerdown (`pen`), pointerup, then mousedown. The code sends `pending` although the pen is already up.
+- **Effect today: none.** Only `press-released-outside` and `press-released-inside` read this field, and select never sends either.
+- **Compared:** same as `^1`. Main had no such field.
+- **Hidden state:** whether the pointer that pressed is still down.
+- **Explicit form:** let the trigger cell record pointer up/cancel and take `release` from that, not from the input type.
+
+**1.2 Same line, checklist 1. `pending` is never settled for a select. Severity: note.**
+- **Order:** mousedown opens the select, then mouseup. The owner stays `release: 'pending'` until the select closes, because select reports no release.
+- **Compared:** same as `^1`, and it has no effect today. It would matter if select, or shared code, started sending release events.
+
+**1.3 No select spec checks `release`. Severity: note.**
+- The label specs check only opening, reasons and placement. Swapping `pending` and `consumed` here would pass every select test. One spec covering mouse, touch, key and label would fix that.
+
+**1.4 `model/brn-select-trigger-press.ts:45-52`, second pointer during a held press. Severity: note.**
+- **Order (non-modal, hybrid device):** the mouse is held on the trigger, a finger touches elsewhere (`trigger-press-ended`), then the mouse is released on the trigger. The click now counts as a fresh one and toggles again. The event is true, but the toggle is unwanted.
+- **Compared:** same as main; the merge did not cause it.
+
+## Piece 2: 052135aaf to d27269955 in `libs/brain/popover-next/src/lib/model`
+
+**It closes finding 1 of review 4.**
+- **Order:** program-open, focus leaves the owner trigger (`leaving`, returns to `pinned-by-program`), then the pointer goes from the popup to the nested overlay. `hover-nested` is now `unchanged` (`brn-popover-crossing.ts:114-118`). The close timer keeps running and the popover closes.
+- This matches the first form review 4 proposed, and the code before the whole root-102 work (4db780fdc).
+
+**Findings**
+
+**2.1 `brn-popover-crossing.ts:116`, checklist 2. The fix is wider than the finding. Severity: should fix, not a blocker.**
+- It also stops the revival for `returnsTo: 'following'`, meaning a popover opened by hover. Review 4 called that revival an improvement.
+- **Order (hover card, default close delay 300 ms):**
+  1. The card is opened by hover while its trigger has focus, and the pointer rests on the card.
+  2. Focus leaves the trigger for somewhere outside the card: `leaving/following`.
+  3. Within 300 ms the pointer goes onto an overlay already open inside the card: `hover-nested`, now ignored.
+  4. The timer fires, and the card closes with the pointer on the nested overlay.
+- **Compared:** worse than 052135aaf, same as 4db780fdc. It goes against the owner's literal rule.
+- **Why it is narrow:** the card also closes in this order if the pointer simply stays on the card. In the consumers I read, only the hover card sends this kind of focus leave. The plain popover sends none, and the tooltip dismisses at once.
+- **Explicit form:** switch on `mode.returnsTo`. For `following`, cancel `hover-close` and go to `nested`. For the pinned returns, stay `unchanged`. That keeps finding 1 closed and serves the owner's rule.
+- If a focus leave should win on purpose, record that as a decision instead.
+
+**2.2 `brn-popover-crossing.ts:116`, returns after `sibling-open`. Severity: note.**
+- **Order:** a press-pinned popover whose exit is tracked starts `leaving` because a grouped sibling was hovered. The pointer then reaches its nested overlay before the delay ends. 052135aaf restored the pin; now it closes.
+- **Compared:** worse than 052135aaf, same as 4db780fdc. This popover is pinned, not hover-opened, so the owner's rule does not directly cover it. I did not confirm that a shipped component can reach this order.
+
+**2.3 Close refused by the app. Severity: note, older problem.**
+- After a refused hover close, the state stays `leaving` with no timer (`staying(state)` in `brn-popover-close-request.ts`), and later leaves start none. At 052135aaf reaching the nested overlay recovered from this; now it does not.
+- **Compared:** worse than 052135aaf on this path only, same as 4db780fdc. Going from the popup straight to the page already gets stuck in all versions.
+
+**Does it bring back anything from the earlier reviews?**
+- **Review 4, finding 2:** not touched. The `nested`, `crossing` and pinned branches are unchanged.
+- **Review 1 finding 5(b), review 2 finding 1, review 3 finding 5** (pointer crosses a small gap, then reaches the overlay during the close delay): still open, and no worse in practice, because the glue never sent `hover-nested` after such a leave. But the model no longer accepts that event, so a later fix in the glue alone would not work. This gap remains the likeliest way to break the owner's rule.
+- **The other earlier findings on touch, pen, shadow root, aim timer and pending switch:** not touched by this diff.
+
+**Tests and table**
+- **The new test proves its title for a program pin.** If the pin had come back, the close timer would be ignored and the state would stay `open`, so `closing` is real evidence. The title starts more generally ("does not take back a leave"), but the `following` case is covered only by the table.
+- **The removed test** ("takes back a leave that still waits…") was the only one asserting the wanted behaviour for a hover-opened popover. The new test does not replace it.
+- **All seven `leaving` rows** now give the unchanged state with no commands for `hover-nested`, the same as `hover-cross`. That matches the code, and no pair is left undecided.
+- `brnComeBack` was renamed to `comeBackWhileLeaving` and is private again. No reference to the old name remains.
+
+## Checklist (both pieces)
+1. **Stored state outside the model:** nothing new. The pending release is never settled for select (1.2).
+2. **Re-derived modes:** `returnsTo` is not consulted for `hover-nested` (2.1).
+3. **Untrue events:** `release: 'pending'` for a pen already lifted (1.1). It has no effect today and was already on `^1`.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No `default:` and no optional state field.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. Piece 2 touches nothing under `tools/`. Against main, the merged baseline only drops popover-next from 4 to 3 and adds zero entries.
+
+## Not checked
+- I ran no tests, type check, lint, ratchet or browser. The pen timing in 1.1 is platform knowledge, not observed.
+- `PARITY.md`, which also differs from both parents in the merge commit, and the other files main brought in, beyond what the trigger needs.
+- The rest of the root-102 work and the hover glue, except where these two pieces depend on them.
+- Whether the select's label behaviour matches Base UI's source.
