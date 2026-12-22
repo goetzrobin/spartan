@@ -168,7 +168,8 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     `useDismiss.mjs:309-316`), written after helper35's press branch is merged. There `down` and `released`
     carry `on: 'content' | 'scrollbar'`, where the press began: keep it when `released` stays. After a press
     on a scrollbar `clicked()` gets an empty `outside`; decide what `within` does then (row
-    `released/on-scrollbar` in `brn-overlay-press-table-scrollbar.test.ts`).
+    `released/on-scrollbar` in `brn-overlay-press-table-scrollbar.test.ts`). There too the `click` event has
+    `from: 'pointer' | 'nothing'` (`nothing`: `detail` 0, a click from code or assistive technology).
 
 ## Gotchas
 
