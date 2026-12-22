@@ -349,7 +349,7 @@ request.
   error to the `ErrorHandler`. In Base UI it does.
 - A value written while `reporting` is held, without a comparison; a later one replaces it.
 - A step that ends a change compares no waiting change. What waits stays in the model until it is answered: the pending
-  kind `resuming { turn, queued }`. `queue-resumed` gives the first one its turn (`answering`), and
+  kind `resuming { turn, held, heard, queued }`. `queue-resumed` gives the first one its turn (`answering`), and
   `waiting-change-due` answers it. If that throws, because the app cannot compare the value, the next `queue-resumed`
   still finds it there, settles it as `refused` and goes on. A change proposed meanwhile joins the end, or is refused
   at once while the control is locked. The held write is handed back first (`release-held-write`).
@@ -359,8 +359,11 @@ request.
 - `refused` now has two more reasons: a waiting change that the app cannot compare, and a governor that throws before it
   answers.
 - Disabled and read-only are applied at once, but the governor and the field hear them after the outcome:
-  `reporting.told` is what they have heard so far. When the report ends, `release-told` hands it back as an event of its
-  own, `told-released`, which relays the difference. So a settle that throws cannot swallow it.
+  `reporting.told`, then `resuming.heard`, is what they have heard so far. `queue-resumed` relays the difference, once,
+  as it is by then. It stands before the settle, so a settle that throws cannot swallow it.
+- The held write also stays in the state (`resuming.held`) until `held-write-released` takes it, and a later write
+  replaces it. So the control ends at what the form wrote last, also when the form moves the focus away and writes from
+  its touched handler.
 - `await-field-render` stands first in its list, so nothing that throws can silence the field reports.
 - Different from main for what a form listener does during the change, tested in
   `brn-form-control-listener.spec.ts`:
