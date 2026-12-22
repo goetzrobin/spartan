@@ -1,4 +1,4 @@
-import { BRN_CALENDAR_MONTHS_PER_YEAR, brnCalendarMonthStart, brnCalendarSameMonth } from './brn-calendar-dates';
+import { brnCalendarMonthStart, brnCalendarSameMonth } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarState, BrnCalendarView } from './brn-calendar-model';
 import { type BrnCalendarPlace } from './brn-calendar-place';
 import { brnCalendarMonthOutOfRange, brnCalendarYearOutOfRange } from './brn-calendar-views';
@@ -64,7 +64,7 @@ export function brnCalendarMonthCells<D>(
 ): readonly BrnCalendarViewCell<D>[] {
 	const { dates } = context;
 	const first = brnCalendarMonthStart(dates, cursor);
-	const entries = Array.from({ length: BRN_CALENDAR_MONTHS_PER_YEAR }, (_, value): Entry<D> => {
+	const entries = Array.from({ length: dates.monthsInYear(first) }, (_, value): Entry<D> => {
 		const date = brnCalendarMonthStart(dates, dates.set(first, { month: value }));
 		return {
 			date,

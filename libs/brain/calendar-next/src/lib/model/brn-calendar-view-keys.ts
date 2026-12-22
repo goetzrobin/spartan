@@ -1,15 +1,26 @@
 import type { BrnTextDirection } from '@spartan-ng/brain/core';
-import { BRN_CALENDAR_MONTHS_PER_YEAR, brnCalendarMonthStart, brnCalendarShiftMonthStart } from './brn-calendar-dates';
+import { brnCalendarMonthStart, brnCalendarShiftMonthStart, brnCalendarShiftYearStart } from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarSettledPickingState } from './brn-calendar-model';
-import { BRN_CALENDAR_VIEW_COLUMNS, brnCalendarYearPage } from './brn-calendar-view-cells';
+import { BRN_CALENDAR_VIEW_COLUMNS, BRN_CALENDAR_YEARS_PER_PAGE, brnCalendarYearPage } from './brn-calendar-view-cells';
 
-function monthsPerCell<D>(state: BrnCalendarSettledPickingState<D>): number {
+function shiftedCells<D>(state: BrnCalendarSettledPickingState<D>, context: BrnCalendarContext<D>, cells: number): D {
+	switch (state.kind) {
+		case 'months': {
+			return brnCalendarShiftMonthStart(context.dates, state.cursor, cells);
+		}
+		case 'years': {
+			return brnCalendarShiftYearStart(context.dates, state.cursor, cells);
+		}
+	}
+}
+
+function yearsPerPage<D>(state: BrnCalendarSettledPickingState<D>): number {
 	switch (state.kind) {
 		case 'months': {
 			return 1;
 		}
 		case 'years': {
-			return BRN_CALENDAR_MONTHS_PER_YEAR;
+			return BRN_CALENDAR_YEARS_PER_PAGE;
 		}
 	}
 }
@@ -18,7 +29,7 @@ function edgeOf<D>(state: BrnCalendarSettledPickingState<D>, context: BrnCalenda
 	const { dates } = context;
 	switch (state.kind) {
 		case 'months': {
-			return dates.set(state.cursor, { month: last ? BRN_CALENDAR_MONTHS_PER_YEAR - 1 : 0 });
+			return dates.set(state.cursor, { month: last ? dates.monthsInYear(state.cursor) - 1 : 0 });
 		}
 		case 'years': {
 			const page = brnCalendarYearPage(context, state.cursor);
@@ -35,20 +46,18 @@ export function brnCalendarViewKeyTarget<D>(
 ): D | null {
 	const { dates } = context;
 	const forward = direction === 'rtl' ? -1 : 1;
-	const cell = monthsPerCell(state);
-	const page = cell * BRN_CALENDAR_MONTHS_PER_YEAR;
 	switch (key) {
 		case 'ArrowRight': {
-			return brnCalendarShiftMonthStart(dates, state.cursor, forward * cell);
+			return shiftedCells(state, context, forward);
 		}
 		case 'ArrowLeft': {
-			return brnCalendarShiftMonthStart(dates, state.cursor, -forward * cell);
+			return shiftedCells(state, context, -forward);
 		}
 		case 'ArrowDown': {
-			return brnCalendarShiftMonthStart(dates, state.cursor, BRN_CALENDAR_VIEW_COLUMNS * cell);
+			return shiftedCells(state, context, BRN_CALENDAR_VIEW_COLUMNS);
 		}
 		case 'ArrowUp': {
-			return brnCalendarShiftMonthStart(dates, state.cursor, -BRN_CALENDAR_VIEW_COLUMNS * cell);
+			return shiftedCells(state, context, -BRN_CALENDAR_VIEW_COLUMNS);
 		}
 		case 'Home': {
 			return brnCalendarMonthStart(dates, edgeOf(state, context, false));
@@ -57,10 +66,10 @@ export function brnCalendarViewKeyTarget<D>(
 			return brnCalendarMonthStart(dates, edgeOf(state, context, true));
 		}
 		case 'PageUp': {
-			return brnCalendarShiftMonthStart(dates, state.cursor, -page);
+			return brnCalendarShiftYearStart(dates, state.cursor, -yearsPerPage(state));
 		}
 		case 'PageDown': {
-			return brnCalendarShiftMonthStart(dates, state.cursor, page);
+			return brnCalendarShiftYearStart(dates, state.cursor, yearsPerPage(state));
 		}
 	}
 	return null;

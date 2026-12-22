@@ -97,6 +97,9 @@ export class BrnUtcDateAdapter implements BrnDateAdapter<Date> {
 	getMonth(date: Date): number {
 		return date.getUTCMonth();
 	}
+	monthsInYear(_date: Date): number {
+		return 12;
+	}
 
 	getDay(date: Date): number {
 		return date.getUTCDay();

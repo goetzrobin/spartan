@@ -1,5 +1,5 @@
 import { brnCalendarNearestEnabledInMonth, type BrnCalendarSearchStep } from './brn-calendar-availability';
-import { BRN_CALENDAR_MONTHS_PER_YEAR, brnCalendarMonthStart, brnCalendarShiftMonthStart } from './brn-calendar-dates';
+import { brnCalendarMonthStart, brnCalendarShiftYearStart } from './brn-calendar-dates';
 import { brnCalendarMoved } from './brn-calendar-focusing';
 import type {
 	BrnCalendarCommand,
@@ -67,7 +67,7 @@ export function brnCalendarViewStepTarget<D>(
 	const { dates } = context;
 	switch (state.kind) {
 		case 'months': {
-			const target = brnCalendarShiftMonthStart(dates, state.cursor, step * BRN_CALENDAR_MONTHS_PER_YEAR);
+			const target = brnCalendarShiftYearStart(dates, state.cursor, step);
 			return brnCalendarYearOutOfRange(context, target) ? null : target;
 		}
 		case 'years': {
@@ -75,11 +75,7 @@ export function brnCalendarViewStepTarget<D>(
 			const edge = dates.set(state.cursor, { year: step < 0 ? page.start - 1 : page.end + 1 });
 			return brnCalendarYearOutOfRange(context, edge)
 				? null
-				: brnCalendarShiftMonthStart(
-						dates,
-						state.cursor,
-						step * BRN_CALENDAR_YEARS_PER_PAGE * BRN_CALENDAR_MONTHS_PER_YEAR,
-					);
+				: brnCalendarShiftYearStart(dates, state.cursor, step * BRN_CALENDAR_YEARS_PER_PAGE);
 		}
 	}
 }

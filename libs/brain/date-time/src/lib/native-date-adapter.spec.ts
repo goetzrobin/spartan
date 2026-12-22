@@ -193,4 +193,8 @@ describe('BrnNativeDateAdapter', () => {
 			expect(adapter.endOfMonth(early(5, 1, 1))).toEqual(early(5, 1, 28));
 		});
 	});
+
+	test('monthsInYear() should return 12', () => {
+		expect(adapter.monthsInYear(new Date(2024, 9, 5))).toBe(12);
+	});
 });

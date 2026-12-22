@@ -214,6 +214,10 @@ describe('BrnZonedDateAdapter', () => {
 		});
 	});
 
+	it('has 12 months in a year', () => {
+		expect(new BrnZonedDateAdapter('Asia/Tokyo').monthsInYear(new Date())).toBe(12);
+	});
+
 	it('is provided by provideZonedDateAdapter', () => {
 		TestBed.configureTestingModule({ providers: [provideZonedDateAdapter('Asia/Tokyo')] });
 		const adapter = TestBed.runInInjectionContext(() => injectDateAdapter<Date>());

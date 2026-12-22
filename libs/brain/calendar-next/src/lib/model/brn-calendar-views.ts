@@ -11,7 +11,6 @@ import {
 } from './brn-calendar-availability';
 import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
-	BRN_CALENDAR_MONTHS_PER_YEAR,
 	brnCalendarCompareMonths,
 	brnCalendarDayKey,
 	brnCalendarMonthEnd,
@@ -235,7 +234,7 @@ export function brnCalendarMonthOptions<D>(
 	const { dates } = context;
 	const first = brnCalendarMonthStart(dates, shown);
 	const current = dates.getMonth(first);
-	return Array.from({ length: BRN_CALENDAR_MONTHS_PER_YEAR }, (_, value) => {
+	return Array.from({ length: dates.monthsInYear(first) }, (_, value) => {
 		const month = brnCalendarMonthStart(dates, dates.set(first, { month: value }));
 		return { value, month, selected: value === current, disabled: brnCalendarMonthOutOfRange(context, month) };
 	});

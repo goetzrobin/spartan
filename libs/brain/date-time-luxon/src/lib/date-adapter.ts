@@ -61,6 +61,9 @@ export class BrnLuxonDateAdapter implements BrnDateAdapter<DateTime> {
 	getMonth(date: DateTime): number {
 		return date.month;
 	}
+	monthsInYear(_date: DateTime): number {
+		return 12;
+	}
 
 	getDate(date: DateTime): number {
 		return date.day;
