@@ -100,7 +100,7 @@ export class BrnDrawerTouchArbiter {
 				return;
 			}
 			case 'release-swipe': {
-				this._host.send({ type: 'swipe-released', source: command.source, pointer: command.pointer });
+				this._host.send({ type: 'swipe-released', source: command.source, time: command.time });
 				return;
 			}
 			case 'cancel-swipe': {

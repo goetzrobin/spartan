@@ -62,12 +62,12 @@ export function brnDrawerSwipeMovement(state: BrnDrawerState, context: BrnDrawer
 		return BRN_DRAWER_NO_OFFSET;
 	}
 	const vertical = context.swipeDirection === 'down' || context.swipeDirection === 'up';
-	const active = brnDrawerActiveResolved(state, context);
-	if (!vertical || active === null) {
+	if (!vertical || context.snapPoints.length === 0 || !brnDrawerSwiping(state)) {
 		return state.offset;
 	}
+	const base = brnDrawerActiveResolved(state, context)?.offset ?? 0;
 	const sign = context.swipeDirection === 'down' ? 1 : -1;
-	const movement = brnDrawerSnapPointSwipeMovement(active.offset, sign * state.offset.y);
+	const movement = brnDrawerSnapPointSwipeMovement(base, sign * state.offset.y);
 	return { x: state.offset.x, y: brnPx(sign * movement) };
 }
 

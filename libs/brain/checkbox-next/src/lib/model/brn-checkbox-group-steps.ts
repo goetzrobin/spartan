@@ -152,10 +152,18 @@ function settled<Member, Cause>(
 			if (state.pending.id !== event.id) return stay(state);
 			const { change, waiting } = state.pending;
 			const idle: Live<Member, Cause> = { ...state, pending: { kind: 'none' } };
-			if (!event.taken) return answered(idle, waiting, context);
-			const last = remembered(event.id, change, context.allValues);
-			const after = answered({ ...idle, last }, waiting, context);
-			return { state: after.state, commands: [{ type: 'await-render', id: event.id }, ...after.commands] };
+			switch (event.outcome) {
+				case 'emitted': {
+					const last = remembered(event.id, change, context.allValues);
+					const after = answered({ ...idle, last }, waiting, context);
+					return { state: after.state, commands: [{ type: 'await-render', id: event.id }, ...after.commands] };
+				}
+				case 'repeated':
+				case 'equal':
+				case 'refused': {
+					return answered(idle, waiting, context);
+				}
+			}
 		}
 	}
 }

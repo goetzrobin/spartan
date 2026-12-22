@@ -132,7 +132,7 @@ export class BrnToggle<T = unknown> implements BrnToggleGroupMember, OnInit {
 
 	private _proposeToGroup(pressed: boolean, cause: Event, settle: BrnFormControlSettle): void {
 		const group = this._group;
-		if (group === null) settle(false);
+		if (group === null) settle('refused');
 		else
 			group.propose(
 				untracked(() => this.groupValue()),

@@ -1,0 +1,60 @@
+explicit-state: pass
+
+I reviewed `09f93f25d` from the diff and `git show`, not the working tree, and ran its model files in a `node` one-off from a scratch copy, since deleted. All six findings are fixed and all seven checklist items are "none found". The commit breaks nothing I could find. One of the four reasons is false for a flick; that is a wording fix in the parity record, not a state problem.
+
+## Remaining findings
+
+**1. should fix (record accuracy): the reason for the second difference is not true for a flick.** `libs/brain/drawer-next/parity/drawer-traces.md:28-30`
+
+The text says "Without a usable snap point ours acts as a drawer without snap points." I ran a 50px downward flick in 50ms on a 200px popup:
+
+| Drawer | Result |
+|---|---|
+| `snapPoints: []` | `dismissing` |
+| `snapPoints: ['none']` | `resting` |
+
+With only invalid points, `releaseWithSnapPoints` goes to `releaseByThreshold`, which has no velocity check (`model/brn-drawer-release.ts`). Base UI does the same: `onRelease` returns `undefined` at `DrawerViewport.tsx:453-456`, and the hook then checks distance only. So the behaviour matches Base UI and only the sentence is wrong.
+
+Fix: write "Without a usable snap point there is nothing to move to on the other side, so ours only closes toward its swipe direction."
+
+**2. note: the first difference leaves out one condition.** `drawer-traces.md:24-27`
+
+Base UI lifts the cancellation if the drag then moves forward again by more than half the popup, measured from the turning point (`useSwipeDismiss.ts:695-696`).
+
+Fix: add "until the drag moves forward past the threshold again".
+
+**3. note, no change needed: one jump remains, and it is Base UI's own.** `model/brn-drawer-derived.ts:65`
+
+With no active snap point, a small reversed flick shows -2.24 while dragged and -5 once `dismissing`. Base UI also resists only while swiping and writes the raw delta at release (`useSwipeDismiss.ts:313-314, 835`). The commit subject is therefore true for the case it tests, where a snap point was active, but not for this one.
+
+Still open from the last review: the swipe area's cancel (old finding 4), which you have reported to the lead.
+
+## The six fixes
+
+| Old finding | Result |
+|---|---|
+| 1. Wrong condition for the reversal | Fixed. The condition and cited lines match the source, apart from note 2. The added `5, 150, 120` path is one Base UI also dismisses. |
+| 2. No reasons given | Fixed, apart from finding 1 above. |
+| 3. Jump at the release | Fixed. The offset is resisted only while `brnDrawerSwiping(state)`. The new test uses my reproduction, and with the old code it would get -2.24 instead of -5. |
+| 5. Event name | Fixed. `swipe-moved-unpressed` is used everywhere in the code; the old name remains only in a saved review text. |
+| 6. Unused cause | Fixed. `releaseCause` takes `OnDrawerAxis` and is called only when the drawer was pressed. The emitted causes are the same as before. |
+| 7. Table gaps | Fixed. I checked the new cells against the code by reading. A mouse event leaves a finger's drag alone. A cross-axis move without a button settles on a snap point and never dismisses. |
+
+## The four reasons
+
+1. **Horizontal reversal:** true. The outcome in Base UI depends on the size of the first owned move, which depends on how often the pointer reports.
+2. **Invalid snap points:** the statement about Base UI is true, but our reason is false for a flick (finding 1).
+3. **One threshold for every drag of a drawer:** true. An owned and an unowned drag of such a drawer both need more than half the popup.
+4. **Up mirrors down:** true. Without resistance an up drawer follows the pointer 1:1 and pulls away from its edge.
+
+These reasons justify the differences technically. Under the "Base UI wins" rule in AGENTS.md, the repo owner should still confirm 1, 2 and 4.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found. The new condition in `brn-drawer-derived.ts:65` uses the existing state-kind guard.
+3. Untrue events: none found. The name now says what the directive observed.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The commit touches nothing under `tools/`, and no assertion was removed or weakened.

@@ -1,0 +1,81 @@
+Range reviewed: 0f462094..91c11bb2 (round 8). The text below is the reviewer's, unedited.
+
+explicit-state: changes needed
+
+Reviewed: `review8b.diff` at 91c11bb2, the changed select files, the popover engine code they call, and the cited Base UI sources. I ran nothing (no ratchet, tests or typecheck), as instructed. "Confirmed" means I followed the code path from end to end by reading, not that I reproduced it.
+
+## Findings
+
+### 1. With two triggers in one select, a mouse press on the second opens the popup and closes it again
+- **Severity:** should fix. This is a regression in this diff. **Checklist items 1 and 6.** Confirmed by reading.
+- **Where:** `libs/brain/select-next/src/lib/brn-select-runner.ts:193-198` (`await-trigger-release`), with `brn-select-store.ts:80` (`trigger: () => triggerElements()[0]`), `brn-select-run-dom.ts:28-44` and `brn-select-trigger.ts:144-158`.
+- **Hidden state:** which trigger the press began on. The model stores only `awaiting-click`. The command carries no trigger, and the runner takes the first registered one.
+- **Scenario:** one `brnSelect` has two `brnSelectTrigger` buttons with different ids, and the user clicks the second.
+  1. `mousedown` sends `trigger-pressed` and opens the popup, owned by trigger 2.
+  2. On `mouseup`, the event path does not contain trigger 1, so the runner sends `trigger-press-left`. That is untrue: the release was on the pressed trigger. `triggerPress` becomes `none`.
+  3. `click` on trigger 2 gets `request: 'toggle'`, which sends a second `trigger-press`.
+  4. `pressOwnTrigger` (`brn-popover-press.ts`, `pinned` case) requests a close.
+- Before this diff, a click with `detail !== 0` was ignored, so the select stayed open.
+- The aligned popup is placed over trigger 1 (`alignParts` uses the same `[0]`) and the backdrop is cut out around the owner. Nothing normally covers trigger 2, so its click arrives.
+- **How far this matters:** Base UI has a single trigger, and I found no spec or doc with two. But nothing forbids it, and `BrnSelect` itself loops over several (`brn-select.ts:150`).
+- **Explicit form:** make the pressed trigger part of the state, e.g. `triggerPress: { kind: 'awaiting-click', trigger }`, and carry it in `trigger-pressed`, `trigger-clicked` and `await-trigger-release`. Alternatively, reject a second trigger explicitly. Add a two-trigger test either way.
+
+### 2. sel-352 is counted as covered on a precedent that does not exist
+- **Severity:** should fix; needs the owner's decision. **Parity rule in AGENTS.md, related to item 7.** Confirmed.
+- **Where:** `libs/brain/select/parity/select-traces.md:946-947`, `libs/brain/select/parity/baseline.json` (577 to 585), `PARITY.md` (386 to 394).
+- The trace moved from "missing feature, open, engine" to "covered". Its test asserts the opposite of the Base UI test: no close is reported.
+- The justification says "The same rule as menu-112". But `libs/brain/menu-next/parity/menu-traces.md:360` still lists menu-112 as a **gap**, ending "Owner decision".
+- AGENTS.md says Base UI wins where the libraries disagree, and that a trace is never reclassified to move a number. The handoff also says the owner may reverse this one.
+- **Consequence:** an app that controls `[open]`, declines an open without `cancel()`, and then calls `api.close()` gets no `openChange(false)`. Base UI reports one. The score hides that.
+- **Proposed:** keep sel-352 open, and leave it out of the 585 and 394, until the owner decides it together with menu-112. Otherwise, record the decision on both. The test itself is sound and can stay.
+
+### 3. `awaiting-click` has no exit when the release is on the trigger but no click follows
+- **Severity:** note. **Checklist item 1.** The state path is confirmed; whether a browser produces the sequence is only suspected.
+- **Where:** `model/brn-select-trigger-press.ts:9-35`, `brn-select-run-dom.ts:34-41`.
+- On a release inside the trigger, the listener removes itself and sends nothing. From then on only `trigger-clicked` with `detail !== 0`, or a later press, clears the state.
+- **Scenario:** the select becomes disabled between `mousedown` and `mouseup` (`[disabled]="loading()"` set from `openChange`), or a capture listener in the app stops the click. If the release is seen on the trigger and no click arrives, the first click on the field label after that is swallowed, because it is taken for the end of the old press.
+- Losing the `mouseup` entirely is harmless: the listener stays and clears the state on the label's own `mouseup`.
+- **Explicit form:** a `trigger-press-released` event with its place, and a rule for ending the press when the click is not delivered (for example when the control becomes disabled).
+
+### 4. A changed root id does not reach a trigger inside a wrapper component
+- **Severity:** note. **Checklist item 6.** Confirmed from the code and Angular's content-query rules.
+- **Where:** `brn-select.ts:142` and `:150`.
+- `contentChildren(BrnSelectTrigger, { descendants: true })` does not look inside another component's view. The trigger still registers with the popover through dependency injection.
+- **Scenario:** `<hlm-select [id]="id()"><app-select-trigger /></hlm-select>`, where the wrapper's template holds the button. When `id` goes from `first` to `second`, the `brnSelectLabel` id becomes `second-label` but the button keeps id `first`. An external `<label for="second">` points at nothing. sel-286 therefore holds only for a trigger projected directly.
+- The stale trigger id is older than this diff. The new code fixes only the direct case. `combobox-next` renames its triggers through a list in the same way.
+- **Explicit form:** rename through the triggers registered with the store or popover, not through a content query.
+
+### 5. sel-353 is not ported in the shape upstream tests, and the trace does not say so
+- **Severity:** note. Confirmed.
+- **Where:** `brn-select-canceled-open.spec.ts:12` and the sel-353 entry in `select-traces.md`.
+- Upstream uses a controlled root (`open={open}`); the port is uncontrolled.
+- The test can fail: if `cancel()` were ignored, the popup would open. But that is a test of the cancel. The title's claim, that no close is reported afterwards, cannot fail by itself, because the engine never reports a close from closed. The old trace text said exactly that.
+- **Proposed:** state the uncontrolled shape and this limit in the trace.
+
+### 6. One assertion in the sel-219 port cannot fail
+- **Severity:** note. Confirmed.
+- **Where:** `brn-select-field-autofill.spec.ts`, the "without a field" case, last line: `expect(find('error')).toBe(null)`.
+- `LockedHost` has no element with that test id. Upstream has the same empty check. The other two assertions in that test are real, so the test as a whole is not empty.
+
+### 7. A label click may count as a keyboard press in Safari
+- **Severity:** note. Suspected only.
+- **Where:** `brn-select-trigger.ts:150-154`, `brn-popover-inputs.ts:118-121`.
+- The new branch relies on the browser's label-generated click having `detail !== 0` and a pointer type. If WebKit sends `detail: 0`, a mouse or finger click on the label takes the older `keyboard` branch, and "anchored for a finger, aligned for a mouse" does not hold there. `brn-select-label-press.spec.ts` drives the browser through CDP, so it only shows Chromium.
+- **Proposed:** check it once in WebKit and Firefox.
+
+## Checked and found sound
+- A normal press and click on a single trigger.
+- A release over the popup or elsewhere.
+- A label click on a modal and on a non-modal select. The non-modal close and reopen is deliberate and already listed for the owner.
+- Label registration and removal, and an explicit trigger id that changes.
+- Moving the value part into `BrnSelectValueBase`, including nested `brn-select-value` content in helm.
+- The one-way value tests, sel-213 and sel-214, and the helm alignment test: each asserts what its title says and can fail.
+
+## Checklist
+1. **Stored state outside the model:** findings 1 and 3. The press itself is in the model (`model/brn-select-fields.ts:12,22`). The `AbortController` in `brn-select-run-dom.ts:30` is a one-shot listener handle, not behaviour state. No new mutable fields, module-level containers or timers.
+2. **Re-derived modes:** none found.
+3. **Untrue events:** finding 1. `trigger-press-left` is sent although the release was on the pressed (second) trigger. No event goes to another component's popover. `BrnSelectOutsideEvent` stays `never` (`model/brn-select-model.ts:192`).
+4. **Intercepted outputs:** none found in library code. The `openChangeDetails` handlers and `cancel()` calls are in spec hosts acting as apps.
+5. **Undecided pairs:** none found. The three new events have a column in every row, and the three new rows are complete (typed as `Record<Row, Record<ColumnName, string>>`). There is no `default:` and no optional state field.
+6. **Coordination outside a model:** findings 1 (first registered trigger wins) and 4 (the root renames triggers through a content query).
+7. **Ratchet:** none found in `tools/ratchet`. The diff changes no file there and adds no `eslint-disable` or allowlist entry. I did not run the ratchet. The parity count is finding 2.
