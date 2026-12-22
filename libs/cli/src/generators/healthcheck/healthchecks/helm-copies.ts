@@ -10,7 +10,7 @@ import {
 } from '../../../utils/helm-files';
 import { type Style, STYLES } from '../../../utils/supported-styles';
 import { readTsConfigPathsFromTree } from '../../../utils/tsconfig';
-import { helmLibraryNames, loadStyleMap, renderHelmLibrary } from '../../base/lib/render-helm';
+import { helmLibraryNames, loadStyleMap, renderHelmLibrary, unstyledHelmLibrary } from '../../base/lib/render-helm';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import released from '../helm/released-helm-files.json';
 import { isRewriteReleased } from '../utils/rewrite-files';
@@ -218,7 +218,7 @@ export async function scanHelmCopies(tree: Tree, importAlias: string): Promise<H
 
 /**
  * Whether the project holds a helm file of a 1.x release: one that is a released helm file and none
- * that this CLI generates, in any style. Such a project came from 1.x, whatever its brain is now.
+ * that this CLI generates, in any style or without one. Such a project came from 1.x, whatever its brain is now.
  */
 export async function hasHelmOfEarlierRelease(tree: Tree, importAlias: string): Promise<boolean> {
 	const renderer = createRenderer(importAlias);
@@ -231,7 +231,8 @@ export async function hasHelmOfEarlierRelease(tree: Tree, importAlias: string): 
 			if (content === null) continue;
 			const digest = helmDigest(content, importAlias);
 			if (!(digest in digests)) continue;
-			let current = false;
+			const unstyled = (await unstyledHelmLibrary(name, importAlias))[file];
+			let current = unstyled !== undefined && helmDigest(unstyled, importAlias) === digest;
 			for (const style of STYLES) {
 				const rendered = (await renderer(name, style))[file];
 				if (rendered !== undefined && helmDigest(rendered, importAlias) === digest) {

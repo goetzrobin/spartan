@@ -54,6 +54,7 @@ const NEW_PAGINATION = vi.hoisted(() => ({
 }));
 
 vi.mock('../../base/lib/render-helm', () => ({
+	unstyledHelmLibrary: vi.fn(async () => ({})),
 	helmLibraryNames: vi.fn(async () => ['accordion', 'pagination', 'tabs']),
 	loadStyleMap: vi.fn(async () => ({})),
 	renderHelmLibrary: vi.fn(async (name: string, alias: string) =>

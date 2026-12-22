@@ -107,6 +107,9 @@ const withoutPeriod = (sentence: string): string => sentence.replace(/\.$/, '');
 /** The sentences of a note that say only what the target of the row says. */
 const NO_REASON = ['Removed.', 'Renamed.'];
 
+/** Whether the target of a row tells what 2.0 has, instead of naming it. */
+const isDescription = (to: string): boolean => /;| = |=>|: /.test(to) || to.length > 90;
+
 /** What a person does, or the command that does it. `hasDetails` says whether lines follow below. */
 function fixOf({ to }: MigrationRow, { found, edits }: MigrationFinding, steps: string[], hasDetails: boolean): string {
 	if (edits) return 'accept the fix that `nx g @spartan-ng/cli:healthcheck` offers';
@@ -130,10 +133,16 @@ export function describeFinding(
 	if (!row) {
 		return `${file}:${line} ${found} changed in 2.0. The migration map has no row for it. Fix: change \`${found}\` by hand.`;
 	}
-	const target = row.to === null ? 'removed in 2.0' : row.to === found ? 'changed in 2.0' : `becomes ${row.to}`;
+	const isDescribed = row.to !== null && isDescription(row.to);
+	const target =
+		row.to === null ? 'removed in 2.0' : row.to === found || isDescribed ? 'changed in 2.0' : `becomes ${row.to}`;
 	const [why, ...more] = sentencesOf(row.note).filter((sentence) => !NO_REASON.includes(sentence));
 	const steps = sentencesOf(row.step ?? '');
-	const details = [more, edits || steps.length > 1 ? steps : []].filter((sentences) => sentences.length > 0);
+	const details = [
+		isDescribed ? [`In 2.0: ${withoutPeriod(row.to ?? '')}.`] : [],
+		more,
+		edits || steps.length > 1 ? steps : [],
+	].filter((sentences) => sentences.length > 0);
 	const fix = fixOf(row, finding, steps, details.length > 0);
 	return [
 		`${file}:${line} ${found} ${target}. ${why} Fix: ${fix} [${row.id}].`,

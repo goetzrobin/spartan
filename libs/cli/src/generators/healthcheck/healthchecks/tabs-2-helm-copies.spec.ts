@@ -23,6 +23,7 @@ const OLD = vi.hoisted(() => ({
 }));
 
 vi.mock('../../base/lib/render-helm', () => ({
+	unstyledHelmLibrary: vi.fn(async () => ({})),
 	helmLibraryNames: vi.fn(async () => ['tabs']),
 	loadStyleMap: vi.fn(async () => ({})),
 	renderHelmLibrary: vi.fn(async () => ({

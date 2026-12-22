@@ -1,8 +1,9 @@
 import { type Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { unstyledHelmLibrary } from '../../base/lib/render-helm';
 import { runHealthcheck } from '../utils/runner';
 import { fixable } from './fixable.test';
-import { helmCopiesHealthcheck } from './helm-copies';
+import { hasHelmOfEarlierRelease, helmCopiesHealthcheck } from './helm-copies';
 
 /** `hlm-kbd.ts` as the template in @spartan-ng/cli 1.5.0 has it: the placeholder of the style is still there. */
 const TEMPLATE_OF_1_5 = `import { Directive } from '@angular/core';
@@ -59,5 +60,13 @@ describe('Helm copies that a release wrote without a style', () => {
 
 		expect(tree.read(COPY, 'utf-8')).toBe(changed);
 		expect((await issues()).map(({ details }) => details).join()).toContain('[helm-unknown-original]');
+	});
+
+	it('of this CLI do not say that the workspace came from an earlier release', async () => {
+		const { 'lib/hlm-kbd.ts': current } = await unstyledHelmLibrary('kbd', ALIAS);
+		tree.write('libs/ui/kbd/src/index.ts', "export * from './lib/mine';\n");
+		tree.write(COPY, current);
+
+		expect(await hasHelmOfEarlierRelease(tree, ALIAS)).toBe(false);
 	});
 });

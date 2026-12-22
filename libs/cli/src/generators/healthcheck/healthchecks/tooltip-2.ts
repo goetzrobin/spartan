@@ -152,5 +152,5 @@ export const tooltip2Healthcheck: Healthcheck = {
 		return true;
 	},
 	prompt:
-		'Would you like to write the tooltips with a fixed text as 2.0 tooltips? It also replaces the tooltip helm files you did not change.',
+		'Would you like to write the tooltips with a fixed text as 2.0 tooltips? They keep the delay and the arrow of 1.x: delay="0" on the trigger and <hlm-tooltip-arrow /> in the content. Remove the two afterwards to get the 2.0 defaults, a delay of 600ms and no arrow. It also replaces the tooltip helm files you did not change.',
 };

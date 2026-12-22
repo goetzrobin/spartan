@@ -86,6 +86,14 @@ describe('Names 2.0 does not have', () => {
 		expect(rowsIn(text)).toEqual([row]);
 	});
 
+	it('names what a value becomes on the first line only when 2.0 has a name for it', () => {
+		const [message] = describeRemovedNames('a.html', '<hlm-toggle-group type="multiple"></hlm-toggle-group>');
+		const [first, ...details] = message.split('\n');
+
+		expect(first).toMatch(/^a\.html:1 type changed in 2\.0\. /);
+		expect(details.join()).toContain('In 2.0: multiple = input');
+	});
+
 	it('names only rows that their maps have', () => {
 		expect(REMOVED_NAMES_ROWS.filter(({ map, row }) => !REMOVED_NAMES_MAPS[map].has(row))).toEqual([]);
 	});
