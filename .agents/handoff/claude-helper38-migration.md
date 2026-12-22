@@ -1334,6 +1334,146 @@ No test has an NgModule component that imports a brain class itself, which is H1
 - The dialog and sheet rows beyond reading them and confirming the brain dialog input.
 ````
 
+## Independent review of ea17e970, unedited
+
+By a new agent. Findings 1 to 6, 8 and 9 and the first case of 7 are handled in `a9825e6f`. Open: the other cases of 7
+(a doc comment, a template constant in the same file, quoted decorator keys; all reported as work by hand), 10, 11 and 12. A test that looks for `brn-select`, and a stylesheet, are still not reported.
+
+```text
+# Review of ea17e970
+
+**Verdict: request changes.** The new decision logic is a real improvement. Aliases, barrels, type imports, queries, constants, shared arrays and shared template files are now all left whole and reported. Four problems should be fixed:
+- One is new in this commit: the select fix is offered again on its own output, and accepting it breaks the template.
+- Three were there before, but they contradict the claimed rule.
+
+About 45 workspaces were run on both the commit and its parent: detect, fix, detect, fix. "Ran" means I executed it. Paths are under `libs/cli/src/generators/`.
+
+## HIGH
+
+### 1. The select fix never settles on `<brn-select-value>` or `<brn-select-content>`, and a second run corrupts the template
+- **Where:** `healthcheck/healthchecks/brn-select.ts:29`, `migrate-brn-select/generator.ts:81-97`, and `changed: /<brn-select/g` at `generator.ts:18`.
+- **Input:** a component importing `BrnSelectImports` and `HlmSelectImports`, with this template (inline or as a file):
+  `<brn-select><hlm-select-trigger><brn-select-value /></hlm-select-trigger><hlm-select-content><hlm-option>a</hlm-option></hlm-select-content></brn-select>`
+  Both elements are real selectors in the published 1.x-era brain package (checked in `0.0.1-alpha.500` and `.550`).
+- **Run 1:** the root is converted and the brain import removed, but `<brn-select-value />` stays. That is half converted.
+- **Run 2:** the file is reported as fixable again. Accepting writes `<hlm-select-content *hlmSelectPortal *hlmSelectPortal>` and nests a second `<hlm-select-group>`. Every further run adds another. Angular rejects two `*` bindings on one element (NG5002, confirmed with ngc).
+- **Also affected:** a self-closing `<brn-select />` does the same.
+- **Cause:** the test is the prefix `<brn-select`, but the replacement only handles the exact element with a closing tag.
+- **Expected:** match `<brn-select(?![\w-])`, convert `-value` / `-content` / `-scroll-*` or treat them as `kept`, and never add `*hlmSelectPortal` where it already stands.
+- **Ran. Regression in part:** the leftover element and the unsafe rewrite are older. The parent reported nothing on the second run, so it never offered the damaging fix.
+
+### 2. `<hlm-select>` with `<hlm-option>` loses its import, keeps its 1.x options, and is then reported clean
+- **Where:** `migrate-brn-select/generator.ts:81`.
+- **Input:** a component importing both arrays, with `<hlm-select><hlm-select-content><hlm-option>a</hlm-option></hlm-select-content></hlm-select>`. The old brain selector was `brn-select, hlm-select`, so this was valid code.
+- **What happens:** reported as fixable. The fix removes `BrnSelectImports` but skips the template, because it has no `<brn-select`. The second run finds nothing. `hlm-option` no longer exists in helm, so the build fails with NG8001 and no health check mentions it.
+- **Same gap:** options in a child component (`<hlm-option>` in `app-opts`, `<brn-select>` in the parent). The child is neither changed nor reported.
+- **Expected:** convert the content and options in these templates too, or report them.
+- **Ran. Not a regression.**
+
+## MEDIUM
+
+### 3. A bare class in `hostDirectives` is replaced by an array
+- **Where:** `healthcheck/utils/brain-parts-served.ts:58-63` (any array counts as replaceable), `migrate-collapsible/generator.ts:62`.
+- **Input:** `@Directive({ selector: '[appC]', hostDirectives: [BrnCollapsible] })`.
+- **What happens:** reported as fixable and becomes `hostDirectives: [HlmCollapsibleImports]`, which does not compile (TS2322, confirmed with ngc). The second run is clean. A `@Component` with `hostDirectives` does the same.
+- **Similar:** any array that is not Angular `imports` / `exports`, for example `const LIST: Type<unknown>[] = [BrnCollapsible]`.
+- **Expected:** only arrays that end up in `imports` / `exports` are plain; `hostDirectives` goes to "by hand". The object form `{ directive: BrnCollapsible }` is left correctly, by reading.
+- **Ran. Not a regression.**
+
+### 4. A template partly or wholly from another file is not noticed
+- **Where:** `brain-parts-served.ts:80` (shorthand `template` or a non-literal `templateUrl` is skipped) and `:83` (only the first character is checked, so `${...}` passes).
+- **Inputs,** each in a component that lists the parts itself:
+  - `` template: `<form>${FIELD}</form>` `` with `FIELD` imported
+  - `import template from './views/x.html'` with `@Component({ imports: [...], template })`
+  - `templateUrl: url`
+- **What happens with an element in the other file,** while some file needs brain: the import is converted and the other file is left "by hand". This is the import-without-template case the rule excludes.
+- **What happens when the other file holds `<div brnSelect></div>`:** the component loses its brain import, the other file stays, and nothing is reported, before or after. The attribute then does nothing and the build stays green.
+- **Expected:** treat a template expression with substitutions or concatenation, a shorthand property, and a non-literal `templateUrl` like the constant template that is already handled.
+- **Ran. Not a regression.** The new rule claims to cover it.
+
+### 5. Text that is not a tag is reported as fixable forever
+- **Where:** `healthcheck/healthchecks/brn-collapsible.ts:31`. `BRN_COLLAPSIBLE` matches the bare word, but the fix only changes `<brn-collapsible`.
+- **Inputs:** `By.css('brn-collapsible')` in a test, `styles: 'brn-collapsible { display: block }'`, or a comment `// wraps brn-collapsible`.
+- **What happens:** the component is converted, the selector or style stops matching, and the file is reported as fixable on every run without ever changing.
+- **Not reported at all:** `By.css('brn-select')` in a test, and element selectors in `.scss` files. A comment that quotes `'@spartan-ng/brain/select'` also never settles.
+- **Expected:** report these as work by hand.
+- **Ran. Not a regression.**
+
+### 6. Detection is about 7 times slower
+- **Where:** `brain-parts-served.ts:67`, `:76`, `:123`.
+- **Setup:** 4,000 components of 250 lines with 4,000 templates, 1,000 of them using the parts.
+
+| Check | Parent detect | Commit detect | Parent fix | Commit fix |
+|---|---|---|---|---|
+| Select, `^1.11.3` | 0.6 s | 4.6 s | 1.0 s | 4.5 s |
+| Collapsible, `^1.11.3` | 0.6 s | 4.2 s | 0.8 s | 4.6 s |
+| Select, `^2.0.0` | 0.7 s | 4.4 s | 1.0 s | 4.7 s |
+| Collapsible, `^2.0.0` | 0.3 s | 4.3 s | 0.3 s | 3.9 s |
+
+- **Cause:** each self-contained file is parsed three times. On 2.x the collapsible work is wasted, because `visitCodeOf1x` returns at once but `keepsBrain` was already computed (`brn-collapsible.ts:14`).
+- **Expected:** parse once per file, and compute lazily.
+- **Test gap:** the "large workspace" test has no self-contained component, so it cannot see this.
+- **Ran. Regression**, tolerable in absolute terms.
+
+## LOW
+
+7. **Files needlessly left by hand when another file needs brain** (`brain-parts-served.ts:83-88`). The parent converted these correctly. They are reported, so nothing breaks. Ran, regression.
+   - A self-contained component whose file also holds a second component with a plain `templateUrl` and no parts (a dialog, for example). This is the common one: line 86 rejects without looking at that template.
+   - A doc comment that mentions `<brn-collapsible>`.
+   - A template constant in the same file.
+   - Quoted decorator keys.
+8. **Two import statements from `@spartan-ng/brain/collapsible` in one file** become two identical `HlmCollapsibleImports` imports, a duplicate identifier (`migrate-collapsible/generator.ts:52-57`). Ran, not a regression.
+9. **Brain `^2.x`, one file with two components and two template files, only one containing `hlm-option`.** Both imports are removed, the other template keeps `<brn-select>`, and it is not reported, because `visitCodeOf1x` never visits it. Ran, not a regression.
+10. **A class field named `brnCollapsibleTrigger`** is renamed at its declaration but not at `this.brnCollapsibleTrigger`. Ran, contrived, not a regression.
+11. **`.svg` templates and `.mdx` stories** are neither converted nor reported, while their imports are. Ran, not a regression.
+12. **The collapsible fix always writes `@spartan-ng/helm/collapsible`**, whatever import alias the workspace uses (`migrate-collapsible/generator.ts:57`). Read, not a regression.
+
+## Answers
+
+**1. Can the rule be broken?** Yes.
+
+| Failure | Findings |
+|---|---|
+| Import changed without its template | 1, 2, 4, 9, 11 |
+| Code that no longer compiles | 1, 3, 8 |
+| Reported fixable, but not (fully) fixed | 1, 5 |
+| Clean second run on broken code | 2, 3, 4, 8, 9 |
+| Never settles | 1, 5 |
+
+I found no case where a file is called "by hand" and then changed. These behaved correctly:
+- shared arrays, a spread array through a path alias, and NgModules
+- a type-only import
+- stories, and `overrideComponent` in a test
+- CRLF and multi-line imports
+- `catalog:` for select
+
+**2. Regressions?**
+- Finding 1: a damaging fix is now offered again.
+- Finding 6: cost.
+- Finding 7: over-cautious cases, of which only the two-component file looks common.
+- Ordinary standalone components with their own imports still convert beside a file that needs brain, and NgModule workspaces convert when no file does.
+- The current helm library sources contain no file, outside the excluded ones and two spec files, that would block a workspace.
+
+**3. Do the tests prove the rule?** Mostly. Unmodified, all 141 tests in the filtered specs pass. I tried 19 mutations of `brain-parts-served.ts`, and 14 were caught, including every one to the spread, propagation, fixpoint, alias, root and counting steps. Five survived:
+
+| Surviving mutation | Meaning |
+|---|---|
+| Drop the property name check for `imports` (line 32) | Real gap: a component's `hostDirectives` array would count as its own list |
+| Drop the `templateUrl !== null` condition (line 86) | Real gap: a component with a template file and no parts is untested |
+| Drop the inline `type` specifier check | Gap: `import { type BrnCollapsible }` is untested |
+| Drop the default import check | Unimportant |
+| Drop `classes.length === 0`, or the `hasTemplateFile` check | One survivor each, close to equivalent to the original |
+
+(The last row is two mutations, so the table lists six survivors in total and 13 caught.) No test covers findings 1 to 5. The settle tests only use templates with a bare root element, which is why finding 1 passes.
+
+## Not checked
+- The whole `healthcheck` generator with all checks and prompts in sequence; I ran each check on its own.
+- A real app built after the fix. I confirmed the compiler errors on minimal copies of the output.
+- `formatFiles` after the fix, and helm copies recorded in `components.json`.
+- The toggle fix, except through the existing tests.
+- Whether 1.x releases after the two alpha versions kept the same select selectors.
+```
+
 ## Next
 
 1. A decision about the second built app, see State.
