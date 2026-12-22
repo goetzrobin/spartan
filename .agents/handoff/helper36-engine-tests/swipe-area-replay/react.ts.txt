@@ -1,0 +1,13 @@
+export let cur:any=null; export function setCur(i:any){cur=i}
+const slot=(init:()=>any)=>{const i=cur.i++; if(i>=cur.h.length)cur.h.push(init()); return cur.h[i]};
+export const useRef=(v:any)=>slot(()=>({current:v}));
+export const useState=(v:any)=>{const inst=cur; const s=slot(()=>{const o:any={v:typeof v==='function'?v():v}; o.set=(n:any)=>{const nv=typeof n==='function'?n(o.v):n; if(nv!==o.v){o.v=nv;inst.dirty=true}}; return o}); return [s.v,s.set]};
+const same=(a:any,b:any)=>a&&b&&a.length===b.length&&a.every((x:any,i:number)=>Object.is(x,b[i]));
+export const useCallback=(f:any,d:any)=>{const s=slot(()=>({}));if(!same(s.d,d)){s.f=f;s.d=d}return s.f};
+export const useMemo=(f:any,d:any)=>{const s=slot(()=>({}));if(!same(s.d,d)){s.v=f();s.d=d}return s.v};
+export const useLayoutEffect=(f:any,d?:any)=>{const s=slot(()=>({}));if(!d||!same(s.d,d)){s.d=d;cur.fx.push(()=>{s.c?.();s.c=f()})}};
+export const useEffect=useLayoutEffect; export const useInsertionEffect=useLayoutEffect;
+export const useStable=(f:any)=>{const s=slot(()=>{const o:any={};o.g=(...a:any[])=>o.f(...a);return o});s.f=f;return s.g};
+export const forwardRef=(f:any)=>f; export const version='19.0.0';
+export const createContext=()=>({}); export const useContext=()=>null;
+export default {};

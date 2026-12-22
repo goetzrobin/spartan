@@ -1,0 +1,117 @@
+explicit-state: changes needed
+
+Scope: `git diff origin/main HEAD -- libs` on `claude/helper36-sweep`, judged against Base UI v1.10.0. Paths without a prefix are under `libs/brain/drawer-next/src/lib/`. `useSwipeDismiss.ts` and `DrawerSwipeArea.tsx` are the upstream files. For findings 1, 2, 3 and 6, our result was reproduced by running the real model in a small Node script. The upstream result was read from the source, not run.
+
+## Findings
+
+No blockers.
+
+### 1. Should fix: moves and ends do not say which swipe area saw them, so one area drives or ends the swipe of another
+Checklist items 5 and 6. `model/brn-drawer-swipe-area.ts:71-87` (`area-moved`, `area-released`, `area-moved-unpressed`, `area-moved-other-button` and `area-cancelled` have no `area`), `model/brn-drawer-step-helpers.ts:90-92`, `model/brn-drawer-swipe-area-steps.ts:175` and `:255`.
+
+Hidden state: which area observed the event. All areas of a drawer share one state. Only presses and `area-disabled` carry the area. In Base UI every area has its own `useSwipeDismiss`, so a sibling's events cannot reach it.
+
+Both sequences are new in this diff. On main, a touch was matched by its identifier and a pointer was captured at the press.
+
+- **Two fingers, areas A and B, drawer closed.** Finger 1 goes down on A. Finger 2 goes down on B and is ignored. Finger 2 lifts. B sends `area-released`, and `brnDrawerTracksSource` accepts any finger, so A's swipe becomes `idle`. Finger 1 then moves 100px in the opening direction and nothing opens. In Base UI, B's `handleEnd` (`useSwipeDismiss.ts:756`) only touches B, and A opens the drawer.
+- **Mouse.** Press a button inside A. The state is `awaiting-clear-point`, and the pointer is not captured. Drag with the button held onto B. B sends `area-moved` with the same pointer id, so A starts a swipe, and the next move of 1px or more in A's direction opens the drawer. B does not capture the pointer either, because `brnDrawerSwipeAreaCaptures` compares the area (`model/brn-drawer-swipe-area-derived.ts:28-34`). In Base UI, B has no pending press and does nothing (`useSwipeDismiss.ts:882`).
+
+Fix: add `area` to those five events. Follow a move or an end only when `event.area === state.area`, and apply the any-finger rule within that area. Add an "other area" column to the transition table for each of the five events. The table has that column only for `area-pressed` and `area-disabled`. The line "Any finger drives a touch swipe, as in Base UI" in `parity/drawer-traces.md` is true only within one area.
+
+### 2. Should fix: a waiting press ends only if an area event happens to arrive while the drawer is open
+Checklist item 2. `model/brn-drawer-swipe-area.ts:178-183` (`context.open ? whileIdle(...) : whileHeld(...)`).
+
+Hidden state: whether the drawer has been open since the press. The four waiting kinds are treated as `idle` while `context.open` is true, but nothing moves them to `idle` when the drawer opens.
+
+Sequence: a finger goes down over a cross-axis scroller (`awaiting-axis`). The app opens the drawer and closes it again while the finger is still. The finger then moves 100px in the opening direction. Our model starts the swipe and opens the drawer. If a single move arrives while the drawer is open, the same gesture does nothing.
+
+Base UI resets as soon as the area is no longer enabled (`DrawerSwipeArea.tsx:138` and the layout effect that calls `resetSwipe`), so the later move is always ignored. The same applies to a mouse press on a control that was released outside the area. It stays in `awaiting-clear-point` through a later open and close, and the next held drag over the area starts it.
+
+The parity document says that such a touch "ends when something else opens the drawer". That is not yet true. The "(drawer open)" rows pass because each one sends an event while the drawer is open.
+
+Fix: add a `drawer-opened` event to the area model, sent from the existing `announce-opened` branch in `brn-drawer.ts`. Waiting kinds go to `idle`, and `swiping` is unchanged. Then remove the `context.open` branch and replace the four "(drawer open)" rows with one column. Add a decision test: press, opened, closed, move gives `idle`.
+
+### 3. Should fix: moves made with two fingers are dropped, so the scroll edge is judged from an old position
+Difference from upstream. `brn-drawer-swipe-area-part.ts`, `_touchMove` (`event.touches.length > 1` returns), and `model/brn-drawer-swipe-area-steps.ts`, `atScrollEdge`.
+
+Base UI ignores a two-finger move for the swipe but still records the position (`useSwipeDismiss.ts:960-963`). The next single-finger move is measured from there (`:554-556`). The drawer's own touch model does the same (`model/brn-drawer-touch.ts:177-178`, `last: brnDrawerPointOf(move.sample)`). The area model does not see these moves.
+
+Sequence, opening direction `up`, touch over a vertical scroller that is at its end edge:
+
+1. Finger 1 goes down at y=300.
+2. Finger 2 goes down outside the area.
+3. Finger 1 moves to y=250 and the move is dropped.
+4. Finger 2 lifts, and its end goes to its own target, not to the area.
+5. Finger 1 moves to y=260.
+
+Base UI sees 10px away from the opening direction and leaves the touch to the scroller. Our model measures 40px toward it from the press, starts the swipe and opens the drawer.
+
+Fix: put the number of fingers on `area-moved`, or add an `area-moved-two-fingers` event, and let it update `offset` in `awaiting-scroll-edge` only. Add a table column for it. `awaiting-axis` with `overScroller` needs the same position.
+
+### 4. Note: pointer capture is decided in the directive by reading the state back after a send
+Checklist item 1. `brn-drawer-swipe-area-part.ts`, `_capture`, called from `_pointerDown` and `_pointerMove`.
+
+The hidden transition is "this event turned the press into a swipe". The directive cannot see it, so it calls `setPointerCapture` again on every move of a running swipe. Base UI captures once, when the swipe starts (`useSwipeDismiss.ts:459-461`), and releases the capture when another button interrupts (`:495-498`). We do not release it there, on main or now.
+
+Proposed form: a `capture-pointer` command on the step into `swiping` and a `release-pointer` command on the interrupt, as the drag model already does (`captured` and `freed` in `model/brn-drawer-step-helpers.ts`).
+
+### 5. Note: `area-moved-unpressed` works out "this move opened the drawer" from the number of commands
+Checklist item 2. `model/brn-drawer-swipe-area-steps.ts`, `brnDrawerSwipeAreaMovedUnpressed`: `const opening = move.commands.length > 0`.
+
+This is correct today because `dragged` can only emit `open-drawer`. It breaks silently once `dragged` emits anything else. Compare the phases instead: `state.phase !== 'opened' && move.state.phase === 'opened'`.
+
+If `dragged` returned a step whose state is typed as `Swiping`, the branch `if (move.state.kind !== 'swiping') return move`, which can never run, could go too.
+
+### 6. Note: a new press does not always replace the old one
+Difference from upstream. `model/brn-drawer-swipe-area-steps.ts`, `pressReplaces`.
+
+Base UI starts again at every accepted press on an area (`useSwipeDismiss.ts:601-632`). Here two cases keep the old press:
+
+- **A mouse press during a mouse swipe.** If the release was lost and no move without a button came in between, the swipe goes on from the old origin.
+- **A mouse press, or a touch on a sibling area, while a touch waits.** If the touched element is removed from the page, its `touchend` never reaches the area. The state then stays in a waiting kind. Mouse presses do nothing until another touch on the same area, the drawer opening, or the area being disabled or destroyed.
+
+The mouse-swipe case and the stuck touch swipe already exist on main; the waiting kinds are new. Either replace the press whenever the area is the same, or list the difference in `drawer-traces.md`. The table cannot show the first case, because every `area-pressed` column uses the other source.
+
+### 7. Note: the second moment at which the threshold is fixed has no test for one-direction drawers
+`model/brn-drawer-owned-drag.ts`, `threshold: brnDrawerSwipeThreshold(brnDrawerSwipeSize(state.layout, context))`.
+
+The code is right (`useSwipeDismiss.ts:690`, `DrawerViewport.tsx:914-916`). For a horizontal drawer with snap points, though, no test resizes the popup between the press and the move that takes the axis. Keeping the press threshold there would pass every test in `model/brn-drawer-threshold-release.spec.ts`. The drawer that takes both directions is covered, because its press threshold is 40px.
+
+Add: press at 200px wide, resize to 300px, move 120px to the right, release, and expect `resting`.
+
+### 8. Note: the table text does not show whether a press restarted the swipe
+`model/brn-drawer-swipe-area-transition-table.spec.ts`, `described`.
+
+`touch swiping/unlocked` + `area-pressed` (restarted) and + `area-pressed/over-control` (ignored) both read `swiping/unlocked | `. A model that ignored the first press would still pass that cell. The "restarts at another finger" decision covers only a swipe that already opened the drawer. Printing the tracked source would separate the two.
+
+### 9. Note: small points
+- `BrnDrawerKeyboardPoint` (`model/brn-drawer-keyboard-model.ts:26`) has the same two fields as the new `BrnPxPoint`. The change removes `BrnDrawerPoint` and `BrnToastPoint` but leaves this copy in the same library.
+- `shown` only has meaning in the phase `unlocked`, but the type also allows `opened` with `shown: kept`. Putting it on an `unlocked` variant of the phase would rule that out.
+- `_pointerMove` runs a hit test on every held move, while the model reads `overControl` only in a waiting state. Base UI tests only while a press is pending (`useSwipeDismiss.ts:882`).
+- `_pointerMove` does not call `preventDefault()` during a swipe. Base UI does, to stop text selection in Safari (`useSwipeDismiss.ts:644-647`). This is also the case on main, and it is not in the list of differences.
+
+## Compared and found equal
+
+- **Swipe area:** opening at 1px; the direction taken from the longer axis and looked at again on every move; the 6px slop and 2px bias; scroll edges; the search for scrollers and controls through slots and shadow roots; the origin and start time after leaving a control, for touch and for mouse; a prevented move ending the wait of a mouse only; the restart at a second finger in the same area; release and cancel decided from the last move; a move without a button as a move and then a release.
+- **Drag threshold:** 40px at the press for a drawer that takes both directions, otherwise half the size with a minimum of 10px; fixed again when the axis is taken; the size at release for an owned drag without snap points.
+- **Move to `core/pure`:** `brnSwipeDisplacement` has the same four cases as both functions it replaces, and `BrnPxPoint` has the same fields as both types. The toast change is behaviour-neutral.
+- **Table cells:** apart from the missing area (finding 1) and the "(drawer open)" rows (finding 2), no cell was found with an outcome that contradicts upstream, other than the presses in finding 6. Some touch cells for `area-moved-unpressed` and `area-moved-other-button` cannot occur, because only pointers send those events.
+- **Tests:** none was found that cannot fail. The weak spots are in findings 2, 7 and 8.
+
+## Checklist
+
+1. **Stored state outside the model:** no new mutable fields, containers, timers or effects. One transition is read back from the state in directive code (finding 4).
+2. **Re-derived modes:** the waiting kinds count as idle through `context.open` (finding 2), and "opened by this move" is read from the command count (finding 5).
+3. **Untrue events:** none found. Each event is sent by the directive that observed it, but five of them do not name the area (finding 1).
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** no `default:` branch and no optional state field, and every listed pair has an outcome. Moves and ends from another area are not expressed and so not decided (finding 1).
+6. **Coordination outside a model:** none in services or directives. Coordination between areas happens in the shared model without the area's identity (finding 1).
+7. **Ratchet:** the diff changes nothing under `tools/`: no raised baseline, no grown allowlist, no weakened rule. No `eslint-disable` was seen in the changed code.
+
+## Not checked
+
+- Vitest, Playwright, nx, the ratchet report, the type check, lint and the formatter were not run, as instructed. The ratchet answer comes from the diff only.
+- Base UI itself was not run. The replay commands named in `drawer-traces.md` were not run, and nothing under `.agents/handoff` was read.
+- Gestures with three or more fingers, and the two differences that `drawer-traces.md` already lists as known.
+- Real devices, Safari, iframes and closed shadow roots.
+- Most upstream line numbers cited in `drawer-traces.md`; only those used above were looked up.

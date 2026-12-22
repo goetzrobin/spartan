@@ -1,7 +1,7 @@
 import type { BrnMs } from '@spartan-ng/brain/core/pure';
 import { requestClose, requestCloseFor, requestDismiss, requestHoverClose, staying } from './brn-popover-close-request';
 import type { BrnParentRelease } from './brn-popover-command';
-import { leaveHovering } from './brn-popover-hover';
+import { leaveHovering } from './brn-popover-leaving';
 import type {
 	BrnDismissal,
 	BrnPopoverChangeReason,

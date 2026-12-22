@@ -27,7 +27,9 @@ import { ExplorerStore } from './explorer-store';
 				<div class="flex items-center gap-2 px-1 pt-1">
 					<ng-icon name="lucideFlaskConical" class="text-muted-foreground" />
 					<span class="text-sm font-semibold">Test explorer</span>
-					<span hlmBadge variant="secondary" class="ms-auto font-mono tabular-nums">{{ _storyCount }}</span>
+					<span hlmBadge variant="secondary" class="ms-auto font-mono tabular-nums" data-explorer-count>
+						{{ _storyCount }}
+					</span>
 				</div>
 				<input
 					hlmSidebarInput
@@ -100,7 +102,9 @@ import { ExplorerStore } from './explorer-store';
 					/>
 					<span>{{ component.title }}</span>
 				</button>
-				<span hlmSidebarMenuBadge class="font-mono tabular-nums">{{ component.stories.length }}</span>
+				<span hlmSidebarMenuBadge class="font-mono tabular-nums" data-explorer-count>
+					{{ component.stories.length }}
+				</span>
 				@if (expanded) {
 					<ul hlmSidebarMenuSub [id]="'stories-' + component.id">
 						@for (story of component.stories; track story.id) {

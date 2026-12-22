@@ -58,7 +58,9 @@ import { ExplorerStore } from './explorer-store';
 									[queryParams]="{ story: _path(component, component.stories[0]) }"
 								>
 									{{ component.title }}
-									<span class="text-muted-foreground font-mono tabular-nums">{{ component.stories.length }}</span>
+									<span class="text-muted-foreground font-mono tabular-nums" data-explorer-count>
+										{{ component.stories.length }}
+									</span>
 								</a>
 							</li>
 						}
