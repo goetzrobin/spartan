@@ -1738,3 +1738,67 @@ spartan-review: changes needed (3 MEDIUM, 3 LOW). By reading only; nothing was r
 the button look is a `cva`. 3: in the step. 4: each container names itself and the nearest one counts, with tests for a
 nested combobox and a box in chips. 5: the arrow in the box has the 1.x classes only. 6: the helpers are in a file that the
 index does not export.
+
+# Review of c46fb7ed9..d583ea47f, the helm input group (fresh agent, unedited)
+
+explicit-state: pass
+
+spartan-review: nothing blocks the merge (4 LOW). By reading only; nothing was run.
+
+**1. LOW: a nested combobox's clear button still hides the outer arrow** (`hlm-combobox-trigger.ts:23`)
+
+- `group-has-[[data-slot=combobox-clear]:not([hidden])]/input-group:hidden` matches any descendant.
+- With a combobox inside another's box, picking an inner value hides the outer arrow. The outer input still opens its popup.
+- This part of round 2's finding 4 is open, though the answer calls 4 fixed. The nested test (`hlm-combobox-input-group.spec.ts:95-104`) has no outer trigger, so it cannot see this.
+
+**2. LOW: a trigger stays an icon after the input beside it is removed** (`hlm-combobox-trigger.ts:16`)
+
+- The model has `input-registered` but no removal event, so `inputPlacement` stays `beside-trigger`.
+- Example: one box holds a shared trigger and clear button, and `@if` swaps the input beside them for one in the popup. Until the popup opens and registers its input, the trigger is hidden while a value is set.
+- Brain already left it at `tabindex="-1"`; hiding it is new. A press on the box's free area still opens it if `openOnInputClick` is on.
+- **Fix:** an engine event for the removed input. No test covers an input added or removed later.
+
+**3. LOW: the nearest box follows Angular's injector, not the DOM** (`hlm-combobox-box.ts:14`)
+
+- An app component with `<div hlmComboboxInputGroup><ng-content /></div>` gives projected parts no box: the input keeps `combobox-input`, so the theme draws no focus ring.
+- Conversely, `brnComboboxPopup` in a portal declared inside the box, without `hlmComboboxContent`, inherits the box's look.
+- **Fix:** document it.
+
+**4. LOW: `helm-input` does not mention registering the icons** (`combobox-1x.json:193`)
+
+- 1.x provided both icons itself. The step's `<ng-icon>` examples need `NgIcon` and `provideIcons` in the app; without `provideIcons` they only log a warning and the buttons look empty.
+
+**Earlier findings**
+
+- Round 1: all closed.
+- Round 2: 1, 2, 3, 5 and 6 closed (2 by reading the transform); 4 closed except finding 1 above.
+
+**Checked, no finding**
+
+- First render: an input in the same view registers in `ngOnInit`, before class effects and host bindings run. One inside `@if` corrects the trigger through signals.
+- Before the popup first opens, the placement is already `in-popup`, so an only opener is never the icon.
+- Popup, chips and root each reset the box; the tests cover inputs in chips, popup and nested combobox.
+- Style transform: it reaches the spread array literals and the `cva` base and variant.
+- 1.x agreement: classes and slots are compared with the rendered 1.x part. The changed hide rule is needed because the clear button now stays in the DOM.
+- Migration: the claim about clearing inside the popup matches the 1.x and new code; the docs text agrees.
+- Tests can fail and match their titles, apart from the gaps above.
+
+**Checklist**
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found (`_icon` combines a constant with one model value).
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found in the diff.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; two new a11y entries at 0.
+
+**Not verified**
+
+- Findings 1 to 3 in a browser; rendering in any theme.
+- Server output and hydration of the box; no server test covers it.
+- Actual CLI output; test, lint, type and ratchet results.
+
+## Answer (helper33)
+
+1, 2 and 3 stay open and are in the handoff note. 4: the step names `NgIcon` and `provideIcons`.
