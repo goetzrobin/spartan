@@ -7,14 +7,23 @@ import {
 	nextBrnMenuListState,
 } from './brn-menu-list-model';
 
-const starts = {
-	none: BRN_NO_MENU_LIST,
-	rendered: { kind: 'rendered', list: 'a' },
-	'contested/awaiting': { kind: 'contested', lists: ['a', 'b'], report: 'awaiting' },
-	'contested/awaiting-three': { kind: 'contested', lists: ['a', 'b', 'c'], report: 'awaiting' },
-	'contested/reported': { kind: 'contested', lists: ['a', 'b'], report: 'reported' },
-	'contested/reported-three': { kind: 'contested', lists: ['a', 'b', 'c'], report: 'reported' },
-} as const satisfies Record<string, BrnMenuListState<string>>;
+const byKind = {
+	none: { none: { kind: 'none' } },
+	rendered: { rendered: { kind: 'rendered', list: 'a' } },
+	contested: {
+		'contested/awaiting': { kind: 'contested', lists: ['a', 'b'], report: 'awaiting' },
+		'contested/awaiting-three': { kind: 'contested', lists: ['a', 'b', 'c'], report: 'awaiting' },
+		'contested/reported': { kind: 'contested', lists: ['a', 'b'], report: 'reported' },
+		'contested/reported-three': { kind: 'contested', lists: ['a', 'b', 'c'], report: 'reported' },
+	},
+} as const satisfies {
+	readonly [Kind in BrnMenuListState<string>['kind']]: Record<
+		string,
+		Extract<BrnMenuListState<string>, { readonly kind: Kind }>
+	>;
+};
+
+const starts = { ...byKind.none, ...byKind.rendered, ...byKind.contested };
 
 const columns = {
 	'list-rendered': { type: 'list-rendered', list: 'a' },
@@ -91,6 +100,10 @@ function described(state: BrnMenuListState<string>): string {
 }
 
 describe('menu list transition table', () => {
+	it('has the rows of every state kind', () => {
+		expect(Object.keys(table)).toEqual(Object.values(byKind).flatMap((rows) => Object.keys(rows)));
+	});
+
 	for (const row of Object.keys(table) as (keyof typeof starts)[]) {
 		for (const column of Object.keys(columns) as (keyof typeof columns)[]) {
 			it(`${row} x ${column} gives ${table[row][column]}`, () => {
@@ -100,6 +113,10 @@ describe('menu list transition table', () => {
 			});
 		}
 	}
+
+	it('starts without a list', () => {
+		expect(BRN_NO_MENU_LIST).toEqual(starts.none);
+	});
 
 	it('gives the menu role to the newest list', () => {
 		expect(brnMenuListOf<string>(starts.none)).toBeNull();
