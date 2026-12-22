@@ -231,6 +231,7 @@ describe('BrnDrawer swipe release', () => {
 		const input = {
 			swipeDirection: 'down' as const,
 			attributed: true,
+			reversed: false,
 			size: brnPx(300),
 			snapPoints: null,
 			active: null,
