@@ -1,4 +1,8 @@
-import { BRN_COLLAPSIBLE, migrateCollapsibleGenerator } from '../../migrate-collapsible/generator';
+import {
+	BRN_COLLAPSIBLE,
+	migrateCollapsibleGenerator,
+	usesBrainCollapsibleParts,
+} from '../../migrate-collapsible/generator';
 import { HELM_COLLAPSIBLE_FILES } from '../../migrate-collapsible/helm-collapsible-files';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import { visitCodeOf1x } from '../utils/code-of-1x';
@@ -26,7 +30,7 @@ export const brainCollapsibleHealthcheck: Healthcheck = {
 				failure(
 					`${file}: the <brn-collapsible> component is deprecated. It was replaced by <hlm-collapsible>. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
-					true,
+					!usesBrainCollapsibleParts(tree, file),
 				);
 			}
 		});

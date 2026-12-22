@@ -908,7 +908,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/collapsible-next',
 			helm: '@spartan-ng/helm/collapsible-next',
 		},
-		healthChecks: ['Brain part names 2.0'],
+		healthChecks: ['Brain part names 2.0', 'Names 2.0 does not have'],
 		rows: [
 			{
 				id: 'aria-controls-while-open',
@@ -1724,7 +1724,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/dialog-next',
 			helm: '@spartan-ng/helm/dialog-next',
 		},
-		healthChecks: ['Brain part names 2.0'],
+		healthChecks: ['Brain part names 2.0', 'Names 2.0 does not have'],
 		rows: [
 			{
 				id: 'description-newest',
@@ -1850,7 +1850,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'handle',
 				by: 'agent',
 				note: 'Removed, with its selector. A trigger outside its dialog connects through a handle, as in Base UI.',
-				step: 'Create a handle with createBrnDialogHandle(), or createBrnAlertDialogHandle() for an alert dialog. Bind [handle] on the trigger and on the root.',
+				step: 'Create a handle with createBrnDialogHandle(), or createBrnAlertDialogHandle() for an alert dialog. Write hlmDialogTrigger or hlmAlertDialogTrigger (brnDialogTrigger or brnAlertDialogTrigger in brain) on the trigger, and bind [handle] on it and on the root.',
 			},
 			{
 				id: 'root-state',
@@ -1871,6 +1871,26 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'agent',
 				note: 'It takes no options, and throws outside a dialog that has a context.',
 				step: 'Where the context can be missing, write inject(BRN_DIALOG_CONTEXT, { optional: true }). Elsewhere remove the options.',
+			},
+			{
+				id: 'state-changed',
+				kind: 'output',
+				lib: 'both',
+				from: 'stateChanged on the root',
+				to: 'openChange',
+				by: 'agent',
+				note: 'It emits a boolean, not open or closed.',
+				step: 'Rename the output, and read a boolean in the handler.',
+			},
+			{
+				id: 'root-closed',
+				kind: 'output',
+				lib: 'both',
+				from: 'closed on the root',
+				to: 'openChangeComplete',
+				by: 'agent',
+				note: 'closed emitted the result of the close. openChangeComplete emits false once the exit animation has finished, and has no result.',
+				step: 'Use (openChangeComplete), and act when the value is false. Keep the result in your own state before you close.',
 			},
 			{
 				id: 'root-ref',
@@ -5559,7 +5579,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/sheet-next',
 			helm: '@spartan-ng/helm/sheet-next',
 		},
-		healthChecks: ['Brain part names 2.0', 'Sheet side'],
+		healthChecks: ['Brain part names 2.0', 'Names 2.0 does not have', 'Sheet side'],
 		rows: [
 			{
 				id: 'slide-transition',
@@ -5645,7 +5665,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'handle',
 				by: 'agent',
 				note: 'Removed, with its selector. A trigger outside its sheet connects through a handle, as in Base UI.',
-				step: 'Create a handle with createBrnSheetHandle(). Bind [handle] on the trigger and on the root.',
+				step: 'Create a handle with createBrnSheetHandle(). Write hlmSheetTrigger (brnSheetTrigger in brain) on the trigger, and bind [handle] on it and on the root.',
 			},
 			{
 				id: 'root-state',
@@ -5656,6 +5676,26 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'agent',
 				note: 'open takes a boolean where state took open or closed. A bound open makes the parent its only writer.',
 				step: 'Bind [open] to a boolean, and write the new value back in (openChange).',
+			},
+			{
+				id: 'state-changed',
+				kind: 'output',
+				lib: 'both',
+				from: 'stateChanged on the root',
+				to: 'openChange',
+				by: 'agent',
+				note: 'It emits a boolean, not open or closed.',
+				step: 'Rename the output, and read a boolean in the handler.',
+			},
+			{
+				id: 'root-closed',
+				kind: 'output',
+				lib: 'both',
+				from: 'closed on the root',
+				to: 'openChangeComplete',
+				by: 'agent',
+				note: 'closed emitted the result of the close. openChangeComplete emits false once the exit animation has finished, and has no result.',
+				step: 'Use (openChangeComplete), and act when the value is false. Keep the result in your own state before you close.',
 			},
 			{
 				id: 'side-on-content',
@@ -6039,7 +6079,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/tabs-next',
 			helm: '@spartan-ng/helm/tabs-next',
 		},
-		healthChecks: ['Brain part names 2.0'],
+		healthChecks: ['Brain part names 2.0', 'Names 2.0 does not have'],
 		rows: [
 			{
 				id: 'value-controlled',
@@ -6492,7 +6532,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/toggle-next',
 			helm: '@spartan-ng/helm/toggle-next',
 		},
-		healthChecks: [],
+		healthChecks: ['Names 2.0 does not have'],
 		rows: [
 			{
 				id: 'one-way-binding-is-controlled',
@@ -6612,7 +6652,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/toggle-group-next',
 			helm: '@spartan-ng/helm/toggle-group-next',
 		},
-		healthChecks: [],
+		healthChecks: ['Names 2.0 does not have'],
 		rows: [
 			{
 				id: 'one-way-binding-is-controlled',

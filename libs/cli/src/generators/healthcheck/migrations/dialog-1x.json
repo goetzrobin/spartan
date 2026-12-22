@@ -182,7 +182,7 @@
 			"to": "handle",
 			"by": "agent",
 			"note": "Removed, with its selector. A trigger outside its dialog connects through a handle, as in Base UI.",
-			"step": "Create a handle with createBrnDialogHandle(), or createBrnAlertDialogHandle() for an alert dialog. Bind [handle] on the trigger and on the root."
+			"step": "Create a handle with createBrnDialogHandle(), or createBrnAlertDialogHandle() for an alert dialog. Write hlmDialogTrigger or hlmAlertDialogTrigger (brnDialogTrigger or brnAlertDialogTrigger in brain) on the trigger, and bind [handle] on it and on the root."
 		},
 		{
 			"id": "root-state",
@@ -203,6 +203,26 @@
 			"by": "agent",
 			"note": "It takes no options, and throws outside a dialog that has a context.",
 			"step": "Where the context can be missing, write inject(BRN_DIALOG_CONTEXT, { optional: true }). Elsewhere remove the options."
+		},
+		{
+			"id": "state-changed",
+			"kind": "output",
+			"lib": "both",
+			"from": "stateChanged on the root",
+			"to": "openChange",
+			"by": "agent",
+			"note": "It emits a boolean, not open or closed.",
+			"step": "Rename the output, and read a boolean in the handler."
+		},
+		{
+			"id": "root-closed",
+			"kind": "output",
+			"lib": "both",
+			"from": "closed on the root",
+			"to": "openChangeComplete",
+			"by": "agent",
+			"note": "closed emitted the result of the close. openChangeComplete emits false once the exit animation has finished, and has no result.",
+			"step": "Use (openChangeComplete), and act when the value is false. Keep the result in your own state before you close."
 		}
 	]
 }

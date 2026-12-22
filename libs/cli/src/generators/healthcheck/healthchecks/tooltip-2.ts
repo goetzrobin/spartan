@@ -62,7 +62,7 @@ export function findTooltipMigrations(
 		for (const element of elements) {
 			const { attributes } = element.tag;
 			const content = attributes.find(
-				({ name, kind, value }) => TOOLTIPS.includes(name) && (kind === 'plain' || kind === 'input') && value !== null,
+				({ name, kind, value }) => TOOLTIPS.includes(name) && (kind === 'plain' || kind === 'input') && !!value,
 			);
 			if (content === undefined) continue;
 			const edits = (canRewrite && tooltipRewrite(template, element, elements, content)) || undefined;

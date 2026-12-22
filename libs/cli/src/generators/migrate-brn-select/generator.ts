@@ -1,9 +1,16 @@
 import { formatFiles, type Tree } from '@nx/devkit';
-import { visitCodeOf1x } from '../healthcheck/utils/code-of-1x';
+import { templateFilesOf, visitCodeOf1x } from '../healthcheck/utils/code-of-1x';
 import type { MigrateBrnSelectGeneratorSchema } from './schema';
 
 /** What a template with the 1.x select had and 2.0 never had. */
-export const SELECT_ONLY_IN_1X = /<hlm-option\b|<hlm-select-scroll-(?:up|down)\b/;
+export const SELECT_ONLY_IN_1X = /<hlm-option(?![\w-])|<hlm-select-scroll-(?:up|down)(?![\w-])/;
+
+/** Whether a component uses the brain select as attributes, which has no helm select in its place. */
+export function usesBrainSelectParts(tree: Tree, file: string): boolean {
+	const contents = tree.read(file, 'utf-8') ?? '';
+	const templates = templateFilesOf(tree, file, contents).map((path) => tree.read(path, 'utf-8') ?? '');
+	return [contents, ...templates].some((text) => /(?<![\w"'=-])brnSelect(?:[A-Z]\w*)?(?![\w-])/.test(text));
+}
 
 export async function migrateBrnSelectGenerator(tree: Tree, { skipFormat }: MigrateBrnSelectGeneratorSchema) {
 	updateImports(tree);
@@ -23,7 +30,7 @@ function updateImports(tree: Tree) {
 			return;
 		}
 
-		if (path.match(/hlm-select(-.*)?\.ts$/)) {
+		if (path.match(/hlm-select(-.*)?\.ts$/) || usesBrainSelectParts(tree, path)) {
 			return;
 		}
 

@@ -141,7 +141,7 @@ describe('the fixes of names that 1.x renamed', () => {
 		[
 			'toggle group',
 			brainToggleGroup2Healthcheck,
-			"import { BrnToggleGroup } from '@spartan-ng/brain/toggle-group';",
+			"import { BrnToggleGroup } from '@spartan-ng/brain/toggle-group';\nimport { HlmToggleGroup } from '@spartan-ng/helm/toggle-group';",
 			'<brn-toggle-group hlm></brn-toggle-group>',
 		],
 	])('on brain 2.0 still migrate the %s code only 1.x had', async (_, healthcheck, imports, template) => {

@@ -61,7 +61,6 @@ const LEFT: [string, string][] = [
 	['an interpolated text', '<b hlmTooltip="Save {{ name }}">x</b>'],
 	['a text that is syntax in content', '<b hlmTooltip="me@home">x</b>'],
 	['a translated text', '<b i18n-hlmTooltip hlmTooltip="Save">x</b>'],
-	['an empty text', '<b hlmTooltip="">x</b>'],
 	['the brain tooltip, which has no styles of its own', '<b brnTooltip="Save">x</b>'],
 	['a reference to the tooltip', '<b #tip="hlmTooltip" hlmTooltip="Save">x</b>'],
 	['an output 2.0 has no name for', '<b hlmTooltip="Save" (show)="a()">x</b>'],

@@ -1,4 +1,4 @@
-import migrateBrnSelectGenerator, { SELECT_ONLY_IN_1X } from '../../migrate-brn-select/generator';
+import migrateBrnSelectGenerator, { SELECT_ONLY_IN_1X, usesBrainSelectParts } from '../../migrate-brn-select/generator';
 import { HealthcheckSeverity, type Healthcheck } from '../healthchecks';
 import { visitCodeOf1x } from '../utils/code-of-1x';
 
@@ -24,7 +24,7 @@ export const brnSelectHealthcheck: Healthcheck = {
 				failure(
 					`${file}: the select package (@spartan-ng/brain/select) is deprecated. The select now lives in the helm library ${importAlias}/select. Fix: import from \`${importAlias}/select\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
-					true,
+					!usesBrainSelectParts(tree, file),
 				);
 			}
 		});
