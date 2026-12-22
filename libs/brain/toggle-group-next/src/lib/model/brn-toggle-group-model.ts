@@ -1,6 +1,7 @@
 import type { BrnDecision } from '@spartan-ng/brain/core';
+import type { BrnFormControlSettle } from '@spartan-ng/brain/form-control-next';
 
-export type BrnToggleGroupSettle = (taken: boolean) => void;
+export type BrnToggleGroupSettle = BrnFormControlSettle;
 
 export type BrnToggleGroupState<Member> =
 	| {

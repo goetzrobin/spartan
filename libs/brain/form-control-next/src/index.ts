@@ -9,6 +9,7 @@ export * from './lib/model/brn-form-control-changes';
 export * from './lib/model/brn-form-control-label';
 export * from './lib/model/brn-form-control-member';
 export * from './lib/model/brn-form-control-model';
+export * from './lib/model/brn-form-control-outcome';
 export * from './lib/model/brn-form-control-owner';
 export * from './lib/model/brn-form-control-popup';
 export * from './lib/model/brn-form-control-settings';
