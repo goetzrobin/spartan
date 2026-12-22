@@ -37,6 +37,30 @@ const requiredDate = {
 };
 
 export const BRN_CALENDAR_TABLE_EXTEND_COLUMNS = {
+	'key-pressed/enter-held-with-shift': {
+		event: {
+			type: 'key-pressed',
+			repeat: true,
+			key: 'Enter',
+			modifiers: ['Shift'],
+			direction: 'ltr',
+			date: day('2026-05-20'),
+			cause: 'key',
+		},
+		context: {},
+	},
+	'cell-key-pressed/enter-held-with-shift': {
+		event: {
+			type: 'cell-key-pressed',
+			repeat: true,
+			key: 'Enter',
+			modifiers: ['Shift'],
+			direction: 'ltr',
+			cell: day('2026-05-20'),
+			cause: 'key',
+		},
+		context: {},
+	},
 	'key-pressed/enter-held': {
 		event: {
 			type: 'key-pressed',

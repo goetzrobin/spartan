@@ -304,6 +304,9 @@ export const BRN_CALENDAR_TABLE_BEYOND: Record<CalendarColumn, string> = {
 		'moving-asking 2026-05-16 in 2026-05-01 asked 2027-05-16 from 2026-06-02 | accepted | [{"type":"focus-day","date":"2026-05-16","month":"2026-05-01"},{"type":"emit-month-change","month":"2027-05-01"}]',
 	'view-closed/focused-day-closed': 'beyond 2026-05-15 in 2026-05-01 on 2026-06-02 | ignored | []',
 	'month-cell-pressed/month-held-focused-day-closed': 'beyond 2026-05-15 in 2026-05-01 on 2026-06-02 | ignored | []',
+	'key-pressed/enter-held-with-shift':
+		'beyond 2026-05-15 in 2026-05-01 on 2026-06-02 | ignored | [{"type":"prevent-default","cause":"key"}]',
+	'cell-key-pressed/enter-held-with-shift': 'beyond 2026-05-15 in 2026-05-01 on 2026-06-02 | ignored | []',
 	'key-pressed/enter-held':
 		'beyond 2026-05-15 in 2026-05-01 on 2026-06-02 | ignored | [{"type":"prevent-default","cause":"key"}]',
 	'key-pressed/space-held':

@@ -6,6 +6,8 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<
 	Record<CalendarExtendColumn, string>
 > = {
 	pristine: {
+		'key-pressed/enter-held-with-shift': 'pristine | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'cell-key-pressed/enter-held-with-shift': 'pristine | ignored | []',
 		'key-pressed/enter-held': 'pristine | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/space-held': 'pristine | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/arrow-held':
@@ -63,6 +65,9 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<
 			'arriving-asking 2026-05-15 in 2026-05-01 asked 2026-08-15 | accepted | [{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-08-01"}]',
 	},
 	resting: {
+		'key-pressed/enter-held-with-shift':
+			'resting 2026-05-15 in 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'cell-key-pressed/enter-held-with-shift': 'resting 2026-05-15 in 2026-05-01 | ignored | []',
 		'key-pressed/enter-held': 'resting 2026-05-15 in 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/space-held': 'resting 2026-05-15 in 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/arrow-held':
@@ -121,6 +126,9 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<
 			'arriving-asking 2026-05-15 in 2026-05-01 asked 2026-08-15 | accepted | [{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-08-01"}]',
 	},
 	active: {
+		'key-pressed/enter-held-with-shift':
+			'active 2026-05-15 in 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'cell-key-pressed/enter-held-with-shift': 'active 2026-05-15 in 2026-05-01 | ignored | []',
 		'key-pressed/enter-held': 'active 2026-05-15 in 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/space-held': 'active 2026-05-15 in 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/arrow-held':
@@ -179,6 +187,9 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<
 			'active-asking 2026-05-15 in 2026-05-01 asked 2026-08-15 | accepted | [{"type":"emit-month-change","month":"2026-08-01"}]',
 	},
 	arriving: {
+		'key-pressed/enter-held-with-shift':
+			'arriving 2026-05-15 in 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'cell-key-pressed/enter-held-with-shift': 'arriving 2026-05-15 in 2026-05-01 | ignored | []',
 		'key-pressed/enter-held':
 			'arriving 2026-05-15 in 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/space-held':
@@ -239,6 +250,9 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<
 			'arriving-asking 2026-05-15 in 2026-05-01 asked 2026-08-15 | accepted | [{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-08-01"}]',
 	},
 	moving: {
+		'key-pressed/enter-held-with-shift':
+			'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'cell-key-pressed/enter-held-with-shift': 'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | []',
 		'key-pressed/enter-held':
 			'moving 2026-05-15 in 2026-05-01 from 2026-05-13 | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/space-held':
@@ -299,8 +313,13 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<
 			'moving-asking 2026-05-15 in 2026-05-01 asked 2026-08-15 from 2026-05-13 | accepted | [{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-08-01"}]',
 	},
 	'resting-asking': {
-		'key-pressed/enter-held': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-		'key-pressed/space-held': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+		'key-pressed/enter-held-with-shift':
+			'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'cell-key-pressed/enter-held-with-shift': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+		'key-pressed/enter-held':
+			'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'key-pressed/space-held':
+			'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/arrow-held':
 			'moving 2026-05-21 in 2026-05-01 from 2026-05-20 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-21","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-21"}]',
 		'cell-key-pressed/enter-held': 'resting-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
@@ -359,8 +378,13 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<
 			'arriving-asking 2026-05-15 in 2026-05-01 asked 2026-08-15 | accepted | [{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-08-01"}]',
 	},
 	'active-asking': {
-		'key-pressed/enter-held': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-		'key-pressed/space-held': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+		'key-pressed/enter-held-with-shift':
+			'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'cell-key-pressed/enter-held-with-shift': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+		'key-pressed/enter-held':
+			'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'key-pressed/space-held':
+			'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/arrow-held':
 			'moving 2026-05-21 in 2026-05-01 from 2026-05-20 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-21","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-21"}]',
 		'cell-key-pressed/enter-held': 'active-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
@@ -419,8 +443,14 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<
 			'active-asking 2026-05-15 in 2026-05-01 asked 2026-08-15 | accepted | [{"type":"emit-month-change","month":"2026-08-01"}]',
 	},
 	'arriving-asking': {
-		'key-pressed/enter-held': 'arriving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
-		'key-pressed/space-held': 'arriving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+		'key-pressed/enter-held-with-shift':
+			'arriving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'cell-key-pressed/enter-held-with-shift':
+			'arriving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
+		'key-pressed/enter-held':
+			'arriving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'key-pressed/space-held':
+			'arriving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/arrow-held':
 			'moving 2026-05-21 in 2026-05-01 from 2026-05-20 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-21","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-21"}]',
 		'cell-key-pressed/enter-held': 'arriving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 | ignored | []',
@@ -479,8 +509,14 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<
 			'arriving-asking 2026-05-15 in 2026-05-01 asked 2026-08-15 | accepted | [{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-08-01"}]',
 	},
 	'moving-asking': {
-		'key-pressed/enter-held': 'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-13 | ignored | []',
-		'key-pressed/space-held': 'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-13 | ignored | []',
+		'key-pressed/enter-held-with-shift':
+			'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-13 | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'cell-key-pressed/enter-held-with-shift':
+			'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-13 | ignored | []',
+		'key-pressed/enter-held':
+			'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-13 | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'key-pressed/space-held':
+			'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 from 2026-05-13 | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/arrow-held':
 			'moving 2026-05-21 in 2026-05-01 from 2026-05-20 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-21","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-21"}]',
 		'cell-key-pressed/enter-held':
@@ -542,13 +578,15 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<
 			'moving-asking 2026-05-15 in 2026-05-01 asked 2026-08-15 from 2026-05-13 | accepted | [{"type":"focus-day","date":"2026-05-15","month":"2026-05-01"},{"type":"emit-month-change","month":"2026-08-01"}]',
 	},
 	months: {
+		'key-pressed/enter-held-with-shift': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+		'cell-key-pressed/enter-held-with-shift':
+			'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/enter-held': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'key-pressed/space-held': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'key-pressed/arrow-held': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'cell-key-pressed/enter-held':
 			'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
-		'cell-key-pressed/space-held':
-			'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'cell-key-pressed/space-held': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'cell-key-pressed/arrow-held':
 			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-06-01"}]',
 		'day-pressed/the-required-date-read-only': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
@@ -581,13 +619,15 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<
 		'month-picked/focusing-a-day-month-held': 'months 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	},
 	years: {
+		'key-pressed/enter-held-with-shift': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
+		'cell-key-pressed/enter-held-with-shift':
+			'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/enter-held': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'key-pressed/space-held': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'key-pressed/arrow-held': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'cell-key-pressed/enter-held':
 			'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
-		'cell-key-pressed/space-held':
-			'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'cell-key-pressed/space-held': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 		'cell-key-pressed/arrow-held':
 			'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2027-05-01"}]',
 		'day-pressed/the-required-date-read-only': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
@@ -619,13 +659,17 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<
 		'month-picked/focusing-a-day-month-held': 'years 2026-05-15 in 2026-05-01 at 2026-05-01 | ignored | []',
 	},
 	'months-moving': {
+		'key-pressed/enter-held-with-shift':
+			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
+		'cell-key-pressed/enter-held-with-shift':
+			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/enter-held': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 		'key-pressed/space-held': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 		'key-pressed/arrow-held': 'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 		'cell-key-pressed/enter-held':
 			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'cell-key-pressed/space-held':
-			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
+			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 		'cell-key-pressed/arrow-held':
 			'months-moving 2026-05-15 in 2026-05-01 at 2026-07-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"months","date":"2026-07-01"}]',
 		'day-pressed/the-required-date-read-only':
@@ -678,13 +722,16 @@ export const BRN_CALENDAR_TABLE_EXTEND: Record<
 			'months-moving 2026-05-15 in 2026-05-01 at 2026-06-01 from 2026-05-01 | ignored | []',
 	},
 	'years-moving': {
+		'key-pressed/enter-held-with-shift':
+			'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
+		'cell-key-pressed/enter-held-with-shift':
+			'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
 		'key-pressed/enter-held': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 		'key-pressed/space-held': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 		'key-pressed/arrow-held': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 		'cell-key-pressed/enter-held':
 			'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
-		'cell-key-pressed/space-held':
-			'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | [{"type":"prevent-default","cause":"key"}]',
+		'cell-key-pressed/space-held': 'years-moving 2026-05-15 in 2026-05-01 at 2027-05-01 from 2026-05-01 | ignored | []',
 		'cell-key-pressed/arrow-held':
 			'years-moving 2026-05-15 in 2026-05-01 at 2028-05-01 from 2026-05-01 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-cell","view":"years","date":"2028-05-01"}]',
 		'day-pressed/the-required-date-read-only':

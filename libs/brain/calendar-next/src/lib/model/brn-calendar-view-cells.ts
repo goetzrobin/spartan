@@ -70,12 +70,13 @@ export function brnCalendarMonthCells<D>(
 	const shown = brnCalendarSupports(context, context.today);
 	const entries = Array.from({ length: dates.monthsInYear(first) }, (_, value): Entry<D> => {
 		const date = brnCalendarMonthStart(dates, dates.set(first, { month: value }));
+		const exists = dates.getMonth(date) === value;
 		return {
 			date,
 			value,
-			selected: brnCalendarSameMonth(dates, date, focused),
-			today: shown && brnCalendarSameMonth(dates, date, context.today),
-			disabled: brnCalendarMonthOutOfRange(context, date),
+			selected: exists && brnCalendarSameMonth(dates, date, focused),
+			today: exists && shown && brnCalendarSameMonth(dates, date, context.today),
+			disabled: !exists || brnCalendarMonthOutOfRange(context, date),
 		};
 	});
 	return withTabStop(entries, dates.getMonth(first));

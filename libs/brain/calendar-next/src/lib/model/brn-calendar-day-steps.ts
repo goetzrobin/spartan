@@ -170,13 +170,13 @@ function keyPressed<D, Cause>(
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
 	if (context.disabled) return brnCalendarIgnored(state);
+	if (event.repeat && (event.key === 'Enter' || event.key === ' ')) {
+		return { state, commands: [{ type: 'prevent-default', cause: event.cause }], result: 'ignored' };
+	}
 	const { dates } = context;
 	const place = brnCalendarPlace(state, context);
 	const origin = keyOrigin(state, context, event.date);
 	if (event.modifiers.length === 0 && (event.key === 'Enter' || event.key === ' ')) {
-		if (event.repeat) {
-			return { state, commands: [{ type: 'prevent-default', cause: event.cause }], result: 'ignored' };
-		}
 		if (brnCalendarDayDisabled(context, origin)) return brnCalendarIgnored(state);
 		const focused = brnCalendarReach(context, place, origin);
 		const moved = keyMoved<D, Cause>(state, context, place, event.date, focused);

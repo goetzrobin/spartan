@@ -341,8 +341,14 @@ export const BRN_CALENDAR_TABLE_BEYOND_ASKING: Record<CalendarColumn, string> = 
 		'beyond-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 on 2026-06-02 | ignored | []',
 	'month-cell-pressed/month-held-focused-day-closed':
 		'beyond-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 on 2026-06-02 | ignored | []',
-	'key-pressed/enter-held': 'beyond-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 on 2026-06-02 | ignored | []',
-	'key-pressed/space-held': 'beyond-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 on 2026-06-02 | ignored | []',
+	'key-pressed/enter-held-with-shift':
+		'beyond-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 on 2026-06-02 | ignored | [{"type":"prevent-default","cause":"key"}]',
+	'cell-key-pressed/enter-held-with-shift':
+		'beyond-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 on 2026-06-02 | ignored | []',
+	'key-pressed/enter-held':
+		'beyond-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 on 2026-06-02 | ignored | [{"type":"prevent-default","cause":"key"}]',
+	'key-pressed/space-held':
+		'beyond-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 on 2026-06-02 | ignored | [{"type":"prevent-default","cause":"key"}]',
 	'key-pressed/arrow-held':
 		'moving 2026-05-21 in 2026-05-01 from 2026-05-20 | accepted | [{"type":"prevent-default","cause":"key"},{"type":"focus-day","date":"2026-05-21","month":"2026-05-01"},{"type":"emit-focused-change","date":"2026-05-21"}]',
 	'cell-key-pressed/enter-held': 'beyond-asking 2026-05-15 in 2026-05-01 asked 2026-06-20 on 2026-06-02 | ignored | []',

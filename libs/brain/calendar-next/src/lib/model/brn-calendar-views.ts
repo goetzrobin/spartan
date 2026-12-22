@@ -250,7 +250,12 @@ export function brnCalendarMonthOptions<D>(
 	const current = dates.getMonth(first);
 	return Array.from({ length: dates.monthsInYear(first) }, (_, value) => {
 		const month = brnCalendarMonthStart(dates, dates.set(first, { month: value }));
-		return { value, month, selected: value === current, disabled: brnCalendarMonthOutOfRange(context, month) };
+		return {
+			value,
+			month,
+			selected: value === current,
+			disabled: dates.getMonth(month) !== value || brnCalendarMonthOutOfRange(context, month),
+		};
 	});
 }
 

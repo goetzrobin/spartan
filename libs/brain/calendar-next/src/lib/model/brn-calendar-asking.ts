@@ -155,7 +155,7 @@ function pending<D, Cause>(
 	const step = brnCalendarDaysStep<D, Cause>(waiting(state), event, context);
 	switch (step.result) {
 		case 'ignored': {
-			return brnCalendarIgnored(state);
+			return { state, commands: step.commands, result: 'ignored' };
 		}
 		case 'accepted': {
 			return step;

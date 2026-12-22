@@ -6,6 +6,7 @@ import {
 	brnHijriDateAdapter,
 	provideHijriDateAdapter,
 	type BrnDateAdapter,
+	type BrnDateUnits,
 } from '@spartan-ng/brain/date-time';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -21,13 +22,14 @@ import {
 	ymd,
 	type BrnTestCalendar,
 } from './brn-calendar-host.test';
-import { brnCalendarNavMonths, brnCalendarReachOf } from './model/brn-calendar-availability';
+import { brnCalendarNavMonths, brnCalendarReachOf, brnCalendarResolve } from './model/brn-calendar-availability';
 import { brnCalendarKeyMove } from './model/brn-calendar-keys';
+import type { BrnCalendarMatchers } from './model/brn-calendar-matchers';
 import type { BrnCalendarContext } from './model/brn-calendar-model';
 import { calendarContext } from './model/brn-calendar-table-fixture.test';
 import { brnCalendarMonthCells, brnCalendarYearCells } from './model/brn-calendar-view-cells';
 import { brnCalendarViewKeyTarget, brnCalendarViewStepTarget } from './model/brn-calendar-view-keys';
-import { brnCalendarYearOptions } from './model/brn-calendar-views';
+import { brnCalendarMonthOptions, brnCalendarWeeks, brnCalendarYearOptions } from './model/brn-calendar-views';
 import {
 	BRN_CALENDAR_ISO_WEEK_RULES,
 	brnCalendarWeekNumber,
@@ -112,14 +114,27 @@ describe('the months of a date adapter with a first and a last date', () => {
 	});
 
 	it('are where the page keys end on a day, as at a min and a max', () => {
-		const target = (date: Date, key: string, shift: readonly 'Shift'[] = []): string =>
-			iso(brnCalendarKeyMove(context(), key, shift, date, 'ltr')?.target ?? null);
+		const reached = (
+			date: Date,
+			key: string,
+			shift: readonly 'Shift'[] = [],
+			closed: BrnCalendarMatchers<Date> = false,
+		) => {
+			const limited = { ...context(), dateDisabled: closed };
+			const move = brnCalendarKeyMove(limited, key, shift, date, 'ltr');
+			return iso(move === null ? null : brnCalendarResolve(move.limits, move.target, move.step));
+		};
 		const middle = hijri.add(FIRST, { days: 14 });
 		const inFirstYear = hijri.add(middle, { months: 5 });
-		expect([target(middle, 'PageUp'), target(inFirstYear, 'PageUp', ['Shift'])]).toEqual([iso(FIRST), iso(FIRST)]);
+		expect([reached(middle, 'PageUp'), reached(inFirstYear, 'PageUp', ['Shift'])]).toEqual([iso(FIRST), iso(FIRST)]);
 		const late = hijri.subtract(LAST, { days: 14 });
 		const inLastYear = hijri.subtract(late, { months: 5 });
-		expect([target(late, 'PageDown'), target(inLastYear, 'PageDown', ['Shift'])]).toEqual([iso(LAST), iso(LAST)]);
+		expect([reached(late, 'PageDown'), reached(inLastYear, 'PageDown', ['Shift'])]).toEqual([iso(LAST), iso(LAST)]);
+		const weekend = { dayOfWeek: [5, 6] };
+		expect([reached(middle, 'PageUp', [], weekend), reached(late, 'PageDown', [], { dayOfWeek: [2] })]).toEqual([
+			'1924-08-03',
+			'2077-11-15',
+		]);
 	});
 
 	it('end the pages of the month view and of the year view', () => {
@@ -201,6 +216,22 @@ describe('a calendar at the first and the last date of its date adapter', () => 
 		expect(tabbable()).toHaveAttribute('data-brn-calendar-day', key);
 	});
 
+	it('does not pick again while Enter is held down with Shift or while a month is asked for', async () => {
+		const { host, update } = await shown(at(2025, 6, 15), (calendar) => {
+			calendar.month.set(at(2025, 6, 15));
+			calendar.roundTrip.set(false);
+		});
+		tabbable()?.focus();
+		await update();
+		expect(press(tabbable(), 'Enter', { repeat: true, shiftKey: true }).defaultPrevented).toBe(true);
+		next().click();
+		await update();
+		expect(host.monthChanges).toHaveLength(1);
+		expect(press(tabbable(), 'Enter', { repeat: true }).defaultPrevented).toBe(true);
+		await update();
+		expect(host.changes).toEqual([]);
+	});
+
 	it('does not pick again while Enter or Space is held down, and still moves with a held arrow', async () => {
 		const { host, update } = await shown(at(2025, 6, 15));
 		tabbable()?.focus();
@@ -257,16 +288,48 @@ describe('a calendar at the first and the last date of its date adapter', () => 
 });
 
 describe('a calendar whose date adapter begins and ends inside a month', () => {
-	it('closes the days of these months that are not supported', async () => {
-		const native = new BrnNativeDateAdapter();
-		const limited: BrnDateAdapter<Date> = Object.assign(Object.create(native), {
-			supportedDates: () => ({ first: at(2025, 8, 15), last: at(2025, 8, 20) }),
-		});
+	const native = new BrnNativeDateAdapter();
+	const held = (date: Date): Date =>
+		date < at(2025, 8, 15) ? at(2025, 8, 15) : date > at(2025, 8, 20) ? at(2025, 8, 20) : date;
+	const limited: BrnDateAdapter<Date> = Object.assign(Object.create(native), {
+		supportedDates: () => ({ first: at(2025, 8, 15), last: at(2025, 8, 20) }),
+		set: (date: Date, values: BrnDateUnits) => held(native.set(date, values)),
+	});
+	const rows = (): number | undefined => grids()[0]?.querySelectorAll('tbody tr').length;
+
+	beforeEach(() => {
 		TestBed.configureTestingModule({ providers: [{ provide: BrnDateAdapterToken, useValue: limited }] });
+	});
+
+	it('closes the days of these months that are not supported', async () => {
 		await renderCalendar((host) => host.defaultFocusedDate.set(at(2025, 8, 17)));
 		const open = days().filter((day) => !day.disabled);
 		expect(open.map(text)).toEqual(['15', '16', '17', '18', '19', '20']);
 		expect(text(tabbable())).toBe('17');
-		expect(grids()[0]?.querySelectorAll('tbody tr')).toHaveLength(2);
+		expect(rows()).toBe(2);
+	});
+
+	it('offers each month once in the month view and in the month select', () => {
+		const reach = calendarContext({
+			dates: limited,
+			today: at(2025, 8, 17),
+			...brnCalendarReachOf(limited, null, null),
+		});
+		const cells = brnCalendarMonthCells(reach, at(2025, 8, 17), at(2025, 8, 17));
+		expect(cells.filter(({ disabled }) => !disabled).map(({ value }) => value)).toEqual([7]);
+		expect(cells.filter(({ selected, today }) => selected || today).map(({ value }) => value)).toEqual([7]);
+		const options = brnCalendarMonthOptions(reach, at(2025, 8, 17));
+		expect(options.filter(({ disabled }) => !disabled).map(({ value }) => value)).toEqual([7]);
+	});
+
+	it('still fills six rows with fixed weeks, from the row of the first date', () => {
+		const reach = calendarContext({
+			dates: limited,
+			today: at(2025, 8, 17),
+			fixedWeeks: true,
+			...brnCalendarReachOf(limited, null, null),
+		});
+		const weeks = brnCalendarWeeks(reach, at(2025, 8, 17));
+		expect([weeks.length, ymd(weeks[0]?.[0])]).toEqual([6, '2025-8-10']);
 	});
 });

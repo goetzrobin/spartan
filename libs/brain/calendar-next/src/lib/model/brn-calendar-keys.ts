@@ -44,13 +44,13 @@ function homeEndEnd<D>(context: BrnCalendarContext<D>, date: D): D {
 function shiftedMonths<D>({ dates, supported }: BrnCalendarContext<D>, date: D, step: BrnCalendarSearchStep): D {
 	const target = brnCalendarShiftMonths(dates, date, step);
 	if (supported === null || !brnCalendarSameMonth(dates, target, date)) return target;
-	return step < 0 ? supported.first : supported.last;
+	return brnCalendarShiftDays(dates, step < 0 ? supported.first : supported.last, step);
 }
 
 function shiftedYears<D>({ dates, supported }: BrnCalendarContext<D>, date: D, step: BrnCalendarSearchStep): D {
 	const target = brnCalendarShiftYears(dates, date, step);
 	if (supported === null || dates.getYear(target) === dates.getYear(date) + step) return target;
-	return step < 0 ? supported.first : supported.last;
+	return brnCalendarShiftDays(dates, step < 0 ? supported.first : supported.last, step);
 }
 
 function shiftedKeyMove<D>(

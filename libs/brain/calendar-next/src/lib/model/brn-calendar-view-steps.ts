@@ -116,11 +116,10 @@ function cellKeyPressed<D, Cause>(
 	event: Extract<BrnCalendarEvent<D, Cause>, { type: 'cell-key-pressed' }>,
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
-	if (context.disabled || event.modifiers.length > 0) return brnCalendarIgnored(state);
+	if (context.disabled) return brnCalendarIgnored(state);
 	const prevented: BrnCalendarCommand<D, Cause> = { type: 'prevent-default', cause: event.cause };
-	if (event.repeat && (event.key === 'Enter' || event.key === ' ')) {
-		return { state, commands: [prevented], result: 'ignored' };
-	}
+	if (event.repeat && event.key === 'Enter') return { state, commands: [prevented], result: 'ignored' };
+	if (event.modifiers.length > 0) return brnCalendarIgnored(state);
 	const cell = brnCalendarMonthStart(context.dates, event.cell);
 	const origin = brnCalendarPickingAt(state, keyOrigin(state, context, cell));
 	const target = brnCalendarViewKeyTarget(origin, context, event.key, event.direction);
