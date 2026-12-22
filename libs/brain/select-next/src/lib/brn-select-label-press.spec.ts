@@ -113,9 +113,9 @@ describe('a real press on the label of a select', () => {
 		await until(fixture, () => expect(side()).toBe('none'));
 	});
 
-	it('opens anchored to the trigger for a finger, as a tap on the trigger does', async () => {
+	it.each(['label', 'trigger'])('opens anchored to the trigger for a finger on the %s', async (id) => {
 		const fixture = await render();
-		await tap(fixture, get('label'));
+		await tap(fixture, get(id));
 		await opened(fixture);
 		await until(fixture, () => expect(['top', 'bottom']).toContain(side()));
 	});
@@ -130,7 +130,7 @@ describe('a real press on the label of a select', () => {
 		expect(fixture.componentInstance.reports.map(([open]) => open)).toEqual([true, false]);
 	});
 
-	it('closes and opens a non-modal select again, as Base UI does', async () => {
+	it('closes and opens a non-modal select again [selng-22]', async () => {
 		const fixture = await render(false);
 		await click(fixture, get('label'));
 		await opened(fixture);
