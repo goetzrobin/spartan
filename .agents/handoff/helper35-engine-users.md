@@ -75,7 +75,16 @@ A component that names nothing gets sloppy for both (`utils/popups/interactions/
   `touching` rows of idle, down, released and canceled, from `touch=t(a)` to `touch=t(-)`.
 
 The `outsidePress` setting is read in the runner (`brnRegisteredPressPolicy`): the app first, then the component,
-then "drag". Still to do: each component names its policy, and the helm popover forwards the input.
+then "drag".
+
+### Next unit, in this order
+
+1. Open: `'by-backdrop'` means two things, "the component named it" and "nobody named anything"
+   (`brn-popover-behavior.ts:76`, `brnRegisteredPressPolicy`). Make them two values. No component names it today.
+2. Each component names its policy from the table above, with a migration row where a touch user sees a change.
+   "drag" leaves the union with the last one.
+3. The helm popover forwards `outsidePress`.
+4. A Playwright test that presses a real scrollbar beside an overlay under "sloppy".
 
 ## Triggers with a `disabled` input
 
