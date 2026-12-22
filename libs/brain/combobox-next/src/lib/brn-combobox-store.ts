@@ -1,4 +1,13 @@
-import { DestroyRef, Injectable, type Provider, computed, inject, untracked } from '@angular/core';
+import {
+	DestroyRef,
+	Injectable,
+	Injector,
+	type Provider,
+	afterNextRender,
+	computed,
+	inject,
+	untracked,
+} from '@angular/core';
 import type { BrnPressInput } from '@spartan-ng/brain/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import { type BrnFilterModality } from '@spartan-ng/brain/filter-next';
@@ -10,15 +19,10 @@ import {
 	type BrnFormControlSettle,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_FINAL_FOCUS_TRIGGER, BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
-import {
-	type BrnSelectedValue,
-	brnSelectStringLabel,
-	brnSelectStringValue,
-	brnSelectValues,
-} from '@spartan-ng/brain/select-next';
+import { type BrnSelectedValue, brnSelectValues } from '@spartan-ng/brain/select-next';
+import { brnComboboxContextOf } from './brn-combobox-context';
 import { type BrnComboboxTextField, brnComboboxIsTextField } from './brn-combobox-keys';
-import { brnComboboxMatch, brnComboboxTextEquals } from './brn-combobox-matching';
-import { BRN_COMBOBOX_OPTIONS, type BrnComboboxOptions, brnComboboxEqualityOf } from './brn-combobox-options';
+import { BRN_COMBOBOX_OPTIONS, type BrnComboboxOptions } from './brn-combobox-options';
 import {
 	type BrnComboboxItemRef,
 	type BrnComboboxProgramCommand,
@@ -37,7 +41,7 @@ import {
 	brnComboboxItemVisible,
 	brnComboboxListEmpty,
 } from './model/brn-combobox-derived';
-import { brnComboboxCollectionLabel, brnComboboxCollectionValues } from './model/brn-combobox-items';
+import { brnComboboxCollectionValues } from './model/brn-combobox-items';
 import {
 	BRN_COMBOBOX_PASSED,
 	type BrnComboboxContext,
@@ -63,6 +67,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	public readonly popover = inject(BrnPopover);
 	public readonly control = inject(BRN_FORM_CONTROL);
 	private readonly _options = inject(BRN_COMBOBOX_OPTIONS);
+	private readonly _injector = inject(Injector);
 	private readonly _collection = computed(() => brnComboboxCollectionValues(this._options.items()));
 	private readonly _target: BrnComboboxRunTarget = {
 		propose: (value, reason, cause) => {
@@ -82,6 +87,9 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		chip: (index) => this.chips()[index] ?? null,
 		keepMounted: (keep) => {
 			this.popover.behaviorKeepChanged(keep);
+		},
+		awaitItemsRender: () => {
+			afterNextRender(() => this.send({ type: 'added-items-rendered' }), { injector: this._injector });
 		},
 		renameTriggers: () => {
 			this._options.renameTriggers();
@@ -150,31 +158,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	}
 
 	public context(): BrnComboboxContext<Item, unknown> {
-		const options: BrnComboboxOptions = this._options;
-		const equal = brnComboboxEqualityOf(options.isItemEqualToValue());
-		const matching = options.matching();
-		return {
-			disabled: this.control.disabled(),
-			readOnly: this.control.readonly(),
-			autoHighlight: options.autoHighlight(),
-			highlightItemOnHover: options.highlightItemOnHover(),
-			keepHighlight: options.keepHighlight(),
-			loopFocus: options.loopFocus(),
-			openOnInputClick: options.openOnInputClick(),
-			inputValueGiven: options.inputValue() !== undefined,
-			inputValueSeeded: (options.inputValue() ?? options.defaultInputValue()) !== undefined,
-			limit: options.items() === null ? null : options.limit(),
-			normalizeQuery: (text) => text.trim(),
-			textEquals: brnComboboxTextEquals,
-			match: (entries, query) => brnComboboxMatch(entries, query, matching),
-			isItemEqualToValue: equal,
-			itemToStringLabel: (value) =>
-				brnComboboxCollectionLabel(options.items(), value, equal, () =>
-					brnSelectStringLabel(value, options.itemToStringLabel()),
-				),
-			itemToStringValue: (value) => brnSelectStringValue(value, options.itemToStringValue()),
-			collection: this._collection(),
-		};
+		return brnComboboxContextOf(this._options, this.control, this._collection());
 	}
 
 	public input(): BrnComboboxTextField | null {

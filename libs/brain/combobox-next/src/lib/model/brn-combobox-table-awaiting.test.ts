@@ -107,6 +107,7 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'chip-key-pressed/read-only': 'same | - | -',
 		'list-rendered': 'open "Banana" value=Banana [] list-rendered pointer awaiting-items=none | - | -',
 		'list-removed': 'same | - | -',
+		'added-items-rendered': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [] close-query="" | - | -',

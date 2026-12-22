@@ -11,8 +11,7 @@ function brnComboboxMembersConfig(): BrnFormControlMembersConfig {
 	const options = inject(BRN_COMBOBOX_OPTIONS);
 	const target = (): HTMLElement | null => {
 		const store = injector.get(BrnComboboxStore);
-		const placement = untracked(store.inputInsidePopup) ? 'in-popup' : 'beside-trigger';
-		return brnComboboxFocusElement(brnComboboxFocusTargetOf(placement), store);
+		return brnComboboxFocusElement(brnComboboxFocusTargetOf(untracked(store.state)), store);
 	};
 	return {
 		formValue: () => {

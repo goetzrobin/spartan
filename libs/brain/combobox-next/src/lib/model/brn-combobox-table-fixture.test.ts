@@ -34,7 +34,11 @@ export type Row =
 	| 'open/multiple'
 	| 'open/multiple-picking'
 	| 'closing/proposing'
-	| 'closing/arrow-opening';
+	| 'closing/arrow-opening'
+	| 'closed/list-rendered'
+	| 'open/list-rendered'
+	| 'closing/list-rendered'
+	| 'closed/awaiting-autofill';
 
 function contains(entries: readonly Entry[], query: string): BrnFilterResult<Key> {
 	const lower = query.toLocaleLowerCase();
@@ -114,6 +118,7 @@ const ARROW_DOWN: Event = {
 	cause: 'key',
 };
 
+const LIST_RENDERED: Event = { type: 'list-rendered' };
 const ENTER: Event = { ...ARROW_DOWN, press: { ...ARROW_DOWN.press, key: 'Enter' } };
 
 const open = opened(single('Banana'));
@@ -143,6 +148,13 @@ export const starts: Record<Row, State> = {
 	closing: after(open, [{ type: 'popup-closed' }]),
 	'closing/proposing': after(open, [{ type: 'item-pressed', key: 'c', cause: 'click' }, { type: 'popup-closed' }]),
 	'closing/arrow-opening': after(open, [{ type: 'popup-closed' }, ARROW_DOWN]),
+	'closed/list-rendered': after(listed(single('Banana')), [LIST_RENDERED]),
+	'open/list-rendered': after(open, [LIST_RENDERED]),
+	'closing/list-rendered': after(open, [LIST_RENDERED, { type: 'popup-closed' }]),
+	'closed/awaiting-autofill': after(listed(single('Banana')), [
+		LIST_RENDERED,
+		{ type: 'hidden-input-autofilled', value: 'elderberry', cause: 'input' },
+	]),
 	destroyed: { kind: 'destroyed' },
 };
 
@@ -171,7 +183,7 @@ export function describeState(state: State): string {
 	if (state.inputMode !== 'mirrors-label') parts.push(state.inputMode);
 	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
 	if (state.mount === 'forced') parts.push('forced');
-	if (state.list === 'rendered') parts.push('list-rendered');
+	if (state.list !== 'absent') parts.push(`list-${state.list}`);
 	if (state.autofill.kind === 'awaiting') parts.push(`autofill="${state.autofill.value}"`);
 	switch (state.kind) {
 		case 'closed': {
@@ -222,6 +234,9 @@ export function describeCommand(command: Command): string {
 		case 'keep-mounted': {
 			return `keep mounted ${command.keep}`;
 		}
+		case 'await-items-render': {
+			return 'await items render';
+		}
 		case 'forward-focus': {
 			return `forward focus ${command.to}`;
 		}
@@ -255,6 +270,8 @@ export function describeResult(result: Step['result']): string {
 }
 
 export function rowOf(state: State): Row {
+	if (state.kind === 'closed' && state.autofill.kind === 'awaiting') return 'closed/awaiting-autofill';
+	if (state.kind !== 'destroyed' && state.list === 'rendered') return `${state.kind}/list-rendered`;
 	if (state.kind === 'open' && state.pick.kind === 'clicking') return 'open/picking';
 	if (state.kind === 'open' && state.value.kind === 'multiple') {
 		return state.pending.kind === 'proposed' ? 'open/multiple-picking' : 'open/multiple';

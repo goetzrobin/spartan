@@ -215,6 +215,7 @@ export const columns = {
 	'chip-key-pressed/read-only': sent(chipPressed('ArrowLeft'), { readOnly: true }),
 	'list-rendered': sent({ type: 'list-rendered' }),
 	'list-removed': sent({ type: 'list-removed' }),
+	'added-items-rendered': sent({ type: 'added-items-rendered' }),
 	'popup-opened': sent({ type: 'popup-opened', modality: 'pointer' }),
 	'popup-opened/keyboard': sent({ type: 'popup-opened', modality: 'keyboard' }),
 	'popup-closed': sent({ type: 'popup-closed' }),

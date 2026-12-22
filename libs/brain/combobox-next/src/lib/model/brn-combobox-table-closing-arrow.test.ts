@@ -124,6 +124,7 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'list-rendered':
 			'closing "Banana" value=Banana [a b*@1/none c d] list-rendered close-query="" opening=first | - | -',
 		'list-removed': 'same | - | -',
+		'added-items-rendered': 'same | - | -',
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] keyboard | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',

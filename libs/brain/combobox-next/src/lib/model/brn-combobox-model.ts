@@ -100,7 +100,7 @@ export type BrnComboboxPending<Value> =
 			readonly written: BrnSelectedValue<Value>;
 	  };
 
-export type BrnComboboxListPresence = 'absent' | 'rendered';
+export type BrnComboboxListPresence = 'absent' | 'rendering' | 'rendered';
 
 export interface BrnComboboxBase<Key, Value> {
 	readonly entries: readonly BrnComboboxEntry<Key, Value>[];
@@ -238,6 +238,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	  }
 	| { readonly type: 'list-rendered' }
 	| { readonly type: 'list-removed' }
+	| { readonly type: 'added-items-rendered' }
 	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality }
 	| { readonly type: 'popup-closed' }
 	| { readonly type: 'popup-hidden' }
@@ -270,6 +271,7 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 	| { readonly type: 'focus-input' }
 	| { readonly type: 'focus-chip'; readonly index: number }
 	| { readonly type: 'rename-triggers' }
+	| { readonly type: 'await-items-render' }
 	| { readonly type: 'keep-mounted'; readonly keep: boolean }
 	| { readonly type: 'forward-focus'; readonly to: BrnComboboxFocusTarget };
 

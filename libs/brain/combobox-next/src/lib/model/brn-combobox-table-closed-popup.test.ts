@@ -110,6 +110,7 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'chip-key-pressed/read-only': 'same | - | -',
 		'list-rendered': 'closed "" value=Banana [a b c d] hidden-in-popup in-popup list-rendered | - | -',
 		'list-removed': 'same | - | -',
+		'added-items-rendered': 'same | - | -',
 		'popup-opened':
 			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup pointer | - | report b@1 none, scroll b',
 		'popup-opened/keyboard':

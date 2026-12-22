@@ -31,6 +31,7 @@ export interface BrnComboboxRunTarget {
 	chip(index: number): HTMLElement | null;
 	renameTriggers(): void;
 	keepMounted(keep: boolean): void;
+	awaitItemsRender(): void;
 	send(event: BrnComboboxProgramEvent): void;
 }
 
@@ -90,6 +91,10 @@ export function brnRunComboboxCommand(command: BrnComboboxProgramCommand, target
 		}
 		case 'focus-chip': {
 			target.chip(command.index)?.focus();
+			return;
+		}
+		case 'await-items-render': {
+			target.awaitItemsRender();
 			return;
 		}
 		case 'forward-focus': {

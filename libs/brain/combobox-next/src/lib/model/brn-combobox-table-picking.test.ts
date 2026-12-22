@@ -119,6 +119,7 @@ export const PICKING_ROWS: Record<'open/picking', Record<ColumnName, string>> = 
 		'chip-key-pressed/read-only': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'list-rendered': 'open "Banana" value=Banana [a b*@1/none c d] list-rendered pointer | - | -',
 		'list-removed': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
+		'added-items-rendered': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',

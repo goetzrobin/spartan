@@ -40,9 +40,12 @@ function typedInput(event: Event): boolean {
 	return event.inputType !== '' && event.inputType !== 'insertReplacementText';
 }
 
+function injectInputPlacement(): BrnComboboxInputPlacement {
+	return inject(BRN_COMBOBOX_IN_POPUP, { optional: true }) === null ? 'beside-trigger' : 'in-popup';
+}
+
 function brnComboboxInputField(): BrnFieldRef | null {
-	if (inject(BRN_COMBOBOX_IN_POPUP, { optional: true }) !== null) return null;
-	return inject(BRN_FIELD, { optional: true, skipSelf: true });
+	return injectInputPlacement() === 'in-popup' ? null : inject(BRN_FIELD, { optional: true, skipSelf: true });
 }
 
 @Directive({
@@ -104,8 +107,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 	protected readonly _store = inject(BrnComboboxStore);
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _chips = inject(BrnComboboxChips, { optional: true });
-	private readonly _placement: BrnComboboxInputPlacement =
-		inject(BRN_COMBOBOX_IN_POPUP, { optional: true }) === null ? 'beside-trigger' : 'in-popup';
+	private readonly _placement = injectInputPlacement();
 	private readonly _element: BrnComboboxTextField = inject<ElementRef<BrnComboboxTextField>>(ElementRef).nativeElement;
 	protected readonly _plain = this._element.tagName === 'INPUT';
 	protected readonly _aria = computed(() => this._plain || this._popover.isOpen());
