@@ -66,6 +66,8 @@ export * from './lib/model/brn-drawer-snap-points';
 export * from './lib/model/brn-drawer-steps';
 export * from './lib/model/brn-drawer-swipe-area';
 export * from './lib/model/brn-drawer-swipe-area-derived';
+export type { BrnDrawerSwipeAreasState } from './lib/model/brn-drawer-swipe-areas';
+export type { BrnDrawerSwipeDriver } from './lib/model/brn-drawer-swipe-driver';
 
 export const BrnDrawerImports = [
 	BrnDrawer,
