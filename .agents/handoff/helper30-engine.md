@@ -254,12 +254,13 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
 30. From helper32: the note of popover trace ngp-24 gives a wrong reason. An output can still emit from
     `ngOnDestroy` (ng-primitives does), so staying silent there is our choice, not NG0953. Check it with a
     small test, then correct the note.
-31. The hover card's follow-up of root-102. 5a0a7a8e2 took back a leave by FOCUS, which Base UI does not
-    (`useFocus` closes on a 0 ms timer). The commit after it undoes that and takes back a leave by the
-    POINTER from the nested overlay (new state `leaving` with `returnsTo: 'nested'`, command
-    `track-nested-return`). Still to come: browser tests, review, gate. Left open: the outer popup starts its
-    own close delay with the pointer's leave, Base UI waits for its child to close; a pointer that came from
-    the trigger side goes through `crossing` and is not awaited.
+31. The hover card's follow-up of root-102. Every leave by the POINTER now waits for the pointer on a nested
+    overlay until the close delay ends (`leaving` with `returnsTo: 'nested'`, commands `track-nested-return`
+    and `stop-nested-return`, derived in `brnReturnSettled`). A leave by focus, a release by the parent and a
+    leave of a pin do not wait. Its first two versions (5a0a7a8e2, 732e4bc9d) were wrong or too narrow, see
+    the reviews. Still to come: browser tests, review, gate. Left open: the outer popup starts its own close
+    delay with the pointer's leave, Base UI waits for its child to close, so an inner delay that is longer
+    than the outer one still closes both when the outer delay ends.
 
 ## Gotchas
 

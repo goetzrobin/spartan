@@ -37,6 +37,8 @@ export type BrnInputSource =
 
 export type BrnHoverSource = { kind: 'trigger'; trigger: BrnTriggerId } | { kind: 'popup' };
 
+export type BrnNestedOrigin = BrnHoverSource | { kind: 'page' };
+
 export type BrnCloseCause = 'hover-ended' | 'dismissed';
 
 export type BrnCloseEnd = 'closed' | 'suspended';
@@ -221,7 +223,7 @@ export type BrnPopoverEvent =
 	| { type: 'popup-press' }
 	| { type: 'popup-opener-press' }
 	| ({ type: 'hover-cross' } & BrnHoverCrossing)
-	| { type: 'hover-nested'; from: BrnHoverSource }
+	| { type: 'hover-nested'; from: BrnNestedOrigin }
 	| { type: 'hover-aim'; zone: BrnCrossingAim; side: BrnSide; sample: BrnAimSample }
 	| ({ type: 'hover-leave'; closeDelay: BrnMs; from: BrnHoverSource } & (
 			{ via: 'hover' } | { via: 'focus'; to: BrnFocusDestination }

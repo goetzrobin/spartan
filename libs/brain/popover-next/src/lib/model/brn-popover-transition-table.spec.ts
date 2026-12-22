@@ -208,6 +208,7 @@ const leave: EventOf<'hover-leave'> = {
 	from: { kind: 'popup' },
 	via: 'hover',
 };
+const abandoned: EventOf<'trigger-abandoned'> = { type: 'trigger-abandoned', trigger: T1, closeDelay: brnMs(0) };
 const popupPress: EventOf<'popup-press'> = { type: 'popup-press' };
 const openerPress: EventOf<'popup-opener-press'> = { type: 'popup-opener-press' };
 const keepsHover: BrnPopoverContext = { ...free, popupPress: 'keeps-hover' };
@@ -279,8 +280,8 @@ const starts: { readonly [Key in Row]: Start } = {
 		state: nextBrnPopoverState(heldStart().state, openerPress, { ...heldControlled, popupPress: 'keeps-hover' }).state,
 	},
 	'open/hovering/interacted/patient': after(keepsHover, enter, hoverOpen, patientClick, openerPress),
-	'open/hovering/leaving/following': after(free, enter, hoverOpen, leave),
-	'open/hovering/leaving/nested': after(free, enter, hoverOpen, nested, leave),
+	'open/hovering/leaving/following': after(free, enter, hoverOpen, abandoned),
+	'open/hovering/leaving/nested': after(free, enter, hoverOpen, leave),
 	'open/hovering/leaving/following/sibling-open': after(free, enter, hoverOpen, siblingDelayed),
 	'open/hovering/leaving/pinned-by-program/sibling-open': after(free, programOpen, siblingDelayed),
 	'open/hovering/leaving/pinned-by-trigger-press/sibling-open': after(free, press, siblingDelayed),
@@ -1120,7 +1121,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-opener-press/keeps-hover': ['open/hovering/interacted/impatient'],
 		'hover-cross': ['open/hovering/crossing/impatient/trough', 'track-hover-exit'],
 		'hover-nested': ['open/hovering/nested/impatient', 'track-nested-exit'],
-		'hover-leave': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
+		'hover-leave': ['open/hovering/leaving/nested', 'cancel-timer', 'start-timer', 'track-nested-return'],
 		'hover-leave/focus-trigger': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
 		'hover-leave/focus-elsewhere': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
 		'hover-leave/focus-trigger/dismisses': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
@@ -1441,7 +1442,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-opener-press/keeps-hover': ['open/hovering/interacted/held'],
 		'hover-cross': ['open/hovering/crossing/held/trough', 'track-hover-exit'],
 		'hover-nested': ['open/hovering/nested/held', 'track-nested-exit'],
-		'hover-leave': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
+		'hover-leave': ['open/hovering/leaving/nested', 'cancel-timer', 'start-timer', 'track-nested-return'],
 		'hover-leave/focus-trigger': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
 		'hover-leave/focus-elsewhere': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
 		'hover-leave/focus-trigger/dismisses': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
@@ -1839,7 +1840,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-opener-press/keeps-hover': ['open/hovering/interacted/patient'],
 		'hover-cross': ['open/hovering/crossing/patient/trough', 'track-hover-exit'],
 		'hover-nested': ['open/hovering/nested/patient', 'track-nested-exit'],
-		'hover-leave': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
+		'hover-leave': ['open/hovering/leaving/nested', 'cancel-timer', 'start-timer', 'track-nested-return'],
 		'hover-leave/focus-trigger': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
 		'hover-leave/focus-elsewhere': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
 		'hover-leave/focus-trigger/dismisses': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer'],
@@ -2384,7 +2385,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-opener-press/keeps-hover': ['open/hovering/interacted/impatient', 'stop-hover-exit-tracking'],
 		'hover-cross': ['open/hovering/crossing/impatient/trough', 'track-hover-exit'],
 		'hover-nested': ['open/hovering/nested/impatient', 'track-nested-exit'],
-		'hover-leave': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer', 'stop-hover-exit-tracking'],
+		'hover-leave': [
+			'open/hovering/leaving/nested',
+			'cancel-timer',
+			'start-timer',
+			'stop-hover-exit-tracking',
+			'track-nested-return',
+		],
 		'hover-leave/focus-trigger': [
 			'open/hovering/leaving/following',
 			'cancel-timer',
@@ -2508,16 +2515,18 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-aim/triangle': ['open/hovering/crossing/impatient/triangle', 'start-timer'],
 		'hover-aim/triangle/slow': ['open/hovering/crossing/impatient/triangle', 'start-timer'],
 		'hover-aim/reversed': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-aim/triangle/reversed': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-aim/onward': ['open/hovering/crossing/impatient/trough'],
 		'timer-elapsed/hover-intent': ['open/hovering/crossing/impatient/trough'],
@@ -3012,33 +3021,37 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-aim': ['open/hovering/crossing/impatient/trough', 'cancel-timer'],
 		'hover-aim/triangle': ['open/hovering/crossing/impatient/triangle', 'start-timer'],
 		'hover-aim/triangle/slow': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'cancel-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-aim/reversed': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'cancel-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-aim/triangle/reversed': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'cancel-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-aim/onward': ['open/hovering/crossing/impatient/trough', 'cancel-timer'],
 		'hover-leave': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'cancel-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-leave/focus-trigger': [
 			'open/hovering/leaving/following',
@@ -3086,11 +3099,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'timer-elapsed': ['open/hovering/crossing/impatient/triangle'],
 		'timer-elapsed/patient-click': ['open/hovering/crossing/patient/triangle'],
 		'timer-elapsed/hover-intent': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'cancel-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'timer-elapsed/area-release': ['open/hovering/crossing/impatient/triangle'],
 		'trigger-disabled': [
@@ -3436,7 +3450,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-opener-press/keeps-hover': ['open/hovering/interacted/held', 'stop-hover-exit-tracking'],
 		'hover-cross': ['open/hovering/crossing/held/trough', 'track-hover-exit'],
 		'hover-nested': ['open/hovering/nested/held', 'track-nested-exit'],
-		'hover-leave': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer', 'stop-hover-exit-tracking'],
+		'hover-leave': [
+			'open/hovering/leaving/nested',
+			'cancel-timer',
+			'start-timer',
+			'stop-hover-exit-tracking',
+			'track-nested-return',
+		],
 		'hover-leave/focus-trigger': [
 			'open/hovering/leaving/following',
 			'cancel-timer',
@@ -3496,16 +3516,18 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-aim/triangle': ['open/hovering/crossing/held/triangle', 'start-timer'],
 		'hover-aim/triangle/slow': ['open/hovering/crossing/held/triangle', 'start-timer'],
 		'hover-aim/reversed': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-aim/triangle/reversed': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-aim/onward': ['open/hovering/crossing/held/trough'],
 		'timer-elapsed/hover-intent': ['open/hovering/crossing/held/trough'],
@@ -3693,33 +3715,37 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-aim': ['open/hovering/crossing/held/trough', 'cancel-timer'],
 		'hover-aim/triangle': ['open/hovering/crossing/held/triangle', 'start-timer'],
 		'hover-aim/triangle/slow': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'cancel-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-aim/reversed': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'cancel-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-aim/triangle/reversed': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'cancel-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-aim/onward': ['open/hovering/crossing/held/trough', 'cancel-timer'],
 		'hover-leave': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'cancel-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-leave/focus-trigger': [
 			'open/hovering/leaving/following',
@@ -3747,11 +3773,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'timer-elapsed': ['open/hovering/crossing/held/triangle'],
 		'timer-elapsed/patient-click': ['open/hovering/crossing/held/triangle'],
 		'timer-elapsed/hover-intent': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'cancel-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'timer-elapsed/area-release': ['open/hovering/crossing/held/triangle'],
 		'trigger-disabled': ['open/hovering/crossing/held/triangle'],
@@ -4192,7 +4219,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-opener-press/keeps-hover': ['open/hovering/interacted/patient', 'stop-hover-exit-tracking'],
 		'hover-cross': ['open/hovering/crossing/patient/trough', 'track-hover-exit'],
 		'hover-nested': ['open/hovering/nested/patient', 'track-nested-exit'],
-		'hover-leave': ['open/hovering/leaving/following', 'cancel-timer', 'start-timer', 'stop-hover-exit-tracking'],
+		'hover-leave': [
+			'open/hovering/leaving/nested',
+			'cancel-timer',
+			'start-timer',
+			'stop-hover-exit-tracking',
+			'track-nested-return',
+		],
 		'hover-leave/focus-trigger': [
 			'open/hovering/leaving/following',
 			'cancel-timer',
@@ -4316,16 +4349,18 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-aim/triangle': ['open/hovering/crossing/patient/triangle', 'start-timer'],
 		'hover-aim/triangle/slow': ['open/hovering/crossing/patient/triangle', 'start-timer'],
 		'hover-aim/reversed': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-aim/triangle/reversed': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-aim/onward': ['open/hovering/crossing/patient/trough'],
 		'timer-elapsed/hover-intent': ['open/hovering/crossing/patient/trough'],
@@ -4822,33 +4857,37 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-aim': ['open/hovering/crossing/patient/trough', 'cancel-timer'],
 		'hover-aim/triangle': ['open/hovering/crossing/patient/triangle', 'start-timer'],
 		'hover-aim/triangle/slow': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'cancel-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-aim/reversed': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'cancel-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-aim/triangle/reversed': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'cancel-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-aim/onward': ['open/hovering/crossing/patient/trough', 'cancel-timer'],
 		'hover-leave': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'cancel-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'hover-leave/focus-trigger': [
 			'open/hovering/leaving/following',
@@ -4896,11 +4935,12 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'timer-elapsed': ['open/hovering/crossing/patient/triangle'],
 		'timer-elapsed/patient-click': ['open/hovering/crossing/patient/triangle'],
 		'timer-elapsed/hover-intent': [
-			'open/hovering/leaving/following',
+			'open/hovering/leaving/nested',
 			'cancel-timer',
 			'start-timer',
 			'cancel-timer',
 			'stop-hover-exit-tracking',
+			'track-nested-return',
 		],
 		'timer-elapsed/area-release': ['open/hovering/crossing/patient/triangle'],
 		'trigger-disabled': [
@@ -5458,7 +5498,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-opener-press/keeps-hover': ['open/hovering/interacted/impatient', 'stop-hover-exit-tracking'],
 		'hover-cross': ['open/hovering/crossing/impatient/trough', 'track-hover-exit'],
 		'hover-nested': ['open/hovering/nested/impatient'],
-		'hover-leave': ['open/hovering/leaving/nested', 'cancel-timer', 'start-timer', 'track-nested-return'],
+		'hover-leave': [
+			'open/hovering/leaving/nested',
+			'cancel-timer',
+			'start-timer',
+			'stop-hover-exit-tracking',
+			'track-nested-return',
+		],
 		'hover-leave/focus-trigger': [
 			'open/hovering/leaving/following',
 			'cancel-timer',
@@ -5823,7 +5869,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-opener-press/keeps-hover': ['open/hovering/interacted/held', 'stop-hover-exit-tracking'],
 		'hover-cross': ['open/hovering/crossing/held/trough', 'track-hover-exit'],
 		'hover-nested': ['open/hovering/nested/held'],
-		'hover-leave': ['open/hovering/leaving/nested', 'cancel-timer', 'start-timer', 'track-nested-return'],
+		'hover-leave': [
+			'open/hovering/leaving/nested',
+			'cancel-timer',
+			'start-timer',
+			'stop-hover-exit-tracking',
+			'track-nested-return',
+		],
 		'hover-leave/focus-trigger': [
 			'open/hovering/leaving/following',
 			'cancel-timer',
@@ -6273,7 +6325,13 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'popup-opener-press/keeps-hover': ['open/hovering/interacted/patient', 'stop-hover-exit-tracking'],
 		'hover-cross': ['open/hovering/crossing/patient/trough', 'track-hover-exit'],
 		'hover-nested': ['open/hovering/nested/patient'],
-		'hover-leave': ['open/hovering/leaving/nested', 'cancel-timer', 'start-timer', 'track-nested-return'],
+		'hover-leave': [
+			'open/hovering/leaving/nested',
+			'cancel-timer',
+			'start-timer',
+			'stop-hover-exit-tracking',
+			'track-nested-return',
+		],
 		'hover-leave/focus-trigger': [
 			'open/hovering/leaving/following',
 			'cancel-timer',
@@ -8195,7 +8253,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 		],
 		'trigger-press/held': [
 			'open/pinned/early-click/free/none/untracked',
@@ -8203,7 +8261,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 		],
 		'trigger-press/closes': [
 			'closing/dismissed',
@@ -8212,7 +8270,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'trigger-press/ignored': ['open/hovering/leaving/nested'],
@@ -8225,7 +8283,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'parent-item-press': [
@@ -8235,7 +8293,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'anchor-pressed': ['open/hovering/leaving/nested', 'remember-pressed'],
@@ -8247,7 +8305,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'press-released-inside': ['open/hovering/leaving/nested'],
@@ -8259,7 +8317,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'outside-press/control': [
@@ -8270,7 +8328,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'outside-press/added': [
@@ -8281,7 +8339,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'outside-press/added/ignored': ['open/hovering/leaving/nested'],
@@ -8293,7 +8351,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'close-requested': [
@@ -8304,7 +8362,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'close-requested/not-cancelable': [
@@ -8315,7 +8373,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'close-press': [
@@ -8326,7 +8384,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'close-press/list-navigation': [
@@ -8337,7 +8395,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'close-press/item-press': [
@@ -8348,7 +8406,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'swipe-dismiss': [
@@ -8359,7 +8417,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'swipe-open': ['open/hovering/leaving/nested'],
@@ -8373,7 +8431,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'focus-guard/after-popup/kept': ['open/hovering/leaving/nested', 'focus'],
@@ -8388,7 +8446,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'trigger-focus': ['open/hovering/leaving/nested'],
@@ -8401,7 +8459,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'owner-gone': [
@@ -8411,7 +8469,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'origin-removed': ['open/hovering/leaving/nested'],
@@ -8422,7 +8480,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'trigger-removed/follow': ['open/hovering/leaving/nested', 'owner-changed/unowned-open'],
@@ -8436,7 +8494,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'start-positioning',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/moved',
 		],
 		'program-close': [
@@ -8447,7 +8505,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'owner-open': ['open/hovering/leaving/nested'],
@@ -8460,7 +8518,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'open-input': [
@@ -8471,7 +8529,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'open-input-initial': ['open/hovering/leaving/nested'],
@@ -8484,7 +8542,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'suspended-input': [
@@ -8496,7 +8554,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'report-after-render',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'suspended-input/parent-closed': [
@@ -8507,7 +8565,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'suspended-input/off/open': ['open/hovering/leaving/nested'],
@@ -8521,7 +8579,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'enter-finished': ['open/hovering/leaving/nested', 'emit-change-complete'],
 		'exit-finished': ['open/hovering/leaving/nested'],
 		'close-parts-changed': ['open/hovering/leaving/nested'],
-		'hover-enter': ['open/hovering/impatient', 'cancel-timer', 'start-timer', 'stop-hover-exit-tracking'],
+		'hover-enter': ['open/hovering/impatient', 'cancel-timer', 'start-timer', 'stop-nested-return'],
 		'hover-move': ['open/hovering/leaving/nested'],
 		'popup-press': [
 			'open/pinned/popup-press/free/none/untracked',
@@ -8529,7 +8587,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 		],
 		'popup-press/keeps-hover': ['open/hovering/leaving/nested'],
 		'popup-opener-press': [
@@ -8538,19 +8596,15 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 		],
 		'popup-opener-press/keeps-hover': ['open/hovering/leaving/nested'],
 		'hover-cross': ['open/hovering/leaving/nested'],
 		'hover-nested': ['open/hovering/nested/impatient', 'cancel-timer', 'start-timer', 'track-nested-exit'],
 		'hover-leave': ['open/hovering/leaving/nested', 'cancel-timer'],
-		'hover-leave/focus-trigger': ['open/hovering/leaving/following', 'cancel-timer', 'stop-hover-exit-tracking'],
-		'hover-leave/focus-elsewhere': ['open/hovering/leaving/following', 'cancel-timer', 'stop-hover-exit-tracking'],
-		'hover-leave/focus-trigger/dismisses': [
-			'open/hovering/leaving/following',
-			'cancel-timer',
-			'stop-hover-exit-tracking',
-		],
+		'hover-leave/focus-trigger': ['open/hovering/leaving/following', 'cancel-timer', 'stop-nested-return'],
+		'hover-leave/focus-elsewhere': ['open/hovering/leaving/following', 'cancel-timer', 'stop-nested-return'],
+		'hover-leave/focus-trigger/dismisses': ['open/hovering/leaving/following', 'cancel-timer', 'stop-nested-return'],
 		'hover-leave/focus-disabled-trigger/dismisses': [
 			'closing/dismissed',
 			'leave-tree',
@@ -8558,7 +8612,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'hover-leave/focus-elsewhere/dismisses': [
@@ -8568,7 +8622,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'timer-elapsed': ['open/hovering/leaving/nested'],
@@ -8580,7 +8634,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		dismiss: [
@@ -8590,7 +8644,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'dismiss/sibling-open': [
@@ -8600,10 +8654,10 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
-		'parent-released': ['open/hovering/leaving/nested', 'cancel-timer'],
+		'parent-released': ['open/hovering/leaving/following', 'cancel-timer', 'stop-nested-return'],
 		'parent-released/now': [
 			'closing/hover-ended',
 			'leave-tree',
@@ -8611,7 +8665,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'program-unmount': ['open/hovering/leaving/nested'],
@@ -8623,7 +8677,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'content-replaced': ['open/hovering/leaving/nested', 'remount-view', 'start-positioning'],
@@ -8649,7 +8703,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'unmount-view',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closed',
 		],
 		'hover-aim': ['open/hovering/leaving/nested'],
@@ -8660,11 +8714,11 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'hover-aim/onward': ['open/hovering/leaving/nested'],
 		'timer-elapsed/hover-intent': ['open/hovering/leaving/nested'],
 		'timer-elapsed/area-release': ['open/hovering/leaving/nested'],
-		'trigger-unhighlighted': ['open/hovering/leaving/nested', 'cancel-timer'],
+		'trigger-unhighlighted': ['open/hovering/leaving/following', 'cancel-timer', 'stop-nested-return'],
 		'trigger-unhighlighted/other-trigger': ['open/hovering/leaving/nested'],
-		'trigger-unhighlighted/sibling': ['open/hovering/leaving/nested'],
+		'trigger-unhighlighted/sibling': ['open/hovering/leaving/following', 'stop-nested-return'],
 		'trigger-unhighlighted/sibling-other-trigger': ['open/hovering/leaving/nested'],
-		'trigger-unhighlighted/sibling-delayed': ['open/hovering/leaving/nested'],
+		'trigger-unhighlighted/sibling-delayed': ['open/hovering/leaving/following', 'stop-nested-return'],
 		'trigger-unhighlighted/now': [
 			'closing/hover-ended',
 			'leave-tree',
@@ -8672,10 +8726,10 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'release-children',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
-		'trigger-abandoned': ['open/hovering/leaving/following', 'cancel-timer', 'stop-hover-exit-tracking'],
+		'trigger-abandoned': ['open/hovering/leaving/following', 'cancel-timer', 'stop-nested-return'],
 		'trigger-abandoned/other-trigger': ['open/hovering/leaving/nested'],
 		'popup-tab': [
 			'closing/dismissed',
@@ -8685,7 +8739,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'popup-tab/backward': [
@@ -8696,7 +8750,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'popup-tab/bubbles': ['open/hovering/leaving/nested', 'bubble'],
@@ -8708,7 +8762,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'escape-key/bubbles': [
@@ -8720,7 +8774,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'bubble',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 		'item-press/bubbles': [
@@ -8731,7 +8785,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'bubble',
 			'cancel-timer',
 			'cancel-timer',
-			'stop-hover-exit-tracking',
+			'stop-nested-return',
 			'owner-changed/closing',
 		],
 	},
@@ -38489,10 +38543,7 @@ describe('popover transition table', () => {
 type CrossingRow = Extract<Row, `open/hovering/crossing/${string}/trough`>;
 type TrackedRow = Extract<
 	Row,
-	| `open/hovering/crossing/${string}`
-	| `open/hovering/nested/${string}`
-	| `open/hovering/leaving/nested`
-	| `open/pinned/${string}/tracked`
+	`open/hovering/crossing/${string}` | `open/hovering/nested/${string}` | `open/pinned/${string}/tracked`
 >;
 type AimedRow = Extract<Row, `open/hovering/crossing/${string}/triangle`>;
 type ExitRow = CrossingRow | `open/pinned/${BrnPinnedSince}/free/none/tracked`;
@@ -38535,8 +38586,8 @@ function tracksExit(state: BrnPopoverState): boolean {
 	switch (state.mode.kind) {
 		case 'hovering': {
 			if (state.mode.phase === 'leaving') {
-				if (state.mode.returnsTo === 'nested') return true;
-				return state.mode.returnsTo !== 'following' && state.mode.exit === 'tracked';
+				if (state.mode.returnsTo === 'following' || state.mode.returnsTo === 'nested') return false;
+				return state.mode.exit === 'tracked';
 			}
 			return state.mode.phase === 'crossing' || state.mode.phase === 'nested';
 		}
@@ -38620,7 +38671,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
 				hoverFocus: 'none',
-				mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'following', endReason: 'trigger-hover' },
+				mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'nested', endReason: 'trigger-hover' },
 				placedBy: 'engine',
 				closes: 0,
 			},
@@ -38628,6 +38679,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				{ type: 'cancel-timer', timer: 'hover-open' },
 				{ type: 'start-timer', timer: 'hover-close', ms: 0, trigger: null },
 				{ type: 'stop-hover-exit-tracking' },
+				{ type: 'track-nested-return' },
 			],
 		},
 		'timer-elapsed/patient-click': {
@@ -38799,7 +38851,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
 				hoverFocus: 'none',
-				mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'following', endReason: 'trigger-hover' },
+				mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'nested', endReason: 'trigger-hover' },
 				placedBy: 'engine',
 				closes: 0,
 			},
@@ -38807,6 +38859,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				{ type: 'cancel-timer', timer: 'hover-open' },
 				{ type: 'start-timer', timer: 'hover-close', ms: 0, trigger: null },
 				{ type: 'stop-hover-exit-tracking' },
+				{ type: 'track-nested-return' },
 			],
 		},
 		'timer-elapsed/patient-click': {
@@ -38975,7 +39028,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				pendingTrigger: null,
 				modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
 				hoverFocus: 'none',
-				mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'following', endReason: 'trigger-hover' },
+				mode: { kind: 'hovering', phase: 'leaving', returnsTo: 'nested', endReason: 'trigger-hover' },
 				placedBy: 'engine',
 				closes: 0,
 			},
@@ -38983,6 +39036,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 				{ type: 'cancel-timer', timer: 'hover-open' },
 				{ type: 'start-timer', timer: 'hover-close', ms: 0, trigger: null },
 				{ type: 'stop-hover-exit-tracking' },
+				{ type: 'track-nested-return' },
 			],
 		},
 		'timer-elapsed/patient-click': {
@@ -39694,10 +39748,7 @@ const exitTable: { readonly [Key in ExitRow]: { readonly [Key in ExitColumn]: Ex
 
 const trackedRows = (Object.keys(starts) as Row[]).filter(
 	(row): row is TrackedRow =>
-		row.startsWith('open/hovering/crossing/') ||
-		row.startsWith('open/hovering/nested/') ||
-		row === 'open/hovering/leaving/nested' ||
-		row.endsWith('/tracked'),
+		row.startsWith('open/hovering/crossing/') || row.startsWith('open/hovering/nested/') || row.endsWith('/tracked'),
 );
 
 const aimedRows = (Object.keys(starts) as Row[]).filter((row): row is AimedRow => row.endsWith('/triangle'));

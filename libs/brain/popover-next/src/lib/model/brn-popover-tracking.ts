@@ -12,6 +12,8 @@ type LeavingMode = Extract<HoveringMode, { phase: 'leaving' }>;
 type Move = Pick<BrnPopoverStep, 'state' | 'commands'>;
 
 const STOP_TRACKING: BrnPopoverCommand = { type: 'stop-hover-exit-tracking' };
+const TRACK_RETURN: BrnPopoverCommand = { type: 'track-nested-return' };
+const STOP_RETURN: BrnPopoverCommand = { type: 'stop-nested-return' };
 const CANCEL_INTENT: BrnPopoverCommand = { type: 'cancel-timer', timer: 'hover-intent' };
 
 function untrackedMode(mode: BrnPopoverMode): BrnPopoverMode {
@@ -27,11 +29,9 @@ function untrackedMode(mode: BrnPopoverMode): BrnPopoverMode {
 
 function untrackedLeaving(mode: LeavingMode): LeavingMode {
 	switch (mode.returnsTo) {
-		case 'following': {
-			return mode;
-		}
+		case 'following':
 		case 'nested': {
-			return { ...mode, returnsTo: 'following' };
+			return mode;
 		}
 		case 'pinned-by-program':
 		case 'pinned-by-trigger-press':
@@ -88,11 +88,9 @@ function modeTracked(mode: BrnPopoverMode): boolean {
 
 function leavingTracked(mode: LeavingMode): boolean {
 	switch (mode.returnsTo) {
-		case 'following': {
-			return false;
-		}
+		case 'following':
 		case 'nested': {
-			return true;
+			return false;
 		}
 		case 'pinned-by-program':
 		case 'pinned-by-trigger-press':
@@ -135,4 +133,15 @@ export function brnCrossingSettled<M extends Move>(before: BrnPopoverState, move
 	if (!tracked(before) || tracked(move.state)) return move;
 	const intent = aimsAtPopup(before) ? [CANCEL_INTENT] : [];
 	return { ...move, commands: [...move.commands, ...intent, STOP_TRACKING] };
+}
+
+function awaitsReturn(state: BrnPopoverState): boolean {
+	if (state.kind !== 'open' || state.mode.kind === 'pinned' || state.mode.phase !== 'leaving') return false;
+	return state.mode.returnsTo === 'nested';
+}
+
+export function brnReturnSettled<M extends Move>(before: BrnPopoverState, move: M): M {
+	const awaited = awaitsReturn(before);
+	if (awaited === awaitsReturn(move.state) || tracked(move.state)) return move;
+	return { ...move, commands: [...move.commands, awaited ? STOP_RETURN : TRACK_RETURN] };
 }

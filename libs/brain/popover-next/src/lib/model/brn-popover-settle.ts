@@ -7,7 +7,7 @@ import type {
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
-import { brnCrossingSettled } from './brn-popover-tracking';
+import { brnCrossingSettled, brnReturnSettled } from './brn-popover-tracking';
 
 type Move = Pick<BrnPopoverStep, 'state' | 'commands'>;
 
@@ -26,6 +26,6 @@ export function brnSettled<M extends Move>(
 	move: M,
 	context: BrnPopoverContext,
 ): M {
-	const cancelled = brnCrossingSettled(before, withHoverTimersCancelled(before, move));
+	const cancelled = brnReturnSettled(before, brnCrossingSettled(before, withHoverTimersCancelled(before, move)));
 	return context.announces ? brnAnnounced(before, event, cancelled) : cancelled;
 }

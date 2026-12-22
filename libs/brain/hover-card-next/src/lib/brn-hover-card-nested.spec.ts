@@ -62,6 +62,12 @@ describe('BrnHoverCard inside a hover card', () => {
 		await settle(fixture, 80);
 	}
 
+	async function comeToInnerFromThePage(): Promise<void> {
+		pointer('pointerenter', get('inner'));
+		moveOver(get('inner'));
+		await settle(fixture, 80);
+	}
+
 	function leaveInnerToThePage(): void {
 		pointer('pointerleave', get('inner'), get('after'));
 		moveOver(document);
@@ -103,13 +109,25 @@ describe('BrnHoverCard inside a hover card', () => {
 		await moveIntoInner();
 		leaveInnerToThePage();
 		await wait(5);
-		await moveIntoInner();
+		await comeToInnerFromThePage();
 		expect(isOpen('outer')).toBe(true);
 		expect(isOpen('inner')).toBe(true);
 		leaveInnerToThePage();
 		await settle(fixture, 80);
 		expect(find('inner')).toBeNull();
 		expect(find('outer')).toBeNull();
+	});
+
+	it('keeps both open when the pointer crosses a gap between the outer card and the inner one', async () => {
+		await openOuter();
+		await openInner();
+		pointer('pointerleave', get('inner-trigger'), get('after'));
+		pointer('pointerleave', get('outer'), get('after'));
+		moveOver(document);
+		await wait(5);
+		await comeToInnerFromThePage();
+		expect(isOpen('outer')).toBe(true);
+		expect(isOpen('inner')).toBe(true);
 	});
 
 	it('closes both when focus leaves the outer trigger, although the pointer reaches the inner card', async () => {

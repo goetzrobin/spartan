@@ -9,8 +9,7 @@ import { brnEnterFinished, brnEnterStarted, brnEnteringWithParent } from './brn-
 import { brnPopupFocusLost } from './brn-popover-focus-lost';
 import { brnGuardWhileOpen } from './brn-popover-guard';
 import { brnHoverEnded, hoverWhileOpen } from './brn-popover-hover';
-import { brnAbandonedEnd } from './brn-popover-leave';
-import { brnLeaveWhileOpen } from './brn-popover-leave-open';
+import { brnAbandonedEnd, brnFocusLeaveDismisses, brnLeaveEnd } from './brn-popover-leave';
 import type { BrnPopoverContext, BrnPopoverEvent, BrnPopoverState, BrnPopoverStep } from './brn-popover-model';
 import {
 	brnAnchorPressed,
@@ -180,7 +179,10 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return brnTriggerMounted(state, event.trigger);
 		}
 		case 'hover-leave': {
-			return brnLeaveWhileOpen(state, event, context);
+			const untracked = brnUntrackedByPointer(state, event.via);
+			return brnFocusLeaveDismisses(event, context)
+				? dismissWhileOpen(untracked, 'trigger-focus', context)
+				: brnHoverEnded(untracked, brnLeaveEnd(event), context);
 		}
 		case 'hover-cross': {
 			return brnCrossWhileOpen(state, event);
