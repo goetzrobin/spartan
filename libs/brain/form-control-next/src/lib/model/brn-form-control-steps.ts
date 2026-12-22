@@ -21,7 +21,7 @@ import type {
 import { brnOwnerRendered } from './brn-form-control-owner-answer';
 import { brnPopupClosed, brnPopupOpened, brnTouchedCommands } from './brn-form-control-popup';
 import { brnSettingsAfter } from './brn-form-control-settings';
-import { brnSettingsChanged, brnValueGiven } from './brn-form-control-settings-changed';
+import { brnSettingsChanged } from './brn-form-control-settings-changed';
 import { brnFormWriteSeen, brnValueSourceOf } from './brn-form-control-source';
 import { brnSettingsDisabled, brnSettingsOwnDisabled } from './brn-form-control-views';
 
@@ -69,7 +69,6 @@ function configuring<Value, Cause, Change, Touch>(
 				popup: 'closed',
 				pending: { kind: 'none' },
 				proposals: 0,
-				ownerAnswer: { kind: 'settled' },
 				label: { kind: 'none' },
 			});
 		}
@@ -157,9 +156,7 @@ function ready<Value, Cause, Change, Touch>(
 	switch (event.type) {
 		case 'value-input-changed':
 		case 'form-value-written':
-		case 'program-value-set': {
-			return brnValueGiven(state, event, context);
-		}
+		case 'program-value-set':
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
 		case 'governor-disabled-changed':
@@ -193,7 +190,7 @@ function ready<Value, Cause, Change, Touch>(
 			return brnChangeAnnounced(state, event.id, context);
 		}
 		case 'change-governed': {
-			return brnChangeGoverned(state, event.id, event.taken, context);
+			return brnChangeGoverned(state, event.id, event.outcome, context);
 		}
 		case 'focused': {
 			return brnSettingsDisabled(state)

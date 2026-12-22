@@ -48,7 +48,7 @@ describe('BrnFormControl equal proposals', () => {
 		const { control, reported, changed, detailed, settled } = await renderEqual('reported');
 		control.propose('a', 'item-press', null, settled);
 		expect(reported).toEqual(['a']);
-		expect(settled.mock.calls).toEqual([[true]]);
+		expect(settled.mock.calls).toEqual([['equal']]);
 		expect(changed).not.toHaveBeenCalled();
 		expect(detailed).not.toHaveBeenCalled();
 	});
@@ -72,6 +72,6 @@ describe('BrnFormControl equal proposals', () => {
 		control.propose('a', 'item-press', null, settled);
 		expect(reported).toEqual(['a', 'a']);
 		expect(detailed.mock.calls).toEqual([['a']]);
-		expect(settled.mock.calls).toEqual([[false], [true], [true]]);
+		expect(settled.mock.calls).toEqual([['equal'], ['equal'], ['emitted']]);
 	});
 });

@@ -9,13 +9,14 @@ import { BrnToggleGroup } from './brn-toggle-group';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<brn-toggle-group [value]="value()" (valueChange)="changed($event)">
-			<button brnToggle value="a">A</button>
+			<button brnToggle value="a" (pressedChange)="pressed.push($event)">A</button>
 			<button brnToggle value="b">B</button>
 		</brn-toggle-group>
 	`,
 })
 class ToggleBeforeRender {
 	public readonly value = signal<readonly unknown[]>([]);
+	public readonly pressed: boolean[] = [];
 	public readonly emitted: (readonly unknown[])[] = [];
 
 	protected changed(value: readonly unknown[]): void {
@@ -37,5 +38,15 @@ describe('BrnToggleGroup changed more than once before a render', () => {
 		await fixture.whenStable();
 		expect(a).toHaveAttribute('data-pressed', '');
 		expect(b).not.toHaveAttribute('data-pressed');
+	});
+
+	it('emits the same change once, on the toggle and on the group', async () => {
+		const fixture = TestBed.createComponent(ToggleBeforeRender);
+		await fixture.whenStable();
+		const [a] = (fixture.nativeElement as HTMLElement).querySelectorAll('button');
+		a?.click();
+		a?.click();
+		expect(fixture.componentInstance.emitted).toEqual([['a']]);
+		expect(fixture.componentInstance.pressed).toEqual([true]);
 	});
 });

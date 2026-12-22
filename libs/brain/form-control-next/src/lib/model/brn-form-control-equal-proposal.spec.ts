@@ -38,7 +38,7 @@ function governedDrain(under: BrnFormControlContext<boolean>) {
 	);
 	const announced = nextBrnFormControlState(first.state, { type: 'change-announced', id: 1 }, under);
 	const queued = nextBrnFormControlState(announced.state, proposal, under);
-	return nextBrnFormControlState(queued.state, { type: 'change-governed', id: 1, taken: false }, under);
+	return nextBrnFormControlState(queued.state, { type: 'change-governed', id: 1, outcome: 'refused' }, under);
 }
 
 describe('an equal proposal', () => {
@@ -56,7 +56,7 @@ describe('an equal proposal', () => {
 
 	const reportingEqual: BrnFormControlContext<boolean> = { ...context, equalProposal: 'reported' };
 	const bound = { ...ready, owner: { kind: 'form', listener: CHANGE_LISTENER, touchListener: null } } as const;
-	const given = { ...ready, owner: { kind: 'input' } } as const;
+	const given = { ...ready, owner: { kind: 'input', answer: { kind: 'settled' } } } as const;
 	const same = { type: 'change-proposed', value: false, reason: 'none', cause: 'click', settle: asked } as const;
 	const other = { ...same, value: true } as const;
 
@@ -96,13 +96,13 @@ describe('an equal proposal', () => {
 		const emitted = nextBrnFormControlState(first.state, { type: 'change-announced', id: 1 }, reportingEqual);
 		expect(emitted.commands).toEqual([
 			{ type: 'emit-change', value: true },
-			{ type: 'settle-proposal', settle: asked, taken: true },
+			{ type: 'settle-proposal', settle: asked, outcome: 'emitted' },
 			{ type: 'await-owner-render', id: 1 },
 		]);
 		const back = nextBrnFormControlState(emitted.state, same, reportingEqual);
 		expect(back.commands).toEqual([{ type: 'announce-change', id: 2, value: false, reason: 'none', cause: 'click' }]);
 		const again = nextBrnFormControlState(emitted.state, other, reportingEqual);
-		expect(again.commands).toEqual([{ type: 'settle-proposal', settle: asked, taken: true }]);
+		expect(again.commands).toEqual([{ type: 'settle-proposal', settle: asked, outcome: 'repeated' }]);
 	});
 
 	test('a cancel in the queue keeps the comparison with the change that was emitted', () => {
@@ -112,7 +112,7 @@ describe('an equal proposal', () => {
 		const emitted = nextBrnFormControlState(third.state, { type: 'change-announced', id: 1 }, reportingEqual);
 		const canceled = nextBrnFormControlState(emitted.state, { type: 'change-canceled', id: 2 }, reportingEqual);
 		expect(canceled.commands).toEqual([
-			{ type: 'settle-proposal', settle: asked, taken: false },
+			{ type: 'settle-proposal', settle: asked, outcome: 'refused' },
 			{ type: 'announce-change', id: 3, value: false, reason: 'none', cause: 'click' },
 		]);
 	});
@@ -128,7 +128,7 @@ describe('an equal proposal', () => {
 			{ type: 'owner-render-passed', id: 1 },
 		] as const) {
 			const answered = nextBrnFormControlState(emitted.state, answer, reportingEqual);
-			expect(answered.state).toMatchObject({ ownerAnswer: { kind: 'settled' } });
+			expect(answered.state).toMatchObject({ owner: { kind: 'input', answer: { kind: 'settled' } } });
 		}
 	});
 
@@ -143,7 +143,7 @@ describe('an equal proposal', () => {
 		expect(late.state).toBe(second.state);
 		expect(late.result.decision).toBe('ignored');
 		const own = nextBrnFormControlState(second.state, { type: 'owner-render-passed', id: 2 }, reportingEqual);
-		expect(own.state).toMatchObject({ ownerAnswer: { kind: 'settled' } });
+		expect(own.state).toMatchObject({ owner: { kind: 'input', answer: { kind: 'settled' } } });
 	});
 
 	test('a way back to the value the owner gives ends the wait', () => {
@@ -153,16 +153,16 @@ describe('an equal proposal', () => {
 		const step = nextBrnFormControlState(back.state, { type: 'change-announced', id: 2 }, reportingEqual);
 		expect(step.commands).toEqual([
 			{ type: 'emit-change', value: false },
-			{ type: 'settle-proposal', settle: asked, taken: true },
+			{ type: 'settle-proposal', settle: asked, outcome: 'emitted' },
 		]);
-		expect(step.state).toMatchObject({ ownerAnswer: { kind: 'settled' } });
+		expect(step.state).toMatchObject({ owner: { kind: 'input', answer: { kind: 'settled' } } });
 	});
 
-	test('a repeated change is taken without a second announcement when equal proposals are refused', () => {
+	test('a repeated change settles as repeated, without a second announcement, when equal proposals are refused', () => {
 		const first = nextBrnFormControlState(given, other, context);
 		const emitted = nextBrnFormControlState(first.state, { type: 'change-announced', id: 1 }, context);
 		const again = nextBrnFormControlState(emitted.state, other, context);
-		expect(again.commands).toEqual([{ type: 'settle-proposal', settle: asked, taken: true }]);
+		expect(again.commands).toEqual([{ type: 'settle-proposal', settle: asked, outcome: 'repeated' }]);
 		expect(again.result.decision).toBe('accepted');
 	});
 
@@ -170,8 +170,8 @@ describe('an equal proposal', () => {
 		const under = governedBy('refused');
 		const first = nextBrnFormControlState(ready, other, under);
 		const asking = nextBrnFormControlState(first.state, { type: 'change-announced', id: 1 }, under);
-		const taken = nextBrnFormControlState(asking.state, { type: 'change-governed', id: 1, taken: true }, under);
-		expect(taken.state).toMatchObject({ ownerAnswer: { kind: 'settled' } });
+		const taken = nextBrnFormControlState(asking.state, { type: 'change-governed', id: 1, outcome: 'emitted' }, under);
+		expect(taken.state).toMatchObject({ owner: { kind: 'self' } });
 		const again = nextBrnFormControlState(taken.state, other, under);
 		expect(again.commands).toEqual([{ type: 'announce-change', id: 2, value: true, reason: 'none', cause: 'click' }]);
 	});
@@ -191,7 +191,7 @@ describe('an equal proposal', () => {
 		const first = nextBrnFormControlState(bound, other, under);
 		const queued = nextBrnFormControlState(first.state, other, under);
 		const asking = nextBrnFormControlState(queued.state, { type: 'change-announced', id: 1 }, under);
-		const governed = { type: 'change-governed', id: 1, taken: true } as const;
+		const governed = { type: 'change-governed', id: 1, outcome: 'emitted' } as const;
 		expect(nextBrnFormControlState(asking.state, governed, applied).commands.map(({ type }) => type)).toEqual([
 			'report-change',
 			'emit-change',
@@ -199,8 +199,8 @@ describe('an equal proposal', () => {
 			'report-change',
 			'settle-proposal',
 		]);
-		for (const taken of [true, false]) {
-			const step = nextBrnFormControlState(asking.state, { ...governed, taken }, under);
+		for (const outcome of ['emitted', 'refused'] as const) {
+			const step = nextBrnFormControlState(asking.state, { ...governed, outcome }, under);
 			expect(step.commands).toContainEqual(expect.objectContaining({ type: 'announce-change', id: 2, value: true }));
 		}
 	});
@@ -216,16 +216,16 @@ describe('an equal proposal', () => {
 		const third = nextBrnFormControlState(second.state, other, reportingEqual);
 		const step = nextBrnFormControlState(third.state, { type: 'change-canceled', id: 1 }, reportingEqual);
 		expect(step.commands).toEqual([
-			{ type: 'settle-proposal', settle: asked, taken: false },
+			{ type: 'settle-proposal', settle: asked, outcome: 'refused' },
 			{ type: 'report-change', listener: CHANGE_LISTENER, value: false },
-			{ type: 'settle-proposal', settle: asked, taken: true },
+			{ type: 'settle-proposal', settle: asked, outcome: 'equal' },
 			{ type: 'announce-change', id: 2, value: true, reason: 'none', cause: 'click' },
 		]);
 	});
 
 	test('a locked control refuses an equal proposal instead of reporting it', () => {
 		const step = nextBrnFormControlState({ ...bound, readonly: true }, same, reportingEqual);
-		expect(step.commands).toEqual([{ type: 'settle-proposal', settle: asked, taken: false }]);
+		expect(step.commands).toEqual([{ type: 'settle-proposal', settle: asked, outcome: 'refused' }]);
 		expect(step.result.decision).toBe('ignored');
 	});
 
@@ -235,7 +235,7 @@ describe('an equal proposal', () => {
 		expect(step.state).toBe(bound);
 		expect(step.commands).toEqual([
 			{ type: 'report-change', listener: CHANGE_LISTENER, value: false },
-			{ type: 'settle-proposal', settle: asked, taken: true },
+			{ type: 'settle-proposal', settle: asked, outcome: 'equal' },
 		]);
 	});
 

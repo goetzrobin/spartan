@@ -5,6 +5,7 @@ import type {
 	BrnFormControlReady,
 	BrnFormControlState,
 } from './brn-form-control-model';
+import { brnOwnerAnswer } from './brn-form-control-owner';
 import { nextBrnFormControlState } from './brn-form-control-steps';
 import { brnSettingsDisabled } from './brn-form-control-views';
 
@@ -56,7 +57,6 @@ export const ready: TestReady = {
 	popup: 'closed',
 	pending: { kind: 'none' },
 	proposals: 0,
-	ownerAnswer: { kind: 'settled' },
 	label: { kind: 'none' },
 };
 
@@ -77,11 +77,13 @@ export function asked(): void {
 	return undefined;
 }
 
-const awaited: Pick<TestReady, 'ownerAnswer'> = { ownerAnswer: { kind: 'awaited', id: AWAITED_ID, value: true } };
+const awaited: Pick<TestReady, 'owner'> = {
+	owner: { kind: 'input', answer: { kind: 'awaited', id: AWAITED_ID, value: true } },
+};
 
 export const starts = {
 	configuring,
-	'configuring/input': { ...configuring, owner: { kind: 'input' } },
+	'configuring/input': { ...configuring, owner: { kind: 'input', answer: { kind: 'settled' } } },
 	'configuring/form': { ...configuring, owner: form },
 	'configuring/input-and-form': { ...configuring, owner: inputAndForm },
 	'configuring/awaiting-render': { ...configuring, fieldReport: { kind: 'awaiting-render' } },
@@ -89,7 +91,7 @@ export const starts = {
 	ready,
 	'ready/awaiting-render': { ...ready, fieldReport: { kind: 'awaiting-render' } },
 	'ready/form-written': { ...ready, formWrite: { kind: 'seen' } },
-	'ready/input': { ...ready, owner: { kind: 'input' } },
+	'ready/input': { ...ready, owner: { kind: 'input', answer: { kind: 'settled' } } },
 	'ready/form': { ...ready, owner: form },
 	'ready/input-and-form': { ...ready, owner: inputAndForm },
 	'ready/disabled': { ...ready, disabledByInput: true },
@@ -113,7 +115,7 @@ export const starts = {
 	'ready/disabled/field': { ...ready, disabledByField: true },
 	'ready/labelled': { ...ready, label: { kind: 'marked', id: LABEL, generated: true } },
 	'ready/announcing': { ...ready, ...announcing },
-	'ready/input/announcing': { ...ready, ...announcing, owner: { kind: 'input' } },
+	'ready/input/announcing': { ...ready, ...announcing, owner: { kind: 'input', answer: { kind: 'settled' } } },
 	'ready/form/announcing': { ...ready, ...announcing, owner: form },
 	'ready/input-and-form/announcing': {
 		...ready,
@@ -185,11 +187,10 @@ export const starts = {
 			queued: [{ value: true, reason: 'keyboard', cause: 'second', settle: asked }],
 		},
 	},
-	'ready/input/awaiting-answer': { ...ready, ...awaited, owner: { kind: 'input' } },
+	'ready/input/awaiting-answer': { ...ready, ...awaited },
 	'ready/input/announcing/awaiting-answer': {
 		...ready,
 		...awaited,
-		owner: { kind: 'input' },
 		proposals: PENDING_ID,
 		pending: {
 			kind: 'announcing',
@@ -204,7 +205,6 @@ export const starts = {
 	'ready/input/queued/awaiting-answer': {
 		...ready,
 		...awaited,
-		owner: { kind: 'input' },
 		proposals: PENDING_ID,
 		pending: {
 			kind: 'announcing',
@@ -323,9 +323,11 @@ export const columns = {
 	'change-canceled/stale': { type: 'change-canceled', id: STALE_ID },
 	'change-announced': { type: 'change-announced', id: PENDING_ID },
 	'change-announced/stale': { type: 'change-announced', id: STALE_ID },
-	'change-governed': { type: 'change-governed', id: PENDING_ID, taken: true },
-	'change-governed/vetoed': { type: 'change-governed', id: PENDING_ID, taken: false },
-	'change-governed/stale': { type: 'change-governed', id: STALE_ID, taken: true },
+	'change-governed': { type: 'change-governed', id: PENDING_ID, outcome: 'emitted' },
+	'change-governed/vetoed': { type: 'change-governed', id: PENDING_ID, outcome: 'refused' },
+	'change-governed/repeated': { type: 'change-governed', id: PENDING_ID, outcome: 'repeated' },
+	'change-governed/equal': { type: 'change-governed', id: PENDING_ID, outcome: 'equal' },
+	'change-governed/stale': { type: 'change-governed', id: STALE_ID, outcome: 'emitted' },
 	'program-value-set': { type: 'program-value-set', value: true },
 	focused: { type: 'focused', visible: true },
 	'focused/pointer': { type: 'focused', visible: false },
@@ -387,7 +389,7 @@ export function rowOf(state: TestState): string {
 				...(state.formWrite.kind === 'seen' ? ['form-written'] : []),
 				...(feature === null ? [] : [feature]),
 				...(state.popup === 'open' ? ['popup-open'] : []),
-				...(state.ownerAnswer.kind === 'awaited' ? ['awaiting-answer'] : []),
+				...(brnOwnerAnswer(state.owner).kind === 'awaited' ? ['awaiting-answer'] : []),
 			].join('/');
 		}
 	}

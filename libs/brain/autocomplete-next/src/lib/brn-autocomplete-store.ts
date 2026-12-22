@@ -24,6 +24,7 @@ import {
 	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	type BrnFormControlSettle,
+	brnFormControlTaken,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_FINAL_FOCUS_TRIGGER, BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
@@ -65,8 +66,8 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	private readonly _injector = inject(Injector);
 	private readonly _target: BrnAutocompleteRunTarget = {
 		propose: (value, reason, cause) => {
-			this.control.propose(value, reason, cause, (taken) => {
-				if (!taken) this.send({ type: 'value-refused' });
+			this.control.propose(value, reason, cause, (outcome) => {
+				if (!brnFormControlTaken(outcome)) this.send({ type: 'value-refused' });
 			});
 		},
 		highlighted: (key, index, reason, event) => {
@@ -221,7 +222,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		_cause: globalThis.Event,
 		settle: BrnFormControlSettle,
 	): void {
-		settle(false);
+		settle('refused');
 	}
 
 	public valueChanged(value: string): void {

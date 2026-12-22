@@ -6,7 +6,6 @@ import type {
 	BrnFormControlResult,
 	BrnFormControlStep,
 } from './brn-form-control-model';
-import { brnOwnerAnswered } from './brn-form-control-owner-answer';
 import { brnSettingsAfter } from './brn-form-control-settings';
 import { brnSettingsDisabled } from './brn-form-control-views';
 
@@ -42,14 +41,4 @@ export function brnSettingsChanged<Value, Cause, Change, Touch>(
 			};
 		}
 	}
-}
-
-export function brnValueGiven<Value, Cause, Change, Touch>(
-	state: Ready<Value, Cause, Change, Touch>,
-	event: Event<Value, Cause, Change, Touch>,
-	context: BrnFormControlContext<Value>,
-): Step<Value, Cause, Change, Touch> {
-	const answered = brnOwnerAnswered(state);
-	const step = brnSettingsChanged(answered, event, context);
-	return answered === state ? step : { ...step, result: ACCEPTED };
 }

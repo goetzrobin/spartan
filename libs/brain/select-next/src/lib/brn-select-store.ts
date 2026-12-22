@@ -233,7 +233,7 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		_cause: globalThis.Event,
 		settle: BrnFormControlSettle,
 	): void {
-		settle(false);
+		settle('refused');
 	}
 
 	public valueChanged(value: unknown, source: BrnFormControlValueSource): void {

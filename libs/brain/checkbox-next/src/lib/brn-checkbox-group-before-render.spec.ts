@@ -29,12 +29,13 @@ class ParentBeforeRender {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div #group brnCheckboxGroup [value]="[]" (valueChange)="emitted.push($event)">
-			<brn-checkbox value="x" data-testid="x" />
+			<brn-checkbox value="x" data-testid="x" (checkedChange)="checked.push($event)" />
 			<brn-checkbox value="y" data-testid="y" />
 		</div>
 	`,
 })
 class ControlledBeforeRender {
+	public readonly checked: boolean[] = [];
 	public readonly emitted: Values[] = [];
 	private readonly _group = viewChild.required<unknown, BrnFormControlRef<Values>>('group', {
 		read: BRN_FORM_CONTROL,
@@ -69,7 +70,7 @@ describe('BrnCheckboxGroup changed more than once before a render', () => {
 		expect(test.emitted).toEqual([['a', 'b', 'c'], [], ['a'], ['a', 'b', 'c']]);
 	});
 
-	it('emits a member again after another member changed the value', async () => {
+	it('known gap: a member changed before the render builds on the rendered value, so the member before it is lost', async () => {
 		const { click, test } = await rendered(ControlledBeforeRender);
 		click('x');
 		click('y');
@@ -85,10 +86,11 @@ describe('BrnCheckboxGroup changed more than once before a render', () => {
 		expect(test.emitted).toEqual([['x'], ['x']]);
 	});
 
-	it('emits the same change of a member once', async () => {
+	it('emits the same change once, on the member and on the group', async () => {
 		const { click, test } = await rendered(ControlledBeforeRender);
 		click('x');
 		click('x');
 		expect(test.emitted).toEqual([['x']]);
+		expect(test.checked).toEqual([true]);
 	});
 });

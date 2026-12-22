@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, type ComponentRef, inject, signal, 
 import { TestBed } from '@angular/core/testing';
 import { BrnFormControl } from './brn-form-control';
 import { BRN_FORM_CONTROL, type BrnFormControlRef, provideBrnFormControl } from './brn-form-control-token';
-import type { BrnEqualProposal } from './model/brn-form-control-model';
+import type { BrnEqualProposal, BrnFormControlOutcome } from './model/brn-form-control-model';
 
 const equalProposal = signal<BrnEqualProposal>('reported');
 
@@ -57,9 +57,9 @@ async function renderParent(answer: BrnEqualProposal, apply: boolean) {
 	parent.apply.set(apply);
 	await fixture.whenStable();
 	const { control } = fixture.debugElement.children[0]?.componentInstance as TestControlled;
-	const settled: boolean[] = [];
+	const settled: BrnFormControlOutcome[] = [];
 	const propose = (value: string) => {
-		control.propose(value, 'none', null, (taken) => settled.push(taken));
+		control.propose(value, 'none', null, (outcome) => settled.push(outcome));
 	};
 	return { parent, control, propose, settled, rendered: () => fixture.whenStable() };
 }
@@ -74,7 +74,7 @@ describe('BrnFormControl with a controlled value', () => {
 		expect(parent.emitted).toEqual(['b', 'a']);
 		await rendered();
 		expect(control.value()).toBe('a');
-		expect(settled).toEqual([true, true]);
+		expect(settled).toEqual(['emitted', 'emitted']);
 	});
 
 	it.each(answers)('does not emit a change twice before the parent has applied it (%s)', async (answer) => {
@@ -82,7 +82,7 @@ describe('BrnFormControl with a controlled value', () => {
 		propose('b');
 		propose('b');
 		expect(parent.emitted).toEqual(['b']);
-		expect(settled).toEqual([true, true]);
+		expect(settled).toEqual(['emitted', 'repeated']);
 		await rendered();
 		expect(control.value()).toBe('b');
 	});
@@ -104,7 +104,7 @@ describe('BrnFormControl with a controlled value', () => {
 			await rendered();
 			propose('a');
 			expect(parent.emitted).toEqual(['b']);
-			expect(settled).toEqual([true, answer === 'reported']);
+			expect(settled).toEqual(['emitted', 'equal']);
 			parent.value.set('b');
 			await rendered();
 			expect(control.value()).toBe('b');
@@ -128,9 +128,9 @@ describe('BrnFormControl with a controlled value', () => {
 			expect(() => {
 				control.propose('b', 'none', null, settled);
 			}).not.toThrow();
-			expect(settled.mock.calls).toEqual([[true]]);
+			expect(settled.mock.calls).toEqual([['emitted']]);
 			control.propose('c', 'none', null, settled);
-			expect(settled.mock.calls).toEqual([[true], [false]]);
+			expect(settled.mock.calls).toEqual([['emitted'], ['refused']]);
 		},
 	);
 });

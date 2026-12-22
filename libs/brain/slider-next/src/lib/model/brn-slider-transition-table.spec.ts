@@ -52,6 +52,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-answered': 'live | ignored | []',
 		'change-answered/stale': 'live | ignored | []',
 		'change-settled': 'live | ignored | []',
+		'change-settled/repeated': 'live | ignored | []',
+		'change-settled/equal': 'live | ignored | []',
+		'change-settled/refused': 'live | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/asking': {
@@ -95,6 +98,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live | accepted | [{"type":"propose-change","cause":"key","value":[20,59],"reason":"keyboard","thumbIndex":1,"swapped":false}]',
 		'change-answered/stale': 'live/asking | ignored | []',
 		'change-settled': 'live/asking | ignored | []',
+		'change-settled/repeated': 'live/asking | ignored | []',
+		'change-settled/equal': 'live/asking | ignored | []',
+		'change-settled/refused': 'live/asking | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed': {
@@ -140,6 +146,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-answered': 'live/pressed | ignored | []',
 		'change-answered/stale': 'live/pressed | ignored | []',
 		'change-settled': 'live/pressed | accepted | []',
+		'change-settled/repeated': 'live/pressed | ignored | []',
+		'change-settled/equal': 'live/pressed | ignored | []',
+		'change-settled/refused': 'live/pressed | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/asking': {
@@ -186,6 +195,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live/pressed | accepted | [{"type":"propose-change","cause":"key","value":[40,60],"reason":"drag","thumbIndex":0,"swapped":false}]',
 		'change-answered/stale': 'live/pressed/asking | ignored | []',
 		'change-settled': 'live/pressed/asking | accepted | []',
+		'change-settled/repeated': 'live/pressed/asking | ignored | []',
+		'change-settled/equal': 'live/pressed/asking | ignored | []',
+		'change-settled/refused': 'live/pressed/asking | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-pending': {
@@ -231,6 +243,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-answered': 'live/pressed/touch-pending | ignored | []',
 		'change-answered/stale': 'live/pressed/touch-pending | ignored | []',
 		'change-settled': 'live/pressed/touch-pending | accepted | []',
+		'change-settled/repeated': 'live/pressed/touch-pending | ignored | []',
+		'change-settled/equal': 'live/pressed/touch-pending | ignored | []',
+		'change-settled/refused': 'live/pressed/touch-pending | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-pending/asking': {
@@ -278,6 +293,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live/pressed/touch-pending | accepted | [{"type":"propose-change","cause":"key","value":[40,60],"reason":"drag","thumbIndex":0,"swapped":false}]',
 		'change-answered/stale': 'live/pressed/touch-pending/asking | ignored | []',
 		'change-settled': 'live/pressed/touch-pending/asking | accepted | []',
+		'change-settled/repeated': 'live/pressed/touch-pending/asking | ignored | []',
+		'change-settled/equal': 'live/pressed/touch-pending/asking | ignored | []',
+		'change-settled/refused': 'live/pressed/touch-pending/asking | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-tracked': {
@@ -324,6 +342,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-answered': 'live/pressed/touch-tracked | ignored | []',
 		'change-answered/stale': 'live/pressed/touch-tracked | ignored | []',
 		'change-settled': 'live/pressed/touch-tracked | accepted | []',
+		'change-settled/repeated': 'live/pressed/touch-tracked | ignored | []',
+		'change-settled/equal': 'live/pressed/touch-tracked | ignored | []',
+		'change-settled/refused': 'live/pressed/touch-tracked | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-tracked/asking': {
@@ -372,6 +393,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'live/pressed/touch-tracked | accepted | [{"type":"propose-change","cause":"key","value":[40,60],"reason":"drag","thumbIndex":0,"swapped":false}]',
 		'change-answered/stale': 'live/pressed/touch-tracked/asking | ignored | []',
 		'change-settled': 'live/pressed/touch-tracked/asking | accepted | []',
+		'change-settled/repeated': 'live/pressed/touch-tracked/asking | ignored | []',
+		'change-settled/equal': 'live/pressed/touch-tracked/asking | ignored | []',
+		'change-settled/refused': 'live/pressed/touch-tracked/asking | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	destroyed: {
@@ -409,6 +433,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-answered': 'destroyed | ignored | []',
 		'change-answered/stale': 'destroyed | ignored | []',
 		'change-settled': 'destroyed | ignored | []',
+		'change-settled/repeated': 'destroyed | ignored | []',
+		'change-settled/equal': 'destroyed | ignored | []',
+		'change-settled/refused': 'destroyed | ignored | []',
 		destroyed: 'destroyed | ignored | []',
 	},
 };
