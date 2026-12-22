@@ -1,5 +1,4 @@
-import { type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
-import type { BrnDrawerPoint } from './brn-drawer-gesture';
+import { type BrnPx, type BrnPxPoint, brnPx } from '@spartan-ng/brain/core/pure';
 import type { BrnDrawerSwipeDirection } from './brn-drawer-model';
 
 export const BRN_DRAWER_SWIPE_OPEN_RATIO = 0.5;
@@ -11,7 +10,7 @@ export interface BrnDrawerSwipeAreaPopupSize {
 }
 
 export type BrnDrawerSwipeAreaTransformReading =
-	{ readonly kind: 'not-observed' } | { readonly kind: 'observed'; readonly translation: BrnDrawerPoint };
+	{ readonly kind: 'not-observed' } | { readonly kind: 'observed'; readonly translation: BrnPxPoint };
 
 export type BrnDrawerSwipeAreaClosedOffset =
 	{ readonly kind: 'unresolved' } | { readonly kind: 'resolved'; readonly offset: BrnPx };

@@ -1,7 +1,7 @@
 import { InjectionToken, type OutputEmitterRef, type Signal, inject } from '@angular/core';
 import type { BrnPx, BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import type { BrnPxPoint } from '@spartan-ng/brain/core/pure';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
-import type { BrnDrawerPoint } from './model/brn-drawer-gesture';
 import type { BrnDrawerState, BrnDrawerSwipeCloseAnswer, BrnDrawerSwipeDirection } from './model/brn-drawer-model';
 import type { BrnDrawerNestedReport } from './model/brn-drawer-nesting';
 import type { BrnDrawerProgramEvent } from './model/brn-drawer-program';
@@ -37,7 +37,7 @@ export interface BrnDrawerRootRef {
 	readonly swipeDirection: Signal<BrnDrawerSwipeDirection>;
 	readonly activeSnapPoint: Signal<BrnDrawerSnapPoint | null>;
 	readonly swiping: Signal<boolean>;
-	readonly swipeMovement: Signal<BrnDrawerPoint>;
+	readonly swipeMovement: Signal<BrnPxPoint>;
 	readonly snapPointOffset: Signal<BrnPx>;
 	readonly swipeProgress: Signal<number>;
 	readonly swipeDismissed: Signal<boolean>;

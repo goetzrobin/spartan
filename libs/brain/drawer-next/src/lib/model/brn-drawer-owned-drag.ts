@@ -1,6 +1,6 @@
-import { type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
+import { type BrnPx, type BrnPxPoint, brnPx, brnSwipeDisplacement } from '@spartan-ng/brain/core/pure';
 import { brnDrawerSwipeSize, brnDrawerTakesBothWays } from './brn-drawer-derived';
-import { type BrnDrawerPoint, brnDrawerDisplacement, brnDrawerDragToward } from './brn-drawer-gesture';
+import { brnDrawerDragToward } from './brn-drawer-gesture';
 import type { BrnDrawerContext, BrnDrawerOwnedDrag } from './brn-drawer-model';
 import { brnDrawerSwipeThreshold } from './brn-drawer-release';
 import { type BrnDrawerTurn, brnDrawerReversalAfter } from './brn-drawer-reversal';
@@ -10,7 +10,7 @@ export type BrnDrawerOwnedStep = BrnDrawerOwnedDrag & { readonly threshold: BrnP
 
 export function brnDrawerOwnedAfter(
 	state: Tracking,
-	moved: BrnDrawerPoint,
+	moved: BrnPxPoint,
 	turn: BrnDrawerTurn,
 	context: BrnDrawerContext,
 ): BrnDrawerOwnedStep | null {
@@ -20,13 +20,13 @@ export function brnDrawerOwnedAfter(
 		if (toward === null) return null;
 		return {
 			toward,
-			firstTravel: brnPx(brnDrawerDisplacement(toward, moved.x, moved.y)),
+			firstTravel: brnPx(brnSwipeDisplacement(toward, moved.x, moved.y)),
 			reversal: 'none',
 			threshold: brnDrawerSwipeThreshold(brnDrawerSwipeSize(state.layout, context)),
 		};
 	}
 	const { toward, firstTravel, reversal, threshold } = state;
-	const travelSinceTurn = brnPx(brnDrawerDisplacement(toward, turn.last.x - turn.from.x, turn.last.y - turn.from.y));
+	const travelSinceTurn = brnPx(brnSwipeDisplacement(toward, turn.last.x - turn.from.x, turn.last.y - turn.from.y));
 	return {
 		toward,
 		firstTravel,

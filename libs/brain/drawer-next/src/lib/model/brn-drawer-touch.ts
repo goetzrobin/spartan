@@ -1,5 +1,5 @@
-import type { BrnPointerType } from '@spartan-ng/brain/core/pure';
-import { type BrnDrawerPoint, brnDrawerAttribute, brnDrawerDisplacement } from './brn-drawer-gesture';
+import { type BrnPointerType, type BrnPxPoint, brnSwipeDisplacement } from '@spartan-ng/brain/core/pure';
+import { brnDrawerAttribute } from './brn-drawer-gesture';
 import type { BrnDrawerPointerSample, BrnDrawerSwipeBaseline, BrnDrawerSwipeSource } from './brn-drawer-model';
 import { brnDrawerSameSource } from './brn-drawer-step-helpers';
 import type {
@@ -27,7 +27,7 @@ export function brnInitialDrawerTouchState(): BrnDrawerTouchState {
 	return IDLE;
 }
 
-function pointOf(sample: BrnDrawerPointerSample): BrnDrawerPoint {
+function pointOf(sample: BrnDrawerPointerSample): BrnPxPoint {
 	return { x: sample.clientX, y: sample.clientY };
 }
 
@@ -37,7 +37,7 @@ function stay(state: BrnDrawerTouchState, result: BrnDrawerTouchResult): BrnDraw
 
 function tracked(
 	source: BrnDrawerSwipeSource,
-	point: BrnDrawerPoint,
+	point: BrnPxPoint,
 	target: BrnDrawerTouchTarget,
 	context: BrnDrawerTouchContext,
 ): BrnDrawerTouchState {
@@ -86,7 +86,7 @@ function scrolled(state: OnDrawerAxis, move: BrnDrawerTouchMove, context: BrnDra
 	const moved: OnDrawerAxis = { ...state, last: point };
 	if (state.scroll === 'no-scroller') return driven(moved, move, move.cancelable);
 	if (move.scroller.kind !== 'overflowing') return stay(moved, { kind: 'block', prevent: move.cancelable });
-	const delta = brnDrawerDisplacement(context.swipeDirection, point.x - state.last.x, point.y - state.last.y);
+	const delta = brnSwipeDisplacement(context.swipeDirection, point.x - state.last.x, point.y - state.last.y);
 	if (delta === 0) {
 		return state.scroll === 'scroller-yielded' ? driven(moved, move, false) : stay(moved, LEAVE);
 	}

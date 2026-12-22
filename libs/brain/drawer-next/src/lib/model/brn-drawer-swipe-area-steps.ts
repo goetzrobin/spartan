@@ -1,9 +1,7 @@
-import { type BrnMs, brnPx } from '@spartan-ng/brain/core/pure';
+import { type BrnMs, type BrnPxPoint, brnPx, brnSwipeDisplacement } from '@spartan-ng/brain/core/pure';
 import {
 	BRN_DRAWER_NO_OFFSET,
-	type BrnDrawerPoint,
 	brnDrawerAttribute,
-	brnDrawerDisplacement,
 	brnDrawerDragOffset,
 	brnDrawerDragToward,
 	brnDrawerRecordSample,
@@ -48,11 +46,11 @@ function unchanged(state: BrnDrawerSwipeAreaState): BrnDrawerSwipeAreaStep {
 	return { state, commands: [] };
 }
 
-function pointOf(pointer: BrnDrawerPointerSample): BrnDrawerPoint {
+function pointOf(pointer: BrnDrawerPointerSample): BrnPxPoint {
 	return { x: pointer.clientX, y: pointer.clientY };
 }
 
-function offsetOf(origin: BrnDrawerPoint, pointer: BrnDrawerPointerSample): BrnDrawerPoint {
+function offsetOf(origin: BrnPxPoint, pointer: BrnDrawerPointerSample): BrnPxPoint {
 	return { x: brnPx(pointer.clientX - origin.x), y: brnPx(pointer.clientY - origin.y) };
 }
 
@@ -143,7 +141,7 @@ function dragged(
 		takes &&
 		state.phase !== 'opened' &&
 		!context.open &&
-		brnDrawerDisplacement(direction, offset.x, offset.y) >= BRN_DRAWER_SWIPE_OPEN_START;
+		brnSwipeDisplacement(direction, offset.x, offset.y) >= BRN_DRAWER_SWIPE_OPEN_START;
 	return opening
 		? {
 				state: { ...next, phase: 'opened' },
@@ -166,7 +164,7 @@ function begun(state: Awaiting, event: Moved, context: BrnDrawerSwipeAreaContext
 
 function atScrollEdge(state: Awaiting, event: Moved, context: BrnDrawerSwipeAreaContext): BrnDrawerSwipeAreaStep {
 	const offset = offsetOf(state.origin, event.pointer);
-	const along = brnDrawerDisplacement(state.direction, offset.x - state.offset.x, offset.y - state.offset.y);
+	const along = brnSwipeDisplacement(state.direction, offset.x - state.offset.x, offset.y - state.offset.y);
 	return along > 0 && brnDrawerSwipeAreaYieldsAtEdge(event.scrollEdge)
 		? begun(state, event, context)
 		: unchanged({ ...pressOf(state), kind: 'awaiting-scroll-edge', offset });
@@ -237,8 +235,8 @@ function released(
 	const { direction, startTime, track } = state;
 	const offset = brnDrawerDragOffset(direction, false, state.offset);
 	const { releaseVelocity } = brnDrawerReleaseMotion(startTime, track, { offset, time });
-	const displacement = brnDrawerDisplacement(direction, offset.x, offset.y);
-	const velocity = brnDrawerDisplacement(direction, releaseVelocity.x, releaseVelocity.y);
+	const displacement = brnSwipeDisplacement(direction, offset.x, offset.y);
+	const velocity = brnSwipeDisplacement(direction, releaseVelocity.x, releaseVelocity.y);
 	const opens =
 		state.phase !== 'unlocked' &&
 		(displacement >= brnDrawerSwipeOpenThreshold(brnDrawerSwipeAreaPopupSize(direction, context)) ||

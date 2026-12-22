@@ -1,11 +1,11 @@
-import { brnPx } from '@spartan-ng/brain/core/pure';
+import { brnPx, brnSwipeDisplacement } from '@spartan-ng/brain/core/pure';
 import {
 	type BrnDrawerDragging,
 	brnDrawerSwipeProgress,
 	brnDrawerSwipeSize,
 	brnDrawerTakesBothWays,
 } from './brn-drawer-derived';
-import { type BrnDrawerSample, brnDrawerDisplacement, brnDrawerStartTrack } from './brn-drawer-gesture';
+import { type BrnDrawerSample, brnDrawerStartTrack } from './brn-drawer-gesture';
 import type {
 	BrnDrawerChangeReason,
 	BrnDrawerCommand,
@@ -89,7 +89,7 @@ export function brnDrawerTracksSource(tracked: BrnDrawerSwipeSource, source: Brn
 
 export function brnDrawerParentReport(state: BrnDrawerDragging, context: BrnDrawerContext): BrnDrawerParentReport {
 	if (brnDrawerSwipeProgress(state, context) <= 0) return 'quiet';
-	const along = brnDrawerDisplacement(context.swipeDirection, state.offset.x, state.offset.y);
+	const along = brnSwipeDisplacement(context.swipeDirection, state.offset.x, state.offset.y);
 	return Math.abs(along) >= BRN_DRAWER_MIN_SWIPE_THRESHOLD ? 'reported' : state.parentReport;
 }
 

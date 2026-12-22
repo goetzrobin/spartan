@@ -1,16 +1,16 @@
 import {
 	type BrnActivationDirection,
 	type BrnPx,
+	type BrnPxPoint,
 	brnSwipeReversed,
 	brnSwipeTurnedAt,
 } from '@spartan-ng/brain/core/pure';
-import type { BrnDrawerPoint } from './brn-drawer-gesture';
 
 export type BrnDrawerReversal = 'none' | 'reversed';
 
 export interface BrnDrawerTurn {
-	readonly from: BrnDrawerPoint;
-	readonly last: BrnDrawerPoint;
+	readonly from: BrnPxPoint;
+	readonly last: BrnPxPoint;
 }
 
 export interface BrnDrawerReversalMove {
@@ -21,7 +21,7 @@ export interface BrnDrawerReversalMove {
 	readonly threshold: BrnPx;
 }
 
-export function brnDrawerTurn({ from, last }: BrnDrawerTurn, position: BrnDrawerPoint): BrnDrawerTurn {
+export function brnDrawerTurn({ from, last }: BrnDrawerTurn, position: BrnPxPoint): BrnDrawerTurn {
 	return {
 		from: {
 			x: brnSwipeTurnedAt(from.x, position.x, position.x - last.x),

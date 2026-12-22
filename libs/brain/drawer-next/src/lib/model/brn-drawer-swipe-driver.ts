@@ -1,10 +1,10 @@
+import type { BrnPxPoint } from '@spartan-ng/brain/core/pure';
 import {
 	brnDrawerRestingProgress,
 	brnDrawerSwipeMovement,
 	brnDrawerSwipeProgress,
 	brnDrawerSwiping,
 } from './brn-drawer-derived';
-import type { BrnDrawerPoint } from './brn-drawer-gesture';
 import type { BrnDrawerContext, BrnDrawerState } from './brn-drawer-model';
 import type { BrnDrawerSwipeAreaContext, BrnDrawerSwipeAreaState } from './brn-drawer-swipe-area';
 import { type BrnDrawerSwipeAreaVisual, brnDrawerSwipeAreaVisual } from './brn-drawer-swipe-area-derived';
@@ -62,7 +62,7 @@ export function brnDrawerDriverMovement(
 	driver: BrnDrawerSwipeDriver,
 	state: BrnDrawerState,
 	context: BrnDrawerContext,
-): BrnDrawerPoint {
+): BrnPxPoint {
 	switch (driver.kind) {
 		case 'area': {
 			return driver.visual.movement;

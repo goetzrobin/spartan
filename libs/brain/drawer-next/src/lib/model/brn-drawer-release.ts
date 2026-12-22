@@ -1,5 +1,5 @@
-import { type BrnActivationDirection, type BrnPx, brnPx } from '@spartan-ng/brain/core/pure';
-import { type BrnDrawerReleaseMotion, brnDrawerDisplacement } from './brn-drawer-gesture';
+import { type BrnActivationDirection, type BrnPx, brnPx, brnSwipeDisplacement } from '@spartan-ng/brain/core/pure';
+import type { BrnDrawerReleaseMotion } from './brn-drawer-gesture';
 import {
 	type BrnDrawerResolvedSnapPoint,
 	type BrnDrawerSnapPoint,
@@ -43,7 +43,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function along(input: BrnDrawerReleaseInput, vector: { readonly x: number; readonly y: number }): number {
-	return brnDrawerDisplacement(input.swipeDirection, vector.x, vector.y);
+	return brnSwipeDisplacement(input.swipeDirection, vector.x, vector.y);
 }
 
 export function brnDrawerReleaseScalar(input: BrnDrawerReleaseInput): number | null {

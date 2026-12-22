@@ -1,5 +1,4 @@
-import type { BrnMs, BrnPointerType } from '@spartan-ng/brain/core/pure';
-import type { BrnDrawerPoint } from './brn-drawer-gesture';
+import type { BrnMs, BrnPointerType, BrnPxPoint } from '@spartan-ng/brain/core/pure';
 import type {
 	BrnDrawerPointerSample,
 	BrnDrawerSwipeBaseline,
@@ -20,15 +19,15 @@ export type BrnDrawerTouchState =
 	| {
 			readonly kind: 'pending-slop';
 			readonly source: BrnDrawerSwipeSource;
-			readonly origin: BrnDrawerPoint;
-			readonly last: BrnDrawerPoint;
+			readonly origin: BrnPxPoint;
+			readonly last: BrnPxPoint;
 			readonly scroll: BrnDrawerTouchStartScroll;
 	  }
 	| {
 			readonly kind: 'on-drawer-axis';
 			readonly source: BrnDrawerSwipeSource;
-			readonly origin: BrnDrawerPoint;
-			readonly last: BrnDrawerPoint;
+			readonly origin: BrnPxPoint;
+			readonly last: BrnPxPoint;
 			readonly scroll: BrnDrawerTouchScroll;
 			readonly claim: BrnDrawerTouchClaim;
 	  }

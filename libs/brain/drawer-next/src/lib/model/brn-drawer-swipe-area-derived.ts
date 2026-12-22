@@ -1,6 +1,4 @@
-import { type BrnPointerType, brnPx } from '@spartan-ng/brain/core/pure';
-import type { BrnDrawerPoint } from './brn-drawer-gesture';
-import { brnDrawerDisplacement } from './brn-drawer-gesture';
+import { type BrnPointerType, type BrnPxPoint, brnPx, brnSwipeDisplacement } from '@spartan-ng/brain/core/pure';
 import type { BrnDrawerState, BrnDrawerSwipeDirection, BrnDrawerSwipeSource } from './brn-drawer-model';
 import { brnDrawerSameSource } from './brn-drawer-step-helpers';
 import type {
@@ -43,7 +41,7 @@ export function brnDrawerPointerInput(pointerType: string): BrnDrawerPointerInpu
 }
 
 export interface BrnDrawerSwipeAreaVisual {
-	readonly movement: BrnDrawerPoint;
+	readonly movement: BrnPxPoint;
 	readonly progress: number;
 }
 
@@ -68,7 +66,7 @@ function towardDismissal(direction: BrnDrawerSwipeDirection): number {
 	return direction === 'down' || direction === 'right' ? -1 : 1;
 }
 
-function shownOffset(state: BrnDrawerSwipeAreaState): BrnDrawerPoint | null {
+function shownOffset(state: BrnDrawerSwipeAreaState): BrnPxPoint | null {
 	if (state.kind !== 'swiping') return null;
 	if (state.phase !== 'unlocked') return state.offset;
 	return state.shown.kind === 'kept' ? state.shown.offset : null;
@@ -89,7 +87,7 @@ export function brnDrawerSwipeAreaVisual(
 	if (closedOffset <= 0) {
 		return null;
 	}
-	const displacement = Math.max(0, brnDrawerDisplacement(state.direction, offset.x, offset.y));
+	const displacement = Math.max(0, brnSwipeDisplacement(state.direction, offset.x, offset.y));
 	const damped = displacement > closedOffset ? closedOffset + Math.sqrt(displacement - closedOffset) : displacement;
 	const along = (closedOffset - damped) * towardDismissal(state.direction);
 	return {

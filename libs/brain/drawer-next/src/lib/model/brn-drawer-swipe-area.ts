@@ -1,6 +1,6 @@
-import type { BrnMs, BrnPressInput, BrnPx } from '@spartan-ng/brain/core/pure';
+import type { BrnMs, BrnPressInput, BrnPx, BrnPxPoint } from '@spartan-ng/brain/core/pure';
 import type { BrnPopoverSwipeGuardSource, BrnTriggerId } from '@spartan-ng/brain/popover-next';
-import type { BrnDrawerPoint, BrnDrawerTrack } from './brn-drawer-gesture';
+import type { BrnDrawerTrack } from './brn-drawer-gesture';
 import type { BrnDrawerPointerSample, BrnDrawerSwipeDirection, BrnDrawerSwipeSource } from './brn-drawer-model';
 import type {
 	BrnDrawerSwipeAreaClosedOffset,
@@ -33,13 +33,13 @@ export interface BrnDrawerSwipeAreaPress extends BrnDrawerSwipeAreaTouch {
 	readonly trigger: BrnTriggerId;
 	readonly input: BrnPressInput;
 	readonly direction: BrnDrawerSwipeDirection;
-	readonly origin: BrnDrawerPoint;
+	readonly origin: BrnPxPoint;
 	readonly startTime: BrnMs;
-	readonly offset: BrnDrawerPoint;
+	readonly offset: BrnPxPoint;
 }
 
 export type BrnDrawerSwipeAreaShown =
-	{ readonly kind: 'none' } | { readonly kind: 'kept'; readonly offset: BrnDrawerPoint };
+	{ readonly kind: 'none' } | { readonly kind: 'kept'; readonly offset: BrnPxPoint };
 
 export interface BrnDrawerSwipeAreaDrag {
 	readonly track: BrnDrawerTrack;
