@@ -89,7 +89,10 @@ of the date picker when it is written.
 
 1. The date picker's range mode: `old-dp-27` to `31`, `39`. `mode="multiple"` is done. Known there: a value that does not fit the mode (a `Date` after
    a switch to multiple) shows the placeholder and stays until a pick or a valid text, so an app changes both together;
-   and a `brnField` counts `null` and `[]` as different values, as with the select and the combobox (helper31). The lead accepted the design:
+   and a `brnField` counts `null` and `[]` as different values, as with the select and the combobox (helper31).
+   A press that keeps the dates never closes the popup there, also with `required maxSelected="1"`. For the range step:
+   `splitAt` drops the space after a separator, so " a " splits inside "abril"; and the range code of
+   `brn-date-picker-selection.ts` is exported already. The status text in `tools/parity/roadmap.json:116` is out of date. The lead accepted the design:
    `mode`, `minSelected`, `maxSelected`, values as the calendar has them, formats and `parse` of ONE date in every
    mode, joined with `displaySeparator` and `editSeparator`.
    The alternative, so it can be reversed: `displayFormat`, `editFormat` and `parse` take the whole value.
