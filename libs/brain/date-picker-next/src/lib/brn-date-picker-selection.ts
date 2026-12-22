@@ -1,5 +1,4 @@
 import {
-	BRN_CALENDAR_EMPTY_RANGE,
 	brnCalendarCompareDays,
 	type BrnCalendarLimits,
 	type BrnCalendarMode,
@@ -39,14 +38,12 @@ export function brnDatePickerSeparatorOf(mode: BrnCalendarMode, separators: BrnD
 
 export function brnDatePickerEmptyValue(mode: BrnCalendarMode): BrnCalendarValue<never> {
 	switch (mode) {
-		case 'single': {
+		case 'single':
+		case 'range': {
 			return null;
 		}
 		case 'multiple': {
 			return [];
-		}
-		case 'range': {
-			return BRN_CALENDAR_EMPTY_RANGE;
 		}
 	}
 }
@@ -74,7 +71,7 @@ export function brnDatePickerJoined<D>(
 	return brnDatePickerDates(selection).map(format).join(separator);
 }
 
-const WORD_END = /[\p{L}\p{N}]$/u;
+const WORD_END = /[\p{L}\p{M}\p{N}]$/u;
 
 function splitAt(separator: string): string {
 	const trimmed = separator.trimEnd();

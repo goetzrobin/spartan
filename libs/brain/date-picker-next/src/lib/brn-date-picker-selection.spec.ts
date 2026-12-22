@@ -53,7 +53,7 @@ describe('the text of the value of a date picker', () => {
 	it.each([
 		['single', null],
 		['multiple', []],
-		['range', range(null, null)],
+		['range', null],
 	] as const)('%s: has its own empty value', (mode, empty) => {
 		expect(brnDatePickerEmptyValue(mode)).toEqual(empty);
 	});
@@ -118,6 +118,15 @@ describe('a text typed for a date picker', () => {
 		const value = brnDatePickerParsed({ dates: limits.dates }, 'range', '5 de abril a 7 de abril', spanish, ' a ');
 		expect(value).toEqual(parsed(range(april(5), april(7))));
 		expect(brnDatePickerSeparatorClashes('range', '5 de abril', ' a ')).toBe(false);
+	});
+
+	it('splits at a word that ends in a vowel sign only where the word stands alone', () => {
+		const apples = (text: string): Date | null => {
+			const match = /^(\d+) सेब$/.exec(text);
+			return match === null ? null : june(Number(match[1]));
+		};
+		const value = brnDatePickerParsed({ dates: limits.dates }, 'range', '5 सेब से 7 सेब', apples, ' से ');
+		expect(value).toEqual(parsed(range(june(5), june(7))));
 	});
 
 	it('cannot be split again when a date has the separator', () => {

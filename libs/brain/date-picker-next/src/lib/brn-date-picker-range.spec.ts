@@ -81,15 +81,68 @@ describe('a date picker of a range', () => {
 		await typed(text);
 		expect(field()).toHaveValue(text);
 		expect(field()).toHaveAttribute('aria-invalid', 'true');
-		expect(changed).toHaveBeenCalledOnce();
-		expect(submitted().filter((day) => day !== '')).toEqual([]);
+		expect(changed).toHaveBeenCalledExactlyOnceWith(null);
+		expect(submitted()).toEqual(['', '']);
 	});
 
-	it('clears both ends', async () => {
-		await picker('[defaultValue]="stay"', { stay: { start: june(10), end: june(13) } });
+	it('clears both ends and gives null', async () => {
+		const { changed } = await picker('[defaultValue]="stay"', { stay: { start: june(10), end: june(13) } });
 		expect(submitted()).toEqual(['2024-06-10', '2024-06-13']);
 		await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
 		await vi.waitFor(() => expect(screen.getByTestId('trigger')).toHaveTextContent('Pick dates'));
-		expect(submitted().filter((day) => day !== '')).toEqual([]);
+		expect(changed).toHaveBeenCalledExactlyOnceWith(null);
+		expect(submitted()).toEqual(['', '']);
+	});
+
+	it('clears a range of one day at a second press on it, and stays open', async () => {
+		const { changed } = await picker('closeOnSelect');
+		await open();
+		await userEvent.click(dayOf(june(15)));
+		await userEvent.click(dayOf(june(15)));
+		await vi.waitFor(() => expect(changed).toHaveBeenLastCalledWith(null));
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(screen.getByTestId('popup')).toBeInTheDocument();
+	});
+
+	it('moves one end of a complete range with a press, and closes with closeOnSelect', async () => {
+		const { changed } = await picker('closeOnSelect [defaultValue]="stay"', {
+			stay: { start: june(10), end: june(13) },
+		});
+		await open();
+		await userEvent.click(dayOf(june(12)));
+		await vi.waitFor(() => expect(changed).toHaveBeenCalledExactlyOnceWith({ start: june(10), end: june(12) }));
+		await vi.waitFor(() => expect(screen.queryByTestId('popup')).toBeNull());
+	});
+
+	it.each([
+		['only a start', { start: june(10), end: null }, 'Mon Jun 10 2024', ['2024-06-10', '']],
+		['only an end', { start: null, end: june(13) }, 'Thu Jun 13 2024 - Thu Jun 13 2024', ['2024-06-13', '2024-06-13']],
+		[
+			'swapped ends',
+			{ start: june(13), end: june(10) },
+			'Thu Jun 13 2024 - Mon Jun 10 2024',
+			['2024-06-13', '2024-06-10'],
+		],
+	])('shows and submits a value of the app with %s as it is given', async (_name, stay, text, days) => {
+		const { changed } = await picker('[value]="stay"', { stay });
+		expect(screen.getByTestId('trigger')).toHaveTextContent(text);
+		expect(submitted()).toEqual(days);
+		expect(changed).not.toHaveBeenCalled();
+	});
+
+	it('refuses typed ends outside min and max or disabled, and takes a disabled day between them', async () => {
+		const { changed } = await picker('[min]="min" [max]="max" [dateDisabled]="closed"', {
+			min: june(5),
+			max: june(25),
+			closed: june(17),
+		});
+		for (const text of ['04/06/2024 - 10/06/2024', '10/06/2024 - 26/06/2024', '10/06/2024 - 17/06/2024']) {
+			await typed(text);
+			expect(field()).toHaveAttribute('aria-invalid', 'true');
+			expect(field()).toHaveValue(text);
+		}
+		expect(changed).not.toHaveBeenCalled();
+		await typed('15/06/2024 - 20/06/2024');
+		expect(changed).toHaveBeenCalledExactlyOnceWith({ start: june(15), end: june(20) });
 	});
 });
