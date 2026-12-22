@@ -16,8 +16,8 @@ function kindAfter(...events: BrnPopoverEvent[]): string {
 
 const opens = {
 	hover: { type: 'hover-enter', trigger: T1, delay: 0, via: 'hover', warm: false },
-	mouse: { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' },
-	keyboard: { type: 'trigger-press', trigger: T1, input: 'keyboard', action: 'activate' },
+	mouse: { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate', release: 'consumed' },
+	keyboard: { type: 'trigger-press', trigger: T1, input: 'keyboard', action: 'activate', release: 'consumed' },
 	focus: { type: 'hover-enter', trigger: T1, delay: 0, via: 'focus', warm: false },
 	program: { type: 'program-open', trigger: T1 },
 } as const satisfies Record<string, BrnPopoverEvent>;

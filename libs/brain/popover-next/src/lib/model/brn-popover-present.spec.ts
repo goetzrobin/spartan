@@ -17,6 +17,7 @@ describe('brnPopoverPresent', () => {
 			trigger: T1,
 			input: 'mouse',
 			action: 'activate',
+			release: 'consumed',
 		});
 		const closing = after(open, { type: 'escape-key' });
 		const kept = after(closing, { type: 'exit-finished' });

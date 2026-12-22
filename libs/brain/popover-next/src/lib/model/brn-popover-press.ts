@@ -56,7 +56,7 @@ function pressWhileLeaving(
 		case 'pinned-by-program': {
 			const trigger = ownerTrigger(state.owner);
 			if (trigger === null) return close;
-			const owner = brnPressOwner(trigger, press.input, press.action);
+			const owner = brnPressOwner({ ...press, trigger });
 			return {
 				state: { ...state, owner, mode: pinned('trigger-press', brnPressSource(press.input, press.action)) },
 				commands: [
@@ -125,7 +125,7 @@ function pressWhileOpen(state: OpenState, press: TriggerPress, context: BrnPopov
 	if (context.controlled) {
 		return { state, commands: [], ...brnAsked(request) };
 	}
-	const owner = brnPressOwner(trigger, input, action);
+	const owner = brnPressOwner(press);
 	const reposition: BrnPopoverCommand = { type: 'start-positioning', anchor: trigger };
 	const source = brnPressSource(input, action);
 	const next: OpenState = { ...state, owner, switchedFrom: current, mode: pinned('trigger-press', source) };

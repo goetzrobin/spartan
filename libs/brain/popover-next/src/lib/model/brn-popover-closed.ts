@@ -145,7 +145,7 @@ function pressWhileClosed(
 			return withoutPendingHover(state, unchanged(state));
 		}
 		case 'toggles': {
-			const owner = brnPressOwner(press.trigger, press.input, press.action);
+			const owner = brnPressOwner(press);
 			return withoutPendingHover(state, requestOpen(state, owner, 'trigger-press', context));
 		}
 	}
@@ -175,7 +175,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		}
 		case 'swipe-open': {
 			if (!brnSwipeOpens(context, event.trigger)) return unchanged(state);
-			const owner = brnPressOwner(event.trigger, event.input, 'activate');
+			const owner = brnPressOwner({ ...event, action: 'activate', release: 'consumed' });
 			return withoutPendingHover(state, requestOpen(state, owner, 'swipe', context));
 		}
 		case 'program-close':

@@ -14,6 +14,7 @@ import type {
 	BrnTriggerGesture,
 	BrnTriggerId,
 } from './brn-popover-model';
+import type { BrnPressOnTrigger } from './brn-popover-owner-model';
 
 export function ownerTrigger(owner: BrnPopoverOwner): BrnTriggerId | null {
 	return owner.trigger;
@@ -100,8 +101,8 @@ export function brnAreaOwner(press: { readonly input: BrnPressInput; readonly re
 	return { kind: 'area', trigger: null, input: press.input, release: 'waiting', releaseDelay: press.releaseDelay };
 }
 
-export function brnPressOwner(trigger: BrnTriggerId, input: BrnPressInput, action: BrnPressAction): BrnPopoverOwner {
-	return { kind: 'trigger', trigger, gesture: brnPressGesture(input, action), release: 'consumed' };
+export function brnPressOwner({ trigger, input, action, release }: BrnPressOnTrigger): BrnPopoverOwner {
+	return { kind: 'trigger', trigger, gesture: brnPressGesture(input, action), release };
 }
 
 export function brnHoverOwner(pending: BrnPendingOpen): BrnPopoverOwner {

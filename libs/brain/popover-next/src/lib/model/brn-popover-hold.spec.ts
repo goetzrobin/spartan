@@ -162,7 +162,13 @@ describe('a refused close request', () => {
 	});
 
 	const T1 = toBrnTriggerId('t1');
-	const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+	const press: BrnPopoverEvent = {
+		type: 'trigger-press',
+		trigger: T1,
+		input: 'mouse',
+		action: 'activate',
+		release: 'consumed',
+	};
 	const openInput: BrnPopoverEvent = { type: 'open-input', open: true };
 
 	describe.each([

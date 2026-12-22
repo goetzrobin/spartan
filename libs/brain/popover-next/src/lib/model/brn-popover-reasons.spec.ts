@@ -10,7 +10,13 @@ const T1 = toBrnTriggerId('t1');
 const plain = brnDefaultContext(false);
 const controlled = brnDefaultContext(true);
 
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+const press: BrnPopoverEvent = {
+	type: 'trigger-press',
+	trigger: T1,
+	input: 'mouse',
+	action: 'activate',
+	release: 'consumed',
+};
 const itemPress: BrnPopoverEvent = { type: 'item-press' };
 const releasedOutside: BrnPopoverEvent = { type: 'press-released-outside' };
 const areaPress = (input: 'mouse' | 'touch' | 'keyboard'): BrnPopoverEvent => ({
@@ -282,7 +288,13 @@ describe('a controlled reopen asked for while closing', () => {
 	});
 
 	it('remembers the trigger and the input that pressed it', () => {
-		const keyboard: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'keyboard', action: 'activate' };
+		const keyboard: BrnPopoverEvent = {
+			type: 'trigger-press',
+			trigger: T1,
+			input: 'keyboard',
+			action: 'activate',
+			release: 'consumed',
+		};
 		const asked = nextBrnPopoverState(closing, keyboard, controlled);
 		expect(asked.state).toMatchObject({ kind: 'closing', openRequested: { kind: 'trigger', trigger: T1 } });
 		const opened = nextBrnPopoverState(asked.state, { type: 'open-input', open: true }, controlled);

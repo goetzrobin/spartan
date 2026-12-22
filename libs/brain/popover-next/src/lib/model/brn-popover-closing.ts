@@ -151,7 +151,7 @@ function pressWhileClosing(
 			return brnForgetPendingHover(state);
 		}
 		case 'toggles': {
-			const owner = brnPressOwner(press.trigger, press.input, press.action);
+			const owner = brnPressOwner(press);
 			const request: BrnPopoverChange = { open: true, reason: 'trigger-press', trigger: press.trigger };
 			return context.controlled
 				? brnAskToReopen(state, owner, request)
@@ -201,7 +201,7 @@ export function fromClosing(
 		}
 		case 'swipe-open': {
 			if (!brnSwipeOpens(context, event.trigger)) return unchanged(state);
-			const owner = brnPressOwner(event.trigger, event.input, 'activate');
+			const owner = brnPressOwner({ ...event, action: 'activate', release: 'consumed' });
 			const request: BrnPopoverChange = { open: true, reason: 'swipe', trigger: event.trigger };
 			return context.controlled
 				? brnAskToReopen(state, owner, request)

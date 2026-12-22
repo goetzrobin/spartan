@@ -150,6 +150,7 @@ export { brnInlinePopup, type BrnInlinePopup } from './lib/model/brn-popover-inl
 export {
 	toBrnTriggerId,
 	type BrnBehaviorPlacement,
+	type BrnGestureRelease,
 	type BrnInstantRule,
 	type BrnPopoverCommand,
 	type BrnPopoverPlacedBy,

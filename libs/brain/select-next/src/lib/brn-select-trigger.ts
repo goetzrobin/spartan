@@ -11,6 +11,7 @@ import {
 import { type BrnUnset, brnFocusStaysInside, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
+	type BrnGestureRelease,
 	BrnPopover,
 	BrnPopoverTriggerCell,
 	type BrnPressAction,
@@ -124,19 +125,19 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 
 	protected onMouseDown(event: MouseEvent): void {
 		if (event.button !== 0) return;
-		this._press(this._cell.lastInput(), 'activate', event);
+		this._press(this._cell.lastInput(), 'activate', 'pending', event);
 	}
 
 	protected onClick(event: MouseEvent): void {
 		if (event.detail !== 0) return;
-		this._press('keyboard', 'activate', event);
+		this._press('keyboard', 'activate', 'consumed', event);
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		const press = brnSelectKeyPress(event, { kind: 'trigger' });
 		const result = this._select.send({ type: 'key-pressed', press, cause: event });
 		brnSelectKeyHandled(result, event);
-		if (result.request === 'open') this._press('keyboard', 'list-navigation', event);
+		if (result.request === 'open') this._press('keyboard', 'list-navigation', 'consumed', event);
 	}
 
 	protected onFocus(event: FocusEvent): void {
@@ -150,9 +151,9 @@ export class BrnSelectTrigger implements OnInit, OnDestroy {
 		this._select.send({ type: 'focus-left' });
 	}
 
-	private _press(input: BrnPressInput, action: BrnPressAction, cause: Event): void {
+	private _press(input: BrnPressInput, action: BrnPressAction, release: BrnGestureRelease, cause: Event): void {
 		const trigger = this._cell.id();
 		if (trigger === null || this._disabled()) return;
-		this._popover.send({ type: 'trigger-press', trigger, input, action }, cause);
+		this._popover.send({ type: 'trigger-press', trigger, input, action, release }, cause);
 	}
 }

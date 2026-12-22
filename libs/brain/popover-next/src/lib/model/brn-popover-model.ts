@@ -4,7 +4,7 @@ import type { BrnParentRelease } from './brn-popover-command';
 import type { BrnInitialEntry, BrnPopoverEntering } from './brn-popover-entering';
 import type { BrnFocusable, BrnPressedControl } from './brn-popover-focus-model';
 import type { BrnCloseExit, BrnHoverFocus, BrnPopoverModality, BrnPopoverPlacedBy } from './brn-popover-option-model';
-import type { BrnPopoverOwner } from './brn-popover-owner-model';
+import type { BrnPopoverOwner, BrnPressOnTrigger } from './brn-popover-owner-model';
 import type { BrnPinMemory } from './brn-popover-pin-memory';
 import type { BrnPopoverInstant } from './brn-popover-press-instant';
 import type {
@@ -181,7 +181,7 @@ export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' 
 export type BrnOutsideTarget = 'page' | 'added';
 
 export type BrnPopoverEvent =
-	| { type: 'trigger-press'; trigger: BrnTriggerId; input: BrnPressInput; action: BrnPressAction }
+	| ({ type: 'trigger-press' } & BrnPressOnTrigger)
 	| { type: 'area-press'; input: BrnPressInput; releaseDelay: BrnMs }
 	| { type: 'item-press' }
 	| { type: 'parent-item-press' }
