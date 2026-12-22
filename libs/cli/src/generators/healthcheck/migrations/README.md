@@ -84,6 +84,10 @@ it yet.
 `tab-not-prevented`, `close-on-trigger-click-removed`), every key of the 1.x config, and the helm parts and
 inputs that no longer compile. It is not a full map of the 1.x API yet, and no health check reads it.
 
+`autocomplete-1x.json` lists the known intended changes from 1.x to autocomplete-next. No 1.x test is closed
+by a row: each 1.x test has a port in the rewrite. It is not a full map of the 1.x API yet, and no health
+check reads it.
+
 `separator-1x.json` lists every intended change from 1.x to separator-next. No 1.x test points at a
 row; no health check reads it yet.
 

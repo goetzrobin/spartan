@@ -9,7 +9,7 @@ import {
 	returnFocusOptions,
 	sourceInput,
 } from './brn-popover-focus-targets';
-import { brnTabbables } from './brn-popover-tabbables';
+import { brnTabbableBeside } from './brn-popover-tabbables';
 import type { BrnFocusable, BrnPopupFocus, BrnPressedControl } from './model/brn-popover-focus-model';
 import type { BrnFocusTarget, BrnInputSource, BrnPopoverCommand, BrnTriggerId } from './model/brn-popover-model';
 import {
@@ -231,9 +231,6 @@ export class BrnFocusMover {
 
 	private _focusBeside(trigger: HTMLElement | null, step: 1 | -1): void {
 		if (trigger === null) return;
-		const content = this._host.content();
-		const order = brnTabbables(this._host.document).filter((element) => !content?.contains(element));
-		const index = order.indexOf(trigger);
-		order[index + step]?.focus();
+		brnTabbableBeside(trigger, step, this._host.content())?.focus();
 	}
 }

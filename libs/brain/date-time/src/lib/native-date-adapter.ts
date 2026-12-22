@@ -1,5 +1,5 @@
+import { brnIsoDay } from '@spartan-ng/brain/core/pure';
 import type { BrnDateAdapter, BrnDateUnits, BrnDuration } from './date-adapter';
-import { brnIsoDay } from './iso-day';
 
 const YEARS_PER_GREGORIAN_CYCLE = 400;
 

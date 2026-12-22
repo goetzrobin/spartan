@@ -1,7 +1,7 @@
+import { brnSupportedDates } from '@spartan-ng/brain/core/pure';
 import type { BrnSupportedDates } from '@spartan-ng/brain/date-time';
 import {
 	brnCalendarCompareDays,
-	brnCalendarIsoDay,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
 	brnCalendarSameDay,
@@ -35,7 +35,7 @@ export function brnCalendarNavMonths<D>(
 	dates: BrnCalendarDates<D>,
 	startMonth: D | null,
 	endMonth: D | null,
-	supported: BrnSupportedDates<D> | null = dates.supportedDates(),
+	supported: BrnSupportedDates<D> | null = brnSupportedDates(dates),
 ): BrnCalendarNavMonths<D> {
 	const start = startMonth === null ? null : brnCalendarMonthStart(dates, startMonth);
 	const end = endMonth === null ? null : brnCalendarMonthEnd(dates, endMonth);
@@ -53,7 +53,7 @@ export function brnCalendarReachOf<D>(
 	startMonth: D | null,
 	endMonth: D | null,
 ): Pick<BrnCalendarLimits<D>, 'navStart' | 'navEnd' | 'supported'> {
-	const supported = dates.supportedDates();
+	const supported = brnSupportedDates(dates);
 	return { supported, ...brnCalendarNavMonths(dates, startMonth, endMonth, supported) };
 }
 
@@ -66,7 +66,7 @@ export function brnCalendarSupports<D>(
 
 export function brnCalendarDayKey<D>(limits: Pick<BrnCalendarLimits<D>, 'dates' | 'supported'>, date: D): string {
 	const { dates } = limits;
-	if (!brnCalendarSupports(limits, date)) return `beyond-${brnCalendarIsoDay(dates, date)}`;
+	if (!brnCalendarSupports(limits, date)) return `beyond-${dates.getTime(dates.startOfDay(date))}`;
 	return `${dates.getYear(date)}-${dates.getMonth(date)}-${dates.getDate(date)}`;
 }
 

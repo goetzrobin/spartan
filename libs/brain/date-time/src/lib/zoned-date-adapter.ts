@@ -1,6 +1,6 @@
 import { InjectionToken, type ValueProvider, inject } from '@angular/core';
+import { brnIsoDay } from '@spartan-ng/brain/core/pure';
 import { type BrnDateAdapter, BrnDateAdapterToken, type BrnDateUnits, type BrnDuration } from './date-adapter';
-import { brnIsoDay } from './iso-day';
 import { BrnNativeDateAdapter } from './native-date-adapter';
 import { BrnUtcDateAdapter } from './utc-date-adapter';
 

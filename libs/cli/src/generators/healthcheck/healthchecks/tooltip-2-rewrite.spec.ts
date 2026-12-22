@@ -273,7 +273,10 @@ describe('the rewrite of the 1.x tooltip', () => {
 			expect(
 				compile(REWRITTEN.map(([, before]) => fixed(before).replace('hlm-card', 'div').replace('/hlm-card', '/div'))),
 			).toEqual([]);
-			expect(compile(['<b hlmTooltipTrigger [delay]="missing">x</b>'])).not.toEqual([]);
+			// not any message: an import the template does not use gives one too
+			expect(compile(['<b hlmTooltipTrigger [delay]="missing">x</b>'])).toContainEqual(
+				expect.stringContaining("Property 'missing' does not exist"),
+			);
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}

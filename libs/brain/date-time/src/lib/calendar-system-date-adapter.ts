@@ -1,3 +1,4 @@
+import { brnGregorianIsoDay } from '@spartan-ng/brain/core/pure';
 import {
 	type BrnCalendarDay,
 	type BrnCalendarSystem,
@@ -101,7 +102,7 @@ export class BrnCalendarSystemDateAdapter implements BrnDateAdapter<Date> {
 	}
 
 	getIsoDay(date: Date): string | null {
-		return this._civil.getIsoDay(date);
+		return brnGregorianIsoDay(this._civil, date);
 	}
 
 	supportedDates(): BrnSupportedDates<Date> | null {

@@ -25,6 +25,7 @@ export function brnPatienceCommands(mode: Extract<BrnPopoverMode, { kind: 'hover
 		case 'held':
 		case 'patient':
 		case 'crossing':
+		case 'nested':
 		case 'interacted':
 		case 'leaving': {
 			return [];
@@ -58,6 +59,7 @@ export function brnPatienceElapsed(state: OpenState): BrnPopoverStep {
 			return settled({ ...state, mode: { kind: 'hovering', phase: patientNow(mode.phase) } });
 		}
 		case 'crossing':
+		case 'nested':
 		case 'interacted': {
 			return settled({ ...state, mode: { ...mode, patience: patientNow(mode.patience) } });
 		}

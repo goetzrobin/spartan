@@ -46,6 +46,12 @@ they are open and what comes next.
 - The form input is a visually hidden one, so a required date blocks a native form too, and a blocked form
   focuses the text field, or the trigger when there is none (`brn-date-picker-members.ts`).
 
+## Date adapters of an app
+
+The owner decided that `monthsInYear`, `getIsoDay` and `supportedDates` are optional on `BrnDateAdapter`. The
+defaults and the error for an adapter that is not Gregorian and has no `getIsoDay` are in
+`libs/brain/core/pure/src/date-adapter-defaults.ts`. Call the three functions there, never the members.
+
 ## Queue
 
 Finding 3 of `helper34-reviews/review-10-8a0fb7e7.txt` (a clear is lost while the owner has not applied a date)

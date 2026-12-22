@@ -17,13 +17,101 @@ card, and the popover tests that need no engine change. Popover source is off li
 | New difference, owner decides             | 0     | 0      | 0       | 0          | 3       |
 | Candidate to leave the total, owner calls | 0     | 4      | 4       | 5          | 11      |
 
-## Next unit: outside press and touch
+## Outside press and touch
 
-By the lead's change of scope this branch owns `overlay-tree/*`, `model/brn-overlay-press.ts`,
-`model/brn-overlay-press-ignores.ts` and `model/brn-overlay-touch.ts` in popover-next, with gaps 1 to 7
-below. helper30 owns every `model/brn-popover-*.ts`, the runner and the root. Order: the per-pointer
-policy without a behaviour change, the scrollbar rule, then the policies of popover, dialog, tooltip and
-hover card. Gaps 4, 5 and 7 follow, each with a design note to the lead first.
+By the lead's change of scope this branch owns `overlay-tree/*`, `model/brn-overlay-press*.ts` and
+`model/brn-overlay-touch.ts` in popover-next. helper30 owns every `model/brn-popover-*.ts`, the runner
+and the root.
+
+- Done: the policy per pointer type, without a behaviour change. `pressPolicy` is required in a registration.
+  The runner names `brnDragPressPolicy` once for every library, which is what they all did before.
+- Done: a press on a scrollbar closes nothing (`brn-overlay-scrollbar.ts`). Measured in Chromium with classic
+  scrollbars (`ignoreDefaultArgs: ['--hide-scrollbars']`): no click arrives, so no option restores the 1.x
+  behaviour. `popover-next.scrollbar.spec.ts` in `apps/ui-e2e` records it. Firefox and WebKit are unverified
+  until the work of pull request 148 lands.
+- Recorded difference, a decision of the lead: ours counts only the strip that the scrollbar occupies. Base UI
+  (`useDismiss.ts:440-474`) also takes these ordinary clicks for a scrollbar press: the border of a scrolling
+  element, `html` in a page scrolled on both axes, the first pixel column in RTL, one side of a two-sided
+  `scrollbar-gutter` and the resize handle. `brn-overlay-scrollbar.dom.spec.ts` has a test for each.
+- A click is judged by where its press began: Chromium sends a click for a press on content that is released over
+  a scrollbar. Not covered: a page scrollbar on the left, and a mirrored or rotated scroller in a shadow root.
+- A mousedown closes nothing while a finger is down for 1000 ms or longer. After the lift it closes at any
+  length, because Base UI clears its touch state on `touchend` (`useDismiss.ts:704-705`).
+- Next: the policy of each component below, then gaps 4, 5 and 7, each with a design note to the lead first.
+
+### What Base UI names, and what ours names today
+
+Paths are in `packages/react/src` of Base UI 1.10.0 (37df60d). Every library of ours names "drag" today:
+the click closes, and without a backdrop a touch drag of more than 10 px closes too.
+
+| Component            | Mouse                                  | Touch       | Source                                           |
+| -------------------- | -------------------------------------- | ----------- | ------------------------------------------------ |
+| Popover              | intentional, sloppy under `trap-focus` | sloppy      | `popover/root/PopoverRoot.tsx:194-199`           |
+| Dialog, no backdrop  | intentional, sloppy under `trap-focus` | sloppy      | `dialog/root/useDialogRoot.ts:37-40`             |
+| Dialog with backdrop | intentional                            | intentional | `dialog/root/useDialogRoot.ts:32-34`             |
+| Tooltip              | sloppy                                 | sloppy      | `tooltip/root/TooltipRoot.tsx:226`               |
+| Hover card           | sloppy                                 | sloppy      | `preview-card/root/PreviewCardRoot.tsx:52`       |
+| Select               | sloppy                                 | sloppy      | `select/root/SelectRoot.tsx:333`                 |
+| Menus                | sloppy                                 | sloppy      | `menu/root/MenuRoot.tsx:314`                     |
+| Combobox             | sloppy                                 | intentional | `combobox/root/AriaCombobox.tsx:1404-1410`       |
+| Navigation menu      | intentional                            | intentional | `navigation-menu/list/NavigationMenuList.tsx:51` |
+
+A component that names nothing gets sloppy for both (`utils/popups/interactions/useDismiss.ts:120`).
+
+### What a touch user will see when each component names its policy
+
+- Popover, tooltip, hover card, select and menus: a tap outside closes on its mousedown instead of its click,
+  and a touch that moves more than 5 and at most 10 px closes on the lift. Today such a touch closes nothing.
+- The same components with a backdrop: a drag of more than 10 px closes. Today it closes nothing.
+- Dialog without a backdrop: as the popover without one. Dialog with a backdrop: no change.
+- Combobox and navigation menu: a touch drag outside, a scroll for example, no longer closes. The tap still does.
+
+### Two points that were open, now closed
+
+- A touch drag on the backdrop of a nested overlay no longer reaches the overlay below it (`brnDraggedOutside`).
+  Without a policy it closed the lower overlay and now closes nothing; under "sloppy" it closes only the nested one.
+- An overlay that reopens during a touch is no longer part of it, whatever its policy is (Base UI:
+  `useDismiss.ts:296-304`). This changed four cells of the press table on purpose: `overlay-registered` in the
+  `touching` rows of idle, down, released and canceled, from `touch=t(a)` to `touch=t(-)`.
+
+The `outsidePress` setting is read in the runner (`brnRegisteredPressPolicy`): the app first, then the component,
+then "drag".
+
+### Next unit, in this order
+
+1. Open: `'by-backdrop'` means two things, "the component named it" and "nobody named anything"
+   (`brn-popover-behavior.ts:76`, `brnRegisteredPressPolicy`). Make them two values. No component names it today.
+2. Each component names its policy from the table above, with a migration row where a touch user sees a change.
+   "drag" leaves the union with the last one.
+3. The helm popover forwards `outsidePress`.
+4. A Playwright test that presses a real scrollbar beside an overlay under "sloppy".
+
+## Triggers with a `disabled` input
+
+A directive with a `disabled` input takes `[disabled]="x"` away from its element. Where the directive does not
+apply it to the element again, a button stays enabled and nothing reports it. Files are in `libs/brain`,
+`<name>-next/src/lib`. The helm trigger forwards to the brain one.
+
+| Trigger                             | Applied to the element                               | Source                                    | Hole      |
+| ----------------------------------- | ---------------------------------------------------- | ----------------------------------------- | --------- |
+| Tooltip                             | no, only `data-trigger-disabled`                     | `brn-tooltip-trigger.ts:59,72`            | yes       |
+| Hover card                          | no, only `data-disabled`                             | `brn-hover-card-trigger.ts:37,47`         | yes       |
+| Context menu                        | no, only `data-disabled`                             | `brn-context-menu-trigger.ts:73,84`       | yes       |
+| Tabs                                | `aria-disabled`, never `disabled`                    | `brn-tabs-trigger.ts:33,54`               | by design |
+| Popover                             | `disabled` on a button, `aria-disabled` on every one | `brn-popover-trigger.ts:78-79,93`         | no        |
+| Dialog, alert dialog, sheet, drawer | through the popover trigger                          | `brn-dialog.ts:93`                        | no        |
+| Menu                                | `disabled` on a button, else `aria-disabled`         | `brn-menu-trigger.ts:58-59,75`            | no        |
+| Menubar                             | `disabled` on a button, else `aria-disabled`         | `brn-menubar-trigger.ts:36-37,49`         | no        |
+| Navigation menu                     | `disabled` on a button, else `aria-disabled`         | `brn-navigation-menu-trigger.ts:32-33,48` | no        |
+| Select                              | `disabled`, buttons only                             | `brn-select-trigger.ts:55,67`             | no        |
+| Combobox                            | `disabled`, buttons only                             | `brn-combobox-trigger.ts:41,51`           | no        |
+| Autocomplete                        | `disabled`, buttons only                             | `brn-autocomplete-trigger.ts:34,42`       | no        |
+| Accordion                           | `disabled`, buttons only                             | `brn-accordion-trigger.ts:33,49`          | no        |
+| Collapsible                         | `disabled`, buttons only                             | `brn-collapsible-trigger.ts:14,25`        | no        |
+
+Base UI: the tooltip trigger says that it does not disable the element (`TooltipTrigger.tsx:275-279`). The preview
+card trigger has no `disabled` of its own, and the context menu trigger reads only the one of the root
+(`ContextMenuTrigger.tsx:44`).
 
 ## Engine gaps
 
@@ -37,7 +125,7 @@ The red tests are in `.agents/handoff/helper35-engine-tests/`. Gaps 8 to 12 belo
    `adlg-15`. The other tests of `adlg-15` are ported without its id in
    `brn-alert-dialog-dismiss-conformance.spec.ts`; add the id once `dlg-247` works.
 5. An outside click stopped by another capture listener: `dlg-251`, `dismiss-conformance-10`.
-6. Scrollbar presses: `tt-222`, `pc-154`, `dismiss-conformance-11`.
+6. Closed: scrollbar presses, `tt-222`, `pc-154`, `dismiss-conformance-11`.
 7. Elements added while open, for the popover: `dismiss-conformance-15`.
 8. Close type of the close part: `dlg-231`, `focus-conformance-23` `-24`.
 9. `initialFocus` input on the popover: `focus-conformance-7` to `-11`.

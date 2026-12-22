@@ -1,3 +1,4 @@
+import { brnMonthsInYear } from '@spartan-ng/brain/core/pure';
 import {
 	brnCalendarAfterMax,
 	brnCalendarAfterNavEnd,
@@ -246,7 +247,7 @@ export function brnCalendarMonthsOfYear<D>(
 	dates: BrnCalendarDates<D>,
 	first: D,
 ): readonly Pick<BrnCalendarMonthOption<D>, 'value' | 'month'>[] {
-	return Array.from({ length: dates.monthsInYear(first) }, (_, value) => ({
+	return Array.from({ length: brnMonthsInYear(dates, first) }, (_, value) => ({
 		value,
 		month: brnCalendarMonthStart(dates, dates.set(first, { month: value })),
 	})).filter(({ value, month }) => dates.getMonth(month) === value);

@@ -32,6 +32,7 @@ const press = (trigger = T1, input: 'mouse' | 'keyboard' = 'mouse'): BrnPopoverE
 	trigger,
 	input,
 	action: 'activate',
+	release: 'consumed',
 });
 const leave: BrnPopoverEvent = { type: 'hover-leave', closeDelay: brnMs(50), from: { kind: 'popup' }, via: 'hover' };
 const leaveTrigger: BrnPopoverEvent = {
