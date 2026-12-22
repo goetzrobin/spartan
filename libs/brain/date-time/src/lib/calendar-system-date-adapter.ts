@@ -2,6 +2,12 @@ import { type BrnCalendarDay, type BrnCalendarSystem, brnClampDay, brnDayNumberO
 import type { BrnDateAdapter, BrnDateUnits, BrnDuration } from './date-adapter';
 import { brnGregorianDayNumber } from './gregorian-day-number';
 
+const INVALID_DAY: BrnCalendarDay = { year: Number.NaN, month: Number.NaN, day: Number.NaN };
+
+function isInvalid(date: Date): boolean {
+	return Number.isNaN(date.getTime());
+}
+
 export class BrnCalendarSystemDateAdapter implements BrnDateAdapter<Date> {
 	private readonly _civil: BrnDateAdapter<Date>;
 	private readonly _system: BrnCalendarSystem;
@@ -20,6 +26,7 @@ export class BrnCalendarSystemDateAdapter implements BrnDateAdapter<Date> {
 	}
 
 	set(date: Date, { year, month, day, ...time }: BrnDateUnits): Date {
+		if (isInvalid(date)) return date;
 		const from = this._day(date);
 		const moved = year === undefined ? from : this._system.shiftYears(from, year - from.year);
 		const target = { year: moved.year, month: month ?? moved.month };
@@ -100,10 +107,12 @@ export class BrnCalendarSystemDateAdapter implements BrnDateAdapter<Date> {
 	}
 
 	startOfMonth(date: Date): Date {
+		if (isInvalid(date)) return date;
 		return this.startOfDay(this._moveTo(date, { ...this._day(date), day: 1 }));
 	}
 
 	endOfMonth(date: Date): Date {
+		if (isInvalid(date)) return date;
 		const { year, month } = this._day(date);
 		return this.startOfDay(this._moveTo(date, { year, month, day: this._system.daysInMonth(year, month) }));
 	}
@@ -125,7 +134,7 @@ export class BrnCalendarSystemDateAdapter implements BrnDateAdapter<Date> {
 	}
 
 	private _day(date: Date): BrnCalendarDay {
-		return this._system.fromDayNumber(this._dayNumber(date));
+		return isInvalid(date) ? INVALID_DAY : this._system.fromDayNumber(this._dayNumber(date));
 	}
 
 	private _moveTo(date: Date, target: BrnCalendarDay): Date {
@@ -133,6 +142,7 @@ export class BrnCalendarSystemDateAdapter implements BrnDateAdapter<Date> {
 	}
 
 	private _shift(date: Date, years: number, months: number, days: number): Date {
+		if (isInvalid(date)) return date;
 		const from = this._day(date);
 		const month = this._system.shiftMonths(this._system.shiftYears(from, years), months);
 		const target = brnDayNumberOf(this._system, brnClampDay(this._system, month, from.day));

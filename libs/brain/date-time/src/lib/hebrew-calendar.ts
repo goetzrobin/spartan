@@ -1,4 +1,9 @@
-import type { BrnCalendarDay, BrnCalendarMonth, BrnCalendarSystem } from './calendar-system';
+import {
+	type BrnCalendarDay,
+	type BrnCalendarMonth,
+	type BrnCalendarSystem,
+	brnMissingMonthError,
+} from './calendar-system';
 
 export type BrnHebrewMonthName =
 	| 'tishrei'
@@ -32,6 +37,7 @@ const LEAP_YEAR: readonly BrnHebrewMonthName[] = [
 ];
 const COMMON_YEAR = LEAP_YEAR.filter((name) => name !== 'adar-1');
 
+const CALENDAR_NAME = 'Hebrew';
 const DAYS_BEFORE_YEAR_ONE = -1373428;
 const YEARS_PER_CYCLE = 19;
 const MONTHS_PER_CYCLE = 235;
@@ -79,9 +85,7 @@ export function brnHebrewMonthName({ year, month }: BrnCalendarMonth): BrnHebrew
 	const months = monthsOf(year);
 	const name = months[month];
 	if (name === undefined) {
-		throw new RangeError(
-			`Month ${month} does not exist in the Hebrew year ${year}. Months count from 0 and this year has ${months.length}. Fix: pass a \`month\` from 0 to ${months.length - 1}.`,
-		);
+		throw brnMissingMonthError(CALENDAR_NAME, year, month, months.length);
 	}
 	return name;
 }
@@ -138,7 +142,7 @@ export function brnHebrewMonthOfSerial(serial: number): BrnCalendarMonth {
 }
 
 export const brnHebrewCalendar: BrnCalendarSystem = {
-	name: 'Hebrew',
+	name: CALENDAR_NAME,
 	fromDayNumber,
 	toDayNumber: ({ year, month, day }) => brnHebrewNewYear(year) + daysBeforeMonth(year, month) + day - 1,
 	monthsInYear: (year) => monthsOf(year).length,

@@ -31,12 +31,16 @@ export function brnClampDay(system: BrnCalendarSystem, { year, month }: BrnCalen
 	return { year, month, day: Math.min(day, system.daysInMonth(year, month)) };
 }
 
+export function brnMissingMonthError(calendar: string, year: number, month: number, months: number): RangeError {
+	return new RangeError(
+		`Month ${month} does not exist in the ${calendar} year ${year}. Months count from 0 and this year has ${months}. Fix: pass a \`month\` from 0 to ${months - 1}.`,
+	);
+}
+
 export function brnDayNumberOf(system: BrnCalendarSystem, { year, month, day }: BrnCalendarDay): number {
 	const months = system.monthsInYear(year);
 	if (!Number.isInteger(month) || month < 0 || month >= months) {
-		throw new RangeError(
-			`Month ${month} does not exist in the ${system.name} year ${year}. Months count from 0 and this year has ${months}. Fix: pass a \`month\` from 0 to ${months - 1}.`,
-		);
+		throw brnMissingMonthError(system.name, year, month, months);
 	}
 	const days = system.daysInMonth(year, month);
 	if (!Number.isInteger(day) || day < 1 || day > days) {

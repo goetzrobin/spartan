@@ -1,6 +1,4 @@
 export * from './lib/buddhist-date-adapter';
-export * from './lib/calendar-system';
-export * from './lib/calendar-system-date-adapter';
 export * from './lib/date-adapter';
 export * from './lib/ethiopic-date-adapter';
 export * from './lib/ethiopic-numerals';

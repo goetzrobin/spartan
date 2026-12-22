@@ -21,6 +21,11 @@ function positive(value: number): string {
 }
 
 export function brnEthiopicNumerals(value: number): string {
+	if (!Number.isInteger(value)) {
+		throw new RangeError(
+			`${value} has no Ethiopic numeral. Ethiopic numerals write whole numbers only. Fix: pass a whole number as \`value\`.`,
+		);
+	}
 	if (value === 0) return '-';
 	return value < 0 ? `-${positive(-value)}` : positive(value);
 }

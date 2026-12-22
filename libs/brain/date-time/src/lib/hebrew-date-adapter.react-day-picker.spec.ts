@@ -10,13 +10,12 @@ const adar5784 = new Date(2024, 2, 12);
 const nameOf = (date: Date): BrnHebrewMonthName =>
 	brnHebrewMonthName({ year: adapter.getYear(date), month: adapter.getMonth(date) });
 
+const monthsAfter = (date: Date, count: number): readonly Date[] =>
+	count === 0 ? [] : [date, ...monthsAfter(adapter.add(date, { months: 1 }), count - 1)];
+
 describe('hebrew addMonths', () => {
 	it('cycles through months [rdp-786]', () => {
-		const names = Array.from({ length: 8 }).reduce<readonly Date[]>(
-			(dates) => [...dates, adapter.add(dates[dates.length - 1], { months: 1 })],
-			[tishrei5785],
-		);
-		expect(names.slice(0, 8).map(nameOf)).toEqual([
+		expect(monthsAfter(tishrei5785, 8).map(nameOf)).toEqual([
 			'tishrei',
 			'cheshvan',
 			'kislev',

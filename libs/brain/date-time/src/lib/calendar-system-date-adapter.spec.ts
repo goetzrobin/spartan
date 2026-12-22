@@ -2,10 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { brnBuddhistDateAdapter, provideBuddhistDateAdapter } from './buddhist-date-adapter';
 import { type BrnDateAdapter, injectDateAdapter } from './date-adapter';
 import { brnEthiopicDateAdapter, provideEthiopicDateAdapter } from './ethiopic-date-adapter';
+import { brnEthiopicNumerals } from './ethiopic-numerals';
 import { brnHebrewDaysInYear } from './hebrew-calendar';
 import { brnHebrewDateAdapter, provideHebrewDateAdapter } from './hebrew-date-adapter';
 import { BrnNativeDateAdapter } from './native-date-adapter';
-import { BrnZonedDateAdapter } from './zoned-date-adapter';
+import { BrnZonedDateAdapter, injectDateAdapterInZone } from './zoned-date-adapter';
 
 const native = new BrnNativeDateAdapter();
 const buddhist = brnBuddhistDateAdapter(native);
@@ -54,6 +55,34 @@ describe('calendar system date adapters', () => {
 		expect(ethiopic.endOfMonth(new Date(2024, 8, 6, 12))).toEqual(new Date(2024, 8, 10));
 	});
 
+	it('returns midnight of the last day from endOfMonth in a zone as well', () => {
+		const adapter = brnEthiopicDateAdapter(new BrnZonedDateAdapter('Asia/Tokyo'));
+		expect(adapter.endOfMonth(new Date('2024-09-06T03:00:00.000Z')).toISOString()).toBe('2024-09-09T15:00:00.000Z');
+	});
+
+	it.each([
+		['Buddhist', buddhist],
+		['Ethiopic', ethiopic],
+		['Hebrew', hebrew],
+	])('passes an invalid date through the %s adapter, as the native adapter does', (_, adapter) => {
+		const invalid = new Date(Number.NaN);
+		expect(fieldsOf(adapter, invalid)).toEqual([Number.NaN, Number.NaN, Number.NaN]);
+		for (const result of [
+			adapter.startOfMonth(invalid),
+			adapter.endOfMonth(invalid),
+			adapter.startOfDay(invalid),
+			adapter.set(invalid, { year: 5785 }),
+			adapter.add(invalid, { months: 1 }),
+			adapter.subtract(invalid, { years: 1, hours: 1 }),
+		]) {
+			expect(result.getTime()).toBeNaN();
+		}
+	});
+
+	it.each([1.5, Number.NaN, Number.POSITIVE_INFINITY])('rejects %s as an Ethiopic numeral', (value) => {
+		expect(() => brnEthiopicNumerals(value)).toThrow(/whole numbers only/);
+	});
+
 	it('counts Buddhist years 543 ahead and keeps the Gregorian months', () => {
 		expect(fieldsOf(buddhist, new Date(2024, 11, 22))).toEqual([2567, 11, 22]);
 		expect(buddhist.startOfDay(buddhist.create({ year: 2567, month: 11, day: 22 }))).toEqual(new Date(2024, 11, 22));
@@ -91,8 +120,12 @@ describe('calendar system date adapters', () => {
 		['provideEthiopicDateAdapter', provideEthiopicDateAdapter(), 2017],
 		['provideHebrewDateAdapter', provideHebrewDateAdapter(), 5785],
 	])('provides the adapter with %s', (_, provider, year) => {
-		TestBed.configureTestingModule({ providers: [provider] });
+		TestBed.configureTestingModule({ providers: provider });
 		const adapter = TestBed.runInInjectionContext(() => injectDateAdapter<Date>());
 		expect(adapter.getYear(new Date(2024, 11, 1))).toBe(year);
+		const inZone = TestBed.runInInjectionContext(() => injectDateAdapterInZone<Date>());
+		const evening = new Date('2024-12-01T20:00:00.000Z');
+		expect(inZone('Asia/Tokyo').getYear(evening)).toBe(year);
+		expect(inZone('Asia/Tokyo').getHours(evening)).toBe(5);
 	});
 });

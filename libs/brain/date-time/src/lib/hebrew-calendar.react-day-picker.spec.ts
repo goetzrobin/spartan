@@ -75,7 +75,7 @@ describe('hebrew absolute conversions', () => {
 		expect(gregorianOf(hebrewOf(2300, 0, 1))).toEqual({ year: 2300, month: 0, day: 1 });
 	});
 
-	it('handles very early gregorian dates [rdp-821]', () => {
+	it('turns a day of the Gregorian year 10 into a Hebrew day and back', () => {
 		expect(gregorianOf(hebrewOf(10, 0, 15))).toEqual({ year: 10, month: 0, day: 15 });
 	});
 });
