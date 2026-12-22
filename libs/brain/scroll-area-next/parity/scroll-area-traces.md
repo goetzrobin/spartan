@@ -20,8 +20,8 @@ scrolling activity of each axis, who scrolls (`programmatic`, `user`, `touch`, `
 test here is a **browser** test, and every trace below without a status has a tagged test. `brn-scroll-area.server.spec.ts`
 carries no trace: it proves that a server render measures nothing and starts no wait. The viewport's hover probe and its
 animation wait start on `viewport-mounted`, which the viewport sends after its first browser render, where Base UI uses a
-layout effect that never runs on the server. Nine traces are open (`gap`):
-`sa-4` to `sa-8` need a WebKit runner, `sa-95` and `sa-87` need an owner decision. `ng-sa-1` and
+layout effect that never runs on the server. Six traces are open (`gap`):
+`sa-4` to `sa-8` need a WebKit runner, `sa-95` is open. `ng-sa-1` and
 `ng-sa-2` are intended changes, recorded as tests and in `scroll-area-1x.json`.
 
 ## Differences
@@ -53,12 +53,14 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 8. **Pointer capture is model state** (`sa-79`, `sa-86`, `sa-87`). Base UI asks the thumb's
    `hasPointerCapture` at every press and release. Here the `dragging` state carries `capture`
    (`not-requested`, `requested`, `held`, `lost`), set by the `gotpointercapture` and `lostpointercapture`
-   events of the thumb. A second pointer is ignored only while the capture is `held`, and a release sends
-   `release-pointer` only then; a press that replaces a drag whose capture is `requested` or `lost` sends it
-   for the old pointer first. `sa-87` stays open (see its note). `sa-79` and `sa-86` mock `setPointerCapture`, so no browser confirms the
-   capture; their ports dispatch the `gotpointercapture` a browser sends after a granted capture, where
-   upstream mocks `hasPointerCapture`. A capture the browser confirms and then drops without
-   `lostpointercapture` is not seen here (the pointer events specification always fires it).
+   events of the thumb. A press on the thumb or the track also asks the dragged thumb's `hasPointerCapture`
+   first, as Base UI does (`root/ScrollAreaRoot.tsx:129-138`), and sends the answer as `capture-read`, so a
+   capture that was dropped without an event is seen too (owner's decision, 22 Dec: no information may be
+   lost). A second pointer is ignored only while the capture is `held`. A release does not ask: it sends
+   `release-pointer` only while the capture is `held`; a press that replaces a drag whose capture is
+   `requested` or `lost` sends it for the old pointer first. `sa-79` and `sa-86` mock `setPointerCapture`, so
+   no browser confirms the capture; their ports dispatch the `gotpointercapture` a browser sends after a
+   granted capture.
 9. **Helm.** The helm area follows shadcn's Base UI scroll area: the scrollbars are always visible while their
    axis overflows (1.x showed them on hover, `ng-sa-1`; the brain test builds that on `data-hovering`), and the
    thumb and track take shadcn's classes instead of ngx-scrollbar's CSS variables (`ng-sa-2`). The
@@ -211,13 +213,9 @@ Where Base UI and 1.x disagree, Base UI wins. These are the places where the rew
 1. `sa-84` **disables viewport scroll snap while dragging and restores it on release** (browser)
 2. `sa-85` **restores viewport scroll snap on pointer cancel** (browser)
 3. `sa-86` **ignores a second pointer while a drag is active** (browser)
-4. `sa-87` **lets a new pointer take over when capture was silently dropped** (browser; gap)
-   Open. Upstream drops the capture only in its `hasPointerCapture` mock, with no `lostpointercapture`.
-   Here capture is model state fed by `gotpointercapture` and `lostpointercapture`, so a silent drop is
-   invisible and the port as written passes with or without `dropCapture` (fresh review, 18 Dec): it cannot
-   fail on its claim. The untagged thumb tests cover a takeover after `lostpointercapture` and while the
-   capture was never confirmed. Closing it needs an owner decision: record the silent drop as a difference,
-   or read `hasPointerCapture` at press time again (B1 of the second review moved that read into the model).
+4. `sa-87` **lets a new pointer take over when capture was silently dropped** (browser)
+   The port dispatches the `gotpointercapture` a browser sends after a granted capture, so the drag counts
+   as captured and only the question at the second press can find the drop.
 5. `sa-88` **ignores non-primary pointer presses** (browser)
 
 ### data-scrolling attribute
