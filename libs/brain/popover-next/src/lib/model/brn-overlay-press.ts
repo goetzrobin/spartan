@@ -43,6 +43,8 @@ export interface BrnOverlayPressState<Node, Overlay, Press> {
 	readonly touch: BrnOverlayTouch<Node, Overlay>;
 }
 
+export type BrnOverlayPressSpot = 'content' | 'scrollbar';
+
 export type BrnOverlayPressEvent<Node, Overlay, Press> =
 	| {
 			readonly type: 'pointer-down';
@@ -53,11 +55,12 @@ export type BrnOverlayPressEvent<Node, Overlay, Press> =
 			readonly press: Press;
 			readonly input: BrnOverlayPressInput;
 			readonly sloppy: readonly Overlay[];
+			readonly on: BrnOverlayPressSpot;
 	  }
-	| { readonly type: 'mouse-down'; readonly outside: readonly Overlay[] }
+	| { readonly type: 'mouse-down'; readonly outside: readonly Overlay[]; readonly on: BrnOverlayPressSpot }
 	| { readonly type: 'pointer-up'; readonly within: readonly Overlay[]; readonly prevented: boolean }
 	| { readonly type: 'pointer-cancel'; readonly prevented: boolean }
-	| { readonly type: 'click'; readonly outside: readonly Overlay[] }
+	| { readonly type: 'click'; readonly outside: readonly Overlay[]; readonly on: BrnOverlayPressSpot }
 	| { readonly type: 'press-end-elapsed' }
 	| { readonly type: 'overlay-registered'; readonly overlay: Overlay; readonly present: readonly Node[] }
 	| ({ readonly type: 'touch-started' } & BrnOverlayTouchStarted<Node, Overlay>)
@@ -114,12 +117,24 @@ function union<Overlay>(seen: readonly Overlay[], open: readonly Overlay[]): rea
 	return [...seen, ...open.filter((overlay) => !seen.includes(overlay))];
 }
 
+function closedOn<Overlay>(on: BrnOverlayPressSpot, reached: readonly Overlay[]): readonly Overlay[] {
+	switch (on) {
+		case 'content': {
+			return reached;
+		}
+		case 'scrollbar': {
+			return [];
+		}
+	}
+}
+
 function pressed<Node, Overlay, Press>(
 	state: BrnOverlayPressState<Node, Overlay, Press>,
 	event: Extract<BrnOverlayPressEvent<Node, Overlay, Press>, { type: 'pointer-down' }>,
 ): BrnOverlayPressStep<Node, Overlay, Press> {
 	const ignores = state.ignores.filter((ignore) => event.inside.includes(ignore.overlay));
-	const result = event.sloppy.length === 0 ? NONE : ({ kind: 'press', closes: event.sloppy } as const);
+	const closes = closedOn(event.on, event.sloppy);
+	const result = closes.length === 0 ? NONE : ({ kind: 'press', closes } as const);
 	const next = { ...state, input: event.input, ignores };
 	switch (event.button) {
 		case 'other': {
@@ -233,7 +248,7 @@ export function nextBrnOverlayPress<Node, Overlay, Press>(
 			return canceled(state, event.prevented);
 		}
 		case 'click': {
-			return clicked(state, event.outside);
+			return clicked(state, closedOn(event.on, event.outside));
 		}
 		case 'press-end-elapsed': {
 			return ended(state);
@@ -265,7 +280,7 @@ export function nextBrnOverlayPress<Node, Overlay, Press>(
 			return stepOf({ ...state, touch: brnOverlayTouchHeld(state.touch) });
 		}
 		case 'mouse-down': {
-			return tapped(state, event.outside);
+			return tapped(state, closedOn(event.on, event.outside));
 		}
 		case 'tree-emptied': {
 			return stepOf(brnInitialOverlayPress(), [CANCEL, ...holdCommands(state.touch, NO_TOUCH)]);

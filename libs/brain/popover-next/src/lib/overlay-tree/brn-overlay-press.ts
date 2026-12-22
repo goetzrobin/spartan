@@ -1,4 +1,5 @@
 import { type BrnPx, brnPx } from '@spartan-ng/brain/core';
+import type { BrnOverlayPressEvent } from '../model/brn-overlay-press';
 import {
 	type BrnOverlayPressInput,
 	type BrnOverlayPressMoment,
@@ -8,6 +9,7 @@ import type { BrnOverlayTouchStart } from '../model/brn-overlay-touch';
 import type { BrnPressedControl } from '../model/brn-popover-focus-model';
 import type { BrnOutsideTarget } from '../model/brn-popover-model';
 import type { BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
+import { brnPressSpot } from './brn-overlay-scrollbar';
 
 const FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
@@ -142,4 +144,23 @@ export function brnReleasedWithin(
 	path: readonly Element[],
 ): BrnOverlayRegistration[] {
 	return overlays.filter((_overlay, index) => overlays.slice(index).some((member) => brnOverlayContains(member, path)));
+}
+
+export function brnPointerDown(
+	overlays: readonly BrnOverlayRegistration[],
+	event: PointerEvent,
+): BrnOverlayPressEvent<Element, BrnOverlayRegistration, Event> {
+	const path = brnPathElements(event);
+	const input = event.pointerType === 'touch' ? 'touch' : 'mouse';
+	return {
+		type: 'pointer-down',
+		path,
+		button: event.button === 0 ? 'primary' : 'other',
+		open: overlays,
+		inside: brnPressedInside(overlays, path),
+		press: event,
+		input,
+		sloppy: brnReachedBy(overlays, event, input, 'press'),
+		on: brnPressSpot(event),
+	};
 }

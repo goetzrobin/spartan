@@ -43,6 +43,10 @@ export const tappingRows: {
 		'touch-ended': 'down(x,inside=-) seen=a ignore=- lifted(a) | cancel-timer(touch-hold) | ',
 		'touch-ended/remaining': 'down(x,inside=-) seen=a ignore=- | cancel-timer(touch-hold) | ',
 		'touch-hold-elapsed': 'down(x,inside=-) seen=a ignore=- watched=t(a,sloppy=a,keeps,long) |  | ',
+		'pointer-down/scrollbar':
+			'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,keeps,short) | cancel-timer(press-end) | ',
+		'mouse-down/scrollbar': 'down(x,inside=-) seen=a ignore=- watched=t(a,sloppy=a,keeps,short) |  | ',
+		'click/scrollbar': 'idle seen=a ignore=- watched=t(a,sloppy=a,keeps,short) |  | closes(-)',
 	},
 	'down/lifted': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
@@ -77,6 +81,9 @@ export const tappingRows: {
 		'touch-ended': 'down(x,inside=-) seen=a ignore=- lifted(a) |  | ',
 		'touch-ended/remaining': 'down(x,inside=-) seen=a ignore=- lifted(a) |  | ',
 		'touch-hold-elapsed': 'down(x,inside=-) seen=a ignore=- lifted(a) |  | ',
+		'pointer-down/scrollbar': 'down(y,inside=-) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
+		'mouse-down/scrollbar': 'down(x,inside=-) seen=a ignore=- |  | ',
+		'click/scrollbar': 'idle seen=a ignore=- lifted(a) |  | closes(-)',
 	},
 	'released/watched': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,keeps,short) | cancel-timer(press-end) | ',
@@ -116,6 +123,10 @@ export const tappingRows: {
 		'touch-ended': 'released(x,within=-) seen=a ignore=- lifted(a) | cancel-timer(touch-hold) | ',
 		'touch-ended/remaining': 'released(x,within=-) seen=a ignore=- | cancel-timer(touch-hold) | ',
 		'touch-hold-elapsed': 'released(x,within=-) seen=a ignore=- watched=t(a,sloppy=a,keeps,long) |  | ',
+		'pointer-down/scrollbar':
+			'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,keeps,short) | cancel-timer(press-end) | ',
+		'mouse-down/scrollbar': 'released(x,within=-) seen=a ignore=- watched=t(a,sloppy=a,keeps,short) |  | ',
+		'click/scrollbar': 'idle seen=a ignore=- watched=t(a,sloppy=a,keeps,short) |  | closes(-)',
 	},
 	'released/lifted': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
@@ -150,6 +161,9 @@ export const tappingRows: {
 		'touch-ended': 'released(x,within=-) seen=a ignore=- lifted(a) |  | ',
 		'touch-ended/remaining': 'released(x,within=-) seen=a ignore=- lifted(a) |  | ',
 		'touch-hold-elapsed': 'released(x,within=-) seen=a ignore=- lifted(a) |  | ',
+		'pointer-down/scrollbar': 'down(y,inside=-) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
+		'mouse-down/scrollbar': 'released(x,within=-) seen=a ignore=- |  | ',
+		'click/scrollbar': 'idle seen=a ignore=- lifted(a) |  | closes(-)',
 	},
 	'canceled/watched': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,keeps,short) | cancel-timer(press-end) | ',
@@ -185,6 +199,10 @@ export const tappingRows: {
 		'touch-ended': 'canceled seen=- ignore=- lifted(a) | cancel-timer(touch-hold) | ',
 		'touch-ended/remaining': 'canceled seen=- ignore=- | cancel-timer(touch-hold) | ',
 		'touch-hold-elapsed': 'canceled seen=- ignore=- watched=t(a,sloppy=a,keeps,long) |  | ',
+		'pointer-down/scrollbar':
+			'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,keeps,short) | cancel-timer(press-end) | ',
+		'mouse-down/scrollbar': 'canceled seen=- ignore=- watched=t(a,sloppy=a,keeps,short) |  | ',
+		'click/scrollbar': 'idle seen=- ignore=- watched=t(a,sloppy=a,keeps,short) |  | closes(-)',
 	},
 	'canceled/lifted': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
@@ -216,5 +234,8 @@ export const tappingRows: {
 		'touch-ended': 'canceled seen=- ignore=- lifted(a) |  | ',
 		'touch-ended/remaining': 'canceled seen=- ignore=- lifted(a) |  | ',
 		'touch-hold-elapsed': 'canceled seen=- ignore=- lifted(a) |  | ',
+		'pointer-down/scrollbar': 'down(y,inside=-) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
+		'mouse-down/scrollbar': 'canceled seen=- ignore=- |  | ',
+		'click/scrollbar': 'idle seen=- ignore=- lifted(a) |  | closes(-)',
 	},
 };

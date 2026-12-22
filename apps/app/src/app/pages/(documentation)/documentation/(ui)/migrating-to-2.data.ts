@@ -4371,6 +4371,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: "As in Base UI, every -next overlay stops the propagation of the Escape it handles. Call allowPropagation() on the close details (reason 'escape-key') in (openChangeDetails) to let it go on to window listeners; listeners on the document still see it, except for an overlay inside a shadow root: the tree handles that Escape on the ShadowRoot it was registered with and stops it there, so document listeners miss it too.",
 			},
 			{
+				id: 'behaviour-scrollbar-press',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'a click event on the scrollbar of an outside element closes the popover',
+				to: 'a mouse or pen press on a scrollbar never closes the popover',
+				by: 'notice',
+				note: 'As in Base UI. Chromium sends no click for a press on a scrollbar, so users see no difference there; Firefox and WebKit are not checked yet. Only a click event that code sends with a detail of 1 or more and a position on a scrollbar is affected.',
+			},
+			{
 				id: 'nested-config',
 				kind: 'behaviour',
 				lib: 'brain',

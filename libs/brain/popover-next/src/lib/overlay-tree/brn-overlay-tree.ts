@@ -20,7 +20,7 @@ import {
 	brnClickedOutside,
 	brnDraggedOutside,
 	brnPathElements,
-	brnPressedInside,
+	brnPointerDown,
 	brnReachedBy,
 	brnReleasedWithin,
 	brnTakesPress,
@@ -34,6 +34,7 @@ import type {
 	BrnOverlayOrigin,
 	BrnOverlayRegistration,
 } from './brn-overlay-registration';
+import { brnPressSpot } from './brn-overlay-scrollbar';
 import { brnStartedIn } from './brn-overlay-shadow-roots';
 
 const IME_KEY_CODE = 229;
@@ -50,22 +51,13 @@ export class BrnOverlayTree {
 
 	private readonly _onPointerDown = (event: PointerEvent) => {
 		if (this._seenInRoot(event)) return;
-		const button = event.button === 0 ? 'primary' : 'other';
-		const path = brnPathElements(event);
-		const open = this._overlays();
-		const inside = brnPressedInside(open, path);
-		const input = event.pointerType === 'touch' ? 'touch' : 'mouse';
-		const sloppy = brnReachedBy(this._overlays(), event, input, 'press');
-		this._close(
-			event,
-			this._press.closes({ type: 'pointer-down', path, button, open, inside, press: event, input, sloppy }),
-		);
+		this._close(event, this._press.closes(brnPointerDown(this._overlays(), event)));
 	};
 
 	private readonly _onMouseDown = (event: MouseEvent) => {
 		if (this._seenInRoot(event)) return;
 		const outside = brnReachedBy(this._overlays(), event, this._press.input(), 'tap');
-		this._close(event, this._press.closes({ type: 'mouse-down', outside }));
+		this._close(event, this._press.closes({ type: 'mouse-down', outside, on: brnPressSpot(event) }));
 	};
 
 	private readonly _onPointerEnd = (event: PointerEvent | MouseEvent) => {
@@ -91,7 +83,7 @@ export class BrnOverlayTree {
 		const outside = brnClickedOutside(this._overlays(), { press, hit, path, start }, sawPress).filter((overlay) =>
 			brnTakesPress(overlay, input, 'click'),
 		);
-		this._close(event, this._press.closes({ type: 'click', outside }));
+		this._close(event, this._press.closes({ type: 'click', outside, on: brnPressSpot(event) }));
 	};
 
 	private readonly _onTouchStart = (event: TouchEvent) => {

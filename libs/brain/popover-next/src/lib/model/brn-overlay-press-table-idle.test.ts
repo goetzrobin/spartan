@@ -31,6 +31,9 @@ export const idleRows: {
 		'touch-ended': 'idle seen=- ignore=- |  | ',
 		'touch-ended/remaining': 'idle seen=- ignore=- |  | ',
 		'touch-hold-elapsed': 'idle seen=- ignore=- |  | ',
+		'pointer-down/scrollbar': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
+		'mouse-down/scrollbar': 'idle seen=- ignore=- |  | ',
+		'click/scrollbar': 'idle seen=- ignore=- |  | closes(-)',
 	},
 	'idle/seen': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
@@ -60,6 +63,9 @@ export const idleRows: {
 		'touch-ended': 'idle seen=a ignore=- |  | ',
 		'touch-ended/remaining': 'idle seen=a ignore=- |  | ',
 		'touch-hold-elapsed': 'idle seen=a ignore=- |  | ',
+		'pointer-down/scrollbar': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
+		'mouse-down/scrollbar': 'idle seen=a ignore=- |  | ',
+		'click/scrollbar': 'idle seen=a ignore=- |  | closes(-)',
 	},
 	'idle/ignoring': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
@@ -92,6 +98,9 @@ export const idleRows: {
 		'touch-ended': 'idle seen=ab ignore=a:click,b:press-end |  | ',
 		'touch-ended/remaining': 'idle seen=ab ignore=a:click,b:press-end |  | ',
 		'touch-hold-elapsed': 'idle seen=ab ignore=a:click,b:press-end |  | ',
+		'pointer-down/scrollbar': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
+		'mouse-down/scrollbar': 'idle seen=ab ignore=a:click,b:press-end |  | ',
+		'click/scrollbar': 'idle seen=ab ignore=a:click,b:press-end |  | closes(-)',
 	},
 	'idle/paged': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- pages=a:m,b:mn | cancel-timer(press-end) | ',
@@ -123,6 +132,9 @@ export const idleRows: {
 		'touch-ended': 'idle seen=a ignore=- pages=a:m,b:mn |  | ',
 		'touch-ended/remaining': 'idle seen=a ignore=- pages=a:m,b:mn |  | ',
 		'touch-hold-elapsed': 'idle seen=a ignore=- pages=a:m,b:mn |  | ',
+		'pointer-down/scrollbar': 'down(y,inside=-) seen=ab ignore=- pages=a:m,b:mn | cancel-timer(press-end) | ',
+		'mouse-down/scrollbar': 'idle seen=a ignore=- pages=a:m,b:mn |  | ',
+		'click/scrollbar': 'idle seen=a ignore=- pages=a:m,b:mn |  | closes(-)',
 	},
 	'idle/touching': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | ',
@@ -153,5 +165,8 @@ export const idleRows: {
 		'touch-ended': 'idle seen=- ignore=- touch=t(a) |  | ',
 		'touch-ended/remaining': 'idle seen=- ignore=- touch=t(a) |  | ',
 		'touch-hold-elapsed': 'idle seen=- ignore=- touch=t(a) |  | ',
+		'pointer-down/scrollbar': 'down(y,inside=-) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | ',
+		'mouse-down/scrollbar': 'idle seen=- ignore=- touch=t(a) |  | ',
+		'click/scrollbar': 'idle seen=- ignore=- touch=t(a) |  | closes(-)',
 	},
 };

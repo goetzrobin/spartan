@@ -720,7 +720,9 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
    New for the popover in v1.10.0.
 4. `dismiss-conformance-10` **stays open on a click inside after an outside click is stopped before its target** (browser; gap)
    New for the popover in v1.10.0.
-5. `dismiss-conformance-11` **$name on a press on $on of a scrolling outside element** (browser; gap)
+5. `dismiss-conformance-11` **$name on a press on $on of a scrolling outside element** (browser; covered)
+   brn-popover-dismiss-conformance.spec.ts: the same title.
+   Recorded difference: ours counts only the strip that the scrollbar occupies. Base UI (`useDismiss.ts:440-474`) also ignores presses on the border of a scrolling element, on `html` when the page is scrolled on both axes, and on the first pixel column in RTL; ours closes there (brn-overlay-scrollbar.dom.spec.ts).
    New for the popover in v1.10.0.
 6. `dismiss-conformance-12` **closes on a press on $name when rendered in a shadow root** (browser; covered)
    New for the popover in v1.10.0.
