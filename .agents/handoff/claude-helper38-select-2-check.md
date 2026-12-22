@@ -636,5 +636,5 @@ WHAT I RAN
 
 NOT CHECKED: full suites, lint, typecheck, format, build, commitlint, a browser, and the outside-repository counts in the handoff.
 
-My worktree and its symlink are removed. I changed nothing in /home/user/spartan. Small probe files remain in /tmp/claude-0/s/193288763483/scratchpad/ (in1.json to in3.json, out1, out2, out3, out3b, scan).
+My worktree and its symlink are removed. I changed nothing in the main checkout. Small probe files remain in [local path replaced: the reviewer's scratch folder]  (in1.json to in3.json, out1, out2, out3, out3b, scan).
 ```
