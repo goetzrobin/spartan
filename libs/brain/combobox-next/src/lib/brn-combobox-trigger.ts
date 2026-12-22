@@ -102,14 +102,22 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 		});
 		brnComboboxKeyHandled(result, event);
 		const request = result.request;
-		if (request.kind === 'open') this._popover.send({ type: 'owner-open', reason: request.reason }, event);
+		if (request.kind === 'open')
+			this._popover.send(
+				{
+					type: 'owner-open',
+					reason: request.reason,
+					trigger: this._store.inputInsidePopup() ? this._cell.id() : null,
+				},
+				event,
+			);
 	}
 
 	protected onClick(event: MouseEvent): void {
 		const trigger = this._cell.id();
 		if (trigger === null || this._disabled()) return;
 		const input = event.detail === 0 ? 'keyboard' : this._cell.lastInput();
-		this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate' }, event);
+		this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate', release: 'consumed' }, event);
 		this._store.send({ type: 'trigger-pressed', cause: event });
 	}
 }

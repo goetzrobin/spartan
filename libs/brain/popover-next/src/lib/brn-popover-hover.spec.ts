@@ -252,6 +252,122 @@ describe('BrnHoverGlue focus leaves', () => {
 		}
 	});
 
+	describe('with an overlay opened from within the popup', () => {
+		const TRIGGER = { kind: 'trigger', trigger: T1 } as const;
+		const POPUP = { kind: 'popup' } as const;
+		const move = (target: EventTarget) =>
+			target.dispatchEvent(
+				new PointerEvent('pointermove', {
+					bubbles: true,
+					composed: true,
+					pointerType: 'mouse',
+					clientX: 7,
+					clientY: 9,
+				}),
+			);
+		const left = (relatedTarget: EventTarget) => new PointerEvent('pointerleave', { relatedTarget });
+		const withShadow = (host: HTMLElement) => {
+			const inner = document.createElement('span');
+			host.attachShadow({ mode: 'open' }).append(inner);
+			return inner;
+		};
+		let nested: HTMLElement;
+
+		beforeEach(() => {
+			nested = document.body.appendChild(document.createElement('div'));
+			glue = new BrnHoverGlue({
+				document,
+				zone,
+				content: () => content,
+				triggerElement: () => first,
+				activeTrigger: (): BrnTriggerId | null => T1,
+				closeDelayOf: () => brnMs(0),
+				triggerAt: (node) => registry.triggerAt(node),
+				send: (event) => sent.push(event),
+				holds: (node) => nested.contains(node),
+			});
+		});
+
+		afterEach(() => {
+			glue.stop();
+			nested.remove();
+		});
+
+		it('reports that the pointer reached it, and from where', () => {
+			glue.triggerLeft(T1, first, left(nested));
+			glue.popupLeft(first, left(nested));
+			expect(sent).toEqual([
+				{ type: 'hover-nested', from: TRIGGER },
+				{ type: 'hover-nested', from: POPUP },
+			]);
+		});
+
+		it('reports that the pointer reached it on its way to the popup', () => {
+			glue.exit({ type: 'track-hover-exit', closeDelay: brnMs(0), from: TRIGGER, exit: { x: 0, y: 0 } });
+			sent.length = 0;
+			move(nested);
+			expect(sent).toEqual([{ type: 'hover-nested', from: TRIGGER }]);
+		});
+
+		it('reports a leave of the popup when the pointer that came from there is on neither of them', () => {
+			glue.exit({ type: 'track-nested-exit', from: POPUP });
+			move(nested);
+			move(content);
+			expect(sent).toEqual([]);
+			move(away);
+			expect(sent).toEqual([{ type: 'hover-leave', closeDelay: 0, from: POPUP, via: 'hover' }]);
+		});
+
+		it('goes on with the way to the popup when the pointer that came from the trigger is on neither of them', () => {
+			glue.exit({ type: 'track-nested-exit', from: TRIGGER });
+			move(away);
+			expect(sent).toEqual([{ type: 'hover-cross', closeDelay: 0, from: TRIGGER, exit: { x: 7, y: 9 } }]);
+		});
+
+		it('finds the pointer on it when it lies inside a shadow root', () => {
+			const host = document.body.appendChild(document.createElement('div'));
+			host.attachShadow({ mode: 'open' }).append(nested);
+			glue.exit({ type: 'track-nested-exit', from: POPUP });
+			move(nested);
+			expect(sent).toEqual([]);
+			host.remove();
+		});
+
+		it('finds the pointer on it, and on the popup, over an element with a shadow root of its own', () => {
+			const inNested = withShadow(nested.appendChild(document.createElement('div')));
+			const inContent = withShadow(content.appendChild(document.createElement('div')));
+			glue.exit({ type: 'track-nested-exit', from: POPUP });
+			move(inNested);
+			move(inContent);
+			expect(sent).toEqual([]);
+		});
+	});
+
+	describe('the pointer it follows on its way out', () => {
+		const leavesWindow = (pointerType: string) =>
+			document.documentElement.dispatchEvent(new PointerEvent('pointerleave', { pointerType }));
+		const LEAVE = { type: 'hover-leave', closeDelay: 0, from: { kind: 'popup' }, via: 'hover' };
+
+		beforeEach(() => {
+			glue.exit({ type: 'track-nested-exit', from: { kind: 'popup' } });
+		});
+
+		afterEach(() => {
+			glue.stop();
+		});
+
+		it('is not a finger, which leaves the page whenever it is lifted', () => {
+			away.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch' }));
+			leavesWindow('touch');
+			expect(sent).toEqual([]);
+		});
+
+		it.each(['mouse', 'pen'])('is a %s', (pointerType) => {
+			leavesWindow(pointerType);
+			expect(sent).toEqual([LEAVE]);
+		});
+	});
+
 	it('reports a sibling trigger as where focus went from the popup', () => {
 		glue.popupBlurred(first, blur(child));
 		glue.popupBlurred(first, blur(away));

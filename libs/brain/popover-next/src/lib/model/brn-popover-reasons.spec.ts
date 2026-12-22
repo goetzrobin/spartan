@@ -10,7 +10,13 @@ const T1 = toBrnTriggerId('t1');
 const plain = brnDefaultContext(false);
 const controlled = brnDefaultContext(true);
 
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+const press: BrnPopoverEvent = {
+	type: 'trigger-press',
+	trigger: T1,
+	input: 'mouse',
+	action: 'activate',
+	release: 'consumed',
+};
 const itemPress: BrnPopoverEvent = { type: 'item-press' };
 const releasedOutside: BrnPopoverEvent = { type: 'press-released-outside' };
 const areaPress = (input: 'mouse' | 'touch' | 'keyboard'): BrnPopoverEvent => ({
@@ -282,7 +288,13 @@ describe('a controlled reopen asked for while closing', () => {
 	});
 
 	it('remembers the trigger and the input that pressed it', () => {
-		const keyboard: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'keyboard', action: 'activate' };
+		const keyboard: BrnPopoverEvent = {
+			type: 'trigger-press',
+			trigger: T1,
+			input: 'keyboard',
+			action: 'activate',
+			release: 'consumed',
+		};
 		const asked = nextBrnPopoverState(closing, keyboard, controlled);
 		expect(asked.state).toMatchObject({ kind: 'closing', openRequested: { kind: 'trigger', trigger: T1 } });
 		const opened = nextBrnPopoverState(asked.state, { type: 'open-input', open: true }, controlled);
@@ -386,14 +398,14 @@ describe('owner-open and owner-close', () => {
 	it.each(['input-change', 'input-press', 'list-navigation'] as const)(
 		'opens with the reason %s the owner part gave, without naming a trigger',
 		(reason) => {
-			const { state, steps } = run(plain, [{ type: 'owner-open', reason }]);
+			const { state, steps } = run(plain, [{ type: 'owner-open', reason, trigger: null }]);
 			expect(state).toMatchObject({ kind: 'open' });
 			expect(steps[0]?.request).toEqual({ open: true, reason, trigger: null });
 		},
 	);
 
 	it('only asks to open while controlled, with the reason the owner part gave', () => {
-		const { state, steps } = run(controlled, [{ type: 'owner-open', reason: 'input-change' }]);
+		const { state, steps } = run(controlled, [{ type: 'owner-open', reason: 'input-change', trigger: null }]);
 		expect(state).toMatchObject({ kind: 'closed' });
 		expect(steps[0]?.request).toEqual({ open: true, reason: 'input-change', trigger: null });
 	});
@@ -402,14 +414,14 @@ describe('owner-open and owner-close', () => {
 		const { state, steps } = run(plain, [
 			press,
 			{ type: 'escape-key' },
-			{ type: 'owner-open', reason: 'input-change' },
+			{ type: 'owner-open', reason: 'input-change', trigger: null },
 		]);
 		expect(state).toMatchObject({ kind: 'open' });
 		expect(steps[2]?.request).toEqual({ open: true, reason: 'input-change', trigger: null });
 	});
 
 	it('does nothing to a popup that is already open', () => {
-		const { state, steps } = run(plain, [press, { type: 'owner-open', reason: 'input-press' }]);
+		const { state, steps } = run(plain, [press, { type: 'owner-open', reason: 'input-press', trigger: null }]);
 		expect(state).toMatchObject({ kind: 'open' });
 		expect(steps[1]).toMatchObject({ commands: [], request: null });
 	});

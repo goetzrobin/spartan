@@ -1,0 +1,81 @@
+explicit-state: changes needed
+
+I reviewed HEAD `50d30048c`; `r9.diff` matches it and the tree is clean. **The behaviour matches Base UI in everything I replayed.** One `should fix` drives the verdict: the reversal rule is now written down in two libraries. All seven checklist items are "none found".
+
+**How I checked**
+- I bundled the real model outside the repo. I replayed 300,000 random drags through it and through the upstream helpers, copied verbatim from `useSwipeDismiss.ts` and `useDrawerSnapPoints.ts`. I rewrote the glue from `handleMoveCore`, `handleEnd` and `onRelease` by hand.
+- Coverage: 4 directions; no, invalid and valid snap points; popup sizes 0, 10, 60, 200 and 300; both baselines (`first-move`, `press`).
+- Compared: cancelled flag, movement at every move, movement after a dismissal, and close or stay. There were 0 mismatches.
+- Not compared:
+  - close or stay for vertical drawers with valid snap points (that release code is unchanged)
+  - fast flicks, because moves were 10 s apart
+  - popup size changes during a drag
+- `pnpm ratchet --only explicitState --report` says "ok, no count is above its baseline". The kernel reported an out-of-memory kill during that command, though the ratchet itself finished.
+- I ran no vitest, typecheck or Playwright.
+
+## Findings introduced by this commit
+
+**1. should fix: the reversal rule is a second copy of toast-next's** (AGENTS.md "One concept, one definition"; no checklist item)
+- **Where:** `libs/brain/drawer-next/src/lib/model/brn-drawer-reversal.ts:4, 21-31, 33-37`. The same concept is in `libs/brain/toast-next/src/lib/model/brn-toast-swipe-geometry.ts:11, 42-50, 52-62`.
+- **Why:** Both port `updateSwipeCancelBaseline`, `shouldCancelReverseSwipe` and `REVERSE_CANCEL_THRESHOLD = 10`. `turnedAt` is the toast's `clamp` with the movement computed inside. AGENTS.md says a concept two components need goes into core in the same change.
+- **Fix:** Add `libs/brain/core/pure/src/swipe-reversal.ts` with the 10px constant as `brnPx(10)`, the baseline step and the cancel predicate. Use it from both libraries and delete both copies.
+- **Keep apart:** `brnPointerReversed` in `core/pure/src/pointer-reversal.ts` is a 2px hover-aim rule, not this one.
+
+**2. note: the parity note hides that left and right drawers differ**
+- **Where:** `libs/brain/drawer-next/parity/drawer-traces.md:25-27`
+- **Why:** With the `first-move` baseline, the first move has zero travel, and upstream reads zero as `left` (`deltaX > 0 ? 'right' : 'left'`, line 683). A left drawer therefore takes its axis at once with a first travel of 0. Turning back while still ahead of the start does not cancel it. In the replay, right `[0, 150, 120]` stays open, while left `[0, -150, -120]` closes. Our model does the same, so this is a faithful upstream quirk. The note reads as if every horizontal drawer stays open.
+- **Fix:** Add a sentence on this and a left-drawer case to the model spec.
+
+**3. note: parts of the rules have no test**
+- **Where:** `libs/brain/drawer-next/src/lib/model/brn-drawer-threshold-release.spec.ts:50-88`. All are correct in the replay, but nothing in this spec pins them:
+  - the 10px boundary: first travels tested are 5, 12 and 150, never 9 and 10
+  - a `press` baseline (a touch a scroller yielded) with a reversal
+  - a gap between the press and the first move: every path starts with a move at `[0, 0]`, so a turn baseline wrongly reset to the first move would still pass
+  - an invalid `up` drawer
+  - an invalid drawer with popup size 0, which must stay open
+  - movement after the release
+- **Fix:** Add one row or test for each.
+
+**4. note: pixel distances are plain numbers**
+- **Where:** `brn-drawer-model.ts:50` (`firstTravel`), and `brn-drawer-reversal.ts:4, 15-17`
+- **Why:** The ratchet does not catch the name "Travel", but these are pixel distances beside `BrnPx` fields.
+- **Fix:** Type them `BrnPx`.
+
+**5. note: `reversal` can be set where it has no effect**
+- **Where:** `brn-drawer-owned-drag.ts:21-27`
+- **Why:** A drawer without snap points can hold `reversal: 'reversed'`, but its attributed release never reads it (`brn-drawer-release.ts:81-93`). Upstream's `cancelledSwipeRef` does the same, so behaviour is right.
+- **Fix:** Optional. Track it only for a horizontal drawer with snap points, or leave it as upstream has it.
+
+## Older findings
+
+**6. note: the threshold is live, while upstream freezes it**
+- **Where:** `brn-drawer-steps.ts:107`, now also `brn-drawer-owned-drag.ts:22`
+- **Why:** Upstream stores `swipeThresholdRef` at the start and when the axis is taken (lines 452, 690). It uses that value for lifting a cancel and for the default dismissal. Ours reads the current layout, so a popup resized during a drag can decide differently. The release part is older; this commit extends it to lifting the cancel. I read this in the code and did not replay it.
+- **Fix:** Store the threshold when the axis is taken, or record the difference.
+
+**7. note: more toast and drawer duplicates**
+- `brnDrawerDisplacement` and `brnToastDisplacement` are the same function, and `BrnDrawerPoint` and `BrnToastPoint` the same type. Move them together with finding 1.
+
+## Your questions
+
+- **Reversal rule:** correct.
+  - The turn baseline starts at the press and is not reset by the first move, while the drag origin is.
+  - First travel is fixed once, when the axis is taken.
+  - A cancel is lifted only when travel since the turn exceeds the threshold.
+  - It affects the release only for left and right drawers with snap points, valid or not.
+  - With baseline `press`, origin and turn are both the press position, as in upstream lines 909-915.
+- **All snap points invalid:** correct. Half the popup applies in both directions once the axis is taken, otherwise 40px. A vertical popup of size 0 always stays open (upstream line 448).
+- **Overdrag:** correct. An `up` drawer gets the raw offset, no active snap point counts as base 0, and the offset is raw after the release.
+- **State added:** `turn`, `firstTravel` and `reversal` are explicit and needed. The raw pointer position cannot be derived from the damped offset. `firstTravel` and `reversal` exist only on `swiping`. See finding 5 for the one idle combination.
+- **Replaced assertions:** every one follows from upstream. By reading, I found no other test that should have changed. `brn-drawer-popup-overdrag.spec.ts` covers a down drawer and stays valid. The full suite still needs a run.
+- **Line numbers in the notes:** all correct (`34`, `100-124`, `185-188`, `446-452`, `669-702`; viewport `146-149`, `300`).
+
+## Checklist
+
+1. Stored state outside the model: none found. The new state is in `brn-drawer-model.ts:45-52`, all `readonly`.
+2. Re-derived modes: none found. `brnDrawerTakesBothWays` (`brn-drawer-derived.ts:112`) replaces a repeated condition with one name.
+3. Untrue events: none found. No event was added or changed.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state kind, event type, `default:` or optional field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. Nothing under `tools/` changed, and there is no new `eslint-disable`. The assertions that were flipped follow the owner's decision.
