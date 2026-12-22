@@ -1,0 +1,82 @@
+explicit-state: changes needed
+
+Scope: `git diff 8b62c255 61e4fc91` for popover-next, drawer-next, tooltip-next, navigation-menu-next and tools/ratchet, plus `0ccedbdf`. This is from reading the code only. Nothing was run, so the traces below come from the code and were not reproduced in a test. Paths are at 61e4fc91; `popover-next/` means `libs/brain/popover-next/src/lib/`.
+
+## Findings
+
+**1. `popover-next/brn-popover.ts:232-234`, `popover-next/brn-popover-input-events.ts:26-31` (items 1 and 3). Severity: blocker**
+
+The reach is narrow: two change-detection passes in one task, right after creation. It meets the skill's definition because the outcome depends on a queued callback, not on the model.
+
+- **Hidden state:** "the open input this popover was created with has not been taken yet". It exists only as a pending `queueMicrotask` closure.
+- **What happens:**
+  - `ngOnInit` sends `suspended-input` at once, but defers `open-input-initial`.
+  - Take a popover created with `suspended` and `open` both true, then resumed.
+  - If the resume lands before the microtask, the state goes `suspended` -> `closed`, and the late `open-input-initial` then opens it.
+  - If the resume lands after the microtask, the initial open has already been refused and the popover stays closed.
+  - `brn-popover-suspended.spec.ts:125` tests only the second order, because it settles in between.
+  - `created-open` is sent synchronously, so `defaultOpen` does not have this difference.
+- **Untrue event:** the closure reads `popover.open() === true` when it runs, not when the input was observed. If `open` has become `undefined` by then, it reports `open: false`, which nobody set.
+- **Explicit form:** send the initial open input synchronously in `ngOnInit`, as `created-open` is. Record it in the `closed` state (for example `openRequested` plus the entry) and let the existing `parts-settled` event perform the open. A `suspended-input` before or after it then has one outcome in the table. Add a test that resumes without settling.
+
+**2. `popover-next/brn-popover-report.ts:35-39, 65-86`, `popover-next/brn-popover.ts:250`, `popover-next/model/brn-popover-owed-reports.ts:55-63` (items 1 and 6). Severity: should fix**
+
+- **Hidden state:** "an owed report is being emitted right now". The model moves to `settled` before the first `emit-report` runs. What is still to be emitted then lives only in the command loop of `brnProgram` and in the two consecutive `emit` calls of `_emit`.
+- **What happens:**
+  - Suspend an open popover and resume it before the microtask, so a close is owed.
+  - An `openChangeDetails` listener calls `api.open()` while that close is being emitted.
+  - The nested `send` calls `settle()`, reads `settled`, and gets `false`.
+  - It therefore emits `openChange(true)` before the outer `_emit` reaches `openChange.emit(false)`. The consumer hears "closed" last while the popover is open.
+  - With two reports owed, a request made by a listener of the first also overtakes the second.
+  - This is the ordering the class exists to guarantee.
+- **Decision outside a model:** `send` computes a step, reads another program's `state().kind`, throws the step away and sends the event again. `settle()` also gets its answer by reading the state before sending, although `brnProgram` has a `result` channel for this (declared `null` here).
+- **Explicit form:**
+  - Add an `emitting` state that holds the remaining reports, left by a `report-emitted` event. Emit one report per step.
+  - Decide in the model what a request does while emitting: queue it until the owed outputs are out.
+  - Return "had owed reports" as the program's `result`.
+  - Add the new row to the table in `brn-popover-owed-reports.spec.ts`.
+
+**3. `popover-next/model/brn-popover-suspended.ts:43-47`, `popover-next/model/brn-popover-close-request.ts:77`, `popover-next/brn-popover-nesting.ts:59` (item 6). Severity: should fix**
+
+- **Hidden state:** "this close happens inside a render, so outputs must wait". The model applies it to the popover's own report (`report-after-render`) but not to the children the same close releases.
+- **What happens:**
+  - A suspension is taken in `ngOnChanges`. `closeFrom` emits `release-children`, and each open child gets `parent-released` with `kind: 'now'`.
+  - The child then makes an ordinary close request (`brn-popover-release.ts:75`).
+  - Its `openChangeDetails` and `openChange` are emitted synchronously in the middle of the parent's render, before the parent's own deferred report.
+  - The same path already existed for `open-input` false. The suspension adds a second way in, and it is the one this change set out to defer.
+  - None of the new suspension tests has an open child.
+- **Explicit form:** carry it in the model. `release-children` and `parent-released` get a field such as `report: 'now' | 'after-render'`, and a child released during a render closes with `report-after-render`. Add a nested test and a table column.
+
+**4. `popover-next/model/brn-popover-close-answer.ts:39-43`, `popover-next/model/brn-popover-transition.ts:226-228` (item 2). Severity: note**
+
+- **Hidden state:** "the parent declined the close that this unmount belonged to".
+- `program-unmount` on an open controlled popover sets `closeRequested.exit` to `'at-once'`. If the parent never accepts, that stays for the rest of the opening, until another close request replaces it.
+- A later, unrelated `open = false` from the parent then unmounts without an exit animation and reports the old reason.
+- The stale reason is older behaviour. Skipping the exit is new.
+- The state is explicit and the table covers it, so this is a question of intent. If it is not intended, the request needs an end, such as an event for "the parent kept it open".
+
+**5. `popover-next/model/brn-popover-suspended.ts:59-136`, `popover-next/model/brn-popover-transition.ts:63` (item 2). Severity: note**
+
+- `brnClosingRefuses` works out the mode "closing, will end suspended" from `state.end` and a second full list of event types, before `fromClosing` runs.
+- "Which events open a popover" is now decided in two places: `brnAsksToOpen` and the cases of `fromClosing`. A new opening event must be classified in both.
+- The switch has no `default:`, and the end table (`brn-popover-transition-table.spec.ts:38143`) decides every column, so nothing is undecided today.
+- **Explicit form:** either a separate state kind (`suspending`) with its own transition function, or have the opening branches of `fromClosing` read `state.end` through one shared "reopen" helper.
+
+## Checklist
+
+1. **Stored state outside the model:** found. The pending initial open input lives in a microtask closure (finding 1), and the "emitting" phase lives in the command loop (finding 2). `0ccedbdf` removes such a read: the frame-time `isOpen()` check is replaced by the `cancel-focus-frame` command (`brn-popover-focus-mover.ts:70`, `brn-popover-runner.ts:183`). No new mutable fields, module-level containers or raw timers.
+2. **Re-derived modes:** notes only. The `brnClosingRefuses` pre-check (finding 5) and the released request that outlives a declined close (finding 4).
+3. **Untrue events:** one. `open-input-initial` can report `open: false` for an `undefined` input (`brn-popover-input-events.ts:30`, in finding 1). `suspended-input` is sent only by the popover that observes the input, and `BrnPopoverOutsideEvent` does not gain the new events.
+4. **Intercepted outputs:** none found. `BrnPopoverReports` emits the engine's own outputs late; it does not subscribe to, mute or cancel them. Its ordering gap is finding 2.
+5. **Undecided pairs:** none found.
+   - Covered against every column: the `suspended` row, both "closing, then suspended" rows, the released-request twin (`brn-popover-transition-table.spec.ts:39326`), and the new `suspended-input` and `open-input-initial` columns.
+   - The owed-reports model has a full 3 x 4 table.
+   - No new `default:` over a kind or type, and no optional field on a state type.
+   - The new `suspended` case is present in navigation-menu-next and tooltip-next.
+6. **Coordination outside a model:** found. The order of owed reports against new requests is decided in `BrnPopover.send` (finding 2), and the output timing of released children is not modelled (finding 3).
+7. **Ratchet:** none found.
+   - `tools/ratchet` has no change in this range or in `0ccedbdf`: no baseline or allowlist edit.
+   - No new `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `any`, `as unknown as`, `.skip` or `.only` in the four libraries.
+   - No weakened test found. The changed assertions I read add the new command or the new columns. The explorer invariant at `brn-popover-explorer.spec.ts:242` now also allows `open-input-initial` to open a controlled popover, which matches the new event.
+   - `pnpm ratchet` was not run, as instructed.
+

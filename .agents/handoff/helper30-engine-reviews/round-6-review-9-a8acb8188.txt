@@ -1,0 +1,120 @@
+explicit-state: changes needed
+
+**Is any order of events worse than a9ed8f12?** Yes.
+- **Clearly worse, one group (finding 1):** a hover-opened popover that its parent closes with `open=false` around a suspension, and then opens again.
+- **Brief flash, one order (finding 3):** the final state is the same.
+- **Opening by the `open` input during the exit, no suspension involved:** owner, anchor, mode and commands match a9ed8f12. The only addition is a leading `withdraw-report`, which does nothing unless a report is owed.
+
+I read the code and simulated the orders by hand. No tests, build or ratchet were run, as instructed. Paths are under `libs/brain/popover-next/src/lib/`, and line numbers are at a8acb8188.
+
+## The three orders you asked about
+
+T1 is the first registered trigger and T2 the second. No `triggerId` is set.
+
+| Order | a9ed8f12 | a8acb8188 |
+|---|---|---|
+| `open=false`, then `open=true` during the exit, opened by hover at T2 | hover owner T2, `held` | same |
+| Same, opened by press or program | program owner; with several triggers it anchors to the first one | same (existing defect, see finding 2) |
+| Same, with a parent request pending (`openRequested`) | the requested owner | same |
+| Suspend with `open` true, parent keeps it true, resume (during or after the exit) | stays closed although `open` is true | opens again; matches Base UI's `open = !disabled && openState` (`utils/popups/popupRoot.mjs:71`) |
+| Suspend and resume in one task, before the close is reported | stays closed, reports `openChange(false)` | reopens, report withdrawn |
+| Suspend, resume while `open` is false, then `open=true`, all in one task | reopens, then the stale `openChange(false)` makes a following parent close it | stays open; better |
+| Suspend, parent takes the close, resume | closed | closed |
+| Parent closes and suspends, then resumes and opens, opened by hover at T2 | hover owner T2 | **program owner without a trigger (finding 1)** |
+
+## Findings
+
+### 1. A suspension discards the hover owner of a close by the parent
+- **Where:** `model/brn-popover-close-exit.ts:84`, `model/brn-popover-suspended.ts:23-32`, `model/brn-popover-resume.ts:48`. The new specs at `model/brn-popover-suspended.spec.ts:431-453` pin this behaviour.
+- **Checklist:** none of the seven items fits exactly. This is a behaviour regression.
+- **Severity:** should fix.
+- **Introduced by this change:** yes. **Worse than a9ed8f12:** yes.
+
+**Hidden state:** "the parent closed this while a hover owned it". It still decides the owner on a plain reopen, but any suspension in between erases it.
+
+**Order of events.** Two hover triggers, no `triggerId`, and a plausible template: `[suspended]="busy()" [open]="open() && !busy()"`.
+1. The pointer opens the popover at T2 and the parent accepts.
+2. `busy` turns true. One render sends `suspended-input {suspended: true, open: false}`, and the close is `by: {kind: 'prop', keeps: T2 hover}`.
+3. `busy` turns false, during or after the exit. One render sends `suspended-input {suspended: false, open: true}`.
+
+**Outcome at a9ed8f12:** `brnPropReopen` returns T2. The popup opens at T2 in `hovering/held`, takes no focus, and closes when the pointer leaves T2.
+
+**Outcome at a8acb8188:** the owner is `programOwner(null, T2)`, pinned.
+- `triggerElement(null)` returns the first trigger (`brn-popover-registry.ts:120`), so the popup appears at T1.
+- `popup-initial` focus moves into the popup.
+- A modal popover also becomes inert outside, with its backdrop and scroll lock.
+- Leaving T2 no longer closes it, because `ownerLeft` compares T2 with `null`.
+
+**With one trigger** the position is right, but the popup still pins and takes focus, which it did not do before.
+
+**The same loss occurs in two more orders:**
+- `open=false`, then suspend during or after the exit, then resume with `open` true.
+- Resume with `open` false, then `open=true` later.
+
+**Base UI:** during the exit it keeps `activeTriggerId` and would stay at T2. It clears the id only on unmount (`utils/popups/store.mjs`, `resetOnUnmount`). So during the exit a9ed8f12 is the closer match. After the exit, upstream forgets the trigger too.
+
+**What the change gains:** a9ed8f12 never renames or drops `by.keeps`. If T2 is destroyed during the suspension, a9ed8f12 opens at a missing trigger and the popup is hidden. a8acb8188 avoids that.
+
+**Proposed form:** keep the owner as an explicit field of the `closing` and `suspended` states. Let `trigger-removed`, `trigger-renamed` and `trigger-disabled` update or clear it, with table cells for each. If the loss is intended, record it as a decided difference.
+
+### 2. A resumed popover jumps to the first trigger and is pinned
+- **Where:** `model/brn-popover-resume.ts:13-27`, `model/brn-popover-closing.ts:46`, `model/brn-popover-closed.ts:164`.
+- **Checklist:** item 2. `owner.trigger === null` with a non-null `fallback` stands for "opened by the parent, trigger known but not used".
+- **Severity:** should fix.
+- **Introduced:** the owner rule existed at a9ed8f12. The new resume path is a second way to reach it.
+- **Worse than a9ed8f12:** not strictly. There the popover stayed closed against `open=true`. Now it opens, but in the wrong place.
+
+**Order of events:** two triggers and a parent that keeps `open` true. Open at T2, suspend, resume during the exit.
+- The popup moves from T2 to T1, takes focus, and leaving T2 does not close it.
+- Base UI stays at T2.
+- The table shows this as `start-positioning` plus `owner-changed/unowned-open`.
+
+**Proposed form:** an explicit owner such as "program, in place at trigger X", used only while X is registered. The same form would fix the plain reopen during the exit.
+
+### 3. A parent that answers late sees the popup flash
+- **Where:** `model/brn-popover-resume.ts:14`.
+- **Severity:** note.
+- **Introduced:** yes. **Worse than a9ed8f12:** only briefly.
+
+**Order of events:** suspend and `openChange(false)` is emitted; resume before the parent has updated; then the parent sets `open=false`.
+- a9ed8f12 stays closed throughout.
+- a8acb8188 reopens, takes focus, then closes.
+- Base UI derives `open` from the prop in the same way, so I would keep this and record it.
+
+### 4. The public `outsidePress` input has no effect
+- **Where:** `brn-popover.ts:101`, `settings/brn-popover-settings.ts:28`, `model/brn-popover-outside-press.ts:12`.
+- **Checklist:** outside the seven items.
+- **Severity:** should fix before release.
+- **Introduced:** yes. **Worse than a9ed8f12:** no.
+
+`brnOutsidePressPolicies` has no caller outside its model file and spec. With `[outsidePress]="'sloppy'"`, a press outside behaves exactly as before, and nothing tells the user. Connect it to the overlay tree, or keep the input private until then.
+
+### 5. The focus keeper still holds state in closures
+- **Where:** `brn-popover-focus-keeper.ts:18`, `:24` and `:38`.
+- **Checklist:** item 1.
+- **Severity:** `blocker` by the skill's definition, but it is existing debt and not a reason to hold this change.
+- **Introduced:** no; it existed at a9ed8f12. This change moved `last` into a model and left the rest. **Worse than a9ed8f12:** no.
+
+**Hidden state:** "focus is inside the popup" (`holding`), "a press is in progress after focus left" (`waiting`), and a raw `setTimeout`.
+
+**Order that depends on it:** focus leaves the popup with no `relatedTarget`, then `pointerup`, then the timeout refocuses the last element.
+
+**Proposed form:** add these as states of `brn-popover-focus-memory.ts`, with a timer command.
+
+### 6. "Holds the focus" is derived from two fields
+- **Where:** `model/brn-popover-steps.ts:129-138` and `:208-217`.
+- **Checklist:** item 2.
+- **Severity:** note.
+- **Introduced:** yes. **Worse than a9ed8f12:** no. With the default `'none'`, every order gives the same result as before.
+
+A pinned popover that took focus stores `hoverFocus: 'none'` under the default setting, so the field does not mean what its name says. For example, press T1 and then hover T2: the popup holds focus, but `brnHoldsFocus` returns false. a9ed8f12 behaved the same way. Store `focus: 'taken' | 'left'` whenever the popup is given focus, or rename the field after the setting it records.
+
+## Checklist
+
+1. **Stored state outside the model:** `brn-popover-focus-keeper.ts:18,24,38`, all present at a9ed8f12 (finding 5). No new instances found.
+2. **Re-derived modes:** `model/brn-popover-steps.ts:208` (finding 6) and the null-trigger program owner at `model/brn-popover-closing.ts:46` (finding 2).
+3. **Untrue events:** none found. `resume.ts` passes an internal `open-input` to the pure function only when the parent's `open` really is true.
+4. **Intercepted outputs:** none found. `withdraw-report` is the engine withdrawing its own untold report through a model, and a half-told report is still completed (`model/brn-popover-owed-reports.ts:83-87`).
+5. **Undecided pairs:** none found. The new column `suspended-input/off/open`, the `change-withdrawn` event and the `owing/half-told` row are in the tables. I found no `default:` branch and no optional field on a state type.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. `baseline.json` and `eslint.explicit-state.config.cjs` are identical in both commits, and `a11y-baseline.json` is not in the diff. `shared-vocabulary.json` only gained two entries. No new `eslint-disable` or type suppression.

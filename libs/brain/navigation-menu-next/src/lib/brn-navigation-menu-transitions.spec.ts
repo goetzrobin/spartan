@@ -223,7 +223,7 @@ describe('BrnNavigationMenu content transitions', () => {
 	it('turns off the popup and arrow transitions while a kept popup starts to open [nav-45, navsrc-9]', async () => {
 		host.kept.set(true);
 		await settle(fixture);
-		await userEvent.click(get('products'));
+		get('products').click();
 		fixture.detectChanges();
 		expect(get('popup').style.transition).toBe('none');
 		expect(get('arrow').style.transition).toBe('none');

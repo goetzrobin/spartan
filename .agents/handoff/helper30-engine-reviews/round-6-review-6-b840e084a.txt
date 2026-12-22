@@ -1,0 +1,92 @@
+explicit-state: changes needed
+
+Read only; I ran no tests, type check, lint or ratchet. The event orders below are traced by hand through the code at `b840e084a`. Paths are under `libs/brain/popover-next/src/lib/model/`. There is no blocker: 3 findings to fix (1, 2 and 4) and 4 notes.
+
+## Findings
+
+### 1. A suspension erases the press that closed the popover, so `data-instant` changes
+- **Where:** `brn-popover-suspended.ts:63`, `:36-37` (`ownerForgotten`, used at `:46`) and `:26`. Checklist item 2.
+- **Severity:** should fix. **Introduced by the last commit.**
+- **Hidden state:** `by` answers two questions: which hovered owner a prop close keeps (`{kind:'prop', keeps}`), and which press asked for the close (`{kind:'request', press}`). The commit wants to forget only the first, but overwrites the whole field with `BRN_BY_REQUEST` (`press: null`). `brnPopoverInstant` still reads `by.press`, through `closeInstant` in `brn-popover-derived.ts` and `pressPopupRequestInstant` (`brn-popover-press-instant.ts:68`).
+- **Order A** (controlled, default `press-popup` rule):
+  1. The popover is open. Enter on its trigger sets `closeRequested = {reason:'trigger-press', by:{request, press:'keyboard'}}`.
+  2. The parent sets `open=false` and `suspended=true` in one render, giving `suspended-input {suspended:true, open:false}`.
+  3. `brnCloseAnswered` builds a closing state with `press:'keyboard'`, then `ownerForgotten` replaces it with `press:null`.
+  4. `data-instant` is `null`. At `01ca7e48c` it was `click`, so the popup now plays the exit animation it should skip.
+- **Order B** (uncontrolled): open, Enter on the trigger (closing, `data-instant="click"`), then `suspended=true` during the exit. The attribute disappears in the middle of the exit.
+- **Two smaller effects:**
+  - A close made by the `open` input is now recorded as one that was requested, which is not true.
+  - The `at-once` exit ends in `suspended`, not `closing`, so `ownerForgotten` skips it and the press survives there. The two exits disagree.
+- **Explicit form:** change only the `prop` case. For example, a pure `brnForgetKeeps(by)` that returns a `request` unchanged and turns `{kind:'prop', keeps}` into `{kind:'prop', keeps:null}`, with `keeps: BrnPopoverOwner | null`. Use it in all three places, and add a test that `brnPopoverInstant` is the same before and after a suspension.
+
+### 2. "Stay at the trigger" depends on which event opens the popover
+- **Where:** `brn-popover-resume.ts:13-17` against `brn-popover-closing.ts:42-46`. Checklist item 2.
+- **Severity:** should fix. **The last commit introduced the case below.** The `closing.ts` rule itself existed at `a9ed8f12`.
+- **Hidden state:** "the trigger the closing popup still stands at". Two functions decide it for the same situation, a closing popup that the parent's `open` opens again:
+  - `reopenedInPlace` uses `programOwner(context.triggerId ?? trigger, trigger)`.
+  - `openedByInput` uses `programOwner(context.triggerId, trigger)`.
+- **Order** (controlled, two triggers, no `triggerId`, all within one exit):
+  1. T2, the second trigger, is hovered and the popover opens.
+  2. The parent sets `open=false`, giving `closing` with `by:{prop, keeps: hover T2}`.
+  3. `suspended=true`. The last commit resets `by` here.
+  4. `suspended=false` while `open` is still false.
+  5. `open=true`, giving `open-input`. `openedByInput` finds nothing kept and opens as `program(null, fallback T2)`, with `start-positioning` for anchor `null`.
+- **Result:** the popup jumps from T2 to the first trigger, and leaving T2 no longer closes it. At `01ca7e48c` the same order kept the hover owner at T2. If `open=true` arrives in the same render as `suspended=false`, it stays at T2.
+- **Older cases with the same jump, no regression:**
+  - The usual two-way binding, where the parent answers the `disabled` report with `open=false`, resumes, then opens during the exit.
+  - Without any suspension: a popover opened by a press on T2 that gets `open=false`, then `open=true` during its exit.
+- **Upstream:** Base UI has one rule. `activeTriggerId` stays until `resetOnUnmount` (`utils/popups/store.js`), so the popup stays put however `open` becomes true during the exit.
+- **Explicit form:** one shared function, such as `brnReopenByProgram(state, context)`, used by both files.
+- **The new test hides this:** `brn-popover-suspended.spec.ts:431-441` has the row "after the end of the suspension, during its exit", but asserts only `owner: { kind: 'program' }`. It should assert the trigger, T1 during the exit and `null` after it.
+
+### 3. The reopened popover can be owned by a trigger the model was told is gone
+- **Where:** `brn-popover-resume.ts:14-15`, with `trigger-removed` at `brn-popover-closing.ts:230`. Checklist item 2.
+- **Severity:** note. **The changed outcome is introduced by the last commit.** That closing ignores the removal existed at `a9ed8f12`.
+- **Hidden state:** "the owner's trigger was removed during the exit". The closing state gets `trigger-removed` but updates only `openRequested` and `pendingOpen`, not `owner`.
+- **Order** (three triggers, no `triggerId`, controlled `open` true):
+  1. The popover opens at T2, then `suspended=true`.
+  2. T2 is destroyed during the exit.
+  3. `suspended=false` with `open=true`.
+- **Result:** the owner is `program(T2)`, `triggerElement(T2)` is `null`, and the positioner gets `data-anchor-hidden`. No second `trigger-removed` will come, so `ownerRemoved: 'close'` (the tooltip's setting) never fires. At `01ca7e48c` the popup opened at the first remaining trigger.
+- **Upstream:** Base UI also does not close here. `resolvedActiveTriggerIdRef` was reset while closed, so the missing id counts as pending.
+- **Explicit form:** on `trigger-removed`, closing moves its owner to `programOwner(null, null, trigger)`, as `brnTriggerRemoved` does while open. If the current outcome is wanted, record it. The spec tests the removal only after the exit (`brn-popover-suspended.spec.ts:409`), not during it.
+
+### 4. A popup anchored to a re-created trigger still jumps when it is resumed
+- **Where:** `brn-popover-resume.ts:14`. Checklist item 2.
+- **Severity:** should fix, together with finding 2. **The outcome existed at `a9ed8f12` on the `open-input` path and came to the resume path with the round.** The last commit does not cover it.
+- **Hidden state:** `owner.removed`, the id the popup is still anchored to. `reopenedInPlace` reads `ownerTrigger(owner)`, but the popup stands at `anchorTrigger(owner)`, which is `trigger ?? removed`.
+- **Order** (several triggers, `ownerRemoved: 'keep'`):
+  1. The popover is open at T2. T2's element is destroyed and re-created with the same id, so the owner is `program(null, null, removed T2)` and the popup follows the new T2.
+  2. `suspended=true`, then `suspended=false` with `open=true` during the exit.
+- **Result:** the owner becomes `program(null)` and the reactive anchor moves to the first trigger. `brnReopen` compares `null` with `null`, so it does not send `start-positioning` either.
+- **Explicit form:** carry `removed` over in the shared function from finding 2.
+
+### 5. The rule that a suspended state never keeps a prop owner is not in the types
+- **Where:** `brn-popover-resume.ts:23` with `brn-popover-suspended.ts:26`, `:37`, `:53`, `:63`. Checklist item 2.
+- **Severity:** note. **Introduced by the last commit.** Before it, `taken` cleared `lastClose` at the one place that used it.
+- **What is hidden:** resuming from `suspended` opens as the parent only because all four writers remembered to replace `by`. `BrnLastClose` still allows `{kind:'prop', keeps}` in `suspended`. I found no path that breaks the rule today, but a new path into `suspended` could bring the hover owner back without any type error.
+- **Explicit form:** a separate `lastClose` type for `suspended` with no `keeps`.
+
+### 6. Test cases were dropped or loosened
+- **Where:** `brn-popover-suspended.spec.ts:391-442`. Checklist items 5 and 7.
+- **Severity:** note. **Introduced by the last commit.**
+- **What changed:**
+  - The row "the program" (opened by `open-input`, suspended, resumed) was removed. Nothing now checks the owner and mode of a popover without a trigger, either during or after the exit.
+  - The row "a hover, closed by the parent and suspended during its exit" moved to the new block and lost its checks on the trigger and on `since: 'program'`. That is what hides finding 2.
+- **Table coverage:** both rows of `endTable` start from requested closes with `press: null`. No row suspends a close made by the `open` input or by a keyboard press.
+
+### 7. An unreachable second handler for `suspended-input`
+- **Where:** `brn-popover-closing.ts:251`. Checklist item 5.
+- **Severity:** note. **Introduced by the round.**
+- **What is wrong:** `brn-popover-transition.ts` routes this event to `brnSuspensionWhileClosing` before `fromClosing` runs. The leftover case ignores `event.open`, so it is a second, different answer for the same pair. Exclude the event from the type `fromClosing` takes, or call the resume function there.
+
+## Checklist
+
+1. **Stored state outside the model:** none found in the last commit. All its production changes are in pure model functions.
+2. **Re-derived modes:** findings 1 to 5.
+3. **Untrue events:** none found. `OPEN_INPUT` (`brn-popover-resume.ts:11`) is an internal argument, used only when the observed event carries `open: true`; it is not sent. The untrue record of the close is in finding 1.
+4. **Intercepted outputs:** none found. `withdraw-report` is a command of the engine and is kept on the new path.
+5. **Undecided pairs:** no missing pair, no `default:` and no optional state field. See findings 6 and 7 for thin coverage and an unreachable case.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** no change to `tools/ratchet/baseline.json` or the explicit-state eslint config in the round. `tools/ratchet/shared-vocabulary.json` gained two entries, which AGENTS.md asks for. The popover's `parity/baseline.json` went from 336 to 341 done, the good direction. No new `eslint-disable` in the last commit. Loosened tests are in finding 6.
+

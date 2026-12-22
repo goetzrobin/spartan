@@ -43,7 +43,6 @@ function brnRunDrawerKeyboardMeasure(
 		case 'read-session': {
 			target.send({
 				type: 'session-read',
-				scroll: brnDrawerPageScroll(view),
 				layoutHeight: brnPx(view.innerHeight),
 				layoutWidth: brnPx(view.innerWidth),
 				active: brnDrawerContainedField(command.root, brnDrawerActiveElement(view.document)),
