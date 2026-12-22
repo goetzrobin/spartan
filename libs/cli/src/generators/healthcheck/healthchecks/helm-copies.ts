@@ -48,6 +48,8 @@ export interface HelmLibrary {
 	name: string;
 	srcDir: string;
 	files: HelmFile[];
+	/** The index this CLI generates. */
+	newIndex: string;
 	/** Whether the fix may add and remove files: the library's index is current or unchanged. */
 	complete: boolean;
 }
@@ -201,7 +203,7 @@ async function scanLibrary(
 
 	const index = files.find((entry) => entry.file === INDEX);
 	const complete = index !== undefined && (index.state === 'current' || index.state === 'unchanged');
-	return { name, srcDir, files, complete };
+	return { name, srcDir, files, newIndex: current[INDEX] ?? '', complete };
 }
 
 /**
@@ -214,6 +216,34 @@ export async function scanHelmCopies(tree: Tree, importAlias: string): Promise<H
 	const renderer = createRenderer(importAlias);
 	const libraries = installedLibraries(tree, importAlias, await helmLibraryNames());
 	return Promise.all(libraries.map((library) => scanLibrary(tree, library, importAlias, renderer)));
+}
+
+/**
+ * Whether a helm library of the project has the named parts of 2.0 in its list, or gets them with the fix. A copy the
+ * user changed and kept on 1.x has none.
+ */
+export async function helmHasParts(
+	tree: Tree,
+	importAlias: string,
+	library: string,
+	list: string,
+	parts: readonly string[],
+	isOf1x: (read: (file: string) => string) => boolean,
+): Promise<boolean> {
+	const found = ((await scanHelmCopies(tree, importAlias)) ?? []).find(({ name }) => name === library);
+	if (found === undefined) return false;
+	const hasParts = (index: string) => {
+		const names = new RegExp(`\\b${list}\\b[^=]*=\\s*\\[([^\\]]*)\\]`).exec(index)?.[1].split(',') ?? [];
+		return parts.every((part) => names.some((name) => name.trim() === part));
+	};
+	if (found.files.every(({ state }) => ['current', 'unchanged', 'missing', 'obsolete'].includes(state))) {
+		return hasParts(found.newIndex);
+	}
+	const read = (name: string) => {
+		const path = found.files.find(({ file }) => file === name)?.path;
+		return path === undefined ? '' : (readIfThere(tree, path) ?? '');
+	};
+	return hasParts(read(INDEX)) && !isOf1x(read);
 }
 
 /**

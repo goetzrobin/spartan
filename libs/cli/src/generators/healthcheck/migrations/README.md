@@ -39,8 +39,10 @@ hover card, and renames the config where it holds only delays. It reports the re
 stays on the trigger when the hover card has several triggers, has the input already, or when a bound value
 can read a variable that the template declares between the two.
 
-`../healthchecks/menus-2.ts` only reports. A 1.x menu is a trigger and a `<ng-template>` with dropdown menu
-parts, and all of it moves at once: see the `template-to-parts` examples. The check follows the template
+A 1.x menu is a trigger and a `<ng-template>` with dropdown menu parts, and all of it moves at once: see the
+`template-to-parts` examples. `../healthchecks/menus-2.ts` rewrites one shape of a dropdown menu: a button that opens a
+template right beside it, which nothing else uses, with plain items only (`../utils/menu-rewrite.ts`). It reports every
+other one. The check follows the template
 reference of the trigger and of each submenu trigger, so it knows which of the three menus a part is in.
 A `<hlm-dropdown-menu>` or `<hlm-dropdown-menu-sub>` that no trigger of its file opens is reported one time,
 with the names of all three menus, because the file does not say which menu opens it. The attributes

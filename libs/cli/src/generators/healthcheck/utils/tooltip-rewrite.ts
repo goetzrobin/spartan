@@ -19,7 +19,7 @@ const NEUTRAL_ELEMENTS = ['ng-icon', 'hlm-icon', 'hlm-spinner', 'ng-container'];
 /** Helm components that select their children, so a container between them would hide the child. */
 const SELECTING = /^hlm-?(?:avatar|carousel|radio|command|scroll-?area|date)/i;
 /** Elements that give their content another namespace, where the tooltip content cannot be an HTML element. */
-const OPAQUE = ['svg', 'math'];
+export const OPAQUE = ['svg', 'math'];
 /** Characters that text content reads as syntax and an attribute does not. */
 const SYNTAX = /[{}@<]/;
 
@@ -34,7 +34,7 @@ function isNeutral({ name, attributes }: TemplateTag): boolean {
 }
 
 /** Whether the element around has no way to select its children by what they are. */
-function keepsChildren(ancestors: TemplateAncestor[]): boolean {
+export function keepsChildren(ancestors: TemplateAncestor[]): boolean {
 	const parent = ancestors.find(({ name }) => name !== 'ng-container' && name !== 'ng-template');
 	if (parent === undefined) return true;
 	if (parent.tag === undefined || SELECTING.test(parent.name)) return false;
