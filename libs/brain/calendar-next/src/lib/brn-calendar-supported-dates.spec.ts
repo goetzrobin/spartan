@@ -71,10 +71,16 @@ describe('the months of a date adapter with a first and a last date', () => {
 		expect(brnCalendarNavMonths(native, null, null)).toEqual({ navStart: null, navEnd: null });
 	});
 
-	it('list every supported year in the year select', () => {
-		const options = brnCalendarYearOptions(context(), LAST, { before: 1, after: 1 });
-		expect([options.length, options[0]?.value, options.at(-1)?.value]).toEqual([158, 1343, 1500]);
-		expect(options.some(({ disabled }) => disabled)).toBe(false);
+	it('cut the years around today in the year select, and end it only where the calendar sets a month', () => {
+		const years = (today: Date, before: number | null, after: number | null) => {
+			const options = brnCalendarYearOptions({ ...context(), today }, today, { before, after });
+			expect(options.some(({ disabled }) => disabled)).toBe(false);
+			return [options[0]?.value, options.at(-1)?.value];
+		};
+		expect(years(LAST, 1, 1)).toEqual([1499, 1500]);
+		expect(years(FIRST, 1, 1)).toEqual([1343, 1344]);
+		expect(years(LAST, null, 1)).toEqual([1343, 1500]);
+		expect(years(FIRST, 1, null)).toEqual([1343, 1500]);
 	});
 
 	it('leave the years before the first and after the last closed in the year view', () => {

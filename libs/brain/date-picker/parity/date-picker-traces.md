@@ -3702,6 +3702,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 `packages/hijri`. `provideHijriDateAdapter` does the date maths, and `calendar="islamic-umalqura"` names the months.
 
+Difference (calendar-next, decided by the owner): `packages/hijri/src/hijri/index.tsx:47-60` sets `startMonth` and `endMonth` to the ends of the table when the app sets none, so its year dropdown lists all 158 years. Ours lists `yearsBefore` and `yearsAfter` around today (100 and 0 by default), as on every calendar, cut at the supported years. No upstream test covers this. Ours: hlm-calendar-limited-years.spec.ts: "lists 100 years before today and none after it by default, where react-day-picker lists every year". Row `calendar-adapter-supported-dates` of `calendar-1x`.
+
 ## packages/hijri/src/hijri/index.test.tsx
 
 components: renders the calendar preset, which maps onto brn/hlm calendar-next driven by a BrnDateAdapter, with names from the helm locale input (Intl.DateTimeFormat) and labels from the helm labels input / provideHlmCalendarConfig; calendar-next has no BrnCalendarI18n. `provideHijriDateAdapter` has the dates.

@@ -211,8 +211,8 @@ export interface BrnCalendarYearOption<D> {
 }
 
 export interface BrnCalendarYearSpan {
-	readonly before: number;
-	readonly after: number;
+	readonly before: number | null;
+	readonly after: number | null;
 }
 
 export function brnCalendarMonthOutOfRange<D>(context: BrnCalendarContext<D>, month: D): boolean {
@@ -268,8 +268,14 @@ export function brnCalendarYearOptions<D>(
 	const first = brnCalendarMonthStart(dates, shown);
 	const current = dates.getYear(first);
 	const today = dates.getYear(context.today);
-	const startYear = context.navStart === null ? today - Math.max(span.before, 0) : dates.getYear(context.navStart);
-	const endYear = context.navEnd === null ? today + Math.max(span.after, 0) : dates.getYear(context.navEnd);
+	const navStartYear = context.navStart === null ? null : dates.getYear(context.navStart);
+	const navEndYear = context.navEnd === null ? null : dates.getYear(context.navEnd);
+	const startYear =
+		span.before === null
+			? (navStartYear ?? today)
+			: Math.max(today - Math.max(span.before, 0), navStartYear ?? -Infinity);
+	const endYear =
+		span.after === null ? (navEndYear ?? today) : Math.min(today + Math.max(span.after, 0), navEndYear ?? Infinity);
 	const from = Math.min(startYear, current);
 	const to = Math.max(endYear, current);
 	return Array.from({ length: to - from + 1 }, (_, index) => {

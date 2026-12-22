@@ -8,6 +8,8 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 - Round 1 is merged (pull request 179). Round 2 is everything after it up to `87e2e46d`, round 3 (Hijri) up to
   `2d31afd5`. Round 4 is rdp-833 to 838, with helper34's `0d0cfc48` merged in.
 - Every trace of the range is closed or decided. Red tests: none.
+- After round 4: the year select of a calendar with limits follows `yearsBefore` and `yearsAfter` (owner decision).
+  `BrnCalendarYearSelect` passes `null` for a side where the app set `startMonth` or `endMonth`.
 
 ## Design
 
