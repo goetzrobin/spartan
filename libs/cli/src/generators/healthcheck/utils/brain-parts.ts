@@ -120,13 +120,11 @@ export function ownPortalsIn(text: string, tags: readonly TemplateTag[]): Readon
 	const rangeOf = (tag: TemplateTag) => ({ tag, end: closeTagStart(text, tag) });
 	const holds = ({ tag, end }: { tag: TemplateTag; end: number }, inner: TemplateTag) =>
 		tag.start < inner.start && inner.start < end;
-	const comments = [...text.matchAll(/<!--[\s\S]*?(?:-->|$)/g)].map(({ 0: { length }, index }) => [
-		index,
-		index + length,
-	]);
+	const comments = [...text.matchAll(/<!--[\s\S]*?-->/g)].map(({ 0: { length }, index }) => [index, index + length]);
 	const isComment = (tag: TemplateTag) => comments.some(([start, end]) => start < tag.start && tag.start < end);
-	const templates = tags.filter(isPopoverTemplate).map(rangeOf);
-	const roots = tags.filter(isOwnRoot).map(rangeOf);
+	const written = tags.filter((tag) => !isComment(tag));
+	const templates = written.filter(isPopoverTemplate).map(rangeOf);
+	const roots = written.filter(isOwnRoot).map(rangeOf);
 	const templateOf = (content: TemplateTag) => {
 		if (isPopoverTemplate(content)) return content;
 		const template = templates.filter((each) => holds(each, content)).at(-1)?.tag;
@@ -137,8 +135,7 @@ export function ownPortalsIn(text: string, tags: readonly TemplateTag[]): Readon
 		return isAround ? undefined : template;
 	};
 	const found = new Map<TemplateTag, string>();
-	for (const content of tags) {
-		if (isComment(content)) continue;
+	for (const content of written) {
 		const name = OWN_PORTALS.find((each) => isOwnContent(content, each));
 		const template = name === undefined ? undefined : templateOf(content);
 		if (name !== undefined && template !== undefined && !isHelmContent(template, popover)) found.set(template, name);

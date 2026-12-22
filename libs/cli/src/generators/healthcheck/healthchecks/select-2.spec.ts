@@ -306,6 +306,32 @@ describe('Select 2.0', () => {
 			expect(fixed).toContain(template);
 		});
 
+		it.each([
+			['an open comment mark in a string', (page: string) => `const OPEN = '<!--';\n${page}`, ''],
+			['a template in a comment around it', (page: string) => page, '<!-- <ng-template brnPopoverContent> -->'],
+			['a root in a comment around it', (page: string) => page, '<!-- <hlm-select> -->'],
+		])('keeps the popover parts off the content with %s', async (_, wrap, comment) => {
+			const page = wrap(
+				pageOf(
+					`<div *brnPopoverContent>${comment}<b brnSelectContent></b>${comment.replace('<!-- <', '<!-- </').replace(' brnPopoverContent', '')}</div>`,
+				),
+			);
+
+			const { details, fixed } = await ofPopover(page);
+
+			expect(fixed).toBe(page);
+			expect(details.filter((text) => text.includes(PARTS))).toHaveLength(1);
+		});
+
+		it('takes a reference with the name of the context for no context', async () => {
+			const { details } = await ofPopover(
+				'<ng-template brnPopoverContent #context><b brnSelectContent></b></ng-template>',
+				'app/a.html',
+			);
+
+			expect(details).toEqual([expect.not.stringContaining('PortalContext')]);
+		});
+
 		it('takes a native select for no root', async () => {
 			const template = '<select *brnPopoverContent></select>';
 

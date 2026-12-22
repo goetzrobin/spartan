@@ -203,7 +203,8 @@ function templateParts(
 				const hasClass =
 					/\bclass\s*:/.test(attribute.value ?? '') ||
 					(tag.name === 'ng-template' && tag.attributes.some(({ name, kind }) => name === 'class' && kind !== 'ref'));
-				const hasContext = tag.name === 'ng-template' && tag.attributes.some(({ name }) => name === 'context');
+				const hasContext =
+					tag.name === 'ng-template' && tag.attributes.some(({ name, kind }) => name === 'context' && kind !== 'ref');
 				return report(
 					`becomes *brn${other}Portal with brn${other}Popup`,
 					'That content has a portal and a popup of its own in 2.0',
