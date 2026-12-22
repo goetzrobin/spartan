@@ -7,6 +7,7 @@ import type {
 	BrnFormControlResult,
 	BrnFormControlStep,
 } from './brn-form-control-model';
+import { BRN_NOTHING_HELD } from './brn-form-control-reporting';
 import { type BrnFormControlValueWritten, brnSettingsAfter } from './brn-form-control-settings';
 import { type BrnFormControlSourcedStep, brnValueKept, brnValueWritten } from './brn-form-control-source';
 import { brnSettingsDisabled } from './brn-form-control-views';
@@ -50,9 +51,12 @@ function valueWritten<Value, Cause, Change, Touch>(
 	switch (state.pending.kind) {
 		case 'none':
 		case 'announcing':
-		case 'governing':
-		case 'resuming': {
+		case 'governing': {
 			return brnValueWritten(settingsMoved(state, { ...state, ...change }));
+		}
+		case 'resuming': {
+			const pending = { ...state.pending, held: BRN_NOTHING_HELD };
+			return brnValueWritten(settingsMoved(state, { ...state, ...change, pending }));
 		}
 		case 'reporting': {
 			const { value, ...settings } = change;

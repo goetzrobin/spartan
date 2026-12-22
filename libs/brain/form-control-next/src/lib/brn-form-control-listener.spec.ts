@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
+import { userEvent } from 'vitest/browser';
 import { BrnFormControl } from './brn-form-control';
 import {
 	BRN_FORM_CONTROL,
@@ -59,7 +60,7 @@ class TestLog implements BrnFormControlGovernor<string> {
 	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	hostDirectives: [BrnFormControl],
-	template: '',
+	template: 'told',
 })
 class TestTold {
 	public readonly control = inject(BRN_FORM_CONTROL) as BrnFormControlRef<string>;
@@ -333,6 +334,84 @@ describe('BrnFormControl while its form handles a change', () => {
 		});
 		propose('b');
 		expect(entries).toEqual(['b destroyed']);
+	});
+});
+
+describe('BrnFormControl when its form moves the focus away while it handles a change', () => {
+	interface Leaving {
+		readonly writes?: string;
+		readonly throws: boolean;
+		touched(accessor: BrnFormControl<string>): void;
+	}
+
+	async function leave({ writes, throws, touched }: Leaving) {
+		const { accessor, control, entries, propose, told } = renderTold();
+		const host = told.location.nativeElement as HTMLElement;
+		host.tabIndex = 0;
+		accessor.registerOnChange(() => {
+			if (writes !== undefined) accessor.writeValue(writes);
+			host.blur();
+			if (throws) throw new Error('form failed');
+		});
+		const left = vi.fn(() => {
+			touched(accessor);
+		});
+		accessor.registerOnTouched(left);
+		await userEvent.click(host);
+		expect(document.activeElement).toBe(host);
+		const errors: unknown[] = [];
+		try {
+			propose('b');
+		} catch (error) {
+			errors.push(error);
+		}
+		expect(errors).toEqual(throws ? [new Error('form failed')] : []);
+		expect(left).toHaveBeenCalledTimes(1);
+		return { control, heard: entries.filter((entry) => entry.startsWith('heard')) };
+	}
+
+	describe.each([
+		{ form: 'returns', throws: false },
+		{ form: 'throws', throws: true },
+	])('and then $form', ({ throws }) => {
+		it('ends at the value that its touched handler writes over the one it wrote before', async () => {
+			const { control, heard } = await leave({
+				writes: 'x',
+				throws,
+				touched: (accessor) => {
+					accessor.writeValue('z');
+				},
+			});
+			expect(control.value()).toBe('z');
+			expect(heard.at(-1)).toBe('heard z written');
+		});
+
+		it('hears once that its touched handler disabled it', async () => {
+			const { control, heard } = await leave({
+				throws,
+				touched: (accessor) => {
+					accessor.setDisabledState(true);
+				},
+			});
+			expect(control.disabled()).toBe(true);
+			expect(control.value()).toBe('b');
+			expect(heard).toEqual(['heard b proposed', 'heard disabled']);
+		});
+
+		it('takes both, a value and the disabling, from its touched handler', async () => {
+			const { control, heard } = await leave({
+				writes: 'x',
+				throws,
+				touched: (accessor) => {
+					accessor.writeValue('z');
+					accessor.setDisabledState(true);
+				},
+			});
+			expect(control.value()).toBe('z');
+			expect(control.disabled()).toBe(true);
+			expect(heard.filter((entry) => entry === 'heard disabled')).toHaveLength(1);
+			expect(heard.filter((entry) => entry.endsWith('written')).at(-1)).toBe('heard z written');
+		});
 	});
 });
 

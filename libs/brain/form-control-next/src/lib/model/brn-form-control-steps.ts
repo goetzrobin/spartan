@@ -20,7 +20,7 @@ import type {
 import { brnOwnerRendered } from './brn-form-control-owner-answer';
 import { brnPopupClosed, brnPopupOpened, brnTouchedCommands } from './brn-form-control-popup';
 import { brnChangesRelayed } from './brn-form-control-relay';
-import { brnQueueResumed, brnWaitingChangeDue } from './brn-form-control-resuming';
+import { brnHeldWriteReleased, brnQueueResumed, brnWaitingChangeDue } from './brn-form-control-resuming';
 import { brnSettingsAfter } from './brn-form-control-settings';
 import { brnSettingsChanged } from './brn-form-control-settings-changed';
 import { brnPendingDestroyed, brnProposalRefused } from './brn-form-control-settlement';
@@ -102,7 +102,6 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'change-announced':
 		case 'change-governed':
 		case 'change-reported':
-		case 'told-released':
 		case 'queue-resumed':
 		case 'waiting-change-due':
 		case 'focused':
@@ -174,7 +173,6 @@ function ready<Value, Cause, Change, Touch>(
 	switch (event.type) {
 		case 'value-input-changed':
 		case 'form-value-written':
-		case 'held-write-released':
 		case 'program-value-set':
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
@@ -186,7 +184,6 @@ function ready<Value, Cause, Change, Touch>(
 			return brnSettingsChanged(state, event, context);
 		}
 		case 'default-value-input-changed':
-		case 'told-released':
 		case 'initialised': {
 			return brnValueKept(stay(state));
 		}
@@ -214,6 +211,9 @@ function ready<Value, Cause, Change, Touch>(
 		}
 		case 'change-reported': {
 			return brnValueKept(brnChangeReported(state, event.id, event.write, context));
+		}
+		case 'held-write-released': {
+			return brnHeldWriteReleased(state);
 		}
 		case 'queue-resumed': {
 			return brnValueKept(brnQueueResumed(state));

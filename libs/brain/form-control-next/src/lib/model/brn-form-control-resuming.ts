@@ -5,7 +5,9 @@ import type {
 	BrnFormControlResult,
 	BrnFormControlStep,
 } from './brn-form-control-model';
+import { BRN_HEARD_EVERYTHING, BRN_NOTHING_HELD } from './brn-form-control-reporting';
 import { brnProposalRefused } from './brn-form-control-settlement';
+import { type BrnFormControlSourcedStep, brnValueKept, brnValueWritten } from './brn-form-control-source';
 
 type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
 type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change, Touch>;
@@ -30,14 +32,14 @@ export function brnQueueResumed<Value, Cause, Change, Touch>(
 			switch (state.pending.turn) {
 				case 'next': {
 					return {
-						state: { ...state, pending: { ...state.pending, turn: 'answering' } },
+						state: { ...state, pending: { ...state.pending, turn: 'answering', heard: BRN_HEARD_EVERYTHING } },
 						commands: [{ type: 'answer-waiting-change' }, { type: 'resume-queue' }],
 						result: ACCEPTED,
 					};
 				}
 				case 'answering': {
 					return {
-						state: { ...state, pending: { kind: 'resuming', turn: 'next', queued } },
+						state: { ...state, pending: { ...state.pending, turn: 'next', queued } },
 						commands: [{ type: 'resume-queue' }, ...brnProposalRefused<Value, Cause, Change, Touch>(first.settle)],
 						result: ACCEPTED,
 					};
@@ -63,9 +65,28 @@ export function brnWaitingChangeDue<Value, Cause, Change, Touch>(
 			if (first === undefined || state.pending.turn === 'next') return { state, commands: [], result: IGNORED };
 			const answering: Ready<Value, Cause, Change, Touch> = {
 				...state,
-				pending: { kind: 'resuming', turn: 'next', queued },
+				pending: { ...state.pending, turn: 'next', queued },
 			};
 			return brnProposedNow(answering, first, queued, context);
+		}
+	}
+}
+
+export function brnHeldWriteReleased<Value, Cause, Change, Touch>(
+	state: Ready<Value, Cause, Change, Touch>,
+): BrnFormControlSourcedStep<Value, Cause, Change, Touch> {
+	switch (state.pending.kind) {
+		case 'none':
+		case 'announcing':
+		case 'governing':
+		case 'reporting': {
+			return brnValueKept({ state, commands: [], result: IGNORED });
+		}
+		case 'resuming': {
+			const { held } = state.pending;
+			if (held.kind === 'none') return brnValueKept({ state, commands: [], result: IGNORED });
+			const pending = { ...state.pending, held: BRN_NOTHING_HELD };
+			return brnValueWritten({ state: { ...state, value: held.value, pending }, commands: [], result: ACCEPTED });
 		}
 	}
 }

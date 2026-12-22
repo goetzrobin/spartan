@@ -102,6 +102,9 @@ const awaited: Pick<TestReady, 'owner'> = {
 	owner: { kind: 'input', answer: { kind: 'awaited', id: AWAITED_ID, value: true } },
 };
 
+const RESUMED = { held: { kind: 'none' }, heard: { kind: 'everything' } } as const;
+const UNTOLD = { kind: 'only', told: { disabled: false, readonly: false, own: false } } as const;
+
 const waiting = [
 	{ value: true, reason: 'keyboard', cause: 'second', settle: asked },
 	{ value: false, reason: 'input-clear', cause: 'third', settle: asked },
@@ -243,18 +246,27 @@ export const starts = {
 		owner: form,
 	},
 
-	'ready/resuming': { ...ready, pending: { kind: 'resuming', turn: 'next', queued: [] } },
+	'ready/resuming': { ...ready, pending: { kind: 'resuming', turn: 'next', ...RESUMED, queued: [] } },
+	'ready/resuming/held': {
+		...ready,
+		pending: { kind: 'resuming', turn: 'next', ...RESUMED, held: { kind: 'value', value: true }, queued: [] },
+	},
+	'ready/resuming/untold': {
+		...ready,
+		disabledByForm: true,
+		pending: { kind: 'resuming', turn: 'next', ...RESUMED, heard: UNTOLD, queued: [] },
+	},
 	'ready/resuming/queued': {
 		...ready,
-		pending: { kind: 'resuming', turn: 'next', queued: waiting },
+		pending: { kind: 'resuming', turn: 'next', ...RESUMED, queued: waiting },
 	},
 	'ready/resuming/answering': {
 		...ready,
-		pending: { kind: 'resuming', turn: 'answering', queued: waiting },
+		pending: { kind: 'resuming', turn: 'answering', ...RESUMED, queued: waiting },
 	},
 	'ready/resuming/answering-same': {
 		...ready,
-		pending: { kind: 'resuming', turn: 'answering', queued: [...waiting].reverse() },
+		pending: { kind: 'resuming', turn: 'answering', ...RESUMED, queued: [...waiting].reverse() },
 	},
 
 	'ready/input/awaiting-answer': { ...ready, ...awaited },
@@ -403,11 +415,9 @@ export const columns = {
 	'change-reported': { type: 'change-reported', id: PENDING_ID, write: 'written' },
 	'change-reported/failed': { type: 'change-reported', id: PENDING_ID, write: 'failed' },
 	'change-reported/stale': { type: 'change-reported', id: STALE_ID, write: 'written' },
-	'told-released': { type: 'told-released', told: { disabled: false, readonly: false, own: false } },
-	'told-released/other': { type: 'told-released', told: { disabled: true, readonly: true, own: true } },
 	'queue-resumed': { type: 'queue-resumed' },
 	'waiting-change-due': { type: 'waiting-change-due' },
-	'held-write-released': { type: 'held-write-released', value: true },
+	'held-write-released': { type: 'held-write-released' },
 	'program-value-set': { type: 'program-value-set', value: true },
 	focused: { type: 'focused', visible: true },
 	'focused/pointer': { type: 'focused', visible: false },
@@ -427,6 +437,7 @@ export const columns = {
 export type ColumnName = keyof typeof columns;
 
 function featureOf(state: TestReady): string | null {
+	if (state.pending.kind === 'resuming' && state.pending.heard.kind === 'only') return 'resuming/untold';
 	if (state.pending.kind === 'reporting' && state.disabledByForm) return 'reporting/disabled-since';
 	if (state.disabledByGovernor) return 'disabled/governor';
 	if (state.disabledByField) return 'disabled/field';
@@ -436,6 +447,7 @@ function featureOf(state: TestReady): string | null {
 	if (state.label.kind === 'marked') return 'labelled';
 	switch (state.pending.kind) {
 		case 'resuming': {
+			if (state.pending.held.kind === 'value') return 'resuming/held';
 			const [first] = state.pending.queued;
 			if (first === undefined) return 'resuming';
 			if (state.pending.turn === 'next') return 'resuming/queued';
@@ -520,17 +532,11 @@ export function outcomeOf(
 type TestStep = ReturnType<typeof nextBrnFormControlState<boolean, string, string, string>>;
 type TestCommand = TestStep['commands'][number];
 
-const BETWEEN_STEPS = new Set<TestCommand['type']>([
-	'release-held-write',
-	'release-told',
-	'resume-queue',
-	'answer-waiting-change',
-]);
+const BETWEEN_STEPS = new Set<TestCommand['type']>(['release-held-write', 'resume-queue', 'answer-waiting-change']);
 
 function answersTo(command: TestCommand, write: BrnFormControlWrite): readonly TestEvent[] {
 	if (command.type === 'report-change') return [{ type: 'change-reported', id: command.id, write }];
-	if (command.type === 'release-held-write') return [{ type: 'held-write-released', value: command.value }];
-	if (command.type === 'release-told') return [{ type: 'told-released', told: command.told }];
+	if (command.type === 'release-held-write') return [{ type: 'held-write-released' }];
 	if (command.type === 'resume-queue') return [{ type: 'queue-resumed' }];
 	return command.type === 'answer-waiting-change' ? [{ type: 'waiting-change-due' }] : [];
 }

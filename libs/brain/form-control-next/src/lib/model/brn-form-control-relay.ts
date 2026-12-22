@@ -17,16 +17,20 @@ type Live<Value, Cause, Change, Touch> =
 	BrnFormControlConfiguring<Value, Change, Touch> | BrnFormControlReady<Value, Cause, Change, Touch>;
 
 function toldTo<Value, Cause, Change, Touch>(state: Live<Value, Cause, Change, Touch>): BrnFormControlTold {
-	return state.kind === 'ready' && state.pending.kind === 'reporting' ? state.pending.told : brnToldOf(state);
-}
-
-function toldBefore<Value, Cause, Change, Touch>(
-	state: Live<Value, Cause, Change, Touch>,
-	event: BrnFormControlEvent<Value, Cause, Change, Touch>,
-	after: BrnFormControlTold,
-): BrnFormControlTold {
-	if (event.type === 'told-released') return event.told;
-	return event.type === 'change-reported' ? after : toldTo(state);
+	if (state.kind === 'configuring') return brnToldOf(state);
+	switch (state.pending.kind) {
+		case 'none':
+		case 'announcing':
+		case 'governing': {
+			return brnToldOf(state);
+		}
+		case 'reporting': {
+			return state.pending.told;
+		}
+		case 'resuming': {
+			return state.pending.heard.kind === 'only' ? state.pending.heard.told : brnToldOf(state);
+		}
+	}
 }
 
 function valueRelayed<Value, Cause, Change, Touch>(
@@ -57,8 +61,8 @@ export function brnChangesRelayed<Value, Cause, Change, Touch>(
 	if (state.kind === 'destroyed' || raw.state.kind === 'destroyed') return raw;
 	const written = brnFormWriteSeen(state, raw.state, event);
 	const step = { ...raw, state: written.state, commands: [...raw.commands, ...written.commands] };
+	const before = toldTo(state);
 	const after = toldTo(written.state);
-	const before = toldBefore(state, event, after);
 	const valued = valueRelayed({ step, source }, state.value, written.state, context);
 	const relays: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] = [
 		...(before.disabled === after.disabled ? [] : [{ type: 'relay-disabled' as const, disabled: after.disabled }]),

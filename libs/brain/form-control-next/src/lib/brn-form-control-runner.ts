@@ -131,11 +131,7 @@ export function brnRunFormControlCommand<Value>(
 			return;
 		}
 		case 'release-held-write': {
-			target.send({ type: 'held-write-released', value: command.value });
-			return;
-		}
-		case 'release-told': {
-			target.send({ type: 'told-released', told: command.told });
+			target.send({ type: 'held-write-released' });
 			return;
 		}
 		case 'resume-queue': {
