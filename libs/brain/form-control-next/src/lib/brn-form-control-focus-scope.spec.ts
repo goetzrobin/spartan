@@ -278,6 +278,36 @@ describe('BrnFormControl focus scope', () => {
 			expect(control.focused()).toBe(false);
 		});
 
+		it('sees an element inside the shadow root of a child through that child', async () => {
+			const control = await registeredScope();
+			const child = document.createElement('div');
+			screen.getByTestId('first').after(child);
+			const inside = document.createElement('input');
+			child.attachShadow({ mode: 'open' }).append(inside);
+			control.focusRegions.register(inside);
+			inside.focus();
+			expect(control.focused()).toBe(true);
+			screen.getByTestId('outside').focus();
+			expect(control.focused()).toBe(false);
+		});
+
+		it.each(['outer first', 'inner first'])(
+			'lets the outer one of two nested elements hold the focus, %s',
+			async (order) => {
+				const control = await registeredScope();
+				const outer = document.createElement('div');
+				const inner = document.createElement('input');
+				outer.append(inner);
+				screen.getByTestId('first').after(outer);
+				if (order === 'outer first') control.focusRegions.register(outer);
+				const unregister = control.focusRegions.register(inner);
+				if (order === 'inner first') control.focusRegions.register(outer);
+				inner.focus();
+				unregister();
+				expect(control.focused()).toBe(true);
+			},
+		);
+
 		it('throws for an element outside the control, whose focus the host never sees', async () => {
 			const control = await registeredScope();
 			expect(() => control.focusRegions.register(screen.getByTestId('outside'))).toThrow(

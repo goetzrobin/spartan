@@ -18,7 +18,7 @@ import {
 } from './model/brn-form-control-region-focus';
 
 export const BRN_FORM_CONTROL_NO_REGION =
-	"BrnFormControl: no focus region is registered. The control was provided with `focusScope: 'registered'`, so it notices no focus and the field is never touched or blurred. Fix: register each element that belongs to the control with `focusRegions.register(element)`, or provide `focusScope: 'host'`.";
+	"BrnFormControl: no focus region is registered. The control was provided with `focusScope: 'registered'`, so it notices no focus, and the field is neither touched nor blurred, until one is registered. Nothing is wrong when its parts only render later. Fix: register each element that belongs to the control with `focusRegions.register(element)`, or provide `focusScope: 'host'`.";
 
 export const BRN_FORM_CONTROL_REGION_OUTSIDE =
 	"BrnFormControl: the registered element is outside the control. With `focusScope: 'registered'` the control hears the focus on its host only, so it would never notice this element. Fix: register an element inside the control, or provide `focusScope: 'host'`.";
@@ -26,6 +26,12 @@ export const BRN_FORM_CONTROL_REGION_OUTSIDE =
 export interface BrnFormControlFocus {
 	focused(event: FocusEvent): void;
 	left(event: { readonly type: 'blurred' | 'focus-lost' }): void;
+}
+
+function seenFrom(host: HTMLElement, element: HTMLElement): HTMLElement | null {
+	if (host.contains(element)) return element;
+	const root = element.getRootNode();
+	return root instanceof ShadowRoot && root.host instanceof HTMLElement ? seenFrom(host, root.host) : null;
 }
 
 export class BrnFormControlRegions {
@@ -56,7 +62,7 @@ export class BrnFormControlRegions {
 	) {}
 
 	public register(element: HTMLElement): () => void {
-		if (this._scope === 'registered' && element.isConnected && !this._host.contains(element)) {
+		if (this._scope === 'registered' && element.isConnected && seenFrom(this._host, element) === null) {
 			throw new Error(BRN_FORM_CONTROL_REGION_OUTSIDE);
 		}
 		const deafen = this._scope === 'host' ? this._listen(element) : () => undefined;
@@ -112,12 +118,18 @@ export class BrnFormControlRegions {
 	}
 
 	private _left(region: HTMLElement, event: FocusEvent): void {
-		if (!brnFocusStaysInside(region, event)) this._held.send({ type: 'region-left', region });
+		if (!brnFocusStaysInside(this._seen(region), event)) this._held.send({ type: 'region-left', region });
 		this._focusedOut(event);
 	}
 
 	private _regionOf({ target }: FocusEvent): HTMLElement | undefined {
-		return target instanceof Node ? this._registered().find((region) => region.contains(target)) : undefined;
+		if (!(target instanceof Node)) return undefined;
+		const around = this._registered().filter((region) => this._seen(region).contains(target));
+		return around.find((region) => !around.some((other) => other !== region && other.contains(region)));
+	}
+
+	private _seen(region: HTMLElement): HTMLElement {
+		return seenFrom(this._host, region) ?? region;
 	}
 
 	private _registered(): readonly HTMLElement[] {
@@ -126,7 +138,7 @@ export class BrnFormControlRegions {
 
 	private _focusedOut(event: FocusEvent): void {
 		const regions = this._scope === 'host' ? [this._host, ...this._registered()] : this._registered();
-		const stays = regions.some((region) => brnFocusStaysInside(region, event));
+		const stays = regions.some((region) => brnFocusStaysInside(this._seen(region), event));
 		if (!stays) this._focus.left({ type: 'blurred' });
 	}
 }
