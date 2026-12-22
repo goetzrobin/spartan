@@ -24,8 +24,68 @@
 			"from": "brnTooltip / hlmTooltip (the text or template bound on the trigger)",
 			"to": null,
 			"by": "agent",
-			"note": "Removed. The tooltip is a root, a trigger and portaled content, as in Base UI. The old text or template does not compile with strictTemplates, and without it throws: hlmTooltip got the text \"Save\". In 2.0 it is only the root and shows no content of its own.",
-			"step": "Wrap the trigger in a tooltip root and move the text into the tooltip content part. A signal in the content updates while the tooltip is open."
+			"note": "Removed. The tooltip is a root, a trigger and portaled content, as in Base UI. The old text or template does not compile with strictTemplates, and without it throws: hlmTooltip got the text \"Save\". The health check rewrites a fixed text on the helm tooltip where the template shows that nothing else changes, and leaves the rest.",
+			"step": "Put <ng-container hlmTooltip> around the element, replace [hlmTooltip] on it with hlmTooltipTrigger, and write <hlm-tooltip-content *hlmTooltipPortal>{{ text }}</hlm-tooltip-content> behind it. A text that can be null or empty showed no tooltip in 1.x: bind [disabled]=\"!text\" on the ng-container, or an empty tooltip opens. The 2.0 tooltip opens after 600ms, has no arrow of its own and stands 4px away instead of 8px: write delay=\"0\" on the trigger, <hlm-tooltip-arrow /> in the content and sideOffset=\"8\" on the ng-container to keep each. A [disabled] on the element reaches the trigger too, so use it only on an element that passes it on, as hlmBtn does. In brain the names start with brn, and the content is an element with brnTooltipPopup."
+		},
+		{
+			"id": "position",
+			"kind": "input",
+			"lib": "both",
+			"from": "position on the trigger",
+			"to": "side on the tooltip root",
+			"by": "agent",
+			"note": "Renamed, and it moved from the trigger to the root. 2.0 also has inline-start and inline-end.",
+			"step": "Write `side` on the element with hlmTooltip or brnTooltip."
+		},
+		{
+			"id": "trigger-show-delay",
+			"kind": "input",
+			"lib": "both",
+			"from": "showDelay on the trigger",
+			"to": "delay on the tooltip trigger",
+			"by": "agent",
+			"note": "Renamed, still milliseconds.",
+			"step": "Write `delay` on the element with hlmTooltipTrigger or brnTooltipTrigger."
+		},
+		{
+			"id": "trigger-hide-delay",
+			"kind": "input",
+			"lib": "both",
+			"from": "hideDelay on the trigger",
+			"to": "closeDelay on the tooltip trigger",
+			"by": "agent",
+			"note": "Renamed, still milliseconds.",
+			"step": "Write `closeDelay` on the element with hlmTooltipTrigger or brnTooltipTrigger."
+		},
+		{
+			"id": "tooltip-disabled",
+			"kind": "input",
+			"lib": "both",
+			"from": "tooltipDisabled on the trigger",
+			"to": "disabled on the tooltip root",
+			"by": "agent",
+			"note": "Renamed, and it moved from the trigger to the root.",
+			"step": "Write `disabled` on the element with hlmTooltip or brnTooltip."
+		},
+		{
+			"id": "side-offset",
+			"kind": "input",
+			"lib": "both",
+			"from": "sideOffset on the trigger",
+			"to": "sideOffset on the tooltip root",
+			"by": "agent",
+			"note": "It moved from the trigger to the root. The helm default is 4 instead of 8.",
+			"step": "Write `sideOffset` on the element with hlmTooltip or brnTooltip."
+		},
+		{
+			"id": "show-hide",
+			"kind": "output",
+			"lib": "both",
+			"from": "show and hide on the trigger",
+			"to": "openChange on the tooltip root",
+			"by": "agent",
+			"note": "One output with a boolean replaces the two.",
+			"step": "Handle `(openChange)` on the tooltip root: true is the old show, false the old hide."
 		},
 		{
 			"id": "content-component",
@@ -46,6 +106,24 @@
 			"by": "agent",
 			"note": "Removed. The helm tooltip takes every default from provideHlmTooltipConfig: delays, side and sideOffset. The brain tooltip takes delays from provideBrnTooltipConfig, and side and sideOffset from its inputs.",
 			"step": "For the helm tooltip, move showDelay, hideDelay, position and sideOffset to provideHlmTooltipConfig as delay, closeDelay, side and sideOffset. For the brain tooltip, move the delays to provideBrnTooltipConfig, and position and sideOffset to the inputs of the root. provideBrnPopoverConfig also sets side and sideOffset, but for every popover. Classes set through the options go on the content part."
+		},
+		{
+			"id": "default-delay",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a tooltip opens at once: showDelay is 0 (150 before 1.5)",
+			"to": "a tooltip opens after 600ms: delay is 600",
+			"by": "notice",
+			"note": "As in Base UI. The health check writes delay=\"0\" on the triggers it rewrites, unless the app provides its own tooltip defaults. For the whole app, set delay in provideHlmTooltipConfig."
+		},
+		{
+			"id": "content-arrow",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "every tooltip has an arrow",
+			"to": "the arrow is a part: hlm-tooltip-arrow inside the content",
+			"by": "notice",
+			"note": "As in Base UI. The health check writes the arrow into the tooltips it rewrites."
 		},
 		{
 			"id": "default-gap",
