@@ -229,6 +229,15 @@ export const starts = {
 		...reporting({ queued: [{ value: false, reason: 'keyboard', cause: 'second', settle: asked }] }),
 		owner: form,
 	},
+	'ready/form/reporting/held-and-queued': {
+		...ready,
+		...reporting({
+			held: { kind: 'value', value: false },
+			queued: [{ value: false, reason: 'keyboard', cause: 'second', settle: asked }],
+		}),
+		owner: form,
+	},
+
 	'ready/input/awaiting-answer': { ...ready, ...awaited },
 	'ready/input/announcing/awaiting-answer': {
 		...ready,
@@ -415,7 +424,8 @@ function featureOf(state: TestReady): string | null {
 			return state.pending.queued.length > 0 ? 'governing/queued' : 'governing';
 		}
 		case 'reporting': {
-			if (state.pending.held.kind === 'value') return 'reporting/held';
+			if (state.pending.held.kind === 'value')
+				return state.pending.queued.length > 0 ? 'reporting/held-and-queued' : 'reporting/held';
 			if (state.pending.queued.length > 0) return 'reporting/queued';
 			if (state.pending.reported.kind === 'equal') return 'reporting/equal';
 			return state.pending.reported.touches ? 'reporting/touches' : 'reporting';
@@ -478,15 +488,34 @@ export function outcomeOf(
 	].join(' | ');
 }
 
+type TestStep = ReturnType<typeof nextBrnFormControlState<boolean, string, string, string>>;
+type TestCommand = TestStep['commands'][number];
+
+function answersTo(command: TestCommand, write: BrnFormControlWrite): readonly TestEvent[] {
+	if (command.type === 'report-change') return [{ type: 'change-reported', id: command.id, write }];
+	if (command.type === 'release-held-write') return [{ type: 'held-write-released', value: command.value }];
+	return command.type === 'release-proposal' ? [{ type: 'change-proposed', ...command.proposal }] : [];
+}
+
+function stepped(
+	step: TestStep,
+	events: readonly TestEvent[],
+	under: BrnFormControlContext<boolean>,
+	write: BrnFormControlWrite,
+): TestStep {
+	const [event, ...later] = events;
+	if (event === undefined) return step;
+	const next = nextBrnFormControlState(step.state, event, under);
+	const answers = next.commands.flatMap((command) => answersTo(command, write));
+	const seen = next.commands.filter(({ type }) => !type.startsWith('release-'));
+	return stepped({ ...next, commands: [...step.commands, ...seen] }, [...later, ...answers], under, write);
+}
+
 export function reportedAfter(
 	state: TestState,
 	event: TestEvent,
 	under: BrnFormControlContext<boolean>,
 	write: BrnFormControlWrite = 'written',
-): ReturnType<typeof nextBrnFormControlState<boolean, string, string, string>> {
-	const step = nextBrnFormControlState(state, event, under);
-	const last = step.commands.at(-1);
-	if (last?.type !== 'report-change') return step;
-	const told = reportedAfter(step.state, { type: 'change-reported', id: last.id, write }, under, write);
-	return { ...told, commands: [...step.commands, ...told.commands] };
+): TestStep {
+	return stepped({ state, commands: [], result: { decision: 'ignored' } }, [event], under, write);
 }

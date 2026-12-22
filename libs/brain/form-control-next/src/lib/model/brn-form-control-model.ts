@@ -238,6 +238,7 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'report-field-blurred' }
 	| { readonly type: 'report-change'; readonly id: number; readonly listener: Change; readonly value: Value }
 	| { readonly type: 'release-held-write'; readonly value: Value }
+	| { readonly type: 'release-proposal'; readonly proposal: BrnFormControlProposal<Value, Cause> }
 	| { readonly type: 'emit-touched' }
 	| { readonly type: 'report-touched'; readonly listener: Touch }
 	| { readonly type: 'resolve-label' }

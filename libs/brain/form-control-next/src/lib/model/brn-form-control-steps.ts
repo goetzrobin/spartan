@@ -199,7 +199,7 @@ function ready<Value, Cause, Change, Touch>(
 			return brnValueKept(brnChangeProposed(state, { value, reason, cause, settle }, context));
 		}
 		case 'change-canceled': {
-			return brnValueKept(brnChangeCanceled(state, event.id, context));
+			return brnValueKept(brnChangeCanceled(state, event.id));
 		}
 		case 'change-announced': {
 			return brnChangeAnnounced(state, event.id, context);

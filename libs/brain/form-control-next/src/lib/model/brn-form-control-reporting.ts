@@ -7,6 +7,7 @@ import type {
 	BrnFormControlProposal,
 	BrnFormControlReady,
 	BrnFormControlReported,
+	BrnFormControlResult,
 	BrnFormControlSettings,
 	BrnFormControlSettle,
 	BrnFormControlStep,
@@ -18,7 +19,8 @@ import { brnSettingsDisabled, brnSettingsOwnDisabled } from './brn-form-control-
 
 type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
 type Command<Value, Cause, Change, Touch> = BrnFormControlCommand<Value, Cause, Change, Touch>;
-type Reported<Value, Cause, Change, Touch> = Omit<BrnFormControlStep<Value, Cause, Change, Touch>, 'state'> & {
+
+export type BrnFormControlReadyStep<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change, Touch> & {
 	readonly state: Ready<Value, Cause, Change, Touch>;
 };
 
@@ -36,6 +38,7 @@ export interface BrnFormControlReporting<Value, Cause, Change, Touch> {
 	readonly command: Command<Value, Cause, Change, Touch>;
 }
 
+const ACCEPTED: BrnFormControlResult = { decision: 'accepted' };
 const NOTHING_HELD: BrnFormControlHeldWrite<never> = { kind: 'none' };
 
 export function brnReporting<Value, Cause, Change, Touch>(
@@ -60,20 +63,6 @@ export function brnToldOf<Value, Change, Touch>(
 		readonly: settings.readonly,
 		own: brnSettingsOwnDisabled(settings),
 	};
-}
-
-export function brnWrittenValue<Value, Cause, Change, Touch>(state: Ready<Value, Cause, Change, Touch>): Value {
-	switch (state.pending.kind) {
-		case 'none':
-		case 'announcing':
-		case 'governing': {
-			return state.value;
-		}
-		case 'reporting': {
-			const { held } = state.pending;
-			return held.kind === 'value' ? held.value : state.value;
-		}
-	}
 }
 
 function outcomeOf(reported: BrnFormControlReported, write: BrnFormControlWrite): BrnFormControlOutcome {
@@ -114,15 +103,31 @@ export function brnReportedCommands<Value, Cause, Change, Touch>(
 	}
 }
 
+export function brnChangeEnded<Value, Cause, Change, Touch>(
+	state: Ready<Value, Cause, Change, Touch>,
+	queued: readonly BrnFormControlProposal<Value, Cause>[],
+	commands: readonly Command<Value, Cause, Change, Touch>[],
+): BrnFormControlReadyStep<Value, Cause, Change, Touch> {
+	const waiting = queued.map((proposal) => ({ type: 'release-proposal' as const, proposal }));
+	return { state: { ...state, pending: { kind: 'none' } }, commands: [...waiting, ...commands], result: ACCEPTED };
+}
+
+export interface BrnFormControlEnding<Value, Cause, Change, Touch> {
+	readonly reported: BrnFormControlReported;
+	readonly held: BrnFormControlHeldWrite<Value>;
+	readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
+	readonly commands: readonly Command<Value, Cause, Change, Touch>[];
+}
+
 export function brnReportEnded<Value, Cause, Change, Touch>(
-	step: Reported<Value, Cause, Change, Touch>,
-	reported: BrnFormControlReported,
-	held: BrnFormControlHeldWrite<Value>,
+	state: Ready<Value, Cause, Change, Touch>,
+	{ reported, held, queued, commands }: BrnFormControlEnding<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
-): Reported<Value, Cause, Change, Touch> {
+): BrnFormControlStep<Value, Cause, Change, Touch> {
 	const release: readonly Command<Value, Cause, Change, Touch>[] =
 		held.kind === 'none' ? [] : [{ type: 'release-held-write', value: held.value }];
-	const commands = [...release, ...step.commands];
-	if (reported.kind === 'equal' || !reported.changes) return { ...step, commands };
-	return { ...step, ...brnValueRelayed(step.state, context, 'proposed', commands) };
+	const ended = brnChangeEnded(state, queued, commands);
+	const told = [...release, ...ended.commands];
+	if (reported.kind === 'equal' || !reported.changes) return { ...ended, commands: told };
+	return { ...ended, ...brnValueRelayed(ended.state, context, 'proposed', told) };
 }

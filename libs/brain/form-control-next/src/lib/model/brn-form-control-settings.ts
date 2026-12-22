@@ -1,4 +1,4 @@
-import type { BrnFormControlContext, BrnFormControlEvent, BrnFormControlSettings } from './brn-form-control-model';
+import type { BrnFormControlEquality, BrnFormControlEvent, BrnFormControlSettings } from './brn-form-control-model';
 import {
 	brnOwnerAnswered,
 	brnOwnerWithForm,
@@ -26,7 +26,7 @@ const UNCHANGED = { kind: 'unchanged' } as const;
 export function brnSettingsAfter<Value, Cause, Change, Touch>(
 	settings: Settings<Value, Change, Touch>,
 	event: Event<Value, Cause, Change, Touch>,
-	context: BrnFormControlContext<Value>,
+	context: BrnFormControlEquality<Value>,
 ): BrnFormControlSettingsChange<Value, Change, Touch> {
 	switch (event.type) {
 		case 'value-input-changed': {

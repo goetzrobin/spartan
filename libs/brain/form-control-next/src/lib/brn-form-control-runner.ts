@@ -129,6 +129,10 @@ export function brnRunFormControlCommand<Value>(
 			target.send({ type: 'held-write-released', value: command.value });
 			return;
 		}
+		case 'release-proposal': {
+			target.send({ type: 'change-proposed', ...command.proposal });
+			return;
+		}
 		case 'emit-touched': {
 			target.touched.emit();
 			return;

@@ -1,12 +1,12 @@
 import type {
 	BrnFormControlCommand,
 	BrnFormControlContext,
+	BrnFormControlEquality,
 	BrnFormControlEvent,
 	BrnFormControlReady,
 	BrnFormControlResult,
 	BrnFormControlStep,
 } from './brn-form-control-model';
-import { brnWrittenValue } from './brn-form-control-reporting';
 import { type BrnFormControlValueWritten, brnSettingsAfter } from './brn-form-control-settings';
 import { type BrnFormControlSourcedStep, brnValueKept, brnValueWritten } from './brn-form-control-source';
 import { brnSettingsDisabled } from './brn-form-control-views';
@@ -15,6 +15,7 @@ type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Chan
 
 const ACCEPTED: BrnFormControlResult = { decision: 'accepted' };
 const IGNORED: BrnFormControlResult = { decision: 'ignored' };
+const HOLDING_EVERY_WRITE: BrnFormControlEquality<unknown> = { equal: () => false };
 
 function moved<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
@@ -65,7 +66,11 @@ export function brnSettingsChanged<Value, Cause, Change, Touch>(
 	event: BrnFormControlEvent<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
 ): BrnFormControlSourcedStep<Value, Cause, Change, Touch> {
-	const after = brnSettingsAfter({ ...state, value: brnWrittenValue(state) }, event, context);
+	const after = brnSettingsAfter<Value, Cause, Change, Touch>(
+		state,
+		event,
+		state.pending.kind === 'reporting' ? HOLDING_EVERY_WRITE : context,
+	);
 	switch (after.kind) {
 		case 'unchanged': {
 			return brnValueKept({ state, commands: [], result: IGNORED });
