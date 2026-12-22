@@ -1,4 +1,10 @@
-import type { BrnComboboxContext, BrnComboboxLive, BrnComboboxStep } from './brn-combobox-model';
+import type {
+	BrnComboboxContext,
+	BrnComboboxFocusTarget,
+	BrnComboboxLive,
+	BrnComboboxState,
+	BrnComboboxStep,
+} from './brn-combobox-model';
 import { brnComboboxStepped, brnComboboxUnchanged } from './brn-combobox-model';
 import { brnComboboxAutofillSourceOf, brnComboboxForced } from './brn-combobox-mount';
 import { brnComboboxProposed } from './brn-combobox-selection';
@@ -29,9 +35,14 @@ export function brnComboboxHiddenInputAutofilled<Key, Value, Cause>(
 	}
 }
 
+export function brnComboboxFocusTargetOf<Key, Value, Cause>(
+	state: BrnComboboxState<Key, Value, Cause>,
+): BrnComboboxFocusTarget {
+	return state.kind !== 'destroyed' && state.inputPlacement === 'beside-trigger' ? 'input-or-trigger' : 'trigger';
+}
+
 export function brnComboboxHiddenInputFocused<Key, Value, Cause>(
 	state: BrnComboboxLive<Key, Value, Cause>,
 ): BrnComboboxStep<Key, Value, Cause> {
-	const to = state.inputPlacement === 'in-popup' ? 'trigger' : 'input-or-trigger';
-	return brnComboboxStepped(state, [{ type: 'forward-focus', to }]);
+	return brnComboboxStepped(state, [{ type: 'forward-focus', to: brnComboboxFocusTargetOf(state) }]);
 }

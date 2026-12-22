@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { BrnFormControlInput } from '@spartan-ng/brain/form-control-next';
+import { ChangeDetectionStrategy, Component, computed, inject, untracked } from '@angular/core';
+import { BrnFormControlInput, brnFormControlAutofilled } from '@spartan-ng/brain/form-control-next';
 import { brnSelectStringValue } from './brn-select-labels';
 import { BRN_SELECT_OPTIONS } from './brn-select-options';
 import { BrnSelectStore } from './brn-select-store';
@@ -16,6 +16,7 @@ import { BrnSelectStore } from './brn-select-store';
 			brnFormControlInput
 			hiddenValue
 			[brnFormControlInputNamed]="!_select.multiple()"
+			[focusable]="_options.hiddenInputFocusable()"
 			[autoComplete]="_options.autoComplete()"
 			[valueElsewhere]="_select.multiple() && _select.selectedValues().length > 0"
 			[attr.id]="_id()"
@@ -61,7 +62,13 @@ export class BrnSelectInputs {
 	}
 
 	protected _changed(event: Event): void {
-		if (event.defaultPrevented || !(event.target instanceof HTMLInputElement)) return;
-		this._select.send({ type: 'autofilled', text: event.target.value, cause: event });
+		if (event.defaultPrevented) return;
+		brnFormControlAutofilled(
+			event,
+			() => untracked(this._serializedValue),
+			(text) => {
+				this._select.send({ type: 'autofilled', text, cause: event });
+			},
+		);
 	}
 }

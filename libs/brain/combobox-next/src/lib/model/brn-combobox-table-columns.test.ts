@@ -3,7 +3,6 @@ import type { BrnComboboxChipsAround } from './brn-combobox-model';
 import {
 	type Context,
 	type Event,
-	type Row,
 	added,
 	describeCommand,
 	describeRequest,
@@ -12,9 +11,9 @@ import {
 	entry,
 	multiple,
 	single,
-	starts,
 	step,
 } from './brn-combobox-table-fixture.test';
+import { type Row, starts } from './brn-combobox-table-starts.test';
 
 interface Sent<Sending extends Event> {
 	readonly event: Sending;
@@ -168,6 +167,10 @@ export const columns = {
 	'item-link-pressed/skips-item-pressed': sent({ type: 'item-link-pressed', target: 'hash', key: 'c', cause: 'click' }),
 	'list-enter-pressed': sent({ type: 'list-enter-pressed', cause: 'enter' }),
 	'hidden-input-autofilled': sent({ type: 'hidden-input-autofilled', value: 'cherry', cause: 'input' }),
+	'hidden-input-autofilled/in-collection': sent(
+		{ type: 'hidden-input-autofilled', value: 'elderberry', cause: 'input' },
+		{ collection: ['Elderberry'] },
+	),
 	'hidden-input-focused': sent({ type: 'hidden-input-focused' }),
 	'clear-pressed': sent({ type: 'clear-pressed', cause: 'click' }),
 	'clear-pressed/disabled': sent({ type: 'clear-pressed', cause: 'click' }, { disabled: true }),
@@ -209,6 +212,13 @@ export const columns = {
 	'chip-key-pressed/open': sent(chipPressed('ArrowDown')),
 	'chip-key-pressed/character': sent(chipPressed('a')),
 	'chip-key-pressed/read-only': sent(chipPressed('ArrowLeft'), { readOnly: true }),
+	'list-rendered': sent({ type: 'list-rendered' }),
+	'list-removed': sent({ type: 'list-removed' }),
+	'added-items-rendered': sent({ type: 'added-items-rendered' }),
+	'added-items-rendered/label-match': sent(
+		{ type: 'added-items-rendered' },
+		{ itemToStringLabel: (value) => (value === 'Date' ? 'Elderberry' : value) },
+	),
 	'popup-opened': sent({ type: 'popup-opened', modality: 'pointer' }),
 	'popup-opened/keyboard': sent({ type: 'popup-opened', modality: 'keyboard' }),
 	'popup-closed': sent({ type: 'popup-closed' }),

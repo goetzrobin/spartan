@@ -1,4 +1,5 @@
 export * from './lib/brn-form-control';
+export * from './lib/brn-form-control-autofill';
 export { BRN_VISUALLY_HIDDEN_INPUT } from './lib/brn-form-control-dom';
 export { brnFormControlMemberTarget } from './lib/brn-form-control-field';
 export * from './lib/brn-form-control-input';
