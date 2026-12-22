@@ -123,6 +123,15 @@
 			"to": "They move largeStep (10 by default)",
 			"by": "nothing",
 			"note": "As Base UI."
+		},
+		{
+			"id": "focus-region",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "The slider counts as touched once the focus leaves the whole slider",
+			"to": "It counts as touched, and an onBlur field validates, once the focus leaves the thumbs, also for another element inside the slider such as a help button",
+			"by": "notice",
+			"note": "As Base UI. Moving between the thumbs of a range still does not count. Provide provideBrnSliderConfig({ focusRegion: 'root' }) for the 1.x behaviour, for the app or for one component."
 		}
 	]
 }
