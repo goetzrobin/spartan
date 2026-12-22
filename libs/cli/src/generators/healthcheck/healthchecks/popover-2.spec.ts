@@ -75,7 +75,7 @@ describe('popover 2.0 healthcheck', () => {
 		expect((await run()).status).toBe(HealthcheckStatus.Success);
 	});
 
-	it.each(['[state]="state()"', `[state]="'open'"`, 'state="{{ state }}"'])(
+	it.each(['[state]="state()"', '[state]="open"', `[state]="'open'"`, 'state="{{ state }}"'])(
 		'leaves the bound %s to a person, and names the output it needs',
 		async (state) => {
 			const template = `<div brnPopover ${state}></div>`;
