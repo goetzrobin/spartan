@@ -39,6 +39,13 @@ describe('componentOf', () => {
 		assert.ok(EXPLICIT_STATE_FILES.includes('libs/brain/core/src/time/**/*.ts'));
 	});
 
+	it('counts the filter program of core in the core bucket, and no other helper', () => {
+		assert.equal(componentOf('libs/brain/core/src/helpers/brn-filter-program.ts'), SHARED_BUCKET);
+		assert.equal(componentOf('libs\\brain\\core\\src\\helpers\\brn-filter-program.ts'), SHARED_BUCKET);
+		assert.equal(componentOf('libs/brain/core/src/helpers/brn-filter-program.spec.ts'), undefined);
+		assert.ok(EXPLICIT_STATE_FILES.includes('libs/brain/core/src/helpers/brn-filter-program.ts'));
+	});
+
 	it('puts every file of the pure entry point of core in its own core-pure bucket', () => {
 		assert.equal(componentOf('libs/brain/core/pure/src/brn-units.ts'), PURE_BUCKET);
 		assert.equal(componentOf('libs\\brain\\core\\pure\\src\\typeahead.ts'), PURE_BUCKET);
@@ -181,6 +188,17 @@ describe('the explicit-state config', () => {
 		for (const file of ['libs/brain/core/pure/src/brn-units.ts', 'libs/brain/core/pure/src/nested/later.ts']) {
 			for (const rule of pureRules) assert.equal(await severityOf(file, rule), 2, `${rule} on ${file}`);
 		}
+	});
+
+	it('holds the filter program of core to every rule a -next file outside a model has', async () => {
+		const rulesOf = async (file) => {
+			const config = await eslint.calculateConfigForFile(path.join(root, file));
+			return Object.keys(config?.rules ?? {}).sort();
+		};
+		const expected = await rulesOf('libs/brain/filter-next/src/lib/brn-filter-program.ts');
+		assert.ok(expected.includes('@nx/workspace-overlay-no-signal-fields'));
+		assert.deepEqual(await rulesOf('libs/brain/core/src/helpers/brn-filter-program.ts'), expected);
+		assert.deepEqual(await rulesOf('libs/brain/core/src/helpers/brn-program.ts'), []);
 	});
 
 	it('holds the model files of a -next entry point to the pure-model rule, and nothing else in core', async () => {
