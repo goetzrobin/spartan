@@ -348,11 +348,11 @@ request.
   (`OTPFieldRoot.tsx:277-283`). A `valueChange` handler that throws does not stop us: Angular's `output()` hands the
   error to the `ErrorHandler`. In Base UI it does.
 - A value written while `reporting` is held, without a comparison; a later one replaces it.
-- Every step that ends a change (canceled, announced, governed, reported) compares nothing. What waited stays in the
-  model: the pending kind `resuming { queued }`. `queue-resumed` takes one change out at a time, and
-  `waiting-change-released` answers it; a change proposed meanwhile joins the end. The held write is handed back first
-  (`release-held-write`). So a settle that throws, or a waiting value the app cannot compare, loses only itself, and
-  the order in which changes were proposed is kept.
+- A step that ends a change compares no waiting change. What waits stays in the model until it is answered: the pending
+  kind `resuming { turn, queued }`. `queue-resumed` gives the first one its turn (`answering`), and
+  `waiting-change-due` answers it. If that throws, because the app cannot compare the value, the next `queue-resumed`
+  still finds it there, settles it as `refused` and goes on. A change proposed meanwhile joins the end. The held write
+  is handed back first (`release-held-write`).
 - A governor that throws before it answers settles the change as `refused`.
 - Disabled and read-only are applied at once, but the governor hears them after the outcome: `reporting.told` is what
   it has heard so far.
@@ -360,7 +360,7 @@ request.
 - Different from main for what a form listener does during the change, tested in
   `brn-form-control-listener.spec.ts`:
   - of two values the form writes, the governor hears the last;
-  - a change that waits is refused when the listener disables the control;
+  - a change that waits is refused when the listener, or a `valueChange` handler, disables the control;
   - a control that the listener destroys answers `destroyed`; on main the asker hears nothing;
   - `disabled()` already reads true in the `valueChange` handler of that change.
 - The one-time code restores the text of the focused slot when a change was not taken, so a form that throws on every
@@ -382,7 +382,18 @@ Open:
   because the relays stand behind the settle.
 - A comparison that throws on the change being taken, with `equalProposal: 'announced'`: the control stays in
   `announcing`, as on main. Select and combobox compare with the library's own function, so it takes a custom control.
-- A member whose group fails keeps its own form and `valueChange` silent, although the group has the value. To decide.
+- Decided by the lead, reversible: when the form of a GROUP throws, the group keeps the value and the member shows it,
+  while a form control of the member's own and its `checkedChange` stay silent, so that form disagrees with what is
+  shown. It takes a member with its own form inside a group (`brn-checkbox-group-silent-member.spec.ts`).
+- A `settle` that throws also skips `relay-value` and `emit-touched`, which stand behind it.
+- A toggle group whose `compareWith` throws while a toggle has a change waiting: the governance cannot be read, so the
+  toggle's `queue-resumed` is lost and it waits until it is destroyed. On main it waits in `announcing`.
+- The one-time code restores the focused slot, because `proposal-settled` does not name the slot that asked.
+- The one-time code, not verified in a browser: a key press whose form throws is not marked as handled, so after
+  Backspace the browser may delete a second character (`brn-input-otp-input.ts:150`, `:161`). The same on main.
+- Radio: helper30's list says a radio group keeps showing the old value after its form throws. A radio group with a
+  `FormControl` whose validator throws for the pressed value shows the new value on main too, so it did not reproduce
+  (`brn-radio-group-failing-form.spec.ts`). Not closed: other routes were not tried.
 
 Next: split `emitted` into `taken` and `asked`, and tell the governor when a render passed and the owner kept its value.
 
@@ -680,4 +691,103 @@ There is one narrow regression (finding 1). The other findings also exist on mai
 5. Undecided pairs: none found. The new states and events are in the tables, including held together with queued. No `default:` and no optional state field.
 6. Coordination outside a model: findings 1, 4 and 5.
 7. Ratchet: none found in the diff. No baseline or allowlist changed and no suppression was added. `shared-vocabulary.json` gains `failed`, `destroyed` and `BrnFormControlWrite`. The spec "drops the queue when a step throws" was replaced on purpose, because the queue now survives. I did not run the ratchet report, as instructed.
+```
+
+### Review of the fourth version, at `ae9568810`
+
+Fixed after it: findings 1 and 2. The rest is recorded above.
+
+```text
+explicit-state: changes needed
+
+I reviewed `git diff 40f861130 claude/helper31-failed` for form-control-next and input-otp-next at ae9568810, and read the rest where I needed it. I read only: no file changed, no test, lint, typecheck, build or ratchet run. "Traced" means followed by hand through model, runner and `brn-program.ts`; nothing was reproduced. I read the handoff's intro while still tracing and its third review only after my main trace, so I was not fully blind to it.
+
+Paths are under `libs/brain/`. `FC` = `form-control-next/src/lib`.
+
+**Verdict on the newest part:** the overtaking bug from the third review is fixed, and with `context` readable I found no way for `resuming` to get stuck. The one regression against main is finding 1. It changes only the order in which askers hear `refused`, never a value. It is a blocker only by the skill's wording. Findings 2 and 3 are no worse than main.
+
+## Findings in the newest part
+
+**1. One waiting change is outside the model while it is handed over** - `FC/model/brn-form-control-resuming.ts:30-34`, `FC/model/brn-form-control-settlement.ts:41-43`, `FC/model/brn-form-control-steps.ts:159-166` - items 1 and 6 - **blocker by definition, small in effect** - traced - **regression against main, and against 40f861130**
+- **Hidden state:** "this change was taken out of `queued` but not answered yet". Between `queue-resumed` and `waiting-change-released` it exists only as an event in the `brnProgram` queue.
+- **Sequence:** `c` and `d` wait behind `b`. The `valueChange` handler of `b` destroys the control (the `settle` of `b` or a governor relay can do the same).
+  1. The queue is `queue-resumed`, `destroyed`.
+  2. `queue-resumed` leaves `resuming [d]` and puts `released(c)`, `queue-resumed` behind `destroyed`.
+  3. `destroyed` refuses `d`. Then `released(c)` reaches a destroyed control and `unready` refuses `c`.
+- **Result:** the askers hear `d`, then `c`. On main `c` is already `announcing` with `d` queued, so they hear `c`, then `d`. Nobody is left without an answer.
+- **Not affected:** a form listener that destroys the control. That still gives `b` destroyed, then `c`, `d` refused.
+- **Explicit form:** `resuming { next: proposal | null, queued }` (a tagged union is better), and a `waiting-change-released` event without a payload. `destroyed` then refuses `next` and `queued` in order. Add a spec: two changes wait, the `valueChange` handler destroys.
+
+**2. A waiting change that cannot be compared is dropped without an answer** - `FC/model/brn-form-control-resuming.ts:52` through `answerTo` in `FC/model/brn-form-control-changes.ts` - item 1 - **note** - traced - **not a regression** (main got stuck in `announcing`)
+- **Sequence:** `b` ends while `c` waits, and `equal(b, c)` throws. `update` throws, `c` is already out of `queued`, and its `settle` is never called. The proposer has long returned; the error goes to whoever proposed `b`.
+- **Reach:** the asker must pass a `settle` and use a custom `equal`. The checkbox group, toggle group, slider, input-otp, combobox and autocomplete compare with safe functions. Radio can throw, but passes no `settle`.
+- **Explicit form:** with `next` from finding 1, a `queue-resumed` that still finds `next` there knows its release failed. It can settle it as `refused` and go on.
+
+**3. `resuming` never ends if its one event is lost** - `FC/brn-form-control.ts:115-120`, `core/src/helpers/brn-program.ts` (`stepQueued`) - items 1 and 6 - **note** - traced - **not a regression** (main gets stuck in `announcing`)
+- **Hidden state:** "is a `queue-resumed` still in the queue?". A proposal in `resuming` only joins `queued`; it starts nothing.
+- **Cause:** `update` works out the governance before every event, also for `queue-resumed`. If that throws, the event is gone.
+- **Sequence:** a toggle in a toggle group has a change waiting. Its `pressedChange` handler calls `group.setValue([bad])`, where `bad` makes the app's `compareWith` throw. `governance()` calls `group.pressed()` (`toggle-group-next/src/lib/brn-toggle-group.ts:147`) and throws. The toggle stays in `resuming` even after the group gets a good value, until it is destroyed.
+- **Reach:** narrow. The same comparison also runs while rendering.
+- **Explicit form:** read the governance only in the branches that need it, or let a proposal in `resuming` ask for `resume-queue` again (safe only together with `next`).
+
+**4. The one-time code restores the focused slot, not the slot that was typed in** - `input-otp-next/src/lib/model/brn-input-otp-steps.ts:229-234` - item 2 - **note** - code traced, reach is a guess - **not a regression**
+- `proposal-settled` does not say which slot asked, so the model derives it from the focus. If text arrives in a slot the model does not hold as focused and the form throws, that slot keeps the raw text. The normal typing route is right.
+- **Explicit form:** carry the slot on `propose-value` and `proposal-settled`.
+
+**5. Disabling in a `valueChange` handler now refuses the changes that wait** - `FC/model/brn-form-control-reporting.ts:111-117` - **note** - traced - **behaviour change against main**
+- **Sequence:** `c` waits, and the `valueChange` handler of `b` disables the control. Main has already marked `c` as announcing and takes it, although the control is disabled. The branch refuses it, which is better.
+- The handoff and the migration row describe this only for a handler of the form.
+
+## Faults that main has too
+
+- **A failed key press is not marked as handled** - `input-otp-next/src/lib/brn-input-otp-input.ts:150,161`. When the form throws, `send` throws, so `preventDefault` is skipped.
+  - **Sequence:** value `abc`, Backspace in slot 1, the form throws. The model removes `b`; then the browser also deletes the character in the slot, which gives a second `input` and removes another one.
+  - Traced up to the skipped `preventDefault`; the browser part is a guess. Not recorded.
+- **A `settle` that throws also loses `relay-value` and `emit-touched`,** not only the disabled relays. `relay-value` is in the third review but not under "Open".
+- **A comparison that throws at `change-announced`** leaves the control in `announcing` (`FC/model/brn-form-control-changes.ts:160,194`). Recorded as open, and true.
+
+## The handoff against the code
+
+| Statement | True? |
+|---|---|
+| Every ending step compares nothing | Yes for canceled, reported and not-taken outcomes. **No** for announced and governed when the change is taken: `changeTaken` and the relay compare. The handoff's own "Open" entry says so. |
+| What waited stays in the model | Not for the change being handed over (finding 1). |
+| A throwing settle or an incomparable value loses only itself | The other waiting changes are safe. A throwing settle also loses the relays behind it; an incomparable change also loses its answer (finding 2). |
+| The order of proposals is kept | Yes for announcing and values. No for the refusals in finding 1. |
+| A governor that throws before it answers gives `refused` | Yes. If it had already answered, the second event is ignored. |
+| `await-field-render` first, so nothing that throws silences the field | Yes. |
+| The one-time code restores the focused slot | Yes, with the limit in finding 4. |
+| Findings 1, 4, 5, 8 and the field part of 2 of the third review are fixed | Yes. |
+
+Findings 1 to 5 are not recorded there.
+
+## Sequences that came out right (traced)
+
+- **Before and after a cancel:** `propose(c)`, `cancel()`, `propose(d)` gives `b` refused, then `c`, then `d`. A proposal from the `settle` of `b` joins after `d`. The late `change-announced(b)` is ignored.
+- **During a report:** proposals wait. The held write is released first, and the waiting ones are compared after it.
+- **During a waiting change's own announcement:** the leftover `queue-resumed` is ignored, new proposals go behind the older ones, and a cancel starts a fresh resume. I found no route to two live `queue-resumed` events.
+- **Between two waiting changes:** a proposal joins the end; a write is applied and relayed, and the next change is compared with it. A write from a `valueChange` handler still comes after the held write.
+- **Disabling while changes wait:** each is refused in its turn, in order.
+- **Destroying while announcing, governing or reporting:** everything is answered, in order.
+- **Throws:**
+  - Settle: the resume is already queued, so the others go on.
+  - Governor: `refused`, then the next change.
+  - Form listener: `failed`, then the held write, then the waiting changes.
+  - Comparison on a held write: only the write is lost.
+- **Ways out of `resuming`:**
+  - Empty queue: `none`.
+  - Release: `announcing`, `reporting`, or it stays in `resuming` with a resume behind it.
+  - `destroyed`.
+  - Every entry sends exactly one `resume-queue`, before any command that calls app code.
+- **Unreachable but harmless:** `brnWaitingChangeReleased` in `none`, `announcing`, `governing` and `reporting`, and `unready` for a release while `configuring`.
+
+## Checklist
+
+1. Stored state outside the model: findings 1, 2 and 3. No new mutable fields, timers or containers.
+2. Re-derived modes: finding 4.
+3. Untrue events: none new. `queue-resumed` and `waiting-change-released` are sent only by the runner and are not outside events. The recorded combobox and autocomplete "not taken" for `failed` is still open.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. `resuming`, empty and queued, has rows, and both events have columns; no `default:`, no optional state field. No row or spec combines `resuming` with two waiting changes and `destroyed`.
+6. Coordination outside a model: findings 1 and 3.
+7. Ratchet: none found. The branch changes only `shared-vocabulary.json` under `tools/ratchet`; no baseline or allowlist change. The ratchet report was not run, as instructed.
 ```
