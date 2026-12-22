@@ -36,7 +36,8 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
   - closing `text: untouched { query } | left { query, text } | asking { left } | released { query }`: what the close
     left behind and the query that filters meanwhile. Typing asks for the open (`asking`); `open-granted` releases the
     text for the rest of that close, as Base UI's `setCloseQuery(null)` does (AriaCombobox.tsx:832), and
-    `open-refused` takes it back. Both come from `brnComboboxAskToOpen`, which every part that asks for an open uses.
+    `open-refused` takes it back. Every part
+    that asks for an open hands the answer of its `popover.send` to `brnComboboxHearAnswer`.
     `dedb6338f` holds the first version of this although its subject says `docs`: its `fix` commit was rejected.
   - open `opening: awaiting-clear { at }`: an arrow key reopened, and the parent has not answered the clear.
   - event `input-value-seeded`: the initial text, which is not a change.

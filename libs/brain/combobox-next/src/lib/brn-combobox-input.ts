@@ -18,7 +18,6 @@ import {
 	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
-import { brnComboboxAskToOpen } from './brn-combobox-ask-open';
 import { BrnComboboxChips } from './brn-combobox-chips';
 import {
 	type BrnComboboxTextField,
@@ -26,6 +25,7 @@ import {
 	brnComboboxKeyPress,
 	brnComboboxPressHighlighted,
 } from './brn-combobox-keys';
+import { brnComboboxHearAnswer } from './brn-combobox-open-answer';
 import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
 import type { BrnComboboxInputPlacement, BrnComboboxPressResult } from './model/brn-combobox-model';
@@ -189,7 +189,8 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 				return;
 			}
 			case 'open': {
-				brnComboboxAskToOpen(this._popover, this._store, request.reason, cause);
+				const answer = this._popover.send({ type: 'owner-open', reason: request.reason }, cause);
+				brnComboboxHearAnswer(this._store, answer);
 				return;
 			}
 			case 'close': {

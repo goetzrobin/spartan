@@ -2,9 +2,9 @@ import { DestroyRef, Directive, ElementRef, booleanAttribute, computed, inject, 
 import { brnTextDirectionOf } from '@spartan-ng/brain/core';
 import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
-import { brnComboboxAskToOpen } from './brn-combobox-ask-open';
 import { brnComboboxInputAreaTarget, brnComboboxSendInputAreaPress } from './brn-combobox-input-press';
 import { brnComboboxKeyHandled, brnComboboxModifiers } from './brn-combobox-keys';
+import { brnComboboxHearAnswer } from './brn-combobox-open-answer';
 import { BrnComboboxPartsRegistry } from './brn-combobox-parts-registry';
 import { BrnComboboxStore } from './brn-combobox-store';
 import type { BrnComboboxResult } from './model/brn-combobox-model';
@@ -25,7 +25,9 @@ export class BrnComboboxChips {
 	protected onMouseDown(event: MouseEvent): void {
 		if (!brnComboboxInputAreaTarget(event, this.element, null)) return;
 		const request = brnComboboxSendInputAreaPress(this._store, event).request;
-		if (request.kind === 'open') brnComboboxAskToOpen(this._popover, this._store, request.reason, event);
+		if (request.kind !== 'open') return;
+		const answer = this._popover.send({ type: 'owner-open', reason: request.reason }, event);
+		brnComboboxHearAnswer(this._store, answer);
 	}
 }
 
@@ -71,7 +73,9 @@ export class BrnComboboxChip {
 
 	private _requested(result: BrnComboboxResult, cause: Event): void {
 		const request = result.request;
-		if (request.kind === 'open') brnComboboxAskToOpen(this._popover, this._store, request.reason, cause);
+		if (request.kind !== 'open') return;
+		const answer = this._popover.send({ type: 'owner-open', reason: request.reason }, cause);
+		brnComboboxHearAnswer(this._store, answer);
 	}
 }
 
