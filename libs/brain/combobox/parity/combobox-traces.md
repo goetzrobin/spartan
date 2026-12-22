@@ -840,7 +840,6 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 5. `cbx-297` **preserves a typed query when input reopens single-select during the close animation** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-reopen-popup-input.spec.ts`: "preserves a typed query when input reopens single-select during the close animation [cbx-297]".
    Proof: fails when every reopen clears the popup input
-   Difference: text typed after the close began is never cleared by a reopen, also when the parent refused or replaced it. The reopen that typing asks for arrives before the parent has rendered its answer, so the two cannot be told apart; Base UI knows the reopen came from typing and clears equal text on any other reopen.
 
 6. `cbx-298` **does not aria-hide the input group when the input is outside the popup** (browser; gap)
 7. `cbx-299` **does not aria-hide a label pointing to the input when the input is outside the popup** (browser; gap)

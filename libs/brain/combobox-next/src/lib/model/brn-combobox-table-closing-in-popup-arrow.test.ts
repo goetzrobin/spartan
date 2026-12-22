@@ -40,18 +40,18 @@ export const CLOSING_IN_POPUP_ARROW_ROWS: Record<'closing/in-popup-arrow', Recor
 		'input-value-input-changed/same':
 			'closing "Banana" value=Banana [b] hidden-in-popup in-popup close-query="an" left="an" | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [b] user-query in-popup close-query="an" typed-while-closing | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [b] user-query in-popup close-query="an" left="an" asked-by-typing | - | input "ch" input-change, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [b] user-query in-popup close-query="an" left="an" | - | input "ch" input-change',
 		'input-edited/empty':
-			'closing "" value=Banana [b] user-query in-popup close-query="an" typed-while-closing | - | input "" input-change',
+			'closing "" value=Banana [b] user-query in-popup close-query="an" left="an" | - | input "" input-change',
 		'input-edited/empty-no-click-open':
-			'closing "" value=Banana [b] user-query in-popup close-query="an" typed-while-closing | - | input "" input-change',
+			'closing "" value=Banana [b] user-query in-popup close-query="an" left="an" | - | input "" input-change',
 		'input-edited/composing':
-			'closing "an" value=Banana [b] user-query in-popup close-query="an" typed-while-closing | - | open input-change',
+			'closing "an" value=Banana [b] user-query in-popup close-query="an" left="an" asked-by-typing | - | open input-change',
 		'input-edited/read-only': 'closing "an" value=Banana [b] user-query in-popup close-query="an" left="an" | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [b] user-query in-popup close-query="an" typed-while-closing | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [b] user-query in-popup close-query="an" left="an" asked-by-typing | - | input "ch" input-change, open input-change',
 		'key-pressed':
 			'closing "an" value=Banana [b] user-query in-popup close-query="an" left="an" opening=first | handled | open list-navigation',
 		'key-pressed/up':

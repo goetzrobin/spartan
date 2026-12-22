@@ -8,6 +8,7 @@ import { CLOSED_POPUP_ROWS } from './brn-combobox-table-closed-popup.test';
 import { CLOSED_ROWS } from './brn-combobox-table-closed.test';
 import { CLOSING_ARROW_ROWS } from './brn-combobox-table-closing-arrow.test';
 import { CLOSING_IN_POPUP_ARROW_ROWS } from './brn-combobox-table-closing-in-popup-arrow.test';
+import { CLOSING_IN_POPUP_TYPED_ROWS } from './brn-combobox-table-closing-in-popup-typed.test';
 import { CLOSING_IN_POPUP_UNTOUCHED_ROWS } from './brn-combobox-table-closing-in-popup-untouched.test';
 import { CLOSING_IN_POPUP_ROWS } from './brn-combobox-table-closing-in-popup.test';
 import { CLOSING_ITEMS_RENDERING_ROWS } from './brn-combobox-table-closing-items-rendering.test';
@@ -42,6 +43,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	...OPEN_ITEMS_RENDERING_ROWS,
 	...CLOSING_ITEMS_RENDERING_ROWS,
 	...CLOSING_IN_POPUP_ROWS,
+	...CLOSING_IN_POPUP_TYPED_ROWS,
 	...OPEN_IN_POPUP_ROWS,
 	...AWAITING_CLEAR_ROWS,
 	...CLOSING_IN_POPUP_ARROW_ROWS,

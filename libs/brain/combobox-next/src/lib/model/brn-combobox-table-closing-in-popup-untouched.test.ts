@@ -36,18 +36,18 @@ export const CLOSING_IN_POPUP_UNTOUCHED_ROWS: Record<'closing/in-popup-untouched
 		'input-value-input-changed/same':
 			'closing "Banana" value=Banana [b*@0/none] hidden-in-popup in-popup close-query="an" | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [b*@0/none] user-query in-popup close-query="an" typed-while-closing | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [b*@0/none] user-query in-popup close-query="an" asked-by-typing | - | input "ch" input-change, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [b*@0/none] hidden-in-popup in-popup close-query="an" | - | input "ch" input-change',
 		'input-edited/empty':
-			'closing "" value=Banana [b*@0/none] hidden-in-popup in-popup close-query="an" typed-while-closing | - | input "" input-change',
+			'closing "" value=Banana [b*@0/none] hidden-in-popup in-popup close-query="an" | - | input "" input-change',
 		'input-edited/empty-no-click-open':
-			'closing "" value=Banana [b*@0/none] hidden-in-popup in-popup close-query="an" typed-while-closing | - | input "" input-change',
+			'closing "" value=Banana [b*@0/none] hidden-in-popup in-popup close-query="an" | - | input "" input-change',
 		'input-edited/composing':
-			'closing "an" value=Banana [b*@0/none] hidden-in-popup in-popup close-query="an" typed-while-closing | - | open input-change',
+			'closing "an" value=Banana [b*@0/none] hidden-in-popup in-popup close-query="an" asked-by-typing | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [b*@0/none] user-query in-popup close-query="an" typed-while-closing | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [b*@0/none] user-query in-popup close-query="an" asked-by-typing | - | input "ch" input-change, open input-change',
 		'key-pressed':
 			'closing "an" value=Banana [b*@0/none] hidden-in-popup in-popup close-query="an" opening=first | handled | open list-navigation',
 		'key-pressed/up':

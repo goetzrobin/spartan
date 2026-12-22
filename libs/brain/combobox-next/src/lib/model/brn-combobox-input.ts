@@ -64,11 +64,11 @@ export function brnComboboxInputEdited<Key, Value, Cause>(
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
 	if (!editable(context)) return brnComboboxUnchanged(state);
-	const edited = typed ? brnComboboxTyping(state) : state;
 	const commands: BrnComboboxCommand<Key, Value, Cause>[] = [
 		{ type: 'propose-input-value', value, reason: 'input-change', typed, cause },
 	];
 	const request = editRequest(state, value, typed, context);
+	const edited = request.kind === 'open' ? brnComboboxTyping(state) : state;
 	const cleared = value === '' && state.inputPlacement !== 'in-popup';
 	const step =
 		cleared && state.value.kind === 'single' && state.value.value !== null

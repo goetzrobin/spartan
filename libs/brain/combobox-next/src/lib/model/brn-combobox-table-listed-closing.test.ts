@@ -40,18 +40,18 @@ export const LISTED_CLOSING_ROWS: Record<'closing/list-rendered', Record<ColumnN
 		'input-value-input-changed': 'closing "Ch" value=Banana [a b*@1/none c d] list-rendered close-query="" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [a b*@1/none c d] user-query list-rendered close-query="" typed-while-closing | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [a b*@1/none c d] user-query list-rendered close-query="" asked-by-typing | - | input "ch" input-change, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [a b*@1/none c d] list-rendered close-query="" | - | input "ch" input-change',
 		'input-edited/empty':
-			'closing "" value=Banana [a b*@1/none c d] pending=input-clear list-rendered close-query="" typed-while-closing | - | input "" input-change, propose null input-clear by input',
+			'closing "" value=Banana [a b*@1/none c d] pending=input-clear list-rendered close-query="" | - | input "" input-change, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'closing "" value=Banana [a b*@1/none c d] pending=input-clear list-rendered close-query="" typed-while-closing | - | input "" input-change, propose null input-clear by input',
+			'closing "" value=Banana [a b*@1/none c d] pending=input-clear list-rendered close-query="" | - | input "" input-change, propose null input-clear by input',
 		'input-edited/composing':
-			'closing "Banana" value=Banana [a b*@1/none c d] list-rendered close-query="" typed-while-closing | - | open input-change',
+			'closing "Banana" value=Banana [a b*@1/none c d] list-rendered close-query="" asked-by-typing | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [a b*@1/none c d] user-query list-rendered close-query="" typed-while-closing | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [a b*@1/none c d] user-query list-rendered close-query="" asked-by-typing | - | input "ch" input-change, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] list-rendered close-query="" opening=first | handled | open list-navigation',
 		'key-pressed/up':

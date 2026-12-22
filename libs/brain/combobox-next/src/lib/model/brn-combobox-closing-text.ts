@@ -21,7 +21,7 @@ function writesQuery<Key, Value, Cause>(
 }
 
 export function brnComboboxTyping<Key, Value, Cause>(state: Live<Key, Value, Cause>): Live<Key, Value, Cause> {
-	return state.kind === 'closing' ? { ...state, text: { kind: 'typed' } } : state;
+	return state.kind === 'closing' ? { ...state, asked: 'by-typing' } : state;
 }
 
 export function brnComboboxQueryAfter<Key, Value, Cause>(
@@ -67,9 +67,9 @@ export function brnComboboxLeftover<Key, Value, Cause>(
 	state: Closing<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ): boolean {
+	if (state.asked === 'by-typing') return false;
 	switch (state.text.kind) {
-		case 'untouched':
-		case 'typed': {
+		case 'untouched': {
 			return false;
 		}
 		case 'left': {
@@ -95,12 +95,10 @@ export function brnComboboxReopenedQuery<Key, Value, Cause>(
 	inputValue: string,
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxQueryEdit {
+	if (state.asked === 'by-typing') return 'changed';
 	switch (state.text.kind) {
 		case 'untouched': {
 			return brnComboboxOpenedQuery(state, inputValue, context);
-		}
-		case 'typed': {
-			return 'changed';
 		}
 		case 'left': {
 			return writesQuery(state, inputValue, context) ? 'changed' : 'untouched';

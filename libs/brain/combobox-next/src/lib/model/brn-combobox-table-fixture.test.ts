@@ -137,8 +137,8 @@ export function describeState(state: State): string {
 		}
 		case 'closing': {
 			parts.push(`close-query="${state.closeQuery}"`);
-			if (state.text.kind === 'typed') parts.push('typed-while-closing');
 			if (state.text.kind === 'left') parts.push(`left="${state.text.text}"`);
+			if (state.asked === 'by-typing') parts.push('asked-by-typing');
 			if (state.opening !== 'none') parts.push(`opening=${state.opening}`);
 			break;
 		}

@@ -81,9 +81,6 @@ function endsClearWait<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Ca
 		case 'popup-closed': {
 			return true;
 		}
-		case 'item-hovered': {
-			return event.moved;
-		}
 		case 'popup-opened':
 		case 'input-registered':
 		case 'list-rendered':
@@ -99,6 +96,7 @@ function endsClearWait<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Ca
 		case 'input-value-seeded':
 		case 'input-value-input-changed':
 		case 'trigger-approached':
+		case 'item-hovered':
 		case 'items-left':
 		case 'hidden-input-focused':
 		case 'popup-hidden':
@@ -118,9 +116,14 @@ export function brnComboboxOpeningAnswered<Key, Value, Cause>(
 				? { ...state, opening: BRN_COMBOBOX_OPENING_SETTLED }
 				: state;
 		}
-		case 'closed':
-		case 'closing': {
+		case 'closed': {
 			return state.opening === 'none' || brnComboboxKeepsOpening(event) ? state : { ...state, opening: 'none' };
+		}
+		case 'closing': {
+			if (brnComboboxKeepsOpening(event)) return state;
+			const opening = 'none';
+			const asked = event.type === 'input-value-input-changed' ? state.asked : 'none';
+			return state.opening === opening && state.asked === asked ? state : { ...state, opening, asked };
 		}
 	}
 }

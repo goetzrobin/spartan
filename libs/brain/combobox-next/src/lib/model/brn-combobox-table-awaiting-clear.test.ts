@@ -88,9 +88,9 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 		'trigger-approached/mousedown':
 			'open "an" value=Banana [b] user-query in-popup forced keyboard awaiting-clear=first | - | keep mounted true',
 		'trigger-approached/disabled': 'same | - | -',
-		'item-hovered': 'open "an" value=Banana [b] user-query in-popup pointer | - | -',
+		'item-hovered': 'open "an" value=Banana [b] user-query in-popup pointer awaiting-clear=first | - | -',
 		'item-hovered/still': 'same | - | -',
-		'item-hovered/off': 'open "an" value=Banana [b] user-query in-popup pointer | - | -',
+		'item-hovered/off': 'open "an" value=Banana [b] user-query in-popup pointer awaiting-clear=first | - | -',
 		'items-left': 'same | - | -',
 		'items-left/touch': 'same | - | -',
 		'item-pressed':

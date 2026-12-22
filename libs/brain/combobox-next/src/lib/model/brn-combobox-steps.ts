@@ -1,6 +1,3 @@
-import type { BrnPointerType } from '@spartan-ng/brain/core';
-import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightOf } from '@spartan-ng/brain/core/pure';
-import type { BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
 import { brnComboboxChipKeyPressed } from './brn-combobox-chip-keys';
 import { brnComboboxHiddenInputAutofilled, brnComboboxHiddenInputFocused } from './brn-combobox-hidden-input';
@@ -16,12 +13,7 @@ import {
 	brnComboboxTriggerKeyPressed,
 } from './brn-combobox-input-area';
 import { brnComboboxInputRegistered, brnComboboxRestingInputMode } from './brn-combobox-input-mode';
-import {
-	BRN_COMBOBOX_LIST_SETTLE,
-	brnComboboxListEnterPressed,
-	brnComboboxListed,
-	brnComboboxSettled,
-} from './brn-combobox-list';
+import { brnComboboxListEnterPressed, brnComboboxListed } from './brn-combobox-list';
 import {
 	BRN_COMBOBOX_CONSUMED,
 	type BrnComboboxContext,
@@ -38,8 +30,8 @@ import {
 import { brnComboboxAutofillSettled, brnComboboxForced, brnComboboxListPresent } from './brn-combobox-mount';
 import { brnComboboxOpeningAnswered } from './brn-combobox-opening';
 import { brnComboboxPickDisarmed, brnComboboxPickOf, brnComboboxPressedCause } from './brn-combobox-pick';
+import { brnComboboxHovered, brnComboboxPointerLeft } from './brn-combobox-pointer';
 import { brnComboboxPopupClosed, brnComboboxPopupHidden, brnComboboxPopupOpened } from './brn-combobox-popup';
-import { brnComboboxRenderedOf } from './brn-combobox-query';
 import { brnComboboxChipRemovePressed } from './brn-combobox-removal';
 import { brnComboboxSeeded } from './brn-combobox-seed';
 import {
@@ -88,49 +80,6 @@ function whenOpen<Key, Value, Cause>(
 			return brnComboboxUnchanged(state);
 		}
 	}
-}
-
-function hovered<Key, Value, Cause>(
-	state: Open<Key, Value, Cause>,
-	event: Extract<BrnComboboxEvent<Key, Value, Cause>, { readonly type: 'item-hovered' }>,
-	context: BrnComboboxContext<Key, Value>,
-): Step<Key, Value, Cause> {
-	if (!event.moved) return brnComboboxUnchanged(state);
-	const pointed: Open<Key, Value, Cause> = { ...state, modality: 'pointer' };
-	if (!context.highlightItemOnHover) return brnComboboxStepped(pointed);
-	const highlight = brnListHighlightOf(brnComboboxRenderedOf(state, context), event.key, 'pointer');
-	if (highlight.kind === 'none') return brnComboboxStepped(pointed);
-	return brnComboboxSettled(state, { ...pointed, highlight }, context, BRN_COMBOBOX_LIST_SETTLE);
-}
-
-function brnComboboxPointerLeftList(pointerType: BrnPointerType, to: BrnFilterPointerExit): boolean {
-	return pointerType !== 'touch' && to === 'outside';
-}
-
-function brnComboboxHoverOwnsHighlight<Key, Value, Cause>(
-	state: Open<Key, Value, Cause>,
-	context: BrnComboboxContext<Key, Value>,
-): boolean {
-	return (
-		state.modality === 'pointer' &&
-		state.highlight.kind === 'item' &&
-		context.highlightItemOnHover &&
-		!context.keepHighlight
-	);
-}
-
-function left<Key, Value, Cause>(
-	state: Open<Key, Value, Cause>,
-	event: Extract<BrnComboboxEvent<Key, Value, Cause>, { readonly type: 'items-left' }>,
-	context: BrnComboboxContext<Key, Value>,
-): Step<Key, Value, Cause> {
-	if (!brnComboboxPointerLeftList(event.pointerType, event.to)) return brnComboboxUnchanged(state);
-	if (!brnComboboxHoverOwnsHighlight(state, context)) return brnComboboxUnchanged(state);
-	return brnComboboxSettled(state, { ...state, highlight: BRN_LIST_NO_HIGHLIGHT }, context, {
-		cause: 'list',
-		opening: 'none',
-		clearedBy: 'pointer',
-	});
 }
 
 function live<Key, Value, Cause>(
@@ -200,10 +149,10 @@ function live<Key, Value, Cause>(
 			return forced.state === state ? brnComboboxUnchanged(state) : brnComboboxStepped(forced.state, forced.commands);
 		}
 		case 'item-hovered': {
-			return whenOpen(state, (open) => hovered(open, event, context));
+			return whenOpen(state, (open) => brnComboboxHovered(open, event, context));
 		}
 		case 'items-left': {
-			return whenOpen(state, (open) => left(open, event, context));
+			return whenOpen(state, (open) => brnComboboxPointerLeft(open, event, context));
 		}
 		case 'item-pressed': {
 			if (brnComboboxItemBlocked(state, event.key, context))

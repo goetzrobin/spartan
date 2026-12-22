@@ -42,7 +42,7 @@ class DefaultAnchorHost {
 }
 
 @Component({
-	selector: 'spartan-wrapped-field',
+	selector: 'brn-wrapped-field',
 	imports: [BrnComboboxImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
@@ -66,7 +66,7 @@ class WrappedField {}
 					<div brnComboboxInputGroup style="width: 300px"><input brnComboboxInput /></div>
 				</div>
 			} @else {
-				<spartan-wrapped-field />
+				<brn-wrapped-field />
 			}
 			<div brnComboboxPopup *brnComboboxPortal data-testid="popup" style="width: 80px">
 				<div brnComboboxList><div brnComboboxItem value="One">One</div></div>
