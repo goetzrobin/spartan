@@ -46,6 +46,7 @@ export const tappingRows: {
 		'pointer-down/scrollbar':
 			'down(y,inside=-,on=scrollbar) seen=ab ignore=- watched=t(a,sloppy=a,keeps,short) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'down(x,inside=-) seen=a ignore=- watched=t(a,sloppy=a,keeps,short) |  | ',
+		'click/from-nothing': 'idle seen=a ignore=- watched=t(a,sloppy=a,keeps,short) |  | closes(ab)',
 	},
 	'down/lifted': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
@@ -82,6 +83,7 @@ export const tappingRows: {
 		'touch-hold-elapsed': 'down(x,inside=-) seen=a ignore=- lifted(a) |  | ',
 		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'down(x,inside=-) seen=a ignore=- |  | ',
+		'click/from-nothing': 'idle seen=a ignore=- lifted(a) |  | closes(ab)',
 	},
 	'released/watched': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,keeps,short) | cancel-timer(press-end) | ',
@@ -124,6 +126,7 @@ export const tappingRows: {
 		'pointer-down/scrollbar':
 			'down(y,inside=-,on=scrollbar) seen=ab ignore=- watched=t(a,sloppy=a,keeps,short) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'released(x,within=-) seen=a ignore=- watched=t(a,sloppy=a,keeps,short) |  | ',
+		'click/from-nothing': 'idle seen=a ignore=- watched=t(a,sloppy=a,keeps,short) |  | closes(ab)',
 	},
 	'released/lifted': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
@@ -160,6 +163,7 @@ export const tappingRows: {
 		'touch-hold-elapsed': 'released(x,within=-) seen=a ignore=- lifted(a) |  | ',
 		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'released(x,within=-) seen=a ignore=- |  | ',
+		'click/from-nothing': 'idle seen=a ignore=- lifted(a) |  | closes(ab)',
 	},
 	'canceled/watched': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,keeps,short) | cancel-timer(press-end) | ',
@@ -198,6 +202,7 @@ export const tappingRows: {
 		'pointer-down/scrollbar':
 			'down(y,inside=-,on=scrollbar) seen=ab ignore=- watched=t(a,sloppy=a,keeps,short) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'canceled seen=- ignore=- watched=t(a,sloppy=a,keeps,short) |  | ',
+		'click/from-nothing': 'idle seen=- ignore=- watched=t(a,sloppy=a,keeps,short) |  | closes(ab)',
 	},
 	'canceled/lifted': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
@@ -231,5 +236,6 @@ export const tappingRows: {
 		'touch-hold-elapsed': 'canceled seen=- ignore=- lifted(a) |  | ',
 		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'canceled seen=- ignore=- |  | ',
+		'click/from-nothing': 'idle seen=- ignore=- lifted(a) |  | closes(ab)',
 	},
 };

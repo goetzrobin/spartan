@@ -47,6 +47,7 @@ export const watchedRows: {
 		'pointer-down/scrollbar':
 			'down(y,inside=-,on=scrollbar) seen=ab ignore=- watched=t(a,sloppy=a,keeps,short) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'idle seen=- ignore=- watched=t(a,sloppy=a,keeps,short) |  | ',
+		'click/from-nothing': 'idle seen=- ignore=- watched=t(a,sloppy=a,keeps,short) |  | closes(ab)',
 	},
 	'idle/watched-lift-closes': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,closes,short) | cancel-timer(press-end) | ',
@@ -85,6 +86,7 @@ export const watchedRows: {
 		'pointer-down/scrollbar':
 			'down(y,inside=-,on=scrollbar) seen=ab ignore=- watched=t(a,sloppy=a,closes,short) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,short) |  | ',
+		'click/from-nothing': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,short) |  | closes(ab)',
 	},
 	'idle/watched-long': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,keeps,long) | cancel-timer(press-end) | ',
@@ -123,6 +125,7 @@ export const watchedRows: {
 		'pointer-down/scrollbar':
 			'down(y,inside=-,on=scrollbar) seen=ab ignore=- watched=t(a,sloppy=a,keeps,long) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'idle seen=- ignore=- watched=t(a,sloppy=a,keeps,long) |  | ',
+		'click/from-nothing': 'idle seen=- ignore=- watched=t(a,sloppy=a,keeps,long) |  | closes(ab)',
 	},
 	'idle/lifted': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
@@ -155,6 +158,7 @@ export const watchedRows: {
 		'touch-hold-elapsed': 'idle seen=- ignore=- lifted(a) |  | ',
 		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- lifted(a) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'idle seen=- ignore=- |  | ',
+		'click/from-nothing': 'idle seen=- ignore=- lifted(a) |  | closes(ab)',
 	},
 	'idle/watched-long-lift-closes': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- watched=t(a,sloppy=a,closes,long) | cancel-timer(press-end) | ',
@@ -193,5 +197,6 @@ export const watchedRows: {
 		'pointer-down/scrollbar':
 			'down(y,inside=-,on=scrollbar) seen=ab ignore=- watched=t(a,sloppy=a,closes,long) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,long) |  | ',
+		'click/from-nothing': 'idle seen=- ignore=- watched=t(a,sloppy=a,closes,long) |  | closes(ab)',
 	},
 };

@@ -14,7 +14,7 @@ function render(template: string): void {
 
 const rest =
 	'In 2.0 it is only the root and shows no content of its own. ' +
-	'Fix: wrap the trigger in an element with `hlmTooltip`, put `hlmTooltipTrigger` on it and write ' +
+	'Fix: wrap the trigger in an element with `hlmTooltip`, put `hlmTooltipTrigger` on the trigger and write ' +
 	'the content in an element with `hlmTooltipContent` and `*hlmTooltipPortal`.';
 
 describe('hlmTooltip with the 1.x content, in a template that is not type checked', () => {

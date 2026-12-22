@@ -471,7 +471,7 @@
 			"from": "a click whose press was on the scrollbar of an outside element closes the popover",
 			"to": "a press on the scrollbar of an outside element, and the click after it, does not close the popover",
 			"by": "notice",
-			"note": "As in Base UI. Chromium sends no click after a press on a scrollbar, so only events that code sends are affected there. Firefox and WebKit are not checked yet. A scrollbar that takes no space, or that has nothing to scroll, counts as content."
+			"note": "As in Base UI for the press itself; a click counts by where its press began. Chromium sends no click after a press on a scrollbar, so only events that code sends are affected there. Firefox and WebKit are not checked yet. A scrollbar that takes no space, or that has nothing to scroll, counts as content."
 		},
 		{
 			"id": "nested-config",

@@ -39,9 +39,13 @@ function onElementScrollbar(target: HTMLElement, event: MouseEvent): boolean {
 	);
 }
 
+function viewportScroller(page: HTMLElement): HTMLElement {
+	return getComputedStyle(page).overflowY === 'visible' ? page.ownerDocument.body : page;
+}
+
 function onPageScrollbar(page: HTMLElement, { clientX, clientY }: MouseEvent): boolean {
 	const { clientWidth, clientHeight, scrollWidth, scrollHeight } = page;
-	const { overflowX, overflowY } = getComputedStyle(page);
+	const { overflowX, overflowY } = getComputedStyle(viewportScroller(page));
 	const vertical =
 		!LOCKED.test(overflowY) &&
 		scrollHeight > clientHeight &&

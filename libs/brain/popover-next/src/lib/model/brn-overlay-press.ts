@@ -1,5 +1,5 @@
 import { type BrnMs, brnMs } from '@spartan-ng/brain/core/pure';
-import { brnOverlayPressedOn } from './brn-overlay-press-derived';
+import { brnOverlayClickedOn } from './brn-overlay-press-derived';
 import {
 	type BrnOverlayIgnore,
 	brnOverlayIgnoresConsumed,
@@ -52,6 +52,8 @@ export interface BrnOverlayPressState<Node, Overlay, Press> {
 
 export type BrnOverlayPressSpot = 'content' | 'scrollbar';
 
+export type BrnOverlayClickSource = 'pointer' | 'nothing';
+
 export type BrnOverlayPressEvent<Node, Overlay, Press> =
 	| {
 			readonly type: 'pointer-down';
@@ -67,7 +69,7 @@ export type BrnOverlayPressEvent<Node, Overlay, Press> =
 	| { readonly type: 'mouse-down'; readonly outside: readonly Overlay[]; readonly on: BrnOverlayPressSpot }
 	| { readonly type: 'pointer-up'; readonly within: readonly Overlay[]; readonly prevented: boolean }
 	| { readonly type: 'pointer-cancel'; readonly prevented: boolean }
-	| { readonly type: 'click'; readonly outside: readonly Overlay[] }
+	| { readonly type: 'click'; readonly outside: readonly Overlay[]; readonly from: BrnOverlayClickSource }
 	| { readonly type: 'press-end-elapsed' }
 	| { readonly type: 'overlay-registered'; readonly overlay: Overlay; readonly present: readonly Node[] }
 	| ({ readonly type: 'touch-started' } & BrnOverlayTouchStarted<Node, Overlay>)
@@ -256,7 +258,7 @@ export function nextBrnOverlayPress<Node, Overlay, Press>(
 			return canceled(state, event.prevented);
 		}
 		case 'click': {
-			return clicked(state, closedOn(brnOverlayPressedOn(state), event.outside));
+			return clicked(state, closedOn(brnOverlayClickedOn(state, event.from), event.outside));
 		}
 		case 'press-end-elapsed': {
 			return ended(state);

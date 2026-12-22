@@ -37,6 +37,7 @@ export const scrollbarRows: {
 		'touch-hold-elapsed': 'down(x,inside=-,on=scrollbar) seen=a ignore=- |  | ',
 		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'down(x,inside=-,on=scrollbar) seen=a ignore=- |  | ',
+		'click/from-nothing': 'idle seen=a ignore=- |  | closes(ab)',
 	},
 	'released/on-scrollbar': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
@@ -72,5 +73,6 @@ export const scrollbarRows: {
 		'touch-hold-elapsed': 'released(x,within=-,on=scrollbar) seen=a ignore=- |  | ',
 		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'released(x,within=-,on=scrollbar) seen=a ignore=- |  | ',
+		'click/from-nothing': 'idle seen=a ignore=- |  | closes(ab)',
 	},
 };

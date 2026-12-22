@@ -173,12 +173,16 @@ describe('brnPressSpot, read in a capture listener on the document', () => {
 			expect(spot(page, width + 5, height + 5)).toBe('content');
 		});
 
-		it.each(['hidden', 'clip'])('takes the gutter of a page locked with overflow %s for content', (overflow) => {
+		it.each([
+			{ overflow: 'hidden', on: page },
+			{ overflow: 'clip', on: page },
+			{ overflow: 'hidden', on: document.body },
+		])('takes the gutter of a page locked with overflow $overflow on $on.tagName for content', ({ overflow, on }) => {
 			add(document.createElement('div')).style.cssText = 'width: 4000px; height: 4000px';
-			page.style.overflow = overflow;
-			expect(spot(page, width + 5, 20)).toBe('content');
-			expect(spot(page, 20, height + 5)).toBe('content');
-			page.style.overflow = '';
+			on.style.overflow = overflow;
+			const spots = [spot(page, width + 5, 20), spot(page, 20, height + 5)];
+			on.style.overflow = '';
+			expect(spots).toEqual(['content', 'content']);
 		});
 
 		it('takes no edge for a scrollbar on an axis that does not scroll', () => {
@@ -322,9 +326,10 @@ describe('an overlay beside a scrolling element', () => {
 		expect(closedBy).toEqual(closes);
 	});
 
-	it('closes on a click without a press, wherever it says it is', () => {
+	it('closes on a click without a pointer, also while a press on a scrollbar is held', () => {
 		policy = CLICK;
-		press(box, 'click', 495, 100, { detail: 0 });
+		press(box, 'pointerdown', 495, 100);
+		press(box, 'click', 0, 0, { detail: 0 });
 		expect(closedBy).toEqual(['click']);
 	});
 });

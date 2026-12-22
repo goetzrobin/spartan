@@ -593,7 +593,7 @@ Called from TooltipRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
    New for the tooltip in v1.10.0. Upstream skips it for the tooltip (`skipIf(mouse !== 'intentional')`). Out of the total as skipped upstream, by the owner's decision.
 5. `tt-222` **$name on a press on $on of a scrolling outside element** (browser; covered)
    brn-tooltip-dismiss-conformance.spec.ts: the same title.
-   Recorded difference: ours counts only the strip that the scrollbar occupies. Base UI (`useDismiss.ts:440-474`) also ignores presses on the border of a scrolling element, on `html` when the page is scrolled on both axes, and on the first pixel column in RTL; ours closes there (brn-overlay-scrollbar.dom.spec.ts).
+   Recorded difference: ours counts only the strip that the scrollbar occupies. Base UI (`useDismiss.ts:440-474`) also ignores presses on the border of a scrolling element, on `html` when the page is scrolled on both axes, and on the first pixel column in RTL; ours closes there (brn-overlay-scrollbar.dom.spec.ts). Base UI also measures a click where it ends; ours judges it by where its press began, so a press on content that is released over a scrollbar closes.
    New for the tooltip in v1.10.0.
 6. `tt-223` **closes on a press on $name when rendered in a shadow root** (browser; covered)
    brain (`brn-tooltip-shadow-dismiss.spec.ts`): "closes on a press on $name when rendered in a shadow root".

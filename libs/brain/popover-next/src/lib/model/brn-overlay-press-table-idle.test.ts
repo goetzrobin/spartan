@@ -33,6 +33,7 @@ export const idleRows: {
 		'touch-hold-elapsed': 'idle seen=- ignore=- |  | ',
 		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'idle seen=- ignore=- |  | ',
+		'click/from-nothing': 'idle seen=- ignore=- |  | closes(ab)',
 	},
 	'idle/seen': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
@@ -64,6 +65,7 @@ export const idleRows: {
 		'touch-hold-elapsed': 'idle seen=a ignore=- |  | ',
 		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'idle seen=a ignore=- |  | ',
+		'click/from-nothing': 'idle seen=a ignore=- |  | closes(ab)',
 	},
 	'idle/ignoring': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- | cancel-timer(press-end) | ',
@@ -98,6 +100,7 @@ export const idleRows: {
 		'touch-hold-elapsed': 'idle seen=ab ignore=a:click,b:press-end |  | ',
 		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'idle seen=ab ignore=a:click,b:press-end |  | ',
+		'click/from-nothing': 'idle seen=ab ignore=- |  | closes(-)',
 	},
 	'idle/paged': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- pages=a:m,b:mn | cancel-timer(press-end) | ',
@@ -132,6 +135,7 @@ export const idleRows: {
 		'pointer-down/scrollbar':
 			'down(y,inside=-,on=scrollbar) seen=ab ignore=- pages=a:m,b:mn | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'idle seen=a ignore=- pages=a:m,b:mn |  | ',
+		'click/from-nothing': 'idle seen=a ignore=- pages=a:m,b:mn |  | closes(ab)',
 	},
 	'idle/touching': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | ',
@@ -164,5 +168,6 @@ export const idleRows: {
 		'touch-hold-elapsed': 'idle seen=- ignore=- touch=t(a) |  | ',
 		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'idle seen=- ignore=- touch=t(a) |  | ',
+		'click/from-nothing': 'idle seen=- ignore=- touch=t(a) |  | closes(ab)',
 	},
 };

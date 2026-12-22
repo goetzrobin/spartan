@@ -34,6 +34,7 @@ export const touchingRows: {
 		'touch-hold-elapsed': 'canceled seen=- ignore=- |  | ',
 		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'canceled seen=- ignore=- |  | ',
+		'click/from-nothing': 'idle seen=- ignore=- |  | closes(ab)',
 	},
 	'down/touching': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | ',
@@ -70,6 +71,7 @@ export const touchingRows: {
 		'touch-hold-elapsed': 'down(x,inside=-) seen=a ignore=- touch=t(a) |  | ',
 		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'down(x,inside=-) seen=a ignore=- touch=t(a) |  | ',
+		'click/from-nothing': 'idle seen=a ignore=- touch=t(a) |  | closes(ab)',
 	},
 	'released/touching': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | ',
@@ -106,6 +108,7 @@ export const touchingRows: {
 		'touch-hold-elapsed': 'released(x,within=-) seen=a ignore=- touch=t(a) |  | ',
 		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'released(x,within=-) seen=a ignore=- touch=t(a) |  | ',
+		'click/from-nothing': 'idle seen=a ignore=- touch=t(a) |  | closes(ab)',
 	},
 	'canceled/touching': {
 		'pointer-down': 'down(y,inside=-) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | ',
@@ -139,5 +142,6 @@ export const touchingRows: {
 		'touch-hold-elapsed': 'canceled seen=- ignore=- touch=t(a) |  | ',
 		'pointer-down/scrollbar': 'down(y,inside=-,on=scrollbar) seen=ab ignore=- touch=t(a) | cancel-timer(press-end) | ',
 		'mouse-down/scrollbar': 'canceled seen=- ignore=- touch=t(a) |  | ',
+		'click/from-nothing': 'idle seen=- ignore=- touch=t(a) |  | closes(ab)',
 	},
 };

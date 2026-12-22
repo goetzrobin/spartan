@@ -12,7 +12,7 @@ export function brnRejectTooltipText({ root, content }: BrnTooltipRootNames): (v
 		if (value !== '') {
 			throw new Error(
 				`${root} got ${got(value)}. In 2.0 it is only the root and shows no content of its own. ` +
-					`Fix: wrap the trigger in an element with \`${root}\`, put \`${root}Trigger\` on it and write ` +
+					`Fix: wrap the trigger in an element with \`${root}\`, put \`${root}Trigger\` on the trigger and write ` +
 					`the content in an element with \`${content}\` and \`*${root}Portal\`.`,
 			);
 		}

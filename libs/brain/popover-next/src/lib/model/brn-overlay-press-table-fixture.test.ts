@@ -179,8 +179,8 @@ export const columns = {
 	'pointer-up/prevented': { type: 'pointer-up', within: [], prevented: true },
 	'pointer-cancel': { type: 'pointer-cancel', prevented: false },
 	'pointer-cancel/prevented': { type: 'pointer-cancel', prevented: true },
-	click: { type: 'click', outside: ['a', 'b'] },
-	'click/inside': { type: 'click', outside: [] },
+	click: { type: 'click', outside: ['a', 'b'], from: 'pointer' },
+	'click/inside': { type: 'click', outside: [], from: 'pointer' },
 	'press-end-elapsed': { type: 'press-end-elapsed' },
 	'overlay-registered': { type: 'overlay-registered', overlay: 'a', present: ['p'] },
 	'overlay-registered/unseen': { type: 'overlay-registered', overlay: 'c', present: ['p'] },
@@ -254,6 +254,7 @@ export const columns = {
 		on: 'scrollbar',
 	},
 	'mouse-down/scrollbar': { type: 'mouse-down', outside: ['a', 'b'], on: 'scrollbar' },
+	'click/from-nothing': { type: 'click', outside: ['a', 'b'], from: 'nothing' },
 } as const satisfies Record<string, Event>;
 
 export type Column = keyof typeof columns;

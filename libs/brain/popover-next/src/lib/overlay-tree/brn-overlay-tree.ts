@@ -83,7 +83,7 @@ export class BrnOverlayTree {
 		const outside = brnClickedOutside(this._overlays(), { press, hit, path, start }, sawPress).filter((overlay) =>
 			brnTakesPress(overlay, input, 'click'),
 		);
-		this._close(event, this._press.closes({ type: 'click', outside }));
+		this._close(event, this._press.closes({ type: 'click', outside, from: fromPointer ? 'pointer' : 'nothing' }));
 	};
 
 	private readonly _onTouchStart = (event: TouchEvent) => {
