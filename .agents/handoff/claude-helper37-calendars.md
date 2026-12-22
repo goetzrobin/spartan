@@ -17,7 +17,7 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
   the one class that runs a calendar on top of a civil adapter (native or zoned). The value stays a Date.
 - A month or day that does not exist: each calendar says it with `missingDay`. Buddhist, Ethiopic and Hebrew throw, Hijri
   moves to the nearest day, as upstream. A day that was not given is clamped in all.
-- An invalid Date comes back unchanged, and its year, month and day are NaN, on the native and on a zoned adapter.
+- An invalid Date gives an invalid Date, and its year, month and day are NaN, on the native and on a zoned adapter.
 - A year, month or day that is not a whole number throws in every calendar, and so does such a step of years or months.
 - A step of days or hours goes to the civil adapter, also outside the Hijri table. A step of months or years,
   `startOfMonth`, `endOfMonth`, and a year, month or day that is set move such a date back into the table.
@@ -38,3 +38,5 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
   sets `launchOptions.executablePath` to `/opt/pw-browsers/chromium`.
 - Chromium prints `dateStyle: 'full'` of `he` with the Hebrew calendar as "57850101 12:00 AM".
 - Intl has no Geez digits (`geez` and `ethi` print Latin ones), and adds an era in English.
+
+The last review, unedited, is in `claude-helper37-calendars-review.md`.
