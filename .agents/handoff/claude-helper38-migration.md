@@ -257,6 +257,187 @@ it.each(['carousel-next', 'tooltip-next'])('copies no test file and no snapshot 
    old copy ignores. A changed tabs copy is kept and reported, and its lists are left.
 5. An obsolete helm file goes in the same run as the obsolete file that imports it.
 
+## Independent review of a47cd5e3, unedited
+
+All nine findings are handled in the commit after it, each with a test that failed first.
+
+```md
+## Summary
+
+**Verdict: request changes.** The branch moves helm copies from 1.x to 2.0 cleanly. In a probe with every helm library, run 1 brought all copies to the 2.0 helm, and runs 2 and 3 changed nothing. On `origin/main`, run 2 of the same probe still damaged them.
+
+Four problems should be fixed before merge:
+
+- 2.0 helm copies that the user owns are still rewritten into broken code.
+- The run that raises brain to 2.0 now skips migrations it reports as `fixed`.
+- The new toggle fix removes `BrnToggle` from files that the old one left alone.
+- The toggle fix now reports findings that it never resolves.
+
+"Ran" means a probe spec on this branch. "Also on main" means I ran the same probe with the CLI source of `origin/main`. All probes called the health checks on virtual trees. For 2.0, I took the `libs/helm/*-next` sources and gave them the plain names.
+
+## Findings
+
+### HIGH 1 · 2.0 helm copies the user owns are rewritten into broken code · `healthcheck/utils/rewrite-files.ts:49`, `utils/helm-files.ts:224` · ran, also on main
+
+`usesOnlyBrain` returns false when the file contains `Hlm<Library>` anywhere, as a substring. `HlmMenubar` contains `HlmMenu`, and `HlmCollapsiblePresence` contains `HlmCollapsible`. `visitUserFiles` skips only copies that are recorded and unchanged, so changed copies and copies marked `custom` are visited.
+
+**Scenario:** the workspace is on brain 2.0. The user merges the 2.0 template into a changed copy and marks it `"custom"`, as the `Helm copies` report tells them to. The next `healthcheck --autoFix` rewrites these files:
+
+- `hlm-menubar.ts`, `hlm-menubar-items.ts` and `hlm-menubar-parts.ts`: the `@spartan-ng/brain/menu` import becomes `import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu'`. The `Brn…` classes the file uses are no longer imported.
+- `hlm-collapsible-presence.ts`: the `BrnCollapsiblePresence` import is replaced in the same way, and the class is still used in `hostDirectives`.
+
+Copies that are not recorded are damaged in the same way. The bug is older than the branch, but commit d3… "keep the 1.x rename fixes off generated helm copies and 2.0 code" (de3383d8) says it fixes this. The new spec covers only recorded, unchanged copies.
+
+**Fix:** match a whole helm import (`from '<alias>/<library>'`) instead of a substring. On 2.0, also skip helm library files whatever their record says.
+
+### HIGH 2 · The run that raises brain to 2.0 skips fixes, reports them as `fixed`, and they never come back · `healthcheck/generator.ts:64,127`, `utils/rewrite-files.ts:46` · ran, regression for select, toggle and menu
+
+All `detect` calls run on 1.x. The first fix then raises brain to `^2.0.0`. After that `usesOnlyBrain` returns true, so the later fixes skip files that `detect` had just flagged.
+
+**Scenario:** brain is `^1.11.3`, `latest` is 2.0.0, and the run uses `--autoFix`. The components import only the brain library, and the helm parts come from a barrel.
+
+| File                                             | Result on this branch                                | Result on main                                                   |
+| ------------------------------------------------ | ---------------------------------------------------- | ---------------------------------------------------------------- |
+| `BrnSelectImports` with `<brn-select>`           | unchanged                                            | migrated                                                         |
+| `BrnMenuTrigger` with `[brnMenuTriggerFor]`      | unchanged                                            | import and attribute renamed, `BrnMenuTrigger` left in `imports` |
+| `BrnToggle` with `<button brnToggle hlm>`        | template becomes `hlmToggle`, the brain import stays | both changed                                                     |
+| `BrnCollapsibleImports` with `<brn-collapsible>` | unchanged                                            | unchanged (old bug)                                              |
+
+The JSON report says `fixed: true` for all four. In run 2 all four checks report `success`, so nothing tells the user.
+
+**Fix:** decide "released" once, before the fixes, and pass it to them. Or run the version fix last. Or, when the version fix crosses 2.0, stop the other fixes and mark them as not run.
+
+### HIGH 3 · The toggle fix now removes `BrnToggle` from files it used to leave alone · `migrate-toggle/generator.ts:81-93` · ran, regression
+
+The old guard needed a single-quoted import of the spartan toggle library. The new guard is only `\bBrnToggle\b`. The class is cut from every `imports: [...]`, but only one exact import statement is removed.
+
+**Scenarios:** in each one the template keeps `<button brnToggle>`, which is now a dead attribute. There is no compile error, and the button stops toggling.
+
+- `import { BrnToggle } from "@spartan-ng/brain/toggle"` with double quotes, on 1.x: `imports: [BrnToggle, X]` becomes `imports: [X]`. Main changed nothing.
+- `import { BrnToggle } from '@my/ui'` through the user's own barrel, on 2.0: same result. Main changed nothing. This is valid 2.0 code, and `usesOnlyBrain` cannot see it.
+
+There is a related case where `detect` also asks for the fix. On 2.0, a file that imports `BrnToggle` and `HlmToggleGroupImports` loses `BrnToggle`, because `HlmToggleGroup` contains `HlmToggle`. The plain single-quoted 1.x file without `hlm` breaks in the same way, and that also happens on main.
+
+**Fix:** require an import of `BrnToggle` from `@spartan-ng/brain/toggle` with either quote style. Remove the class only when no `brnToggle` is left in the component's template.
+
+### HIGH 4 · Toggle findings that the fix never resolves · `healthchecks/brn-toggle.ts:24-27`, `migrate-toggle/generator.ts:85-93` · ran, regression
+
+`detect` flags any file with the exact import line. The fix now deliberately leaves host directives and constants alone.
+
+**Scenario:** on 1.x, `@Directive({ hostDirectives: [BrnToggle] })` or `export const PARTS = [BrnToggle]` gives a fixable Error on runs 1, 2 and 3. Each fix changes nothing and is reported as fixed. Main removed the class, which broke the code but ended the finding. The new test "should keep BrnToggle and its import where it is a host directive" checks only the generator.
+
+The same loop exists on 2.0 for select (also on main): a file that imports `BrnSelect` from brain and `HlmSelectImports` from helm is flagged on every run and never changed.
+
+**Fix:** let `detect` flag exactly what the fix changes, as the branch already does for input otp with `hasLegacyMaxLengthInput`.
+
+### MEDIUM 5 · User code that combines 2.0 brain parts with helm parts is broken · `utils/rewrite-files.ts:49` · ran, also on main
+
+The skip covers only files without helm parts. On 2.0, these files are flagged and rewritten:
+
+- `BrnCollapsiblePanel` with `HlmCollapsibleImports`: the brain import is replaced by a second `HlmCollapsibleImports` import. `viewChild(BrnCollapsiblePanel)` no longer resolves.
+- `BrnMenuItem` with `HlmMenubarImports`: the import becomes `HlmDropdownMenuImports`, and `BrnMenuItem` stays in `imports`.
+- `BrnSelectImports` with `HlmSelectImports`: `BrnSelectImports` is removed, so brain parts in the template go dead.
+
+The second run is silent, because the import that triggered the check is gone.
+
+**Fix:** on 2.0, look for 1.x-only names (`<brn-select`, `<brn-collapsible`, `brnMenuTriggerFor`), not for the entry point.
+
+### MEDIUM 6 · The toggle selector fix does not skip brain-only files, and it still joins lines · `migrate-toggle/generator.ts:17,48` · ran, also on main
+
+- `detect` and `updateImports` call `usesOnlyBrain`; `replaceSelector` does not. When another file triggers the fix, a brain-only 2.0 file with `brnToggle hlm` gets `hlmToggle` while it still imports only `BrnToggle`.
+- `replaceBrnToggle` still runs `replace(/\s+/g, ' ')` on everything up to the next `<`. The branch fixed this same fault in the collapsible fix.
+
+**Scenario:** a component whose inline template ends with `<input brnToggle hlm type="button" />` becomes one line: `… }) export class A { // the state public readonly on = signal(false); }`. The rest of the class is now a comment. It needs `brnToggle` on the last tag before the code, so it is rare, but it destroys the file.
+
+### MEDIUM 7 · The toggle-group fix was left out · `healthchecks/brn-toggle-group-2.ts` · ran, file not in the diff
+
+`toggle-group` also keeps its name in 2.0. On 2.0, a brain-only component with `imports: [BrnToggleGroup]` and `<div brnToggleGroup>` is flagged. The fix empties `imports` and removes the import, so the attribute goes dead without an error. It needs the same skip as the other four.
+
+### MEDIUM 8 · Recorded tabs copies the CLI cannot locate still change silently · `healthchecks/tabs-2.ts:220,274` · ran; that main does the same was only read
+
+`owned(file)` counts a recorded, unchanged copy as a 2.0 copy. `updateHelmCopies` finds a library only through an exact `<alias>/tabs` path in the root tsconfig.
+
+**Scenario:** components.json records the copies, and the tsconfig has a wildcard path `@spartan-ng/helm/*` or no path. The user accepts the tabs fix. The pages get `activateOnFocus`, the old list copy stays and ignores it, and `tabs-activation` is recorded as applied. `Helm copies` does not ask, and run 2 reports nothing. The CLI writes exact paths itself, so this needs a tsconfig that was edited by hand.
+
+**Fix:** treat an owned tabs copy as 2.0 only if it is in `replaced` or its state is `current`. Otherwise report it and do not record the migration.
+
+### LOW 9 · `detect` can record tabs as done while the 1.x copies remain · `healthchecks/tabs-2.ts:293` · ran
+
+If every list already has `activateOnFocus` and the copies are old, `detect` finds nothing and records `tabs-activation`. If the user declines `Helm copies`, the lists' `activateOnFocus` is ignored. A `Helm copies` warning remains, but it does not mention this effect. A workspace gets here if an earlier CLI wrote the lists and `Helm copies` was declined.
+
+**Fix:** do not settle while `replaced` is not empty.
+
+## Answers
+
+### (a) Skipping brain-only files on 2.0
+
+**The idea is right, but the test for it is wrong in both directions.**
+
+- **Who gains:** 2.0 users who build on brain without helm. Their valid code is no longer flagged or rewritten.
+- **Who loses:**
+  - 1.x code that imports only brain and gets helm from a barrel. On 2.0, `<brn-select>` and `[brnMenuTriggerFor]` now give no finding from their old checks. I also ran `menus-2` on the menu case, and it reports nothing. The old menu and select rewrites were incomplete, so not rewriting is defensible. Saying nothing is not: it should be a manual finding.
+  - Users who are raised to 2.0 in the same run (finding 2).
+- **Who is still not protected:** files that combine brain and helm parts (finding 5), the user's own menubar and collapsible copies (finding 1), and toggle-group (finding 7).
+
+**Are detect and fix consistent?**
+
+| Check       | In a run that stays on one version                              | In the run that raises brain |
+| ----------- | --------------------------------------------------------------- | ---------------------------- |
+| menu        | same skip in both                                               | no                           |
+| select      | same skip, but some flagged files are never changed (finding 4) | no                           |
+| collapsible | same skip in both                                               | no                           |
+| toggle      | no (findings 4 and 6)                                           | no                           |
+
+### (b) Tabs fix and `Helm copies`
+
+I ran all four answers for each kind of copy, with a second run after each.
+
+| Copies                                 | Both accepted                                      | Tabs only                    | `Helm copies` only               | Both declined                   |
+| -------------------------------------- | -------------------------------------------------- | ---------------------------- | -------------------------------- | ------------------------------- |
+| Unchanged, recorded                    | done in one run                                    | done, tabs copy replaced too | copies new, lists still reported | nothing changed, still reported |
+| Unchanged, not recorded, known release | same                                               | same                         | same                             | same                            |
+| List changed or marked `custom`        | its lists are left, the copy is reported           | same                         | same                             | same                            |
+| Root changed                           | lists written, root reported, not recorded as done | same                         | lists still reported             | still reported                  |
+| Index changed                          | done; missing files reported                       | done; missing files reported | lists still reported             | still reported                  |
+| Paginated list changed                 | done; copy reported by `Helm copies`               | same                         | lists still reported             | still reported                  |
+| Recorded, no exact tsconfig path       | **silent change**                                  | **silent change**            | lists still reported             | still reported                  |
+
+- The main goal is met: with exact tsconfig paths, accepting tabs and declining `Helm copies` no longer loses select-on-focus.
+- Two paths are not clean: finding 8 is silent, and finding 9 leaves only an indirect warning.
+- With `Helm copies` only, or both declined, the tabs are already manual because brain is 2.0. That is reported on every run, so it is not silent.
+- `activateOnFocus` on `hlm-paginated-tabs-list` looks as if helm does not pass it on, but it does. The Angular compiler accepts the binding and rejects a made-up one next to it.
+
+### (c) Fixes that can damage user code
+
+| Type of damage                     | Where                                                                                                                                              |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wrong rewrites                     | findings 1, 3, 5, 6, 7                                                                                                                             |
+| Matches too much                   | `Hlm<Library>` as a substring (1, 3); the bare `\bBrnToggle\b` guard (3)                                                                           |
+| Matches too little                 | the single-quoted import statement (3)                                                                                                             |
+| Flagged but not changed by the fix | finding 4                                                                                                                                          |
+| Reported as fixed but not done     | finding 2                                                                                                                                          |
+| Not stable over runs               | A correct 2.0 workspace is damaged on any later run (1, 5, 7). The unmodified-copies probe was stable in runs 2 and 3                              |
+| Deleted files                      | None wrongly deleted in my probes. Obsolete files that import each other go in one run, and by reading, one that a kept library file imports stays |
+
+I found no damage from the Floating UI check, the input otp change, the collapsible line-break and CSS variable fixes, or the upgrade message. The upgrade message is correct, but finding 2 makes it incomplete.
+
+## Checks
+
+- `vitest` for the health checks, the migrate generators and `base/lib`: 69 files, 1039 tests passed.
+- Prettier, `tsc` on `libs/cli/tsconfig.lib.json`, ESLint on the changed CLI files, and commitlint on the branch: no findings.
+
+## Not checked
+
+- The real stage 5 packages, a real app, or a build after migration. "Broken" means that names or directives are visibly missing in the output.
+- Any behaviour in a browser: the Playwright version the repo needs is not installed here.
+- The real list of released digests and the real styles. The probes used digests of the current 1.x templates.
+- `pnpm ratchet`, the full test suite, the full build and `pnpm typecheck`.
+- Angular CLI mode beyond the existing spec, and buildable or npm-workspace setups.
+- The claims in the handoff file, and the pull request body.
+
+The review worktree is removed, and nothing in `/home/user/spartan` was changed.
+```
+
 ## Next
 
 1. With the OK: attach both apps read-only, read their package.json scripts, build, migrate, build, test.
