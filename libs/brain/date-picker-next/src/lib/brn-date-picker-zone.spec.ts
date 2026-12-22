@@ -144,7 +144,7 @@ describe('a date picker in another time zone', () => {
 					screen.getByTestId('trigger').click();
 					fixture.detectChanges();
 				})(),
-			).rejects.toThrow(/Fix: set timeZone on the date picker, not on its calendar/);
+			).rejects.toThrow(/another day than the calendar\. Fix: set `timeZone` on the date picker, not on its calendar/);
 		} finally {
 			window.removeEventListener('error', caught, { capture: true });
 		}
@@ -180,7 +180,7 @@ describe('the same day and time in the adapter of another time zone', () => {
 		const native = new BrnNativeDateAdapter();
 		const buddhist = Object.assign(Object.create(native), { getYear: (date: Date) => native.getYear(date) + 543 });
 		expect(() => brnSameWallTime(buddhist, london, new Date(Date.UTC(2025, 5, 18)))).toThrow(
-			/count different years \(2568 and 2025\).*Fix: .*provideDateAdapterInZone/,
+			/count different years \(2568 and 2025\)\. The picked day would become.*Fix: .*`provideDateAdapterInZone`/,
 		);
 	});
 });
