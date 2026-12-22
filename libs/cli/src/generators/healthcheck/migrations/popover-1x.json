@@ -51,8 +51,8 @@
 			"from": "state",
 			"to": "open",
 			"by": "script",
-			"note": "`state` took 'open' or 'closed'; `open` takes a boolean. Setting `open` makes the parent the only writer, so pair it with `openChange`.",
-			"step": "A literal becomes a boolean: state=\"open\" becomes [open]=\"true\". For a bound expression, change what the expression returns to a boolean, and write the new value back in (openChange)."
+			"note": "A popover on 1.x reads `state` when the value changes, so it can still close itself, and in 2.0 a bound `open` has the parent as its only writer. The outputs do not report a start with `defaultOpen`, where 1.x emitted stateChanged with 'open'.",
+			"step": "The literal state=\"open\" becomes defaultOpen, and state=\"closed\" goes. Bind [open] to a boolean in place of a bound [state], and write each new value back in (openChange), because the popover cannot be closed without it."
 		},
 		{
 			"id": "root-aria-modal",
