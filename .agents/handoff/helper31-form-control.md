@@ -4,7 +4,7 @@ Two options, both off for every library today.
 
 ## `equalProposal: 'reported'`, or a signal
 
-- `'reported'`: an equal proposal runs the form's change listener and settles as taken. Nothing is announced or emitted, and the control is not touched.
+- `'reported'`: an equal proposal runs the form's change listener and settles as `equal`. Nothing is announced or emitted, and the control is not touched.
 - The option also takes a signal. It is read with every event, and a queued proposal gets the answer at its turn.
 - First user: autocomplete, for 1.x's silent equal value.
 
@@ -21,7 +21,9 @@ A governed control (a checkbox in a group, a toggle in a toggle group) never wai
 - Apply a change before the next render. A parent that applies it later, for example after a request, still gives the old value: a proposal back to that value in the meantime counts as equal and is not emitted. The test "compares with the old value when the parent applies a change after the render" shows it.
 - The control does not see a parent that applies `b` and goes back to `a` by itself, all before one render. A second `b` in that time counts as repeated and is not emitted.
 
-**Open.** Slider, input-otp, autocomplete and the groups compare with, or build on, the rendered value before they propose. Two members changed before one render lose the first change (a spec of the checkbox group is named "known gap"), and a way back is not proposed there. The plan is to expose the latest value on `BrnFormControlRef`.
+**Open.** Many controls compare with, or build on, the rendered value before they propose: slider, input-otp, pagination, calendar, the groups, the clear, Escape and item press of autocomplete, and the toggle of a checkbox, switch or toggle. Two members changed before one render lose the first change (a spec of the checkbox group is named "known gap"), and a way back is not proposed there. The plan is to expose the latest value on `BrnFormControlRef`.
+
+Autocomplete stays in `typing: 'typed'` after a typed change that the parent does not answer with a new value (it refuses, or the user typed the way back before the render). A later value of the parent then counts as typed. The plan is an event after the owner's render.
 
 ## The outcome of a proposal
 
@@ -30,7 +32,9 @@ A governed control (a checkbox in a group, a toggle in a toggle group) never wai
 - `emitted`: the change was emitted.
 - `repeated`: the owner has not answered the same change yet. Nothing was emitted.
 - `equal`: the control already has the value. Nothing was emitted; with `'reported'` the form was told.
-- `refused`: disabled, read-only, vetoed or canceled.
+- `refused`: disabled, read-only, vetoed or canceled. A group also answers `refused` to a queued member whose value it already has.
+
+`valueChangeDetails` announces a change before the outcome is known, so that a listener can cancel it. A grouped member and the slider announce a change there that then turns out to be `repeated`; `valueChange` stays silent.
 
 A governor answers its member with the same outcome. The member emits only on `emitted`, so a member and its group emit together, as in Base UI, where one click calls both handlers (`CheckboxRoot.tsx:228` and `:247`). The slider commits only on `emitted`. `brnFormControlTaken` is true for `emitted` and `repeated`, for a control that only needs to know whether the change is with the owner (autocomplete, combobox, input-otp).
 
@@ -41,3 +45,127 @@ A governor answers its member with the same outcome. The member emits only on `e
 - A registration must be stable: register an element once, for as long as it is part of the control. The control remembers which registered element holds the focus, from its `focusin`. Unregistering and registering a focused element loses the focus until the next `focusin`; a test shows it.
 - With nothing registered after the first render the control warns in development. It does not throw, because parts may render later.
 - First user: the slider thumbs, for `sld-177`.
+
+## The last review, unedited
+
+A fresh agent read b61c5dc2a. After it: finding 1 is fixed with a spec, 3, 4 and 6 are done, 5 is written down above, 2 is on the list for autocomplete.
+
+```text
+explicit-state: changes needed
+
+There are no blockers. I found two "should fix" items and four notes introduced by the branch, plus limits that were already on origin/main. This was a reading review only: no test, build, lint or ratchet run, and no file changed. HEAD is b61c5dc2a. `HEAD..origin/main` is empty, so the comparison is against current main.
+
+## Introduced by the branch
+
+### 1. Should fix: a throw while a change is being emitted leaves the control waiting for good
+**Where:** `libs/brain/form-control-next/src/lib/model/brn-form-control-changes.ts:201-207`, with `model/brn-form-control-owner-answer.ts:51-54` (checklist items 1 and 5)
+
+**Hidden state:** "the owner's answer is awaited, but nobody will report the render".
+
+**Steps**
+1. The owner is `input`, value `a`, `equalProposal: 'refused'`.
+2. `propose('b', …, settle)` is announced. `brnProgram.step` stores `answer: awaited b` before it runs any command.
+3. The commands run in this order: `emit-change`, `emit-touched`, `settle-proposal`, `await-owner-render`.
+4. One of the earlier commands throws. There are two routes:
+ - A `settle` callback throws. The runner calls `command.settle(...)` unguarded, and `settle` is a parameter of the public `BrnFormControlRef.propose`.
+ - A `valueChange` listener throws while the app's `ErrorHandler` rethrows. Angular 21.2.26's `OutputEmitterRef.emit` catches listener errors and passes them to `ErrorHandler.handleError`, so with the default handler this route is safe.
+5. `await-owner-render` never runs, so `owner-render-passed` is never sent.
+
+**What happens:** if the parent kept `a`, every later `propose('b')` settles as `repeated` and is not emitted, however many renders pass. It ends only when the parent gives another value, when `setValue` is called, or when another value is proposed.
+
+**What should happen:** the next `b` is emitted after a render. On origin/main it is, because nothing was remembered.
+
+**Proposed form:** put `...owner.commands` first in the list, before `emit-change`.
+- The hook still fires after the same render.
+- If the listener destroys the control, `afterNextRender` unregisters itself through its `DestroyRef`.
+- Add a spec with a throwing `settle`.
+
+**Status:** traced in our code and in Angular's source, not run.
+
+### 2. Should fix: a way back typed in autocomplete leaves `typing: 'typed'` behind
+**Where:** `libs/brain/autocomplete-next/src/lib/brn-autocomplete-store.ts:68-71`, with `model/brn-autocomplete-input.ts:65` and `:109-110` (item 1)
+
+**Hidden state:** "this edit was answered without a value change".
+
+**Steps**
+1. The autocomplete is controlled with value `''`, and the parent applies changes.
+2. The user types `a`. `typing` becomes `typed`, and `a` is emitted.
+3. Before a render, the user deletes it. `brnAutocompleteInputEdited` always proposes, so `''` is proposed. The awaited value is `a`, so `''` is now emitted.
+4. The parent ends on `''`. Its binding never changed, so no `value-changed` arrives. The outcome was `emitted`, so no `value-refused` arrives either. `typing` stays `typed`.
+5. Later, with no edit, popup close or clear in between, the parent sets `x` itself.
+
+**What happens:** `brnAutocompleteValueChanged` treats `x` as typed (cause `typed`, `typing: 'queried'`). With auto-highlight on, that can highlight the first match, and an open list resets its scroll.
+
+**What should happen:** `x` is treated as `requeried`.
+
+**Compared with main**
+- On main, step 3 was refused and `value-refused` reset `typing`. But the parent kept `a` although the user had deleted it, so the branch fixes the bigger bug.
+- The stale `typed` is already reachable on main with a parent that refuses the edit. The branch adds a second route.
+
+**Proposed form:** let the typed edit end after the owner's render, as an event of the autocomplete model. This fits the planned follow-up. If it waits, list it in the handoff.
+
+**Status:** traced through both models. The visible highlight effect is inferred, not run.
+
+### 3. Note: the handoff note does not match the code
+**Where:** `.agents/handoff/helper31-form-control.md`
+- It says `'reported'` "settles as taken". It settles as `equal`, and `brnFormControlTaken('equal')` is `false` (`model/brn-form-control-outcome.ts:9-11`). This matters because autocomplete is the named first user and would send `value-refused` for a silent equal value.
+- "Open" says autocomplete does not propose a way back. That holds for clear, Escape and picking an item (`state.value` checks), but not for typing (finding 2).
+- "Open" leaves out other libraries that build on the rendered value:
+- Standalone checkbox, switch and toggle propose `!rendered`. Two presses before a render give `emitted`, then `repeated`, and end on "on".
+- Pagination skips `page === context.page`, and "next" twice gives one step (`brn-pagination-update.ts:32`, `:127`).
+- Calendar selects from `context.selection` (`brn-calendar-day-steps.ts:99`).
+- Radio-group does not compare first, so its way back now works.
+
+### 4. Note: `repeated` is silent on `valueChange` but not always on the details output
+**Steps:** controlled checkbox group, click `x` twice before a render.
+- The second click finds the governed value still `false`, so the member announces again. `valueChangeDetails` fires twice, `valueChange` once.
+- The slider does the same: `brnSliderAsked` compares with the rendered value and emits its own details before the control answers `repeated` (`brn-slider-ask.ts:24`, `brn-slider-runner.ts:63-79`).
+- A standalone control stays silent on both.
+
+On main both outputs fired twice, so the two now disagree. Either document that details may announce an attempt that turns out to be `repeated`, or solve it with the planned latest value on `BrnFormControlRef`.
+
+### 5. Note: groups answer `refused` where the documented outcome is `equal`
+**Where:** `brn-checkbox-group-steps.ts:40-42` with `brn-checkbox-group-program.ts:119-121`, and `brn-toggle-group-update.ts:24-27` with `brn-toggle-group.ts:194-196`
+
+**Steps:** two checkboxes with the same value in an uncontrolled group. The second is toggled from a listener of the first and waits. When its turn comes the value is already there, and it is told `refused`.
+
+No library acts differently on the two today. Proposed form: carry the outcome on the `refuse-member` and `settle-item` commands.
+
+### 6. Note: the region-focus runner ignores the command type
+**Where:** `brn-form-control-regions.ts:44-46`. `run` always sends `focus-lost`. This is correct with the single command today, but a second command would silently do the same. Use a `switch` over `command.type`.
+
+## Already on origin/main (not caused here)
+- **Lost member change:** two group members changed before one render lose the first change. The branch names this in a "known gap" spec.
+- **Rendered-value comparison:** slider, input-otp, pagination, calendar and the toggling controls compare with, or build on, the rendered value.
+- **Slider drag back:** dragging back to the rendered value before a render is skipped, so release still commits the last emitted value.
+- **Input-otp:** it keeps its `awaiting` proposal after a parent refuses, because only `value-changed` clears it. A later parent write of the same code would report completion.
+- **Queued events:** `brnProgram` drops queued events when a command throws.
+
+## Checked and found sound (traced by reading)
+- **Several proposals before a render:** `b, b` gives `emitted, repeated`. `b, a` emits both and ends the wait. `b, a, b` waits under the new id, and the late render event of the first change is ignored.
+- **Refusing parent:** Angular's `afterNextRender` marks the control's view for refresh and schedules a tick, so the wait ends even when the parent changes nothing. The hooks run only after all dirty views are refreshed, so a parent that applies the change in the same tick answers first.
+- **End of the wait:** the value input, a form write, `setValue`, and switching to uncontrolled or to a form all end it.
+- **Forms:** `form`, `input-and-form` and `self` owners take the value themselves and never wait.
+- **Cancel:** a cancel settles `refused` and keeps the awaited value of the earlier change.
+- **Governed members:** a member compares with its governor's value and emits only on `emitted`, together with its group. The checkbox group keeps its parent-cycle memory on `repeated`. Base UI also calls both handlers for one click (`CheckboxRoot.tsx:228`, `:247`).
+- **Destroyed in a listener:** the outcome is `emitted`, no render hook is registered, queued proposals settle `refused`, and later ones are `refused`.
+- **Slider:** the pointerdown-then-touchstart pair keeps the same gesture and its applied value, so a touch still commits. Keyboard and input commits follow `emitted` only, consistent with Base UI's `applied` check.
+- **Input-otp and combobox:** `repeated` counts as taken. OTP completes once. Combobox and select use `'announced'` and never get `repeated`.
+- **Date-picker:** there is only a model here. It passes `settle` through and calls it nowhere.
+- **Focus scope:** `'host'` behaves as on main. Moves between registered elements, removal of the focused one, and focus held by a popup are handled. No library registers a region yet.
+- **No changes needed:** input, field and questionnaire have no caller of the changed `settle` API. I did not trace them further. No boolean `settle` call is left in `libs` or `apps`.
+
+## Checklist
+1. **Stored state outside the model:** no mutable fields, timers or containers. State that can go stale: findings 1 and 2.
+2. **Re-derived modes:** none found.
+3. **Untrue events:** none found. `owner-render-passed` is sent only by the hook that waited, and is not an outside event.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none missing. Rows exist for awaited, awaited+announcing and awaited+queued, and the region table covers both scopes. No `default:` and no optional state field. The throw path in finding 1 is not covered.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** no baseline or allowlist change, and no suppression in the diff. The only tools change adds `BrnFormControlOutcome` to `shared-vocabulary.json`. The `taken: false` test cases became `refused`, with new `repeated` and `equal` cases beside them.
+
+## Not verified
+- The ratchet report itself, because commands were off limits.
+- The visible effects in findings 1 and 2.
+- How often two input events really land before one render in a browser.
+```
