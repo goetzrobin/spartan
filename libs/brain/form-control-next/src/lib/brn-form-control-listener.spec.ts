@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, type ComponentRef, inject, signal, ViewContainerRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { BrnFormControl } from './brn-form-control';
 import {
 	BRN_FORM_CONTROL,
@@ -24,6 +26,7 @@ class TestLog implements BrnFormControlGovernor<string> {
 	}
 
 	public valueChanged(value: string, source: BrnFormControlValueSource): void {
+		if (value === 'unshowable') throw new Error('label failed');
 		this.entries.push(`heard ${value} ${source}`);
 	}
 
@@ -64,10 +67,10 @@ class TestTold {
 
 @Component({
 	selector: 'brn-test-form',
-	imports: [TestTold, ReactiveFormsModule],
+	imports: [TestTold, ReactiveFormsModule, BrnFieldImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<brn-test-told [formControl]="form" />
+		<div brnField data-testid="field"><brn-test-told [formControl]="form" /></div>
 	`,
 })
 class TestForm {
@@ -91,8 +94,8 @@ function driven({ control, accessor, entries }: TestTold) {
 async function renderForm() {
 	const fixture = TestBed.createComponent(TestForm);
 	await fixture.whenStable();
-	const told = driven(fixture.debugElement.children[0]?.componentInstance as TestTold);
-	return { ...told, form: fixture.componentInstance.form };
+	const told = driven(fixture.debugElement.query(By.directive(TestTold)).componentInstance as TestTold);
+	return { ...told, form: fixture.componentInstance.form, rendered: () => fixture.whenStable() };
 }
 
 function renderTold(): ReturnType<typeof driven> & { readonly told: ComponentRef<TestTold> } {
@@ -212,6 +215,21 @@ describe('BrnFormControl while its form handles a change', () => {
 		expect(control.value()).toBe('b');
 	});
 
+	it('announces the change that waits after a value of the form that cannot be compared', () => {
+		const { accessor, control, entries, propose } = renderTold();
+		accessor.registerOnChange((value: string) => {
+			if (value === 'b') accessor.writeValue('incomparable');
+		});
+		accessor.valueChangeDetails.subscribe(({ value }) => {
+			if (value === 'b') propose('c');
+		});
+		expect(() => {
+			propose('b');
+		}).toThrow('comparison failed');
+		expect(entries.slice(3)).toEqual(['emitted c at c', 'c emitted', 'heard c proposed']);
+		expect(control.value()).toBe('c');
+	});
+
 	it('finishes a change although the one that waits cannot be compared', () => {
 		const { accessor, control, entries, propose } = renderTold();
 		accessor.registerOnChange(() => undefined);
@@ -257,6 +275,24 @@ describe('BrnFormControl while its form handles a change', () => {
 		});
 		propose('b');
 		expect(entries).toEqual(['b destroyed']);
+	});
+});
+
+describe('BrnFormControl when its governor cannot show a value', () => {
+	it('still reports the next value to its field', async () => {
+		const { form, rendered } = await renderForm();
+		const field = document.querySelector('[data-testid="field"]');
+		form.setValue('');
+		await rendered();
+		expect(field).not.toHaveAttribute('data-filled');
+		expect(() => {
+			form.setValue('unshowable');
+		}).toThrow('label failed');
+		await rendered();
+		expect(field).toHaveAttribute('data-filled');
+		form.setValue('');
+		await rendered();
+		expect(field).not.toHaveAttribute('data-filled');
 	});
 });
 
