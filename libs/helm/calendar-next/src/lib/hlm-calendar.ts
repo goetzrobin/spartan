@@ -58,6 +58,7 @@ import {
 				'preserveTime',
 				'homeEndScope',
 				'tabStop',
+				'monthPickFocus',
 				'minSelected',
 				'maxSelected',
 				'excludeDisabled',
@@ -118,7 +119,7 @@ import {
 					</div>
 				</div>
 			}
-			@for (month of _shownMonths(); track _root.monthKey(month)) {
+			@for (month of _shownMonths(); track $index) {
 				<div [class]="_class().month">
 					<ng-container [ngTemplateOutlet]="navLayout() === 'around' && $first ? previous : null" />
 					<div [class]="_class().caption">
