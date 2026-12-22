@@ -1,0 +1,121 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
+import { userEvent } from 'vitest/browser';
+import { BrnNavigationMenuImports } from '../index';
+import { find, get, settle } from './brn-navigation-menu-testing.test';
+
+const inner = (extra = '') => `
+	<div brnNavigationMenu ${extra}>
+		<ul brnNavigationMenuList style="list-style: none">
+			<li brnNavigationMenuItem value="one">
+				<button brnNavigationMenuTrigger data-testid="trigger">One</button>
+				<ng-template brnNavigationMenuContent><div data-testid="content" style="padding: 8px"><button data-testid="button">Button</button></div></ng-template>
+			</li>
+		</ul>
+		<brn-navigation-menu-viewport />
+	</div>`;
+
+@Component({
+	imports: [BrnNavigationMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<nav brnNavigationMenu>
+			<ul brnNavigationMenuList style="list-style: none">
+				<li brnNavigationMenuItem value="outer">
+					<button brnNavigationMenuTrigger data-testid="outer-trigger">Outer</button>
+					<ng-template brnNavigationMenuContent>
+						<div data-testid="outer-content" style="width: 300px">${inner()}</div>
+					</ng-template>
+				</li>
+			</ul>
+			<div *brnNavigationMenuPortal brnNavigationMenuPopup><brn-navigation-menu-viewport /></div>
+		</nav>
+	`,
+})
+class Nested {}
+
+@Component({
+	imports: [BrnNavigationMenuImports, BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover>
+			<button brnPopoverTrigger data-testid="popover-trigger">Open</button>
+			<div *brnPopoverPortal brnPopoverPopup data-testid="popover">${inner()}</div>
+		</div>
+	`,
+})
+class InPopover {}
+
+@Component({
+	imports: [BrnNavigationMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<button data-testid="before">Before</button>
+		${inner('defaultValue="one"')}
+		<p data-testid="elsewhere" style="position: fixed; right: 0; bottom: 0">Elsewhere</p>
+	`,
+})
+class Root {}
+
+describe('BrnNavigationMenu, an inline menu and the keys, presses and pointer moves on it', () => {
+	let fixture: ComponentFixture<unknown>;
+	const click = async (id: string) => {
+		await userEvent.click(get(id));
+		await settle(fixture, 100);
+	};
+	const key = async (keys: string) => {
+		await userEvent.keyboard(keys);
+		await settle(fixture, 150);
+	};
+	const start = async (host: new () => unknown) => {
+		fixture = TestBed.createComponent(host);
+		await settle(fixture);
+	};
+	afterEach(async () => {
+		await userEvent.unhover(document.body);
+		fixture.destroy();
+	});
+
+	it('Escape in an inline menu that opened after the menu around it closes the outer menu', async () => {
+		await start(Nested);
+		await click('outer-trigger');
+		await click('trigger');
+		expect(find('content')).not.toBeNull();
+		await key('{Escape}');
+		expect(find('outer-content')).toBeNull();
+	});
+	it('Escape in an inline menu that opened in a popover closes the popover', async () => {
+		await start(InPopover);
+		await click('popover-trigger');
+		await click('trigger');
+		expect(find('content')).not.toBeNull();
+		await key('{Escape}');
+		expect(find('popover')).toBeNull();
+	});
+	it('Shift+Tab from the open trigger moves on and keeps the menu open', async () => {
+		await start(Root);
+		get('trigger').focus();
+		await key('{Shift>}{Tab}{/Shift}');
+		expect([find('content') !== null, document.activeElement?.getAttribute('data-testid')]).toEqual([true, 'before']);
+	});
+	it('a press on the open trigger keeps the menu open', async () => {
+		await start(Root);
+		await click('trigger');
+		expect(find('content')).not.toBeNull();
+	});
+	it('the pointer leaving the trigger keeps the menu open', async () => {
+		await start(Root);
+		await userEvent.hover(get('trigger'));
+		await settle(fixture, 100);
+		await userEvent.hover(get('elsewhere'));
+		await settle(fixture, 400);
+		expect(find('content')).not.toBeNull();
+	});
+	it('Tab from the open trigger reaches a plain button in the content', async () => {
+		await start(Root);
+		get('trigger').focus();
+		await key('{Tab}');
+		expect(document.activeElement?.getAttribute('data-testid')).toBe('button');
+	});
+});

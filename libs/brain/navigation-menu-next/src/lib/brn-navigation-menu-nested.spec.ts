@@ -380,35 +380,42 @@ describe('BrnNavigationMenu with an inline nested menu', () => {
 		expect(find('popup-1')).not.toBeNull();
 	});
 
-	it('opens and closes the nested content with presses on the nested triggers [nav-94, old-nav-20]', async () => {
-		host.nestedDefault.set(null);
-		await settle(fixture);
-		await click('trigger-1');
-		expect(expanded('nested-trigger-1')).toBe('false');
-		await click('nested-trigger-1');
-		expect(find('nested-popup-1')).not.toBeNull();
-		expect(expanded('nested-trigger-1')).toBe('true');
-		await click('nested-trigger-2');
-		expect(find('nested-popup-2')).not.toBeNull();
-		expect(expanded('nested-trigger-1')).toBe('false');
-		await click('nested-trigger-2');
-		expect(find('nested-popup-2')).toBeNull();
-		expect(find('popup-1')).not.toBeNull();
-	});
+	it.each([
+		{ start: 'the default item', value: 'nested-item-1' },
+		{ start: 'nothing', value: null },
+	])(
+		'a press on a nested trigger opens its content, a second one keeps it, from $start [nav-94, old-nav-20]',
+		async ({ value }) => {
+			host.nestedDefault.set(value);
+			await settle(fixture);
+			await click('trigger-1');
+			expect(expanded('nested-trigger-1')).toBe(String(value !== null));
+			if (value === null) await click('nested-trigger-1');
+			expect(find('nested-popup-1')).not.toBeNull();
+			expect(expanded('nested-trigger-1')).toBe('true');
+			for (const press of ['first', 'second']) {
+				await click('nested-trigger-2');
+				expect([press, expanded('nested-trigger-2'), expanded('nested-trigger-1')]).toEqual([press, 'true', 'false']);
+				expect(find('nested-popup-2')).not.toBeNull();
+				expect(find('nested-popup-1')).toBeNull();
+			}
+			expect(find('popup-1')).not.toBeNull();
+		},
+	);
 
 	for (const falsy of [0, '', false]) {
 		it(`treats the falsy value ${JSON.stringify(falsy)} as open for nested trigger presses [nav-96]`, async () => {
-			host.nestedDefault.set(null);
+			host.nestedDefault.set(falsy);
 			host.nestedItemValue.set(falsy);
 			await settle(fixture);
 			await click('trigger-1');
+			expect(expanded('nested-trigger-1')).toBe('true');
+			expect(find('nested-popup-1')).not.toBeNull();
+			host.nestedValues.length = 0;
 			await click('nested-trigger-1');
 			expect(expanded('nested-trigger-1')).toBe('true');
 			expect(find('nested-popup-1')).not.toBeNull();
-			expect(host.nestedValues).toEqual([falsy]);
-			await click('nested-trigger-1');
-			expect(expanded('nested-trigger-1')).toBe('false');
-			expect(host.nestedValues).toEqual([falsy, null]);
+			expect(host.nestedValues).toEqual([]);
 		});
 	}
 

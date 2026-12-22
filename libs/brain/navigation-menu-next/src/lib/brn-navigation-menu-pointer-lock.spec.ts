@@ -425,12 +425,10 @@ describe('BrnNavigationMenu pointer lock on the way to the popup', () => {
 			expect(get('nested-list').style.pointerEvents).toBe('');
 			expect(get('nested-trigger-1').getAttribute('aria-expanded')).toBe('true');
 			expect(find('nested-popup-1')).not.toBeNull();
-			vi.advanceTimersByTime(CLOSE_DELAY - 1);
+			vi.advanceTimersByTime(CLOSE_DELAY * 4);
 			await settle(fixture);
 			expect(get('nested-trigger-1').getAttribute('aria-expanded')).toBe('true');
-			vi.advanceTimersByTime(1);
-			await settle(fixture);
-			expect(get('nested-trigger-1').getAttribute('aria-expanded')).toBe('false');
+			expect(find('nested-popup-1')).not.toBeNull();
 		});
 
 		it('keeps inline safePolygon pointer events when returning to the original trigger before traversing again [nav-91]', async () => {
