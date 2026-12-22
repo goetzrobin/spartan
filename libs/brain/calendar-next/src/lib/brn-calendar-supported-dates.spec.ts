@@ -153,6 +153,10 @@ describe('the months of a date adapter with a first and a last date', () => {
 		const secondOfNext = hijri.add(FIRST, { months: 1, days: 1 });
 		expect(reached(secondOfNext, 'PageUp', { dayOfWeek: [5, 6] })).toBe('1924-08-03');
 		expect(reached(secondOfNext, 'PageUp', { before: secondOfNext })).toBe(iso(secondOfNext));
+		expect(reached(utc(2026, 12, 10), 'PageDown', { after: utc(2026, 12, 22) })).toBe('2026-12-22');
+		expect(reached(utc(2026, 12, 25), 'PageUp', { before: utc(2026, 12, 22) })).toBe('2026-12-22');
+		const longClosed = { from: utc(1927, 1, 1), to: utc(1950, 12, 31) };
+		expect(reached(utc(1951, 1, 10), 'PageUp', longClosed)).toBe('1951-01-01');
 		const inside = hijri.add(FIRST, { days: 14 });
 		expect(reached(inside, 'PageUp', { before: hijri.add(inside, { days: 3 }) })).toBe('none');
 		expect(reached(secondOfNext, 'PageUp', { dayOfWeek: [5, 6] }, hijri.add(FIRST, { days: 1 }))).toBe('none');

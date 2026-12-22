@@ -63,7 +63,7 @@ function endedAt<D>(
 	const limit = step < 0 ? brnCalendarEarliest(context) : brnCalendarLatest(context);
 	const ends = limit !== null && brnCalendarSameDay(dates, limit, end);
 	if (!missed && (!ends || brnCalendarResolve(context, target, step) !== null)) return target;
-	const inward = brnCalendarResolve(context, brnCalendarShiftDays(dates, end, step), step);
+	const inward = brnCalendarResolve(context, missed ? end : target, step < 0 ? 1 : -1);
 	return inward !== null && brnCalendarCompareDays(dates, inward, from) * step > 0 ? inward : from;
 }
 
