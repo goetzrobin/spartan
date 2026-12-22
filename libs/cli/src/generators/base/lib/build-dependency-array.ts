@@ -1,8 +1,10 @@
 import { type Tree } from '@nx/devkit';
-import { major } from 'semver';
+import { coerce, major } from 'semver';
+import { REWRITE_MAJOR } from '../../../utils/applied-migrations';
 import { getCliPackageVersion, getInstalledPackageVersion } from '../../../utils/version-utils';
 import type { HlmBaseGeneratorSchema } from '../schema';
-import { CN_VERSION, NG_ICONS_VERSION, TW_ANIMATE_CSS } from '../versions';
+import { CN_VERSION, FLOATING_UI_VERSION, NG_ICONS_VERSION, TW_ANIMATE_CSS } from '../versions';
+import { FLOATING_UI, HELM_WITH_FLOATING_UI } from './floating-ui';
 
 export function buildDependencyArray(tree: Tree, options: HlmBaseGeneratorSchema, cdkVersion: string) {
 	let dependencies: Record<string, string> = {
@@ -30,6 +32,11 @@ export function buildDependencyArray(tree: Tree, options: HlmBaseGeneratorSchema
 	if (options.name === 'icon' || options.name === 'spinner') {
 		dependencies['@ng-icons/core'] = NG_ICONS_VERSION;
 		dependencies['@ng-icons/lucide'] = NG_ICONS_VERSION;
+	}
+
+	const brainMajor = coerce(dependencies['@spartan-ng/brain'])?.major ?? 0;
+	if (brainMajor >= REWRITE_MAJOR && HELM_WITH_FLOATING_UI.includes(options.name)) {
+		dependencies[FLOATING_UI] = FLOATING_UI_VERSION;
 	}
 	return dependencies;
 }

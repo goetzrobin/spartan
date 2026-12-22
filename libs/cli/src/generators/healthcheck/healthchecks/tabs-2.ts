@@ -13,6 +13,7 @@ import {
 import { bindsInput, lineOf, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
 import { templateTextsOf } from '../utils/template-text';
 import { elementsOf, type TemplateAncestor } from '../utils/template-tree';
+import { replaceableFiles, scanHelmCopies } from './helm-copies';
 import {
 	resolveTabsWrappers,
 	TABS_FOCUS_INPUT,
@@ -206,9 +207,9 @@ function addWrappers(all: TabsSelectors, own: TabsSelectors, wrappers: TabsWrapp
  * A component or directive that applies the tabs or their list through `hostDirectives` counts as that part
  * wherever its selector is used. It is reported when it exposes the mode 2.0 does not have, or hides the
  * input of the list. A helm copy the `Helm copies` check owns is neither rewritten nor reported, and
- * counts as the 2.0 copy: the CLI replaces it.
+ * counts as the 2.0 copy: the CLI replaces it. So does a file in `replaced`, see `replacedHelmCopies`.
  */
-export function scanTabs(tree: Tree, always = false): TabsScan {
+export function scanTabs(tree: Tree, always = false, replaced: ReadonlySet<string> = new Set()): TabsScan {
 	const released = isRewriteReleased(tree);
 	if (released && !always && isRewriteSettled(tree, REWRITE.migration)) {
 		return { visit: 'applied', files: [], wrappers: [] };
@@ -216,7 +217,7 @@ export function scanTabs(tree: Tree, always = false): TabsScan {
 	const owned = ownedHelmCopies(tree);
 	const sources: { file: string; text: string }[] = [];
 	visitNotIgnoredFiles(tree, '/', (file) => {
-		if ((!file.endsWith('.ts') && !file.endsWith('.html')) || owned(file)) return;
+		if ((!file.endsWith('.ts') && !file.endsWith('.html')) || owned(file) || replaced.has(file)) return;
 		const text = tree.read(file, 'utf-8');
 		if (text) sources.push({ file, text });
 	});
@@ -250,8 +251,12 @@ export function scanTabs(tree: Tree, always = false): TabsScan {
  * Moves the activation mode of every tabs to its list, and records the rewrite as applied unless
  * something needs a manual step. Returns the files it changed and the reports of what is left.
  */
-export function migrateTabsActivation(tree: Tree, always = false): { changed: string[]; reports: string[] } {
-	const { visit, files, wrappers } = scanTabs(tree, always);
+export function migrateTabsActivation(
+	tree: Tree,
+	always = false,
+	replaced: ReadonlySet<string> = new Set(),
+): { changed: string[]; reports: string[] } {
+	const { visit, files, wrappers } = scanTabs(tree, always, replaced);
 	const changed: string[] = [];
 	const reports = wrappers.map(describeTabsWrapper);
 	for (const { file, contents, findings } of files) {
@@ -266,10 +271,20 @@ export function migrateTabsActivation(tree: Tree, always = false): { changed: st
 	return { changed, reports };
 }
 
+/**
+ * The 1.x helm copies that the `Helm copies` check replaces in the same run, though components.json does not
+ * record them. Read as they are, a 1.x list hides the input this check writes, and its usages wait for a second run.
+ */
+async function replacedHelmCopies(tree: Tree, importAlias: string): Promise<ReadonlySet<string>> {
+	const libraries = (await scanHelmCopies(tree, importAlias)) ?? [];
+	return new Set(libraries.flatMap(replaceableFiles).map(({ path }) => path));
+}
+
 export const tabs2Healthcheck: Healthcheck = {
 	name: 'Tabs activation mode',
-	detect(tree, failure, skip) {
-		const { visit, files, wrappers } = scanTabs(tree);
+	async detect(tree, failure, skip, { importAlias }) {
+		const replaced = await replacedHelmCopies(tree, importAlias);
+		const { visit, files, wrappers } = scanTabs(tree, false, replaced);
 		for (const { file, findings } of files) {
 			for (const finding of findings) {
 				if (finding.edits === null) failure(describeTabsChoice(file, finding), HealthcheckSeverity.Error, false);
@@ -281,8 +296,8 @@ export const tabs2Healthcheck: Healthcheck = {
 		else if (visit === 'applied') skip(REWRITE_APPLIED_REASON);
 		else settleRewrite(tree, REWRITE, files.length + wrappers.length);
 	},
-	fix(tree) {
-		migrateTabsActivation(tree);
+	async fix(tree, { importAlias }) {
+		migrateTabsActivation(tree, false, await replacedHelmCopies(tree, importAlias));
 		return true;
 	},
 	prompt:

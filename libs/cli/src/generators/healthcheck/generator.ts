@@ -23,6 +23,7 @@ import { dataState2Healthcheck } from './healthchecks/data-state-2';
 import { dialogRefHealthcheck } from './healthchecks/dialog-ref';
 import { dialogRoleHealthcheck } from './healthchecks/dialog-role';
 import { field2Healthcheck } from './healthchecks/field-2';
+import { floatingUiHealthcheck } from './healthchecks/floating-ui';
 import { helmCopiesHealthcheck } from './healthchecks/helm-copies';
 import { helmImportsHealthcheck } from './healthchecks/helm-imports';
 import { hlmImportHealthcheck } from './healthchecks/hlm';
@@ -52,13 +53,16 @@ import { tabs2Healthcheck } from './healthchecks/tabs-2';
 import { versionHealthcheck } from './healthchecks/version';
 import type { HealthcheckGeneratorSchema } from './schema';
 import { jsonReport, printReport } from './utils/reporter';
+import { isRewriteReleased } from './utils/rewrite-files';
 import { runHealthcheck } from './utils/runner';
+import { upgradeMessage } from './utils/upgrade-message';
 
 export async function healthcheckGenerator(tree: Tree, options: HealthcheckGeneratorSchema & { angularCli?: boolean }) {
 	logger.info('Running healthchecks...');
 
 	const healthchecks: Healthcheck[] = [
 		versionHealthcheck,
+		floatingUiHealthcheck,
 		brainImportsHealthcheck,
 		coreImportsHealthcheck,
 		helmIconHealthcheck,
@@ -111,6 +115,7 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 	const reports: HealthcheckReport[] = [];
 	const fixed = new Set<string>();
 
+	const startedReleased = isRewriteReleased(tree);
 	const importAlias = await getImportAlias(tree, options.angularCli);
 
 	for (const healthcheck of healthchecks) {
@@ -137,6 +142,13 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		if (fix && (await report.healthcheck.fix(tree, { angularCli: options.angularCli, importAlias }))) {
 			fixed.add(report.name);
 		}
+	}
+
+	if (!startedReleased && isRewriteReleased(tree)) {
+		const message = upgradeMessage(options.angularCli ?? false);
+		const dependencies = reports.find(({ healthcheck }) => healthcheck === versionHealthcheck);
+		if (dependencies) dependencies.reason = message;
+		logger.warn(message);
 	}
 
 	if (options.json) {
