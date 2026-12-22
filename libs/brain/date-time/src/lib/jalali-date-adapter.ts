@@ -1,3 +1,4 @@
+import { brnIsoDay } from '@spartan-ng/brain/core/pure';
 import type { BrnDateAdapter, BrnDateUnits, BrnDuration } from './date-adapter';
 import { JalaliDate } from './jalali-date';
 import { PersianDate } from './persian-date';
@@ -99,6 +100,18 @@ export class BrnJalaliDateAdapter implements BrnDateAdapter<JalaliDate> {
 
 	getMonth(date: JalaliDate): number {
 		return date.month - 1;
+	}
+	monthsInYear(_date: JalaliDate): number {
+		return 12;
+	}
+
+	getIsoDay(date: JalaliDate): string | null {
+		if (Number.isNaN(date.valueOf())) return null;
+		return brnIsoDay(...PersianDate.jalaliToGregorian(date.year, date.month, date.day));
+	}
+
+	supportedDates(): null {
+		return null;
 	}
 
 	getDate(date: JalaliDate): number {

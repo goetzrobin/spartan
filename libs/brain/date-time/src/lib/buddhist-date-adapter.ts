@@ -5,7 +5,7 @@ import { type BrnDateAdapter, BrnDateAdapterToken } from './date-adapter';
 import { BrnNativeDateAdapter } from './native-date-adapter';
 import { BrnZonedDateAdapter, provideDateAdapterInZone } from './zoned-date-adapter';
 
-export function brnBuddhistDateAdapter(civil: BrnDateAdapter<Date>): BrnDateAdapter<Date> {
+export function brnBuddhistDateAdapter(civil: BrnDateAdapter<Date>): Required<BrnDateAdapter<Date>> {
 	return new BrnCalendarSystemDateAdapter(civil, brnBuddhistCalendar);
 }
 
