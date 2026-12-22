@@ -145,7 +145,8 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
 14. sel-352, sel-353 (same gap as menu-112): `api.close()` on a controlled popover whose parent declined the
     open reports nothing, because `program-close` is dropped while closed (`model/brn-popover-closed.ts`).
     Tell the lead whether the owed close reports of round 6 cover it.
-15. For the required `press` on `item-press`: `brn-select-item.ts` has two senders, `onClick` and `onKeyDown`.
+15. For the required `press` on `item-press`: `brn-select-item.ts` has three senders, `onClick`, `onKeyDown`
+    and `onMouseUp`.
 16. From helper33 (two red tests in its handoff on `claude/helper33-combobox`):
     - `owner-open` carries the trigger that opened (`BrnTriggerId | null`), as `program-open` does. Without
       it a combobox opened with ArrowDown takes the first registered cell. Design note to the lead first:
@@ -153,6 +154,12 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     - `_focusBeside` in `brn-popover-focus-mover.ts` treats a missing index (-1) as the start of the page, so
       Tab lands on the first tabbable element. Red test first.
     - Optional: one exported helper for "is the focus on the popup's edge" (`brn-popover-parts.ts`).
+17. sel-109, sel-110: `clicked()` in `model/brn-overlay-press.ts` takes every document click for the one that
+    ends the press, so the start of the press is lost. A drag release in a select inside an open popover that
+    dispatches a click on the item then also closes the parent popover. Tell a dispatched click from the
+    click of the press, or keep `released` until `press-end-elapsed`. Design note first, with table rows and
+    Base UI evidence. Check whether `claude/helper35-engine-users` already changes this code. Guard spec:
+    `brn-select-drag-in-popover.spec.ts` on helper32's branch.
 
 ## Gotchas
 
