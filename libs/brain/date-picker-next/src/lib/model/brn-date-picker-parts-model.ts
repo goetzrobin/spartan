@@ -5,27 +5,27 @@ import {
 	nextBrnRegistrations,
 } from '@spartan-ng/brain/core/pure';
 
-export interface BrnDatePickerPartsState<Field, Element> {
-	readonly inputs: BrnRegistrations<Field>;
-	readonly triggers: BrnRegistrations<Element>;
+export interface BrnDatePickerPartsState<Control, Element> {
+	readonly inputs: BrnRegistrations<Control>;
+	readonly triggers: BrnRegistrations<Control>;
 	readonly anchors: BrnRegistrations<Element>;
 	readonly values: BrnRegistrations<string>;
 }
 
-export type BrnDatePickerPart<Field, Element> =
-	| { readonly kind: 'input'; readonly item: Field }
-	| { readonly kind: 'trigger'; readonly item: Element }
+export type BrnDatePickerPart<Control, Element> =
+	| { readonly kind: 'input'; readonly item: Control }
+	| { readonly kind: 'trigger'; readonly item: Control }
 	| { readonly kind: 'anchor'; readonly item: Element }
 	| { readonly kind: 'value'; readonly item: string };
 
-export type BrnDatePickerPartsEvent<Field, Element> =
-	| { readonly type: 'part-attached'; readonly part: BrnDatePickerPart<Field, Element> }
-	| { readonly type: 'part-detached'; readonly part: BrnDatePickerPart<Field, Element> };
+export type BrnDatePickerPartsEvent<Control, Element> =
+	| { readonly type: 'part-attached'; readonly part: BrnDatePickerPart<Control, Element> }
+	| { readonly type: 'part-detached'; readonly part: BrnDatePickerPart<Control, Element> };
 
 export type BrnDatePickerPartsOutsideEvent = never;
 
-export interface BrnDatePickerPartsStep<Field, Element> {
-	readonly state: BrnDatePickerPartsState<Field, Element>;
+export interface BrnDatePickerPartsStep<Control, Element> {
+	readonly state: BrnDatePickerPartsState<Control, Element>;
 	readonly commands: readonly never[];
 	readonly result: null;
 }
@@ -45,11 +45,11 @@ function changed<Item>(
 	return nextBrnRegistrations(items, { type, item }).state;
 }
 
-function withPart<Field, Element>(
-	state: BrnDatePickerPartsState<Field, Element>,
-	part: BrnDatePickerPart<Field, Element>,
+function withPart<Control, Element>(
+	state: BrnDatePickerPartsState<Control, Element>,
+	part: BrnDatePickerPart<Control, Element>,
 	type: BrnRegistrationsEvent<unknown>['type'],
-): BrnDatePickerPartsState<Field, Element> {
+): BrnDatePickerPartsState<Control, Element> {
 	switch (part.kind) {
 		case 'input': {
 			return { ...state, inputs: changed(state.inputs, type, part.item) };
@@ -66,10 +66,10 @@ function withPart<Field, Element>(
 	}
 }
 
-export function nextBrnDatePickerParts<Field, Element>(
-	state: BrnDatePickerPartsState<Field, Element>,
-	event: BrnDatePickerPartsEvent<Field, Element>,
-): BrnDatePickerPartsStep<Field, Element> {
+export function nextBrnDatePickerParts<Control, Element>(
+	state: BrnDatePickerPartsState<Control, Element>,
+	event: BrnDatePickerPartsEvent<Control, Element>,
+): BrnDatePickerPartsStep<Control, Element> {
 	switch (event.type) {
 		case 'part-attached': {
 			return { state: withPart(state, event.part, 'registered'), commands: [], result: null };

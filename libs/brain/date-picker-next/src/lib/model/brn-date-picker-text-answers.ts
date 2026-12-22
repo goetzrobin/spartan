@@ -20,6 +20,13 @@ export function brnDatePickerAccepted<Value, Cause>(
 	return { state, commands, result: { decision: 'accepted', request } };
 }
 
+export function brnDatePickerAwaited<Value, Cause>(
+	text: string,
+	focused: boolean,
+): BrnDatePickerTextStep<Value, Cause> {
+	return brnDatePickerAccepted({ kind: 'awaiting-owner', text, focused }, [{ type: 'await-owner' }]);
+}
+
 function resting(focused: boolean): BrnDatePickerTextState {
 	return focused ? { kind: 'focused' } : { kind: 'showing' };
 }
@@ -61,9 +68,9 @@ export function brnDatePickerSettled<Value, Cause>(
 			return brnDatePickerIgnored(state);
 		}
 		case 'proposing': {
-			if (taken) return brnDatePickerAccepted({ ...state, kind: 'awaiting-owner' }, [{ type: 'await-owner' }]);
+			if (taken) return brnDatePickerAwaited(state.text, state.focused);
 			return brnDatePickerAccepted(
-				state.focused && value !== null ? { kind: 'editing', text: state.text } : answered(state, value),
+				state.focused && value !== null ? { kind: 'editing', text: state.text, asked: true } : answered(state, value),
 			);
 		}
 	}

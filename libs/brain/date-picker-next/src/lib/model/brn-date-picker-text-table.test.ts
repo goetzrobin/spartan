@@ -44,7 +44,8 @@ const picked = { type: 'date-picked' } as const;
 export const BRN_DATE_PICKER_TEXT_STARTS = {
 	showing: { kind: 'showing' },
 	focused: { kind: 'focused' },
-	editing: { kind: 'editing', text: 'june' },
+	editing: { kind: 'editing', text: 'june', asked: false },
+	'editing/asked': { kind: 'editing', text: 'june', asked: true },
 	proposing: { kind: 'proposing', text: 'nope', focused: false },
 	'proposing/focused': { kind: 'proposing', text: 'nope', focused: true },
 	'awaiting-owner': { kind: 'awaiting-owner', text: 'nope', focused: false },
@@ -57,7 +58,7 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 	'input-focused': { event: { type: 'input-focused' }, context: {} },
 	'input-focused/read-only': { event: { type: 'input-focused' }, context: { readOnly: true } },
 	'hidden-input-focused': { event: { type: 'hidden-input-focused' }, context: {} },
-	'control-disabled': { event: { type: 'control-disabled' }, context: { disabled: true } },
+	'field-disabled': { event: { type: 'field-disabled' }, context: { disabled: true } },
 	'input-edited': { event: { type: 'input-edited', text: 'jun' }, context: {} },
 	'input-edited/disabled': { event: { type: 'input-edited', text: 'jun' }, context: { disabled: true } },
 	'input-edited/read-only': { event: { type: 'input-edited', text: 'jun' }, context: { readOnly: true } },
@@ -77,6 +78,23 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 		event: { type: 'arrow-down-pressed', cause: 'down' },
 		context: { parse: () => ({ kind: 'invalid' }) },
 	},
+	'arrow-down-pressed/invalid-over-a-value': {
+		event: { type: 'arrow-down-pressed', cause: 'down' },
+		context: { ...mayHeld, parse: () => ({ kind: 'invalid' }) },
+	},
+	'arrow-down-pressed/empty': {
+		event: { type: 'arrow-down-pressed', cause: 'down' },
+		context: { parse: () => ({ kind: 'empty' }) },
+	},
+	'arrow-down-pressed/empty-over-a-value': {
+		event: { type: 'arrow-down-pressed', cause: 'down' },
+		context: { ...mayHeld, parse: () => ({ kind: 'empty' }) },
+	},
+	'arrow-down-pressed/out-of-range': {
+		event: { type: 'arrow-down-pressed', cause: 'down' },
+		context: { inRange: () => false },
+	},
+	'arrow-down-pressed/disabled': { event: { type: 'arrow-down-pressed', cause: 'down' }, context: { disabled: true } },
 	'arrow-down-pressed/read-only': {
 		event: { type: 'arrow-down-pressed', cause: 'down' },
 		context: { readOnly: true },
@@ -169,7 +187,7 @@ export function textRowOf(state: State): string {
 			return state.kind;
 		}
 		case 'editing': {
-			return `editing "${state.text}"`;
+			return `editing${state.asked ? '/asked' : ''} "${state.text}"`;
 		}
 		case 'proposing':
 		case 'awaiting-owner':

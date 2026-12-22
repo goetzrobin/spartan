@@ -1,5 +1,6 @@
 import {
 	brnDatePickerAccepted,
+	brnDatePickerAwaited,
 	brnDatePickerIgnored,
 	brnDatePickerRenderPassed,
 	brnDatePickerReplaced,
@@ -44,7 +45,7 @@ function focusedInput<Value, Cause>(
 		}
 		case 'proposing':
 		case 'awaiting-owner': {
-			if (!locked) return brnDatePickerAccepted({ kind: 'editing', text: state.text });
+			if (!locked) return brnDatePickerAccepted({ kind: 'editing', text: state.text, asked: true });
 			return state.focused ? brnDatePickerIgnored(state) : brnDatePickerAccepted({ ...state, focused: true });
 		}
 		case 'rejected': {
@@ -66,7 +67,7 @@ function tried<Value>(
 	switch (parsed.kind) {
 		case 'empty':
 		case 'parsed': {
-			return { kind: 'editing', text };
+			return { kind: 'editing', text, asked: proposed };
 		}
 		case 'invalid': {
 			return { kind: proposed ? 'proposing' : 'rejected', text, focused: true };
@@ -133,6 +134,7 @@ function blurred<Value, Cause>(
 		}
 		case 'editing': {
 			const { text } = state;
+			if (state.asked) return brnDatePickerAwaited(text, false);
 			const commands = committed(brnDatePickerTyped(text, context), context, cause);
 			return brnDatePickerAccepted(
 				commands.length === 0 ? unproposed(text) : { kind: 'proposing', text, focused: false },
@@ -156,7 +158,9 @@ export function nextBrnDatePickerText<Value, Cause>(
 			return brnDatePickerAccepted(state, [{ type: 'focus-control' }]);
 		}
 		case 'input-edited': {
-			return locked ? brnDatePickerIgnored(state) : brnDatePickerAccepted({ kind: 'editing', text: event.text });
+			return locked
+				? brnDatePickerIgnored(state)
+				: brnDatePickerAccepted({ kind: 'editing', text: event.text, asked: false });
 		}
 		case 'input-pressed': {
 			return locked || !context.openOnClick
@@ -168,7 +172,7 @@ export function nextBrnDatePickerText<Value, Cause>(
 				? brnDatePickerIgnored(state)
 				: entered(state, context, event.cause, { kind: 'open', reason: 'list-navigation' });
 		}
-		case 'control-disabled': {
+		case 'field-disabled': {
 			return left(state);
 		}
 		case 'enter-pressed': {

@@ -183,6 +183,39 @@ describe('a typed text and a typed time', () => {
 		expect(form.value).toEqual(may);
 	});
 
+	it('drops a half typed text when only the field is disabled, and never commits it', async () => {
+		const off = signal(false);
+		const changed = vi.fn();
+		await render(
+			`<div brnDatePicker [defaultValue]="may" [parse]="parse" (valueChange)="changed($event)">
+				<input brnDatePickerInput aria-label="Date" [disabled]="off()" />
+			</div>`,
+			{ imports: datePickerImports, componentProperties: { may, parse, off, changed } },
+		);
+		await typed('15/0');
+		off.set(true);
+		await vi.waitFor(() => expect(field()).toBeDisabled());
+		await vi.waitFor(() => expect(field()).toHaveValue(may.toDateString()));
+		off.set(false);
+		await vi.waitFor(() => expect(field()).toBeEnabled());
+		field().focus();
+		await left();
+		expect(changed).not.toHaveBeenCalled();
+	});
+
+	it('asks a parent that refuses a typed date once when the down arrow opens the calendar', async () => {
+		const asked = vi.fn((details: BrnFormControlChangeDetails<Date | null>) => {
+			details.cancel();
+		});
+		await picker('[value]="may" (valueChangeDetails)="asked($event)"', { may, asked });
+		await typed('15/06/2024');
+		await userEvent.keyboard('{ArrowDown}');
+		await screen.findByTestId('popup');
+		await vi.waitFor(() => expect(field()).not.toHaveFocus());
+		await vi.waitFor(() => expect(field()).toHaveValue(may.toDateString()));
+		expect(asked).toHaveBeenCalledOnce();
+	});
+
 	it('stays invalid when the field is visited again, until the text changes', async () => {
 		await picker('');
 		await typed('nope');

@@ -44,7 +44,16 @@ import {
 } from './model/brn-date-picker-text-model';
 import { nextBrnDatePickerText } from './model/brn-date-picker-text-steps';
 
+export interface BrnDatePickerControlPart {
+	readonly element: HTMLElement;
+	disabled(): boolean;
+}
+
 export type BrnDatePickerTriggerRole = 'the-control' | 'beside-the-field';
+
+function usable(parts: readonly BrnDatePickerControlPart[]): BrnDatePickerControlPart | null {
+	return parts.filter((part) => !part.disabled()).at(-1) ?? null;
+}
 
 @Injectable()
 export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, BrnPopoverAnchorSource {
@@ -55,8 +64,8 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 	private readonly _injector = inject(Injector);
 	public readonly labelSource = inject(BrnIds).next('brn-date-picker-label-target-');
 	private readonly _parts = brnProgram<
-		BrnDatePickerPartsState<HTMLInputElement, HTMLElement>,
-		BrnDatePickerPartsEvent<HTMLInputElement, HTMLElement>,
+		BrnDatePickerPartsState<BrnDatePickerControlPart, HTMLElement>,
+		BrnDatePickerPartsEvent<BrnDatePickerControlPart, HTMLElement>,
 		never,
 		null
 	>({ initial: BRN_DATE_PICKER_NO_PARTS, update: nextBrnDatePickerParts, run: () => undefined });
@@ -112,8 +121,11 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 	public readonly displayText = computed(() => brnDatePickerText(BRN_DATE_PICKER_TEXT_INITIAL, this._context()));
 	public readonly placeholder = computed(() => this.control.value() === null);
 	public readonly valueIds = computed(() => brnRegistered(this._parts.state().values));
+	private readonly _usableField = computed(() => usable(brnRegistered(this._parts.state().inputs)));
+	private readonly _usable = computed(() => this._usableField() ?? usable(brnRegistered(this._parts.state().triggers)));
+	public readonly hasField = computed(() => brnRegistered(this._parts.state().inputs).length > 0);
 	public readonly triggerRole = computed<BrnDatePickerTriggerRole>(() =>
-		brnRegistered(this._parts.state().inputs).length > 0 ? 'beside-the-field' : 'the-control',
+		this._usableField() === null ? 'the-control' : 'beside-the-field',
 	);
 	public readonly locked = computed(() => brnDatePickerLocked(this._context()));
 	public readonly rejected = computed(() => brnDatePickerTextRejected(this.state()));
@@ -141,7 +153,7 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 		return outcome.kind === 'stepped' ? outcome.result.request : BRN_DATE_PICKER_NO_REQUEST;
 	}
 
-	public attach(part: BrnDatePickerPart<HTMLInputElement, HTMLElement>): () => void {
+	public attach(part: BrnDatePickerPart<BrnDatePickerControlPart, HTMLElement>): () => void {
 		this._parts.send({ type: 'part-attached', part });
 		return () => {
 			this._parts.send({ type: 'part-detached', part });
@@ -149,15 +161,30 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 	}
 
 	public focusTarget(): HTMLElement | null {
-		const { inputs, triggers } = untracked(this._parts.state);
-		return (
-			[...brnRegistered(triggers), ...brnRegistered(inputs)].filter((part) => !part.matches(':disabled')).at(-1) ?? null
-		);
+		return untracked(this._usable)?.element ?? null;
+	}
+
+	public takesLabel(element: HTMLElement): boolean {
+		return untracked(() => {
+			const { inputs, triggers } = this._parts.state();
+			const taker = this._usable() ?? brnRegistered(inputs).at(-1) ?? brnRegistered(triggers).at(-1);
+			return taker?.element === element;
+		});
+	}
+
+	public triggerPosition(element: HTMLElement): number {
+		return brnRegistered(this._parts.state().triggers).findIndex((part) => part.element === element);
 	}
 
 	public positioningAnchor(): BrnAnchor | null {
 		const { inputs, triggers, anchors } = this._parts.state();
-		return [...brnRegistered(triggers), ...brnRegistered(inputs), ...brnRegistered(anchors)].at(-1) ?? null;
+		const placed = brnRegistered(anchors).at(-1) ?? brnRegistered(inputs).at(-1)?.element;
+		if (placed !== undefined) return placed;
+		const popover = this.popover.api.state();
+		const active = popover.kind === 'open' || popover.kind === 'closing' ? popover.owner.trigger : null;
+		const opener = active === null ? null : this.popover.parts.triggerElement(active);
+		const own = brnRegistered(triggers);
+		return (own.find(({ element }) => element === opener) ?? own.at(-1))?.element ?? null;
 	}
 
 	public propose(
@@ -178,7 +205,7 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 	}
 
 	public disabledChanged(disabled: boolean): void {
-		if (disabled) this.send({ type: 'control-disabled' });
+		if (disabled) this.send({ type: 'field-disabled' });
 	}
 
 	public parses(): boolean {

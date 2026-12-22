@@ -128,6 +128,22 @@ describe('the place and the first day of the popup', () => {
 		await vi.waitFor(() => expect(left()).toBeCloseTo(20, 0));
 	});
 
+	it('is at the trigger that was pressed when there are two', async () => {
+		const other = parts.trigger.replace('left: 20px', 'left: 60px').replace('"trigger"', '"other"');
+		await opened(parts.trigger + other);
+		expect(screen.getByTestId('other').id).not.toBe(trigger().id);
+		await userEvent.click(trigger());
+		await screen.findByTestId('popup');
+		await vi.waitFor(() => expect(left()).toBeCloseTo(20, 0));
+	});
+
+	it('is at the text field when the trigger beside it is pressed', async () => {
+		await opened(parts.field + parts.trigger);
+		await userEvent.click(trigger());
+		await screen.findByTestId('popup');
+		await vi.waitFor(() => expect(left()).toBeCloseTo(60, 0));
+	});
+
 	it('focuses the typed day when the down arrow opens it over a text that is not committed', async () => {
 		await opened(parts.field);
 		await userEvent.click(field());

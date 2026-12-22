@@ -80,6 +80,7 @@ describe('a date picker in a blocked spartan form', () => {
 			`<form brnForm>
 				<div brnField><label brnFieldLabel>Day</label>
 					<div brnDatePicker required name="day">${inside}<brn-date-picker-inputs /></div>
+					<p brnFieldError>Choose a date.</p>
 				</div>
 				<button>Save</button>
 			</form>`,
@@ -91,6 +92,16 @@ describe('a date picker in a blocked spartan form', () => {
 	it('gives focus to the text field and not to the clear button', async () => {
 		await blocked(withField);
 		await vi.waitFor(() => expect(field()).toHaveFocus());
+	});
+
+	it('gives focus, the label and the error to the trigger when the text field is disabled', async () => {
+		await blocked(withField.replace('brnDatePickerInput ', 'brnDatePickerInput disabled '));
+		const button = screen.getByTestId('trigger');
+		await vi.waitFor(() => expect(button).toHaveFocus());
+		expect(button).toHaveAttribute('aria-invalid', 'true');
+		expect(button).toHaveAccessibleDescription('Choose a date.');
+		expect(screen.getByText<HTMLLabelElement>('Day').control).toBe(button);
+		expect(button.id).not.toBe(field().id);
 	});
 
 	it('gives focus to the trigger when there is no text field', async () => {

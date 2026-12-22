@@ -80,7 +80,10 @@ export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	private readonly _unregister = this._store.attach({ kind: 'trigger', item: this._element });
+	private readonly _unregister = this._store.attach({
+		kind: 'trigger',
+		item: { element: this._element, disabled: () => this.disabled() },
+	});
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,
 		disabled: () => this._disabled(),
@@ -93,14 +96,9 @@ export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
 	protected readonly _active = this._popover.isOpen;
 	private readonly _ownId = computed(() => {
 		const controlId = this._store.control.controlId();
-		switch (this._store.triggerRole()) {
-			case 'the-control': {
-				return toBrnTriggerId(this.id() ?? controlId);
-			}
-			case 'beside-the-field': {
-				return toBrnTriggerId(this.id() ?? `${controlId}-trigger`);
-			}
-		}
+		const position = this._store.triggerPosition(this._element);
+		const beside = position > 0 ? `${controlId}-trigger-${position + 1}` : `${controlId}-trigger`;
+		return toBrnTriggerId(this.id() ?? (position > 0 || this._store.hasField() ? beside : controlId));
 	});
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
 	private readonly _field = computed<BrnDatePickerTriggerField>(() => {
@@ -138,14 +136,16 @@ export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
+		const { labelSource } = this._store;
+		if (this._store.takesLabel(this._element)) {
+			this._labelable?.send({ type: 'control-id-unregistered', source: labelSource });
+		}
 		this._cell.unregister();
 		this._unregister();
-		if (this._store.triggerRole() !== 'the-control') return;
-		this._labelable?.send({ type: 'control-id-unregistered', source: this._store.labelSource });
 	}
 
 	private _labelled(): void {
-		if (this._store.triggerRole() !== 'the-control') return;
+		if (!this._store.takesLabel(this._element)) return;
 		this._labelable?.send({ type: 'control-id-registered', source: this._store.labelSource, id: this._ownId() });
 	}
 

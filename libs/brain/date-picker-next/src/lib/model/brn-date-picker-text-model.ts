@@ -5,7 +5,7 @@ import type { BrnPopoverOwnerOpenReason } from '@spartan-ng/brain/popover-next';
 export type BrnDatePickerTextState =
 	| { readonly kind: 'showing' }
 	| { readonly kind: 'focused' }
-	| { readonly kind: 'editing'; readonly text: string }
+	| { readonly kind: 'editing'; readonly text: string; readonly asked: boolean }
 	| { readonly kind: 'proposing'; readonly text: string; readonly focused: boolean }
 	| { readonly kind: 'awaiting-owner'; readonly text: string; readonly focused: boolean }
 	| { readonly kind: 'rejected'; readonly text: string; readonly focused: boolean };
@@ -18,7 +18,7 @@ export type BrnDatePickerOutOfRange = 'refuse' | 'accept';
 export type BrnDatePickerTextEvent<Cause> =
 	| { readonly type: 'input-focused' }
 	| { readonly type: 'hidden-input-focused' }
-	| { readonly type: 'control-disabled' }
+	| { readonly type: 'field-disabled' }
 	| { readonly type: 'input-edited'; readonly text: string }
 	| { readonly type: 'input-pressed' }
 	| { readonly type: 'arrow-down-pressed'; readonly cause: Cause }

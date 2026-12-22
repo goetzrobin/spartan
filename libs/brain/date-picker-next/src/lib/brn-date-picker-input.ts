@@ -7,8 +7,10 @@ import {
 	inject,
 	input,
 	isDevMode,
+	type OnChanges,
 	type OnDestroy,
 	type OnInit,
+	type SimpleChanges,
 } from '@angular/core';
 import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import { BRN_LABELABLE } from '@spartan-ng/brain/field-next';
@@ -59,7 +61,7 @@ export const BRN_DATE_PICKER_PARSE_MISSING =
 		'(blur)': 'onBlur($event)',
 	},
 })
-export class BrnDatePickerInput implements OnInit, DoCheck, OnDestroy {
+export class BrnDatePickerInput implements OnChanges, OnInit, DoCheck, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
@@ -83,7 +85,10 @@ export class BrnDatePickerInput implements OnInit, DoCheck, OnDestroy {
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
 	private readonly _element: HTMLInputElement = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
-	private readonly _unregister = this._store.attach({ kind: 'input', item: this._element });
+	private readonly _unregister = this._store.attach({
+		kind: 'input',
+		item: { element: this._element, disabled: () => this.disabled() },
+	});
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,
 		disabled: () => this._disabled(),
@@ -105,6 +110,10 @@ export class BrnDatePickerInput implements OnInit, DoCheck, OnDestroy {
 		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._store.control.fieldDescribedBy()),
 	);
 
+	ngOnChanges(changes: SimpleChanges<BrnDatePickerInput>): void {
+		if (changes.disabled !== undefined && this.disabled()) this._store.send({ type: 'field-disabled' });
+	}
+
 	ngOnInit(): void {
 		if (isDevMode() && !this._store.parses()) throw new Error(BRN_DATE_PICKER_PARSE_MISSING);
 		this._cell.register(this._popover.owner(), this._ownId());
@@ -117,12 +126,16 @@ export class BrnDatePickerInput implements OnInit, DoCheck, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
+		const { labelSource } = this._store;
+		if (this._store.takesLabel(this._element)) {
+			this._labelable?.send({ type: 'control-id-unregistered', source: labelSource });
+		}
 		this._cell.unregister();
 		this._unregister();
-		this._labelable?.send({ type: 'control-id-unregistered', source: this._store.labelSource });
 	}
 
 	private _labelled(): void {
+		if (!this._store.takesLabel(this._element)) return;
 		this._labelable?.send({ type: 'control-id-registered', source: this._store.labelSource, id: this._ownId() });
 	}
 
