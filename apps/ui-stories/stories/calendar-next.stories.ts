@@ -40,6 +40,20 @@ export const Multiple: Story<BrnCalendarRoot<Date>> = {
 	}),
 };
 
+/** A range whose ends move with each press. */
+export const RangeExtending: Story<BrnCalendarRoot<Date>> = {
+	notes: {
+		try: 'Press a day after the range, a day inside it, then the first day of it.',
+		expect: 'The end moves to the pressed day, first out and then in. A press on the first day leaves that day alone.',
+	},
+	render: () => ({
+		props: { today: new Date(2026, 5, 15), value: { start: new Date(2026, 5, 8), end: new Date(2026, 5, 12) } },
+		template: `
+    <hlm-calendar id='range-extending' class='rounded-lg border' mode='range' [today]='today' [defaultValue]='value' />
+    `,
+	}),
+};
+
 /** A range over two months. */
 export const Range: Story<BrnCalendarRoot<Date>> = {
 	notes: {

@@ -122,6 +122,9 @@ Applies to every `libs/brain/*-next` entry point, overlay or not. `pnpm ratchet 
   mutable field) and `effect` / `afterRenderEffect` (a parent signal replayed as sends by child
   effects is a hidden command channel) are counted per component as `overlay-no-linked-signal`,
   `overlay-no-signal-fields` and `overlay-no-effect`.
+- `effect()` is an error in every file of a `-next` library. The one exception is a spec that plays an app
+  calling our API from its own effect: there it needs `// effect: <why this test needs one>` on the line
+  above it (lint rule `@nx/workspace-next-effect-needs-reason`).
 - Durations and pixel offsets are branded. `BrnMs` and `BrnPx` live in `@spartan-ng/brain/core/pure`;
   build them only with `brnMs(n)` (finite, `>= 0`) and `brnPx(n)` (finite), which throw a
   `RangeError` otherwise. `overlay-branded-units` counts model type properties named `*Delay`,

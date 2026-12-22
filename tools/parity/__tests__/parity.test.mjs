@@ -764,18 +764,20 @@ describe('skipped upstream', () => {
 		assert.equal(results.popover[0].result, 'open');
 	});
 
-	it('allows skipped upstream only on a Base UI or ng-primitives trace', () => {
+	it('allows skipped upstream only on a trace of an upstream library', () => {
 		const markdown = [
 			'- 1.x tests of the menu. Ids `old-menu-<n>`.',
 			'- ng-primitives: ids `ngmenu-<n>`.',
+			'- shadcn third-party lib react-day-picker, commit 968b28e. Ids `rdp-<n>`.',
 			'1. `old-menu-1` **x** (browser; skipped upstream: packages/menu/src/menu.spec.ts:4)',
 			'2. `own-1` **y** (browser; skipped upstream: packages/menu/src/menu.spec.ts:5)',
 			'3. `ngmenu-1` **z** (browser; skipped upstream: packages/ng-primitives/menu/src/menu.spec.ts:6)',
+			'4. `rdp-1` **todo** (browser; skipped upstream: packages/ethiopic/src/lib/endOfWeek.test.ts:1)',
 		].join('\n');
 		const results = score(parseTraces(markdown), []);
 		assert.deepEqual(whats(checkSkipped(results, parseIdSources(markdown))), [
-			'old-menu-1 says skipped upstream, but it is neither a Base UI nor an ng-primitives trace',
-			'own-1 says skipped upstream, but it is neither a Base UI nor an ng-primitives trace',
+			'old-menu-1 says skipped upstream, but it is not a trace of an upstream library',
+			'own-1 says skipped upstream, but it is not a trace of an upstream library',
 		]);
 	});
 
