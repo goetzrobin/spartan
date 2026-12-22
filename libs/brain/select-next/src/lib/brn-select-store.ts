@@ -1,14 +1,4 @@
-import {
-	DestroyRef,
-	Injectable,
-	Injector,
-	NgZone,
-	type Provider,
-	afterNextRender,
-	computed,
-	inject,
-	untracked,
-} from '@angular/core';
+import { DestroyRef, Injectable, Injector, NgZone, type Provider, computed, inject, untracked } from '@angular/core';
 import { type BrnPressInput, BrnTimeExecutor, brnMs, brnProgram, brnPx } from '@spartan-ng/brain/core';
 import {
 	BRN_FORM_CONTROL,
@@ -16,6 +6,7 @@ import {
 	type BrnFormControlChangeReason,
 	type BrnFormControlGovernor,
 	type BrnFormControlSettle,
+	type BrnFormControlValueSource,
 } from '@spartan-ng/brain/form-control-next';
 import { BrnPopover, type BrnPopoverAnnouncement, brnPopoverPlacedBy } from '@spartan-ng/brain/popover-next';
 import {
@@ -25,6 +16,7 @@ import {
 	brnSelectValues,
 } from './brn-select-labels';
 import { BRN_SELECT_OPTIONS, BRN_SELECT_TYPEAHEAD_RESET_MS, type BrnSelectOptions } from './brn-select-options';
+import { brnSelectEntryOf, brnSelectFollows, brnSelectScroller } from './brn-select-run-dom';
 import {
 	type BrnSelectItemRef,
 	type BrnSelectListHandle,
@@ -34,9 +26,6 @@ import {
 	type BrnSelectRunTarget,
 	type BrnSelectTimeCommand,
 	brnRunSelectCommand,
-	brnSelectEntryOf,
-	brnSelectFollows,
-	brnSelectScroller,
 	brnSelectTimeEnded,
 } from './brn-select-runner';
 import {
@@ -158,7 +147,6 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 			triggerFocus: () => brnSelectTriggerFocus(untracked(this._program.state)),
 		});
 		this._destroyRef.onDestroy(() => this.send({ type: 'destroyed' }));
-		afterNextRender({ read: () => this.send({ type: 'initialised' }) });
 	}
 
 	public send(event: Event): BrnSelectResult {
@@ -219,6 +207,10 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		});
 	}
 
+	public created(): void {
+		this.send({ type: 'created' });
+	}
+
 	public itemAdded(item: Item): void {
 		this.send({ type: 'item-added', entry: brnSelectEntryOf(item), follows: (other) => brnSelectFollows(item, other) });
 	}
@@ -244,13 +236,14 @@ export class BrnSelectStore implements BrnFormControlGovernor<unknown> {
 		settle(false);
 	}
 
-	public valueChanged(value: unknown): void {
-		this.send({ type: 'value-changed', value: this._valueOf(value, untracked(this.multiple)) });
+	public valueChanged(value: unknown, source: BrnFormControlValueSource): void {
+		this.send({ type: 'value-changed', value: this._valueOf(value, untracked(this.multiple)), source });
 	}
 
-	public disabledChanged(): undefined {
-		return undefined;
+	public formWritten(value: unknown): void {
+		this.send({ type: 'form-written', value: this._valueOf(value, untracked(this.multiple)) });
 	}
+	public readonly disabledChanged = (): undefined => undefined;
 
 	public itemEqualityChanged(): void {
 		this.send({ type: 'item-equality-input' });

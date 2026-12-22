@@ -225,6 +225,10 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		this.send({ type: 'value-changed', value: this._valueOf(value, untracked(this.multiple)) });
 	}
 
+	public formWritten(): undefined {
+		return undefined;
+	}
+
 	public disabledChanged(): undefined {
 		return undefined;
 	}

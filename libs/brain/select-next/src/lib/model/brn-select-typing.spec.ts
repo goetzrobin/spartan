@@ -130,7 +130,7 @@ describe('utils/popups/interactions/useTypeahead.ts', () => {
 	it('keeps the closed session while a value is selected, so a second letter narrows the match', () => {
 		const entries = [entry('a', 'Cherry'), entry('b', 'Clementine')];
 		const first = step(listed(single(null), entries), typed('c', 0));
-		const committed = after(first.state, [{ type: 'value-changed', value: single('cherry') }]);
+		const committed = after(first.state, [{ type: 'value-changed', value: single('cherry'), source: 'written' }]);
 		expect(commandsOf(committed, typed('l', 100))).toBe('propose clementine none by=keydown');
 	});
 
@@ -138,10 +138,10 @@ describe('utils/popups/interactions/useTypeahead.ts', () => {
 		const entries = [entry('a', 'Cherry'), entry('b', 'Clementine')];
 		const committed = after(listed(single(null), entries), [
 			typed('c', 0),
-			{ type: 'value-changed', value: single('cherry') },
+			{ type: 'value-changed', value: single('cherry'), source: 'written' },
 			typed('c', 100),
-			{ type: 'value-changed', value: single('clementine') },
-			{ type: 'value-changed', value: single(null) },
+			{ type: 'value-changed', value: single('clementine'), source: 'written' },
+			{ type: 'value-changed', value: single(null), source: 'written' },
 		]);
 		expect(committed).toMatchObject({ typeahead: BRN_TYPEAHEAD_IDLE });
 		expect(commandsOf(committed, typed('c', 200))).toBe('propose cherry none by=keydown');
@@ -163,13 +163,13 @@ describe('utils/popups/interactions/useTypeahead.ts reset by event', () => {
 
 	it('value-changed on a closed select ends the session only when the new value selects nothing', () => {
 		const typing = after(listed(single('banana')), [typed('c', 0)]);
-		expect(session(after(typing, [{ type: 'value-changed', value: single('cherry') }]))).toBe('c');
-		expect(session(after(typing, [{ type: 'value-changed', value: single(null) }]))).toBe('');
+		expect(session(after(typing, [{ type: 'value-changed', value: single('cherry'), source: 'written' }]))).toBe('c');
+		expect(session(after(typing, [{ type: 'value-changed', value: single(null), source: 'written' }]))).toBe('');
 	});
 
 	it('value-changed on an open popup never ends the session', () => {
 		const typing = after(opened(single('banana')), [typed('c', 0)]);
-		expect(session(after(typing, [{ type: 'value-changed', value: single(null) }]))).toBe('c');
+		expect(session(after(typing, [{ type: 'value-changed', value: single(null), source: 'written' }]))).toBe('c');
 	});
 
 	it('a change of the items never ends the session, whatever the selection is', () => {
