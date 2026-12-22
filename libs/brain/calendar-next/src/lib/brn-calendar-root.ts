@@ -37,7 +37,13 @@ import {
 	type BrnCalendarDateHidden,
 } from './brn-calendar-control';
 import { brnRunCalendarCommand } from './brn-calendar-runner';
-import { BRN_CALENDAR, brnCalendarHoldsDay, type BrnCalendarRef } from './brn-calendar-token';
+import {
+	BRN_CALENDAR,
+	BRN_CALENDAR_OWNER,
+	brnCalendarHoldsDay,
+	type BrnCalendarOwner,
+	type BrnCalendarRef,
+} from './brn-calendar-token';
 import { brnCalendarDayKey } from './model/brn-calendar-dates';
 import {
 	BRN_CALENDAR_INITIAL,
@@ -89,6 +95,7 @@ import { type BrnCalendarFirstWeekContainsDate, brnCalendarWeekNumber } from './
 })
 export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	private readonly _control = inject<BrnFormControl<BrnCalendarValue<D>>>(BrnFormControl, { self: true });
+	private readonly _owner = inject(BRN_CALENDAR_OWNER, { self: true, optional: true }) as BrnCalendarOwner<D> | null;
 	private readonly _adapter = injectDateAdapter<D>();
 	private readonly _inZone = injectDateAdapterInZone<D>();
 	private readonly _providedDirection = inject(BRN_TEXT_DIRECTION, { optional: true });
@@ -175,7 +182,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly prevClick = output<D>();
 
 	public readonly settings = injectBrnCalendarSettings({
-		mode: this.modeInput,
+		mode: () => this.modeInput() ?? this._owner?.mode(),
 		weekStartsOn: this.weekStartsOnInput,
 		firstWeekContainsDate: this.firstWeekContainsDateInput,
 		ISOWeek: this.isoWeekInput,
@@ -218,14 +225,14 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly state = this._program.state;
 	public readonly send = this._program.send;
 	public readonly value = this._control.value;
-	public readonly disabled = this._control.disabled;
-	public readonly readOnly = this._control.readonly;
+	public readonly disabled = computed(() => this._control.disabled() || this._owner?.disabled() === true);
+	public readonly readOnly = computed(() => this._control.readonly() || this._owner?.readOnly() === true);
 	public readonly name = this._control.name;
 	public readonly form = this._control.form;
 	public readonly rootId = computed(() => this._control.id() ?? this._generatedId);
 	public readonly dates = computed(() => this._datesIn(this.timeZone()));
 	public readonly context = computed<BrnCalendarContext<D>>(() =>
-		brnCalendarContextOf(this.dates(), this.today() ?? this._now, this._control.required(), this),
+		brnCalendarContextOf(this.dates(), this.today() ?? this._now, this._control.required(), this, this._owner),
 	);
 	public readonly submission = computed(() => brnCalendarSubmission(this.dates(), this.context().selection));
 	public readonly place = computed(() => brnCalendarPlace(this.state(), this.context()));

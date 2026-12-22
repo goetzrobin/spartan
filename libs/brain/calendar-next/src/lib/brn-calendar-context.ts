@@ -1,5 +1,6 @@
 import type { BrnCalendarSettings } from './brn-calendar-config';
 import { BRN_CALENDAR_NEVER, type BrnCalendarDateDisabled, type BrnCalendarDateHidden } from './brn-calendar-control';
+import type { BrnCalendarOwner } from './brn-calendar-token';
 import { brnCalendarNavMonths } from './model/brn-calendar-availability';
 import type { BrnCalendarDates } from './model/brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarModifiers } from './model/brn-calendar-model';
@@ -36,16 +37,17 @@ export function brnCalendarContextOf<D>(
 	today: D,
 	required: boolean,
 	source: BrnCalendarContextSource<D>,
+	owner: BrnCalendarOwner<D> | null = null,
 ): BrnCalendarContext<D> {
 	return {
 		dates,
 		today,
 		defaultFocused: source.defaultFocusedDate() ?? null,
 		month: source.month() ?? null,
-		min: source.min() ?? null,
-		max: source.max() ?? null,
+		min: source.min() ?? owner?.min() ?? null,
+		max: source.max() ?? owner?.max() ?? null,
 		...brnCalendarNavMonths(dates, source.startMonth() ?? null, source.endMonth() ?? null),
-		dateDisabled: source.dateDisabled() ?? BRN_CALENDAR_NEVER,
+		dateDisabled: source.dateDisabled() ?? owner?.dateDisabled() ?? BRN_CALENDAR_NEVER,
 		dateHidden: source.dateHidden() ?? BRN_CALENDAR_NEVER,
 		showOutsideDays: source.showOutsideDays() ?? true,
 		modifiers: source.modifiers() ?? NO_MODIFIERS,
