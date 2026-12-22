@@ -25,6 +25,7 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'input-value-changed': 'closed "ch" value=Banana [c] user-query in-popup | - | -',
 		'input-value-changed/auto': 'closed "ch" value=Banana [c] user-query in-popup | - | -',
 		'input-value-changed/cleared': 'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | -',
+		'input-value-seeded': 'closed "an" value=Banana [b] hidden-in-popup in-popup | - | -',
 		'input-value-input-changed': 'closed "Ch" value=Banana [c] hidden-in-popup in-popup | - | -',
 		'input-value-input-changed/same': 'closed "Banana" value=Banana [a b c d] hidden-in-popup in-popup | - | -',
 		'input-edited': 'closed "ch" value=Banana [c] user-query in-popup | - | input "ch" input-change, open input-change',
@@ -117,6 +118,12 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup pointer | - | report b@1 none, scroll b',
 		'popup-opened/keyboard':
 			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup keyboard | - | report b@1 none, scroll b',
+		'popup-opened/given':
+			'open "Cherry" value=Banana [c] seeded in-popup pointer query-changed awaiting-items=none | - | -',
+		'popup-opened/given-left':
+			'open "an" value=Banana [b*@0/none] seeded in-popup pointer query-changed | - | report b@0 none, scroll b',
+		'open-granted': 'same | - | -',
+		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',

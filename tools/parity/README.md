@@ -146,5 +146,13 @@ inventory does not exist yet shows `unknown`, and a library listed in `notApplic
 the primitive) shows `not applicable`. Two rows may score one inventory, each showing only its own columns: the
 Toast row scores the Base UI and ng-primitives toast tests of the sonner inventory, and lists `1.x` and `own`
 in `notApplicable` (`own` leaves out the own-traces note), while the Sonner row lists `Base UI` and
-`ng-primitives`. `pnpm parity --map --check` exits 1 when `PARITY.md` is stale, and CI runs it,
-so regenerate the map in the same commit as a new test tag, baseline or traces file.
+`ng-primitives`.
+
+`PARITY.md` is not committed (`.gitignore` lists it): it changes with nearly every pull request, so a
+committed copy made the open pull requests conflict with each other. Nothing has to be regenerated or
+committed after a new test tag, baseline or traces file. `pnpm parity --map --check` renders the map,
+prints it and writes no file; CI runs it and puts the table into the job summary of the `ratchet` job, so
+the map of any run is readable on GitHub. It exits 1 when an inventory does not parse or score (the same
+problems as `pnpm parity --all`) or when `tools/parity/roadmap.json` is missing, is not a JSON list, or has a
+row without a `primitive` or a `state` text. It does not compare the numbers with anything: what stops a
+count from getting worse is `pnpm parity --all --check` against each `parity/baseline.json`.

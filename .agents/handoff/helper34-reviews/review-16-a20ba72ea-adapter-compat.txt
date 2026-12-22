@@ -1,0 +1,90 @@
+explicit-state: changes needed
+
+The seven checklist items are clean and there is no blocker. I found no way for a real non-Gregorian adapter without `getIsoDay` to submit a wrong day. The exception is the inherited case you already answer by text. The verdict comes from findings 1 and 2: two low "should fix" places where the check or its text is not fully true. Both merge lines are right for the engine at 073fa0110.
+
+I read committed code only. The one thing I ran was a standalone node script outside the repo, for the date arithmetic.
+
+## Findings
+
+**1. The early check tests the injected adapter, not the one the calendar submits with when `timeZone` is set.** Should fix, low. Confirmed by reading, not run.
+- **Where:** `libs/brain/calendar-next/src/lib/brn-calendar-inputs.ts:24`, against `brn-calendar-root.ts:234`, `:238` and `_datesIn`.
+- **Cause:** `submission` uses `this.dates()`, which is `_inZone(zone)` when a zone is set. The check uses `injectDateAdapter()`.
+- **Late error:**
+  - An app uses `provideDateAdapterInZone(zone => new OwnBuddhist(zone))` without `getIsoDay`, a default or Gregorian main adapter, `[timeZone]` set and no initial date.
+  - The constructor check passes. The error comes only after the user picks a day, which is old finding 3 again. No wrong day is sent, because the check per date still throws.
+- **False error:** if the main adapter lacks `getIsoDay` but the zone adapter has it, the calendar throws although its submission would be right.
+- **Claim affected:** the row note says it throws "when it is rendered".
+- **Fix:** run the check on the adapter in use, for example `brnRequireIsoDay(this.dates())` inside the root's `submission` computed. That also covers a later change of `timeZone`. Do not move it to `_calendar.dates()` in the constructor: a bound `timeZone` is not set yet there. The date picker is not affected, because its store always uses the injected adapter.
+
+**2. A calendar without form inputs can still throw, and no text says so.** Should fix, low. Confirmed by reading. This is the second part of old finding 2, still open.
+- **Where:** `libs/brain/calendar-next/src/lib/model/brn-calendar-availability.ts:70`, reached from `brn-calendar-day.ts:48`.
+- **Sequence:**
+  - An own table-based Hijri adapter has `supportedDates` but no `getIsoDay`. The brain calendar has no `<brn-calendar-inputs>`.
+  - The user goes to the first or last supported month. The days outside the range get the key `beyond-<iso day>`, so rendering throws.
+- **Claims affected:** the interface comment, the row note and the error text all tie the error to form inputs.
+- **Fix:** build that key without the ISO day, for example `beyond-${dates.getTime(dates.startOfDay(date))}`. It is just as unique, and then the three texts become true. Otherwise add this case to the texts.
+
+**3. The check for a calendar one day off holds only near UTC, but the spec title says "at any time of the day".** Note. Confirmed by running the formula.
+- **Where:** `libs/brain/core/pure/src/date-adapter-defaults.ts:40`; the spec loops over hours only, at offset 0.
+- **Result:** one day behind still passes at offsets +8 to +14. One day ahead still passes at -8 to -12. The time of day no longer matters.
+- **Who is affected:** no real calendar that I found. I ran Buddhist, Coptic, Ethiopic, civil, tabular and Umm al-Qura Hijri, Indian, Persian, ROC, Japanese and Chinese for every day from 1900 to 2149, with a window wide enough for every zone. None came close. Hebrew gives month names there, so the script skipped it; its year is about 3,760 ahead.
+- **Fix:** name the limit in the spec title or a comment.
+
+**4. The error can blame the wrong adapter when one wraps another.** Note. Confirmed by reading.
+- **Where:** `libs/brain/date-time/src/lib/calendar-system-date-adapter.ts:105`.
+- **Sequence:** `brnHijriDateAdapter(own)`, where `own` has a `getTime` in seconds. The error says "The date adapter has no getIsoDay", but the adapter the app provides does have one. The inner adapter is at fault.
+- **Fix:** optional. Say "the date adapter, or the one it wraps".
+
+## Old findings 1 to 7
+
+| # | Answered? |
+|---|---|
+| 1 | Yes, by text only, as you said. The row's `from` and `step` and the interface comment all cover it. |
+| 2 | Partly. `from` now covers `getTime`, and "also without a name" and the helm case are stated. The `supportedDates` part is open (finding 2 above). |
+| 3 | Yes for the date picker, and for the calendar without `timeZone`. Finding 1 above is the rest. |
+| 4 | Mostly. New tests cover the error before a pick, the date picker, and days one off. Still no test for `supportedDates` without `getIsoDay`, or for `timeZone` with an own adapter. |
+| 5 | Mostly. It now compares the start of the day, within 16 h. Finding 3 above is the rest. |
+| 6 | Yes. The 400-year cycle arithmetic matched `Date` for every sampled year from -270,000 to 275,000, with no mismatch. |
+| 7 | Yes. The commit body names the exports, the `getTime` contract and the required `getTime` on `BrnCalendarDates`. It leaves out the `Required<...>` return types, which are compatible. |
+
+## The two lines in merge 073fa0110
+
+**`release: 'consumed'` on trigger-press (`brn-date-picker-trigger.ts:159`): true.**
+- It is sent only from `click`, so the pointer is already up.
+- `pending` only matters for a later `press-released-outside` or `press-released-inside`, which the date picker never sends.
+- Before the merge, `brnPressOwner` hard-coded `'consumed'`, so behaviour is unchanged. `BrnPopoverTrigger` sends the same.
+
+**`trigger: null` on owner-open (`brn-date-picker-input.ts:150`): right for the engine, and unchanged.**
+- Before the merge the engine hard-coded `null` for this event. The combobox and autocomplete inputs send `null` too.
+- `null` is also needed. With no anchor trigger, a press on the calendar button closes the popup (`brn-popover-press.ts`, `anchor === null`). With the input's id, that press would move the popup to the button instead of closing it.
+
+**An older weakness behind that `null`** (note, by reading, not from this merge):
+- The engine resolves `null` to the first registered trigger (`brn-popover-registry.ts`, `triggerElement`).
+- If the button stands before the input, or the input's id is renamed (a rename moves its entry to the end), then opening with ArrowDown and pressing Shift+Tab in the popup focuses the button, not the input.
+- The usual order, input first, is fine. A fix belongs in the engine: a return target separate from the owning trigger.
+
+## What holds
+
+- **Time zones and daylight saving:** 16 h covers every zone and the historic local times. A day that starts at 01:00 stays well inside it.
+- **Fails closed:** a `NaN` year, month or day throws. An invalid date gives an empty value.
+- **Production and server rendering:** the check is not behind `isDevMode`. It has no DOM access and renders nothing from `now()`, so it adds no hydration difference. On the server a faulty adapter fails that render, which is what the rule asks for.
+- **All callers use the defaults:** I found no direct call to the three optional members outside the adapters and specs.
+- **1.x compatibility:** compared with `origin/main`, the interface gains only optional members. The 1.x calendar never asks for `getIsoDay`.
+- **Docs copy:** the text of the three adapter rows in `migrating-to-2.data.ts` matches the JSON.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found. The two merge lines are true.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kind or event type; the optional members are on adapter interfaces, not on a state type.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The commit does not touch `tools/` or `.github/`, and I saw no `eslint-disable` or weakened test in it.
+
+## Not checked
+
+- Nothing from the repo was run: no tests, type check, lint, ratchet, build, browser or server render. That a 1.x adapter compiles is from reading only.
+- The rest of merge 073fa0110 beyond the two lines, and the branch below it.
+- The date maths inside the Hijri, Hebrew, Ethiopic and Jalali adapters.
+- **A possible older fault outside this commit, not followed up:** the date picker store formats its value with the injected adapter. A calendar inside it that has its own `timeZone` could therefore pick midnight in that zone and submit the neighbouring day. It is worth a separate test.

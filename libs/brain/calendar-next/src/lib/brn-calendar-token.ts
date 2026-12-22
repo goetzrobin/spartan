@@ -1,5 +1,6 @@
 import { InjectionToken, type Signal } from '@angular/core';
 import type { BrnDecision, BrnProgramOutcome, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnCalendarDateDisabled } from './brn-calendar-control';
 import type {
 	BrnCalendarContext,
 	BrnCalendarEvent,
@@ -7,6 +8,7 @@ import type {
 	BrnCalendarView,
 } from './model/brn-calendar-model';
 import { type BrnCalendarPlace } from './model/brn-calendar-place';
+import type { BrnCalendarMode } from './model/brn-calendar-selection';
 import type { BrnCalendarViewCell, BrnCalendarYearPage } from './model/brn-calendar-view-cells';
 import type { BrnCalendarDayMarks } from './model/brn-calendar-views';
 
@@ -31,7 +33,7 @@ export interface BrnCalendarRef<D> {
 	direction(): BrnTextDirection;
 	labelId(month: D): string;
 	marks(month: D, date: D): BrnCalendarDayMarks;
-	weekNumber(date: D): number;
+	weekNumber(date: D): number | null;
 	holdsDay(target: EventTarget | null): boolean;
 }
 
@@ -39,6 +41,18 @@ export interface BrnCalendarGridRef<D> {
 	readonly month: Signal<D>;
 }
 
+export interface BrnCalendarOwner<D> {
+	mode(): BrnCalendarMode;
+	min(): D | undefined;
+	max(): D | undefined;
+	dateDisabled(): BrnCalendarDateDisabled<D> | undefined;
+	disabled(): boolean;
+	readOnly(): boolean;
+	required(): boolean;
+	selectionKept(cause: Event): void;
+}
+
+export const BRN_CALENDAR_OWNER = new InjectionToken<BrnCalendarOwner<unknown>>('BrnCalendarOwner');
 export const BRN_CALENDAR = new InjectionToken<BrnCalendarRef<unknown>>('BrnCalendar');
 export const BRN_CALENDAR_GRID = new InjectionToken<BrnCalendarGridRef<unknown>>('BrnCalendarGrid');
 

@@ -17,7 +17,7 @@ import { lineOf } from '../utils/template-tags';
 import { templateTextsOf } from '../utils/template-text';
 import { elementsOf } from '../utils/template-tree';
 import { importsTooltipParts, readsTooltip, tooltipRewrite } from '../utils/tooltip-rewrite';
-import { scanHelmCopies, updateHelmCopies } from './helm-copies';
+import { helmHasParts, updateHelmCopies } from './helm-copies';
 
 const rows = rowsById(map);
 const MENTIONS = /tooltip/i;
@@ -58,7 +58,7 @@ type TooltipRow = (typeof TOOLTIP_ROWS_COVERED)[number];
 
 /**
  * Lists the 1.x tooltips. The one sign of a 1.x tooltip is the text or template on the attribute: `hlmTooltip` alone
- * is the root of 2.0, which has `sideOffset` too. A fixed text gets the edits that make it a 2.0 tooltip, where the
+ * is the root of 2.0, which has `sideOffset` too. What is surely a text gets the edits that make it a 2.0 tooltip, where the
  * template and its `component` show that nothing else changes. The inputs beside it are then part of those edits.
  */
 export function findTooltipMigrations(
@@ -76,7 +76,11 @@ export function findTooltipMigrations(
 	const canRewrite = (offset: number) =>
 		!isClosed &&
 		importsTooltipParts(
-			owner ?? inline.find(({ template }) => template !== null && template.start <= offset && offset < template.end),
+			owner ??
+				inline.find(
+					({ template, hasOpaqueTemplate }) =>
+						!hasOpaqueTemplate && template !== null && template.start <= offset && offset < template.end,
+				),
 		);
 
 	for (const template of templateTextsOf(file, text)) {
@@ -110,19 +114,10 @@ export function findTooltipMigrations(
  * Whether the tooltips can be written as 2.0 ones: the helm of the workspace has the 2.0 parts, or gets them with the
  * fix. A copy the user changed and kept on 1.x has none, and its templates stay.
  */
-async function helmHasParts(tree: Tree, importAlias: string): Promise<boolean> {
-	const tooltip = ((await scanHelmCopies(tree, importAlias)) ?? []).find(({ name }) => name === 'tooltip');
-	if (tooltip === undefined) return false;
-	if (tooltip.files.every(({ state }) => ['current', 'unchanged', 'missing', 'obsolete'].includes(state))) return true;
-	const read = (name: string) => {
-		const path = tooltip.files.find(({ file }) => file === name)?.path;
-		return path !== undefined && tree.exists(path) ? (tree.read(path, 'utf-8') ?? '') : '';
-	};
-	const exported = /\bHlmTooltipImports\b[^=]*=\s*\[([^\]]*)\]/.exec(read('index.ts'))?.[1] ?? '';
-	const names = exported.split(',').map((name) => name.trim());
-	const root = read('lib/hlm-tooltip.ts');
-	const isRootOf1x = /provideBrnTooltipDefaultOptions|:\s*hlmTooltip['"]/.test(root);
-	return HELM_PARTS.every((part) => names.includes(part)) && !isRootOf1x;
+async function hasTooltipParts(tree: Tree, importAlias: string): Promise<boolean> {
+	const isRootOf1x = (read: (file: string) => string) =>
+		/provideBrnTooltipDefaultOptions|:\s*hlmTooltip['"]/.test(read('lib/hlm-tooltip.ts'));
+	return helmHasParts(tree, importAlias, 'tooltip', 'HlmTooltipImports', HELM_PARTS, isRootOf1x);
 }
 
 /** Whether code of the app sets the delay of its tooltips, on 1.x or on 2.0: a delay on the trigger would win over it. */
@@ -142,7 +137,7 @@ export const tooltip2Healthcheck: Healthcheck = {
 	async detect(tree, failure, skip, { importAlias }) {
 		const reason = skipReason(tree);
 		if (reason) return skip(reason);
-		const hasParts = await helmHasParts(tree, importAlias);
+		const hasParts = await hasTooltipParts(tree, importAlias);
 		const hasOwnDelay = setsDelay(tree);
 
 		visitMigratable(tree, MENTIONS, (file, contents) => {
@@ -158,7 +153,7 @@ export const tooltip2Healthcheck: Healthcheck = {
 	},
 	async fix(tree, { importAlias }) {
 		if (skipReason(tree)) return false;
-		if (!(await helmHasParts(tree, importAlias))) return false;
+		if (!(await hasTooltipParts(tree, importAlias))) return false;
 		await updateHelmCopies(tree, importAlias, 'tooltip');
 		const hasOwnDelay = setsDelay(tree);
 
@@ -169,5 +164,5 @@ export const tooltip2Healthcheck: Healthcheck = {
 		return true;
 	},
 	prompt:
-		'Would you like to write the tooltips with a fixed text as 2.0 tooltips? They keep the delay and the arrow of 1.x: delay="0" on the trigger and <hlm-tooltip-arrow /> in the content. Remove the two afterwards to get the 2.0 defaults, a delay of 600ms and no arrow. It also replaces the tooltip helm files you did not change.',
+		'Would you like to write the tooltips that surely hold a text as 2.0 tooltips? They keep the delay and the arrow of 1.x: delay="0" on the trigger and <hlm-tooltip-arrow /> in the content. Remove the two afterwards to get the 2.0 defaults, a delay of 600ms and no arrow. It also replaces the tooltip helm files you did not change.',
 };

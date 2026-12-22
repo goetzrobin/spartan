@@ -13,6 +13,12 @@ export const BRAIN_SELECT_IMPORT = /['"]@spartan-ng\/brain\/select['"]/;
 /** The files of the helm select, which is built on the brain select. */
 const HELM_SELECT_FILE = /hlm-select(-.*)?\.ts$/;
 
+/** The selectors a file of the helm select has. */
+export const selectSelectorsOf = (content: string): string[] =>
+	[...content.matchAll(/selector:\s*['"`]([^'"`]*)['"`]/g)].flatMap(([, selector]) =>
+		selector.split(',').map((part) => part.trim()),
+	);
+
 /**
  * The helm select a workspace has, read from its own copy. `<hlm-select-trigger>` works only with the one of 1.x, so a
  * workspace that still has that element counts as 1.x, also with a second copy.
@@ -21,10 +27,7 @@ export function selectTargetOf(tree: Tree): SelectTarget {
 	const selectors = new Set<string>();
 	visitNotIgnoredFiles(tree, '/', (file) => {
 		if (!HELM_SELECT_FILE.test(file)) return;
-		const contents = tree.read(file, 'utf-8') ?? '';
-		for (const [, selector] of contents.matchAll(/selector:\s*['"`]([^'"`]*)['"`]/g)) {
-			selector.split(',').forEach((part) => selectors.add(part.trim()));
-		}
+		for (const selector of selectSelectorsOf(tree.read(file, 'utf-8') ?? '')) selectors.add(selector);
 	});
 	return {
 		isOn2: mayBeOn2(tree),

@@ -16,12 +16,14 @@ function stepped<D, Cause>(
 		case 'resting':
 		case 'active':
 		case 'arriving':
+		case 'beyond':
 		case 'moving': {
 			return brnCalendarDaysStep(state, event, context);
 		}
 		case 'resting-asking':
 		case 'active-asking':
 		case 'arriving-asking':
+		case 'beyond-asking':
 		case 'moving-asking': {
 			return brnCalendarAskingStep(state, event, context);
 		}
@@ -46,10 +48,12 @@ function placing<D, Cause>(
 		case 'resting':
 		case 'active':
 		case 'arriving':
+		case 'beyond':
 		case 'moving':
 		case 'resting-asking':
 		case 'active-asking':
 		case 'arriving-asking':
+		case 'beyond-asking':
 		case 'moving-asking':
 		case 'months':
 		case 'years':

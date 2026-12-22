@@ -79,11 +79,24 @@ test.describe('button-next', () => {
 	});
 
 	test('a link with nativeButton false is a button: Space follows it [btn-2]', async ({ page }) => {
+		// The link's `#link-button-target` resolves against the app's base URL, so following it leaves the
+		// story and loads the docs home page, which takes seconds to render. The URL changes when that load
+		// starts, so the test used to end, and take its final screenshot, on a half-loaded page. What the
+		// link leads to is not what is tested, so a page of one heading stands in for it.
+		await page.route(
+			(url) => url.pathname === '/',
+			(route) =>
+				route.fulfill({
+					contentType: 'text/html',
+					body: '<!doctype html><title>Link target</title><h1 id="link-button-target">Link target</h1>',
+				}),
+		);
 		await gotoStory(page, 'button-next--non-native');
 		const link = page.getByRole('button', { name: 'Link button' });
 		await link.focus();
 		await page.keyboard.press('Space');
 		await expect(page).toHaveURL(/#link-button-target$/);
+		await expect(page.getByRole('heading', { name: 'Link target' })).toBeVisible();
 	});
 
 	test('a pending button ignores clicks and keeps focus [ngbtn-42, ngbtn-48]', async ({ page }) => {
