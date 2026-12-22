@@ -22,20 +22,14 @@ import {
 } from '@spartan-ng/brain/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnMenuEntries, brnMenuItemHolding, brnMenuVisibleItems } from './brn-menu-dom';
+import { brnMenuListProgram } from './brn-menu-list-program';
 import {
 	type BrnMenuRunTarget,
 	type BrnMenuTimeCommand,
 	brnMenuTimerEnded,
 	brnRunMenuCommand,
 } from './brn-menu-runner';
-import {
-	BRN_NO_MENU_LIST,
-	type BrnMenuListAnswer,
-	type BrnMenuListEvent,
-	type BrnMenuListState,
-	brnMenuListOf,
-	nextBrnMenuListState,
-} from './model/brn-menu-list-model';
+import { brnMenuListOf } from './model/brn-menu-list-model';
 import {
 	BRN_MENU_FREE,
 	type BrnMenuCommand,
@@ -144,16 +138,7 @@ export class BrnMenuStore {
 		},
 	});
 
-	private readonly _listProgram = brnProgram<
-		BrnMenuListState<BrnMenuListRef>,
-		BrnMenuListEvent<BrnMenuListRef>,
-		never,
-		BrnMenuListAnswer
-	>({
-		initial: BRN_NO_MENU_LIST,
-		update: nextBrnMenuListState,
-		run: () => undefined,
-	});
+	private readonly _listProgram = brnMenuListProgram<BrnMenuListRef>(this._target.injector);
 
 	public readonly list = computed(() => brnMenuListOf(this._listProgram.state()));
 	/** The element with the menu role: the list, or the popup without one. */
@@ -191,9 +176,8 @@ export class BrnMenuStore {
 		return outcome.result;
 	}
 
-	public listRendered(list: BrnMenuListRef): BrnMenuListAnswer {
-		const outcome = this._listProgram.send({ type: 'list-rendered', list });
-		return outcome.kind === 'stepped' ? outcome.result : 'accepted';
+	public listRendered(list: BrnMenuListRef): void {
+		this._listProgram.send({ type: 'list-rendered', list });
 	}
 
 	public listRemoved(list: BrnMenuListRef): void {

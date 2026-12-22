@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ErrorHandler, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
@@ -92,11 +92,29 @@ class ViewportListHost {
 				}
 			</div>
 		</div>
+		<div brnMenu [open]="true" [modal]="false">
+			<div brnMenuPopup *brnMenuPortal data-testid="keyed-popup">
+				@for (key of [key()]; track key) {
+					<div brnMenuList [attr.data-testid]="'keyed-' + key"></div>
+				}
+			</div>
+		</div>
+		<div brnMenu [open]="true" [modal]="false">
+			<div brnMenuPopup *brnMenuPortal data-testid="blocks-popup">
+				@if (key() === 'b') {
+					<div brnMenuList data-testid="block-b"></div>
+				}
+				@if (key() === 'a') {
+					<div brnMenuList data-testid="block-a"></div>
+				}
+			</div>
+		</div>
 	`,
 })
 class ListsHost {
 	public readonly swapped = signal(false);
 	public readonly second = signal(false);
+	public readonly key = signal('a');
 }
 
 describe('BrnMenuList in a plain menu', () => {
@@ -209,14 +227,20 @@ it('does not point an inactive trigger at the list [menu-428]', async () => {
 	fixture.destroy();
 });
 
-it('throws when a popup gets a second list beside the first', async () => {
+it('reports an error when a popup keeps a second list beside the first', async () => {
+	const handleError = vi.fn<(error: unknown) => void>();
+	TestBed.configureTestingModule({ providers: [{ provide: ErrorHandler, useValue: { handleError } }] });
 	const fixture = TestBed.createComponent(ListsHost);
 	await settle(fixture);
+	expect(handleError).not.toHaveBeenCalled();
 	fixture.componentInstance.second.set(true);
+	await settle(fixture);
 
-	expect(() => {
-		fixture.detectChanges();
-	}).toThrow('BrnMenu: a popup can hold only one brnMenuList.');
+	expect(handleError).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({
+			message: expect.stringContaining('BrnMenu: a popup can hold only one brnMenuList.'),
+		}),
+	);
 	fixture.destroy();
 });
 
@@ -250,5 +274,21 @@ it('keeps one list while a viewport changes its content for another trigger', as
 	expect(first.isConnected).toBe(false);
 	expect(log).not.toHaveBeenCalled();
 	log.mockRestore();
+	fixture.destroy();
+});
+
+it.each([
+	{ order: 'a keyed @for', popup: 'keyed-popup', before: 'keyed-a', after: 'keyed-b' },
+	{ order: 'an earlier @if block', popup: 'blocks-popup', before: 'block-a', after: 'block-b' },
+])('takes a list that $order creates before the old one is removed', async ({ popup, before, after }) => {
+	const fixture = TestBed.createComponent(ListsHost);
+	await settle(fixture);
+	expect(get(before).getAttribute('role')).toBe('menu');
+	fixture.componentInstance.key.set('b');
+	await settle(fixture);
+
+	expect(find(before)).toBeNull();
+	expect(get(after).getAttribute('role')).toBe('menu');
+	expect(get(popup).getAttribute('role')).toBe('presentation');
 	fixture.destroy();
 });
