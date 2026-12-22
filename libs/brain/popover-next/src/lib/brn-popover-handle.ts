@@ -10,11 +10,6 @@ import {
 	toBrnTriggerId,
 } from './model/brn-popover-model';
 import type { BrnTriggerRenamedBy } from './model/brn-popover-trigger-cell';
-import {
-	type BrnTriggerRename,
-	brnRemovedTriggerId,
-	brnTriggerRenameOutcome,
-} from './model/brn-popover-trigger-renames';
 
 export interface BrnHandleTarget {
 	readonly api: { readonly state: Signal<BrnPopoverState> };
@@ -48,7 +43,7 @@ interface BrnLoosePayloads<Payload> {
 export class BrnPopoverHandle<Payload = unknown> {
 	private readonly _triggers = signal<ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>>>(new Map());
 	private readonly _attached = signal<readonly BrnHandleTarget[]>([]);
-	private readonly _renames = new Map<BrnHandleTrigger<Payload>, BrnTriggerRename>();
+	private readonly _renames = new Map<BrnHandleTrigger<Payload>, BrnTriggerId>();
 	private _beforeRenames: ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>> | null = null;
 	private _removals = 0;
 	private readonly _loose = signal<BrnLoosePayloads<Payload>>({ removed: null, program: null });
@@ -114,13 +109,26 @@ export class BrnPopoverHandle<Payload = unknown> {
 		return this._registration(id, trigger);
 	}
 
+	/**
+	 * The owner of the triggers renamed them, so no element is reused. The popover hears it at once:
+	 * whatever else happens in the same pass then finds it with the new id.
+	 */
 	public ownerRenamed(): void {
-		for (const trigger of [...this._triggers().values()]) trigger.ownerRenamed();
+		this._reportRenames();
+		const active = this._active();
+		const trigger = active === null ? undefined : this._triggers().get(active);
+		for (const each of [...this._triggers().values()]) each.ownerRenamed();
+		const to = trigger?.registeredAs() ?? null;
+		if (active === null || to === null || to === active) return;
+		this.target()?.send({ type: 'trigger-renamed', from: active, to }, null);
 	}
 
 	private _registration(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
 		return {
-			rename: (to, by) => this._rename({ from: id, to, by }, trigger),
+			rename: (to, by) => {
+				if (by === 'trigger') this._noteOwnRename(id, to, trigger);
+				return this._rename(id, to, trigger);
+			},
 			payloadChanged: () => {
 				if (this._triggers().get(id) === trigger) this.target()?.send({ type: 'payload-changed', trigger: id }, null);
 			},
@@ -130,11 +138,8 @@ export class BrnPopoverHandle<Payload = unknown> {
 		};
 	}
 
-	private _rename(rename: BrnTriggerRename, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
-		const { from, to } = rename;
+	private _rename(from: BrnTriggerId, to: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): BrnHandleRegistration {
 		if (from === to) return this._registration(to, trigger);
-		this._startBatch();
-		this._renames.set(trigger, { ...rename, from: this._renames.get(trigger)?.from ?? from });
 		this._triggers.update((triggers) => {
 			const next = new Map(triggers);
 			if (next.get(from) === trigger) next.delete(from);
@@ -142,6 +147,12 @@ export class BrnPopoverHandle<Payload = unknown> {
 		});
 		this.target()?.send({ type: 'trigger-mounted', trigger: to }, null);
 		return this._registration(to, trigger);
+	}
+
+	private _noteOwnRename(from: BrnTriggerId, to: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): void {
+		if (from === to) return;
+		this._startBatch();
+		this._renames.set(trigger, to);
 	}
 
 	private _startBatch(): void {
@@ -152,35 +163,25 @@ export class BrnPopoverHandle<Payload = unknown> {
 		});
 	}
 
+	/**
+	 * One element changing its own id is a rename. Many changing at once is a list reusing elements:
+	 * the popup then stays with its row's id, wherever that id is now.
+	 */
 	private _reportRenames(): void {
 		const active = this._active();
 		const entry = active === null ? undefined : this._beforeRenames?.get(active);
-		const rename = entry === undefined ? undefined : this._renames.get(entry);
-		const ownRenames = [...this._renames.values()].filter(({ by }) => by === 'trigger').length;
-		const ownChanges = ownRenames + this._removals;
+		const to = entry === undefined ? undefined : this._renames.get(entry);
+		const changes = this._renames.size + this._removals;
 		this._beforeRenames = null;
 		this._renames.clear();
 		this._removals = 0;
-		if (active === null || rename === undefined) return;
-		const registered = (id: BrnTriggerId): boolean => this._triggers().has(id);
-		const holdsNewId = this._triggers().get(rename.to) === entry;
-		const outcome = brnTriggerRenameOutcome({ active, rename, holdsNewId, ownChanges, registered });
-		switch (outcome.kind) {
-			case 'same': {
-				return;
-			}
-			case 'renamed': {
-				this.target()?.send({ type: 'trigger-renamed', from: active, to: outcome.to }, null);
-				return;
-			}
-			case 'moved': {
-				this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: true }, null);
-				return;
-			}
-			case 'gone': {
-				this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: false }, null);
-				return;
-			}
+		if (active === null || to === undefined || to === active) return;
+		if (this._triggers().has(active)) {
+			this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: true }, null);
+		} else if (changes === 1) {
+			this.target()?.send({ type: 'trigger-renamed', from: active, to }, null);
+		} else {
+			this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: false }, null);
 		}
 	}
 
@@ -188,14 +189,13 @@ export class BrnPopoverHandle<Payload = unknown> {
 		if (this._triggers().get(id) !== trigger) return;
 		this._startBatch();
 		this._removals++;
-		const known = brnRemovedTriggerId(id, this._renames.get(trigger));
-		this._loose.update((loose) => ({ ...loose, removed: { id: known, payload: trigger.payload() } }));
+		this._loose.update((loose) => ({ ...loose, removed: { id, payload: trigger.payload() } }));
 		this._triggers.update((triggers) => {
 			const next = new Map(triggers);
 			next.delete(id);
 			return next;
 		});
-		this.target()?.send({ type: 'trigger-removed', trigger: known }, null);
+		this.target()?.send({ type: 'trigger-removed', trigger: id }, null);
 	}
 
 	private _targetFor(action: string): BrnHandleTarget | null {

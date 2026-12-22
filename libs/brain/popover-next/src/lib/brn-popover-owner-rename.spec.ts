@@ -109,6 +109,7 @@ class InnerTrigger {
 			[swapped]="swapped()"
 			[triggerRenamed]="mode()"
 			[triggerRemoved]="removed()"
+			[triggerId]="wanted()"
 		>
 			@if (first()) {
 				<button [brnTestTrigger]="one()" data-testid="one">One</button>
@@ -140,6 +141,7 @@ class NamedHost {
 	public readonly replaced = signal(false);
 	public readonly second = signal(true);
 	public readonly takenOver = signal(false);
+	public readonly wanted = signal<string | undefined>(undefined);
 	public readonly removed = signal<'keep' | 'close'>('keep');
 }
 
@@ -151,6 +153,10 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 		await fixture.whenStable();
 		await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 	}
+}
+
+function owner(fixture: ComponentFixture<unknown>): string | null {
+	return fixture.debugElement.query(By.directive(BrnPopover)).injector.get(BrnPopover).owner().triggerId();
 }
 
 describe.each(brnChangeDetectionModes)('BrnPopover whose owner renames its triggers (%s)', (_mode, providers) => {
@@ -210,43 +216,81 @@ describe.each(brnChangeDetectionModes)('BrnPopover whose owner renames its trigg
 		expect(get('popup')).toBeNull();
 	});
 
-	it('lets go of its trigger when that one is removed in the pass that renames it', async () => {
+	describe.each([
+		['with a rename in the same pass', 'second'],
+		['without a rename', 'first'],
+	])('%s', (_name, names) => {
+		it('lets go of a trigger that is removed', async () => {
+			const fixture = await open('one');
+			fixture.componentInstance.names.set(names);
+			fixture.componentInstance.first.set(false);
+			await settle(fixture);
+
+			expect(get('popup')).not.toBeNull();
+			expect(owner(fixture)).toBeNull();
+		});
+
+		it('lets go of a trigger that is removed before another takes its place', async () => {
+			const fixture = await open('one');
+			fixture.componentInstance.names.set(names);
+			fixture.componentInstance.first.set(false);
+			fixture.componentInstance.replaced.set(true);
+			await settle(fixture);
+
+			expect(get('popup')).not.toBeNull();
+			expect(owner(fixture)).toBeNull();
+			expect(get('replacement')?.id).toBe(`${names}-one`);
+			expect(get('replacement')?.getAttribute('aria-expanded')).toBe('false');
+			expect(get('popup')?.parentElement?.hasAttribute('data-anchor-hidden')).toBe(false);
+		});
+
+		it('moves to a trigger that takes the place of its own before that one is removed', async () => {
+			const fixture = await open('inner');
+			fixture.componentInstance.names.set(names);
+			fixture.componentInstance.takenOver.set(true);
+			await settle(fixture);
+
+			expect(get('inner')).toBeNull();
+			expect(owner(fixture)).toBe(`${names}-inner`);
+			expect(get('successor')?.getAttribute('aria-expanded')).toBe('true');
+		});
+
+		it('closes with its trigger when triggerRemoved is close', async () => {
+			const fixture = await open('one');
+			fixture.componentInstance.removed.set('close');
+			await settle(fixture);
+			fixture.componentInstance.names.set(names);
+			fixture.componentInstance.first.set(false);
+			await settle(fixture);
+
+			expect(get('popup')).toBeNull();
+		});
+	});
+
+	it('lets go of a trigger that waited for its new id and is removed', async () => {
 		const fixture = await open('one');
-		const popover = fixture.debugElement.query(By.directive(BrnPopover)).injector.get(BrnPopover);
+		fixture.componentInstance.wanted.set('second-one');
+		await settle(fixture);
 		fixture.componentInstance.names.set('second');
 		fixture.componentInstance.first.set(false);
 		await settle(fixture);
 
-		expect(get('popup')).not.toBeNull();
-		expect(popover.owner().triggerId()).toBeNull();
+		expect(owner(fixture)).toBeNull();
 	});
 
-	it('does not hand the popup to a trigger that replaces the renamed one', async () => {
+	it('does not land on the trigger that got the old id when its own is removed', async () => {
 		const fixture = await open('one');
-		fixture.componentInstance.names.set('second');
+		fixture.componentInstance.swapped.set(true);
 		fixture.componentInstance.first.set(false);
-		fixture.componentInstance.replaced.set(true);
 		await settle(fixture);
 
-		expect(get('replacement')?.id).toBe('second-one');
-		expect(get('replacement')?.getAttribute('aria-expanded')).toBe('false');
+		expect(get('two')?.id).toBe('first-one');
+		expect(owner(fixture)).toBeNull();
+		expect(get('popup')?.parentElement?.hasAttribute('data-anchor-hidden')).toBe(true);
 	});
 
-	it('does not hand the popup to a trigger that registers before the renamed one is destroyed', async () => {
-		const fixture = await open('inner');
-		fixture.componentInstance.names.set('second');
-		fixture.componentInstance.takenOver.set(true);
-		await settle(fixture);
-
-		expect(get('inner')).toBeNull();
-		expect(get('successor')?.id).toBe('second-inner');
-		expect(get('successor')?.getAttribute('aria-expanded')).toBe('false');
-	});
-
-	it('closes when its trigger is renamed and removed, and triggerRemoved is close', async () => {
-		const fixture = await open('one');
-		fixture.componentInstance.removed.set('close');
-		await settle(fixture);
+	it('closes when its trigger is renamed and removed, and triggerRenamed is close', async () => {
+		const fixture = await open('one', 'close');
 		fixture.componentInstance.names.set('second');
 		fixture.componentInstance.first.set(false);
 		await settle(fixture);
@@ -275,6 +319,27 @@ describe.each(brnChangeDetectionModes)('BrnPopover whose owner renames its trigg
 		get('one')?.click();
 		await settle(fixture);
 		expect(get('popup')).toBeNull();
+	});
+
+	it('stays with a trigger that changed its own name just before', async () => {
+		const fixture = await open('one');
+		fixture.componentInstance.one.set('uno');
+		fixture.detectChanges();
+		fixture.componentInstance.names.set('second');
+		fixture.detectChanges();
+		await settle(fixture);
+
+		expect(get('one')?.id).toBe('second-uno');
+		expect(owner(fixture)).toBe('second-uno');
+	});
+
+	it('stays open with triggerRenamed close when the id of its own trigger is not among the new ones', async () => {
+		const fixture = await open('inner', 'close');
+		fixture.componentInstance.swapped.set(true);
+		await settle(fixture);
+
+		expect(get('one')?.id).toBe('first-two');
+		expect(owner(fixture)).toBe('first-inner');
 	});
 
 	it('closes when triggerRenamed is close', async () => {
