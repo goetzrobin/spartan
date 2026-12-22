@@ -13,6 +13,7 @@ export function brnComboboxContextOf(
 ): BrnComboboxContext<BrnComboboxItemRef, unknown> {
 	const equal = brnComboboxEqualityOf(options.isItemEqualToValue());
 	const matching = options.matching();
+	const inputValue = options.inputValue();
 	return {
 		disabled: control.disabled(),
 		readOnly: control.readonly(),
@@ -21,8 +22,8 @@ export function brnComboboxContextOf(
 		keepHighlight: options.keepHighlight(),
 		loopFocus: options.loopFocus(),
 		openOnInputClick: options.openOnInputClick(),
-		inputValueGiven: options.inputValue() !== undefined,
-		inputValueSeeded: (options.inputValue() ?? options.defaultInputValue()) !== undefined,
+		inputValue: inputValue === undefined ? { kind: 'own' } : { kind: 'given', value: inputValue },
+		inputValueSeeded: (inputValue ?? options.defaultInputValue()) !== undefined,
 		limit: options.items() === null ? null : options.limit(),
 		normalizeQuery: (text) => text.trim(),
 		textEquals: brnComboboxTextEquals,
@@ -33,6 +34,6 @@ export function brnComboboxContextOf(
 				brnSelectStringLabel(value, options.itemToStringLabel()),
 			),
 		itemToStringValue: (value) => brnSelectStringValue(value, options.itemToStringValue()),
-		collection,
+		collection: options.items() === null ? null : collection,
 	};
 }

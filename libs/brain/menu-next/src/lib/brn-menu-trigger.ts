@@ -194,7 +194,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		const popover = this._popover();
 		if (trigger === null || menu === null || popover === null || this._disabled()) return;
 		const before = popover.api.state();
-		const decision = popover.send({ type: 'trigger-press', trigger, input, action }, cause);
+		const decision = popover.send({ type: 'trigger-press', trigger, input, action, release: 'consumed' }, cause);
 		if (!brnDecisionOpens(before, decision)) return;
 		menu.send({ type: 'opening', highlight });
 	}

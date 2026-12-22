@@ -23,6 +23,15 @@ export function brnComboboxLabelOf<Key, Value>(
 	}
 }
 
+export function brnComboboxShowsLabel<Key, Value>(
+	value: BrnSelectedValue<Value>,
+	text: string,
+	context: BrnComboboxContext<Key, Value>,
+): boolean {
+	const label = context.normalizeQuery(brnComboboxLabelOf(value, context));
+	return label !== '' && context.textEquals(label, context.normalizeQuery(text));
+}
+
 export function brnComboboxTypedQuery<Key, Value>(
 	value: BrnSelectedValue<Value>,
 	inputValue: string,
@@ -37,8 +46,32 @@ export function brnComboboxTypedQuery<Key, Value>(
 		case 'mirrors-label':
 		case 'seeded':
 		case 'hidden-in-popup': {
-			const label = context.normalizeQuery(brnComboboxLabelOf(value, context));
-			return label !== '' && context.textEquals(label, query) ? '' : query;
+			return brnComboboxShowsLabel(value, inputValue, context) ? '' : query;
+		}
+	}
+}
+
+function closingQuery<Key, Value, Cause>(
+	state: Extract<BrnComboboxLive<Key, Value, Cause>, { readonly kind: 'closing' }>,
+	context: BrnComboboxContext<Key, Value>,
+): string {
+	switch (state.text.kind) {
+		case 'untouched':
+		case 'left': {
+			return state.text.query;
+		}
+		case 'asking': {
+			return state.text.left.query;
+		}
+		case 'released': {
+			switch (state.text.query) {
+				case 'untouched': {
+					return brnComboboxTypedQuery(state.value, state.inputValue, state.inputMode, context);
+				}
+				case 'changed': {
+					return context.normalizeQuery(state.inputValue);
+				}
+			}
 		}
 	}
 }
@@ -53,7 +86,7 @@ export function brnComboboxFilterQuery<Key, Value, Cause>(
 			return brnComboboxTypedQuery(state.value, state.inputValue, state.inputMode, context);
 		}
 		case 'closing': {
-			return state.closeQuery;
+			return closingQuery(state, context);
 		}
 	}
 }

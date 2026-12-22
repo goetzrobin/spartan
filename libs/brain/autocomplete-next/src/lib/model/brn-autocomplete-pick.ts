@@ -3,7 +3,6 @@ import {
 	BRN_AUTOCOMPLETE_NOT_CLICKING,
 	BRN_AUTOCOMPLETE_NO_SUBMIT,
 	BRN_AUTOCOMPLETE_PASSED,
-	type BrnAutocompleteCommand,
 	type BrnAutocompleteContext,
 	type BrnAutocompleteEvent,
 	type BrnAutocompleteLive,
@@ -29,24 +28,15 @@ export function brnAutocompletePicked<Key, Value, Cause>(
 	if (entry === undefined || entry.disabled || !brnAutocompleteEditable(context)) {
 		return brnAutocompleteStepped(state, [], BRN_AUTOCOMPLETE_CONSUMED);
 	}
-	const proposes = state.value !== entry.label;
-	const fill: readonly BrnAutocompleteCommand<Key, Cause>[] = proposes
-		? [{ type: 'propose-value', value: entry.label, reason: 'item-press', cause }]
-		: [];
-	const submit: readonly BrnAutocompleteCommand<Key, Cause>[] =
-		context.submitOnItemClick && !proposes ? [{ type: 'request-submit', value: entry.label }] : [];
 	const picked: BrnAutocompleteOpen<Key, Value, Cause> = {
 		...state,
-		completion: proposes ? state.completion : '',
-		submit:
-			context.submitOnItemClick && proposes
-				? { kind: 'awaiting-value', value: entry.label }
-				: BRN_AUTOCOMPLETE_NO_SUBMIT,
+		completion: state.value === entry.label ? '' : state.completion,
+		submit: context.submitOnItemClick ? { kind: 'awaiting-value', value: entry.label } : BRN_AUTOCOMPLETE_NO_SUBMIT,
 		pick: by === 'key' ? { kind: 'clicking', key, cause } : BRN_AUTOCOMPLETE_NOT_CLICKING,
 	};
-	return brnAutocompleteStepped(picked, [...fill, ...submit], {
+	return brnAutocompleteStepped(picked, [{ type: 'propose-value', value: entry.label, reason: 'item-press', cause }], {
 		...(by === 'key' ? BRN_AUTOCOMPLETE_CONSUMED : BRN_AUTOCOMPLETE_PASSED),
-		request: by === 'key' ? { kind: 'press-highlighted', key } : { kind: 'close', reason: 'item-press' },
+		request: by === 'key' ? { kind: 'press-highlighted', key } : { kind: 'item-press-close', cause },
 	});
 }
 
@@ -73,6 +63,7 @@ export function brnAutocompleteDisarmed<Key, Value, Cause>(
 		case 'mode-changed':
 		case 'read-only-changed':
 		case 'value-changed':
+		case 'value-taken':
 		case 'value-refused':
 		case 'input-registered':
 		case 'item-hovered':
@@ -82,6 +73,14 @@ export function brnAutocompleteDisarmed<Key, Value, Cause>(
 		case 'popup-opened':
 		case 'popup-closed':
 		case 'popup-hidden':
+		case 'inline-changed':
+		case 'hidden-input-autofilled':
+		case 'hidden-input-focused':
+		case 'submit-rendered':
+		case 'input-focused':
+		case 'input-blurred':
+		case 'input-removed':
+		case 'disabled-changed':
 		case 'destroyed': {
 			return state;
 		}
@@ -94,7 +93,6 @@ export function brnAutocompletePickEnded<Key, Value, Cause>(
 ): BrnAutocompleteLive<Key, Value, Cause> {
 	if (state.kind !== 'open' || state.pick.kind === 'none') return state;
 	switch (event.type) {
-		case 'item-link-pressed':
 		case 'item-hovered':
 		case 'input-edited':
 		case 'composition-ended':
@@ -113,13 +111,23 @@ export function brnAutocompletePickEnded<Key, Value, Cause>(
 		case 'mode-changed':
 		case 'read-only-changed':
 		case 'value-changed':
+		case 'value-taken':
 		case 'value-refused':
 		case 'input-registered':
 		case 'items-left':
 		case 'item-pressed':
+		case 'item-link-pressed':
 		case 'popup-opened':
 		case 'popup-closed':
 		case 'popup-hidden':
+		case 'inline-changed':
+		case 'hidden-input-autofilled':
+		case 'hidden-input-focused':
+		case 'submit-rendered':
+		case 'input-focused':
+		case 'input-blurred':
+		case 'input-removed':
+		case 'disabled-changed':
 		case 'destroyed': {
 			return state;
 		}

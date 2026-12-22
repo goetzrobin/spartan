@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { brnDragPressPolicy } from '../model/brn-overlay-press-policy';
 import { BrnOverlayTree } from './brn-overlay-tree';
 
 interface Nested {
@@ -25,6 +26,7 @@ function open(tree: BrnOverlayTree, log: string[], name: string, openedIn: Eleme
 		holdsFocus: () => false,
 		kind: () => 'popup',
 		takesOutsidePress: () => true,
+		pressPolicy: () => brnDragPressPolicy('none'),
 		watchesCloseRequests: () => false,
 		onOutsidePress: () => undefined,
 		onEscape: () => ({ dismissed: false, propagation: 'allowed' }),
@@ -120,6 +122,7 @@ describe('BrnOverlayTree focus leaving an overlay', () => {
 			holdsFocus: () => false,
 			kind: () => 'popup',
 			takesOutsidePress: () => true,
+			pressPolicy: () => brnDragPressPolicy('none'),
 			watchesCloseRequests: () => false,
 			onOutsidePress: () => undefined,
 			onEscape: () => ({ dismissed: false, propagation: 'allowed' }),

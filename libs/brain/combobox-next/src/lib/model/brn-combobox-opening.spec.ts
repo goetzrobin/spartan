@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { brnComboboxHighlighted } from './brn-combobox-derived';
 import { brnInitialComboboxState } from './brn-combobox-steps';
-import { added, after, CONTEXT, ENTRIES, entry, listed, single } from './brn-combobox-table-fixture.test';
+import { added, after, CONTEXT, ENTRIES, entry, given, listed, single } from './brn-combobox-table-fixture.test';
 
 const arrowDown = {
 	type: 'key-pressed',
@@ -42,6 +42,14 @@ describe('combobox opening highlight', () => {
 			{ type: 'popup-opened', modality: 'pointer' },
 		]);
 		expect(brnComboboxHighlighted(state)).toBeNull();
+	});
+});
+
+describe('combobox opening with an input value the parent owns', () => {
+	it('keeps the highlight an arrow key asked for', () => {
+		const opening = { type: 'popup-opened', modality: 'keyboard' } as const;
+		const state = after(listed(single(null)), [arrowDown, opening], given(''));
+		expect(brnComboboxHighlighted(state)).toBe('a');
 	});
 });
 

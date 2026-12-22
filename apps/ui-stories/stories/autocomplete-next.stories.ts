@@ -122,6 +122,27 @@ export const InlineCompletion: Story<BrnAutocomplete> = {
 	}),
 };
 
+/** Inline list: the list is part of the page, with no popup, and the input stays expanded. */
+export const InlineList: Story<BrnAutocomplete> = {
+	notes: {
+		try: 'Type "a", then press ArrowDown.',
+		expect: 'The list is always visible below the input and filters as you type. Escape does not hide it.',
+	},
+	render: () => ({
+		template: `
+    <div hlmAutocomplete inline class='w-64 rounded-md border'>
+      <input hlmAutocompleteInput id='inline-city' aria-label='City' placeholder='Search cities' />
+      <div hlmAutocompleteEmpty>No city found.</div>
+      <div hlmAutocompleteList aria-label='Cities' class='max-h-72 p-1'>
+        <div hlmAutocompleteItem value='Amsterdam'>Amsterdam</div>
+        <div hlmAutocompleteItem value='Athens'>Athens</div>
+        <div hlmAutocompleteItem value='Berlin'>Berlin</div>
+      </div>
+    </div>
+       `,
+	}),
+};
+
 /** Inside a reactive form: the picked item becomes the value of the form control. */
 export const InAForm: Story<BrnAutocomplete> = {
 	notes: {

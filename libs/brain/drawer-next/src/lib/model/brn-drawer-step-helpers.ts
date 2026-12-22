@@ -246,6 +246,7 @@ export function press(
 			origin,
 			startTime: pointer.time,
 			track: brnDrawerStartTrack(start),
+			turn: { from: origin, last: origin },
 		},
 		commands: captured(source),
 	};

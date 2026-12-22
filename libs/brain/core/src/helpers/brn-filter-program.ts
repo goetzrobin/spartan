@@ -4,10 +4,8 @@ import {
 	type BrnFilterContext,
 	type BrnFilterEntry,
 	type BrnFilterEvent,
-	type BrnFilterFocusSource,
 	type BrnFilterGroup,
 	type BrnFilterGroupKey,
-	type BrnFilterKeyPress,
 	type BrnFilterKeyResult,
 	type BrnFilterMatching,
 	type BrnFilterModality,
@@ -17,7 +15,6 @@ import {
 	type BrnHighlightReason,
 	type BrnPointerType,
 	type BrnSequenceMove,
-	BRN_FILTER_NO_KEY_RESULT,
 	brnInitialFilterState,
 	nextBrnFilterState,
 } from '@spartan-ng/brain/core/pure';
@@ -78,35 +75,6 @@ export class BrnFilterProgram<Key> {
 
 	public compositionEnded(value: string): void {
 		this._program.send({ type: 'composition-ended', value });
-	}
-
-	public keyPressed(press: BrnFilterKeyPress): BrnFilterKeyResult {
-		const outcome = this._program.send({ type: 'key-pressed', press });
-		return outcome.kind === 'stepped' ? outcome.result : BRN_FILTER_NO_KEY_RESULT;
-	}
-
-	public inputFocused(from: BrnFilterFocusSource, refocus: boolean): void {
-		this._program.send({ type: 'input-focused', from, refocus });
-	}
-
-	public inputBlurred(): void {
-		this._program.send({ type: 'input-blurred' });
-	}
-
-	public inputPressed(): void {
-		this._program.send({ type: 'input-pressed' });
-	}
-
-	public inputHovered(): void {
-		this._program.send({ type: 'input-hovered' });
-	}
-
-	public listPointed(): void {
-		this._program.send({ type: 'list-pointed' });
-	}
-
-	public clearPressed(): void {
-		this._program.send({ type: 'clear-pressed' });
 	}
 
 	public valueChanged(value: string): void {

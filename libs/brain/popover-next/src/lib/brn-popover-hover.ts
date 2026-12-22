@@ -1,18 +1,14 @@
-import { DOCUMENT } from '@angular/common';
-import { NgZone, type Signal, inject } from '@angular/core';
+import type { NgZone } from '@angular/core';
 import { type BrnMs, type BrnPoint, brnMs } from '@spartan-ng/brain/core';
 import { brnAimSide, brnAimZone } from './model/brn-popover-aim';
-import { brnPopoverActiveTrigger } from './model/brn-popover-derived';
 import type {
 	BrnFocusDestination,
 	BrnHoverExitCommand,
 	BrnHoverSource,
 	BrnHoverVia,
 	BrnPopoverEvent,
-	BrnPopoverState,
 	BrnTriggerId,
 } from './model/brn-popover-model';
-import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 
 export interface BrnHoverHost {
 	readonly document: Document;
@@ -53,27 +49,27 @@ export class BrnHoverGlue {
 		const closeDelay = this._host.closeDelayOf(trigger);
 		const content = this._host.content();
 		const from: BrnHoverSource = { kind: 'trigger', trigger };
-		if (content === null) {
+		const to = event.relatedTarget;
+		if (to instanceof Node && content?.contains(to)) return;
+		if (this._nested(to)) {
+			this._reachNested(from);
+			return;
+		}
+		if (content === null || !hasBox(content)) {
 			this._leave(from, closeDelay);
 			return;
 		}
-		if (event.relatedTarget instanceof Node && this._inside(content, event.relatedTarget)) return;
-		if (!hasBox(content)) {
-			this._leave(from, closeDelay);
-			return;
-		}
-		this._host.send({
-			type: 'hover-cross',
-			closeDelay,
-			from,
-			exit: { x: event.clientX, y: event.clientY },
-		});
+		this._cross(from, closeDelay, event);
 	}
 
 	public exit(command: BrnHoverExitCommand): void {
 		switch (command.type) {
 			case 'track-hover-exit': {
 				this.track(command.from, command.closeDelay, command.exit);
+				return;
+			}
+			case 'track-nested-exit': {
+				this._followNested(command.from);
 				return;
 			}
 			case 'stop-hover-exit-tracking': {
@@ -113,14 +109,12 @@ export class BrnHoverGlue {
 		const closeDelay = this._host.closeDelayOf(this._host.activeTrigger());
 		const to = event.relatedTarget;
 		if (to instanceof Node && trigger?.contains(to)) return;
-		const content = this._host.content();
-		if (to instanceof Node && content !== null && this._inside(content, to)) {
-			this._host.send({
-				type: 'hover-cross',
-				closeDelay,
-				from: { kind: 'popup' },
-				exit: { x: event.clientX, y: event.clientY },
-			});
+		if (to instanceof Node && this._host.content()?.contains(to)) {
+			this._cross({ kind: 'popup' }, closeDelay, event);
+			return;
+		}
+		if (this._nested(to)) {
+			this._reachNested({ kind: 'popup' });
 			return;
 		}
 		this._leave({ kind: 'popup' }, closeDelay);
@@ -139,7 +133,25 @@ export class BrnHoverGlue {
 	}
 
 	private _inside(content: HTMLElement, node: Node): boolean {
-		return content.contains(node) || this._host.holds?.(node) === true;
+		return content.contains(node) || this._nested(node);
+	}
+
+	private _nested(node: EventTarget | null): boolean {
+		return node instanceof Node && this._host.holds?.(node) === true;
+	}
+
+	private _over(event: PointerEvent, content: HTMLElement | null): 'content' | 'nested' | 'page' {
+		const path = event.composedPath();
+		if (path.some((node) => node instanceof Node && content?.contains(node))) return 'content';
+		return path.some((node) => this._nested(node)) ? 'nested' : 'page';
+	}
+
+	private _cross(from: BrnHoverSource, closeDelay: BrnMs, { clientX: x, clientY: y }: PointerEvent): void {
+		this._host.send({ type: 'hover-cross', closeDelay, from, exit: { x, y } });
+	}
+
+	private _reachNested(from: BrnHoverSource): void {
+		this._host.send({ type: 'hover-nested', from });
 	}
 
 	public triggerLeftNow(trigger: BrnTriggerId, wait: BrnLeaveWait): void {
@@ -192,8 +204,6 @@ export class BrnHoverGlue {
 		closeDelay: BrnMs,
 		exit: BrnPoint,
 	): void {
-		this._stopBridge?.();
-		const document = this._host.document;
 		const aim = (point: BrnPoint, at: number | null) => {
 			if (trigger === null) {
 				gone();
@@ -216,47 +226,75 @@ export class BrnHoverGlue {
 			}
 		};
 		const move = (event: PointerEvent) => {
-			const target = event.target;
-			if (target instanceof Node && (content.contains(target) || this._host.holds?.(target) === true)) return;
-			aim({ x: event.clientX, y: event.clientY }, event.timeStamp);
+			switch (this._over(event, content)) {
+				case 'content': {
+					return;
+				}
+				case 'nested': {
+					this._reachNested(from);
+					return;
+				}
+				case 'page': {
+					aim({ x: event.clientX, y: event.clientY }, event.timeStamp);
+					return;
+				}
+			}
 		};
 		const gone = () => {
-			this._host.zone.run(() => {
-				this._leave(from, closeDelay);
-			});
+			this._gone(from, closeDelay);
 		};
-		const stop = () => {
-			document.removeEventListener('pointermove', move);
-			document.documentElement.removeEventListener('pointerleave', gone);
-			this._stopBridge = null;
+		this._listen(move, gone);
+		if (trigger !== null) aim(exit, null);
+	}
+
+	private _followNested(from: BrnHoverSource): void {
+		const gone = () => {
+			this._gone(from, this._host.closeDelayOf(this._host.activeTrigger()));
+		};
+		const move = (event: PointerEvent) => {
+			if (this._over(event, this._host.content()) === 'page') this._leaveNested(from, event);
+		};
+		this._listen(move, gone);
+	}
+
+	private _leaveNested(from: BrnHoverSource, event: PointerEvent): void {
+		switch (from.kind) {
+			case 'trigger': {
+				this._host.zone.run(() => {
+					this._cross(from, this._host.closeDelayOf(from.trigger), event);
+				});
+				return;
+			}
+			case 'popup': {
+				this._gone(from, this._host.closeDelayOf(this._host.activeTrigger()));
+				return;
+			}
+		}
+	}
+
+	private _gone(from: BrnHoverSource, closeDelay: BrnMs): void {
+		this._host.zone.run(() => {
+			this._leave(from, closeDelay);
+		});
+	}
+
+	private _listen(moved: (event: PointerEvent) => void, gone: () => void): void {
+		this._stopBridge?.();
+		const document = this._host.document;
+		const move = (event: PointerEvent) => {
+			if (event.pointerType !== 'touch') moved(event);
+		};
+		const leave = (event: PointerEvent) => {
+			if (event.pointerType !== 'touch') gone();
 		};
 		this._host.zone.runOutsideAngular(() => {
 			document.addEventListener('pointermove', move);
-			document.documentElement.addEventListener('pointerleave', gone);
+			document.documentElement.addEventListener('pointerleave', leave);
 		});
-		this._stopBridge = stop;
-		if (trigger !== null) aim(exit, null);
+		this._stopBridge = () => {
+			document.removeEventListener('pointermove', move);
+			document.documentElement.removeEventListener('pointerleave', leave);
+			this._stopBridge = null;
+		};
 	}
-}
-
-export function injectBrnPopoverHoverGlue(
-	parts: BrnHoverParts,
-	state: Signal<BrnPopoverState>,
-	send: (event: BrnPopoverEvent) => void,
-): BrnHoverGlue {
-	const tree = inject(BrnOverlayTree);
-	return new BrnHoverGlue({
-		document: inject(DOCUMENT),
-		zone: inject(NgZone),
-		content: () => parts.hoverArea(),
-		triggerElement: (trigger) => parts.triggerElement(trigger),
-		activeTrigger: () => brnPopoverActiveTrigger(state()),
-		closeDelayOf: (trigger) => parts.closeDelayOf(trigger),
-		triggerAt: (node) => parts.triggerAt(node),
-		send,
-		holds: (node) => {
-			const content = parts.hoverArea();
-			return content !== null && tree.within(content, node);
-		},
-	});
 }

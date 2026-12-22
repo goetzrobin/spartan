@@ -1,10 +1,9 @@
 import type { BrnActivationDirection, BrnOrientation } from '@spartan-ng/brain/core';
+import { brnSwipeReversed, brnSwipeTurnedAt } from '@spartan-ng/brain/core/pure';
 import {
 	BRN_TOAST_MIN_DRAG,
 	BRN_TOAST_SWIPE_THRESHOLD,
 	type BrnToastPoint,
-	brnToastCancelBaseline,
-	brnToastCancelsReverse,
 	brnToastCandidate,
 	brnToastDamped,
 	brnToastDismissDirection,
@@ -119,7 +118,7 @@ function aimed(
 	}
 	const current = brnToastDisplacement(tracking.intended, cancelDelta.x, cancelDelta.y);
 	if (current > BRN_TOAST_SWIPE_THRESHOLD) return { ...kept, cancelled: false, direction: tracking.intended };
-	if (brnToastCancelsReverse(directions, tracking.maxDisplacement, current)) return { ...kept, cancelled: true };
+	if (brnSwipeReversed(directions, tracking.maxDisplacement, current)) return { ...kept, cancelled: true };
 	return kept;
 }
 
@@ -130,7 +129,10 @@ function moved(
 ): BrnToastSwipeStep {
 	const directions = context.directions;
 	const start = tracking.phase === 'pressed' ? event.point : tracking.start;
-	const baseline = brnToastCancelBaseline(tracking.baseline, event.point, event.movement);
+	const baseline = brnToastPoint(
+		brnSwipeTurnedAt(tracking.baseline.x, event.point.x, event.movement.x),
+		brnSwipeTurnedAt(tracking.baseline.y, event.point.y, event.movement.y),
+	);
 	const delta = brnToastPoint(event.point.x - start.x, event.point.y - start.y);
 	const cancelDelta = brnToastPoint(event.point.x - baseline.x, event.point.y - baseline.y);
 	const horizontal = directions.includes('left') || directions.includes('right');

@@ -11,7 +11,13 @@ import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-trans
 
 const T1 = toBrnTriggerId('t1');
 const before = { focus: () => undefined };
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+const press: BrnPopoverEvent = {
+	type: 'trigger-press',
+	trigger: T1,
+	input: 'mouse',
+	action: 'activate',
+	release: 'consumed',
+};
 const POPUP_NOW: BrnPopoverCommand = { type: 'focus', target: 'popup-now' };
 
 function lost(focusRecovery: BrnFocusRecovery, lastTabbable: { focus(): void } | null) {

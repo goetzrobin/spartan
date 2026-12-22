@@ -15,6 +15,7 @@ const press = (trigger = T1, input: 'mouse' | 'touch' = 'mouse'): BrnPopoverEven
 	trigger,
 	input,
 	action: 'activate',
+	release: 'consumed',
 });
 const enter = (trigger = T1): BrnPopoverEvent => ({
 	type: 'hover-enter',
