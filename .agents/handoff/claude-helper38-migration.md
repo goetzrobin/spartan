@@ -1028,9 +1028,9 @@ The probe worktree is removed and no tracked file in the repo changed. The test 
 ## Independent review of 7e1b72f6, 3209d597 and cc0b610c, unedited
 
 By a new agent. No blocker and no high finding. Of the rest, only the lost test of the multiple select is fixed. All
-others are open: M1 to M3, L1 to L5, the partly closed 4, 8a and 8e, and the untested mutations. M1 (a half-migrated
+others were open then: M1 to M3, L1 to L5, the partly closed 4, 8a and 8e, and the untested mutations. M1 (a half-migrated
 select keeps `<brn-select>` and loses its import) is a regression of `3209d597`. M1, M2 and M3 leave broken code that a
-second run does not report, so they come first.
+second run does not report, so they came first: M1 to M3 are fixed in `44961440` and `ea17e970`.
 
 ```text
 # Review of 7e1b72f6, 3209d597 and cc0b610c
@@ -1198,6 +1198,141 @@ The test "tell two components with one name apart" runs the fix once, so it pass
 
 My worktrees are removed and the main checkout is unchanged.
 ```
+
+## Independent review of 0f56edaf and 44961440, unedited
+
+By a new agent. H1, M-a, M-b, M-c, M-e and the low findings about an exported array, shared templates, leftovers and the
+double import are handled in `ea17e970`, which replaces the logic it read. Open: M-d (a brain range such as `catalog:` gets
+no `@floating-ui/dom`). The popover row is fixed on the branch `claude/helper38-popover-state`.
+
+````text
+# Review of 0f56edaf and 44961440
+
+**Verdict: request changes.** 0f56edaf does what it says for a semver range. 44961440 fixes the reported inputs for M1 and M3. For M2 it closes one hole and opens another (H1): an NgModule component that names a brain class in its own code is now converted while its module stays on brain. The parent commit left that component alone.
+
+How it was checked: 41 probe workspaces, each run as detect, fix, detect, on 44961440 and on its parent (70552771); 12 dependency cases on 44961440; 20 mutations. "Ran" means the output was observed. I did not run the Angular compiler, so statements about compile errors come from reading the output.
+
+## Claims
+
+| Claim | Status | How checked |
+|---|---|---|
+| 0f56edaf: goes by the brain of the workspace | **True for a semver range.** Brain `^2.0.0` and `2.0.0-beta.1` with peer `1.11.3` add the package, `^1.11.3` does not. The code takes the higher of workspace and peer range, so a 2.0 peer range still adds it on a 1.x workspace (harmless). Not true for `catalog:` and similar ranges, see M-d. | ran |
+| M1: helm select files no longer count, template file with another name or folder | **True** for standalone and NgModule apps | ran |
+| M2: shared array or module changes only together with its components, or is reported | **Partly.** True for plain arrays and modules, aliased barrels of a shared array, and templates with several owners. False for H1, M-a and M-c. | ran |
+| M3: double quotes | **True** for `BrnSelectImports` alone and for unaliased collapsible imports, also multi-line and CRLF. Other import forms break, see M-b. | ran |
+| Select import without semicolon settles | True | existing test, mutation |
+| Every use of an old class name is replaced | **True for collapsible, but too broad**, see M-e. In select only `BrnSelectImports` is handled, see M-b. | ran |
+| Dialog and sheet `root-state` rows name `defaultOpen` | True. The brain dialog has that input. | read |
+
+## Findings
+
+### HIGH
+
+**H1. A component is converted while its NgModule stays on brain (regression).**
+`libs/cli/src/generators/healthcheck/utils/code-of-1x.ts:80`. Ran.
+
+```ts
+// m.ts
+import { BrnCollapsibleImports } from '@spartan-ng/brain/collapsible';
+@NgModule({ imports: [BrnCollapsibleImports], declarations: [A, B] }) export class M {}
+// a.ts
+import { BrnCollapsible } from '@spartan-ng/brain/collapsible';
+@Component({ template: `<brn-collapsible></brn-collapsible>` })
+export class A { c = viewChild(BrnCollapsible); }
+// b.ts
+@Component({ template: `<div brnCollapsible></div>` }) export class B {}
+```
+
+- **What happens:** `a.ts` is reported as fixable. It becomes `<hlm-collapsible>` with `viewChild(HlmCollapsibleImports)`, while `m.ts` keeps only the brain parts. The module does not know `<hlm-collapsible>`, and an array is not a valid query token. The second run lists only `m.ts` and says nothing about `a.ts`.
+- **Variations:** the same happens with a `templateUrl` in another folder. With `import type`, the result is `import type { HlmCollapsibleImports } from '@spartan-ng/brain/collapsible'`, which is reported as fixable on every run. For select, the template is converted, `import { BrnSelect }` stays, and `a.ts` is offered as fixable on every run.
+- **Parent:** all these NgModule files were left untouched and reported "by hand".
+- **Cause:** `servesItself` is true for any component file that contains the library path. The parent required `imports:` in the component. A type or query import does not provide template parts.
+- **Should:** treat a component as serving itself only when a brain name it imports is in its own `imports: [...]`. Requiring both old and new conditions fixes the NgModule case. A standalone component with `imports: [SHARED]` and a type import needs the stricter rule; it is half converted in both versions.
+
+### MEDIUM
+
+**M-a. A template constant in another file is split from its component.** `code-of-1x.ts:77-82`. Ran. Not a regression.
+- `a.ts` has `imports: [BrnCollapsibleImports], template: VIEW`, and `view.ts` has `export const VIEW = '<div brnCollapsible></div>'`. The import is changed, the constant is not, and the second run reports nothing. The brain directive silently stops applying.
+- With `<brn-select>` in the constant and an unrelated `brnSelect` elsewhere, the component loses its import, the constant stays, and the second run does not mention either file.
+- **Should:** keep a component whose `template` is an identifier not declared in the file, unless no brain part is used anywhere.
+
+**M-b. Select imports other than exactly `{ BrnSelectImports }` are damaged or never settle.** `migrate-brn-select/generator.ts:50-54`. Ran. Single quotes behaved this way before; double-quoted files are newly exposed, because the parent did not detect them.
+- `import { BrnSelectImports as BS } from "…"` becomes `import { as BS } from "…"`, a syntax error.
+- `import { BrnSelect } from '…'` with `imports: [BrnSelect]`: the template is converted and the import stays. The file is "fixable" on every run.
+- Aliased collapsible import: the import is replaced, but `imports: [BC]` still names the removed alias. The second run finds nothing.
+- **Should:** report these as "by hand", or edit the import through the AST.
+
+**M-c. Barrels that re-export the brain names are broken.** `migrate-brn-select/generator.ts:50-54`, `migrate-collapsible/generator.ts:46-62`. Ran. Not a regression.
+- `export { BrnSelectImports } from '@spartan-ng/brain/select'` becomes `export { } from '…'`. The collapsible barrel becomes `export { HlmCollapsibleImports } from '@spartan-ng/brain/collapsible'`, a name brain does not export.
+- Consumers still import the old name from the alias, and their templates are converted.
+- `export * from '@spartan-ng/brain/collapsible'` stays, while consumer templates are converted.
+- All three barrels are reported as fixable on every run.
+- **Should:** treat a re-export as not fixable, and keep its consumers with it.
+
+**M-d. A 2.0 workspace whose brain range is not semver gets no `@floating-ui/dom`.** `base/lib/build-dependency-array.ts:38`. Ran. Not a regression.
+- Input: `"@spartan-ng/brain": "catalog:"` with brain 2.0.0 in `node_modules`, and a library with peer `1.11.3`. The same happens for `workspace:*`, `latest`, `next` and an npm alias.
+- No package is added, and the Floating UI health check reports nothing either. That check's own message says the build fails without the package.
+- **Should:** fall back to `brainMajorOfNewWorkspace`, which reads the installed version and which `mayBeOn2` already uses.
+
+**M-e. The global replacement rewrites class references in code.** `migrate-collapsible/generator.ts:54-60`. Ran. Partial regression.
+- `t = viewChild(BrnCollapsibleTrigger); u: BrnCollapsibleContent;` becomes `t = viewChild(); u: ;`. The second is a syntax error.
+- The parent left the old names without an import. That also failed to compile, but the error named the class to fix.
+- **Should:** replace only inside `imports` and `exports` arrays, and report a file with other uses "by hand".
+
+### LOW
+
+- **An array exported from a component file.** `code-of-1x.ts:80`. Ran, not a regression. `a.ts` holds `export const SHARED = [BrnCollapsibleImports]` and a component. `b.ts` imports `SHARED` and uses `<div brnCollapsible>`. `a.ts` is converted, `b.ts` loses its directive, and the second run finds nothing.
+- **Co-ownership is not transitive.** `code-of-1x.ts:77-90`. Ran, regression in form. `a.ts` has two components, on `t1.html` and `t2.html`. It is kept because of `t1.html`, but `t2.html` is converted through its other owner `c.ts`. The parent broke the same input differently.
+- **Leftovers of an earlier half conversion are now "by hand".** `code-of-1x.ts:80`. Ran, regression. A component with `imports: [HlmCollapsibleImports]` and a leftover `<brn-collapsible>` was fixed by the parent. It is no longer fixed when any other file uses `brnCollapsible`.
+- **A leftover `<brn-select>` without a brain import is not reported by this check.** `healthchecks/brn-select.ts:29`. Ran on 1.x, not a regression. This is why half-converted select files disappear from the second run.
+- **Importing both libraries gives two identical `HlmCollapsibleImports` import lines.** `migrate-collapsible/generator.ts:49-52`. Ran, not a regression.
+- **The popover `root-state` row still turns `state="open"` into `[open]="true"`.** `migrations/popover-1x.json:55`. Read. It has the problem the dialog and sheet rows were changed for.
+
+### Cost
+
+No concern. On 12,000 real files, detect takes about 0.6 to 0.9 s (parent 0.2 to 0.6 s). Fix takes about 1.1 to 1.6 s (parent 0.8 to 1.2 s).
+
+### Brain 2.x
+
+Standalone components with an `hlm-option` are converted together with their template, also under another file name. That is better than the parent when another file uses brain parts. A module or shared array on 2.x is neither changed nor reported by this check, as before.
+
+## Do the new tests prove what they say?
+
+Partly. I ran the `code-of-1x*`, `migrate-brn-select`, `migrate-collapsible`, `build-dependency-array` and `renamed-1x-imports` specs (141 tests, all green unmutated).
+
+**Caught:**
+- select helm files counted as a use
+- the old `imports:` rule in `servesItself`
+- the NgModule exception removed
+- co-owners of a template ignored for the `.ts` file
+- single quotes only, for select and for collapsible
+- semicolon required
+- only the first `BrnCollapsibleImports` replaced
+- floating-ui: workspace version ignored, and peer range ignored
+
+**Survived (all 141 tests pass):**
+
+| Mutation | What is untested |
+|---|---|
+| A template file ignores its owners (`isAnywhere` for every `.html`) | The central claim that a template file belongs to the components that name it. The M1 test has no other file on brain parts, so it cannot tell. Add one: the component converts and so must its differently named template. |
+| An unowned template is never kept | Templates no component names |
+| `isHelm` always false for collapsible | M1 for collapsible |
+| Single quotes only in the `servesItself` pattern | Double quotes when another file needs brain |
+| `keepsBrain` computed again before the selector step (select and collapsible) | "One look before the first change" |
+| Select import only on one line | Multi-line import |
+| Only the first `BrnCollapsible`, `BrnCollapsibleTrigger` or `BrnCollapsibleContent` replaced | "Every use of an old class name"; only `BrnCollapsibleImports` is covered |
+
+No test has an NgModule component that imports a brain class itself, which is H1.
+
+## Not checked
+
+- Angular compilation or a real build of the converted output.
+- The complete `healthcheck` command with its prompts and formatting, and how other checks act on the same files afterwards.
+- Helm copies recorded as owned in `components.json`. I only read that `visitUserFiles` skips them.
+- The parent of 0f56edaf as a separate checkout. Its behaviour was reproduced by a mutation that ignores the workspace version, which fails 2 tests.
+- Lint, type check and the full CLI test suite.
+- The dialog and sheet rows beyond reading them and confirming the brain dialog input.
+````
 
 ## Next
 
