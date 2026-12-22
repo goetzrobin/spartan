@@ -33,12 +33,14 @@ function middleOf<D>(dates: BrnDateAdapter<D>, date: D): number {
 	return utcDayOf(dates, start) + Math.floor(days / 2) * DAY_MS;
 }
 
-/** The parts without the era, and without the space or comma that set it apart. */
-function withoutEra(parts: readonly Intl.DateTimeFormatPart[]): readonly Intl.DateTimeFormatPart[] {
+/** The parts without the era, and without the space, the comma or the brackets that set it apart. */
+export function hlmCalendarWithoutEra(parts: readonly Intl.DateTimeFormatPart[]): readonly Intl.DateTimeFormatPart[] {
 	return parts.flatMap((part, index) => {
 		if (part.type === 'era') return [];
-		if (parts[index + 1]?.type === 'era') return [{ ...part, value: part.value.replace(/[\s,،]+$/, '') }];
-		return index === 1 && parts[0]?.type === 'era' ? [{ ...part, value: part.value.trimStart() }] : [part];
+		if (parts[index + 1]?.type === 'era') return [{ ...part, value: part.value.replace(/[\s,،(]+$/, '') }];
+		if (parts[index - 1]?.type !== 'era') return [part];
+		const value = part.value.replace(/^\)/, '');
+		return [{ ...part, value: index === 1 ? value.trimStart() : value }];
 	});
 }
 
@@ -110,7 +112,7 @@ export function hlmCalendarSystemNames<D>(
 		ethiopicNumbers ? text.replace(/\d+/g, (digits) => brnEthiopicNumerals(Number(digits))) : text;
 	return {
 		yearFirst: hlmCalendarYearFirst(caption, middleOf(dates, dates.now())),
-		caption: (date) => printed(textOf(withoutEra(caption.formatToParts(middleOf(dates, date))))),
+		caption: (date) => printed(textOf(hlmCalendarWithoutEra(caption.formatToParts(middleOf(dates, date))))),
 		monthName: (date) => month.format(middleOf(dates, date)),
 		dayLabel: (date) => {
 			const ofMonth = day.formatToParts(middleOf(dates, date));
@@ -119,7 +121,7 @@ export function hlmCalendarSystemNames<D>(
 				if (part.type !== 'month' && part.type !== 'year') return part;
 				return ofMonth.find((each) => each.type === part.type) ?? part;
 			});
-			return printed(textOf(withoutEra(parts)));
+			return printed(textOf(hlmCalendarWithoutEra(parts)));
 		},
 		number: (value) => (ethiopicNumbers ? brnEthiopicNumerals(value) : null),
 	};

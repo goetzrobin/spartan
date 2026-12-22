@@ -6,6 +6,7 @@ import {
 } from '@spartan-ng/brain/date-time';
 import { render, screen } from '@testing-library/angular';
 import { HlmCalendarImports, type HlmCalendarSystem, provideHlmCalendarConfig } from '../index';
+import { hlmCalendarWithoutEra } from './hlm-calendar.system';
 
 interface Shown {
 	readonly calendar: HlmCalendarSystem | undefined;
@@ -121,6 +122,17 @@ describe('the calendar setting of hlm-calendar', () => {
 			}
 		},
 	);
+
+	it('drops the brackets around an era, as Intl writes it in Uzbek outside Chromium', () => {
+		const parts = hlmCalendarWithoutEra([
+			{ type: 'year', value: '2567' },
+			{ type: 'literal', value: ' (' },
+			{ type: 'era', value: 'BE' },
+			{ type: 'literal', value: '), ' },
+			{ type: 'month', value: 'dekabr' },
+		]);
+		expect(parts.map((part) => part.value).join('')).toBe('2567, dekabr');
+	});
 
 	it('throws when the date adapter counts in another calendar', async () => {
 		await expect(

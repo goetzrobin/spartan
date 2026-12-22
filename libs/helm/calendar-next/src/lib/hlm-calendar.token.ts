@@ -13,7 +13,10 @@ export type HlmCalendarNavLayout = 'around' | 'after';
 
 export type HlmCalendarWeekdayFormat = 'two-letters' | 'narrow' | 'short';
 
-/** The calendar the texts are named in. It goes with the date adapter that counts in the same calendar. */
+/**
+ * The calendar the texts are named in. It goes with the date adapter that counts in the same calendar: any other pair
+ * throws, except `gregory`, which any adapter can have and which always prints Gregorian month names.
+ */
 export type HlmCalendarSystem = 'gregory' | 'buddhist' | 'ethiopic' | 'hebrew';
 
 export interface HlmCalendarText {
