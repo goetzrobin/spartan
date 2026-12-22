@@ -35,7 +35,8 @@ Nothing of this branch is left. The scroll area traces above wait for PR 148 and
 
 Full texts in `helper36-reviews/`: `branch-review-1` (at `e07e62ea`) and `branch-review-2` (at `1f921efb`) read the whole
 branch; `review-1` (`c4587e3d`), `review-2` (`0549abd9`) and `review-3` (`2923daef`, a fresh agent) read the drawer drag;
-`review-4` reads what came after `2923daef`, `review-5` the second round on the drag (`433d4e69f` to `cee434890`).
+`review-4` reads what came after `2923daef`, `review-5` the second round on the drag (`433d4e69f` to `cee434890`),
+and `review-6` its fixes (`09f93f25d`).
 
 ## Gotchas
 
