@@ -1,6 +1,5 @@
 import {
 	type BrnRegisteredTrigger,
-	brnEvictedIds,
 	brnHoldersAfterOwner,
 	brnTriggerHolders,
 	brnWithRenamedTrigger,
@@ -49,60 +48,48 @@ describe('the registered triggers of a popover', () => {
 });
 
 describe('who holds an id after a rename by the owner', () => {
-	const c = toBrnTriggerId('c');
 	const entry = (trigger: string, id: BrnTriggerId, holdsId: boolean) => ({ trigger, id, holdsId });
-	const toB = (id: BrnTriggerId) => (id === a ? b : id);
 
 	it.each([
 		{
-			name: 'every holder keeps its hold, also when two swap',
-			before: [entry('one', a, true), entry('two', b, true)],
-			ids: { one: b, two: a },
+			name: 'every holder keeps its hold',
+			renamed: [entry('one', b, true), entry('two', a, true)],
+			remembered: null,
 			held: { one: true, two: true },
 		},
 		{
-			name: 'a trigger that lost its id gets no hold when the id has a new name',
-			before: [entry('one', a, false), entry('two', a, true)],
-			ids: { one: b, two: b },
+			name: 'a trigger that lost its id does not take it from its holder',
+			renamed: [entry('one', b, false), entry('two', b, true)],
+			remembered: null,
 			held: { one: false, two: true },
 		},
 		{
-			name: 'nor when the one that took it is gone',
-			before: [entry('one', a, false)],
-			ids: { one: b },
-			held: { one: false },
-		},
-		{
-			name: 'it holds an id that sets it apart from the one that took its id',
-			before: [entry('one', a, false), entry('two', a, true)],
-			ids: { one: b, two: a },
+			name: 'it holds an id that nobody else has',
+			renamed: [entry('one', a, false), entry('two', b, true)],
+			remembered: null,
 			held: { one: true, two: true },
 		},
 		{
-			name: 'and an id the old one was not renamed to',
-			before: [entry('one', a, false)],
-			ids: { one: c },
-			held: { one: true },
+			name: 'but not the one the popover remembers for a row that is gone',
+			renamed: [entry('one', b, false)],
+			remembered: b,
+			held: { one: false },
 		},
 		{
-			name: 'but not one that another trigger holds',
-			before: [entry('one', a, false), entry('two', a, true), entry('three', b, true)],
-			ids: { one: b, two: a, three: b },
-			held: { one: false, two: true, three: true },
+			name: 'of two that lost their id, the first holds it',
+			renamed: [entry('one', a, false), entry('two', a, false)],
+			remembered: null,
+			held: { one: true, two: false },
 		},
-	])('$name', ({ before, ids, held }) => {
-		const given = new Map(Object.entries(ids));
-		const after = before.map((each) => ({ ...each, id: given.get(each.trigger) ?? each.id }));
-		const evictedIds = brnEvictedIds(before, toB);
-		const result = brnHoldersAfterOwner({ before, after, open: undefined, evictedIds });
+	])('$name', ({ renamed, remembered, held }) => {
+		const result = brnHoldersAfterOwner({ renamed, open: undefined, remembered });
 		expect(Object.fromEntries(result.map(({ trigger, holdsId }) => [trigger, holdsId]))).toEqual(held);
 	});
 
 	it('of two holders that get one id, the trigger of the open popup keeps it, else the last one', () => {
-		const before = [entry('one', a, true), entry('two', b, true)];
-		const after = [entry('one', c, true), entry('two', c, true)];
+		const renamed = [entry('one', a, true), entry('two', a, true)];
 		const holder = (open: string | undefined) =>
-			brnTriggerHolders(brnHoldersAfterOwner({ before, after, open, evictedIds: new Map() })).get(c);
+			brnTriggerHolders(brnHoldersAfterOwner({ renamed, open, remembered: null })).get(a);
 		expect([holder('one'), holder('two'), holder(undefined)]).toEqual(['one', 'two', 'two']);
 	});
 });

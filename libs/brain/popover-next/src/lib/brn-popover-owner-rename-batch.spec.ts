@@ -324,6 +324,13 @@ it('a trigger that lost its id does not get it back by a rename of the owner', a
 describe('two buttons that shared an id, after a rename by the owner', () => {
 	const ids = (list: Rows) => [...list.handle.triggers()].map(([id, { element }]) => [id, element]);
 
+	function sent(list: Rows) {
+		const target = list.handle.target();
+		if (target === null) throw new Error('the handle has no popover');
+		const send = vi.spyOn(target, 'send');
+		return () => send.mock.calls.map(([event]) => event);
+	}
+
 	/** Button 1 took the id of button 0. */
 	async function shared(): Promise<Rows> {
 		const list = await opened(['a', 'b', 'c'], 'c');
@@ -362,17 +369,45 @@ describe('two buttons that shared an id, after a rename by the owner', () => {
 		expect(list.handle.triggerId()).toBe('x-c');
 	});
 
-	it('the popover hears only of ids that a trigger holds', async () => {
+	it('the one that lost it is found again when the other one is gone', async () => {
 		const list = await shared();
 		list.buttons[1]?.remove();
 		await settled();
-		const target = list.handle.target();
-		if (target === null) throw new Error('the handle has no popover');
-		const send = vi.spyOn(target, 'send');
 		list.ownerRenamed('y');
-		expect(send.mock.calls.map(([event]) => event)).toEqual([
+		expect(ids(list)).toEqual([
+			['y-a', list.buttons[0]?.element],
+			['y-c', list.buttons[2]?.element],
+		]);
+	});
+
+	it('the popover hears of an id that is held again, also when that trigger keeps its id', async () => {
+		const list = await shared();
+		const events = sent(list);
+		const names = ['x-a', 't', 'x-c'];
+		const next = names[Symbol.iterator]();
+		list.call(
+			(id) => (id === 'x-a' ? 't' : id),
+			() => next.next().value ?? '',
+		);
+		expect(events()).toEqual([
+			{ type: 'trigger-mounted', trigger: 'x-a' },
+			{ type: 'trigger-mounted', trigger: 't' },
+		]);
+	});
+
+	it('it does not take the place of the open row that is gone, and the popover does not hear of it', async () => {
+		const list = await opened(['a', 'b', 'c'], 'a');
+		list.buttons[1]?.show('a');
+		await settled();
+		list.buttons[1]?.remove();
+		await settled();
+		expect(anchor(list)).toBe('x-a');
+		const events = sent(list);
+		list.ownerRenamed('y');
+		expect(ids(list)).toEqual([['y-c', list.buttons[2]?.element]]);
+		expect(events()).toEqual([
 			{ type: 'trigger-mounted', trigger: 'y-c' },
-			{ type: 'trigger-renamed', from: 'x-c', to: 'y-c' },
+			{ type: 'trigger-renamed', from: 'x-a', to: 'y-a' },
 		]);
 	});
 });
