@@ -178,7 +178,16 @@ test.describe('select', () => {
 			const box = await content.boundingBox();
 			if (!box) throw new Error('hlm-select-content has no box');
 			await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+			const before = await content.evaluate((element) => element.scrollTop);
 			await page.mouse.wheel(0, deltaY);
+			const scrollTopInNextFrame = () =>
+				content.evaluate(
+					(element) =>
+						new Promise<number>((resolve) => {
+							requestAnimationFrame(() => resolve(element.scrollTop));
+						}),
+				);
+			await expect.poll(scrollTopInNextFrame, 'the wheel scrolls the list').not.toBe(before);
 		};
 
 		test('should be scrollable [sel-85, sel-86, nglb-60, nglb-62, nglb-81, nglb-82, selng-20]', async ({ page }) => {

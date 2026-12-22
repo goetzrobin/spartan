@@ -1,0 +1,87 @@
+explicit-state: changes needed
+
+No blockers. The model change itself is sound. The verdict is "changes needed" only because item 7 is not "none found": two test checks became looser.
+
+Paths are relative to `/home/user/spartan/libs/brain/menu-next/src/lib/` on `claude/helper29-menu`. I read the code only. No tests, typecheck, build or `pnpm ratchet --report` were run.
+
+## Findings
+
+**1. The transition table no longer has to cover every state kind**
+- `model/brn-menu-list-model.spec.ts:17`, items 5 and 7. Severity: **should fix**.
+- Before: `starts … satisfies Record<BrnMenuListState<string>['kind'], BrnMenuListState<string>>`. After: `satisfies Record<string, BrnMenuListState<string>>`.
+- Before, a new `kind` without a row was a type error. Now a new kind can be added with no row. The switch in `described()` (79-91) would still fail the typecheck, but it does not ask for a row.
+- Every current kind and both `report` values do have rows, so nothing is undecided today. `libs/brain/core/pure/src/indicator-presence-transition-table.spec.ts:25` uses the same loose form, but here the stricter check already existed and was removed.
+- Proposed form: keep the kind in the type. For example, nest the starts as `{ none: {…}, rendered: {…}, contested: { awaiting, 'awaiting-three', reported, 'reported-three' } } satisfies Record<BrnMenuListState<string>['kind'], Record<string, BrnMenuListState<string>>>`, and derive the rows from that.
+
+**2. `ngmenu-78` drops any corridor timer that is still pending**
+- `brn-menu-bridge-siblings.spec.ts:199-205`, item 7. Severity: **note**.
+- `sweep()` starts the corridor timers on the fake clock, and `vi.useRealTimers()` at line 200 then discards that clock without advancing it.
+- Suppose a regression meant that entering submenu A did not end the corridor. The `grace-idle` timer (150 ms) or `grace-rest` timer (100 ms) would then never fire. The final assertions (`submenu-a` present, `submenu-b` absent) could not see the late close or open.
+- The old test had no explicit wait there either, so the loss is small.
+- Proposed form: call `vi.advanceTimersByTime(150)` before `vi.useRealTimers()`, as `ngmenu-71` does at line 123.
+
+**3. One report now covers a whole contest, whichever lists are in it**
+- `model/brn-menu-list-model.ts:70-72` and `:84-89`. Not a checklist violation. Severity: **note**.
+- Sequence: `rendered a`, `rendered b`, `render-settled` (reported), `rendered c`, `removed b`, `render-settled`. The state is `contested(ac, reported)` and there is no second error. The old model sent `await-render` for `c` and would have reported again.
+- This looks intended: the popup never stopped holding two lists. Going back to one list resets it, because `rendered` has no `report` field. The table pins each step (lines 61-76).
+
+## Correctness
+
+I found no bug that I can show with an event sequence. Sequences checked:
+- **Two extra lists in one render:** `rendered a, b, c`, `render-settled` gives one `await-render` and one report. The old model gave two of each, so this is the bug being fixed.
+- **Replacement created before the old list is removed:** `rendered a`, `rendered b`, `removed a`, `render-settled` ends in `rendered(b)` with no report.
+- **Two waits pending:** `rendered a, b`, `removed a`, `rendered c`, `render-settled` twice gives one report. The second settle meets `reported` and does nothing.
+- **The report throws:** `brnProgram` stores the new state before it runs commands (`libs/brain/core/src/helpers/brn-program.ts:36-38`). `reported` is therefore kept although `report-second-list` throws (`brn-menu-list-program.ts:32-34`).
+
+## Changed or deleted assertions
+
+**`model/brn-menu-list-model.spec.ts`**
+
+| Cell | Before | After |
+|---|---|---|
+| `rendered` x `list-rendered/other` | `contested(ab) \| await-render` | `contested(ab,awaiting) \| await-render` |
+| `rendered` x `list-rendered/third` | `contested(ac) \| await-render` | `contested(ac,awaiting) \| await-render` |
+| `contested` x `list-rendered` | `contested(ab) \| ` | `contested(ab,awaiting) \| ` |
+| `contested` x `list-rendered/other` | `contested(ab) \| ` | `contested(ab,awaiting) \| ` |
+| `contested` x `list-rendered/third` | `contested(abc) \| await-render` | `contested(abc,awaiting) \| ` (**command removed**) |
+| `contested` x `render-settled` | `contested(ab) \| report-second-list` | `contested(ab,reported) \| report-second-list` |
+
+- Row `contested` is now `contested/awaiting`. Its two `list-removed` cells are unchanged, as are all `none` cells and the other `rendered` cells.
+- The only existing cell with a changed command is `contested` x `list-rendered/third`. The other changed cells only gain the `report` value.
+- Three rows are new: `contested/awaiting-three`, `contested/reported` and `contested/reported-three`. In both `reported` rows, `render-settled` gives no command.
+- The `brnMenuListOf` assertion uses `starts['contested/awaiting']` instead of `starts.contested`, with the same expected value, `'b'`.
+- Weaker: only the type constraint in finding 1. The runtime cells are stronger.
+
+**`brn-menu-list-part.spec.ts:230-248`**
+- The single test "reports an error when a popup keeps a second list beside the first" became an `it.each` over `[1]` and `[1, 2]`.
+- The assertion is the same (`toHaveBeenCalledExactlyOnceWith`, same message). Case `[1]` is the old test, and case `[1, 2]` would have reported twice on the old model. **Stronger.**
+
+**`brn-menu-bridge-siblings.spec.ts`**
+- No `expect` line was changed or deleted. Only the timing changed:
+
+| Test | Before | After |
+|---|---|---|
+| `ngmenu-71` | unpaced moves, then `settle(fixture, 150)` | 40 ms fake steps, `advanceTimersByTime(150)`, `settle(fixture)` |
+| `ngmenu-73` | `wait(50)` | `advanceTimersByTime(50)` |
+| `ngmenu-78` | unpaced real moves | paced sweep, then real timers |
+
+- `ngmenu-71` is not weaker. The 40 ms steps are longer than the triggers' 0 ms delay and shorter than the 100 ms rest. The final 150 ms covers both the rest (100) and idle (150) timers (`brn-menu-store.ts:52-53`).
+- `ngmenu-73` is now checked at exactly 50 ms. Before, `settle` added real frames on top, which could reach the 100 ms rest on a slow machine. The nominal window is the same.
+- `ngmenu-78` is slightly weaker, see finding 2.
+
+**`libs/tools/src/executors/docs/generate-ui-docs/__snapshots__/executor.spec.ts.snap`**
+- 94 lines added, none removed or changed.
+- Added entries: `BrnMenuList`, `BrnMenuCheckboxItemIndicatorPresence` and `BrnMenuRadioItemIndicatorPresence`.
+- `initialFocus` was added on `BrnMenuPopup` and the context-menu, dropdown-menu and menubar `Content`/`SubContent` parts.
+- `closeOnPointerReversal` was added on `BrnSubmenuTrigger` and the three helm `SubTrigger` parts.
+- The brain inputs exist in source files this diff does not touch (`brn-menu-popup.ts:45`, `brn-submenu-trigger.ts:100`, `brn-menu-item-indicators.ts:50,105`, `brn-menu-list.ts:19`). The snapshot is catching up with older code. I did not regenerate it to confirm that it is complete.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. The new fact, "was this contest already reported", is the required model field `report` (`model/brn-menu-list-model.ts:8,12`). `brn-menu-list-program.ts` and `brn-menu-store.ts` are unchanged.
+2. **Re-derived modes:** none found. `afterSettled` reads the single explicit field `state.report` (`model/brn-menu-list-model.ts:100`).
+3. **Untrue events:** none found. No event was added or sent from a new place. `render-settled` is still sent only from `afterNextRender` (`brn-menu-list-program.ts:22-27`), and `BrnMenuListOutsideEvent` is still `never` (`model/brn-menu-list-model.ts:19`).
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** no undecided pair, no `default:` and no optional state field (`model/brn-menu-list-model.ts:63-73,77-90,94-104,111-121`). The compile-time guarantee behind the table was loosened, see finding 1 (`model/brn-menu-list-model.spec.ts:17`).
+6. **Coordination outside a model:** none found. Which list has the menu role, and whether to report, are both decided in the model (`model/brn-menu-list-model.ts:93-105,125-127`).
+7. **Ratchet:** no file under `tools/` changed, so no baseline or allowlist moved, and there is no new `eslint-disable`. Two test checks became looser, see finding 1 (`model/brn-menu-list-model.spec.ts:17`) and finding 2 (`brn-menu-bridge-siblings.spec.ts:199-205`).

@@ -1,15 +1,16 @@
 import { BrnMenu, BrnSubmenu } from './lib/brn-menu';
 import { BrnMenuBackdrop } from './lib/brn-menu-backdrop';
-import {
-	BrnMenuCheckboxItem,
-	BrnMenuCheckboxItemIndicator,
-	BrnMenuRadioGroup,
-	BrnMenuRadioItem,
-	BrnMenuRadioItemIndicator,
-} from './lib/brn-menu-checks';
+import { BrnMenuCheckboxItem, BrnMenuRadioGroup, BrnMenuRadioItem } from './lib/brn-menu-checks';
 import { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
 import { BrnMenuItem } from './lib/brn-menu-item';
+import {
+	BrnMenuCheckboxItemIndicator,
+	BrnMenuCheckboxItemIndicatorPresence,
+	BrnMenuRadioItemIndicator,
+	BrnMenuRadioItemIndicatorPresence,
+} from './lib/brn-menu-item-indicators';
 import { BrnMenuItemShortcut } from './lib/brn-menu-item-shortcut';
+import { BrnMenuList } from './lib/brn-menu-list';
 import { BrnMenuArrow, BrnMenuPopup, BrnMenuPortal } from './lib/brn-menu-popup';
 import { BrnMenuTrigger } from './lib/brn-menu-trigger';
 import { BrnMenuViewport, BrnMenuViewportContent } from './lib/brn-menu-viewport';
@@ -19,13 +20,17 @@ export { BrnMenu, BrnSubmenu } from './lib/brn-menu';
 export { BrnMenuBackdrop } from './lib/brn-menu-backdrop';
 export {
 	BrnMenuCheckboxItem,
-	BrnMenuCheckboxItemIndicator,
 	BrnMenuRadioGroup,
 	BrnMenuRadioItem,
-	BrnMenuRadioItemIndicator,
 	type BrnMenuCheckboxItemChangeDetails,
 	type BrnMenuRadioGroupChangeDetails,
 } from './lib/brn-menu-checks';
+export {
+	BRN_MENU_DEFAULTS,
+	provideBrnMenuConfig,
+	provideBrnMenuConfigLayer,
+	type BrnMenuConfig,
+} from './lib/brn-menu-config';
 export { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
 export { BrnMenuHandle, createBrnMenuHandle } from './lib/brn-menu-handle';
 export {
@@ -34,7 +39,14 @@ export {
 	type BrnMenuItemActivateDetails,
 	type BrnMenuItemRole,
 } from './lib/brn-menu-item';
+export {
+	BrnMenuCheckboxItemIndicator,
+	BrnMenuCheckboxItemIndicatorPresence,
+	BrnMenuRadioItemIndicator,
+	BrnMenuRadioItemIndicatorPresence,
+} from './lib/brn-menu-item-indicators';
 export { BrnMenuItemShortcut } from './lib/brn-menu-item-shortcut';
+export { BrnMenuList } from './lib/brn-menu-list';
 export { BrnMenuArrow, BrnMenuPopup, BrnMenuPortal, provideBrnMenuPortalOwner } from './lib/brn-menu-popup';
 export {
 	BRN_MENU_KEY_RELAY,
@@ -59,6 +71,7 @@ export const BrnMenuImports = [
 	BrnSubmenuTrigger,
 	BrnMenuPortal,
 	BrnMenuPopup,
+	BrnMenuList,
 	BrnMenuArrow,
 	BrnMenuViewport,
 	BrnMenuViewportContent,
@@ -67,9 +80,11 @@ export const BrnMenuImports = [
 	BrnMenuItemShortcut,
 	BrnMenuCheckboxItem,
 	BrnMenuCheckboxItemIndicator,
+	BrnMenuCheckboxItemIndicatorPresence,
 	BrnMenuRadioGroup,
 	BrnMenuRadioItem,
 	BrnMenuRadioItemIndicator,
+	BrnMenuRadioItemIndicatorPresence,
 	BrnMenuGroup,
 	BrnMenuGroupLabel,
 	BrnMenuSeparator,

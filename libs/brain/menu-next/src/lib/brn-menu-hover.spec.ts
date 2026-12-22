@@ -95,7 +95,7 @@ describe('BrnMenu items under the pointer', () => {
 		expect(focused()).toBe('submenu');
 	});
 
-	it('focuses an item on the first pointer move after a keyboard open, even without movement [old-menu-9]', async () => {
+	it('focuses an item on the first pointer move after a keyboard open, even without movement [old-menu-9, ngmenu-117]', async () => {
 		get('trigger').focus();
 		await userEvent.keyboard('{Enter}');
 		await settle(fixture);

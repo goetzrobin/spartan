@@ -1,92 +1,28 @@
 import { formatFiles, type Tree } from '@nx/devkit';
-import { visitFiles } from '../../utils/visit-files';
+import { type BrainToHelm, migrateBrainToHelm } from '../healthcheck/utils/brain-to-helm';
 import type { MigrateToggleGeneratorSchema } from './schema';
 
+/** `<button brnToggle hlm>` becomes `<button hlmToggle>`. */
+export const TOGGLE: BrainToHelm = {
+	library: 'toggle',
+	classes: ['BrnToggle', 'BrnToggleImports'],
+	helm: ['HlmToggle', 'HlmToggleImports'],
+	helmItems: [],
+	uses: /(?<![\w"'=-])brnToggle(?![\w-])/,
+	convert: ({ attributes }) => {
+		const brain = attributes.find(({ raw }) => raw === 'brnToggle');
+		const isRead = attributes.some(({ kind, value }) => kind === 'ref' && value === 'brnToggle');
+		return brain === undefined || isRead ? null : [{ start: brain.start, end: brain.nameEnd, text: 'hlmToggle' }];
+	},
+	isHelm: (file) => file.endsWith('hlm-toggle.ts') || file.endsWith('hlm-toggle-item.ts'),
+};
+
 export async function migrateToggleGenerator(tree: Tree, { skipFormat }: MigrateToggleGeneratorSchema) {
-	updateImports(tree);
-	replaceSelector(tree);
+	for (const [file, contents] of migrateBrainToHelm(tree, TOGGLE).changed) tree.write(file, contents);
 
 	if (!skipFormat) {
 		await formatFiles(tree);
 	}
-}
-
-function replaceSelector(tree: Tree) {
-	// if the element is `<button brnToggle hlm` then we need to replace it with `<button hlmToggle`
-	visitFiles(tree, '.', (path) => {
-		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
-			return;
-		}
-
-		let content = tree.read(path, 'utf-8');
-
-		if (!content) {
-			return;
-		}
-
-		if (content.includes('brnToggle') || content.includes('@spartan-ng/helm/toggle')) {
-			// <button brnToggle hlm but between
-			content = replaceBrnToggle(content);
-
-			tree.write(path, content);
-		}
-	});
-}
-
-function replaceBrnToggle(input) {
-	// Split input to handle multiple tags separately
-	return input
-		.split(/(?=<)/)
-		.map((tag) => {
-			if (!tag.includes('brnToggle')) {
-				return tag;
-			}
-
-			// Remove line breaks, tabs, and other whitespace within the tag
-			// Replace with a single space
-			tag = tag.replace(/\s+/g, ' ');
-
-			// Check if standalone hlm attribute exists
-			const hasHlm = / hlm(?=[\s>])/.test(tag);
-
-			if (hasHlm) {
-				// Remove the hlm attribute and convert to hlmToggle
-				return tag
-					.replace(/brnToggle/, 'hlmToggle')
-					.replace(/ hlm(?=[\s>])/, '')
-					.replace(/\s+>/g, '>')
-					.replace(/\s+/g, ' ');
-			}
-
-			return tag;
-		})
-		.join('');
-}
-/**
- * Update imports remove BrnToggle import
- */
-function updateImports(tree: Tree) {
-	visitFiles(tree, '/', (path) => {
-		if (path.endsWith('hlm-toggle.ts') || path.endsWith('hlm-toggle-item.ts')) {
-			return;
-		}
-
-		const content = tree.read(path, 'utf-8');
-
-		if (!content) {
-			return;
-		}
-
-		if (content.includes("'@spartan-ng/brain/toggle';") || content.includes("'@spartan-ng/helm/toggle';")) {
-			const updatedContent = content
-				// Handle `import { BrnToggle } from '@spartan-ng/brain/toggle';`
-				.replace("import { BrnToggle } from '@spartan-ng/brain/toggle';", '')
-				// Remove `BrnToggle` with optional comma and whitespace
-				.replace(/BrnToggle,?\s?/, '');
-
-			tree.write(path, updatedContent);
-		}
-	});
 }
 
 export default migrateToggleGenerator;

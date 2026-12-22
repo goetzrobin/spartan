@@ -29,6 +29,24 @@ class RequestsBeforeMountHost {
 	public readonly changes: boolean[] = [];
 }
 
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<button brnMenuTrigger [handle]="handle" id="trigger-a">A</button>
+		<button brnMenuTrigger [handle]="handle" id="trigger-b">B</button>
+		<div brnMenu [handle]="handle" (openChange)="changes.push($event)">
+			<div brnMenuPopup *brnMenuPortal>
+				<div brnMenuItem>Item</div>
+			</div>
+		</div>
+	`,
+})
+class TwoTriggerHost {
+	public readonly handle: BrnMenuHandle = createBrnMenuHandle();
+	public readonly changes: boolean[] = [];
+}
+
 const menuShown = () => document.querySelector('[role="menu"]') !== null;
 
 describe('BrnMenu root open change requests through a handle', () => {
@@ -41,6 +59,17 @@ describe('BrnMenu root open change requests through a handle', () => {
 		expect(menuShown()).toBe(false);
 		expect(warn).toHaveBeenCalledWith(expect.stringContaining('handle.open() was called while no root'));
 		warn.mockRestore();
+		fixture.destroy();
+	});
+
+	it('reports two identical requests made in one tick once, unlike Base UI [menu-114]', async () => {
+		const fixture = TestBed.createComponent(TwoTriggerHost);
+		await settle(fixture);
+		fixture.componentInstance.handle.open('trigger-b');
+		fixture.componentInstance.handle.open('trigger-b');
+		await settle(fixture);
+		expect(menuShown()).toBe(true);
+		expect(fixture.componentInstance.changes).toEqual([true]);
 		fixture.destroy();
 	});
 });

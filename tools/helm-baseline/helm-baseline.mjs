@@ -13,7 +13,7 @@
  *
  * The list is `libs/cli/src/generators/healthcheck/helm/released-helm-files.json`: for every file of
  * every helm library (`accordion/lib/hlm-accordion.ts`), the digests of what the `ui` generator writes
- * for it in each style, with the styles that give each digest. A release is rendered with its own
+ * for it in each style, with the styles that give each digest, and of the template itself (`unstyled`). A release is rendered with its own
  * templates and style sheets; only they are read, nothing of the package is run.
  *
  * Entries are only ever added. `--reset` is for a new digest format (`HELM_DIGEST_FORMAT`): the list
@@ -43,7 +43,7 @@ const DESCRIPTION =
 	'repository. Written by tools/helm-baseline/helm-baseline.mjs; entries are only ever added.';
 
 const jiti = createJiti(import.meta.url);
-const { helmLibraryNames, loadStyleMap, renderHelmLibrary } = await jiti.import(
+const { helmLibraryNames, helmTemplatePaths, loadStyleMap, renderHelmLibrary } = await jiti.import(
 	path.join(ROOT, 'libs/cli/src/generators/base/lib/render-helm.ts'),
 );
 const { helmDigest, HELM_DIGEST_FORMAT } = await jiti.import(path.join(ROOT, 'libs/cli/src/utils/helm-files.ts'));
@@ -66,6 +66,13 @@ async function renderedFiles(libsDir, stylesDir) {
 				const digests = (files[`${name}/${file}`] ??= {});
 				(digests[digest] ??= []).push(style);
 			}
+		}
+		// 1.x wrote some copies without a style: the template with its placeholders, only the alias filled in
+		if (!styled) continue;
+		for (const file of await helmTemplatePaths(name, libsDir)) {
+			const template = readFileSync(path.join(libsDir, name, 'files', `${file}.template`), 'utf-8');
+			const digest = helmDigest(template.replaceAll('<%- importAlias %>', ALIAS), ALIAS);
+			((files[`${name}/${file}`] ??= {})[digest] ??= []).push('unstyled');
 		}
 	}
 	return files;

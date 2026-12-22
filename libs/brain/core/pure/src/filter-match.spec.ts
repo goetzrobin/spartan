@@ -6,9 +6,12 @@ import {
 	brnFilterMatches,
 	brnFilterRendered,
 	brnFilterStartsWith,
-} from './brn-filter-match';
-import type { BrnFilterGroup, BrnFilterResult, BrnFilterScore } from './brn-filter-model';
-import { entry } from './brn-filter-table-fixture.test';
+} from './filter-match';
+import type { BrnFilterEntry, BrnFilterGroup, BrnFilterResult, BrnFilterScore } from './filter-types';
+
+function entry(key: string, text: string | null, rest: Partial<BrnFilterEntry<string>> = {}): BrnFilterEntry<string> {
+	return { key, text, keywords: [], group: null, disabled: false, retained: false, opensSubmenu: false, ...rest };
+}
 
 const collator = new Intl.Collator('en-US', { usage: 'search', sensitivity: 'base', ignorePunctuation: true });
 const contains = brnFilterContains(collator);
