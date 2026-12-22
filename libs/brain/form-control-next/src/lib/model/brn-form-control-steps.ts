@@ -22,7 +22,7 @@ import { brnPopupClosed, brnPopupOpened, brnTouchedCommands } from './brn-form-c
 import { brnChangesRelayed } from './brn-form-control-relay';
 import { brnSettingsAfter } from './brn-form-control-settings';
 import { brnSettingsChanged } from './brn-form-control-settings-changed';
-import { brnPendingRefused, brnProposalRefused } from './brn-form-control-settlement';
+import { brnPendingDestroyed, brnProposalRefused } from './brn-form-control-settlement';
 import { type BrnFormControlSourcedStep, brnValueKept, brnValueWritten } from './brn-form-control-source';
 import { brnSettingsDisabled } from './brn-form-control-views';
 
@@ -139,14 +139,14 @@ function blurred<Value, Cause, Change, Touch>(
 function destroyed<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 ): Step<Value, Cause, Change, Touch> {
-	const refused = brnPendingRefused(state);
+	const unanswered = brnPendingDestroyed(state);
 	switch (state.label.kind) {
 		case 'none': {
-			return moved({ kind: 'destroyed' }, refused);
+			return moved({ kind: 'destroyed' }, unanswered);
 		}
 		case 'marked': {
 			return moved({ kind: 'destroyed' }, [
-				...refused,
+				...unanswered,
 				{ type: 'unmark-label', id: state.label.id, generated: state.label.generated },
 			]);
 		}

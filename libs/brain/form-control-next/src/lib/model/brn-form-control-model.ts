@@ -34,7 +34,7 @@ export type BrnFormControlFocus =
 
 export type BrnFormControlPopup = 'closed' | 'open';
 
-export type BrnFormControlOutcome = 'emitted' | 'repeated' | 'equal' | 'refused' | 'failed';
+export type BrnFormControlOutcome = 'emitted' | 'repeated' | 'equal' | 'refused' | 'failed' | 'destroyed';
 
 export type BrnFormControlWrite = 'written' | 'failed';
 

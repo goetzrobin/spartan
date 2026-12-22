@@ -100,7 +100,8 @@ function settled<Cause>(
 		}
 		case 'repeated':
 		case 'equal':
-		case 'refused': {
+		case 'refused':
+		case 'destroyed': {
 			return brnSliderIgnored(state);
 		}
 		case 'failed': {

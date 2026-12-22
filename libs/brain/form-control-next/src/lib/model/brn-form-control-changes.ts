@@ -240,7 +240,8 @@ export function brnChangeGoverned<Value, Cause, Change, Touch>(
 				case 'repeated':
 				case 'equal':
 				case 'refused':
-				case 'failed': {
+				case 'failed':
+				case 'destroyed': {
 					return brnValueKept(announced(state, queued, context, brnSettlement(settle, outcome)));
 				}
 			}

@@ -111,7 +111,7 @@
 		"name": "BrnFormControlOutcome",
 		"importFrom": "@spartan-ng/brain/form-control-next",
 		"home": "/libs/brain/form-control-next/src/lib/model/brn-form-control-model\\.ts$",
-		"members": ["emitted", "repeated", "equal", "refused", "failed"]
+		"members": ["emitted", "repeated", "equal", "refused", "failed", "destroyed"]
 	},
 	{
 		"name": "BrnFormControlWrite",

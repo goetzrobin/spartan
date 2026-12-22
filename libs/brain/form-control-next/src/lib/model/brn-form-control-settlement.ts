@@ -21,7 +21,13 @@ export function brnProposalRefused<Value, Cause, Change, Touch>(
 	return brnSettlement(settle, 'refused');
 }
 
-export function brnPendingRefused<Value, Cause, Change, Touch>(
+function waitingRefused<Value, Cause, Change, Touch>(
+	waiting: readonly { readonly settle: BrnFormControlSettle | null }[],
+): readonly Command<Value, Cause, Change, Touch>[] {
+	return waiting.flatMap(({ settle }) => brnProposalRefused<Value, Cause, Change, Touch>(settle));
+}
+
+export function brnPendingDestroyed<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 ): readonly Command<Value, Cause, Change, Touch>[] {
 	switch (state.pending.kind) {
@@ -29,11 +35,15 @@ export function brnPendingRefused<Value, Cause, Change, Touch>(
 			return [];
 		}
 		case 'announcing':
-		case 'governing':
+		case 'governing': {
+			return waitingRefused([state.pending, ...state.pending.queued]);
+		}
 		case 'reporting': {
-			return [state.pending, ...state.pending.queued].flatMap((proposal) =>
-				brnSettlement<Value, Cause, Change, Touch>(proposal.settle, 'refused'),
-			);
+			const { settle, queued } = state.pending;
+			return [
+				...brnSettlement<Value, Cause, Change, Touch>(settle, 'destroyed'),
+				...waitingRefused<Value, Cause, Change, Touch>(queued),
+			];
 		}
 	}
 }

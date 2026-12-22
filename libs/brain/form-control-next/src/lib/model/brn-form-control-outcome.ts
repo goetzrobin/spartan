@@ -8,7 +8,8 @@ export function brnFormControlTaken(outcome: BrnFormControlOutcome): boolean {
 		}
 		case 'equal':
 		case 'refused':
-		case 'failed': {
+		case 'failed':
+		case 'destroyed': {
 			return false;
 		}
 	}

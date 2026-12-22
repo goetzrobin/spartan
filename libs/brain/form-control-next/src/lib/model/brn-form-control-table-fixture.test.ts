@@ -371,6 +371,7 @@ export const columns = {
 	'change-governed/equal': { type: 'change-governed', id: PENDING_ID, outcome: 'equal' },
 	'change-governed/stale': { type: 'change-governed', id: STALE_ID, outcome: 'emitted' },
 	'change-governed/failed': { type: 'change-governed', id: PENDING_ID, outcome: 'failed' },
+	'change-governed/destroyed': { type: 'change-governed', id: PENDING_ID, outcome: 'destroyed' },
 	'change-reported': { type: 'change-reported', id: PENDING_ID, write: 'written' },
 	'change-reported/failed': { type: 'change-reported', id: PENDING_ID, write: 'failed' },
 	'change-reported/stale': { type: 'change-reported', id: STALE_ID, write: 'written' },

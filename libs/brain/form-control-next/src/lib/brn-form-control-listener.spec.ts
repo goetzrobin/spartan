@@ -214,13 +214,13 @@ describe('BrnFormControl while its form handles a change', () => {
 		expect(control.value()).toBe('b');
 	});
 
-	it('refuses the change when the form destroys the control', () => {
+	it('says destroyed for a change whose form destroys the control', () => {
 		const { accessor, entries, propose, told } = renderTold();
 		accessor.registerOnChange(() => {
 			told.destroy();
 		});
 		propose('b');
-		expect(entries).toEqual(['b refused']);
+		expect(entries).toEqual(['b destroyed']);
 	});
 });
 
