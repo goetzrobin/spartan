@@ -48,6 +48,7 @@ import { popover2Healthcheck } from './healthchecks/popover-2';
 import { removedNames2Healthcheck } from './healthchecks/removed-names-2';
 import { resizable2Healthcheck } from './healthchecks/resizable-2';
 import { scaffoldIntegrityHealthcheck } from './healthchecks/scaffold-integrity';
+import { select2Healthcheck } from './healthchecks/select-2';
 import { sheet2Healthcheck } from './healthchecks/sheet-2';
 import { sonnerHealthcheck } from './healthchecks/sonner';
 import { tabs2Healthcheck } from './healthchecks/tabs-2';
@@ -100,6 +101,7 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		popover2Healthcheck,
 		hoverCard2Healthcheck,
 		tooltip2Healthcheck,
+		select2Healthcheck,
 		removedNames2Healthcheck,
 		menus2Healthcheck,
 		resizable2Healthcheck,

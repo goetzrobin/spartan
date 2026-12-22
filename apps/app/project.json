@@ -69,8 +69,17 @@
 			"outputs": ["{options.outputFile}"]
 		},
 		"test": {
+			"dependsOn": ["test-migration-examples"],
 			"executor": "@analogjs/vitest-angular:test",
 			"outputs": ["{projectRoot}/coverage"]
+		},
+		"test-migration-examples": {
+			"executor": "nx:run-commands",
+			"cache": true,
+			"inputs": ["default", "^default", "{workspaceRoot}/tsconfig.base.json"],
+			"options": {
+				"command": "vitest run --config apps/app/src/migration-examples-test/vitest.config.mts"
+			}
 		},
 		"serve-nitro": {
 			"executor": "nx:run-commands",
@@ -108,7 +117,10 @@
 		"typecheck": {
 			"executor": "nx:run-commands",
 			"options": {
-				"commands": ["tsc -p apps/app/tsconfig.spec.json --noEmit"],
+				"commands": [
+					"tsc -p apps/app/tsconfig.spec.json --noEmit",
+					"tsc -p apps/app/src/migration-examples-test/tsconfig.browser.json --noEmit"
+				],
 				"parallel": false
 			}
 		}

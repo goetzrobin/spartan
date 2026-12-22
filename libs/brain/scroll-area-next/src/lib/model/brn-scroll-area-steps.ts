@@ -178,6 +178,10 @@ function live<Part, Source>(
 		case 'capture-lost': {
 			return brnScrollAreaCaptureChanged(state, event.thumb, event.pointerId, { kind: 'lost' });
 		}
+		case 'capture-read': {
+			const capture = event.held ? ({ kind: 'held' } as const) : ({ kind: 'lost' } as const);
+			return brnScrollAreaCaptureChanged(state, event.thumb, event.pointerId, capture);
+		}
 		case 'pointer-released': {
 			return brnScrollAreaReleased(state, event.pointerId);
 		}

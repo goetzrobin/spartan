@@ -847,7 +847,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'a date adapter of your own has a first and a last date, for example because it reads its months from a table',
 				to: 'such an adapter needs supportedDates(), the first and last date its calendar supports',
 				by: 'agent',
-				note: 'The adapters of spartan have it. The calendar does not go before the month of first or after the month of last, also when startMonth or endMonth lies outside. It closes the other days of these two months, and a date picker refuses to take them as text. The year select then lists every year between them: yearsBefore and yearsAfter count only for a calendar without a limit.',
+				note: 'The adapters of spartan have it. The calendar does not go before the month of first or after the month of last, also when startMonth or endMonth lies outside. It closes the other days of these two months, and a date picker refuses to take them as text. The year select lists yearsBefore and yearsAfter around today, as on every calendar, but no year that the adapter does not support; startMonth and endMonth replace these two settings, each on its side.',
 				step: 'Add supportedDates() to an adapter with such limits, for example a Hijri one with a table. Return { first, last }, both at the start of the day. An adapter without limits can leave it out or return null. None of the methods may throw for a date outside them. A step of days goes on past the ends, because the calendar shows whole weeks. A step of months or years, set, startOfMonth and endOfMonth count from the nearest supported day when the date lies outside them, and return a supported day. A set of only a time keeps the day.',
 			},
 			{
@@ -1287,7 +1287,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/combobox-next',
 			helm: '@spartan-ng/helm/combobox-next',
 		},
-		healthChecks: [],
+		healthChecks: ['Names 2.0 does not have'],
 		rows: [
 			{
 				id: 'enter-does-not-open',
@@ -1918,6 +1918,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'As in Base UI, whose submenu trigger ignores a mouse press while it opens on hover and keeps a hover-opened submenu open. A test or flow that opens a submenu with a mouse click now hovers its trigger first, or presses Enter, Space or ArrowRight on it.',
 			},
 			{
+				id: 'label-group',
+				kind: 'behaviour',
+				lib: 'helm',
+				from: 'hlmDropdownMenuLabel without a group around it',
+				to: 'hlmContextMenuLabel inside a group',
+				by: 'agent',
+				note: 'A label is the name of a group, as in Base UI. Without a group around it the menu throws when it opens: BrnMenu: brnMenuGroupLabel must be placed inside an element with brnMenuGroup or brnMenuRadioGroup.',
+				step: 'Wrap the label and its items in an element with hlmContextMenuGroup.',
+			},
+			{
 				id: 'trigger-template',
 				kind: 'input',
 				lib: 'helm',
@@ -1930,7 +1940,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 					before:
 						'import { ChangeDetectionStrategy, Component, signal } from \'@angular/core\';\nimport { HlmContextMenuImports } from \'@spartan-ng/helm/context-menu\';\nimport { HlmDropdownMenuImports } from \'@spartan-ng/helm/dropdown-menu\';\n\n@Component({\n\tselector: \'spartan-context-menu-parts\',\n\timports: [HlmDropdownMenuImports, HlmContextMenuImports],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<div [hlmContextMenuTrigger]="menu" [hlmContextMenuTriggerData]="{ $implicit: { name: file } }" align="end">\n\t\t\tFile\n\t\t</div>\n\t\t<ng-template #menu let-ctx>\n\t\t\t<hlm-dropdown-menu sideOffset="2">\n\t\t\t\t<hlm-dropdown-menu-label>{{ ctx.name }}</hlm-dropdown-menu-label>\n\t\t\t\t<button hlmDropdownMenuItem (triggered)="done.set(\'Copied\')">Copy</button>\n\t\t\t\t<button hlmDropdownMenuItem [hlmDropdownMenuSubTrigger]="share" align="start" side="right">\n\t\t\t\t\tShare\n\t\t\t\t\t<hlm-dropdown-menu-item-sub-indicator />\n\t\t\t\t</button>\n\t\t\t\t<button hlmDropdownMenuCheckbox [checked]="pinned()" (triggered)="pinned.set(!pinned())">\n\t\t\t\t\tPinned\n\t\t\t\t\t<hlm-dropdown-menu-checkbox-indicator />\n\t\t\t\t</button>\n\t\t\t\t<button hlmDropdownMenuRadio [checked]="view() === \'list\'" (triggered)="view.set(\'list\')">\n\t\t\t\t\tList\n\t\t\t\t\t<hlm-dropdown-menu-radio-indicator />\n\t\t\t\t</button>\n\t\t\t\t<button hlmDropdownMenuRadio [checked]="view() === \'grid\'" (triggered)="view.set(\'grid\')">\n\t\t\t\t\tGrid\n\t\t\t\t\t<hlm-dropdown-menu-radio-indicator />\n\t\t\t\t</button>\n\t\t\t</hlm-dropdown-menu>\n\t\t</ng-template>\n\t\t<ng-template #share>\n\t\t\t<hlm-dropdown-menu-sub>\n\t\t\t\t<button hlmDropdownMenuItem (triggered)="done.set(\'Sent\')">Email</button>\n\t\t\t</hlm-dropdown-menu-sub>\n\t\t</ng-template>\n\t`,\n})\nexport class ContextMenuParts {\n\tpublic readonly file = \'notes.txt\';\n\tpublic readonly done = signal(\'\');\n\tpublic readonly pinned = signal(true);\n\tpublic readonly view = signal<\'list\' | \'grid\'>(\'list\');\n}\n',
 					after:
-						'import { ChangeDetectionStrategy, Component, signal } from \'@angular/core\';\nimport { HlmContextMenuImports } from \'@spartan-ng/helm/context-menu-next\';\n\n@Component({\n\tselector: \'spartan-context-menu-parts\',\n\timports: [HlmContextMenuImports],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<ng-container hlmContextMenu align="end" sideOffset="8">\n\t\t\t<div hlmContextMenuTrigger>File</div>\n\t\t\t<hlm-context-menu-content *hlmContextMenuPortal="let ctx; context: { name: file }">\n\t\t\t\t<hlm-context-menu-label>{{ ctx.name }}</hlm-context-menu-label>\n\t\t\t\t<button hlmContextMenuItem (activateDetails)="done.set(\'Copied\')">Copy</button>\n\t\t\t\t<ng-container hlmContextMenuSub>\n\t\t\t\t\t<button hlmContextMenuSubTrigger>\n\t\t\t\t\t\tShare\n\t\t\t\t\t\t<hlm-context-menu-sub-trigger-indicator />\n\t\t\t\t\t</button>\n\t\t\t\t\t<hlm-context-menu-sub-content *hlmContextMenuPortal>\n\t\t\t\t\t\t<button hlmContextMenuItem (activateDetails)="done.set(\'Sent\')">Email</button>\n\t\t\t\t\t</hlm-context-menu-sub-content>\n\t\t\t\t</ng-container>\n\t\t\t\t<button hlmContextMenuCheckboxItem [checked]="pinned()" (checkedChange)="pinned.set($event)">\n\t\t\t\t\tPinned\n\t\t\t\t\t<hlm-context-menu-checkbox-item-indicator />\n\t\t\t\t</button>\n\t\t\t\t<hlm-context-menu-radio-group [value]="view()" (valueChange)="view.set($event)">\n\t\t\t\t\t<button hlmContextMenuRadioItem value="list">\n\t\t\t\t\t\tList\n\t\t\t\t\t\t<hlm-context-menu-radio-item-indicator />\n\t\t\t\t\t</button>\n\t\t\t\t\t<button hlmContextMenuRadioItem value="grid">\n\t\t\t\t\t\tGrid\n\t\t\t\t\t\t<hlm-context-menu-radio-item-indicator />\n\t\t\t\t\t</button>\n\t\t\t\t</hlm-context-menu-radio-group>\n\t\t\t</hlm-context-menu-content>\n\t\t</ng-container>\n\t`,\n})\nexport class ContextMenuParts {\n\tpublic readonly file = \'notes.txt\';\n\tpublic readonly done = signal(\'\');\n\tpublic readonly pinned = signal(true);\n\tpublic readonly view = signal<\'list\' | \'grid\'>(\'list\');\n}\n',
+						'import { ChangeDetectionStrategy, Component, signal } from \'@angular/core\';\nimport { HlmContextMenuImports } from \'@spartan-ng/helm/context-menu-next\';\n\n@Component({\n\tselector: \'spartan-context-menu-parts\',\n\timports: [HlmContextMenuImports],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<ng-container hlmContextMenu align="end" sideOffset="8">\n\t\t\t<div hlmContextMenuTrigger>File</div>\n\t\t\t<hlm-context-menu-content *hlmContextMenuPortal="let ctx; context: { name: file }">\n\t\t\t\t<hlm-context-menu-group>\n\t\t\t\t\t<hlm-context-menu-label>{{ ctx.name }}</hlm-context-menu-label>\n\t\t\t\t\t<button hlmContextMenuItem (activateDetails)="done.set(\'Copied\')">Copy</button>\n\t\t\t\t\t<ng-container hlmContextMenuSub>\n\t\t\t\t\t\t<button hlmContextMenuSubTrigger>\n\t\t\t\t\t\t\tShare\n\t\t\t\t\t\t\t<hlm-context-menu-sub-trigger-indicator />\n\t\t\t\t\t\t</button>\n\t\t\t\t\t\t<hlm-context-menu-sub-content *hlmContextMenuPortal>\n\t\t\t\t\t\t\t<button hlmContextMenuItem (activateDetails)="done.set(\'Sent\')">Email</button>\n\t\t\t\t\t\t</hlm-context-menu-sub-content>\n\t\t\t\t\t</ng-container>\n\t\t\t\t\t<button hlmContextMenuCheckboxItem [checked]="pinned()" (checkedChange)="pinned.set($event)">\n\t\t\t\t\t\tPinned\n\t\t\t\t\t\t<hlm-context-menu-checkbox-item-indicator />\n\t\t\t\t\t</button>\n\t\t\t\t</hlm-context-menu-group>\n\t\t\t\t<hlm-context-menu-radio-group [value]="view()" (valueChange)="view.set($event)">\n\t\t\t\t\t<button hlmContextMenuRadioItem value="list">\n\t\t\t\t\t\tList\n\t\t\t\t\t\t<hlm-context-menu-radio-item-indicator />\n\t\t\t\t\t</button>\n\t\t\t\t\t<button hlmContextMenuRadioItem value="grid">\n\t\t\t\t\t\tGrid\n\t\t\t\t\t\t<hlm-context-menu-radio-item-indicator />\n\t\t\t\t\t</button>\n\t\t\t\t</hlm-context-menu-radio-group>\n\t\t\t</hlm-context-menu-content>\n\t\t</ng-container>\n\t`,\n})\nexport class ContextMenuParts {\n\tpublic readonly file = \'notes.txt\';\n\tpublic readonly done = signal(\'\');\n\tpublic readonly pinned = signal(true);\n\tpublic readonly view = signal<\'list\' | \'grid\'>(\'list\');\n}\n',
 				},
 			},
 			{
@@ -3039,6 +3049,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'As in Base UI, whose submenu trigger ignores a mouse press while it opens on hover and keeps a hover-opened submenu open. A test or flow that opens a submenu with a mouse click now hovers its trigger first, or presses Enter, Space or ArrowRight on it.',
 			},
 			{
+				id: 'label-group',
+				kind: 'behaviour',
+				lib: 'helm',
+				from: 'hlmDropdownMenuLabel without a group around it',
+				to: 'hlmDropdownMenuLabel inside a group',
+				by: 'agent',
+				note: 'A label is the name of a group, as in Base UI. Without a group around it the menu throws when it opens: BrnMenu: brnMenuGroupLabel must be placed inside an element with brnMenuGroup or brnMenuRadioGroup.',
+				step: 'Wrap the label and its items in an element with hlmDropdownMenuGroup.',
+			},
+			{
 				id: 'sym-inject-config',
 				kind: 'symbol',
 				lib: 'helm',
@@ -3142,7 +3162,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 					before:
 						'import { ChangeDetectionStrategy, Component, signal } from \'@angular/core\';\nimport { HlmDropdownMenuImports } from \'@spartan-ng/helm/dropdown-menu\';\n\n@Component({\n\tselector: \'spartan-dropdown-menu-parts\',\n\timports: [HlmDropdownMenuImports],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<button [hlmDropdownMenuTrigger]="menu" [hlmDropdownMenuTriggerData]="{ $implicit: { name: file } }" align="end">\n\t\t\tFile\n\t\t</button>\n\t\t<ng-template #menu let-ctx>\n\t\t\t<hlm-dropdown-menu sideOffset="2">\n\t\t\t\t<hlm-dropdown-menu-label>{{ ctx.name }}</hlm-dropdown-menu-label>\n\t\t\t\t<button hlmDropdownMenuItem (triggered)="done.set(\'Copied\')">Copy</button>\n\t\t\t\t<button hlmDropdownMenuItem [hlmDropdownMenuSubTrigger]="share" align="start" side="right">\n\t\t\t\t\tShare\n\t\t\t\t\t<hlm-dropdown-menu-item-sub-indicator />\n\t\t\t\t</button>\n\t\t\t\t<button hlmDropdownMenuCheckbox [checked]="pinned()" (triggered)="pinned.set(!pinned())">\n\t\t\t\t\tPinned\n\t\t\t\t\t<hlm-dropdown-menu-checkbox-indicator />\n\t\t\t\t</button>\n\t\t\t\t<button hlmDropdownMenuRadio [checked]="view() === \'list\'" (triggered)="view.set(\'list\')">\n\t\t\t\t\tList\n\t\t\t\t\t<hlm-dropdown-menu-radio-indicator />\n\t\t\t\t</button>\n\t\t\t\t<button hlmDropdownMenuRadio [checked]="view() === \'grid\'" (triggered)="view.set(\'grid\')">\n\t\t\t\t\tGrid\n\t\t\t\t\t<hlm-dropdown-menu-radio-indicator />\n\t\t\t\t</button>\n\t\t\t</hlm-dropdown-menu>\n\t\t</ng-template>\n\t\t<ng-template #share>\n\t\t\t<hlm-dropdown-menu-sub>\n\t\t\t\t<button hlmDropdownMenuItem (triggered)="done.set(\'Sent\')">Email</button>\n\t\t\t</hlm-dropdown-menu-sub>\n\t\t</ng-template>\n\t`,\n})\nexport class DropdownMenuParts {\n\tpublic readonly file = \'notes.txt\';\n\tpublic readonly done = signal(\'\');\n\tpublic readonly pinned = signal(true);\n\tpublic readonly view = signal<\'list\' | \'grid\'>(\'list\');\n}\n',
 					after:
-						'import { ChangeDetectionStrategy, Component, signal } from \'@angular/core\';\nimport { HlmDropdownMenuImports } from \'@spartan-ng/helm/dropdown-menu-next\';\n\n@Component({\n\tselector: \'spartan-dropdown-menu-parts\',\n\timports: [HlmDropdownMenuImports],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<ng-container hlmDropdownMenu align="end" sideOffset="8">\n\t\t\t<button hlmDropdownMenuTrigger>File</button>\n\t\t\t<hlm-dropdown-menu-content *hlmDropdownMenuPortal="let ctx; context: { name: file }">\n\t\t\t\t<hlm-dropdown-menu-label>{{ ctx.name }}</hlm-dropdown-menu-label>\n\t\t\t\t<button hlmDropdownMenuItem (activateDetails)="done.set(\'Copied\')">Copy</button>\n\t\t\t\t<ng-container hlmDropdownMenuSub>\n\t\t\t\t\t<button hlmDropdownMenuSubTrigger>\n\t\t\t\t\t\tShare\n\t\t\t\t\t\t<hlm-dropdown-menu-sub-trigger-indicator />\n\t\t\t\t\t</button>\n\t\t\t\t\t<hlm-dropdown-menu-sub-content *hlmDropdownMenuPortal>\n\t\t\t\t\t\t<button hlmDropdownMenuItem (activateDetails)="done.set(\'Sent\')">Email</button>\n\t\t\t\t\t</hlm-dropdown-menu-sub-content>\n\t\t\t\t</ng-container>\n\t\t\t\t<button hlmDropdownMenuCheckboxItem [checked]="pinned()" (checkedChange)="pinned.set($event)">\n\t\t\t\t\tPinned\n\t\t\t\t\t<hlm-dropdown-menu-checkbox-item-indicator />\n\t\t\t\t</button>\n\t\t\t\t<hlm-dropdown-menu-radio-group [value]="view()" (valueChange)="view.set($event)">\n\t\t\t\t\t<button hlmDropdownMenuRadioItem value="list">\n\t\t\t\t\t\tList\n\t\t\t\t\t\t<hlm-dropdown-menu-radio-item-indicator />\n\t\t\t\t\t</button>\n\t\t\t\t\t<button hlmDropdownMenuRadioItem value="grid">\n\t\t\t\t\t\tGrid\n\t\t\t\t\t\t<hlm-dropdown-menu-radio-item-indicator />\n\t\t\t\t\t</button>\n\t\t\t\t</hlm-dropdown-menu-radio-group>\n\t\t\t</hlm-dropdown-menu-content>\n\t\t</ng-container>\n\t`,\n})\nexport class DropdownMenuParts {\n\tpublic readonly file = \'notes.txt\';\n\tpublic readonly done = signal(\'\');\n\tpublic readonly pinned = signal(true);\n\tpublic readonly view = signal<\'list\' | \'grid\'>(\'list\');\n}\n',
+						'import { ChangeDetectionStrategy, Component, signal } from \'@angular/core\';\nimport { HlmDropdownMenuImports } from \'@spartan-ng/helm/dropdown-menu-next\';\n\n@Component({\n\tselector: \'spartan-dropdown-menu-parts\',\n\timports: [HlmDropdownMenuImports],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<ng-container hlmDropdownMenu align="end" sideOffset="8">\n\t\t\t<button hlmDropdownMenuTrigger>File</button>\n\t\t\t<hlm-dropdown-menu-content *hlmDropdownMenuPortal="let ctx; context: { name: file }">\n\t\t\t\t<hlm-dropdown-menu-group>\n\t\t\t\t\t<hlm-dropdown-menu-label>{{ ctx.name }}</hlm-dropdown-menu-label>\n\t\t\t\t\t<button hlmDropdownMenuItem (activateDetails)="done.set(\'Copied\')">Copy</button>\n\t\t\t\t\t<ng-container hlmDropdownMenuSub>\n\t\t\t\t\t\t<button hlmDropdownMenuSubTrigger>\n\t\t\t\t\t\t\tShare\n\t\t\t\t\t\t\t<hlm-dropdown-menu-sub-trigger-indicator />\n\t\t\t\t\t\t</button>\n\t\t\t\t\t\t<hlm-dropdown-menu-sub-content *hlmDropdownMenuPortal>\n\t\t\t\t\t\t\t<button hlmDropdownMenuItem (activateDetails)="done.set(\'Sent\')">Email</button>\n\t\t\t\t\t\t</hlm-dropdown-menu-sub-content>\n\t\t\t\t\t</ng-container>\n\t\t\t\t\t<button hlmDropdownMenuCheckboxItem [checked]="pinned()" (checkedChange)="pinned.set($event)">\n\t\t\t\t\t\tPinned\n\t\t\t\t\t\t<hlm-dropdown-menu-checkbox-item-indicator />\n\t\t\t\t\t</button>\n\t\t\t\t</hlm-dropdown-menu-group>\n\t\t\t\t<hlm-dropdown-menu-radio-group [value]="view()" (valueChange)="view.set($event)">\n\t\t\t\t\t<button hlmDropdownMenuRadioItem value="list">\n\t\t\t\t\t\tList\n\t\t\t\t\t\t<hlm-dropdown-menu-radio-item-indicator />\n\t\t\t\t\t</button>\n\t\t\t\t\t<button hlmDropdownMenuRadioItem value="grid">\n\t\t\t\t\t\tGrid\n\t\t\t\t\t\t<hlm-dropdown-menu-radio-item-indicator />\n\t\t\t\t\t</button>\n\t\t\t\t</hlm-dropdown-menu-radio-group>\n\t\t\t</hlm-dropdown-menu-content>\n\t\t</ng-container>\n\t`,\n})\nexport class DropdownMenuParts {\n\tpublic readonly file = \'notes.txt\';\n\tpublic readonly done = signal(\'\');\n\tpublic readonly pinned = signal(true);\n\tpublic readonly view = signal<\'list\' | \'grid\'>(\'list\');\n}\n',
 				},
 			},
 			{
@@ -3366,6 +3386,17 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'In classes on a content, change data-[state=open]: to data-open: and data-[state=closed]: to data-closed:. On a submenu trigger, change aria-expanded: to data-popup-open:.',
 			},
 			{
+				id: 'part-label',
+				kind: 'selector',
+				lib: 'helm',
+				from: 'hlmDropdownMenuLabel',
+				aliases: ['hlm-dropdown-menu-label'],
+				to: 'hlmDropdownMenuLabel',
+				toAliases: ['hlm-dropdown-menu-label'],
+				by: 'notice',
+				note: 'Same name, but the label is the name of the group around it in 2.0, and the menu throws without one.',
+			},
+			{
 				id: 'sym-provide-config',
 				kind: 'symbol',
 				lib: 'helm',
@@ -3413,17 +3444,6 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				aliases: ['hlm-dropdown-menu-group'],
 				to: 'hlmDropdownMenuGroup',
 				toAliases: ['hlm-dropdown-menu-group'],
-				by: 'nothing',
-				note: 'Same name.',
-			},
-			{
-				id: 'part-label',
-				kind: 'selector',
-				lib: 'helm',
-				from: 'hlmDropdownMenuLabel',
-				aliases: ['hlm-dropdown-menu-label'],
-				to: 'hlmDropdownMenuLabel',
-				toAliases: ['hlm-dropdown-menu-label'],
 				by: 'nothing',
 				note: 'Same name.',
 			},
@@ -4629,6 +4649,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'As in Base UI, whose submenu trigger ignores a mouse press while it opens on hover and keeps a hover-opened submenu open. A test or flow that opens a submenu with a mouse click now hovers its trigger first, or presses Enter, Space or ArrowRight on it.',
 			},
 			{
+				id: 'label-group',
+				kind: 'behaviour',
+				lib: 'helm',
+				from: 'hlmDropdownMenuLabel without a group around it',
+				to: 'hlmMenubarLabel inside a group',
+				by: 'agent',
+				note: 'A label is the name of a group, as in Base UI. Without a group around it the menu throws when it opens: BrnMenu: brnMenuGroupLabel must be placed inside an element with brnMenuGroup or brnMenuRadioGroup.',
+				step: 'Wrap the label and its items in an element with hlmMenubarGroup.',
+			},
+			{
 				id: 'trigger-template',
 				kind: 'input',
 				lib: 'helm',
@@ -4641,7 +4671,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 					before:
 						'import { ChangeDetectionStrategy, Component, signal } from \'@angular/core\';\nimport { HlmDropdownMenuImports } from \'@spartan-ng/helm/dropdown-menu\';\nimport { HlmMenubarImports } from \'@spartan-ng/helm/menubar\';\n\n@Component({\n\tselector: \'spartan-menubar-parts\',\n\timports: [HlmDropdownMenuImports, HlmMenubarImports],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<hlm-menubar>\n\t\t\t<button [hlmMenubarTrigger]="menu" [hlmMenubarTriggerData]="{ $implicit: { name: file } }" align="end">\n\t\t\t\tFile\n\t\t\t</button>\n\t\t</hlm-menubar>\n\t\t<ng-template #menu let-ctx>\n\t\t\t<hlm-dropdown-menu sideOffset="2">\n\t\t\t\t<hlm-dropdown-menu-label>{{ ctx.name }}</hlm-dropdown-menu-label>\n\t\t\t\t<button hlmDropdownMenuItem (triggered)="done.set(\'Copied\')">Copy</button>\n\t\t\t\t<button hlmDropdownMenuItem [hlmDropdownMenuSubTrigger]="share" align="start" side="right">\n\t\t\t\t\tShare\n\t\t\t\t\t<hlm-dropdown-menu-item-sub-indicator />\n\t\t\t\t</button>\n\t\t\t\t<button hlmDropdownMenuCheckbox [checked]="pinned()" (triggered)="pinned.set(!pinned())">\n\t\t\t\t\tPinned\n\t\t\t\t\t<hlm-dropdown-menu-checkbox-indicator />\n\t\t\t\t</button>\n\t\t\t\t<button hlmDropdownMenuRadio [checked]="view() === \'list\'" (triggered)="view.set(\'list\')">\n\t\t\t\t\tList\n\t\t\t\t\t<hlm-dropdown-menu-radio-indicator />\n\t\t\t\t</button>\n\t\t\t\t<button hlmDropdownMenuRadio [checked]="view() === \'grid\'" (triggered)="view.set(\'grid\')">\n\t\t\t\t\tGrid\n\t\t\t\t\t<hlm-dropdown-menu-radio-indicator />\n\t\t\t\t</button>\n\t\t\t</hlm-dropdown-menu>\n\t\t</ng-template>\n\t\t<ng-template #share>\n\t\t\t<hlm-dropdown-menu-sub>\n\t\t\t\t<button hlmDropdownMenuItem (triggered)="done.set(\'Sent\')">Email</button>\n\t\t\t</hlm-dropdown-menu-sub>\n\t\t</ng-template>\n\t`,\n})\nexport class MenubarParts {\n\tpublic readonly file = \'notes.txt\';\n\tpublic readonly done = signal(\'\');\n\tpublic readonly pinned = signal(true);\n\tpublic readonly view = signal<\'list\' | \'grid\'>(\'list\');\n}\n',
 					after:
-						'import { ChangeDetectionStrategy, Component, signal } from \'@angular/core\';\nimport { HlmMenubarImports } from \'@spartan-ng/helm/menubar-next\';\n\n@Component({\n\tselector: \'spartan-menubar-parts\',\n\timports: [HlmMenubarImports],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<hlm-menubar>\n\t\t\t<ng-container hlmMenubarMenu align="end" sideOffset="8">\n\t\t\t\t<button hlmMenubarTrigger>File</button>\n\t\t\t\t<hlm-menubar-content *hlmMenubarPortal="let ctx; context: { name: file }">\n\t\t\t\t\t<hlm-menubar-label>{{ ctx.name }}</hlm-menubar-label>\n\t\t\t\t\t<button hlmMenubarItem (activateDetails)="done.set(\'Copied\')">Copy</button>\n\t\t\t\t\t<ng-container hlmMenubarSub>\n\t\t\t\t\t\t<button hlmMenubarSubTrigger>\n\t\t\t\t\t\t\tShare\n\t\t\t\t\t\t\t<hlm-menubar-sub-trigger-indicator />\n\t\t\t\t\t\t</button>\n\t\t\t\t\t\t<hlm-menubar-sub-content *hlmMenubarPortal>\n\t\t\t\t\t\t\t<button hlmMenubarItem (activateDetails)="done.set(\'Sent\')">Email</button>\n\t\t\t\t\t\t</hlm-menubar-sub-content>\n\t\t\t\t\t</ng-container>\n\t\t\t\t\t<button hlmMenubarCheckboxItem [checked]="pinned()" (checkedChange)="pinned.set($event)">\n\t\t\t\t\t\tPinned\n\t\t\t\t\t\t<hlm-menubar-checkbox-item-indicator />\n\t\t\t\t\t</button>\n\t\t\t\t\t<hlm-menubar-radio-group [value]="view()" (valueChange)="view.set($event)">\n\t\t\t\t\t\t<button hlmMenubarRadioItem value="list">\n\t\t\t\t\t\t\tList\n\t\t\t\t\t\t\t<hlm-menubar-radio-item-indicator />\n\t\t\t\t\t\t</button>\n\t\t\t\t\t\t<button hlmMenubarRadioItem value="grid">\n\t\t\t\t\t\t\tGrid\n\t\t\t\t\t\t\t<hlm-menubar-radio-item-indicator />\n\t\t\t\t\t\t</button>\n\t\t\t\t\t</hlm-menubar-radio-group>\n\t\t\t\t</hlm-menubar-content>\n\t\t\t</ng-container>\n\t\t</hlm-menubar>\n\t`,\n})\nexport class MenubarParts {\n\tpublic readonly file = \'notes.txt\';\n\tpublic readonly done = signal(\'\');\n\tpublic readonly pinned = signal(true);\n\tpublic readonly view = signal<\'list\' | \'grid\'>(\'list\');\n}\n',
+						'import { ChangeDetectionStrategy, Component, signal } from \'@angular/core\';\nimport { HlmMenubarImports } from \'@spartan-ng/helm/menubar-next\';\n\n@Component({\n\tselector: \'spartan-menubar-parts\',\n\timports: [HlmMenubarImports],\n\tchangeDetection: ChangeDetectionStrategy.OnPush,\n\ttemplate: `\n\t\t<hlm-menubar>\n\t\t\t<ng-container hlmMenubarMenu align="end" sideOffset="8">\n\t\t\t\t<button hlmMenubarTrigger>File</button>\n\t\t\t\t<hlm-menubar-content *hlmMenubarPortal="let ctx; context: { name: file }">\n\t\t\t\t\t<hlm-menubar-group>\n\t\t\t\t\t\t<hlm-menubar-label>{{ ctx.name }}</hlm-menubar-label>\n\t\t\t\t\t\t<button hlmMenubarItem (activateDetails)="done.set(\'Copied\')">Copy</button>\n\t\t\t\t\t\t<ng-container hlmMenubarSub>\n\t\t\t\t\t\t\t<button hlmMenubarSubTrigger>\n\t\t\t\t\t\t\t\tShare\n\t\t\t\t\t\t\t\t<hlm-menubar-sub-trigger-indicator />\n\t\t\t\t\t\t\t</button>\n\t\t\t\t\t\t\t<hlm-menubar-sub-content *hlmMenubarPortal>\n\t\t\t\t\t\t\t\t<button hlmMenubarItem (activateDetails)="done.set(\'Sent\')">Email</button>\n\t\t\t\t\t\t\t</hlm-menubar-sub-content>\n\t\t\t\t\t\t</ng-container>\n\t\t\t\t\t\t<button hlmMenubarCheckboxItem [checked]="pinned()" (checkedChange)="pinned.set($event)">\n\t\t\t\t\t\t\tPinned\n\t\t\t\t\t\t\t<hlm-menubar-checkbox-item-indicator />\n\t\t\t\t\t\t</button>\n\t\t\t\t\t</hlm-menubar-group>\n\t\t\t\t\t<hlm-menubar-radio-group [value]="view()" (valueChange)="view.set($event)">\n\t\t\t\t\t\t<button hlmMenubarRadioItem value="list">\n\t\t\t\t\t\t\tList\n\t\t\t\t\t\t\t<hlm-menubar-radio-item-indicator />\n\t\t\t\t\t\t</button>\n\t\t\t\t\t\t<button hlmMenubarRadioItem value="grid">\n\t\t\t\t\t\t\tGrid\n\t\t\t\t\t\t\t<hlm-menubar-radio-item-indicator />\n\t\t\t\t\t\t</button>\n\t\t\t\t\t</hlm-menubar-radio-group>\n\t\t\t\t</hlm-menubar-content>\n\t\t\t</ng-container>\n\t\t</hlm-menubar>\n\t`,\n})\nexport class MenubarParts {\n\tpublic readonly file = \'notes.txt\';\n\tpublic readonly done = signal(\'\');\n\tpublic readonly pinned = signal(true);\n\tpublic readonly view = signal<\'list\' | \'grid\'>(\'list\');\n}\n',
 				},
 			},
 			{
@@ -6399,7 +6429,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/select-next',
 			helm: '@spartan-ng/helm/select-next',
 		},
-		healthChecks: [],
+		healthChecks: ['Select 2.0'],
 		rows: [
 			{
 				id: 'touched-on-blur',
@@ -6421,6 +6451,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: "Read the active option from [data-highlighted] or from document.activeElement inside the popup, not from the trigger's aria-activedescendant. Move keydown handlers that listened on the trigger while the popup was open to the popup or its items. Style the active option with [data-highlighted]. Code that expected document.activeElement to stay the trigger while open must expect the option or the popup.",
 			},
 			{
+				id: 'root-id',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'an id on the root is the id of that element',
+				to: 'an id on the root is the id of the trigger, and the root element has none',
+				by: 'agent',
+				note: 'As in Base UI, where the root renders no element. An id on the trigger itself wins over the id of the root.',
+				step: 'Where a stylesheet, a script or a test finds the select by an id on brnSelect or hlm-select, use a class or a data attribute instead. A <label for> with that id now names the trigger, so a separate id for the trigger can go.',
+			},
+			{
 				id: 'align-item-with-trigger',
 				kind: 'behaviour',
 				lib: 'both',
@@ -6434,9 +6474,9 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'behaviour',
 				lib: 'both',
 				from: 'the page behind an open select stays usable',
-				to: 'an open select makes the rest of the page inert and locks its scrolling',
+				to: 'an open select covers the rest of the page, so a click there only closes it, and locks its scrolling',
 				by: 'notice',
-				note: 'As Base UI. Set [modal]="false" on the root for the 1.x behaviour.',
+				note: 'As Base UI. For the 1.x behaviour set both [modal]="false" and [alignItemWithTrigger]="false" on the root: a popup that opens over its trigger locks page scrolling even in a non-modal select. After a touch the page is locked only when the popup is about as wide as the screen.',
 			},
 			{
 				id: 'drag-to-select',
@@ -6571,7 +6611,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'class="flex gap-2" on an element of your own',
 				by: 'agent',
 				note: 'It laid out the values in a row with a gap.',
-				step: 'Replace <hlm-select-values-content> with <span class="flex gap-2"> inside the value of the row values-template.',
+				step: 'Replace <hlm-select-values-content> with <span class="flex gap-2"> inside the content of <hlm-select-value>.',
 			},
 			{
 				id: 'item-to-string',
@@ -6680,8 +6720,8 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'scrollStrategy',
 				to: 'modal',
 				by: 'agent',
-				note: 'A select is modal by default, which locks page scrolling while it is open.',
-				step: 'Remove scrollStrategy for a block strategy: that is the default. For a page that keeps scrolling, set [modal]="false"; the popup follows the trigger.',
+				note: 'A select is modal by default, which locks page scrolling while it is open. A popup that opens over its trigger locks it as well, also in a non-modal select. After a touch the page is locked only when the popup is about as wide as the screen; otherwise it scrolls and the popup follows the trigger. The root has no input for scrollBehavior; it comes from the config.',
+				step: 'Remove scrollStrategy for a block strategy: the page cannot scroll behind an open select, except after a touch. For a page that keeps scrolling, set [modal]="false" and [alignItemWithTrigger]="false" on the root; the popup follows the trigger. For \'close\', set the same two inputs and provide scrollBehavior: \'close\' with provideHlmSelectConfig, or with provideBrnPopoverConfig for the brain select.',
 			},
 			{
 				id: 'attr-data-hidden',
@@ -6855,7 +6895,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'brnSelectScrollUp, class BrnSelectScrollUp',
 				to: 'brnSelectScrollUpArrow, class BrnSelectScrollUpArrow',
 				by: 'script',
-				note: 'Renamed.',
+				note: "Renamed. It is the arrow at the edge of the list, and the name now matches Base UI's Select.ScrollUpArrow.",
 				step: 'Rename the attribute and the class.',
 			},
 			{
@@ -6875,7 +6915,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'brnSelectScrollDown, class BrnSelectScrollDown',
 				to: 'brnSelectScrollDownArrow, class BrnSelectScrollDownArrow',
 				by: 'script',
-				note: 'Renamed.',
+				note: "Renamed. It is the arrow at the edge of the list, and the name now matches Base UI's Select.ScrollDownArrow.",
 				step: 'Rename the attribute and the class.',
 			},
 			{
