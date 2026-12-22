@@ -21,6 +21,7 @@ test.describe('date-picker-next', () => {
 		await page.locator('#date').click();
 		await page.getByRole('button', { name: 'Monday, June 22, 2026' }).click();
 		await expect(page.locator('#date')).toHaveText('Mon Jun 22 2026');
+		await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
 		await checkA11y(page, undefined, A11Y);
 	});
 
