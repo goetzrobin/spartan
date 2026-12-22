@@ -10,11 +10,13 @@ import type {
 } from './brn-form-control-model';
 import { brnOwnerAnswer, brnOwnerListener } from './brn-form-control-owner';
 import { brnLatestValue, brnOwnerAsked } from './brn-form-control-owner-answer';
+import { type BrnFormControlSourcedStep, brnValueKept, brnValueProposed } from './brn-form-control-source';
 import { brnSettingsDisabled } from './brn-form-control-views';
 
 type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
 type Command<Value, Cause, Change, Touch> = BrnFormControlCommand<Value, Cause, Change, Touch>;
 type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change, Touch>;
+type Sourced<Value, Cause, Change, Touch> = BrnFormControlSourcedStep<Value, Cause, Change, Touch>;
 
 const ACCEPTED: BrnFormControlResult = { decision: 'accepted' };
 const IGNORED: BrnFormControlResult = { decision: 'ignored' };
@@ -176,35 +178,37 @@ export function brnChangeAnnounced<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 	id: number,
 	context: BrnFormControlContext<Value>,
-): Step<Value, Cause, Change, Touch> {
+): Sourced<Value, Cause, Change, Touch> {
 	switch (state.pending.kind) {
 		case 'none':
 		case 'governing': {
-			return { state, commands: [], result: IGNORED };
+			return brnValueKept({ state, commands: [], result: IGNORED });
 		}
 		case 'announcing': {
-			if (state.pending.id !== id) return { state, commands: [], result: IGNORED };
+			if (state.pending.id !== id) return brnValueKept({ state, commands: [], result: IGNORED });
 			const { value, reason, cause, settle, queued } = state.pending;
 			switch (context.governance.kind) {
 				case 'governed': {
-					return {
+					return brnValueKept({
 						state: { ...state, pending: { kind: 'governing', id, value, settle, queued } },
 						commands: [{ type: 'govern-change', id, value, reason, cause }],
 						result: ACCEPTED,
-					};
+					});
 				}
 				case 'own': {
 					const listener = brnOwnerListener(state.owner);
 					const touches = context.touchesOnChange && !state.touched;
 					const touched = touches ? { ...state, touched: true } : state;
 					const owner = brnOwnerAsked(touched, id, value, context);
-					return announced(owner.state, queued, context, [
-						...owner.commands,
-						...(listener === null ? [] : [{ type: 'report-change' as const, listener, value }]),
-						{ type: 'emit-change', value },
-						...(touches ? [{ type: 'emit-touched' as const }] : []),
-						...settled<Value, Cause, Change, Touch>(settle, 'emitted'),
-					]);
+					return brnValueProposed(
+						announced(owner.state, queued, context, [
+							...owner.commands,
+							...(listener === null ? [] : [{ type: 'report-change' as const, listener, value }]),
+							{ type: 'emit-change', value },
+							...(touches ? [{ type: 'emit-touched' as const }] : []),
+							...settled<Value, Cause, Change, Touch>(settle, 'emitted'),
+						]),
+					);
 				}
 			}
 		}
@@ -216,31 +220,33 @@ export function brnChangeGoverned<Value, Cause, Change, Touch>(
 	id: number,
 	outcome: BrnFormControlOutcome,
 	context: BrnFormControlContext<Value>,
-): Step<Value, Cause, Change, Touch> {
+): Sourced<Value, Cause, Change, Touch> {
 	switch (state.pending.kind) {
 		case 'none':
 		case 'announcing': {
-			return { state, commands: [], result: IGNORED };
+			return brnValueKept({ state, commands: [], result: IGNORED });
 		}
 		case 'governing': {
-			if (state.pending.id !== id) return { state, commands: [], result: IGNORED };
+			if (state.pending.id !== id) return brnValueKept({ state, commands: [], result: IGNORED });
 			const { value, settle, queued } = state.pending;
 			const settlement = settled<Value, Cause, Change, Touch>(settle, outcome);
 			switch (outcome) {
 				case 'emitted': {
 					const listener = brnOwnerListener(state.owner);
 					const touches = context.touchesOnChange && !state.touched;
-					return announced(touches ? { ...state, touched: true } : state, queued, context, [
-						...(listener === null ? [] : [{ type: 'report-change' as const, listener, value }]),
-						{ type: 'emit-change', value },
-						...(touches ? [{ type: 'emit-touched' as const }] : []),
-						...settlement,
-					]);
+					return brnValueProposed(
+						announced(touches ? { ...state, touched: true } : state, queued, context, [
+							...(listener === null ? [] : [{ type: 'report-change' as const, listener, value }]),
+							{ type: 'emit-change', value },
+							...(touches ? [{ type: 'emit-touched' as const }] : []),
+							...settlement,
+						]),
+					);
 				}
 				case 'repeated':
 				case 'equal':
 				case 'refused': {
-					return announced(state, queued, context, settlement);
+					return brnValueKept(announced(state, queued, context, settlement));
 				}
 			}
 		}
