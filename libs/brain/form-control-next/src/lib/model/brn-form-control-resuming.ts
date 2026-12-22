@@ -1,11 +1,13 @@
 import { brnProposedNow } from './brn-form-control-changes';
 import type {
 	BrnFormControlContext,
+	BrnFormControlHeard,
 	BrnFormControlReady,
 	BrnFormControlResult,
 	BrnFormControlStep,
+	BrnFormControlTold,
 } from './brn-form-control-model';
-import { BRN_HEARD_EVERYTHING, BRN_NOTHING_HELD } from './brn-form-control-reporting';
+import { BRN_HEARD_EVERYTHING, BRN_NOTHING_HELD, brnHeardOf, brnToldOf } from './brn-form-control-reporting';
 import { brnProposalRefused } from './brn-form-control-settlement';
 import { type BrnFormControlSourcedStep, brnValueKept, brnValueWritten } from './brn-form-control-source';
 
@@ -14,6 +16,11 @@ type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change
 
 const ACCEPTED: BrnFormControlResult = { decision: 'accepted' };
 const IGNORED: BrnFormControlResult = { decision: 'ignored' };
+
+function heardNext(told: BrnFormControlTold, now: BrnFormControlTold): BrnFormControlHeard {
+	const disabledTold = told.disabled === now.disabled && told.own === now.own;
+	return disabledTold ? BRN_HEARD_EVERYTHING : brnHeardOf({ ...now, readonly: told.readonly }, now);
+}
 
 export function brnQueueResumed<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
@@ -26,13 +33,18 @@ export function brnQueueResumed<Value, Cause, Change, Touch>(
 			return { state, commands: [], result: IGNORED };
 		}
 		case 'resuming': {
+			const { heard } = state.pending;
+			if (heard.kind === 'only') {
+				const pending = { ...state.pending, heard: heardNext(heard.told, brnToldOf(state)) };
+				return { state: { ...state, pending }, commands: [{ type: 'resume-queue' }], result: ACCEPTED };
+			}
 			const [first, ...queued] = state.pending.queued;
 			if (first === undefined)
 				return { state: { ...state, pending: { kind: 'none' } }, commands: [], result: ACCEPTED };
 			switch (state.pending.turn) {
 				case 'next': {
 					return {
-						state: { ...state, pending: { ...state.pending, turn: 'answering', heard: BRN_HEARD_EVERYTHING } },
+						state: { ...state, pending: { ...state.pending, turn: 'answering' } },
 						commands: [{ type: 'answer-waiting-change' }, { type: 'resume-queue' }],
 						result: ACCEPTED,
 					};

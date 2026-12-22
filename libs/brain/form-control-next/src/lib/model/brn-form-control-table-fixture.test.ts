@@ -251,9 +251,15 @@ export const starts = {
 		...ready,
 		pending: { kind: 'resuming', turn: 'next', ...RESUMED, held: { kind: 'value', value: true }, queued: [] },
 	},
+	'ready/input-and-form/resuming/held': {
+		...ready,
+		owner: inputAndForm,
+		pending: { kind: 'resuming', turn: 'next', ...RESUMED, held: { kind: 'value', value: true }, queued: [] },
+	},
 	'ready/resuming/untold': {
 		...ready,
 		disabledByForm: true,
+		readonly: true,
 		pending: { kind: 'resuming', turn: 'next', ...RESUMED, heard: UNTOLD, queued: [] },
 	},
 	'ready/resuming/queued': {

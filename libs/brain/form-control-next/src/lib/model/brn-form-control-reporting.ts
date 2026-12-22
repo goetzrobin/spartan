@@ -138,9 +138,12 @@ export interface BrnFormControlEnding<Value, Cause, Change, Touch> {
 	readonly commands: readonly Command<Value, Cause, Change, Touch>[];
 }
 
-function heardOf(told: BrnFormControlTold, now: BrnFormControlTold): BrnFormControlHeard {
-	const same = told.disabled === now.disabled && told.readonly === now.readonly && told.own === now.own;
-	return same ? BRN_HEARD_EVERYTHING : { kind: 'only', told };
+function sameTold(a: BrnFormControlTold, b: BrnFormControlTold): boolean {
+	return a.disabled === b.disabled && a.readonly === b.readonly && a.own === b.own;
+}
+
+export function brnHeardOf(told: BrnFormControlTold, now: BrnFormControlTold): BrnFormControlHeard {
+	return sameTold(told, now) ? BRN_HEARD_EVERYTHING : { kind: 'only', told };
 }
 
 export function brnReportEnded<Value, Cause, Change, Touch>(
@@ -148,15 +151,14 @@ export function brnReportEnded<Value, Cause, Change, Touch>(
 	{ reported, told, held, queued, commands }: BrnFormControlEnding<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
 ): BrnFormControlStep<Value, Cause, Change, Touch> {
-	const heard = heardOf(told, brnToldOf(state));
-	const waits = held.kind === 'value' || heard.kind === 'only' || queued.length > 0;
+	const heard = brnHeardOf(told, brnToldOf(state));
 	const ended: Ready<Value, Cause, Change, Touch> = {
 		...state,
-		pending: waits ? { kind: 'resuming', turn: 'next', held, heard, queued } : { kind: 'none' },
+		pending: { kind: 'resuming', turn: 'next', held, heard, queued },
 	};
 	const steps: readonly Command<Value, Cause, Change, Touch>[] = [
 		...(held.kind === 'value' ? [{ type: 'release-held-write' as const }] : []),
-		...(waits ? [{ type: 'resume-queue' as const }] : []),
+		{ type: 'resume-queue' },
 		...commands,
 	];
 	if (reported.kind === 'equal' || !reported.changes) return { state: ended, commands: steps, result: ACCEPTED };

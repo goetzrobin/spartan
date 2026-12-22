@@ -353,6 +353,8 @@ request.
   `waiting-change-due` answers it. If that throws, because the app cannot compare the value, the next `queue-resumed`
   still finds it there, settles it as `refused` and goes on. A change proposed meanwhile joins the end, or is refused
   at once while the control is locked. The held write is handed back first (`release-held-write`).
+- Every report ends in `resuming`, also when nothing waits yet. A touched handler that ran during the change may have
+  put a change in the queue already; it then meets `resuming` and is answered after what the `valueChange` handler did.
 - The rule behind `answering`: only one `queue-resumed` is ever on its way. Each one that is used up sends the next, and
   it stands directly behind its `waiting-change-due`, with no app code between them. A second sender would refuse
   changes that were never tried.
@@ -360,10 +362,16 @@ request.
   answers.
 - Disabled and read-only are applied at once, but the governor and the field hear them after the outcome:
   `reporting.told`, then `resuming.heard`, is what they have heard so far. `queue-resumed` relays the difference, once,
-  as it is by then. It stands before the settle, so a settle that throws cannot swallow it.
+  as it is by then. It stands before the settle, so a settle that throws cannot swallow it. Disabled and read-only are
+  told in two steps, so a governor that throws on the first still hears the second.
 - The held write also stays in the state (`resuming.held`) until `held-write-released` takes it, and a later write
-  replaces it. So the control ends at what the form wrote last, also when the form moves the focus away and writes from
+  replaces it, also one that equals the value of the control (`holdsWrites` in `brn-form-control-settings-changed.ts`). So the control ends at what the form wrote last, also when the form moves the focus away and writes from
   its touched handler.
+- These orders are easy to break. Before you change them, run helper30's simulation
+  (`helper30-form-control-simulation/README.md` on `claude/helper30-engine`) against main. The last run: `single` and
+  `pairs`, and 1.2 million random sequences. What only the new version gets wrong there is always one of the faults of
+  main listed under "Open", in a sequence that main ends in another way. The two regressions it found are pinned in
+  `brn-form-control-touched-while-told.spec.ts`.
 - `await-field-render` stands first in its list, so nothing that throws can silence the field reports.
 - Different from main for what a form listener does during the change, tested in
   `brn-form-control-listener.spec.ts`:
@@ -394,6 +402,12 @@ Open:
 - Decided by the lead, reversible: when the form of a GROUP throws, the group keeps the value and the member shows it,
   while a form control of the member's own and its `checkedChange` stay silent, so that form disagrees with what is
   shown. It takes a member with its own form inside a group (`brn-checkbox-group-silent-member.spec.ts`).
+- A change that was announced before the control was disabled or made read-only is still taken, for example when a
+  `valueChange` handler proposes `f` and then disables. The same on main.
+- A value that the form, `[value]` or the app writes after a change was announced, but before the form listener is
+  called, waits in the queue and wins over the change, although the form heard the change last. The same on main.
+- A governor that throws in `disabledChanged` keeps the news from the field, because both stand in one list. The same
+  on main. `emit-touched` in `model/brn-form-control-popup.ts` stands behind commands that can throw, too.
 - A `settle` that throws also skips `relay-value` and `emit-touched`, which stand behind it.
 - A toggle group whose `compareWith` throws while a toggle has a change waiting: the governance cannot be read, so the
   toggle's `queue-resumed` is lost and it waits until it is destroyed. If the governance still cannot be read then,

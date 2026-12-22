@@ -16,7 +16,7 @@ type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Chan
 
 const ACCEPTED: BrnFormControlResult = { decision: 'accepted' };
 const IGNORED: BrnFormControlResult = { decision: 'ignored' };
-const HOLDING_EVERY_WRITE: BrnFormControlEquality<unknown> = { equal: () => false };
+const EVERY_VALUE_DIFFERS: BrnFormControlEquality<unknown> = { equal: () => false };
 
 function moved<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
@@ -66,6 +66,22 @@ function valueWritten<Value, Cause, Change, Touch>(
 	}
 }
 
+function holdsWrites<Value, Cause, Change, Touch>(state: Ready<Value, Cause, Change, Touch>): boolean {
+	switch (state.pending.kind) {
+		case 'none':
+		case 'announcing':
+		case 'governing': {
+			return false;
+		}
+		case 'reporting': {
+			return true;
+		}
+		case 'resuming': {
+			return state.pending.held.kind === 'value';
+		}
+	}
+}
+
 export function brnSettingsChanged<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 	event: BrnFormControlEvent<Value, Cause, Change, Touch>,
@@ -74,7 +90,7 @@ export function brnSettingsChanged<Value, Cause, Change, Touch>(
 	const after = brnSettingsAfter<Value, Cause, Change, Touch>(
 		state,
 		event,
-		state.pending.kind === 'reporting' ? HOLDING_EVERY_WRITE : context,
+		holdsWrites(state) ? EVERY_VALUE_DIFFERS : context,
 	);
 	switch (after.kind) {
 		case 'unchanged': {
