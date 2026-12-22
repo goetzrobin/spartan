@@ -1061,10 +1061,10 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				id: 'tab-not-prevented',
 				kind: 'behaviour',
 				lib: 'both',
-				from: 'Tab in the input of a popup-mode combobox closes the popup and prevents the default, so focus stays put',
-				to: 'Tab closes the popup without selecting and moves focus on as usual',
+				from: 'Tab in the input of a popup-mode combobox closes the popup and prevents the default, so focus goes back to the trigger',
+				to: 'Tab closes the popup without selecting and moves focus to the element after the trigger; Shift+Tab moves focus to the trigger',
 				by: 'notice',
-				note: 'As Base UI: the popup closes on the focus leaving it and the browser moves focus to the next tabbable element.',
+				note: 'As Base UI, which moves focus on instead of back to the trigger.',
 			},
 			{
 				id: 'close-on-trigger-click-removed',
@@ -1094,7 +1094,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'provideBrnComboboxConfig',
 				by: 'agent',
 				note: 'Same name. It takes the keys of 2.0, and a nested config now inherits each key it does not set. With helm, `provideHlmComboboxConfig` also takes the popup placement (`align`, `sideOffset`, ...).',
-				step: 'Keep the provider and go through the config rows for the keys you set.',
+				step: 'Drop the type argument (`provideBrnComboboxConfig<T>(...)` becomes `provideBrnComboboxConfig(...)`), keep the provider and go through the config rows for the keys you set.',
 			},
 			{
 				id: 'sym-inject-config',
@@ -1113,7 +1113,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'provideBrnComboboxConfig({ filter })',
 				to: 'provideBrnComboboxConfig({ filter })',
 				by: 'agent',
-				note: 'The filter gets no collator: its arguments are the item value, the search text and a function that turns an item into its label. `null` turns filtering off.',
+				note: 'The filter gets no collator: its arguments are the item value, the search text and a function that turns an item into its label. With `brnComboboxItems(data, { getValue, getLabel })` the first argument is the source item instead of its value. It is not called for an empty search text. `null` turns filtering off.',
 				step: 'Change `(item, search, collator, itemToString)` to `(item, search, itemToString)`. Create your own `Intl.Collator` where the filter compares with one.',
 			},
 			{
@@ -1143,7 +1143,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'provideBrnComboboxConfig({ closeOnSelect })',
 				to: null,
 				by: 'agent',
-				note: 'As Base UI: a pick closes a single combobox and keeps a multiple one open. There is no option for it.',
+				note: 'As Base UI: a pick closes a single combobox. A multiple one stays open, except when its input is beside the trigger and holds a search text: then it closes. There is no option for it.',
 				step: 'Remove the key. To keep a combobox open after a pick, control `[open]` and ignore the change with the reason `item-press`.',
 			},
 			{
@@ -1194,8 +1194,8 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: '<hlm-combobox-trigger>',
 				to: '<button hlmComboboxTrigger>',
 				by: 'agent',
-				note: 'The trigger is your own native button, without button styles of its own.',
-				step: 'Replace the element with `<button hlmBtn variant="outline" hlmComboboxTrigger>` and rename `buttonId` to `id`.',
+				note: 'The trigger is your own native button, without button styles and without the chevron icon.',
+				step: 'Replace the element with `<button hlmBtn variant="outline" hlmComboboxTrigger>`, add the chevron icon inside it and rename `buttonId` to `id`.',
 			},
 			{
 				id: 'helm-value',
