@@ -12,7 +12,13 @@ import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-trans
 const T1 = toBrnTriggerId('t1');
 const T2 = toBrnTriggerId('t2');
 const plain = brnDefaultContext(false);
-const press: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+const press: BrnPopoverEvent = {
+	type: 'trigger-press',
+	trigger: T1,
+	input: 'mouse',
+	action: 'activate',
+	release: 'consumed',
+};
 const enter: BrnPopoverEvent = { type: 'hover-enter', trigger: T1, delay: 300, via: 'hover', warm: false };
 const hoverOpen: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-open', trigger: T1 };
 const closeTimer: BrnPopoverEvent = { type: 'timer-elapsed', timer: 'hover-close', trigger: null };
@@ -108,7 +114,13 @@ describe('a trigger whose parent menu saw the pointer on a sibling item', () => 
 
 	it('brings a touch-opened press pin back with the scroll lock it was opened with', () => {
 		const covering: BrnPopoverContext = { ...plain, modal: true, modalScrollLock: 'cover-on-touch' };
-		const touch: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'touch', action: 'activate' };
+		const touch: BrnPopoverEvent = {
+			type: 'trigger-press',
+			trigger: T1,
+			input: 'touch',
+			action: 'activate',
+			release: 'consumed',
+		};
 		const opened = nextBrnPopoverState(initialBrnPopoverState(false, covering), touch, covering);
 		expect(opened.commands).toContainEqual({ type: 'lock-scroll', when: 'when-covering' });
 
@@ -148,12 +160,24 @@ describe('a trigger whose parent menu saw the pointer on a sibling item', () => 
 	it.each([
 		{
 			name: 'a touch press on another trigger',
-			switched: { type: 'trigger-press', trigger: T2, input: 'touch', action: 'activate' } as const,
+			switched: {
+				type: 'trigger-press',
+				trigger: T2,
+				input: 'touch',
+				action: 'activate',
+				release: 'consumed',
+			} as const,
 		},
 		{ name: 'code opening it on another trigger', switched: { type: 'program-open', trigger: T2 } as const },
 	])('keeps the scroll lock source of a mouse pin through $name, and brings it back from a sibling', ({ switched }) => {
 		const covering: BrnPopoverContext = { ...plain, modal: true, modalScrollLock: 'cover-on-touch' };
-		const mouse: BrnPopoverEvent = { type: 'trigger-press', trigger: T1, input: 'mouse', action: 'activate' };
+		const mouse: BrnPopoverEvent = {
+			type: 'trigger-press',
+			trigger: T1,
+			input: 'mouse',
+			action: 'activate',
+			release: 'consumed',
+		};
 		const steps = [mouse, switched, hovered(200, T2), { ...enter, trigger: T2 }];
 		const last = steps.reduce<BrnPopoverStep>((step, event) => nextBrnPopoverState(step.state, event, covering), {
 			state: initialBrnPopoverState(false, covering),

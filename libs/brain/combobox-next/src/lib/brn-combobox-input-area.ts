@@ -36,7 +36,7 @@ export class BrnComboboxInputGroup {
 		if (!brnComboboxInputAreaTarget(event, this.element, this._chips()?.element ?? null)) return;
 		const request = brnComboboxSendInputAreaPress(this._store, event).request;
 		if (request.kind !== 'open') return;
-		const answer = this._popover.send({ type: 'owner-open', reason: request.reason }, event);
+		const answer = this._popover.send({ type: 'owner-open', reason: request.reason, trigger: null }, event);
 		brnComboboxHearAnswer(this._store, answer);
 	}
 }

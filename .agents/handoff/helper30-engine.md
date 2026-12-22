@@ -112,9 +112,13 @@ the brain config they are skipped without a word.
    labelled by the old one (`brn-popover-registry.ts`). It blocks title-8, title-9, description-5 and
    description-6. The reproduction is in the same folder as the root-89 test. Do it with root-89.
 7. The focus keeper's press path (`holding`, `waiting`, the timer) belongs in its memory model.
-8. root-102 (note 14 of helper35), before items 5 and 6: a hover-opened popover closes when a modal select
-   inside it opens by keyboard. Take helper35's `root-102-branch-backdrop.patch.txt` with an engine event
-   for a leave toward a nested overlay. Done when `helm-popover-select-hover.spec.ts.txt` is green.
+8. After root-102 (phase `nested`, event `hover-nested`), older gaps its reviews found, one unit:
+   - with a close delay, a pointer that crosses a gap and reaches the nested overlay in time is not seen
+     (tracking stops when the leave is sent), so the popover closes under it;
+   - an overlay that is closing or fading out has left the tree, so a move over it counts as the page;
+   - `brnWithinBranch` misses an overlay opened without a trigger in the popover, or whose trigger is gone
+     (the registration's `opener()` and `origin()` know it), and everything in an inline navigation menu;
+   - a pointer leave also drops a switch that focus asked for (`pendingOpen.via`).
 9. 4b, the required `press` on `item-press`: combobox round 5 is on main (99c9b30c), so it can start.
 10. Note 15 of helper29: the trigger cell has no event for a cancelled pointer, so a bare `click()` after a
     screen reader press without a click is swallowed. The menu's Enter case is ede05483.
@@ -160,6 +164,80 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     click of the press, or keep `released` until `press-end-elapsed`. Design note first, with table rows and
     Base UI evidence. Check whether `claude/helper35-engine-users` already changes this code. Guard spec:
     `brn-select-drag-in-popover.spec.ts` on helper32's branch.
+    Agreed with the lead: a click uses up the release only for the overlays it is outside of (Base UI
+    `useDismiss.mjs:309-316`), written after helper35's press branch is merged. There `down` and `released`
+    carry `on: 'content' | 'scrollbar'`, where the press began: keep it when `released` stays. After a press
+    on a scrollbar `clicked()` gets an empty `outside`; decide what `within` does then (row
+    `released/on-scrollbar` in `brn-overlay-press-table-scrollbar.test.ts`). There too the `click` event has
+    `from: 'pointer' | 'nothing'` (`nothing`: `detail` 0, a click from code or assistive technology).
+18. Two triggers in a controlled combobox (input inside the popup, `[open]` bound): opened at the first
+    trigger, a press on the second does nothing. The engine asks its parent for `open: true` at the second
+    trigger, and the parent already has `open` true. After a click on the first trigger this was always so;
+    after ArrowDown it is new since `owner-open` names the trigger (before, that press closed the popup). The
+    fix belongs to combobox-next, which gives its parent no trigger id to bind. Test, not run in a gate:
+    `helper30-engine-tests/brn-combobox-two-triggers.spec.ts` (copy it to
+    `libs/brain/combobox-next/src/lib/`). It accepts either answer: the popup moves, or it closes.
+19. Follow-ups of the last review (`last-fixes-review-3-e22eaafad.txt`), before item 17:
+    - `brnTabbableBeside` skips a tabbable element with `display: contents` and a control inside a canvas,
+      because `checkVisibility` is false for them. Ask whether it can take the focus instead, before the radio
+      of a group is chosen, and count a control in a disabled fieldset as not tabbable;
+    - two functions are called `brnRequestReleased` (`brn-popover-release-gesture.ts`,
+      `brn-popover-close-answer.ts`): rename the newer one;
+    - the transition table needs rows for a held request (closed and closing) whose label shows the release,
+      and the explorer needs a held press and the release events;
+    - the menu trigger sends no release while its open is only requested (`_active()` in
+      `brn-menu-trigger.ts`), so a controlled hover menu keeps the old fault. That is for the menu's helper;
+    - a spec in select-next for the `release` it sends (mouse, pen, touch), with the release events of sel-374.
+20. brnProgram, branch `claude/helper30-program`. The rule (lead, 2026-12-22): a command that throws stops the
+    commands behind it in its own list; the queued events are still stepped, also behind a queued event whose
+    `update` throws; `send` throws at the end, one error as it is, several as one `AggregateError`. Lands with
+    helper31's form-control `failed` unit, after field-next. The AGENTS.md paragraph goes to the owner through
+    the lead, not into a commit. Reviews: `program-review-2-f21abbd8b.txt` (of the first, dropped rule) and
+    `program-command-lists-b6ee4bb26.txt` (every command list under three rules). The second names the states
+    that hang after a throw, on main too: O1 to O5 and O9 end with an explicit answer to a failed
+    `report-change` (helper31). The two drawer keyboard files that review left out are read too (helper30):
+    only DOM calls and timers, no case. Open, on main as well, not part of this unit:
+    - O6 accordion, a panel whose view throws leaves it and later items hanging
+      (`brn-accordion-changes.ts:62-79`, `:173`, `brn-accordion-entries.ts:218-225`);
+    - O7 tabs, the change is not announced and slots hang (`brn-tabs-slots.ts:118`, `:153`,
+      `brn-tabs-proposals.ts:233`);
+    - O8 collapsible (`brn-collapsible-moves.ts:33`, `brn-collapsible-requests.ts:135`, `:144`), radio
+      (`brn-radio-step-parts.ts:134`, `brn-radio-steps.ts:32-36`), select indicator
+      (`brn-select-indicator-steps.ts:56`);
+    - O10 select, a failed Enter swallows the next virtual click (`brn-select-keys.ts:111`);
+    - O11 resizable `brn-resizable-moves.ts:143`, `brn-resizable-steps.ts:240`; input-otp
+      `brn-input-otp-entry.ts:163`; field `brn-field-steps.ts:264-269`; form-control
+      `brn-form-control-popup.ts:20-24`.
+      Parked, not on any branch: `run(command, answer)`. The program hands the runner a function that steps the
+      command's own result before the events queued meanwhile; once per command, only while it runs, else an
+      error; `overlay-true-events` judges it like a send. Written with 9 core tests (never run) and lint tests
+      (51 pass); the patch is only in the scratch folder of helper30's session. form-control-next does not
+      need it. Take it up again when a second library has to report a result ahead of the queue; the owner
+      decides then, because it changes the contract of `brnProgram`.
+21. field-next (local branch `helper30-field`): a validator that throws is `validator-failed`, as Base UI.
+22. nav-127: state the timing in the test (wait until the list has no `pointer-events: none`, then move one
+    pixel). No behaviour change, decided by the owner: "keep as base ui". Check nav-128 and
+    `brn-navigation-menu-size-transitions.spec.ts` for the same shape.
+23. The command loop of `brn-popover-runner.ts` stops at the first throw too. Design note first: there a later
+    command can depend on an earlier one (mount, then focus).
+24. helper32 builds the rename of triggers whose root id changed, after this branch is on main. In the same
+    unit: two or more renames in one go are taken for a reused list, and an open popover loses its trigger.
+25. From helper33:
+    - an open request that a listener canceled: nothing to build. `popover.send(...)` returns the decision,
+      `kind: 'refused'` for a canceled request (`model/brn-popover-decision.ts`). Combobox reads it (cbx-297);
+    - open, not urgent: the engine announces no close REQUEST. Base UI clears the combobox input when a close is
+      requested and not canceled, also when a controlled parent keeps the popup open (cbx-452,
+      `ComboboxRoot.test.tsx`, "unfreezes filtering when a controlled open ignores the close request"). Name
+      the owner's decision of 2026-12-20 on declined opens beside it. Design note to the lead first.
+26. From the review of the last two pieces of pull request 205 (`pr-205-unreviewed-pieces-8953d4e70.txt`), no
+    blocker:
+    - 2.1, first: `hover-nested` in `leaving` is ignored for every `returnsTo`. For `following` (opened by
+      hover) it should cancel `hover-close` and go to `nested`; for the pinned returns it stays unchanged.
+      Order: hover card, focus leaves the trigger, then the pointer reaches an overlay open inside the card;
+      the card closes under the pointer. As before root-102, against the owner's rule. Test first;
+    - 1.1: a pen whose browser sends mousedown after the lift gets `release: 'pending'`. Take the release from
+      the pointer the trigger cell saw, not from the input type;
+    - 1.3: no select spec checks `release` (mouse, touch, key, label). Same unit as sel-374, for helper32.
 
 ## Gotchas
 
