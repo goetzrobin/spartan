@@ -218,10 +218,17 @@ describe('calendar system date adapters', () => {
 	});
 
 	it.each([
-		{ year: 1446, month: 1.5, day: 1 },
-		{ year: 1446, month: 1, day: 1.5 },
-		{ year: 1446, month: 1, day: Number.NaN },
-	])('refuses a Hijri date that is not in whole numbers: %o', (values) => {
-		expect(() => hijri.create(values)).toThrow(/^The Hijri date .* is not a day\. .* Fix: pass whole numbers/);
+		['Buddhist', buddhist],
+		['Ethiopic', ethiopic],
+		['Hebrew', hebrew],
+		['Hijri', hijri],
+	])('refuses a %s year, month or day that is not a whole number and names it', (_, adapter) => {
+		const date = new Date(2025, 2, 8);
+		const reason = 'A calendar counts in whole years, months and days. Fix: pass a whole number as';
+		expect(() => adapter.set(date, { year: Number.NaN })).toThrow(`\`year\` is NaN. ${reason} \`year\`.`);
+		expect(() => adapter.set(date, { month: 1.5 })).toThrow(`\`month\` is 1.5. ${reason} \`month\`.`);
+		expect(() => adapter.create({ day: 1.5 })).toThrow(`\`day\` is 1.5. ${reason} \`day\`.`);
+		expect(() => adapter.add(date, { months: 1.5 })).toThrow(`\`months\` is 1.5. ${reason} \`months\`.`);
+		expect(() => adapter.subtract(date, { years: 1.5 })).toThrow(/^`years` is -1\.5\./);
 	});
 });

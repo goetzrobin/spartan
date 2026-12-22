@@ -46,6 +46,13 @@ export function brnMissingMonthError(calendar: string, year: number, month: numb
 	);
 }
 
+export function brnCheckWholeNumber(name: string, value: number): void {
+	if (Number.isInteger(value)) return;
+	throw new RangeError(
+		`\`${name}\` is ${value}. A calendar counts in whole years, months and days. Fix: pass a whole number as \`${name}\`.`,
+	);
+}
+
 function existingDay(system: BrnCalendarSystem, { year, month, day }: BrnCalendarDay): BrnCalendarDay {
 	const months = system.monthsInYear(year);
 	if (!Number.isInteger(month) || month < 0 || month >= months) {
@@ -61,11 +68,6 @@ function existingDay(system: BrnCalendarSystem, { year, month, day }: BrnCalenda
 }
 
 function nearestDay(system: BrnCalendarSystem, { year, month, day }: BrnCalendarDay): BrnCalendarDay {
-	if (![year, month, day].every(Number.isInteger)) {
-		throw new RangeError(
-			`The ${system.name} date ${year}, ${month}, ${day} is not a day. A year, a month and a day are whole numbers. Fix: pass whole numbers as \`year\`, \`month\` and \`day\`.`,
-		);
-	}
 	const found = system.shiftMonths({ year, month: 0 }, month);
 	return brnClampDay(system, found, Math.max(day, 1));
 }
