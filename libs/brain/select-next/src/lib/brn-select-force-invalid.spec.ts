@@ -47,4 +47,14 @@ describe('a select the application marks invalid', () => {
 		expect(marks('in-field')).toEqual([null, null, null]);
 		expect(get('field').hasAttribute('data-invalid')).toBe(false);
 	});
+
+	it('is marked from the start when forceInvalid is set from the start', async () => {
+		const fixture = TestBed.createComponent(ForcedHost);
+		fixture.componentInstance.forced.set(true);
+		await settle(fixture);
+
+		expect(marks('alone')).toEqual(['true', '', 'true']);
+		expect(marks('in-field')).toEqual(['true', '', 'true']);
+		expect(get('field').hasAttribute('data-invalid')).toBe(true);
+	});
 });

@@ -102,7 +102,8 @@ export function brnSelectAnchoredHighlight<Key, Value, List, Mark, Part>(
 	context: BrnSelectContext<Value>,
 ): BrnListHighlight<Key> {
 	const anchored = brnListAnchored(state.entries, brnSelectOpenAnchor(state, context), current, true);
-	if (anchored.kind === 'none' || brnListSameHighlight(anchored, current)) return anchored;
+	if (anchored.kind === 'none') return anchored;
+	if (current.kind === 'item' && current.key === anchored.key) return { ...anchored, reason: current.reason };
 	return { ...anchored, reason: 'none' };
 }
 

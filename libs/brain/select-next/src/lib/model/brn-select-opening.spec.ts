@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { after, describeCommands, describeResult, listed, single, step } from './brn-select-table-fixture.test';
+import {
+	after,
+	changed,
+	describeCommands,
+	describeResult,
+	entry,
+	listed,
+	single,
+	step,
+} from './brn-select-table-fixture.test';
 
 describe('select-next opening phase: settle-opening carries its opening', () => {
 	const reopened = after(listed(single('banana')), [
@@ -22,5 +31,13 @@ describe('select-next opening phase: settle-opening carries its opening', () => 
 	it('settles on the settle of the current opening', () => {
 		const current = step(reopened, { type: 'opening-settled', opening: 2 });
 		expect(current.state).toMatchObject({ phase: { kind: 'settled' } });
+	});
+
+	it('keeps the reason of the item an opening highlighted when that item only changes', () => {
+		const keyboard = { openInput: 'keyboard', openAction: 'activate' } as const;
+		const opened = after(listed(single(null)), [{ type: 'popup-opened' }], keyboard);
+		expect(opened).toMatchObject({ highlight: { key: 'a', reason: 'none' } });
+		const renamed = step(opened, changed(entry('a', 'Apple pie')), keyboard).state;
+		expect(renamed).toMatchObject({ highlight: { key: 'a', reason: 'none' } });
 	});
 });
