@@ -1,11 +1,18 @@
 import { describe, expect, it, test } from 'vitest';
 import { commands } from 'vitest/browser';
 import { AWAITING_AUTOFILL_ROWS } from './brn-combobox-table-awaiting-autofill.test';
+import { AWAITING_CLEAR_ROWS } from './brn-combobox-table-awaiting-clear.test';
 import { AWAITING_ROWS } from './brn-combobox-table-awaiting.test';
 import { CLOSED_OTHER_ROWS } from './brn-combobox-table-closed-other.test';
 import { CLOSED_POPUP_ROWS } from './brn-combobox-table-closed-popup.test';
 import { CLOSED_ROWS } from './brn-combobox-table-closed.test';
 import { CLOSING_ARROW_ROWS } from './brn-combobox-table-closing-arrow.test';
+import { CLOSING_IN_POPUP_ARROW_ROWS } from './brn-combobox-table-closing-in-popup-arrow.test';
+import { CLOSING_IN_POPUP_ASKING_ROWS } from './brn-combobox-table-closing-in-popup-asking.test';
+import { CLOSING_IN_POPUP_TYPED_ROWS } from './brn-combobox-table-closing-in-popup-typed.test';
+import { CLOSING_IN_POPUP_UNTOUCHED_ROWS } from './brn-combobox-table-closing-in-popup-untouched.test';
+import { CLOSING_IN_POPUP_ROWS } from './brn-combobox-table-closing-in-popup.test';
+import { CLOSING_ITEMS_RENDERING_ROWS } from './brn-combobox-table-closing-items-rendering.test';
 import { CLOSING_ROWS } from './brn-combobox-table-closing.test';
 import { type ColumnName, columns, outcomeOf } from './brn-combobox-table-columns.test';
 import { DESTROYED_ROWS } from './brn-combobox-table-destroyed.test';
@@ -13,6 +20,9 @@ import { stateKinds } from './brn-combobox-table-fixture.test';
 import { ITEMS_RENDERING_ROWS } from './brn-combobox-table-items-rendering.test';
 import { LISTED_CLOSING_ROWS } from './brn-combobox-table-listed-closing.test';
 import { LISTED_ROWS } from './brn-combobox-table-listed.test';
+import { OPEN_IN_POPUP_ROWS } from './brn-combobox-table-open-in-popup.test';
+import { OPEN_ITEMS_RENDERING_ROWS } from './brn-combobox-table-open-items-rendering.test';
+import { OPEN_MULTIPLE_PICKING_ROWS } from './brn-combobox-table-open-multiple-picking.test';
 import { OPEN_MULTIPLE_ROWS } from './brn-combobox-table-open-multiple.test';
 import { OPEN_ROWS } from './brn-combobox-table-open.test';
 import { PICKING_ROWS } from './brn-combobox-table-picking.test';
@@ -24,6 +34,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	...CLOSED_POPUP_ROWS,
 	...OPEN_ROWS,
 	...OPEN_MULTIPLE_ROWS,
+	...OPEN_MULTIPLE_PICKING_ROWS,
 	...PICKING_ROWS,
 	...AWAITING_ROWS,
 	...CLOSING_ROWS,
@@ -32,6 +43,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	...LISTED_CLOSING_ROWS,
 	...AWAITING_AUTOFILL_ROWS,
 	...ITEMS_RENDERING_ROWS,
+	...OPEN_ITEMS_RENDERING_ROWS,
+	...CLOSING_ITEMS_RENDERING_ROWS,
+	...CLOSING_IN_POPUP_ROWS,
+	...CLOSING_IN_POPUP_ASKING_ROWS,
+	...CLOSING_IN_POPUP_TYPED_ROWS,
+	...OPEN_IN_POPUP_ROWS,
+	...AWAITING_CLEAR_ROWS,
+	...CLOSING_IN_POPUP_ARROW_ROWS,
+	...CLOSING_IN_POPUP_UNTOUCHED_ROWS,
 	...DESTROYED_ROWS,
 };
 
@@ -55,6 +75,14 @@ const EXTRA_ROWS = [
 	'closed/items-rendering',
 	'open/items-rendering',
 	'closing/items-rendering',
+	'open/in-popup',
+	'open/in-popup-changed',
+	'open/awaiting-clear',
+	'closing/in-popup-arrow',
+	'closing/in-popup-untouched',
+	'closing/in-popup',
+	'closing/in-popup-typed',
+	'closing/in-popup-asking',
 ];
 
 function declared(modelSource: string, typeName: string, discriminant: 'kind' | 'type'): string[] {

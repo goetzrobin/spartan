@@ -11,8 +11,10 @@ import {
 import { type Style, STYLES } from '../../../utils/supported-styles';
 import { readTsConfigPathsFromTree } from '../../../utils/tsconfig';
 import { helmLibraryNames, loadStyleMap, renderHelmLibrary, unstyledHelmLibrary } from '../../base/lib/render-helm';
+import { selectSelectorsOf } from '../../migrate-brn-select/generator';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import released from '../helm/released-helm-files.json';
+import { exportedNames, namesTakenFrom } from '../utils/module-names';
 import { isRewriteReleased } from '../utils/rewrite-files';
 
 /**
@@ -40,6 +42,12 @@ export interface HelmFile {
 	imports: string[];
 	/** The library files whose content in the project imports this one. */
 	importedBy: string[];
+	/** What the file takes from others of the library by name, once the fix has run. */
+	needs: { file: string; name: string }[];
+	/** The names the file exports, once the fix has run, or null when it does not say. */
+	exports: ReadonlySet<string> | null;
+	/** Whether the file is the 1.x trigger beside a select of 2.0, which hides the select of the app from `Brain Select`. */
+	hidesSelect: boolean;
 	/** The style to generate the file in: the one components.json names, or the one the copy was made in. */
 	style: Style;
 }
@@ -89,16 +97,17 @@ const releasedFiles: Record<string, Record<string, string[]>> = released.format 
 
 const IMPORT = /(?:\bfrom|\bimport)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 
-/** The files of a library that a file imports with a relative path, resolved against what exists. */
-function relativeImports(file: string, content: string, exists: (file: string) => boolean): string[] {
-	const found = new Set<string>();
-	for (const [, specifier] of content.matchAll(IMPORT)) {
-		const target = posix.normalize(posix.join(posix.dirname(file), specifier));
-		const candidates = [`${target}.ts`, `${target}/index.ts`, target];
-		found.add(candidates.find(exists) ?? candidates[0]);
-	}
-	return [...found];
+/** The file of a library that a relative path in one of its files means, by what exists. */
+function resolveIn(file: string, specifier: string, exists: (file: string) => boolean): string {
+	const target = posix.normalize(posix.join(posix.dirname(file), specifier));
+	const candidates = [`${target}.ts`, `${target}/index.ts`, target];
+	return candidates.find(exists) ?? candidates[0];
 }
+
+/** The files of a library that a file imports with a relative path, resolved against what exists. */
+const relativeImports = (file: string, content: string, exists: (file: string) => boolean): string[] => [
+	...new Set([...content.matchAll(IMPORT)].map(([, specifier]) => resolveIn(file, specifier, exists))),
+];
 
 function configuredStyle(tree: Tree): Style {
 	const style = tree.exists('components.json') ? readJson(tree, 'components.json').style : undefined;
@@ -151,6 +160,13 @@ async function scanLibrary(
 		file in current
 			? relativeImports(file, current[file], (candidate) => candidate in current || names.includes(candidate))
 			: [];
+	const needsOf = (file: string, content: string) =>
+		namesTakenFrom(content)
+			.filter(({ from }) => from.startsWith('.'))
+			.map(({ from, name }) => ({ file: resolveIn(file, from, (candidate) => names.includes(candidate)), name }));
+	const isSelectOf2 =
+		name === 'select' &&
+		Object.values(current).some((content) => selectSelectorsOf(content).includes('hlm-select-trigger-icon'));
 	const importers = new Map<string, string[]>();
 	visitNotIgnoredFiles(tree, srcDir, (path) => {
 		if (!path.endsWith('.ts')) return;
@@ -167,7 +183,18 @@ async function scanLibrary(
 		const generated = file in current;
 		if (content === null) {
 			if (generated)
-				files.push({ file, path, state: 'missing', generated, style, imports: importsOf(file), importedBy: [] });
+				files.push({
+					file,
+					path,
+					state: 'missing',
+					generated,
+					style,
+					imports: importsOf(file),
+					importedBy: [],
+					needs: needsOf(file, current[file]),
+					exports: exportedNames(current[file]),
+					hidesSelect: false,
+				});
 			continue;
 		}
 		const digest = helmDigest(content, importAlias);
@@ -190,6 +217,7 @@ async function scanLibrary(
 		else if (record !== undefined) state = digest === record ? 'unchanged' : 'customised';
 		else state = releasedFiles[`${name}/${file}`]?.[digest] === undefined ? 'unknown' : 'unchanged';
 		if (state === 'unchanged' && !generated) state = 'obsolete';
+		const later = state === 'current' || state === 'unchanged' ? current[file] : content;
 		files.push({
 			file,
 			path,
@@ -198,6 +226,9 @@ async function scanLibrary(
 			style: copyStyle,
 			imports: importsOf(file),
 			importedBy: importers.get(file) ?? [],
+			needs: needsOf(file, later),
+			exports: exportedNames(later),
+			hidesSelect: isSelectOf2 && selectSelectorsOf(later).includes('hlm-select-trigger'),
 		});
 	}
 
@@ -314,6 +345,45 @@ function templateOf(name: string, file: string): string {
 	return `node_modules/@spartan-ng/cli/src/generators/ui/libs/${name}/files/${file}.template`;
 }
 
+/**
+ * What no longer fits between a kept file and the others, once those are the ones of this CLI: a name they take from it
+ * that it does not export, or one it takes from them that they do not export any more.
+ */
+function describeMisfit(library: HelmLibrary, entry: HelmFile): string {
+	const replaceable = replaceableFiles(library);
+	const files = library.files.filter(({ state, file }) =>
+		state === 'missing' || state === 'obsolete'
+			? replaceable.some((each) => each.file === file) === (state === 'missing')
+			: true,
+	);
+	const lacking = (user: HelmFile, source: HelmFile) =>
+		user.needs
+			.filter(({ file, name }) => file === source.file && source.exports !== null && !source.exports.has(name))
+			.map(({ name }) => ({ user: user.file, source: source.file, name }));
+	const others = files.filter(({ file }) => file !== entry.file);
+	const wanted = others.flatMap((other) => lacking(other, entry));
+	const gone = others.flatMap((other) => lacking(entry, other));
+	const list = (values: string[]) => [...new Set(values)].sort().join(', ');
+	const misfits: string[] = [];
+	if (wanted.length > 0) {
+		misfits.push(
+			`this file does not export ${list(wanted.map(({ name }) => name))}, used in ${list(wanted.map(({ user }) => user))}`,
+		);
+	}
+	if (gone.length > 0) {
+		misfits.push(
+			`it uses ${list(gone.map(({ name }) => name))}, which ${list(gone.map(({ source }) => source))} no longer has`,
+		);
+	}
+	const incomplete =
+		` With the other files of this CLI, the ${library.name} helm and all that imports it do not compile until you have ` +
+		`merged: ${misfits.join('; ')}.`;
+	const hidden =
+		' The select in this app is checked only after that, once no selector in this file is hlm-select-trigger: run the ' +
+		'healthcheck again.';
+	return `${misfits.length > 0 ? incomplete : ''}${entry.hidesSelect ? hidden : ''}`;
+}
+
 function describeKept(library: HelmLibrary, entry: HelmFile, importAlias: string): string {
 	const needed = NEEDED_BY_REWRITES[library.name];
 	const template = `${templateOf(library.name, entry.file)} (with <%- importAlias %> as ${importAlias})`;
@@ -327,19 +397,21 @@ function describeKept(library: HelmLibrary, entry: HelmFile, importAlias: string
 		return (
 			`${entry.path}: a helm file of an earlier release that this CLI no longer generates, and you changed it or ` +
 			`the CLI cannot tell, so it is kept. [${entry.state === 'customised' ? HELM_CUSTOMISED_ROW : HELM_UNKNOWN_ROW}] ` +
-			`Step: move what you need from it into your code and delete it, or keep it as your own. ${accept}`
+			`Step: move what you need from it into your code and delete it, or keep it as your own.` +
+			`${describeMisfit(library, entry)} ${accept}`
 		);
 	}
 	if (entry.state === 'customised') {
 		return (
 			`${entry.path}: changed since the CLI generated it (components.json records what it generated), so it is ` +
-			`kept. [${HELM_CUSTOMISED_ROW}] Step: merge into it ${template}: ${what}. ${accept}`
+			`kept. [${HELM_CUSTOMISED_ROW}] Step: merge into it ${template}: ${what}.${describeMisfit(library, entry)} ${accept}`
 		);
 	}
 	return (
 		`${entry.path}: no helm file of a spartan release this CLI knows, and components.json does not record what ` +
 		`was generated, so the CLI cannot tell whether you changed it; it is kept. [${HELM_UNKNOWN_ROW}] Step: compare ` +
-		`it with ${template}. If you never changed it, replace it with that file. Otherwise merge in ${what}. ${accept}`
+		`it with ${template}. If you never changed it, replace it with that file. Otherwise merge in ${what}.` +
+		`${describeMisfit(library, entry)} ${accept}`
 	);
 }
 

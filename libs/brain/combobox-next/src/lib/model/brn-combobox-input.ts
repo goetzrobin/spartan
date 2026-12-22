@@ -6,6 +6,7 @@ import {
 	brnListNextIndex,
 } from '@spartan-ng/brain/core/pure';
 import { brnComboboxTowardChips } from './brn-combobox-chip-keys';
+import { brnComboboxQueryAfter, brnComboboxTextAsking } from './brn-combobox-closing-text';
 import type { BrnComboboxSettleCause } from './brn-combobox-highlight';
 import { brnComboboxInputModeAfter } from './brn-combobox-input-mode';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxSettled } from './brn-combobox-list';
@@ -67,11 +68,12 @@ export function brnComboboxInputEdited<Key, Value, Cause>(
 		{ type: 'propose-input-value', value, reason: 'input-change', typed, cause },
 	];
 	const request = editRequest(state, value, typed, context);
+	const edited = request.kind === 'open' ? brnComboboxTextAsking(state, 'edit') : state;
 	const cleared = value === '' && state.inputPlacement !== 'in-popup';
 	const step =
 		cleared && state.value.kind === 'single' && state.value.value !== null
-			? brnComboboxProposed(state, { kind: 'single', value: null }, { reason: 'input-clear' }, cause, commands)
-			: brnComboboxStepped(state, commands);
+			? brnComboboxProposed(edited, { kind: 'single', value: null }, { reason: 'input-clear' }, cause, commands)
+			: brnComboboxStepped(edited, commands);
 	return brnComboboxRequesting(step, request);
 }
 
@@ -93,7 +95,7 @@ export function brnComboboxComposing<Key, Value, Cause>(
 		case 'closed':
 		case 'closing': {
 			if (query === '') return brnComboboxUnchanged(state);
-			return brnComboboxRequesting(brnComboboxUnchanged<Key, Value, Cause>(state), {
+			return brnComboboxRequesting(brnComboboxStepped<Key, Value, Cause>(brnComboboxTextAsking(state, 'composition')), {
 				kind: 'open',
 				reason: 'input-change',
 			});
@@ -106,7 +108,7 @@ function settleCause(reason: BrnComboboxChangeReason, typed: boolean, query: str
 		if (!typed) return 'list';
 		return query === '' ? 'cleared' : 'typed';
 	}
-	return query === '' ? 'cleared' : 'list';
+	return query === '' ? 'cleared' : 'rewritten';
 }
 
 export function brnComboboxInputValueChanged<Key, Value, Cause>(
@@ -119,7 +121,8 @@ export function brnComboboxInputValueChanged<Key, Value, Cause>(
 	const inputMode = brnComboboxInputModeAfter(state, value, reason, typed, context);
 	if (state.kind !== 'open')
 		return brnComboboxSettled(state, { ...state, inputValue: value, inputMode }, context, BRN_COMBOBOX_LIST_SETTLE);
-	return brnComboboxSettled(state, { ...state, inputValue: value, inputMode }, context, {
+	const query = brnComboboxQueryAfter(state, value, context);
+	return brnComboboxSettled(state, { ...state, inputValue: value, inputMode, query }, context, {
 		cause: settleCause(reason, typed, context.normalizeQuery(value)),
 		opening: 'none',
 		clearedBy: 'none',
