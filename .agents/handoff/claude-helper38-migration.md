@@ -1906,6 +1906,123 @@ The existing tests pass: 200 in the select, collapsible and `code-of-1x` spec fi
 - The items that were out of scope in the first review.
 ```
 
+## Third review by the same agent of 044a376a, unedited
+
+MEDIUM 1 is handled in `22f1bb33`, with a test that failed first. Nobody has reviewed that commit. The low findings are open.
+Two of them matter for the release of 2.0: `select-next` calls the input `itemToStringLabel`, and it has the trigger only
+as the attribute `hlmSelectTrigger`, so on brain 2.x the message and the converted template do not fit it yet.
+
+```text
+# Third review by the same agent: 044a376a
+
+**Verdict: request changes, for one small regression.**
+
+HIGH 1, MEDIUM 1 and MEDIUM 2 of my second report are closed. The new handling of tests adds one fault: a test file that the check leaves to a person is still written in part by the fix. That is a one-line guard and a test. I found nothing else that blocks.
+
+Paths are relative to `libs/cli/src/generators/`. In the inputs:
+- `T` = `<hlm-select-trigger><hlm-select-value /></hlm-select-trigger>`
+- `C` = `<hlm-select-content><hlm-option value="1">One</hlm-option></hlm-select-content>`
+
+## New findings
+
+### MEDIUM 1. A test that is left to a person is converted in part (regression, ran)
+
+`migrate-brn-select/generator.ts:51`, with `healthcheck/utils/brain-parts-served.ts:132`
+
+`isUnreadable` is no longer asked for test files, so `keepsBrain` is false for them. The fix then relies on `convertSelect` to leave the file alone. That works when `convertSelectTemplates` returns `null`. It does not work for `<brn-select-…>`, which only `needsPerson` knows about.
+
+**Input:** a component that can be converted, so that the fix is offered, and `a.spec.ts` with a host component that imports `BrnSelectImports, HlmSelectImports` and has this template:
+
+`<brn-select><hlm-select-trigger><brn-select-value hlm /></hlm-select-trigger>` + C + `</brn-select>`
+
+**What happens:**
+- The check says that no script converts `a.spec.ts`, and then the fix writes it.
+- The root, the content and the options become the helm ones, and the import of `BrnSelectImports` is removed.
+- `<brn-select-value hlm />` stays, now without its import. In a component that is an unknown element.
+- The second run still names the file, so it is not silent.
+
+The same happens in a `.cy.ts` with `render(...)`, and in a spec that uses a shared module or array. The same template in a `.stories.ts` is left whole. The previous commit left the test files whole too.
+
+**Expected:** the fix skips every file for which `needsPerson` is true, for example in the filter of `migrateBrnSelectGenerator`.
+
+### LOW
+
+- `healthcheck/utils/brain-parts-served.ts:131`: a selector in a test, such as `By.css('[brnSelectTrigger]')` or `By.css('[brnCollapsible]')`, keeps shared code on brain again. Only the shared file is reported, and the test that causes it is not named. This is the safe side and was so before 69971db9. Ran.
+- `migrate-brn-select/convert-select.ts:123`: when the brain version cannot be read (`catalog:` and not installed at the root), the code counts as 2.0. `multiple` is then kept and scroll buttons are removed without `showScroll`. If the workspace is really on 1.11, both are silent. With brain 1.11.3 installed, `catalog:` is handled correctly. Regression in this narrow case, ran.
+- `healthcheck/healthchecks/brn-select.ts:37`: on `^2.0.0` the finding advises `itemToString`. If 2.0 ships today's `select-next`, that input is called `itemToStringLabel`, and `ngc` rejects `[itemToString]` (NG8002). Not new, ran against `libs/helm/select-next`.
+- The same assumption applies to the converted template. `select-next` has no `<hlm-select-trigger>` element, only the attribute `hlmSelectTrigger`, so a converted 1.x template does not compile there (NG8001). The select that the CLI ships in this commit has the element but no `multiple`. So on `^2.0.0` the result with `multiple` fits neither of the two yet. Worth settling before 2.0 is released.
+
+## 1. The findings of the second review
+
+### HIGH 1, expression in a placeholder: closed (ran)
+
+My four inputs keep their expression. So do these variations:
+
+| Variation | Result |
+|---|---|
+| `placeholder="${args.p}" i18n-placeholder="@@${id}"` | both move, with their expressions |
+| `[placeholder]="${p}"` with two values in `@if` / `@else` | on both values |
+| Nested literal, ``placeholder="${f(`a ${b} c`)}"`` | unchanged text |
+| Strings with `<`, `>` and quotes inside the expression | unchanged text |
+| Two expressions, one with spaces inside, over several lines | unchanged text |
+| A comment with an expression before the select | comment and placeholder unchanged |
+| The value itself inside an expression | left to a person and named |
+
+### MEDIUM 1, tests that use shared code: closed (ran)
+
+| Test | Select | Collapsible | Toggle |
+|---|---|---|---|
+| Brain part as attribute, with a shared module or array | shared file left and reported | same | shared file and test left and reported |
+| Only elements that can be converted | both converted | both converted | not applicable |
+| `<brn-select multiple>` on 1.x | shared file converted, test left whole and named | not applicable | not applicable |
+| `<brn-select-value />` | shared file converted, test **converted in part**, see MEDIUM 1 above | not applicable | not applicable |
+
+### MEDIUM 2, `multiple` per version: closed (ran)
+
+- On `^1.11.3`, `multiple`, `[multiple]="m"` and `multiple="true"` are left and named, and the message says `<hlm-select-multiple>`.
+- On `^2.0.0` all three are converted and keep the attribute. The message says `<hlm-select multiple>`, which agrees with the check "Names 2.0 does not have".
+- A 2.0 `<hlm-select multiple>` next to a 1.x select no longer blocks the file.
+
+## 2. Did the commit break something?
+
+- **The 400 formatted templates:** all are converted, all parse, none has an issue on the second run. The output is identical to that of the previous commit in every case.
+- **The 59 inputs of the first review**, with the `${}` stories: same output and same reports as the previous commit.
+- **The test-file cases:** a piece such as `'<brn-select'` still blocks nothing and is named, now in `.e2e.ts` as well. The fault is MEDIUM 1 above.
+
+## 3. The surviving mutations
+
+Of the six new survivors of my second report, five are now caught:
+- a shorter list of removed inputs
+- a reference counted as an input
+- scroll buttons of any content
+- `showScroll` added twice
+- only `.spec.ts` counted as a test
+
+One still survives: blanking an expression one character shorter. I found no input where it changes a result for the worse, so it is not important. The older survivor, the `$` branch for a comment without an end, is settled because the branch was removed.
+
+I added five mutations for the new code:
+
+| Mutation | Result |
+|---|---|
+| Copy the placeholder from the blanked text | caught |
+| Drop the check for overlapping edits | caught |
+| Allow `multiple` on 1.x | caught |
+| Ignore whole brain parts in tests | caught |
+| Skip files that need a person when writing | **survives** |
+
+The last one is the fix for MEDIUM 1. That it passes shows that no test covers a test file with `<brn-select-…>` beside a file that can be converted.
+
+All 214 tests in the select and `code-of-1x` spec files I ran pass with that change in place.
+
+## Not checked
+
+- Runtime behaviour in a browser.
+- The full `nx g healthcheck` command with all checks in order, and `formatFiles` after the fix.
+- Lint, type check and build of the commit.
+- The other changes that reached the branch between the two commits, such as the slider.
+- The points named as known and accepted.
+```
+
 ## Next
 
 1. A decision about the second built app, see State.
