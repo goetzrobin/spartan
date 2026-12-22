@@ -108,7 +108,7 @@ export interface BrnFormControlEquality<Value> {
 export type BrnFormControlGovernance<Value> =
 	{ readonly kind: 'own' } | { readonly kind: 'governed'; readonly value: Value; readonly locked: boolean };
 
-export type BrnEqualProposal = 'refused' | 'announced';
+export type BrnEqualProposal = 'refused' | 'announced' | 'reported';
 
 export interface BrnFormControlContext<Value> extends BrnFormControlEquality<Value> {
 	readonly touchesOnChange: boolean;

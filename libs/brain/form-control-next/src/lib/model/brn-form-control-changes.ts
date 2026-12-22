@@ -75,12 +75,36 @@ export function brnPendingRefused<Value, Cause, Change, Touch>(
 	}
 }
 
-function refusedAsEqual<Value, Cause>(
-	value: Value,
+type Answer<Value, Cause, Change, Touch> =
+	| { readonly kind: 'announce' }
+	| {
+			readonly kind: 'refuse' | 'report';
+			readonly commands: readonly Command<Value, Cause, Change, Touch>[];
+	  };
+
+function answerTo<Value, Cause, Change, Touch>(
+	state: Ready<Value, Cause, Change, Touch>,
 	proposal: BrnFormControlProposal<Value, Cause>,
 	context: BrnFormControlContext<Value>,
-): boolean {
-	return context.equalProposal === 'refused' && context.equal(value, proposal.value);
+	latest: Value,
+): Answer<Value, Cause, Change, Touch> {
+	const { value, settle } = proposal;
+	if (locked(state, context)) return { kind: 'refuse', commands: settled(settle, false) };
+	switch (context.equalProposal) {
+		case 'announced': {
+			return { kind: 'announce' };
+		}
+		case 'refused': {
+			if (!context.equal(current(state, context), value)) return { kind: 'announce' };
+			return { kind: 'refuse', commands: settled(settle, false) };
+		}
+		case 'reported': {
+			if (!context.equal(latest, value)) return { kind: 'announce' };
+			const listener = brnOwnerListener(state.owner);
+			const report = listener === null ? [] : [{ type: 'report-change' as const, listener, value }];
+			return { kind: 'report', commands: [...report, ...settled<Value, Cause, Change, Touch>(settle, true)] };
+		}
+	}
 }
 
 function announced<Value, Cause, Change, Touch>(
@@ -88,30 +112,43 @@ function announced<Value, Cause, Change, Touch>(
 	queue: readonly BrnFormControlProposal<Value, Cause>[],
 	context: BrnFormControlContext<Value>,
 	before: readonly Command<Value, Cause, Change, Touch>[],
+	latest: Value = current(state, context),
 ): Step<Value, Cause, Change, Touch> {
-	const value = current(state, context);
-	const index = locked(state, context) ? -1 : queue.findIndex((proposal) => !refusedAsEqual(value, proposal, context));
-	const next = queue[index];
-	const dropped = (next === undefined ? queue : queue.slice(0, index)).flatMap((proposal) =>
-		settled<Value, Cause, Change, Touch>(proposal.settle, false),
-	);
+	const [next, ...queued] = queue;
 	if (next === undefined) {
-		return { state: { ...state, pending: { kind: 'none' } }, commands: [...before, ...dropped], result: ACCEPTED };
+		return { state: { ...state, pending: { kind: 'none' } }, commands: before, result: ACCEPTED };
 	}
+	const answer = answerTo(state, next, context, latest);
+	if (answer.kind !== 'announce') return announced(state, queued, context, [...before, ...answer.commands], latest);
 	const id = state.proposals + 1;
 	return {
 		state: {
 			...state,
 			proposals: id,
-			pending: { kind: 'announcing', id, ...next, queued: queue.slice(index + 1) },
+			pending: { kind: 'announcing', id, ...next, queued },
 		},
-		commands: [
-			...before,
-			...dropped,
-			{ type: 'announce-change', id, value: next.value, reason: next.reason, cause: next.cause },
-		],
+		commands: [...before, { type: 'announce-change', id, value: next.value, reason: next.reason, cause: next.cause }],
 		result: ACCEPTED,
 	};
+}
+
+function proposedNow<Value, Cause, Change, Touch>(
+	state: Ready<Value, Cause, Change, Touch>,
+	proposal: BrnFormControlProposal<Value, Cause>,
+	context: BrnFormControlContext<Value>,
+): Step<Value, Cause, Change, Touch> {
+	const answer = answerTo(state, proposal, context, current(state, context));
+	switch (answer.kind) {
+		case 'announce': {
+			return announced(state, [proposal], context, []);
+		}
+		case 'refuse': {
+			return { state, commands: answer.commands, result: IGNORED };
+		}
+		case 'report': {
+			return { state, commands: answer.commands, result: ACCEPTED };
+		}
+	}
 }
 
 export function brnChangeProposed<Value, Cause, Change, Touch>(
@@ -119,16 +156,10 @@ export function brnChangeProposed<Value, Cause, Change, Touch>(
 	proposal: BrnFormControlProposal<Value, Cause>,
 	context: BrnFormControlContext<Value>,
 ): Step<Value, Cause, Change, Touch> {
-	const refused: Step<Value, Cause, Change, Touch> = {
-		state,
-		commands: settled(proposal.settle, false),
-		result: IGNORED,
-	};
-	if (locked(state, context)) return refused;
+	if (locked(state, context)) return { state, commands: settled(proposal.settle, false), result: IGNORED };
 	switch (state.pending.kind) {
 		case 'none': {
-			if (refusedAsEqual(current(state, context), proposal, context)) return refused;
-			return announced(state, [proposal], context, []);
+			return proposedNow(state, proposal, context);
 		}
 		case 'announcing':
 		case 'governing': {
@@ -180,12 +211,13 @@ export function brnChangeAnnounced<Value, Cause, Change, Touch>(
 					const listener = brnOwnerListener(state.owner);
 					const valued = brnOwnerTakesChange(state.owner) ? { ...state, value } : state;
 					const touches = context.touchesOnChange && !state.touched;
-					return announced(touches ? { ...valued, touched: true } : valued, queued, context, [
+					const reports: readonly Command<Value, Cause, Change, Touch>[] = [
 						...(listener === null ? [] : [{ type: 'report-change' as const, listener, value }]),
 						{ type: 'emit-change', value },
 						...(touches ? [{ type: 'emit-touched' as const }] : []),
 						...settled<Value, Cause, Change, Touch>(settle, true),
-					]);
+					];
+					return announced(touches ? { ...valued, touched: true } : valued, queued, context, reports, value);
 				}
 			}
 		}
@@ -208,12 +240,14 @@ export function brnChangeGoverned<Value, Cause, Change, Touch>(
 			const { value, settle, queued } = state.pending;
 			const listener = brnOwnerListener(state.owner);
 			const touches = taken && context.touchesOnChange && !state.touched;
-			return announced(touches ? { ...state, touched: true } : state, queued, context, [
+			const reports: readonly Command<Value, Cause, Change, Touch>[] = [
 				...(taken && listener !== null ? [{ type: 'report-change' as const, listener, value }] : []),
 				...(taken ? [{ type: 'emit-change' as const, value }] : []),
 				...(touches ? [{ type: 'emit-touched' as const }] : []),
 				...settled<Value, Cause, Change, Touch>(settle, taken),
-			]);
+			];
+			const latest = taken ? value : current(state, context);
+			return announced(touches ? { ...state, touched: true } : state, queued, context, reports, latest);
 		}
 	}
 }

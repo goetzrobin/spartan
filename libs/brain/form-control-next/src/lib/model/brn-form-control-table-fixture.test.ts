@@ -229,6 +229,13 @@ export const columns = {
 		cause: 'program',
 		settle: null,
 	},
+	'change-proposed/same-reported': {
+		type: 'change-proposed',
+		value: false,
+		reason: 'none',
+		cause: 'program',
+		settle: asked,
+	},
 	'change-proposed/item-press': {
 		type: 'change-proposed',
 		value: true,
@@ -350,6 +357,7 @@ function changes(before: TestState, after: TestState): Record<string, unknown> {
 
 const COLUMN_SETTINGS: Partial<Record<ColumnName, Pick<BrnFormControlContext<boolean>, 'equalProposal'>>> = {
 	'change-proposed/same-announced': { equalProposal: 'announced' },
+	'change-proposed/same-reported': { equalProposal: 'reported' },
 };
 
 export function outcomeOf(

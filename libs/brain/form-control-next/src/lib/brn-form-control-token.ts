@@ -52,7 +52,7 @@ export interface BrnFormControlFieldState {
 export interface BrnFormControlOptions<Value> {
 	readonly idPrefix: string;
 	readonly empty: Value;
-	readonly equalProposal: BrnEqualProposal;
+	readonly equalProposal: BrnEqualProposal | (() => BrnEqualProposal);
 	readonly touchesOnChange?: boolean;
 	readonly labelTarget?: boolean;
 	filled?(value: Value): boolean;
