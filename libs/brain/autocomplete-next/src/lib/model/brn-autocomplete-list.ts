@@ -6,6 +6,7 @@ import {
 	brnListHighlightOf,
 	brnListOpenHighlight,
 } from '@spartan-ng/brain/core/pure';
+import { brnAutocompleteHighlightWith } from './brn-autocomplete-highlight';
 import {
 	BRN_AUTOCOMPLETE_AWAIT_RENDER,
 	BRN_AUTOCOMPLETE_OPENING_SETTLED,
@@ -19,7 +20,6 @@ import {
 	type BrnAutocompleteOpening,
 	type BrnAutocompleteState,
 	type BrnAutocompleteStep,
-	brnAutocompleteHighlightWith,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
 import {
@@ -65,7 +65,7 @@ export function brnAutocompleteFilters<Key, Value>(context: BrnAutocompleteConte
 }
 
 export function brnAutocompleteRenderedOf<Key, Value, Cause>(
-	state: BrnAutocompleteLive<Key, Value, Cause>,
+	state: Exclude<BrnAutocompleteState<Key, Value, Cause>, { readonly kind: 'destroyed' }>,
 	context: BrnAutocompleteContext<Key, Value>,
 ): Entries<Key, Value> {
 	const query = brnAutocompleteFilters(context) ? context.normalizeQuery(state.value) : '';
@@ -77,7 +77,8 @@ export function brnAutocompleteHighlightOf<Key, Value, Cause>(
 ): BrnAutocompleteHighlight<Key> {
 	switch (state.kind) {
 		case 'open':
-		case 'closing': {
+		case 'closing':
+		case 'inline': {
 			return state.highlight;
 		}
 		case 'closed':
@@ -126,7 +127,7 @@ function settledHighlight<Key, Value, Cause>(
 		case 'typed': {
 			return query !== '' || context.autoHighlight !== 'when-filtered' ? first : held;
 		}
-		case 'list':
+		case 'held':
 		case 'listed':
 		case 'joined':
 		case 'requeried': {

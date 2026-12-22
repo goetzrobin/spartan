@@ -1,0 +1,46 @@
+explicit-state: changes needed
+
+**The fixes are not in HEAD yet.** `git diff 38732429a HEAD -- libs apps` is empty. HEAD (895e102aa) adds only the "Next unit" part of the handoff. The answers to my findings are staged but not committed in this worktree: 20 files under `libs` and `apps`. The removed handoff sentence is changed on disk but not staged. I don't know whether a commit is still running or a hook refused it. Until these changes are committed, the branch still has the bug with a click that has no pointer.
+
+I reviewed the staged and unstaged changes on top of 895e102aa. Everything below is about that version. I read only and ran nothing.
+
+The verdict has one remaining reason: item 2 of the checklist, the `'by-backdrop'` condition in `model/brn-overlay-press-policy.ts:35`. It is recorded as the first item of the next unit. No component names that value today, so no overlay behaves wrongly and I don't think it has to hold up this work. The skill allows "pass" only when every item is "none found".
+
+## New findings
+
+No blockers and no "should fix".
+
+**1. The rule for which element scrolls the page now exists twice. Note.**
+- Where: `overlay-tree/brn-overlay-scrollbar.ts`, `viewportScroller`, and a function with the same name in `brn-popover-page-state.ts`.
+- They test different things: the new one asks whether `overflowY` of `html` is `visible`, the old one looks for a scrolling or locking value on either axis. They agree in the ordinary cases, but a later change to one can miss the other.
+- One shared function would do. It can wait.
+
+## Status of my last findings, in the uncommitted version
+
+| Finding | Status |
+| --- | --- |
+| 1. Click without a pointer | Fixed. `from` is a required field, `'nothing'` always counts as content, the column is in every row, and the held-scrollbar sequence is a test that would fail without the fix. |
+| 2. `'by-backdrop'` | Open, by agreement. |
+| 3. Handoff sentence about Base UI | Fixed, but not staged. |
+| 4. Difference from Base UI | Fixed. The three traces and both copies of the migration row say it, and it is true. |
+| 5. Page locked through `body` | Fixed. A test covers it. |
+| 6. Tooltip error text | Fixed in both packages. |
+
+## With no `outsidePress` set: what ends differently from engine-round-5-6
+
+This holds once the staged changes are committed. "Same" for the page gutter and for the release over a scrollbar relies on the author's measurements in Chromium.
+
+| Gesture | Result | Stated? |
+| --- | --- | --- |
+| Mouse, pen or tap on content | same: closes on the click | yes |
+| Right or middle button | same: closes nothing | yes |
+| Touch drag, second finger, shadow root | same | yes |
+| Press on content, released over a scrollbar | same: closes | yes |
+| Click in the gutter of a page locked on `html` or `body` | same: closes | yes |
+| Click on the edge pixel beside a bar | same: closes | yes |
+| Click without a pointer, also while a scrollbar is held | same: closes | yes |
+| Drag on an inner overlay's backdrop | lower overlay no longer closes | yes |
+| Overlay reopened during a touch while another stays open | stays open | yes |
+| Click event after a press on a scrollbar | stays open; Chromium sends no such click | yes |
+
+I found no unstated difference in ordinary layouts. The two layouts recorded as not covered remain: a page scrollbar on the left, and a mirrored or rotated scroller in a shadow root.

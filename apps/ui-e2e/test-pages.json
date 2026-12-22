@@ -275,6 +275,13 @@
 			"args": []
 		},
 		{
+			"id": "autocomplete-next--inline-list",
+			"route": "/test/autocomplete-next/inline-list",
+			"source": "apps/ui-stories/stories/autocomplete-next.stories.ts",
+			"story": "InlineList",
+			"args": []
+		},
+		{
 			"id": "avatar--default",
 			"route": "/test/avatar/default",
 			"source": "apps/ui-stories/stories/avatar.stories.ts",
