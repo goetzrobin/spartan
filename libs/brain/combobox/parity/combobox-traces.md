@@ -1344,10 +1344,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### prop: openOnInputClick
 
-1. `cbx-499` **keeps the popup open on a second input click by default** (browser; missing feature)
-   No `openOnInputClick` option: a press on the input always opens the list.
-2. `cbx-500` **does not open on input click when false, but opens on typing** (browser; missing feature)
-   No `openOnInputClick` option: a press on the input always opens the list.
+1. `cbx-499` **keeps the popup open on a second input click by default** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-controlled-open.spec.ts`: "keeps the popup open on a second input click by default [cbx-499]".
+   Proof: fails when a press on the open input requests a close
+2. `cbx-500` **does not open on input click when false, but opens on typing** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-controlled-open.spec.ts`: "does not open on input click when false, but opens on typing [cbx-500]".
+   Proof: fails when the press ignores openOnInputClick
 
 ### scroll reset on input value change
 
@@ -1479,10 +1481,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    Proof: fails when the root stops forwarding `open` to the popover.
 2. `cbx-550` **keeps filtering responsive after selection when inline and open is controlled** (browser; missing feature)
    No inline list: the list always sits in the popover content.
-3. `cbx-551` **releases filtering when a controlled popup ignores a close request** (browser; missing feature)
-   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
-4. `cbx-552` **keeps filtered content stable when a controlled close is deferred** (browser; missing feature)
-   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+3. `cbx-551` **releases filtering when a controlled popup ignores a close request** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-controlled-open.spec.ts`: "releases filtering when a controlled popup ignores a close request [cbx-551]".
+   Proof: fails when the open popup filters by an empty query
+4. `cbx-552` **keeps filtered content stable when a controlled close is deferred** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-controlled-open.spec.ts`: "keeps filtered content stable when a controlled close is deferred [cbx-552]".
+   Proof: fails when the closing popup filters by the input text of the pick
 
 ### prop: defaultOpen
 
@@ -1494,8 +1498,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 1. `cbx-554` **fires when opening and closing** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-highlight-events.spec.ts`: "fires when opening and closing [cbx-554]".
    Proof: fails when the root stops forwarding the popover's `openChange`.
-2. `cbx-555` **ignores a request to open an open popup before anything is notified** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+2. `cbx-555` **ignores a request to open an open popup before anything is notified** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-controlled-open.spec.ts`: "ignores a request to open an open popup before anything is notified [cbx-555]".
+   Proof: fails when a press on the open input requests a close
 
 ### prop: limit
 
@@ -1682,16 +1687,24 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 ### prop: isItemEqualToValue
 
 1. `cbx-620` **matches object values using the provided comparator** (browser; gap)
-2. `cbx-859` **selects the highlighted item after a refresh when $name** (browser; gap)
+2. `cbx-859` **selects the highlighted item after a refresh when $name** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-comparator.spec.ts`: "selects the highlighted item after a refresh when $name [cbx-859]".
+   Proof: fails when a changed item clears the highlight
 3. `cbx-621` **properly deselects object values using the provided comparator** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-equality.spec.ts`: "properly deselects object values using the provided comparator [cbx-621]".
    Proof: fails when the store compares by identity instead of `isItemEqualToValue`.
 4. `cbx-622` **passes item as the first comparator argument in multiple mode** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-equality.spec.ts`: "passes item as the first comparator argument in multiple mode [cbx-622]".
    Proof: fails when the store passes the comparator its arguments in the other order.
-5. `cbx-623` **does not call comparator with null when clearing the value** (browser; gap)
-6. `cbx-624` **does not call comparator with undefined when items load asynchronously after opening** (browser; gap)
-7. `cbx-625` **keeps showing items after selecting in controlled input-inside-popup async load flow** (browser; gap)
+5. `cbx-623` **does not call comparator with null when clearing the value** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-comparator.spec.ts`: "does not call comparator with null when clearing the value [cbx-623]".
+   Proof: fails when an empty value is compared as null. The list is kept mounted because only registered items are compared here, while Base UI compares its items prop
+6. `cbx-624` **does not call comparator with undefined when items load asynchronously after opening** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-comparator.spec.ts`: "does not call comparator with undefined when items load asynchronously after opening [cbx-624]".
+   Proof: fails when an empty value is compared as null
+7. `cbx-625` **keeps showing items after selecting in controlled input-inside-popup async load flow** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-comparator.spec.ts`: "keeps showing items after selecting in controlled input-inside-popup async load flow [cbx-625]".
+   Proof: fails when a reopened popup filters by the picked label and a null filter counts as the default
 
 ### prop: highlightItemOnHover
 
