@@ -6,13 +6,10 @@ import {
 	type SimpleChanges,
 	ViewContainerRef,
 	booleanAttribute,
-	computed,
-	contentChildren,
 	forwardRef,
 	inject,
 	input,
 	output,
-	untracked,
 } from '@angular/core';
 import { type BrnHighlightReason, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
@@ -37,7 +34,6 @@ import {
 	brnSelectStringLabel,
 } from '@spartan-ng/brain/select-next';
 import { BrnComboboxAnchorRegistry } from './brn-combobox-anchor-registry';
-import { BrnComboboxChip } from './brn-combobox-chips';
 import { injectBrnComboboxConfig } from './brn-combobox-config';
 import { BRN_COMBOBOX_IN_POPUP } from './brn-combobox-input';
 import { BrnComboboxInputs } from './brn-combobox-inputs';
@@ -48,8 +44,8 @@ import {
 	type BrnComboboxOptions,
 	brnComboboxEqualityOf,
 } from './brn-combobox-options';
+import { BrnComboboxPartsRegistry } from './brn-combobox-parts-registry';
 import { BrnComboboxStore, provideBrnComboboxStore } from './brn-combobox-store';
-import { BrnComboboxTrigger } from './brn-combobox-trigger';
 import {
 	type BrnComboboxItems,
 	brnComboboxIsItems,
@@ -122,6 +118,7 @@ function matchingOf(
 
 function brnComboboxOptions(): BrnComboboxOptions {
 	const combobox = inject(BrnCombobox);
+	const parts = inject(BrnComboboxPartsRegistry);
 	const config = injectBrnComboboxConfig();
 	const filter = (): BrnComboboxFilter | null | undefined => {
 		const own = combobox.filter();
@@ -154,11 +151,11 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		itemToStringValue: combobox.itemToStringValue,
 		autoComplete: combobox.autoComplete,
 		hiddenInputFocusable: () => combobox.hiddenInputFocusable() ?? config.hiddenInputFocusable,
-		chips: combobox.chipElements,
+		chips: () => parts.chips.inPageOrder().map((chip) => chip.element),
 		items: () => brnComboboxItemsOf(combobox.items()),
-		trigger: () => untracked(combobox.triggers)[0]?.element ?? null,
+		trigger: () => parts.triggers.inPageOrder()[0]?.element ?? null,
 		renameTriggers: () => {
-			for (const trigger of untracked(combobox.triggers)) trigger.renamed();
+			for (const trigger of parts.triggers.inPageOrder()) trigger.renamed();
 		},
 		inputValueProposed: (details) => {
 			combobox.inputValueChange.emit(details.value);
@@ -189,6 +186,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		},
 		provideBrnComboboxStore(brnComboboxOptions),
 		BrnComboboxAnchorRegistry,
+		BrnComboboxPartsRegistry,
 		provideBrnComboboxMembers(),
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnComboboxStore },
 		{ provide: BRN_POPOVER_MODAL, useValue: false },
@@ -249,9 +247,6 @@ export class BrnCombobox implements OnChanges, OnInit, BrnPopoverAnchorSource {
 	public readonly inputValueChangeDetails = output<BrnComboboxInputValueChangeDetails>();
 	public readonly itemHighlighted = output<BrnComboboxHighlightDetails>();
 
-	private readonly _chips = contentChildren(BrnComboboxChip, { descendants: true });
-	public readonly chipElements = computed(() => this._chips().map((chip) => chip.element));
-	public readonly triggers = contentChildren(BrnComboboxTrigger, { descendants: true });
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _control = inject(BRN_FORM_CONTROL);
 	public readonly api = this._popover.api;

@@ -1,4 +1,5 @@
 import {
+	DestroyRef,
 	Directive,
 	ElementRef,
 	type OnDestroy,
@@ -16,6 +17,7 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { brnComboboxKeyHandled } from './brn-combobox-keys';
+import { BrnComboboxPartsRegistry } from './brn-combobox-parts-registry';
 import { BrnComboboxStore } from './brn-combobox-store';
 
 @Directive({
@@ -72,6 +74,10 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 		return this.id() ?? (this._store.inputInsidePopup() ? controlId : `${controlId}-trigger`);
 	});
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
+
+	constructor() {
+		inject(DestroyRef).onDestroy(inject(BrnComboboxPartsRegistry).triggers.register(this));
+	}
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));

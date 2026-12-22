@@ -1,9 +1,10 @@
-import { Directive, ElementRef, booleanAttribute, computed, inject, input } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, booleanAttribute, computed, inject, input } from '@angular/core';
 import { brnTextDirectionOf } from '@spartan-ng/brain/core';
 import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnComboboxInputAreaTarget, brnComboboxSendInputAreaPress } from './brn-combobox-input-press';
 import { brnComboboxKeyHandled, brnComboboxModifiers } from './brn-combobox-keys';
+import { BrnComboboxPartsRegistry } from './brn-combobox-parts-registry';
 import { BrnComboboxStore } from './brn-combobox-store';
 import type { BrnComboboxResult } from './model/brn-combobox-model';
 
@@ -42,6 +43,10 @@ export class BrnComboboxChip {
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _store = inject(BrnComboboxStore);
 	private readonly _popover = inject(BrnPopover);
+
+	constructor() {
+		inject(DestroyRef).onDestroy(inject(BrnComboboxPartsRegistry).chips.register(this));
+	}
 
 	public index(): number {
 		return this._store.chips().indexOf(this.element);
