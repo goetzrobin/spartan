@@ -299,16 +299,23 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
 
     The field validator that throws and lets the browser submit the page (O4) is fixed in pull request 209.
 
-34. Open bugs of an INLINE navigation menu (`brn-navigation-menu-viewport` without a popup), not fixed here, the
-lead assigns them. The red test is `.agents/handoff/helper30-inline-navigation-menu.spec.txt`: copy it to
-`libs/brain/navigation-menu-next/src/lib/<name>.spec.ts`. Its three inline cases fail, the same three with a
-popup pass. - A click on anything inside the open content, a plain button too, closes the menu with `outside-press`.
-Base UI 1.10.0 does not dismiss an open inline menu on a press (`navigation-menu/list/
-      NavigationMenuList.mjs:41,47-48`: `useDismiss` is enabled only with a positioner or while closed). - The pointer on a popover opened inside the content closes the menu with `trigger-hover`. Reading:
-`brnWithinBranch` looks for an overlay whose popup is the hover area, and an inline menu registers only
-the hover area (`brn-navigation-menu-popup.ts:120`, `overlay-tree/brn-overlay-branch.ts:5`).
-Confirmed on main e94356ac9. The first goes to helper35, the owner of the outside press, after its current
-gate. The second is ours, in the hover follow-up unit (the close starts only when the child has closed).
+## Item 34: open bugs of an inline navigation menu
+
+An inline menu shows its content in `brn-navigation-menu-viewport` without a popup. Both bugs are confirmed on
+main e94356ac9 and are not fixed in the hover unit.
+
+Red test: `.agents/handoff/helper30-inline-navigation-menu.spec.txt`. Copy it to
+`libs/brain/navigation-menu-next/src/lib/<name>.spec.ts`. Its three inline cases fail, the same three in a menu
+with a popup pass.
+
+- **A click on anything inside the open content closes the menu**, a plain button too, with `outside-press`.
+  Base UI 1.10.0 does not dismiss an open inline menu on a press: `useDismiss` is enabled only with a positioner
+  or while closed (`navigation-menu/list/NavigationMenuList.mjs:41,47-48`). helper35 fixes it after its current
+  gate.
+- **The pointer on a popover opened inside the content closes both**, with `trigger-hover`. Reading:
+  `brnWithinBranch` looks for an overlay whose popup is the hover area, and an inline menu registers only the
+  hover area (`brn-navigation-menu-popup.ts:120`, `overlay-tree/brn-overlay-branch.ts:5`). Ours, in the hover
+  follow-up unit.
 
 ## Gotchas
 
