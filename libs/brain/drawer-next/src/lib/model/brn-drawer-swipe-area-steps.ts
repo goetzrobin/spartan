@@ -9,7 +9,7 @@ import {
 	brnDrawerStartTrack,
 } from './brn-drawer-gesture';
 import type { BrnDrawerPointerSample, BrnDrawerSwipeSource } from './brn-drawer-model';
-import { brnDrawerSameSource, brnDrawerTracksSource } from './brn-drawer-step-helpers';
+import { brnDrawerPointOf, brnDrawerSameSource, brnDrawerTracksSource } from './brn-drawer-step-helpers';
 import type {
 	BrnDrawerSwipeAreaCommand,
 	BrnDrawerSwipeAreaContext,
@@ -46,10 +46,6 @@ function unchanged(state: BrnDrawerSwipeAreaState): BrnDrawerSwipeAreaStep {
 	return { state, commands: [] };
 }
 
-function pointOf(pointer: BrnDrawerPointerSample): BrnPxPoint {
-	return { x: pointer.clientX, y: pointer.clientY };
-}
-
 function offsetOf(origin: BrnPxPoint, pointer: BrnDrawerPointerSample): BrnPxPoint {
 	return { x: brnPx(pointer.clientX - origin.x), y: brnPx(pointer.clientY - origin.y) };
 }
@@ -77,7 +73,7 @@ function held(event: Pressed): BrnDrawerSwipeAreaHeld {
 		source: event.source,
 		input: event.input,
 		direction: event.direction,
-		origin: pointOf(event.pointer),
+		origin: brnDrawerPointOf(event.pointer),
 		startTime: event.pointer.time,
 		offset: BRN_DRAWER_NO_OFFSET,
 	};
@@ -152,7 +148,9 @@ function dragged(
 
 function startOf(state: Awaiting, pointer: BrnDrawerPointerSample): BrnDrawerSwipeAreaPress {
 	const press = pressOf(state);
-	return press.source.kind === 'touch' ? press : { ...press, origin: pointOf(pointer), startTime: pointer.time };
+	return press.source.kind === 'touch'
+		? press
+		: { ...press, origin: brnDrawerPointOf(pointer), startTime: pointer.time };
 }
 
 function begun(state: Awaiting, event: Moved, context: BrnDrawerSwipeAreaContext): BrnDrawerSwipeAreaStep {

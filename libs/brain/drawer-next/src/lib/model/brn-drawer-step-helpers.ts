@@ -1,4 +1,4 @@
-import { brnPx, brnSwipeDisplacement } from '@spartan-ng/brain/core/pure';
+import { type BrnPxPoint, brnPx, brnSwipeDisplacement } from '@spartan-ng/brain/core/pure';
 import {
 	type BrnDrawerDragging,
 	brnDrawerSwipeProgress,
@@ -70,6 +70,10 @@ function selectionFrom(snap: BrnDrawerSnapSelection, input: BrnDrawerSnapInput):
 
 export function snapChange(change: BrnDrawerSnapChange): BrnDrawerCommand {
 	return { type: 'emit-snap-point-change', change };
+}
+
+export function brnDrawerPointOf(pointer: BrnDrawerPointerSample): BrnPxPoint {
+	return { x: pointer.clientX, y: pointer.clientY };
 }
 
 export function brnDrawerSameSource(a: BrnDrawerSwipeSource, b: BrnDrawerSwipeSource): boolean {
@@ -248,7 +252,7 @@ export function press(
 	if (!context.swipeEnabled) {
 		return unchanged(live);
 	}
-	const origin = { x: pointer.clientX, y: pointer.clientY };
+	const origin = brnDrawerPointOf(pointer);
 	const start = sampleOf(origin, pointer);
 	return {
 		state: {

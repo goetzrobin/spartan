@@ -31,6 +31,7 @@ import { brnDrawerTurn } from './brn-drawer-reversal';
 import {
 	type Tracking,
 	brnDrawerParentReport,
+	brnDrawerPointOf,
 	brnDrawerSameSource,
 	choose,
 	freed,
@@ -54,7 +55,7 @@ import {
 
 function based(state: Tracking, pointer: BrnDrawerPointerSample): BrnDrawerPress {
 	if (state.kind !== 'pressed' || state.baseline === 'press') return state;
-	const origin = { x: pointer.clientX, y: pointer.clientY };
+	const origin = brnDrawerPointOf(pointer);
 	return { ...state, origin, startTime: pointer.time, track: brnDrawerStartTrack(sampleOf(origin, pointer)) };
 }
 
@@ -70,7 +71,7 @@ function move(
 	const { origin, startTime, track } = based(state, pointer);
 	const moved = sampleOf(origin, pointer);
 	const offset = brnDrawerDragOffset(context.swipeDirection, context.snapPoints.length > 0, moved.offset);
-	const turn = brnDrawerTurn(state.turn, { x: pointer.clientX, y: pointer.clientY });
+	const turn = brnDrawerTurn(state.turn, brnDrawerPointOf(pointer));
 	const owned = brnDrawerOwnedAfter(state, moved.offset, turn, context);
 	const dragging: BrnDrawerDragging = {
 		...shared(state),
