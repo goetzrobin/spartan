@@ -34,6 +34,7 @@ export const configuring: BrnFormControlConfiguring<boolean, string, string> = {
 	kind: 'configuring',
 	value: false,
 	initialValue: false,
+	formWrite: { kind: 'awaited' },
 	owner: { kind: 'self' },
 	disabledByInput: false,
 	disabledByForm: false,
@@ -80,8 +81,10 @@ export const starts = {
 	'configuring/form': { ...configuring, owner: form },
 	'configuring/input-and-form': { ...configuring, owner: inputAndForm },
 	'configuring/awaiting-render': { ...configuring, fieldReport: { kind: 'awaiting-render' } },
+	'configuring/form-written': { ...configuring, formWrite: { kind: 'seen' } },
 	ready,
 	'ready/awaiting-render': { ...ready, fieldReport: { kind: 'awaiting-render' } },
+	'ready/form-written': { ...ready, formWrite: { kind: 'seen' } },
 	'ready/input': { ...ready, owner: { kind: 'input' } },
 	'ready/form': { ...ready, owner: form },
 	'ready/input-and-form': { ...ready, owner: inputAndForm },
@@ -325,6 +328,7 @@ export function rowOf(state: TestState): string {
 			return [
 				state.kind,
 				...(state.owner.kind === 'self' ? [] : [state.owner.kind]),
+				...(state.formWrite.kind === 'seen' ? ['form-written'] : []),
 				...(state.fieldReport.kind === 'none' ? [] : [state.fieldReport.kind]),
 			].join('/');
 		}
@@ -333,6 +337,7 @@ export function rowOf(state: TestState): string {
 			return [
 				state.kind,
 				...(state.owner.kind === 'self' ? [] : [state.owner.kind]),
+				...(state.formWrite.kind === 'seen' ? ['form-written'] : []),
 				...(feature === null ? [] : [feature]),
 				...(state.popup === 'open' ? ['popup-open'] : []),
 			].join('/');
@@ -348,9 +353,9 @@ function changes(before: TestState, after: TestState): Record<string, unknown> {
 	);
 }
 
-const COLUMN_SETTINGS: Partial<Record<ColumnName, Pick<BrnFormControlContext<boolean>, 'equalProposal'>>> = {
-	'change-proposed/same-announced': { equalProposal: 'announced' },
-};
+function columnContext(column: ColumnName, under: BrnFormControlContext<boolean>): BrnFormControlContext<boolean> {
+	return column === 'change-proposed/same-announced' ? { ...under, equalProposal: 'announced' } : under;
+}
 
 export function outcomeOf(
 	row: Row,
@@ -358,7 +363,7 @@ export function outcomeOf(
 	under: BrnFormControlContext<boolean> = context,
 	before: TestState = starts[row],
 ): string {
-	const step = nextBrnFormControlState(before, columns[column] as TestEvent, { ...under, ...COLUMN_SETTINGS[column] });
+	const step = nextBrnFormControlState(before, columns[column] as TestEvent, columnContext(column, under));
 	return [
 		rowOf(step.state),
 		step.result.decision,

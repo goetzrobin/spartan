@@ -1,0 +1,74 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { BrnPopoverImports } from '../index';
+import { find, get, settle, until } from './brn-popover-dismiss-testing.test';
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnPopover [modal]="false" [open]="true">
+			<button brnPopoverTrigger>Trigger</button>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
+				@if (withOld()) {
+					<h2 brnPopoverTitle [id]="oldTitleId()">Old</h2>
+					<p brnPopoverDescription [id]="oldDescriptionId()">Old</p>
+				}
+				<h2 brnPopoverTitle id="new-title">New</h2>
+				<p brnPopoverDescription id="new-description">New</p>
+			</div>
+		</div>
+	`,
+})
+class TwoLabelsHost {
+	public readonly withOld = signal(true);
+	public readonly oldTitleId = signal<string | undefined>('old-title');
+	public readonly oldDescriptionId = signal<string | undefined>('old-description');
+}
+
+describe.each([
+	{
+		parts: 'titles',
+		attribute: 'aria-labelledby',
+		newest: 'new-title',
+		clears: 'does not let an older title without an id clear the newer title [title-9]',
+		unmounts: 'does not let an older title that unmounts clear the newer title [title-8]',
+	},
+	{
+		parts: 'descriptions',
+		attribute: 'aria-describedby',
+		newest: 'new-description',
+		clears: 'does not let an older description without an id clear the newer description [description-6]',
+		unmounts: 'does not let an older description that unmounts clear the newer description [description-5]',
+	},
+])('with two $parts', ({ attribute, newest, unmounts, clears }) => {
+	let fixture: ComponentFixture<TwoLabelsHost>;
+	let host: TwoLabelsHost;
+
+	beforeEach(async () => {
+		fixture = TestBed.createComponent(TwoLabelsHost);
+		host = fixture.componentInstance;
+		await until(fixture, () => find('popup') !== null);
+		await settle(fixture);
+		expect(get('popup').getAttribute(attribute)).toBe(newest);
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	it(clears, async () => {
+		host.oldTitleId.set(undefined);
+		host.oldDescriptionId.set(undefined);
+		await settle(fixture);
+
+		expect(get('popup').getAttribute(attribute)).toBe(newest);
+	});
+
+	it(unmounts, async () => {
+		host.withOld.set(false);
+		await settle(fixture);
+
+		expect(get('popup').getAttribute(attribute)).toBe(newest);
+	});
+});
