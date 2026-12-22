@@ -155,4 +155,49 @@ describe('migrate-collapsible generator', () => {
 
 		expect(tree.read('libs/ui/trace/src/lib/hlm-trace-collapsible.ts', 'utf-8')).toBe(traceCollapsible);
 	});
+
+	it('should keep the line breaks of the code around the template', async () => {
+		tree.write(
+			'app/src/app/app.component.ts',
+			`@Component({ template: \`<brn-collapsible></brn-collapsible>\` })
+export class App {
+	// the open state
+	public readonly open = signal(false);
+}
+`,
+		);
+
+		await migrateCollapsibleGenerator(tree, { skipFormat: true });
+
+		expect(tree.read('app/src/app/app.component.ts', 'utf-8')).toBe(
+			`@Component({ template: \`<hlm-collapsible></hlm-collapsible>\` })
+export class App {
+	// the open state
+	public readonly open = signal(false);
+}
+`,
+		);
+	});
+
+	it('should replace a trigger that is on a line of its own', async () => {
+		tree.write(
+			'app/src/app/app.component.html',
+			`<brn-collapsible>\n\t<button\n\t\tbrnCollapsibleTrigger\n\t></button>\n</brn-collapsible>`,
+		);
+
+		await migrateCollapsibleGenerator(tree, { skipFormat: true });
+
+		expect(tree.read('app/src/app/app.component.html', 'utf-8')).toBe(
+			`<hlm-collapsible>\n\t<button\n\t\thlmCollapsibleTrigger\n\t></button>\n</hlm-collapsible>`,
+		);
+	});
+
+	it('should leave a file that only reads the css variable of the content', async () => {
+		const template = `<hlm-collapsible-content\n\tclass="h-(--brn-collapsible-content-height)"\n/>`;
+		tree.write('app/src/app/app.component.html', template);
+
+		await migrateCollapsibleGenerator(tree, { skipFormat: true });
+
+		expect(tree.read('app/src/app/app.component.html', 'utf-8')).toBe(template);
+	});
 });

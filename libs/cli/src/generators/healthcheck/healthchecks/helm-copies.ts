@@ -10,7 +10,7 @@ import {
 } from '../../../utils/helm-files';
 import { type Style, STYLES } from '../../../utils/supported-styles';
 import { readTsConfigPathsFromTree } from '../../../utils/tsconfig';
-import { helmLibraryNames, loadStyleMap, renderHelmLibrary } from '../../base/lib/render-helm';
+import { helmLibraryNames, loadStyleMap, renderHelmLibrary, unstyledHelmLibrary } from '../../base/lib/render-helm';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import released from '../helm/released-helm-files.json';
 import { isRewriteReleased } from '../utils/rewrite-files';
@@ -73,7 +73,14 @@ const SKIP_REASON =
 const INDEX = 'index.ts';
 const FALLBACK_STYLE: Style = 'vega';
 
-/** A list of another digest format cannot be compared with this CLI's digests: nothing is known then. */
+/** The tree of an Angular CLI workspace throws for a missing file in some versions of `@nx/devkit`. */
+const readIfThere = (tree: Tree, path: string) => (tree.exists(path) ? tree.read(path, 'utf-8') : null);
+
+/**
+ * What the released CLIs wrote: the styles that give each digest, and `unstyled` for the template itself, which a
+ * copy written without a style is. An unstyled copy is replaced in the style of components.json.
+ * A list of another digest format cannot be compared with this CLI's digests: nothing is known then.
+ */
 const releasedFiles: Record<string, Record<string, string[]>> = released.format === HELM_DIGEST_FORMAT
 	? (released.files as Record<string, Record<string, string[]>>)
 	: {};
@@ -154,7 +161,7 @@ async function scanLibrary(
 
 	for (const file of names) {
 		const path = joinPathFragments(srcDir, file);
-		const content = tree.read(path, 'utf-8');
+		const content = readIfThere(tree, path);
 		const generated = file in current;
 		if (content === null) {
 			if (generated)
@@ -179,7 +186,7 @@ async function scanLibrary(
 			state = 'current';
 		else if (record !== undefined && !isCurrentDigest(record)) state = 'unknown';
 		else if (record !== undefined) state = digest === record ? 'unchanged' : 'customised';
-		else state = releasedStyles.length > 0 ? 'unchanged' : 'unknown';
+		else state = releasedFiles[`${name}/${file}`]?.[digest] === undefined ? 'unknown' : 'unchanged';
 		if (state === 'unchanged' && !generated) state = 'obsolete';
 		files.push({
 			file,
@@ -211,7 +218,7 @@ export async function scanHelmCopies(tree: Tree, importAlias: string): Promise<H
 
 /**
  * Whether the project holds a helm file of a 1.x release: one that is a released helm file and none
- * that this CLI generates, in any style. Such a project came from 1.x, whatever its brain is now.
+ * that this CLI generates, in any style or without one. Such a project came from 1.x, whatever its brain is now.
  */
 export async function hasHelmOfEarlierRelease(tree: Tree, importAlias: string): Promise<boolean> {
 	const renderer = createRenderer(importAlias);
@@ -220,11 +227,12 @@ export async function hasHelmOfEarlierRelease(tree: Tree, importAlias: string): 
 		for (const [key, digests] of Object.entries(releasedFiles)) {
 			if (!key.startsWith(prefix)) continue;
 			const file = key.slice(prefix.length);
-			const content = tree.read(joinPathFragments(srcDir, file), 'utf-8');
+			const content = readIfThere(tree, joinPathFragments(srcDir, file));
 			if (content === null) continue;
 			const digest = helmDigest(content, importAlias);
 			if (!(digest in digests)) continue;
-			let current = false;
+			const unstyled = (await unstyledHelmLibrary(name, importAlias))[file];
+			let current = unstyled !== undefined && helmDigest(unstyled, importAlias) === digest;
 			for (const style of STYLES) {
 				const rendered = (await renderer(name, style))[file];
 				if (rendered !== undefined && helmDigest(rendered, importAlias) === digest) {
@@ -242,7 +250,7 @@ export async function hasHelmOfEarlierRelease(tree: Tree, importAlias: string): 
  * The files the fix changes in a library: the unchanged ones, and with them every missing file the
  * new version of a written file imports (transitively), so no import dangles. When the index is
  * replaced too, every missing file is added and the obsolete ones are removed, unless a file that
- * stays imports one.
+ * stays imports one. An obsolete file that is removed itself does not count as one that stays.
  */
 export function replaceableFiles(library: HelmLibrary): HelmFile[] {
 	const byFile = new Map(library.files.map((entry) => [entry.file, entry]));
@@ -262,8 +270,12 @@ export function replaceableFiles(library: HelmLibrary): HelmFile[] {
 		}
 	}
 	const written = new Set([...chosen].filter(({ state }) => state !== 'obsolete').map(({ file }) => file));
-	for (const entry of chosen) {
-		if (entry.state === 'obsolete' && entry.importedBy.some((importer) => !written.has(importer))) chosen.delete(entry);
+	const obsolete = [...chosen].filter(({ state }) => state === 'obsolete');
+	const goes = (importer: string) =>
+		written.has(importer) || obsolete.some((entry) => entry.file === importer && chosen.has(entry));
+	for (let kept = -1; kept !== chosen.size;) {
+		kept = chosen.size;
+		for (const entry of obsolete) if (!entry.importedBy.every(goes)) chosen.delete(entry);
 	}
 	return library.files.filter((entry) => chosen.has(entry));
 }
@@ -341,10 +353,11 @@ export function describeHelmLibrary(library: HelmLibrary, importAlias: string): 
 /**
  * Replaces the unchanged helm copies with the helm of this CLI, adds and removes files of a library
  * whose index is replaced, and records what it wrote in components.json. Customised and unknown copies
- * are left alone. Returns the paths it changed.
+ * are left alone. Returns the paths it changed. `only` names the one library to replace.
  */
-export async function updateHelmCopies(tree: Tree, importAlias: string): Promise<string[]> {
-	const libraries = (await scanHelmCopies(tree, importAlias)) ?? [];
+export async function updateHelmCopies(tree: Tree, importAlias: string, only?: string): Promise<string[]> {
+	const scanned = (await scanHelmCopies(tree, importAlias)) ?? [];
+	const libraries = scanned.filter(({ name }) => only === undefined || name === only);
 	const renderer = createRenderer(importAlias);
 	const changed: string[] = [];
 	const record: Record<string, string | null> = {};

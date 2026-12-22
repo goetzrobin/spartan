@@ -1,0 +1,184 @@
+import ts from 'typescript';
+import {
+	applyEdits,
+	closeTagStart,
+	type Edit,
+	openTagEnd,
+	removeAttribute,
+} from '../healthcheck/utils/overlay-migration';
+import { scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../healthcheck/utils/template-tags';
+
+/** What the fix changes in a template: the root of brain, and the parts only the select of 1.x had. */
+export const CHANGED_SELECT = /<(?:brn-select|hlm-option|hlm-select-scroll-(?:up|down))(?![\w-])/;
+
+/** An element of the select, of 1.x or of today. */
+const SELECT_ELEMENT = /<\/?(?:brn-select|hlm-select|hlm-option)(?![a-z])/;
+/**
+ * The inputs and outputs of the 1.x root that the helm select does not have, or has with another meaning. Some of them
+ * compile and do nothing. `multiple` is an input again in 2.0.
+ */
+const GONE_FROM_ROOT = ['open', 'openChange', 'openedChange', 'compareWith', 'closeDelay'];
+
+interface Element {
+	tag: TemplateTag;
+	/** The `>` of the opening tag. */
+	openEnd: number;
+	/** The start of the closing tag, or null for an element that closes itself. */
+	close: number | null;
+}
+
+const blank = (part: string) => part.replace(/[^\n]/g, ' ');
+const withoutComments = (template: string) => template.replace(/<!--[\s\S]*?-->/g, blank);
+
+/**
+ * The elements of a template, or null when one of `names` cannot be read whole: it has no closing tag here, or a
+ * syntax the scanner does not know.
+ */
+function elementsOf(template: string, names: RegExp): Element[] | null {
+	const elements: Element[] = [];
+	const tags = scanTemplateTags(template).filter(({ name }) => names.test(name));
+	const written = [...template.matchAll(/<([a-z][\w-]*)/gi)].filter(([, name]) => names.test(name.toLowerCase()));
+	if (written.length !== tags.length) return null;
+	for (const tag of tags) {
+		const openEnd = openTagEnd(template, tag);
+		if (openEnd === -1) return null;
+		const close = template[openEnd - 1] === '/' ? null : closeTagStart(template, tag);
+		if (close === -1) return null;
+		elements.push({ tag, openEnd, close });
+	}
+	return elements;
+}
+
+const isInside = ({ tag }: Element, { openEnd, close }: Element) =>
+	close !== null && tag.start > openEnd && tag.start < close;
+
+const renamed = ({ tag, close }: Element, to: string): Edit[] => {
+	const at = (start: number) => ({ start, end: start + tag.name.length, text: to });
+	return close === null ? [at(tag.start + 1)] : [at(tag.start + 1), at(close + 2)];
+};
+
+/** The placeholder of a root, with its translation marker, which 2.0 has on the value. Null when no value takes it. */
+function movePlaceholder(source: string, root: Element, values: Element[]): Edit[] | null {
+	const isMoved = ({ name, kind }: TemplateAttribute) =>
+		kind !== 'ref' && (name === 'placeholder' || name === 'i18n-placeholder');
+	const moved = root.tag.attributes.filter(isMoved);
+	if (moved.length === 0) return [];
+	const targets = values.filter((value) => isInside(value, root));
+	if (targets.length === 0 || targets.some(({ tag }) => tag.attributes.some(isMoved))) return null;
+	const text = moved.map(({ start, end }) => ` ${source.slice(start, end)}`).join('');
+	return [
+		...moved.map((attribute) => removeAttribute(source, attribute)),
+		...targets.map(({ tag }) => {
+			const offset = tag.start + 1 + tag.name.length;
+			return { start: offset, end: offset, text };
+		}),
+	];
+}
+
+/** The portal and the group of a content, and the buttons of `scrolls`. Null when it has another structural directive. */
+function wrapContent(content: Element, groups: Element[], portals: Element[], scrolls: Element[]): Edit[] | null {
+	const { tag, openEnd, close } = content;
+	if (close === null) return null;
+	const stars = tag.attributes.filter(({ kind }) => kind === 'star');
+	if (stars.some(({ name }) => name !== 'hlmSelectPortal')) return null;
+	const offset = tag.start + 1 + tag.name.length;
+	const edits: Edit[] = [];
+	if (stars.length === 0 && !portals.some((portal) => isInside(content, portal))) {
+		edits.push({ start: offset, end: offset, text: ' *hlmSelectPortal' });
+		if (!groups.some((group) => isInside(group, content))) {
+			edits.push({ start: openEnd + 1, end: openEnd + 1, text: '<hlm-select-group>' });
+			edits.push({ start: close, end: close, text: '</hlm-select-group>' });
+		}
+	}
+	const hasScroll = tag.attributes.some(({ name }) => name === 'showScroll');
+	if (!hasScroll && scrolls.some((scroll) => isInside(scroll, content))) {
+		edits.push({ start: offset, end: offset, text: ' showScroll' });
+	}
+	return edits;
+}
+
+/**
+ * The changes that make a template use the helm select in place of the 1.x one, or null when it needs a person. `text`
+ * is the template to read, and `source` the one as written, with its expressions.
+ */
+function editsOf(text: string, source: string, isOn2: boolean): Edit[] | null {
+	const template = withoutComments(text);
+	if (!SELECT_ELEMENT.test(template)) return [];
+	const elements = elementsOf(template, /^(?:brn-select|hlm-select|hlm-option)(?:-|$)/);
+	if (elements === null) return null;
+	const wrappers = template.includes('hlmSelectPortal') ? elementsOf(template, /^ng-(?:template|container)$/) : [];
+	if (wrappers === null) return null;
+	// a closing tag whose element starts in another string
+	const closing = [...template.matchAll(/<\/(?:brn-select|hlm-select|hlm-option)(?![a-z])/g)].length;
+	if (closing !== elements.filter(({ close }) => close !== null).length) return null;
+
+	const named = (...names: string[]) => elements.filter(({ tag }) => names.includes(tag.name));
+	const portals = wrappers.filter(({ tag }) => tag.attributes.some(({ name }) => name === 'hlmSelectPortal'));
+	const roots = named('brn-select', 'hlm-select');
+	const scrolls = named('hlm-select-scroll-up', 'hlm-select-scroll-down');
+	// a select in a select, and a root without content
+	if (roots.some((root) => roots.some((other) => isInside(root, other)))) return null;
+	if (named('brn-select').some(({ close }) => close === null)) return null;
+	const isGone = ({ name, kind }: TemplateAttribute) =>
+		kind !== 'ref' && (GONE_FROM_ROOT.includes(name) || (name === 'multiple' && !isOn2));
+	if (roots.some(({ tag }) => tag.attributes.some(isGone))) return null;
+
+	const changes: (Edit[] | null)[] = [
+		...roots.map((root) => movePlaceholder(source, root, named('hlm-select-value'))),
+		...named('hlm-select-content').map((content) =>
+			wrapContent(content, named('hlm-select-group'), portals, isOn2 ? [] : scrolls),
+		),
+		...named('brn-select').map((root) => renamed(root, 'hlm-select')),
+		...named('hlm-option').map((option) => renamed(option, 'hlm-select-item')),
+		...scrolls.map(({ tag, openEnd, close }) => [
+			{ start: tag.start, end: close === null ? openEnd + 1 : template.indexOf('>', close) + 1, text: '' },
+		]),
+	];
+	return changes.includes(null) ? null : changes.flatMap((change) => change ?? []);
+}
+
+/**
+ * The strings of a TypeScript file, which can be templates. Comments and code are none. A template literal is one
+ * string, with its expressions blanked out; a string inside an expression is one of its own.
+ */
+function stringsOf(content: string): { start: number; text: string; source: string }[] {
+	const strings: { start: number; text: string; source: string }[] = [];
+	const walk = (node: ts.Node) => {
+		if (ts.isStringLiteralLike(node))
+			strings.push({ start: node.getStart(), text: node.getText(), source: node.getText() });
+		if (ts.isTemplateExpression(node)) {
+			const start = node.getStart();
+			let text = node.getText();
+			for (const { expression } of node.templateSpans) {
+				const [from, to] = [expression.pos - 2 - start, expression.end + 1 - start];
+				text = text.slice(0, from) + blank(text.slice(from, to)) + text.slice(to);
+			}
+			strings.push({ start, text, source: node.getText() });
+		}
+		ts.forEachChild(node, walk);
+	};
+	walk(ts.createSourceFile('file.ts', content, ts.ScriptTarget.Latest, true));
+	return strings;
+}
+
+/**
+ * The templates of a file with the helm select in place of the 1.x one, or null when one of them needs a person. A file
+ * without a part of 1.x stays as it is. `isOn2` says whether the helm select is the one of 2.0.
+ */
+export function convertSelectTemplates(file: string, content: string, isOn2: boolean): string | null {
+	// an element of brain below the root has no helm element that does the same
+	if (/<brn-select-/.test(content)) return null;
+	if (!CHANGED_SELECT.test(content)) return content;
+	const strings = file.endsWith('.ts') ? stringsOf(content) : [{ start: 0, text: content, source: content }];
+	if (!strings.some(({ text }) => CHANGED_SELECT.test(withoutComments(text)))) return content;
+	const edits: Edit[] = [];
+	for (const { start, text, source } of strings) {
+		const own = editsOf(text, source, isOn2);
+		if (own === null) return null;
+		edits.push(...own.map((edit) => ({ ...edit, start: edit.start + start, end: edit.end + start })));
+	}
+	// a string of its own in an expression that moves
+	const sorted = [...edits].sort((a, b) => a.start - b.start || a.end - b.end);
+	if (sorted.some(({ start }, index) => index > 0 && start < sorted[index - 1].end)) return null;
+	return applyEdits(content, [{ row: '', line: 0, found: '', edits }]);
+}
