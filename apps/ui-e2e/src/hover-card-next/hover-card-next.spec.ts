@@ -1,5 +1,5 @@
 import { checkA11y, expect, gotoStory, test } from '../support';
-import { measureClosing, measureOpening } from '../support/pointer-timing';
+import { measureClosing, measureOpening, measureRemoval } from '../support/pointer-timing';
 
 const a11yRules = {
 	rules: {
@@ -119,8 +119,10 @@ test.describe('hover-card-next placement', () => {
 		await expect(instant).toBeVisible();
 
 		const instantClosed = await measureClosing(page, '#instant-link', '#instant-card');
+		const instantRemoved = await measureRemoval(page, '#instant-link', '#instant-card');
 		await page.mouse.move(5, 5);
 		expect(await instantClosed()).toBeLessThan(DEFAULT_CLOSE_DELAY);
+		expect(await instantRemoved(), 'the exit animation included').toBeLessThan(500);
 		await expect(instant).toHaveCount(0);
 	});
 });

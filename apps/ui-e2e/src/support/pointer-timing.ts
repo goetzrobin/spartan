@@ -7,33 +7,38 @@ export type Elapsed = () => Promise<number>;
 
 // From the pointer entering the trigger to its popup being added.
 export function measureOpening(page: Page, trigger: string, popup: string): Promise<Elapsed> {
-	return measure(page, { trigger, popup, from: 'pointerenter', open: true });
+	return measure(page, { trigger, from: 'pointerenter', until: popup, present: true });
 }
 
 // From the pointer leaving the trigger to its popup starting to close, without its exit animation.
 export function measureClosing(page: Page, trigger: string, popup: string): Promise<Elapsed> {
-	return measure(page, { trigger, popup, from: 'pointerleave', open: false });
+	return measure(page, { trigger, from: 'pointerleave', until: `${popup}:not([data-closed])`, present: false });
+}
+
+// From the pointer leaving the trigger to its popup being removed, with its exit animation.
+export function measureRemoval(page: Page, trigger: string, popup: string): Promise<Elapsed> {
+	return measure(page, { trigger, from: 'pointerleave', until: popup, present: false });
 }
 
 interface Measurement {
 	readonly trigger: string;
-	readonly popup: string;
 	readonly from: 'pointerenter' | 'pointerleave';
-	readonly open: boolean;
+	readonly until: string;
+	readonly present: boolean;
 }
 
 async function measure(page: Page, measurement: Measurement): Promise<Elapsed> {
-	const handle = await page.evaluateHandle(({ trigger, popup, from, open }) => {
+	const handle = await page.evaluateHandle(({ trigger, from, until, present }) => {
 		const element = document.querySelector(trigger);
 		if (element === null) throw new Error(`nothing matches ${trigger}`);
-		const reached = () => (document.querySelector(`${popup}:not([data-closed])`) !== null) === open;
+		const reached = () => (document.querySelector(until) !== null) === present;
 		const elapsed = new Promise<number>((resolve, reject) => {
 			element.addEventListener(
 				from,
 				() => {
 					const startedAt = performance.now();
 					if (reached()) {
-						reject(new Error(`${popup} was already ${open ? 'open' : 'closed'} at the ${from} of ${trigger}`));
+						reject(new Error(`${until} was already ${present ? 'there' : 'gone'} at the ${from} of ${trigger}`));
 						return;
 					}
 					const observer = new MutationObserver(() => {
