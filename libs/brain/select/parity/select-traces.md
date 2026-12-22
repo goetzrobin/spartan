@@ -586,10 +586,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     `libs/brain/select-next/src/lib/brn-select-autofill.spec.ts`: "matches browser autofill by serialized value before an earlier rendered label".
 13. `sel-212` **matches browser autofill when an earlier item has no rendered label** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-autofill.spec.ts`: "matches browser autofill when an earlier item has no rendered label".
-14. `sel-213` **marks the field dirty and validates after successful autofill** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-15. `sel-214` **does not update field state when autofill is canceled** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+14. `sel-213` **marks the field dirty and validates after successful autofill** (browser; covered)
+    rewrite brn-select-field-autofill.spec.ts: "marks the field dirty and validates after successful autofill". Fails when the form control does not tell the field its value.
+15. `sel-214` **does not update field state when autofill is canceled** (browser; covered)
+    rewrite brn-select-field-autofill.spec.ts: "does not update field state when autofill is canceled". Fails when a canceled change is applied.
 16. `sel-215` **removes [data-dirty] in multiple mode after returning to the initial value** (browser; not applicable)
     Not applicable: Angular forms keep a control dirty once its value changes, even if it returns to its initial value.
 17. `sel-216` **compares object values with isItemEqualToValue when clearing [data-dirty] in multiple mode** (browser; not applicable)
@@ -598,8 +598,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     Not applicable: Angular forms keep a control dirty once its value changes, even if it returns to its initial value.
 19. `sel-218` **keeps [data-dirty] in multiple mode when the same values return in a different order** (browser; covered)
     rewrite brn-select-root-value.spec.ts: "keeps [data-dirty] in multiple mode when the same values return in a different order". Fails with an order-insensitive value comparison.
-20. `sel-219` **ignores hidden-input autofill when $lockState $label** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+20. `sel-219` **ignores hidden-input autofill when $lockState $label** (browser; covered)
+    rewrite brn-select-field-autofill.spec.ts: "ignores hidden-input autofill when $lock with a field" and "... without a field". Fails without the locks of the select model and the form control.
 21. `sel-220` **does not commit item selection when root is %s and forced open** (browser; covered)
     rewrite brn-select-root-reports.spec.ts: "does not commit item selection when root is %s and forced open". The disabled case clicks with `force`, because Playwright waits for an `aria-disabled` option. Fails without the locks of the item, the commit and the form control.
 
@@ -942,8 +942,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-352` **reports a close after the parent declined an open without canceling it** (browser; covered)
    rewrite brn-select-declined-open.spec.ts: "reports no close after the parent declined an open without canceling it, where Base UI reports one". Recorded difference: Base UI's store counts the last request as the state of a controlled popup until the `open` prop changes, so it reports the close (`packages/react/src/utils/popups/store.ts:393-396`); its test says the store cannot tell a declined open from a late one (`packages/react/src/select/root/SelectRoot.test.tsx:7948`). Our engine leaves the popup closed, so there is nothing to close. The same rule as menu-112. Fails when the engine reports a close from closed.
-2. `sel-353` **does not report a close after the parent canceled an open** (browser; missing feature)
-   Open with sel-352: the port passes today, but only because no close is ever reported from closed, so it cannot fail.
+2. `sel-353` **does not report a close after the parent canceled an open** (browser; covered)
+   rewrite brn-select-canceled-open.spec.ts: "does not report a close after the parent canceled an open". Fails when the engine reports a close from closed.
 3. `sel-354` **does not notify the interactions of a close that onOpenChange cancels** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
 4. `sel-355` **keeps the highlight on the item while the popup animates out** (browser; covered)
