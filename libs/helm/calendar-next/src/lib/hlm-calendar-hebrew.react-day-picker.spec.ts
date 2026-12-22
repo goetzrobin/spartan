@@ -1,6 +1,6 @@
 import { provideHebrewDateAdapter } from '@spartan-ng/brain/date-time';
 import { render, screen } from '@testing-library/angular';
-import { HlmCalendarImports } from '../index';
+import { type HlmCalendarFormatters, HlmCalendarImports } from '../index';
 
 describe('Hebrew years of the year select', () => {
 	const years = (): readonly (string | undefined)[] =>
@@ -25,5 +25,51 @@ describe('Hebrew years of the year select', () => {
 	it('returns empty array when end precedes start: the select keeps the shown year [rdp-792]', async () => {
 		await renderYears(new Date(2024, 9, 3), new Date(2023, 8, 16));
 		expect(years()).toEqual(['5785']);
+	});
+});
+
+describe('Hebrew DayPicker', () => {
+	const tishrei5785 = new Date(2024, 9, 3);
+	const show = (locale: string, formatters: Partial<HlmCalendarFormatters<Date>> = {}) =>
+		render(
+			`<hlm-calendar calendar="hebrew" [locale]="locale" [formatters]="formatters" [month]="month" [today]="month" />`,
+			{
+				imports: [...HlmCalendarImports],
+				providers: [provideHebrewDateAdapter()],
+				componentProperties: { locale, formatters, month: tishrei5785 },
+			},
+		);
+	const caption = (): HTMLElement => screen.getByRole('grid');
+
+	it('applies dateLib overrides after Hebrew defaults [rdp-783]', async () => {
+		await show('he', { formatCaption: () => 'custom caption' });
+		expect(caption()).toHaveAccessibleName('custom caption');
+	});
+
+	it('renders Hebrew month caption by default [rdp-784]', async () => {
+		await show('he');
+		expect(caption()).toHaveAccessibleName('תשרי 5785');
+	});
+
+	it('renders English month names when locale=enUS [rdp-785]', async () => {
+		await show('en-US');
+		expect(caption()).toHaveAccessibleName('Tishri 5785');
+		expect(screen.getAllByRole('button', { name: /Thursday,/ }).length).toBeGreaterThan(0);
+	});
+
+	it('formats caption in Hebrew [rdp-795]', async () => {
+		await show('he');
+		expect(caption()).toHaveAccessibleName(/5785/);
+		expect(caption()).toHaveAccessibleName(/תשר/);
+	});
+
+	it('formats caption in English when locale=enUS [rdp-796]', async () => {
+		await show('en-US');
+		expect(caption()).toHaveAccessibleName('Tishri 5785');
+	});
+
+	it('formats PPPP with weekday [rdp-797]', async () => {
+		await show('en-US');
+		expect(screen.getByRole('button', { name: 'Thursday, 1 Tishri 5785' })).toBeInTheDocument();
 	});
 });
