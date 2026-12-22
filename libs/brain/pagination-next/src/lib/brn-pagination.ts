@@ -61,7 +61,7 @@ const ID_PREFIX = 'brn-pagination-';
 	selector: '[brnPagination],brn-pagination',
 	exportAs: 'brnPagination',
 	providers: [
-		provideBrnFormControl<number>({ idPrefix: ID_PREFIX, ...BRN_PAGINATION_CONTROL }),
+		provideBrnFormControl<number>({ idPrefix: ID_PREFIX, equalProposal: 'refused', ...BRN_PAGINATION_CONTROL }),
 		{ provide: BRN_PAGINATION, useExisting: forwardRef(() => BrnPagination) },
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useFactory: () => inject(BrnPagination).governor },
 	],
@@ -121,6 +121,7 @@ export class BrnPagination implements BrnPaginationRef, OnChanges {
 		valueChanged: () => {
 			this._program.send({ type: 'page-changed' });
 		},
+		formWritten: () => undefined,
 		disabledChanged: () => {
 			this._program.send({ type: 'disabled-changed' });
 		},

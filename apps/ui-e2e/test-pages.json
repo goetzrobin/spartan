@@ -541,6 +541,13 @@
 			"args": []
 		},
 		{
+			"id": "calendar-next--range-extending",
+			"route": "/test/calendar-next/range-extending",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "RangeExtending",
+			"args": []
+		},
+		{
 			"id": "calendar-next--right-to-left",
 			"route": "/test/calendar-next/right-to-left",
 			"source": "apps/ui-stories/stories/calendar-next.stories.ts",

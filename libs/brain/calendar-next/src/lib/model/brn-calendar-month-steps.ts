@@ -1,8 +1,13 @@
 import { brnCalendarNearestEnabledInMonth, type BrnCalendarSearchStep } from './brn-calendar-availability';
 import { brnCalendarMonthStart, brnCalendarShiftMonthStart } from './brn-calendar-dates';
-import { brnCalendarFocusSource, brnCalendarMoved } from './brn-calendar-focusing';
+import { type BrnCalendarFocusSource, brnCalendarFocusSource, brnCalendarMoved } from './brn-calendar-focusing';
 import type { BrnCalendarContext, BrnCalendarDaysState, BrnCalendarStep } from './brn-calendar-model';
-import { brnCalendarNearestMonth, brnCalendarPlace, brnCalendarWindow } from './brn-calendar-place';
+import {
+	brnCalendarNearestMonth,
+	type BrnCalendarPlace,
+	brnCalendarPlace,
+	brnCalendarWindow,
+} from './brn-calendar-place';
 import { brnCalendarIgnored } from './brn-calendar-view-steps';
 import { brnCalendarNavigationLocked, brnCalendarPageSize, brnCalendarStepTarget } from './brn-calendar-views';
 
@@ -27,6 +32,22 @@ export function brnCalendarMonthStepped<D, Cause>(
 	};
 }
 
+function pickSource<D>(
+	state: BrnCalendarDaysState<D>,
+	context: BrnCalendarContext<D>,
+	place: BrnCalendarPlace<D>,
+): BrnCalendarFocusSource<D> {
+	const source = brnCalendarFocusSource(state, place);
+	switch (context.monthPickFocus) {
+		case 'stay': {
+			return source;
+		}
+		case 'day': {
+			return source.kind === 'outside' ? { kind: 'unknown' } : source;
+		}
+	}
+}
+
 export function brnCalendarMonthPicked<D, Cause>(
 	state: BrnCalendarDaysState<D>,
 	context: BrnCalendarContext<D>,
@@ -46,6 +67,6 @@ export function brnCalendarMonthPicked<D, Cause>(
 		place,
 		focused,
 		brnCalendarWindow(context, first, focused),
-		brnCalendarFocusSource(state, place),
+		pickSource(state, context, place),
 	);
 }

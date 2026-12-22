@@ -165,6 +165,7 @@
 			"pages": [
 				"calendar-next--default",
 				"calendar-next--multiple",
+				"calendar-next--range-extending",
 				"calendar-next--range",
 				"calendar-next--month-and-year-selection",
 				"calendar-next--disabled-dates",

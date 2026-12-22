@@ -4154,6 +4154,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "BrnCalendarTabStop | undefined",
           },
           {
+            "name": "monthPickFocus",
+            "required": false,
+            "type": "BrnCalendarMonthPickFocus | undefined",
+          },
+          {
             "name": "minSelected",
             "required": false,
             "type": "number | undefined",
@@ -4507,6 +4512,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "tabStop",
             "required": false,
             "type": "BrnCalendarTabStop | undefined",
+          },
+          {
+            "name": "monthPickFocus",
+            "required": false,
+            "type": "BrnCalendarMonthPickFocus | undefined",
           },
           {
             "name": "minSelected",
