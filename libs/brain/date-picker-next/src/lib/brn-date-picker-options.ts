@@ -4,6 +4,7 @@ import type { BrnDatePickerFormat, BrnDatePickerParse } from './brn-date-picker-
 import type { BrnDatePickerOutOfRange } from './model/brn-date-picker-text-model';
 
 export interface BrnDatePickerOptions<D> {
+	timeZone(): string | undefined;
 	closeOnSelect(): boolean;
 	openOnClick(): boolean;
 	outOfRange(): BrnDatePickerOutOfRange;

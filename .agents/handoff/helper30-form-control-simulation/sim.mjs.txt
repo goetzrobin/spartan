@@ -1,0 +1,107 @@
+import * as N from './new.mjs'; import * as O from './main.mjs';
+// how often a throw cut a command list short under main's rule
+export const cutLists = { count: 0 };
+export function program(isNew, initial, update, run) {
+  let state = initial; const q = [];
+  return { get state(){return state}, send(ev){
+    q.push(ev); if (q.length>1) return;
+    const errs=[]; let first=true;
+    try {
+      if (isNew) {
+        try{ const n0 = update(state, q[0]); state=n0.state; try{for(const c of n0.commands) run(c)}catch(e){errs.push(e)} }catch(e){errs.push(e)}
+        q.shift();
+        let g=0;
+        while(q.length){ if(++g>3000) throw new Error('LOOP');
+          try{ const n=update(state,q[0]); state=n.state; try{for(const c of n.commands) run(c)}catch(e){errs.push(e)} }catch(e){errs.push(e)}
+          q.shift(); }
+        if(errs.length) throw errs.find((e)=>e.message!=='planned')??errs[0];
+      } else {
+        let g=0;
+        while(q.length){ if(++g>3000) throw new Error('LOOP'); const n=update(state,q[0]); state=n.state; for(const [i,c] of n.commands.entries()) try{ run(c); }catch(e){ if(i<n.commands.length-1) cutLists.count++; throw e; } q.shift(); }
+      }
+    } finally { q.length=0; }
+  }};
+}
+// sc: {plan:{place:[actions]}, eq, touch, owner, emitThrows, limit}
+// RULE=1: main's model and runner in both, only the queue rule differs
+const RULE = process.env.RULE === '1';
+export function play(newer, sc, trace) {
+  const isNew = RULE ? false : newer;
+  const L = isNew?N:O; const log=[]; const T = trace? (s)=>log.push(s):()=>{};
+  const w = { expected:'a', formVal:'a', outcomes:new Map(), props:[], announced:new Map(), bad:[], gDis:[], gRo:[], fDis:[], gVal:[], fVal:null, emitted:[], renders:[], lastInput:undefined, thrown:0, destroyed:false, everLocked:false, cancels:new Set(), lateSettles:[] };
+  const governed = sc.governed;
+  const ctx = () => ({ equal:(a,b)=>{ if(sc.badEqual&&(a==='u'||b==='u')&&a!==b) throw new Error('planned'); return a===b;}, touchesOnChange:sc.touch, equalProposal:sc.eq, governance: governed?{kind:'governed',value:w.govVal??'a',locked:false}:{kind:'own'} });
+  const counts={};
+  const fire=(place,arg)=>{ const acts=sc.plan[place]; if(!acts) return; const c=counts[place]=(counts[place]||0)+1; if(c>(sc.limit||1)) return; for(const a of acts) act(a,arg); };
+  let pid=0;
+  const propose=(v)=>{ const id=++pid; w.props.push({id,v}); T(`propose#${id} ${v}`);
+    p.send({type:'change-proposed',value:v,reason:'none',cause:id,settle:(o)=>{ T(`settle#${id} ${o}`); (w.outcomes.get(id)??w.outcomes.set(id,[]).get(id)).push(o); fire('asker'); }}); };
+  const disabled=(d)=>{T('form disabled '+d); if(d) w.everLocked=true; p.send({type:'form-disabled-changed',disabled:d});};
+  const act=(a,arg)=>{ const [k,v]=a.split(':'); switch(k){
+    case 'w': T('form writes '+v); w.expected=v; w.formVal=v; p.send({type:'form-value-written',value:v}); break;
+    case 'in': if(w.lastInput===v) break; w.lastInput=v; T('input '+v); w.expected=v; p.send({type:'value-input-changed',value:v}); break;
+    case 'set': T('set '+v); w.expected=v; p.send({type:'program-value-set',value:v}); break;
+    case 'dis': disabled(true); break; case 'en': disabled(false); break;
+    case 'fdis': w.everLocked=true; T('field disables'); p.send({type:'field-disabled-changed',disabled:true}); break;
+    case 'ro': w.everLocked=true; T('readonly'); p.send({type:'readonly-input-changed',readonly:true}); break;
+    case 'rw': T('readwrite'); p.send({type:'readonly-input-changed',readonly:false}); break;
+    case 'p': propose(v); break;
+    case 'blur': T('blur'); p.send({type:'blurred'}); break;
+    case 'cancel': if(arg?.cancel){T('cancel'); w.cancels.add(arg.id); arg.cancel();} break;
+    case 'throw': w.thrown++; T('throws'); throw new Error('planned');
+    case 'destroy': if(w.destroyed) break; T('destroy'); w.destroyed=true; p.send({type:'destroyed'}); break;
+    default: throw new Error('?'+a);} };
+  const emit=(f)=>{ if(sc.emitThrows) f(); else try{f()}catch(e){ if(e.message!=='planned') throw e; } };
+  const run=(c)=>{ switch(c.type){
+    case 'announce-change': T(`announce ${c.value}`); w.announced.set(c.cause,(w.announced.get(c.cause)||0)+1);
+      if(p.state.kind==='ready'&&(L.dis(p.state)||p.state.readonly)) w.bad.push('announced-while-locked');
+      try{ emit(()=>fire('details',{id:c.cause,cancel:()=>p.send({type:'change-canceled',id:c.id})})); } finally { p.send({type:'change-announced',id:c.id}); } return;
+    case 'emit-change': T(`emit ${c.value} at ${p.state.value}`); w.emitted.push(c.value); emit(()=>fire('valueChange')); return;
+    case 'govern-change': { T('govern '+c.value); const s=(o)=>{ if(o==='emitted') w.govVal=c.value; p.send({type:'change-governed',id:c.id,outcome:o}); };
+      const m=sc.governed; if(m==='sync'){ try{fire('governor'); s('emitted');}catch(e){ if(isNew) p.send({type:'change-governed',id:c.id,outcome:'refused'}); throw e;} } else w.lateSettles.push(s); return; }
+    case 'settle-proposal': c.settle(c.outcome); return;
+    case 'relay-value': T(`governor hears ${c.value} ${c.source}`); w.gVal.push(c.value); fire('gValue'); return;
+    case 'relay-form-written': return;
+    case 'relay-disabled': T('governor hears disabled '+c.disabled); w.gDis.push(c.disabled); fire('gDisabled'); return;
+    case 'relay-readonly': T('governor hears readonly '+c.readonly); w.gRo.push(c.readonly); return;
+    case 'report-field-disabled': T('field hears disabled '+c.disabled); w.fDis.push(c.disabled); return;
+    case 'await-field-render': w.renders.push(()=>p.send({type:'field-render-passed'})); return;
+    case 'await-owner-render': w.renders.push(()=>p.send({type:'owner-render-passed',id:c.id})); return;
+    case 'report-field-value': w.fVal=c.value; return;
+    case 'report-change': { if(p.state.kind==='ready'&&(L.dis(p.state)||p.state.readonly)) w.bad.push('reported-while-locked'); T('listener '+c.value); w.expected=c.value; w.formVal=c.value;
+      if(!isNew){ c.listener(c.value); return; }
+      try{ c.listener(c.value);}catch(e){ p.send({type:'change-reported',id:c.id,write:'failed'}); throw e;} p.send({type:'change-reported',id:c.id,write:'written'}); return; }
+    case 'release-held-write': p.send({type:'held-write-released'}); return;
+    case 'resume-queue': p.send({type:'queue-resumed'}); return;
+    case 'answer-waiting-change': p.send({type:'waiting-change-due'}); return;
+    case 'emit-touched': emit(()=>fire('emitTouched')); return;
+    case 'report-touched': c.listener(); return;
+    case 'report-field-unfocused': case 'report-field-blurred': return;
+    default: throw new Error('cmd '+c.type);} };
+  const p=program(newer,L.init('a'),(s,e)=>L.next(s,e,ctx()),run);
+  if(sc.owner.includes('input')) { w.lastInput='a'; p.send({type:'value-input-changed',value:'a'}); }
+  if(sc.owner.includes('form')){ p.send({type:'form-value-written',value:'a'}); p.send({type:'form-change-registered',listener:(v)=>fire('listener')}); p.send({type:'form-touch-registered',listener:()=>{T('touched'); fire('touched');}}); }
+  p.send({type:'initialised'}); w.renders.length=0; if(p.state.fieldReport.kind!=='none') p.send({type:'field-render-passed'});
+  p.send({type:'focused',visible:false});
+  const top=(f)=>{ try{f()}catch(e){ if(e.message!=='planned') { w.bad.push('error:'+e.message);} } };
+  for(const a of (sc.first||['p:b'])) top(()=>act(a));
+  while(w.lateSettles.length) { const s=w.lateSettles.shift(); top(()=>s('emitted')); }
+  if(!w.destroyed) while(w.renders.length) top(w.renders.shift());
+  // checks
+  const s=p.state, bad=w.bad;
+  const last=(a,d)=>a.length?a[a.length-1]:d;
+  const dup=(a)=>{ let prev=false; for(const x of a){ if(x===prev) return true; prev=x;} return false; };
+  if(s.kind==='ready'){
+    if(!governed && sc.owner.includes('form') && s.value!==w.expected) bad.push('value');
+    if(s.pending.kind!=='none') bad.push('stuck:'+s.pending.kind);
+    if(last(w.gDis,false)!==L.dis(s)) bad.push('governor-disabled'); if(dup(w.gDis)) bad.push('governor-disabled-dup');
+    if(last(w.gRo,false)!==s.readonly) bad.push('governor-readonly'); if(dup(w.gRo)) bad.push('governor-readonly-dup');
+    if(!governed){ if(last(w.fDis,false)!==L.own(s)) bad.push('field-disabled'); if(dup(w.fDis)) bad.push('field-disabled-dup');
+     if(last(w.gVal,'a')!==s.value) bad.push('governor-value'); 
+     if((w.fVal??'a')!==s.value) bad.push('field-value'); }
+  }
+  for(const {id,v} of w.props){ const o=w.outcomes.get(id)||[]; if(o.length===0) bad.push('asker-none'); if(o.length>1) bad.push('asker-many');
+    const an=w.announced.get(id)||0; if(an>1) bad.push('announced-twice');
+    if(!w.destroyed&&!w.everLocked&&!w.cancels.has(id)&&an===0&&o.includes('refused')) bad.push('refused-though-open'); }
+  return {bad:[...new Set(bad)],end:JSON.stringify([s,w.emitted,w.formVal,[...w.outcomes],w.gDis,w.gRo,w.gVal,w.fDis]),log,value:s.value,w,state:s};
+}
