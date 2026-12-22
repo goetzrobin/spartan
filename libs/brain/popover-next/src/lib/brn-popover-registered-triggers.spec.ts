@@ -117,19 +117,27 @@ describe('without a rename by the owner', () => {
 	it('finds the same triggers in the same order as one map by id, in every sequence of five changes', () => {
 		const different: string[] = [];
 		const counted = { sequences: 0 };
-		const walk = (list: readonly Entry[], held: ReadonlyMap<BrnTriggerId, string>, path: readonly string[]): void => {
+		const walk = (
+			list: readonly Entry[],
+			held: ReadonlyMap<BrnTriggerId, string>,
+			given: ReadonlyMap<string, BrnTriggerId | null>,
+			path: readonly string[],
+		): void => {
 			if (JSON.stringify([...brnTriggerHolders(list)]) !== JSON.stringify([...held])) different.push(path.join(' '));
 			if (path.length === 5) {
 				counted.sequences += 1;
 				return;
 			}
 			for (const step of steps) {
-				const from = list.find(({ trigger }) => trigger === step.name)?.id;
+				const from = given.get(step.name) ?? undefined;
 				if (from === undefined && step.id === null) continue;
-				walk(onList(list, from, step), onMap(held, from, step), [...path, `${step.name}:${step.id ?? 'gone'}`]);
+				walk(onList(list, from, step), onMap(held, from, step), new Map(given).set(step.name, step.id), [
+					...path,
+					`${step.name}:${step.id ?? 'gone'}`,
+				]);
 			}
 		};
-		walk([], new Map(), []);
+		walk([], new Map(), new Map(), []);
 		expect(different).toEqual([]);
 		expect(counted.sequences).toBeGreaterThan(100_000);
 	});

@@ -6,6 +6,7 @@ import {
 	brnHoldersAfterOwner,
 	brnRenamedKeys,
 	brnTriggerHolders,
+	brnWithFreeIds,
 	brnWithOwnerId,
 	brnWithRenamedTrigger,
 	brnWithTrigger,
@@ -127,8 +128,10 @@ export class BrnPopoverHandle<Payload = unknown> {
 	 *
 	 * `newId` gives the new id for each id the owner gave before, and any other id as it is. The popover
 	 * asks it for ids that no trigger holds now, of a row that is out of the list for example. If `newId`
-	 * throws, no id has changed, and the next call has to start from the same old ids. If two triggers
-	 * end with one id, the trigger of the open popup keeps it, else the last one that held an id before.
+	 * throws, no id has changed, and the next call has to start from the same old ids.
+	 *
+	 * If two triggers have one id after the call, the trigger of the open popup holds it, else the last in
+	 * the list of those that held an id before. The other one gets it at the end of the pass if it is free.
 	 *
 	 * The id that the trigger of the popup takes in this call wins over `newId`. If that trigger changed
 	 * its own id and has not registered it yet, the change counts as the owner's.
@@ -156,8 +159,18 @@ export class BrnPopoverHandle<Payload = unknown> {
 		if (known !== null && to !== null && to !== known) {
 			target?.send({ type: 'trigger-renamed', from: known, to }, null);
 		}
+		this._tellNewHolders(holdersBefore);
+		queueMicrotask(() => {
+			this._reportRenames();
+			const holders = this._triggers();
+			this._registered.update((registered) => brnWithFreeIds(registered, holdersBefore));
+			this._tellNewHolders(holders);
+		});
+	}
+
+	private _tellNewHolders(before: ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>>): void {
 		for (const [id, trigger] of this._triggers()) {
-			if (holdersBefore.get(id) !== trigger) target?.send({ type: 'trigger-mounted', trigger: id }, null);
+			if (before.get(id) !== trigger) this.target()?.send({ type: 'trigger-mounted', trigger: id }, null);
 		}
 	}
 

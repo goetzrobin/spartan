@@ -4,7 +4,7 @@ import { BrnPopoverImports } from '../index';
 import { createBrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverTriggerCell } from './brn-popover-trigger-cell';
 import { brnPopoverAnchorTrigger } from './model/brn-popover-derived';
-import { toBrnTriggerId } from './model/brn-popover-model';
+import { type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -16,6 +16,7 @@ import { toBrnTriggerId } from './model/brn-popover-model';
 			[triggerId]="wanted()"
 			[triggerRenamed]="mode()"
 			[suspended]="suspended()"
+			[open]="open()"
 			(openChangeDetails)="changed($event.open)"
 		>
 			<div brnPopoverPopup *brnPopoverPortal>Popup</div>
@@ -27,6 +28,7 @@ export class HandleHost {
 	public readonly wanted = signal<string | undefined>(undefined);
 	public readonly mode = signal<'follow' | 'close'>('follow');
 	public readonly suspended = signal(false);
+	public readonly open = signal<boolean | undefined>(undefined);
 	public readonly onChange = signal<(open: boolean) => void>(() => undefined);
 
 	protected changed(open: boolean): void {
@@ -39,7 +41,14 @@ export class Rows {
 	private readonly _names: { owner: string; idOf: ((row: string) => string) | null } = { owner: 'x', idOf: null };
 	public readonly host = TestBed.createComponent(HandleHost).componentInstance;
 	public readonly handle = this.host.handle;
-	public readonly buttons: readonly { readonly element: HTMLElement; show(row: string): void; remove(): void }[];
+	public readonly buttons: readonly {
+		readonly element: HTMLElement;
+		id(): BrnTriggerId | null;
+		show(row: string): void;
+		take(own: string): void;
+		name(own: string): void;
+		remove(): void;
+	}[];
 
 	constructor(
 		rows: readonly string[],
@@ -66,9 +75,9 @@ export class Rows {
 	}
 
 	private _button(first: string) {
-		const shown = { row: first };
+		const shown: { row: string; own: string | null } = { row: first, own: null };
 		const element = document.createElement(this._tag);
-		const id = () => toBrnTriggerId(this._names.idOf?.(shown.row) ?? `${this._names.owner}-${shown.row}`);
+		const id = () => toBrnTriggerId(shown.own ?? this._names.idOf?.(shown.row) ?? `${this._names.owner}-${shown.row}`);
 		const cell = new BrnPopoverTriggerCell({
 			element,
 			disabled: () => false,
@@ -80,9 +89,19 @@ export class Rows {
 		cell.register(this.handle, id());
 		return {
 			element,
+			id: () => cell.id(),
 			show: (row: string) => {
 				shown.row = row;
 				cell.rename(id(), 'trigger');
+			},
+			/** Takes an id of its own, as a trigger with an `id` does. */
+			take: (own: string) => {
+				shown.own = own;
+				cell.rename(id(), 'trigger');
+			},
+			/** Has another id when the owner asks for it. */
+			name: (own: string) => {
+				shown.own = own;
 			},
 			remove: () => cell.unregister(),
 		};

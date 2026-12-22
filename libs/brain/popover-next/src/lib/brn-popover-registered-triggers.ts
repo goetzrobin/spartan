@@ -82,3 +82,24 @@ export function brnHoldersAfterOwner<Trigger>(rename: BrnOwnerRename<Trigger>): 
 	const regained = decided.filter(({ holdsId }, index) => holdsId && renamed[index]?.holdsId !== true);
 	return [...decided.filter((each) => !regained.includes(each)), ...regained];
 }
+
+/**
+ * The end of a pass in which the owner renamed: every trigger whose id nobody holds gets it. It may have
+ * stepped back for one that has moved on since. One that held an id before the rename keeps its place.
+ */
+export function brnWithFreeIds<Trigger>(
+	registered: Registered<Trigger>,
+	holdersBefore: ReadonlyMap<BrnTriggerId, Trigger>,
+): Registered<Trigger> {
+	const taken = brnTriggerHolders(registered);
+	const free = new Map(
+		registered
+			.filter(({ id }) => !taken.has(id))
+			.map(({ id, trigger }) => [id, trigger] as const)
+			.reverse(),
+	);
+	const decided = registered.map((each) => (free.get(each.id) === each.trigger ? { ...each, holdsId: true } : each));
+	const heldBefore = new Set(holdersBefore.values());
+	const last = decided.filter(({ id, trigger }) => free.get(id) === trigger && !heldBefore.has(trigger));
+	return [...decided.filter((each) => !last.includes(each)), ...last];
+}

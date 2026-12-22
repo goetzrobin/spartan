@@ -219,7 +219,7 @@ it('keeps the payload of a removed trigger over a rename by the owner', async ()
 	expect(list.handle.payload()).toBe('row a');
 });
 
-it('a trigger that lost its id does not get it back while the popover remembers it for the row that left', async () => {
+it('a trigger that lost its id gets it back without the popup, which follows the one that opened it', async () => {
 	const list = await opened(['a', 'b'], 'b');
 	list.buttons[0]?.show('b');
 	list.buttons[1]?.show('b');
@@ -232,7 +232,7 @@ it('a trigger that lost its id does not get it back while the popover remembers 
 	list.ownerRenamed('y');
 	await settled();
 	expect(list.handle.triggerId()).toBe('y-d');
-	expect(holder(list, 'y-b')).toBeUndefined();
+	expect(holder(list, 'y-b')).toBe(list.buttons[0]?.element);
 });
 
 describe('two buttons that shared an id, after a rename by the owner', () => {
@@ -370,4 +370,80 @@ it('closes with triggerRenamed close, also when the popover already waits for th
 	list.ownerRenamed('y');
 	await settled();
 	expect(list.handle.isOpen()).toBe(false);
+});
+
+it('a trigger that lost its id is found again after the row it lost it to has left', async () => {
+	const list = await opened(['a', 'b', 'c'], 'a');
+	list.buttons[1]?.show('a');
+	await settled();
+	list.buttons[1]?.remove();
+	await settled();
+	expect(holder(list, 'x-a')).toBeUndefined();
+	list.ownerRenamed('y');
+	await settled();
+	expect(holder(list, 'y-a')).toBe(list.buttons[0]?.element);
+	expect(list.handle.triggerId()).toBeNull();
+	list.handle.open('y-a');
+	expect(list.handle.triggerId()).toBe('y-a');
+});
+
+describe('the owner gives a trigger an id that another one gives up in the same pass', () => {
+	/** Button 0 is named by the owner, `x-a`. Button 1 has an id of its own, `t`. */
+	async function named(open: 'first' | 'second' | 'none'): Promise<Rows> {
+		const list = await opened(['a', 'b'], 'a');
+		list.handle.close();
+		await vi.waitFor(() => expect(list.handle.target()?.api.state().kind).toBe('closed'));
+		list.buttons[1]?.take('t');
+		await settled();
+		if (open !== 'none') list.handle.open(open === 'first' ? 'x-a' : 't');
+		return list;
+	}
+
+	const ownerTakesT = (list: Rows) => {
+		list.buttons[0]?.name('t');
+		list.handle.ownerRenamed((id) => (id === 'x-a' ? toBrnTriggerId('t') : id));
+	};
+
+	it.each(['none', 'first', 'second'] as const)('the other one takes a new id, open from %s', async (open) => {
+		const list = await named(open);
+		ownerTakesT(list);
+		list.buttons[1]?.take('u');
+		await settled();
+		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
+		expect(holder(list, 'u')).toBe(list.buttons[1]?.element);
+		expect(list.handle.triggerId()).toBe({ none: null, first: 't', second: 'u' }[open]);
+	});
+
+	it.each(['none', 'first'] as const)('the other one is removed, open from %s', async (open) => {
+		const list = await named(open);
+		ownerTakesT(list);
+		list.buttons[1]?.remove();
+		await settled();
+		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
+		expect(list.handle.triggerId()).toBe(open === 'first' ? 't' : null);
+	});
+
+	it('the first trigger stays the first', async () => {
+		const list = await named('none');
+		ownerTakesT(list);
+		list.buttons[1]?.take('u');
+		await settled();
+		expect([...list.handle.triggers().keys()]).toEqual(['t', 'u']);
+	});
+
+	it('the popover hears of it once the other changes of the pass are told', async () => {
+		const list = await named('second');
+		const target = list.handle.target();
+		if (target === null) throw new Error('the handle has no popover');
+		const send = vi.spyOn(target, 'send');
+		ownerTakesT(list);
+		list.buttons[1]?.take('u');
+		await settled();
+		const heard = send.mock.calls.map(([event]) => event).filter(({ type }) => type.startsWith('trigger-'));
+		expect(heard).toEqual([
+			{ type: 'trigger-mounted', trigger: 'u' },
+			{ type: 'trigger-renamed', from: 't', to: 'u' },
+			{ type: 'trigger-mounted', trigger: 't' },
+		]);
+	});
 });

@@ -53,6 +53,25 @@ describe('known limits of a rename: ids the popover keeps under the old name', (
 		expect(stateOf(list)).toMatchObject({ kind: 'closed', pendingOpen: { trigger: 'x-b' } });
 	});
 
+	it('open: a hover that waits on another trigger', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		popoverOf(list).hover.triggerEntered(toBrnTriggerId('x-b'), 10_000, 'hover', false);
+		expect(stateOf(list)).toMatchObject({ kind: 'open', mode: { pendingOpen: { trigger: 'x-b' } } });
+		list.ownerRenamed('y');
+		expect(stateOf(list)).toMatchObject({ kind: 'open', mode: { pendingOpen: { trigger: 'x-b' } } });
+	});
+
+	it('controlled: a request to open that the app has not answered', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		await closed(list);
+		list.host.open.set(false);
+		await TestBed.tick();
+		list.handle.open('x-b');
+		expect(stateOf(list)).toMatchObject({ kind: 'closed', openRequested: { trigger: 'x-b' } });
+		list.ownerRenamed('y');
+		expect(stateOf(list)).toMatchObject({ kind: 'closed', openRequested: { trigger: 'x-b' } });
+	});
+
 	it('closing: a trigger that renames itself', async () => {
 		const list = await opened(['a', 'b'], 'a');
 		list.handle.close();
@@ -77,28 +96,19 @@ describe('known limits of a rename: ids the popover keeps under the old name', (
 });
 
 describe('known limits of two triggers with one id', () => {
-	it('a popup opened from the first sits at the second', async () => {
+	it('a popup opened by a press on the first sits at the second', async () => {
 		const list = await opened(['a', 'b', 'c'], 'c');
 		await closed(list);
 		list.buttons[1]?.show('a');
 		await settled();
-		list.handle.open('x-a');
-		expect(list.buttons[0]?.element.isEqualNode(list.buttons[1]?.element ?? null)).toBe(true);
-		expect(holder(list, 'x-a')).toBe(list.buttons[1]?.element);
-	});
-
-	it('the first, refused the id of a row that left, is not found after the popup closed', async () => {
-		const list = await opened(['a', 'b', 'c'], 'a');
-		list.buttons[1]?.show('a');
-		await settled();
-		list.buttons[1]?.remove();
-		await settled();
-		list.ownerRenamed('y');
-		await closed(list);
-		expect(holder(list, 'y-a')).toBeUndefined();
-		expect(() => list.handle.open('y-a')).toThrow('no trigger uses the id "y-a"');
-		list.ownerRenamed('z');
-		expect(holder(list, 'z-a')).toBe(list.buttons[0]?.element);
+		const pressed = list.buttons[0]?.id();
+		if (pressed === undefined || pressed === null) throw new Error('the first button has no id');
+		popoverOf(list).send(
+			{ type: 'trigger-press', trigger: pressed, input: 'mouse', action: 'activate', release: 'consumed' },
+			null,
+		);
+		expect(list.handle.isOpen()).toBe(true);
+		expect(holder(list, anchor(list) ?? '')).toBe(list.buttons[1]?.element);
 	});
 });
 
