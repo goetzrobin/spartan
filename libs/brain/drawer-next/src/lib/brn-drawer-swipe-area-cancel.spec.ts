@@ -19,13 +19,13 @@ describe('BrnDrawerSwipeArea cancelled swipes, from Base UI useSwipeDismiss.ts',
 		fixture.destroy();
 	});
 
-	async function draggedOpen(by: number): Promise<HTMLElement> {
+	async function draggedOpen(by: number, firstMove = 100, lastMove = 1000): Promise<HTMLElement> {
 		const area = need('swipe-area');
 		pointer(area, 'pointerdown', { x: 10, y: 300 }, 1, { buttons: 1 });
 		await step(fixture);
-		pointer(area, 'pointermove', { x: 10, y: 299 }, 100, { buttons: 1 });
+		pointer(area, 'pointermove', { x: 10, y: 299 }, firstMove, { buttons: 1 });
 		await step(fixture);
-		pointer(area, 'pointermove', { x: 10, y: 300 - by }, 1000, { buttons: 1 });
+		pointer(area, 'pointermove', { x: 10, y: 300 - by }, lastMove, { buttons: 1 });
 		await settle(fixture);
 		expect(host.changes).toEqual([true]);
 		return area;
@@ -44,6 +44,16 @@ describe('BrnDrawerSwipeArea cancelled swipes, from Base UI useSwipeDismiss.ts',
 		await settle(fixture);
 		expect(host.changes).toEqual([true]);
 		expect(need('popup')).not.toHaveAttribute('data-swiping');
+	});
+
+	it.each([
+		{ name: 'closes it after a flick that came to rest', cancelledAt: 2000, changes: [true, false] },
+		{ name: 'leaves it open right after a flick', cancelledAt: 120, changes: [true] },
+	])('$name', async ({ cancelledAt, changes }) => {
+		const area = await draggedOpen(40, 100, 116);
+		pointer(area, 'pointercancel', { x: 0, y: 0 }, cancelledAt, { buttons: 0 });
+		await settle(fixture);
+		expect(host.changes).toEqual(changes);
 	});
 
 	it('closes the drawer it opened when the touch is cancelled short of the threshold', async () => {
