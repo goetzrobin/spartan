@@ -10,8 +10,139 @@ Branch `claude/helper38-popover-content-of-others`, from main at `75fbc4212`.
 - `claude/helper38-select-2-check` does the same for `brnSelectContent`, with `isSelectContent` in the same places. Whichever
   goes in second takes the select into `ownPortalOf`; `Select 2.0` reports its template.
 
+- The content can stand on the popover template or inside it, also in an `ng-template`. `ownPortalsIn` finds the nearest one.
+- The step says where the parts go, what to import, where a class of the template goes, and that `brnPopover` beside the root
+  goes: the root of 2.0 brings its own.
+
 ## Open
 
-- `<ng-template brnPopoverContent>` around such a content still gets the step of a popover. Nothing is written there.
-- A file with a popover and such a content gets the new popover import. The content then lacks its directive until a person
-  changes it, and its finding stays until then.
+- In a file with such a content and a popover, the import gets the new popover parts. The content then lacks its directive
+  until a person changes it, and its finding stays until then.
+- A list of parts in a file of its own, without a template, gets the popover parts, as before.
+- The maps of the two components have no row for `brnPopover` on the root, as the select has with `brain-popover-attribute`.
+
+## Independent review of 2615a1d17 and of `claude/helper38-select-placeholder-notes`, unedited
+
+For this branch: 1, 2, 3, 6 and 7 are fixed after it; 4 and 5 are in "Open".
+
+```text
+# Review of two small CLI fixes
+
+Both commits sit directly on 75fbc4212. File paths below are under `/home/user/spartan/libs/cli/src/generators/healthcheck/` unless given in full.
+
+## Commit 1: 2615a1d17, "keep the popover parts off a 1.x combobox and autocomplete content"
+
+**Verdict: request changes.** The fix is right when both attributes sit on one element. The nested shape still gets the wrong rewrite, and the handoff says otherwise.
+
+### HIGH
+
+**1. Wrong rewrite remains when the brain content is inside the popover template, not on it.**
+Cause: `utils/brain-parts.ts:98-103`. `ownPortalOf` reads only the attributes of the tag that carries `brnPopoverContent`. I ran three inputs through both fixes, and the output is the same as before the commit:
+- `<ng-template brnPopoverContent><div brnComboboxContent></div></ng-template>`
+  - The template stays, but the import and the `imports` list are rewritten to `BrnPopoverPopup, BrnPopoverPortal`, offered as fixable.
+  - The template finding tells the user to write `*brnPopoverPortal` and `brnPopoverPopup`.
+  - The handoff's "Nothing is written there" is therefore false for the import.
+- `<div *brnPopoverContent><div brnComboboxContent></div></div>` becomes `<div brnPopoverPopup *brnPopoverPortal><div brnComboboxContent>…`. The handoff does not mention this one.
+- `<ng-container *brnPopoverContent>` around the content gets the same rewrite.
+
+Why it matters:
+- The ng-template form is the only pairing of these two parts I found in the repo outside the CLI: `/home/user/spartan/libs/brain/autocomplete/src/lib/brn-autocomplete.spec.ts:26-27`.
+- The wrapper output compiles with strict templates and no diagnostic (compiled against the -next libraries).
+- No check in the probe then names `brnComboboxPopup`.
+
+This is not a regression. It is the bug the commit says it fixes. Smallest acceptable step: look for an own content inside the template element, and report instead of writing. If it is deferred, correct the handoff.
+
+### MEDIUM
+
+**2. The class hint is lost, and following the new message drops the class silently.**
+- Where: `healthchecks/brain-parts-2.ts:197-204`. The new return comes before the `class:` branch.
+- Input: `<div brnComboboxContent *brnPopoverContent="let c; class: 'a'">`.
+- Before: "The portal has no class input … the class as its own class binding". Now nothing mentions it.
+- The result, `*brnComboboxPortal="let c; class: 'a'"`, compiles with no diagnostic, and the portal has no class input.
+- The new spec uses this exact input (`popover-content-of-others.spec.ts`, the template-file test) but does not check for the hint.
+
+**3. The steps leave out `brnPopover` on the root.**
+- 1.x wrote `<div brnPopover brnCombobox>`. In 2.0 `BrnCombobox` and `BrnAutocomplete` bring `BrnPopover` as a host directive.
+- With both present, strict compilation is clean. From Angular 21.2.26's source, dev mode then throws NG0309, "matches multiple times" (read, not run).
+- `select-1x.json` has a row for this (`brain-popover-attribute`). The combobox and autocomplete maps have none.
+- One more sentence in the step would fix it.
+
+### LOW
+
+**4. Two components in one file.** A has only an own content, B has a real popover. A's `imports` still becomes `[BrnPopoverPopup, BrnPopoverPortal]`, and the import finding disappears. `needsOf` (`utils/brain-part-symbols.ts`) does not look at `own`. The handoff records this only in general terms.
+
+**5. A shared list in another file is still rewritten.** With `p.ts` exporting `[BrnPopoverContent]` and the template in `a.ts`, `p.ts` gets the popover parts. A list in the same file is handled. This limit existed before.
+
+**6. With `BrnPopoverImports`, only the template finding appears, and it does not say to import the new classes.** Following it literally gives warning NG8116 for the portal.
+
+**7. Test gap.** Removing `!isHelmUsed` from the condition at `utils/brain-part-symbols.ts:301` survives all tests. No test has an own content and a helm content in one file.
+
+### Answers to your questions
+
+| Shape | Wrong popover rewrite gone? |
+|---|---|
+| Inline template, same element | yes |
+| Template file | yes |
+| Import | yes, when the file has only such contents |
+| Shared list, same file | yes |
+| `BrnPopoverImports` | yes |
+| Mixed file | template yes; import still changes (partly recorded) |
+| Nested content | **no** (finding 1) |
+
+- **Other libraries:** a real popover, a helm content, `hlm-combobox-content` and `*brnDialogContent` give identical output in old and new.
+- **Repo files:** old and new findings are identical on all 3,178 tracked ts/html/template/md files that mention these parts. That shows no side effect, but the repo has no same-element case to exercise the fix.
+- **Truth of the messages:** the part names, selectors and portals exist in both -next libraries. The combobox form of the message compiles cleanly. `let c` still works.
+- **Reported by nobody:** the class hint (2) and the inner content of the nested shape (1, already so before).
+
+## Commit 2: acca9863e, "say where the markup and the second placeholder of a select go"
+
+**Verdict: request changes, wording only.** It is correct for a single select and wrong for a multiple one.
+
+### MEDIUM
+
+**1. The condition is wrong for a multiple select.**
+- Where: `healthchecks/brn-select.ts:19` and `:37`. Both new sentences say to use the `@else` of `@if (selected.value() !== null)`.
+- In a multiple select `selected.value()` is always a list, `[]` when empty. See `brn-select-value-base.ts` in brain select-next, and the `values-template` row of `select-1x.json`.
+- So the `@else` never renders and the placeholder silently disappears.
+- `<hlm-select multiple>` with the advised content converts and compiles with no error.
+- Line 37 itself says earlier that the content shows "while the value is null or an empty list", so the message disagrees with itself.
+- Fix: add that a multiple select tests for an empty list.
+
+### LOW
+
+**2. The sentence in `SILENT_CHANGES` (line 19) uses `selected` without introducing it.** The general note never mentions `#selected="hlmSelectValue"`. When the file is fixable, the user sees only that note. Without the reference, compilation fails with TS2339, "Property 'selected' does not exist". Add the reference to the sentence.
+
+**3. "keep one, on the value" does not fit a select with no `<hlm-select-value>`.** It should say to add one.
+
+**4. The new sentence at line 19 is barely tested.** The spec checks only the words "One with markup goes". Inverting the condition and branch there survives.
+
+### Does following it bring the finding back?
+
+- **Markup in the value with the reference:** converts and compiles.
+- **One placeholder, on the value:** converts and compiles.
+- **`<ng-icon hlm>` kept in the markup inside the trigger:** goes to a person again, but the message already lists that case.
+- **Reasons given:** the two new ones (no value, or a value that already has a placeholder) match `movePlaceholder` in `migrate-brn-select/convert-select.ts`.
+
+## Both commits
+
+**Checks weakened: none.** No test was removed or skipped, and there is no lint disable, allowlist or baseline change. In commit 2 one expected string was made longer.
+
+**Ran**
+- Commit 1: its new spec, both `brain-parts-2` specs and `popover-2`, 152 passed, including the strict compile tests.
+- Commit 2: `brn-select-of-2`, 89 passed.
+- 26 inputs through detect, fix and detect again, on old and new code, all with brain 2.0.0.
+- The old/new comparison over the repo files.
+- Strict compiles of the advised templates.
+- 14 mutations: 10 on commit 1 (1 survived), 4 on commit 2 (1 survived).
+- Prettier on the changed files: clean.
+
+**Only read:** the -next runtime behaviour, Angular's NG0309 path, the migration maps and `migrate-dialog-portal`.
+
+**Not checked**
+- Anything in a browser, so the runtime claims (NG0309, the missing placeholder in a multiple select) come from code.
+- Lint, `nx typecheck`, build, commitlint and the full test suite.
+- Workspaces before 2.0 that import `-next`.
+- How commit 1 merges with `claude/helper38-select-2-check`. `brnSelectContent` still gets the popover parts here, as the handoff says.
+
+**Cleanup:** my worktrees and the `review21` folder are gone. I did not edit the main checkout or `wt-cb`.
+```
