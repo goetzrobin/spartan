@@ -1,11 +1,14 @@
 import type { Provider } from '@angular/core';
 import { provideZonedDateAdapter } from '@spartan-ng/brain/date-time';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
+import { userEvent } from 'vitest/browser';
 import { HlmCalendarImports } from '../index';
 
 const bad = new Date(Number.NaN);
 const ok = new Date(2025, 5, 15);
 const later = new Date(2025, 5, 20);
+const march = new Date(2025, 2, 10);
+const august = new Date(2025, 7, 10);
 
 const zones: readonly (readonly [string, Provider[]])[] = [
 	['without a time zone', []],
@@ -15,6 +18,7 @@ const zones: readonly (readonly [string, Provider[]])[] = [
 const layouts = [
 	['alone', ''],
 	['with a month', '[month]="ok"'],
+	['with another month', '[month]="august"'],
 	['with a month and a year select', '[month]="ok" captionLayout="dropdown"'],
 ] as const;
 
@@ -23,7 +27,11 @@ function look(testId: string): readonly string[] {
 	const calendar = screen.getByTestId(testId);
 	const marks = (element: Element): string =>
 		[...element.attributes]
-			.filter(({ name }) => (name.startsWith('data-') && name !== 'data-brn-calendar-root') || name === 'tabindex')
+			.filter(
+				({ name }) =>
+					(name.startsWith('data-') && !['data-brn-calendar-root', 'data-focused'].includes(name)) ||
+					name === 'tabindex',
+			)
 			.map(({ name, value }) => `${name}=${value}`)
 			.sort()
 			.join(' ');
@@ -42,10 +50,22 @@ async function both(attributes: string, given: unknown, unset: unknown, provider
 	const view = await render(one('given', 'given') + one('unset', 'unset'), {
 		imports: [...HlmCalendarImports],
 		providers,
-		componentProperties: { ok, given, unset },
+		componentProperties: { ok, later, march, august, given, unset },
 	});
 	await view.fixture.whenStable();
-	expect(screen.getAllByRole('grid', { name: 'June 2025' })).toHaveLength(2);
+	const name = attributes.includes('august') ? 'August 2025' : 'June 2025';
+	expect(screen.getAllByRole('grid', { name })).toHaveLength(2);
+}
+
+/** Picks a day of June in both calendars. */
+async function pick(day: string): Promise<void> {
+	for (const testId of ['given', 'unset']) {
+		await userEvent.click(within(screen.getByTestId(testId)).getByText(day, { selector: '[data-brn-calendar-day]' }));
+	}
+	await vi.waitFor(() => {
+		const picked = screen.getByTestId('unset').querySelectorAll('[data-selected]');
+		expect(picked.length).toBeGreaterThan(1);
+	});
 }
 
 async function ignored(attributes: string, given: unknown, unset: unknown, providers: Provider[]): Promise<void> {
@@ -73,6 +93,9 @@ describe.each(zones)('option B, a calendar with an invalid date, %s', (_zone, pr
 		['defaultFocusedDate', '[defaultFocusedDate]="GIVEN"'],
 		['defaultFocusedDate', '[defaultFocusedDate]="GIVEN" [month]="ok"'],
 		['defaultFocusedDate', '[defaultFocusedDate]="GIVEN" [value]="ok"'],
+		['month', '[month]="GIVEN" [min]="march"'],
+		['month', '[month]="GIVEN" [startMonth]="march"'],
+		['defaultFocusedDate', '[defaultFocusedDate]="GIVEN" [min]="march"'],
 	])('throws an error that names the input: %s in %s', async (input, attributes) => {
 		await expect(both(attributes, bad, undefined, providers)).rejects.toThrow(named(input));
 	});
@@ -84,8 +107,8 @@ describe.each(zones)('option B, a calendar with an invalid date, %s', (_zone, pr
 	describe.each(layouts)('%s', (_layout, layout) => {
 		it.each([
 			['value', '[value]="GIVEN"', bad, null],
-			['a list that ends with one', 'mode="multiple" [value]="GIVEN"', [ok, bad], [ok]],
-			['a list that starts with one', 'mode="multiple" [value]="GIVEN"', [bad, ok], [ok]],
+			['a list that ends with one', 'mode="multiple" [value]="GIVEN"', [later, bad], [later]],
+			['a list that starts with one', 'mode="multiple" [value]="GIVEN"', [bad, later], [later]],
 			['the start of a range', 'mode="range" [value]="GIVEN"', { start: bad, end: later }, { start: null, end: later }],
 			['the end of a range', 'mode="range" [value]="GIVEN"', { start: ok, end: bad }, { start: ok, end: null }],
 			['defaultValue', '[defaultValue]="GIVEN"', bad, null],
@@ -96,6 +119,31 @@ describe.each(zones)('option B, a calendar with an invalid date, %s', (_zone, pr
 		] as const)('ignores it: %s', async (_name, attributes, given, unset) => {
 			await ignored(`${attributes} ${layout}`, given, unset, providers);
 		});
+	});
+
+	it.each([
+		['a min', '[value]="GIVEN" [min]="march"'],
+		['a first month', '[value]="GIVEN" [startMonth]="march"'],
+		['a date to focus', '[value]="GIVEN" [defaultFocusedDate]="ok"'],
+	])('ignores an invalid value beside %s', async (_name, attributes) => {
+		await ignored(attributes, bad, null, providers);
+	});
+
+	it('does not count an invalid date of a list as one of the most that can be picked', async () => {
+		const attributes = 'mode="multiple" [maxSelected]="2" [defaultValue]="GIVEN"';
+		await both(attributes, [later, bad], [later], providers);
+		await pick('25');
+		expect(look('given')).toEqual(look('unset'));
+	});
+
+	it.each([
+		['from', { from: bad, to: later }],
+		['to', { from: later, to: bad }],
+	])('picks a range over a disabled range with an invalid %s', async (_name, given) => {
+		const attributes = 'mode="range" excludeDisabled [defaultValue]="{ start: ok, end: null }" [dateDisabled]="GIVEN"';
+		await both(attributes, given, undefined, providers);
+		await pick('25');
+		expect(look('given')).toEqual(look('unset'));
 	});
 
 	describe.each(['dateDisabled', 'dateHidden'])('%s', (input) => {
@@ -124,6 +172,15 @@ describe.each(zones)('option B, a calendar with an invalid date, %s', (_zone, pr
 
 		it.each(layouts)('takes the clock instead: %s', async (_layout, layout) => {
 			await both(layout, bad, undefined, providers, '[today]="GIVEN"');
+			expect(look('given')).toEqual(look('unset'));
+		});
+
+		it.each([
+			['a min', '[min]="march"'],
+			['a first month', '[startMonth]="march"'],
+			['a value', '[value]="later"'],
+		])('takes the clock instead beside %s', async (_name, attributes) => {
+			await both(attributes, bad, undefined, providers, '[today]="GIVEN"');
 			expect(look('given')).toEqual(look('unset'));
 		});
 	});
