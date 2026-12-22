@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, type Provider } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideBrnPopoverConfig } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnSelectImports } from '../index';
@@ -19,12 +19,18 @@ import { accessible, get, settle, until } from './brn-select-testing.test';
 })
 class ScrollHost {}
 
-async function openAndScroll(providers: Provider[]) {
+async function render(providers: Provider[]): Promise<ComponentFixture<ScrollHost>> {
 	TestBed.configureTestingModule({ providers });
 	const fixture = TestBed.createComponent(ScrollHost);
 	await settle(fixture);
+	return fixture;
+}
+
+async function openAndScroll(providers: Provider[]): Promise<ComponentFixture<ScrollHost>> {
+	const fixture = await render(providers);
 	await userEvent.click(get('trigger'));
 	await until(fixture, () => expect(accessible('listbox')).not.toBeNull());
+	await settle(fixture);
 	window.scrollTo(0, 40);
 	await settle(fixture, 200);
 	expect(window.scrollY).toBe(40);
@@ -38,6 +44,21 @@ describe('a select on a page that scrolls', () => {
 
 	it('closes when the popover config says so, as scrollStrategy="close" did in 1.x', async () => {
 		const fixture = await openAndScroll([provideBrnPopoverConfig({ scrollBehavior: 'close' })]);
+		await until(fixture, () => expect(accessible('listbox')).toBeNull());
+	});
+
+	it('does not hear a scroll in the frame in which it opens, and closes on the next scroll', async () => {
+		const fixture = await render([provideBrnPopoverConfig({ scrollBehavior: 'close' })]);
+		const trigger = get('trigger');
+		trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+		trigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+		fixture.detectChanges();
+		window.scrollTo(0, 40);
+		await settle(fixture, 200);
+		expect(window.scrollY).toBe(40);
+		expect(accessible('listbox')).not.toBeNull();
+
+		window.scrollTo(0, 80);
 		await until(fixture, () => expect(accessible('listbox')).toBeNull());
 	});
 
