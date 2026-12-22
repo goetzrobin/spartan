@@ -15,7 +15,7 @@ test.describe('popover-next--near-viewport-edge with a real scrollbar beside it'
 			content.style.cssText = 'width: 1000px; height: 1000px';
 			const host = document.body.appendChild(document.createElement('div'));
 			host.id = 'host';
-			host.style.cssText = 'position: fixed; left: 20px; bottom: 20px; width: 400px; height: 200px';
+			host.style.cssText = 'position: fixed; z-index: 10; left: 20px; bottom: 20px; width: 400px; height: 200px';
 			host.attachShadow({ mode: 'open' }).appendChild(box);
 			for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
 				document.addEventListener(
