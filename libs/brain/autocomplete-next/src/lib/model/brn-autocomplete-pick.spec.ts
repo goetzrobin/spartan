@@ -17,7 +17,7 @@ describe('autocomplete keyboard pick', () => {
 
 		const answered = step(entered.state, { type: 'item-pressed', key: 'a', cause: 'click' });
 		expect(answered.state.kind === 'open' && answered.state.pick).toEqual({ kind: 'none' });
-		expect(answered.result.request).toEqual({ kind: 'close', reason: 'item-press' });
+		expect(answered.result.request).toEqual({ kind: 'item-press-close', cause: 'enter-key' });
 	});
 
 	it('holds the key event of an Enter in the list', () => {
@@ -28,4 +28,34 @@ describe('autocomplete keyboard pick', () => {
 			cause: 'list-key',
 		});
 	});
+
+	it.each([
+		['item-pressed', { type: 'item-pressed' }],
+		['item-link-pressed', { type: 'item-link-pressed', target: 'hash' }],
+	] as const)('names the key event as the cause of the pick on %s, and the click of another item', (_name, pressed) => {
+		const own = step(starts['open/picking'], { ...pressed, key: 'a', cause: 'click' });
+		expect(own.result.request).toEqual({ kind: 'item-press-close', cause: 'key' });
+		expect(own.state.kind === 'open' && own.state.pick).toEqual({ kind: 'none' });
+		const other = step(starts['open/picking'], { ...pressed, key: 'b', cause: 'click' });
+		expect(other.result.request).toEqual({ kind: 'item-press-close', cause: 'click' });
+	});
+
+	it('ends the pick without a close when the item is a link to another page', () => {
+		const left = step(starts['open/picking'], {
+			type: 'item-link-pressed',
+			target: 'page',
+			key: 'a',
+			cause: 'click',
+		});
+		expect(left.state.kind === 'open' && left.state.pick).toEqual({ kind: 'none' });
+		expect(left.result.request).toEqual({ kind: 'none' });
+	});
+
+	it.each(['open/picking', 'inline/picking'] as const)(
+		'proposes nothing again when the item answers its pick in %s',
+		(row) => {
+			const answered = step(starts[row], { type: 'item-pressed', key: 'a', cause: 'click' });
+			expect(answered.commands).toEqual([]);
+		},
+	);
 });
