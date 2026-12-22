@@ -7,7 +7,7 @@ const registered: TestEvent[] = ['a', 'b', 'c'].map((item) => ({ type: 'item-reg
 const keyboardOpen: TestEvent[] = [
 	...registered,
 	{ type: 'opening', highlight: 'first' },
-	{ type: 'rendered', open: true, entries: ENTRIES },
+	{ type: 'rendered', open: true, focus: 'outside', entries: ENTRIES },
 	{ type: 'item-focused', item: 'a' },
 ];
 
@@ -26,7 +26,7 @@ describe('where the menu highlight came from', () => {
 		const pointerOpen: TestEvent[] = [
 			...registered,
 			{ type: 'opening', highlight: 'none' },
-			{ type: 'rendered', open: true, entries: ENTRIES },
+			{ type: 'rendered', open: true, focus: 'outside', entries: ENTRIES },
 		];
 		expect(brnMenuHighlightMoved(after(...pointerOpen, { type: 'item-focused', item: 'b' }))).toBe(true);
 	});

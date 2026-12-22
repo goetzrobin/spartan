@@ -329,12 +329,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### prop: onItemHighlighted › reporting after the callback or the list changes
 
-104. `menu-104` **does not report a stale highlight reason for a later list change** (browser; missing feature)
-     The `itemHighlighted` output exists; this test is about Base UI's index-keyed item registry and a React callback added and removed, where spartan's highlight is keyed by item and the output is always bound. Left open and put to the owner.
-105. `menu-105` **reports highlights correctly after onItemHighlighted is removed and added back** (browser; missing feature)
-     The `itemHighlighted` output exists; this test is about Base UI's index-keyed item registry and a React callback added and removed, where spartan's highlight is keyed by item and the output is always bound. Left open and put to the owner.
-106. `menu-106` **reports clearing a highlight made before onItemHighlighted was added** (browser; missing feature)
-     The `itemHighlighted` output exists; this test is about Base UI's index-keyed item registry and a React callback added and removed, where spartan's highlight is keyed by item and the output is always bound. Left open and put to the owner.
+104. `menu-104` **does not report a stale highlight reason for a later list change** (browser; covered)
+     brn-menu-item-highlighted.spec.ts: "does not report a stale highlight reason for a later list change [menu-104]". A recorded difference from Base UI, decided by the owner: inserting an item before the highlighted one reports nothing, because the highlighted element did not change; Base UI reports reason none for the index shift (MenuRoot.test.tsx:4192). Base UI keys its highlight by index and reports through a callback that can be removed and added back (packages/react/src/menu/root/MenuRoot.tsx:391-432); ours keys the highlight by the item element, so it follows the `@for` track key (documented on the `itemHighlighted` output), and the test subscribes and unsubscribes in code because a template output stays bound.
+105. `menu-105` **reports highlights correctly after onItemHighlighted is removed and added back** (browser; covered)
+     brn-menu-item-highlighted.spec.ts: "reports highlights correctly after onItemHighlighted is removed and added back [menu-105]". A recorded difference from Base UI, decided by the owner: after an unsubscribe and a new subscription a keyboard move reports `keyboard` (MenuRoot.test.tsx:4214). Base UI keys its highlight by index and reports through a callback that can be removed and added back (packages/react/src/menu/root/MenuRoot.tsx:391-432); ours keys the highlight by the item element, so it follows the `@for` track key (documented on the `itemHighlighted` output), and the test subscribes and unsubscribes in code because a template output stays bound.
+106. `menu-106` **reports clearing a highlight made before onItemHighlighted was added** (browser; covered)
+     brn-menu-item-highlighted.spec.ts: "reports clearing a highlight made before onItemHighlighted was added [menu-106]". A recorded difference from Base UI, decided by the owner: a subscription made after a pointer highlight reports its clearing, with reason pointer (MenuRoot.test.tsx:4241). Base UI keys its highlight by index and reports through a callback that can be removed and added back (packages/react/src/menu/root/MenuRoot.tsx:391-432); ours keys the highlight by the item element, so it follows the `@for` track key (documented on the `itemHighlighted` output), and the test subscribes and unsubscribes in code because a template output stays bound.
 
 ### submenu parent store subscription
 
@@ -357,12 +357,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### open change requests
 
-112. `menu-112` **reports a close after the parent declined a hover open without canceling it** (browser; gap)
-     Missing: a controlled root whose parent declines a hover open stays closed in the engine, so leaving the trigger has nothing to close and reports nothing. Base UI reports the close only because its store cannot tell a declined open from a late one (its test says so). Owner decision.
+112. `menu-112` **reports a close after the parent declined a hover open without canceling it** (browser; covered)
+     brn-menu-trigger-hover.spec.ts: "reports no close after the parent declined a hover open without canceling it, unlike Base UI [menu-112]". A recorded difference from Base UI, decided by the owner: a controlled root whose parent declines a hover open stays closed, so leaving the trigger reports nothing; Base UI reports a close because its store cannot tell a declined open from one applied after React's deferred commit (MenuRoot.test.tsx:4565-4566).
 113. `menu-113` **does not report a close after the parent canceled a hover open** (browser; covered)
      brn-menu-trigger-hover.spec.ts: "does not report a close after the parent canceled a hover open".
-114. `menu-114` **reports two identical requests made in one tick twice** (browser; gap)
-     Missing: our handle commits the first `open('trigger-b')` at once, so the second is identical to the committed state and is ignored (as `menu-117` requires); Base UI reports both because React has not committed the first. Owner decision: whether a synchronous engine should report a repeated request.
+114. `menu-114` **reports two identical requests made in one tick twice** (browser; covered)
+     brn-menu-root-b-handle-requests.spec.ts: "reports two identical requests made in one tick once, unlike Base UI [menu-114]". A recorded difference from Base UI, decided by the owner: the first `handle.open('trigger-b')` commits at once, so the second equals the committed state and is not reported (as the covered menu-117 requires); Base UI reports both because React has not committed the first (MenuRoot.test.tsx:4646-4650).
 115. `menu-115` **ignores a request made before the root has mounted** (browser; covered)
      brn-menu-root-b-handle-requests.spec.ts: "ignores a request made before the root has mounted". A directive inside the root calls `handle.open()` from its constructor, before `brnMenu` attaches to the handle.
 116. `menu-116` **accepts a request made after the root has mounted in the same commit** (browser; covered)
@@ -377,10 +377,10 @@ A family (`describe.for`, `it.each`) is one line.
      brn-menu-root-b-requests.spec.ts: "reports the trigger that opened the menu for a close that names no trigger".
 121. `menu-121` **resets allowMouseEnter once the menu unmounts after closing** (react-only: MenuRoot.test.tsx:4792, sets and reads a store field)
      Two readers agree: the test sets `allowMouseEnter` with `store.set` and reads the field after unmount; it asserts no DOM, focus or event. The menu has the same fact as model state: the pointer motion of a browsing menu (`BrnMenuPointerMotion`: unmoved, entry-deferred, moved), which starts unmoved each time the menu starts browsing, so it is reset by the next open rather than read after unmount. What the flag does for a user, a delayed submenu trigger that waits for pointer movement, belongs to the hover traces.
-122. `menu-122` **marks a close without a reason as a dismissal** (browser; gap)
-     Missing: no menu test for this yet.
-123. `menu-123` **commits a hover open after the hover event has been dispatched** (browser; gap)
-     Missing: with `delay` 0 the engine opens and mounts the popup inside the `pointerenter` handler, so a later listener of the same event already sees the menu; Base UI commits after the event. Owner decision: whether the mount should wait for the event to finish.
+122. `menu-122` **marks a close without a reason as a dismissal** (browser; react-only: packages/react/src/menu/root/MenuRoot.test.tsx:4921, decided by the owner)
+     The test closes through Base UI's internal `handle.store.setOpen` with an undefined reason and expects `data-instant="dismiss"`. No public close in Base UI or ours closes without a reason.
+123. `menu-123` **commits a hover open after the hover event has been dispatched** (browser; covered)
+     brn-menu-root-b-hover-commit.spec.ts: "commits a hover open while the hover event is dispatched, unlike Base UI [menu-123]". A recorded difference from Base UI, decided by the owner: with `delay` 0 ours opens and mounts the popup inside the `pointerenter` handler, so a later listener of the same event already sees it; Base UI commits after the event because React schedules the commit (MenuRoot.test.tsx:4953-4955).
 124. `menu-124` **reopens immediately when re-hovering the trigger during its close transition** (browser; covered)
      brn-menu-root-b-hover-commit.spec.ts: "reopens immediately when re-hovering the trigger during its close transition".
 125. `menu-125` **leaves focus outside the menu when a keepMounted submenu reopens on hover** (browser; covered)
@@ -399,12 +399,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 1. `menu-129` **throws when rendered outside Menu.CheckboxItem** (browser; covered)
    errors: "throws for a checkbox item indicator outside a checkbox item".
-2. `menu-130` **should remove the indicator when there is no exit animation defined** (browser; gap)
-   Missing: no menu test for this yet.
-3. `menu-131` **should remove the indicator when the animation finishes** (browser; gap)
-   Missing: no menu test for this yet.
-4. `menu-132` **keeps the indicator mounted to play its exit animation when unchecked without keepMounted** (browser; gap)
-   Missing: no menu test for this yet.
+2. `menu-130` **should remove the indicator when there is no exit animation defined** (browser; covered)
+   brn-menu-item-indicators.spec.ts: "should remove the indicator when there is no exit animation defined".
+3. `menu-131` **should remove the indicator when the animation finishes** (browser; covered)
+   brn-menu-item-indicators.spec.ts: "should remove the indicator when the animation finishes".
+4. `menu-132` **keeps the indicator mounted to play its exit animation when unchecked without keepMounted** (browser; covered)
+   brn-menu-item-indicators.spec.ts: "keeps the indicator mounted to play its exit animation when unchecked without keepMounted".
 
 ## MenuCheckboxItem.test.tsx
 
@@ -1209,20 +1209,20 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### <Menu.List /> in a plain menu
 
-14. `menu-423` **takes the menu role and label from the popup** (browser; missing feature)
-    No `Menu.List` part; it belongs to the filterable menu.
-15. `menu-424` **updates the trigger when the open list changes its id** (browser; missing feature)
-    No `Menu.List` part; it belongs to the filterable menu.
-16. `menu-425` **renders the orientation on the list** (browser; missing feature)
-    No `Menu.List` part; it belongs to the filterable menu.
-17. `menu-426` **navigates the items with the keyboard** (browser; missing feature)
-    No `Menu.List` part; it belongs to the filterable menu.
-18. `menu-427` **focuses the list rather than the presentational popup on a pointer open** (browser; missing feature)
-    No `Menu.List` part; it belongs to the filterable menu.
-19. `menu-428` **does not point an inactive trigger at the list** (browser; missing feature)
-    No `Menu.List` part; it belongs to the filterable menu.
-20. `menu-429` **enters the list from the end with ArrowUp after a pointer open without looping** (browser; missing feature)
-    No `Menu.List` part; it belongs to the filterable menu.
+14. `menu-423` **takes the menu role and label from the popup** (browser; covered)
+    brn-menu-list-part.spec.ts: "takes the menu role and label from the popup".
+15. `menu-424` **updates the trigger when the open list changes its id** (browser; covered)
+    brn-menu-list-part.spec.ts: "updates the trigger when the open list changes its id".
+16. `menu-425` **renders the orientation on the list** (browser; covered)
+    brn-menu-list-part.spec.ts: "renders the orientation on the list".
+17. `menu-426` **navigates the items with the keyboard** (browser; covered)
+    brn-menu-list-part.spec.ts: "navigates the items with the keyboard".
+18. `menu-427` **focuses the list rather than the presentational popup on a pointer open** (browser; covered)
+    brn-menu-list-part.spec.ts: "focuses the list rather than the presentational popup on a pointer open".
+19. `menu-428` **does not point an inactive trigger at the list** (browser; covered)
+    brn-menu-list-part.spec.ts: "does not point an inactive trigger at the list".
+20. `menu-429` **enters the list from the end with ArrowUp after a pointer open without looping** (browser; covered)
+    brn-menu-list-part.spec.ts: "enters the list from the end with ArrowUp after a pointer open without looping".
 
 ## MenuPopup.test.tsx
 
@@ -1410,12 +1410,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 1. `menu-487` **throws when rendered outside Menu.RadioItem** (browser; covered)
    errors: "throws for a radio item indicator outside a radio item".
-2. `menu-488` **should remove the indicator when there is no exit animation defined** (browser; gap)
-   Missing: no menu test for this yet.
-3. `menu-489` **should remove the indicator when the animation finishes** (browser; gap)
-   Missing: no menu test for this yet.
-4. `menu-490` **keeps the indicator mounted to play its exit animation when unchecked without keepMounted** (browser; gap)
-   Missing: no menu test for this yet.
+2. `menu-488` **should remove the indicator when there is no exit animation defined** (browser; covered)
+   brn-menu-item-indicators.spec.ts: "should remove the indicator when there is no exit animation defined".
+3. `menu-489` **should remove the indicator when the animation finishes** (browser; covered)
+   brn-menu-item-indicators.spec.ts: "should remove the indicator when the animation finishes".
+4. `menu-490` **keeps the indicator mounted to play its exit animation when unchecked without keepMounted** (browser; covered)
+   brn-menu-item-indicators.spec.ts: "keeps the indicator mounted to play its exit animation when unchecked without keepMounted".
 
 ## MenuRadioItem.test.tsx
 
@@ -1514,10 +1514,10 @@ A family (`describe.for`, `it.each`) is one line.
 
 1. `menu-518` **toggles the submenu on repeated screen reader activation with the default `openOnHover`** (browser; covered)
    brn-submenu-trigger-press.spec.ts: "toggles the submenu on repeated screen reader activation with the default openOnHover".
-2. `menu-519` **does not close the submenu on the trailing click of a screen reader press with `openOnHover={false}`** (browser; gap)
-   Missing: a click with `detail === 0` and no key event, as screen readers send.
-3. `menu-520` **opens on a screen reader press without waiting a frame** (browser; gap)
-   Missing: a click with `detail === 0` and no key event, as screen readers send.
+2. `menu-519` **does not close the submenu on the trailing click of a screen reader press with `openOnHover={false}`** (browser; covered)
+   brn-submenu-trigger-press.spec.ts: "does not close the submenu on the trailing click of a screen reader press with openOnHover off [menu-519]". As Base UI's useClick (useClick.ts:128-200): the submenu trigger handles a screen reader press at its pointerdown, and the trigger cell marks the press so the click that follows it is consumed.
+3. `menu-520` **opens on a screen reader press without waiting a frame** (browser; covered)
+   brn-submenu-trigger-press.spec.ts: "opens on a screen reader press without waiting a frame [menu-520]". The submenu opens in the pointerdown handler, synchronously, after focusing its trigger.
 4. `menu-521` **reports the trigger, not a pressed descendant, as the opener** (browser; covered)
    brn-submenu-trigger-press.spec.ts: "names the submenu trigger, not the pressed icon inside it, as the opener of a screen reader press".
 5. `menu-522` **ignores an ordinary mouse press with the default `openOnHover`** (browser; covered)
@@ -2086,11 +2086,13 @@ Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `use
 5. `menu-815` **stays open on a click inside after an outside click is stopped before its target** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:335, skipIf mouse is not intentional, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
    New for the menu in v1.10.0. Upstream skips it for the menu (`skipIf(mouse !== 'intentional')`). Out of the total as skipped upstream, by the owner's decision.
 6. `menu-816` **$name on a press on $on of a scrolling outside element** (browser; gap)
+   Needs an engine change: Base UI passes `outsidePressEvent: { mouse: 'sloppy', touch: 'sloppy' }` for the menu (MenuRoot.test.tsx:220) and skips a press on a scrollbar; popover-next closes on the click and has no scrollbar rule.
    New for the menu in v1.10.0.
 7. `menu-817` **closes on a press on $name when rendered in a shadow root** (browser; covered)
    brn-menu-dismiss-touch.spec.ts: "closes on a press on $name when rendered in a shadow root".
    New for the menu in v1.10.0.
 8. `menu-818` **registers its document touch listeners as passive** (browser; gap)
+   Needs an engine change: the overlay tree listens to touchstart and touchmove only; Base UI also ends a touch on touchend.
    New for the menu in v1.10.0.
 9. `menu-819` **does not cancel the default action of an outside touchmove** (browser; covered)
    brn-menu-dismiss-touch.spec.ts: "does not cancel the default action of an outside touchmove".
@@ -2110,6 +2112,7 @@ Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `use
 ### outside press
 
 1. `menu-823` **closes on the outside $pointerType press, before its click** (browser; gap)
+   Needs an engine change: the overlay tree closes on the click, Base UI's menu on the press.
    New for the menu in v1.10.0.
 2. `menu-824` **closes on the click of an outside $pointerType press, not on the press** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:613, the else branch of if mouse is sloppy, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
    New for the menu in v1.10.0. Upstream skips it for the menu (`!(mouse === 'sloppy')`). Out of the total as skipped upstream, by the owner's decision.
@@ -2144,23 +2147,30 @@ Called from MenuRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `use
 3. `menu-836` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; skipped upstream: packages/react/test/popupDismissConformanceTests.tsx:837, registered only when touch is intentional, and the menu passes sloppy at packages/react/src/menu/root/MenuRoot.test.tsx:220)
    New for the menu in v1.10.0. Upstream skips it for the menu (`touch === 'intentional'`). Out of the total as skipped upstream, by the owner's decision.
 4. `menu-837` **closes as soon as an outside touch moves more than 10px** (browser; gap)
+   Needs an engine change: a modal menu has a backdrop, and `brnDraggedOutside` (popover-next `overlay-tree/brn-overlay-press.ts`) leaves an overlay with a backdrop out.
    New for the menu in v1.10.0.
 5. `menu-838` **$name when an outside touch that moved $distance px ends** (browser; gap)
+   Needs the same engine change as `menu-837`, and a touchend.
    New for the menu in v1.10.0.
 6. `menu-839` **ignores a touch that began before the popup reopened and moves $distance px** (browser; gap)
+   Needs the same engine change as `menu-837`.
    New for the menu in v1.10.0.
 7. `menu-840` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; gap)
+   Needs an engine change: a mousedown after a tap closes Base UI's menu; popover-next waits for the click.
    New for the menu in v1.10.0.
 8. `menu-841` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; gap)
+   Needs the same engine change as `menu-840`, with Base UI's one second limit on a held touch.
    New for the menu in v1.10.0.
 9. `menu-842` **stays open when a touch that starts inside the popup moves away** (browser; gap)
+   Holds today only because a modal menu ignores every outside touch drag, so a test cannot fail before the engine change of `menu-837`.
    New for the menu in v1.10.0.
 
 ## Shared suite: popupFocusConformanceTests
 
 Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusPropsTests), with `initialFocus: false` and `restoreFocus: 'tabbable'`.
 
-1. `menu-843` **moves focus into the popup right away when a screen reader press opens it** (browser; gap)
+1. `menu-843` **moves focus into the popup right away when a screen reader press opens it** (browser; covered)
+   brn-menu-screen-reader-focus.spec.ts: "moves focus into the popup right away when a screen reader press opens it".
    New for the menu in v1.10.0.
 
 ### prop: initialFocus
@@ -2191,7 +2201,8 @@ Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusProps
 1. `menu-854` **uses the latest finalFocus target without moving focus while open** (browser; covered)
    brn-menu-final-focus-conformance.spec.ts: "uses the latest finalFocus target without moving focus while open".
    New for the menu in v1.10.0.
-2. `menu-855` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
+2. `menu-855` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; covered)
+   brn-menu-final-focus-close-type.spec.ts: "clears the keyboard close type before a programmatic close in the next keepMounted session".
    New for the menu in v1.10.0.
 3. `menu-856` **focuses the trigger by default** (browser; covered)
    brn-menu-final-focus-conformance.spec.ts: "focuses the trigger by default".
@@ -2202,7 +2213,8 @@ Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusProps
 5. `menu-858` **focuses the right element when a function returns $name** (browser; covered)
    brn-menu-final-focus-conformance.spec.ts: "focuses the right element when a function returns $name".
    New for the menu in v1.10.0.
-6. `menu-859` **focuses the first tabbable element inside a target that is not focusable** (browser; gap)
+6. `menu-859` **focuses the first tabbable element inside a target that is not focusable** (browser; covered)
+   brn-menu-final-focus-close-type.spec.ts: "focuses the first tabbable element inside a target that is not focusable".
    New for the menu in v1.10.0.
 7. `menu-860` **does not move focus when a function returns $name** (browser; covered)
    brn-menu-final-focus-conformance.spec.ts: "does not move focus when a function returns $name".
@@ -2210,16 +2222,20 @@ Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusProps
 8. `menu-861` **calls a function while the refs inside the popup are still set** (browser; covered)
    brn-menu-final-focus-conformance.spec.ts: "calls a function while the refs inside the popup are still set".
    New for the menu in v1.10.0.
-9. `menu-862` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
+9. `menu-862` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; covered)
+   brn-menu-final-focus-close-type.spec.ts: "$name the focus ring of the trigger it returns to after a $closeWith close".
    New for the menu in v1.10.0.
-10. `menu-863` **does not scroll the page to the trigger it returns focus to** (browser; gap)
+10. `menu-863` **does not scroll the page to the trigger it returns focus to** (browser; covered)
+    brn-menu-final-focus-close-type.spec.ts: "does not scroll the page to the trigger it returns focus to".
     New for the menu in v1.10.0.
 11. `menu-864` **does not move focus when `false`** (browser; covered)
     brn-menu-final-focus-conformance.spec.ts: "does not move focus when `false`".
     New for the menu in v1.10.0.
 12. `menu-865` **passes the close type of a click without a pointer type and $name** (browser; gap)
+    Needs an engine change: `item-press` carries no press type, so `finalFocus` gets an empty close type (popover-next `model/brn-popover-close-type.ts`).
     New for the menu in v1.10.0.
 13. `menu-866` **passes the close type to a function** (browser; gap)
+    Needs the same engine change as `menu-865`.
     New for the menu in v1.10.0.
 
 ### Tab order
@@ -2244,8 +2260,10 @@ Called from MenuPopup.test.tsx since v1.10.0 (#6488, in place of popupFocusProps
 ### focus recovery to a tabbable element
 
 1. `menu-875` **moves focus to the last tabbable element in the popup when the focused element inside it is removed** (browser; gap)
+   Needs an engine change: the focus keeper moves focus to the popup; Base UI's menu recovers to a tabbable element (`restoreFocus`, MenuPopup.tsx:200).
    New for the menu in v1.10.0.
 2. `menu-876` **moves focus back to the tabbable element focused before a removed element that is not tabbable** (browser; gap)
+   Needs the same engine change as `menu-875`.
    New for the menu in v1.10.0.
 
 ### focus recovery
@@ -2270,7 +2288,8 @@ Called from MenuPortal.test.tsx since v1.10.0 (#6488), without `exhaustive`.
 3. `menu-881` **renders the popup inside a container that is set after the first render** (browser; covered)
    brn-menu-portal-conformance.spec.ts: "renders the popup inside a container that is set after the first render".
    New for the menu in v1.10.0.
-4. `menu-882` **moves the popup when the container changes** (browser; gap)
+4. `menu-882` **moves the popup when the container changes** (browser; covered)
+   brn-menu-portal-conformance.spec.ts: "moves the popup when the container changes".
    New for the menu in v1.10.0.
 5. `menu-883` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (browser; covered)
    brn-menu-portal-conformance.spec.ts: "mounts only inside the template reference of $name created in the same pass".
@@ -2278,11 +2297,12 @@ Called from MenuPortal.test.tsx since v1.10.0 (#6488), without `exhaustive`.
 
 ### event propagation
 
-1. `menu-884` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; gap)
+1. `menu-884` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; react-only: packages/react/test/portalConformanceTests.tsx:248, decided by the owner; counts onClick calls on JSX ancestors and on portal props across nested portals. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
    New for the menu in v1.10.0.
-2. `menu-885` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
+2. `menu-885` **dispatches a bubbling event from the popup to React ancestors once** (browser; react-only: packages/react/test/portalConformanceTests.tsx:278, decided by the owner; counts onClick calls on a JSX ancestor of the portal. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
    New for the menu in v1.10.0.
-3. `menu-886` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
+3. `menu-886` **dispatches a bubbling event from the popup to the portal element once** (browser; covered)
+   brn-menu-portal-conformance.spec.ts: "dispatches a bubbling event from the popup to the portal element once".
    New for the menu in v1.10.0.
 
 ### container resolution
@@ -2506,15 +2526,15 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 ## menu-hover-bridge-nested-independence.test.ts
 
-1. `ngmenu-70` **a nested corridor suppresses its own sibling without leaving the root group inert** (browser; missing feature)
-   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
+1. `ngmenu-70` **a nested corridor suppresses its own sibling without leaving the root group inert** (browser; covered)
+   brn-menu-bridge-root.spec.ts: "a nested corridor suppresses its own sibling without leaving the root group inert".
 
 ## menu-hover-bridge-sibling-triggers.test.ts
 
 1. `ngmenu-71` **does not open a sibling submenu-trigger while the pointer transits validly toward the open submenu** (browser; covered)
    brn-menu-bridge-siblings.spec.ts: "does not open a sibling submenu trigger while the pointer transits toward the open submenu".
-2. `ngmenu-72` **leaves the crossed sibling row itself inert while the corridor is active (real elementFromPoint hit-test)** (browser; gap)
-   Missing: the root opens on a click. ng-primitives makes the crossed row inert; spartan holds a safe polygon, so this checks the row against `elementFromPoint`.
+2. `ngmenu-72` **leaves the crossed sibling row itself inert while the corridor is active (real elementFromPoint hit-test)** (browser; covered)
+   brn-menu-bridge-root.spec.ts: "leaves the crossed sibling row hit-testable but closed and unfocused while the corridor is active, unlike ng-primitives". Recorded difference: ng-primitives sets `pointer-events: none` on the parent menu during the corridor, so the crossed row cannot be hit (menu-hover-bridge-sibling-triggers.test.ts, same title; `internal/src/hover-bridge/hover-bridge-controller.ts`, suppressSiblingPointerEvents). Ours leaves the row hit-testable and holds the corridor in the model: the test asserts that the row is hit and neither opens nor takes focus.
 3. `ngmenu-73` **does not open a sibling submenu when one fast sample jumps straight onto it** (browser; covered)
    brn-menu-bridge-siblings.spec.ts: "does not open a sibling submenu when one fast sample jumps straight onto it".
 4. `ngmenu-74` **still opens the submenu the pointer actually landed on once the corridor ends** (browser; covered)
@@ -2536,8 +2556,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    brn-menu-trigger-hover.spec.ts: "closes the menu when the pointer leaves the trigger and never reaches the panel".
 3. `ngmenu-81` **keeps an open submenu open while the pointer crosses sibling items inside the corridor** (browser; covered)
    submenu: "keeps the submenu open while the pointer crosses a sibling item on its way to the submenu" and "closes the submenu when the pointer leaves the path to it".
-4. `ngmenu-82` **keeps the menu open once the pointer reaches the panel (FEII-580 crossing)** (browser; missing feature)
-   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
+4. `ngmenu-82` **keeps the menu open once the pointer reaches the panel (FEII-580 crossing)** (browser; covered)
+   brn-menu-bridge-root.spec.ts: "keeps the menu open once the pointer reaches the panel (FEII-580 crossing)".
 5. `ngmenu-83` **keeps the menu open and drops the bridge when the pointer returns to the trigger** (browser; covered)
    brn-menu-trigger-hover.spec.ts: "keeps the menu open and drops the bridge when the pointer returns to the trigger".
 6. `ngmenu-84` **keeps the submenu open once the pointer reaches the submenu panel** (browser; covered)
@@ -2565,8 +2585,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    brn-menu-hover-focus.spec.ts: "leaves focus where it was when the pointer moves away".
 2. `ngmenu-94` **does not focus the trigger when nothing had focus before the hover** (browser; covered)
    brn-menu-hover-focus.spec.ts: "does not focus the trigger when nothing had focus before the hover".
-3. `ngmenu-95` **leaves focus where it was across a trigger group handoff** (browser; missing feature)
-   The root menu trigger opens on hover (`openOnHover`); no menu test for this yet.
+3. `ngmenu-95` **leaves focus where it was across a trigger group handoff** (browser; covered)
+   brn-menu-bridge-root.spec.ts: "leaves focus where it was across a trigger group handoff". The upstream trigger group with one menu is one `brnMenu` with two triggers here.
 4. `ngmenu-96` **leaves focus where it was when another menu replaces one that still holds focus** (browser; covered)
    brn-menu-hover-focus.spec.ts: "leaves focus where it was when another menu opens before the first one has closed". The test asserts the end ng-primitives checks: focus back on the element that had it. On the step in between, for the owner: ng-primitives waits for focus on menu A's item (menu-hover-focus.test.ts:133); Base UI moves focus into a hover-opened root menu's list, since a hover open sets no open method (useOpenInteractionType.ts:13-25) yet the initial-focus effect runs on every open (FloatingFocusManager.tsx:694-716) and resolves to the list element (MenuPopup.tsx:80-91); spartan leaves focus where it was. Whether spartan follows Base UI here is open.
 
@@ -2620,8 +2640,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
 3. `ngmenu-116` **follows the mouse again after the keyboard was used** (browser; covered)
    brain: "lets the pointer take the highlight after the keyboard, and the arrow keys go on from there".
-4. `ngmenu-117` **does not focus an item under a pointer that has not moved** (browser; not applicable: Base UI wins, packages/react/src/utils/popups/interactions/useListNavigation.ts:682)
-   A recorded difference. ng-primitives drops any pointermove with zero movement. Base UI drops one only on WebKit (useListNavigation.ts:682-689 and 778-782, isStationaryWebKitPointer in utils/popups/event.ts:65-70, mui/base-ui#4002) and takes every other move, so a first move with no earlier point counts: Firefox and WebKit report zero movement for the first move after the pointer enters the document (old-menu-9). The menu holds the last point instead and ignores a move to it ("keeps the keyboard highlight on a second move to the point the pointer rests on [menu-605]").
+4. `ngmenu-117` **does not focus an item under a pointer that has not moved** (browser; covered)
+   hover: "focuses an item on the first pointer move after a keyboard open, even without movement [old-menu-9, ngmenu-117]". A recorded difference (Base UI wins), decided by the owner. ng-primitives drops any pointermove with zero movement. Base UI drops one only on WebKit (useListNavigation.ts:682-689 and 778-782, isStationaryWebKitPointer in utils/popups/event.ts:65-70, mui/base-ui#4002) and takes every other move, so a first move with no earlier point counts: Firefox and WebKit report zero movement for the first move after the pointer enters the document (old-menu-9). The menu holds the last point instead and ignores a move to it ("keeps the keyboard highlight on a second move to the point the pointer rests on [menu-605]").
 5. `ngmenu-118` **leaves focus in the text field %s of the menu** (browser; covered)
    hover: "leaves focus in the text field %s of the menu".
 6. `ngmenu-119` **takes focus from a control of the menu that is not a text field** (browser; covered)
@@ -3240,14 +3260,14 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 ### getFilterKeyAction
 
-1. `menu-778` **vertical: %s** (model; covered)
-   brn-filter-keys.spec.ts (filter-next): "vertical: %s [menu-778]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
-2. `menu-779` **vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu)** (model; covered)
-   brn-filter-keys.spec.ts (filter-next): "vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu) [menu-779]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
-3. `menu-780` **horizontal: %s** (model; covered)
-   brn-filter-keys.spec.ts (filter-next): "horizontal: %s [menu-780]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
-4. `menu-781` **vertical without caret info (select): %s** (model; covered)
-   brn-filter-keys.spec.ts (filter-next): "vertical without caret info (select): %s [menu-781]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping lives in core/pure (filter-keys.ts), where the menu model can use it.
+1. `menu-778` **vertical: %s** (unit; covered)
+   filter-keys.spec.ts (core/pure): "vertical: %s [menu-778]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping and its spec live in core/pure (filter-keys.ts), where the menu model can use it.
+2. `menu-779` **vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu)** (unit; covered)
+   filter-keys.spec.ts (core/pure): "vertical with a query (RTL: $rtl): $key with the caret at the $caret (submenu trigger: $submenu) [menu-779]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping and its spec live in core/pure (filter-keys.ts), where the menu model can use it.
+3. `menu-780` **horizontal: %s** (unit; covered)
+   filter-keys.spec.ts (core/pure): "horizontal: %s [menu-780]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping and its spec live in core/pure (filter-keys.ts), where the menu model can use it.
+4. `menu-781` **vertical without caret info (select): %s** (unit; covered)
+   filter-keys.spec.ts (core/pure): "vertical without caret info (select): %s [menu-781]". The same cases with the same expected actions as Base UI filter-dropdown/utils/getFilterKeyAction.test.ts; the key mapping and its spec live in core/pure (filter-keys.ts), where the menu model can use it.
 
 ## internals/filter.test.ts
 
@@ -3257,8 +3277,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    No filterable menu: no locale-aware filter (`getFilter`) cached per locale.
 2. `menu-783` **caches equivalent locale inputs** (model; missing feature)
    No filterable menu: no locale-aware filter that shares one cache entry for a locale string and its `Intl.Locale`.
-3. `menu-784` **matches locale-aware substrings without accent sensitivity** (model; covered)
-   brn-filter-match.spec.ts (filter-next): "matches locale-aware substrings without accent sensitivity [menu-784]". It asserts what Base UI internals/filter.test.ts:19-23 asserts ("Résumé" contains "resume"); the match lives in core/pure (filter-match.ts).
+3. `menu-784` **matches locale-aware substrings without accent sensitivity** (unit; covered)
+   filter-match.spec.ts (core/pure): "matches locale-aware substrings without accent sensitivity [menu-784]". It asserts what Base UI internals/filter.test.ts:19-23 asserts ("Résumé" contains "resume"); the match lives in core/pure (filter-match.ts).
 
 ## internals/useItemRegistry.test.tsx
 

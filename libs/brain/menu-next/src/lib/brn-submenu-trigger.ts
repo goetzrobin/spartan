@@ -10,7 +10,13 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnMs, type BrnUnhighlightCause, brnBooleanOrTrue, brnMs } from '@spartan-ng/brain/core';
+import {
+	type BrnMs,
+	type BrnUnhighlightCause,
+	brnBooleanOrTrue,
+	brnMs,
+	brnOptionalBoolean,
+} from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverIds,
@@ -23,6 +29,7 @@ import {
 	brnReleaseTimingOf,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
+import { injectBrnMenuSettings } from './brn-menu-config';
 import {
 	BRN_MENU_ITEM_KIND,
 	BRN_MENU_ITEM_LIST,
@@ -32,7 +39,7 @@ import {
 } from './brn-menu-item';
 import { BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
 import { brnMenuHoverTiming } from './model/brn-menu-model';
-import { brnMenuKeyAction } from './model/brn-menu-navigation';
+import { brnMenuKeyAction, brnMenuVirtualPress } from './model/brn-menu-navigation';
 
 function parentMenu(): BrnMenuStore {
 	const parent = inject(BRN_MENU_PARENT);
@@ -76,7 +83,7 @@ function submenuTriggerKind(): BrnMenuItemKind {
 		'[id]': 'triggerId()',
 		'aria-haspopup': 'menu',
 		'[attr.aria-expanded]': '_open()',
-		'[attr.aria-controls]': '_open() ? _popover.contentId() : null',
+		'[attr.aria-controls]': '_open() ? _submenu.controlledId() : null',
 		'[attr.data-popup-open]': '_open() ? "" : null',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
@@ -90,8 +97,12 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly openOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly delay = input<BrnMs, unknown>(brnMs(100), { transform: brnMsInput('delay', 100) });
 	public readonly closeDelay = input<BrnMs, unknown>(brnMs(0), { transform: brnMsInput('closeDelay', 0) });
+	public readonly closeOnPointerReversal = input<boolean | undefined, unknown>(undefined, {
+		transform: brnOptionalBoolean,
+	});
+	private readonly _settings = injectBrnMenuSettings(this);
 
-	private readonly _submenu = inject(BrnMenuStore);
+	protected readonly _submenu = inject(BrnMenuStore);
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _item = inject(BrnMenuItem);
 	private readonly _parent = this._item.menu;
@@ -108,6 +119,16 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	public readonly triggerId = computed(() => this._cell.id() ?? this._requestedId());
 	protected readonly _open = computed(() => this._popover.isOpen());
+
+	constructor() {
+		this._element.addEventListener(
+			'keydown',
+			() => {
+				this._cell.keyDown();
+			},
+			true,
+		);
+	}
 
 	ngOnChanges(changes: SimpleChanges<BrnSubmenuTrigger>): void {
 		if (changes.id === undefined || changes.id.firstChange) return;
@@ -146,7 +167,14 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	}
 
 	protected onPointerDown(event: PointerEvent): void {
-		this._cell.pressedWith(brnPressInput(event));
+		if (!brnMenuVirtualPress(event)) {
+			this._cell.pressedWith(brnPressInput(event));
+			return;
+		}
+		if (this._item.isDisabled()) return;
+		this._cell.virtualPressed();
+		if (!this._open() && !event.defaultPrevented) this._element.focus({ preventScroll: true });
+		this._activateWithKeyboard(event);
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
@@ -184,20 +212,22 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 				exit: { x: event.clientX, y: event.clientY },
 				from: this._element.getBoundingClientRect(),
 				to: this._submenu.content()?.getBoundingClientRect() ?? null,
+				pointerReversal: this._settings.pointerReversal(),
 			},
 			event,
 		);
 	}
 
 	protected onClick(event: MouseEvent): void {
+		if (this._cell.clicked() === 'consumed') return;
 		const trigger = this._cell.id();
 		if (trigger === null || this._item.isDisabled()) return;
 		const keyboard = event.detail === 0;
-		if (keyboard && !this._popover.pressOpened()) {
-			this._openWithKeyboard('activate', event);
+		if (keyboard) {
+			this._activateWithKeyboard(event);
 			return;
 		}
-		const input = keyboard ? 'keyboard' : this._cell.lastInput();
+		const input = this._cell.lastInput();
 		if (input !== 'touch' && input !== 'keyboard' && this.openOnHover()) return;
 		this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate', release: 'consumed' }, event);
 	}
@@ -213,6 +243,19 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		if (action !== 'open-submenu') return;
 		event.preventDefault();
 		this._openWithKeyboard('list-navigation', event);
+	}
+
+	private _activateWithKeyboard(cause: Event): void {
+		const trigger = this._cell.id();
+		if (trigger === null || this._item.isDisabled()) return;
+		if (!this._popover.pressOpened()) {
+			this._openWithKeyboard('activate', cause);
+			return;
+		}
+		this._popover.send(
+			{ type: 'trigger-press', trigger, input: 'keyboard', action: 'activate', release: 'consumed' },
+			cause,
+		);
 	}
 
 	private _openWithKeyboard(action: BrnPressAction, cause: Event): void {

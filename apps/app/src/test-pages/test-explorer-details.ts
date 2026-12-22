@@ -143,6 +143,14 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'autocomplete-next/inline-list': {
+		description: 'Inline list: the list is part of the page, with no popup, and the input stays expanded.',
+		notes: {
+			try: 'Type "a", then press ArrowDown.',
+			expect: 'The list is always visible below the input and filters as you type. Escape does not hide it.',
+		},
+		args: [],
+	},
 	'avatar-next/broken-image': {
 		description: 'An avatar whose picture cannot be loaded.',
 		notes: {

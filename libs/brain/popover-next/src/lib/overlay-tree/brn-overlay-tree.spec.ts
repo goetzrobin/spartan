@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { brnChangeDetectionModes } from '../brn-popover-test-modes';
+import { brnDragPressPolicy } from '../model/brn-overlay-press-policy';
 import type { BrnEscapeOutcome, BrnOutsidePress, BrnOverlayKind, BrnOverlayOrigin } from './brn-overlay-registration';
 import { BrnOverlayTree } from './brn-overlay-tree';
 
@@ -53,6 +54,7 @@ function overlay(
 		holdsFocus: () => false,
 		kind: () => kind,
 		takesOutsidePress: () => true,
+		pressPolicy: () => brnDragPressPolicy('none'),
 		watchesCloseRequests: () => false,
 		onOutsidePress: (press) => {
 			result.outside.push(press);
@@ -250,6 +252,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				takesOutsidePress: () => true,
+				pressPolicy: () => brnDragPressPolicy('none'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: (pressed) => outside.push(pressed),
 				onEscape: () => KEPT,
@@ -277,6 +280,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				kind: () => 'dialog',
 				roots: () => [],
 				takesOutsidePress: () => true,
+				pressPolicy: () => brnDragPressPolicy('backdrop'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: (outside) => pressed.push(outside.target),
 				onEscape: () => KEPT,
@@ -350,6 +354,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				takesOutsidePress: () => true,
+				pressPolicy: () => brnDragPressPolicy('backdrop'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: () => log.push('child outside'),
 				onEscape: () => KEPT,
@@ -389,6 +394,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				takesOutsidePress: () => true,
+				pressPolicy: () => brnDragPressPolicy('none'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: (p) => outside.push(p),
 				onEscape: () => KEPT,
@@ -588,6 +594,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				takesOutsidePress: () => true,
+				pressPolicy: () => brnDragPressPolicy('none'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: () => outside.push('outside'),
 				onEscape: () => KEPT,
@@ -690,6 +697,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => holds,
 				kind: () => 'popup',
 				takesOutsidePress: () => true,
+				pressPolicy: () => brnDragPressPolicy('none'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: none,
 				onEscape: () => KEPT,

@@ -14,9 +14,28 @@ export interface BrnAutocompleteRunTarget {
 	propose(value: string, reason: BrnAutocompleteValueReason, cause: Event | null): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason, event: Event | null): void;
 	input(): HTMLInputElement | null;
+	trigger(): HTMLElement | null;
 	list(): HTMLElement | null;
 	submit(value: string): void;
+	submitHidden(): void;
+	awaitSubmitRender(): void;
 	awaitRender(): void;
+}
+
+function submitThrough(
+	command: Extract<BrnAutocompleteProgramCommand, { readonly type: 'request-submit' }>,
+	target: BrnAutocompleteRunTarget,
+): void {
+	switch (command.through) {
+		case 'visible-input': {
+			target.submit(command.value);
+			return;
+		}
+		case 'hidden-input': {
+			target.submitHidden();
+			return;
+		}
+	}
 }
 
 export function brnRunAutocompleteCommand(
@@ -54,13 +73,22 @@ export function brnRunAutocompleteCommand(
 			target.input()?.focus();
 			return;
 		}
+		case 'forward-focus': {
+			const input = command.to === 'trigger' ? null : target.input();
+			(input ?? target.trigger())?.focus();
+			return;
+		}
 		case 'reset-scroll': {
 			const list = target.list();
 			if (list !== null) list.scrollTop = 0;
 			return;
 		}
 		case 'request-submit': {
-			target.submit(command.value);
+			submitThrough(command, target);
+			return;
+		}
+		case 'await-submit-render': {
+			target.awaitSubmitRender();
 			return;
 		}
 		case 'await-list-render': {

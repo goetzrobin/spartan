@@ -86,7 +86,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		return handle === undefined ? this._parent : handle.store();
 	});
 	private readonly _popover = computed(() => this._menu()?.popover ?? null);
-	protected readonly _controls = computed(() => this._popover()?.contentId() ?? null);
+	protected readonly _controls = computed(() => this._menu()?.controlledId() ?? null);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-trigger');
 	private readonly _requestedId = computed(() => toBrnTriggerId(this.id() ?? this._generatedId));

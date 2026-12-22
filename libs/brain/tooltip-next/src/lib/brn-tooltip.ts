@@ -28,6 +28,7 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { type BrnTooltipCursorAxis, brnTooltipCursorAnchor } from './brn-tooltip-cursor';
 import { brnTooltipFollowsHover, brnTooltipInstant, brnTooltipOpenedVia } from './brn-tooltip-model';
+import { brnRejectTooltipText } from './brn-tooltip-reject-text';
 import { type BrnTooltipTriggerRef, brnTooltipTriggerAt } from './brn-tooltip-trigger-registry';
 import { BrnTooltipGroup, type BrnTooltipGroupMember, injectBrnTooltipSettings } from './brn-tooltip.token';
 import {
@@ -80,6 +81,9 @@ export function brnTooltipOf(popover: object | null | undefined): BrnTooltip | n
 	],
 })
 export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverAnchorSource {
+	public readonly brnTooltip = input<'', ''>('', {
+		transform: brnRejectTooltipText({ root: 'brnTooltip', content: 'brnTooltipPopup' }),
+	});
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly disableHoverablePopup = input<boolean | undefined, unknown>(undefined, {
 		transform: brnOptionalBoolean,

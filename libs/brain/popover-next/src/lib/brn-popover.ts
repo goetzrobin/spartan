@@ -172,6 +172,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		initialFocus: () => this.parts.initialFocus() ?? this.behavior.initialFocus(),
 		holdsFocus: () => this.activeModal() !== false,
 		kind: () => (this.surface === null ? 'popup' : 'dialog'),
+		outsidePress: () => this._settings.outsidePress(),
 		mountView: () => {
 			this.parts.portal()?.mount(() => {
 				this.api.close();

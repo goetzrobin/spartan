@@ -1,0 +1,234 @@
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+	clickMouse,
+	find,
+	fire,
+	get,
+	MenuDismissHost,
+	reasons,
+	settle,
+	touch,
+	touchAt,
+	until,
+} from './brn-menu-dismiss-testing.test';
+
+const OUTSIDE_PRESS = [{ open: false, reason: 'outside-press' }];
+
+const SCROLLBAR_LAYOUTS = {
+	vertical: { clientWidth: 90, clientHeight: 100, scrollWidth: 90, scrollHeight: 300 },
+	horizontal: { clientWidth: 100, clientHeight: 90, scrollWidth: 300, scrollHeight: 90 },
+} as const;
+
+interface ScrollbarPress {
+	readonly name: 'stays open' | 'closes';
+	readonly on: string;
+	readonly layout: keyof typeof SCROLLBAR_LAYOUTS;
+	readonly direction: 'ltr' | 'rtl';
+	readonly offset: readonly [number, number];
+}
+
+const SCROLLBAR_PRESSES: readonly ScrollbarPress[] = [
+	{ name: 'stays open', on: 'a vertical scrollbar', layout: 'vertical', direction: 'ltr', offset: [95, 50] },
+	{
+		name: 'stays open',
+		on: 'a left vertical scrollbar in RTL',
+		layout: 'vertical',
+		direction: 'rtl',
+		offset: [5, 50],
+	},
+	{ name: 'stays open', on: 'a horizontal scrollbar', layout: 'horizontal', direction: 'ltr', offset: [50, 95] },
+	{
+		name: 'closes',
+		on: 'the content beside a vertical scrollbar',
+		layout: 'vertical',
+		direction: 'ltr',
+		offset: [50, 50],
+	},
+	{
+		name: 'closes',
+		on: 'the content beside a left vertical scrollbar in RTL',
+		layout: 'vertical',
+		direction: 'rtl',
+		offset: [50, 50],
+	},
+	{
+		name: 'closes',
+		on: 'the content above a horizontal scrollbar',
+		layout: 'horizontal',
+		direction: 'ltr',
+		offset: [50, 50],
+	},
+];
+
+describe('BrnMenu popup dismiss conformance, sloppy presses', () => {
+	let fixture: ComponentFixture<MenuDismissHost>;
+	let host: MenuDismissHost;
+
+	async function render(): Promise<void> {
+		fixture = TestBed.createComponent(MenuDismissHost);
+		host = fixture.componentInstance;
+		await until(fixture, () => find('popup') !== null);
+		await settle(fixture);
+	}
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	function startTouch(target: Element): Touch {
+		const start = touchAt(target, 0);
+		touch(target, 'touchstart', start);
+		return start;
+	}
+
+	function moveTouch(target: Element, distance: number): Touch {
+		const moved = touchAt(target, distance);
+		touch(target, 'touchmove', moved);
+		return moved;
+	}
+
+	it.each(SCROLLBAR_PRESSES)(
+		'$name on a press on $on of a scrolling outside element [menu-816]',
+		async ({ name, layout, direction, offset: [offsetX, offsetY] }) => {
+			await render();
+			const outside = get('outside');
+			outside.style.overflowX = 'auto';
+			outside.style.direction = direction;
+			const sizes = { ...SCROLLBAR_LAYOUTS[layout], offsetWidth: 100, offsetHeight: 100 };
+			for (const [key, value] of Object.entries(sizes)) Object.defineProperty(outside, key, { value });
+			const press = (event: MouseEvent) => {
+				Object.defineProperties(event, { offsetX: { value: offsetX }, offsetY: { value: offsetY } });
+				outside.dispatchEvent(event);
+			};
+			const init = { bubbles: true, cancelable: true };
+
+			press(new PointerEvent('pointerdown', { ...init, pointerType: 'mouse', button: 0 }));
+			press(new MouseEvent('mousedown', init));
+			press(new PointerEvent('pointerup', { ...init, pointerType: 'mouse' }));
+			press(new MouseEvent('mouseup', init));
+			press(new MouseEvent('click', { ...init, detail: 1 }));
+
+			expect(host.changes).toHaveLength(name === 'closes' ? 1 : 0);
+		},
+	);
+
+	it('registers its document touch listeners as passive [menu-818]', async () => {
+		const added = vi.spyOn(document, 'addEventListener');
+		try {
+			await render();
+			const listeners = added.mock.calls.filter(([type]) => type.startsWith('touch'));
+
+			expect(new Set(listeners.map(([type]) => type))).toEqual(new Set(['touchstart', 'touchmove', 'touchend']));
+			expect(listeners.filter(([, , options]) => !(typeof options === 'object' && options.passive === true))).toEqual(
+				[],
+			);
+		} finally {
+			added.mockRestore();
+		}
+	});
+
+	it.each(['mouse', 'pen'])('closes on the outside %s press, before its click [menu-823]', async (pointerType) => {
+		await render();
+		const outside = get('outside');
+
+		fire(outside, 'pointerdown', { pointerType, button: 0 });
+		fire(outside, 'mousedown');
+
+		expect(reasons(host.changes)).toEqual(OUTSIDE_PRESS);
+	});
+
+	it('closes as soon as an outside touch moves more than 10px [menu-837]', async () => {
+		await render();
+		const outside = get('outside');
+
+		startTouch(outside);
+		moveTouch(outside, 6);
+		expect(host.changes).toEqual([]);
+		moveTouch(outside, 12);
+
+		expect(reasons(host.changes)).toEqual(OUTSIDE_PRESS);
+	});
+
+	it.each([
+		{ name: 'closes', distance: 6, closes: true },
+		{ name: 'stays open', distance: 4, closes: false },
+	])('$name when an outside touch that moved $distance px ends [menu-838]', async ({ distance, closes }) => {
+		await render();
+		const outside = get('outside');
+
+		startTouch(outside);
+		const moved = moveTouch(outside, distance);
+		expect(host.changes).toEqual([]);
+		touch(outside, 'touchend', moved, true);
+
+		expect(host.changes).toHaveLength(closes ? 1 : 0);
+	});
+
+	it.each([6, 12])(
+		'ignores a touch that began before the popup reopened and moves %s px [menu-839]',
+		async (distance) => {
+			await render();
+			const outside = get('outside');
+			startTouch(outside);
+			host.open.set(false);
+			await until(fixture, () => find('popup') === null);
+			host.open.set(true);
+			await until(fixture, () => find('popup') !== null);
+			await settle(fixture);
+
+			const moved = moveTouch(outside, distance);
+			touch(outside, 'touchend', moved, true);
+			expect(host.changes).toEqual([]);
+
+			startTouch(outside);
+			moveTouch(outside, 12);
+			expect(reasons(host.changes)).toEqual(OUTSIDE_PRESS);
+		},
+	);
+
+	it('closes on the mouse event that follows an outside tap, not on its pointerdown [menu-840]', async () => {
+		await render();
+		const outside = get('outside');
+
+		fire(outside, 'pointerdown', { pointerType: 'touch', button: 0 });
+		const start = startTouch(outside);
+		expect(host.changes).toEqual([]);
+		touch(outside, 'touchend', start, true);
+		fire(outside, 'mousedown');
+
+		expect(reasons(host.changes)).toEqual(OUTSIDE_PRESS);
+	});
+
+	it.each([
+		{ name: 'closes', heldFor: 999, closes: true },
+		{ name: 'stays open', heldFor: 1000, closes: false },
+	])(
+		'$name on a mouse event $heldFor ms into an outside touch that has not ended [menu-841]',
+		async ({ heldFor, closes }) => {
+			await render();
+			const outside = get('outside');
+			vi.useFakeTimers();
+			try {
+				startTouch(outside);
+				vi.advanceTimersByTime(heldFor);
+				fire(outside, 'mousedown');
+			} finally {
+				vi.useRealTimers();
+			}
+
+			expect(host.changes).toHaveLength(closes ? 1 : 0);
+		},
+	);
+
+	it('stays open when a touch that starts inside the popup moves away [menu-842]', async () => {
+		await render();
+		const popup = get('popup');
+
+		startTouch(popup);
+		moveTouch(popup, 12);
+		expect(host.changes).toEqual([]);
+
+		clickMouse(get('outside'));
+		expect(reasons(host.changes)).toEqual(OUTSIDE_PRESS);
+	});
+});

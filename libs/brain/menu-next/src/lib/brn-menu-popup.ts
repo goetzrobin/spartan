@@ -1,15 +1,7 @@
-import {
-	Directive,
-	ElementRef,
-	HostAttributeToken,
-	type OnDestroy,
-	type Provider,
-	computed,
-	inject,
-	input,
-} from '@angular/core';
+import { Directive, ElementRef, type OnDestroy, type Provider, computed, inject, input } from '@angular/core';
 import {
 	BRN_POPOVER_PORTAL_OWNER,
+	type BrnInitialFocus,
 	BrnPopover,
 	BrnPopoverArrow,
 	BrnPopoverPopupBase,
@@ -21,6 +13,7 @@ import {
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 import { brnMenuControlIn } from './brn-menu-item';
+import { injectBrnMenuLabelledBy } from './brn-menu-label';
 import { BRN_MENU_KEY_RELAY, BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
 import { brnMenuTextEntryFocused } from './model/brn-menu-hover';
 import { brnMenuKeyAction } from './model/brn-menu-navigation';
@@ -32,12 +25,12 @@ import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 	providers: [provideBrnPopoverFamily('brnMenu')],
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
-		role: 'menu',
+		'[attr.role]': '_list() === null ? "menu" : "presentation"',
 		tabindex: '-1',
 		'[id]': '_popover.contentId()',
 		'[attr.dir]': '_menu.direction()',
-		'[attr.aria-labelledby]': '_labelledBy()',
-		'[attr.aria-orientation]': '_menu.orientation() === "horizontal" ? "horizontal" : null',
+		'[attr.aria-labelledby]': '_list() === null ? _labelledBy() : null',
+		'[attr.aria-orientation]': '_list() === null && _menu.orientation() === "horizontal" ? "horizontal" : null',
 		'[attr.data-orientation]': '_menu.orientation()',
 		'[attr.data-nested]': '_menu.parent === null ? null : ""',
 		'[attr.data-instant]': '_instant()',
@@ -49,6 +42,7 @@ import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 })
 export class BrnMenuPopup implements OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
+	public readonly initialFocus = input<BrnInitialFocus | undefined>(undefined);
 	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
 
 	protected readonly _menu = inject(BrnMenuStore);
@@ -61,20 +55,16 @@ export class BrnMenuPopup implements OnDestroy {
 		id: this.id,
 		instant: this._instant,
 		positionerClass: this.positionerClass,
-		initialFocus: null,
+		initialFocus: this.initialFocus,
 	});
 
-	private readonly _ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
-	private readonly _ownLabelledBy = inject(new HostAttributeToken('aria-labelledby'), { optional: true });
-
-	protected readonly _labelledBy = computed(() => {
-		if (this._ownLabelledBy !== null) return this._ownLabelledBy;
-		if (this._ownLabel !== null) return null;
-		const state = this._popover.api.state();
-		return state.kind === 'open' ? state.owner.trigger : null;
-	});
+	protected readonly _labelledBy = injectBrnMenuLabelledBy();
+	protected readonly _list = this._menu.list;
 
 	constructor() {
+		this._popover.behavior.use({
+			initialFocus: () => (this._menu.parent === null ? (this._list()?.element ?? this._element) : false),
+		});
 		this._menu.send({ type: 'popup-mounted', direction: this._menu.mountedDirection() });
 	}
 

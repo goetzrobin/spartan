@@ -1,6 +1,6 @@
 import type { BrnHighlightReason, BrnOpenHighlight } from '@spartan-ng/brain/core';
 
-export type BrnAutocompleteSettleCause = 'opened' | 'typed' | 'list' | 'listed' | 'joined' | 'ordered' | 'requeried';
+export type BrnAutocompleteSettleCause = 'opened' | 'typed' | 'held' | 'listed' | 'joined' | 'ordered' | 'requeried';
 
 export interface BrnAutocompleteSettle {
 	readonly cause: BrnAutocompleteSettleCause;
@@ -11,8 +11,8 @@ export interface BrnAutocompleteSettle {
 
 export type BrnAutocompleteMovedBy = 'user' | 'list';
 
-export const BRN_AUTOCOMPLETE_LIST_SETTLE: BrnAutocompleteSettle = {
-	cause: 'list',
+export const BRN_AUTOCOMPLETE_HELD_SETTLE: BrnAutocompleteSettle = {
+	cause: 'held',
 	opening: 'none',
 	clearedBy: 'none',
 	movedBy: 'user',
