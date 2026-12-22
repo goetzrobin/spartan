@@ -31,8 +31,10 @@ and the root.
   until the work of pull request 148 lands.
 - Recorded difference, a decision of the lead: ours counts only the strip that the scrollbar occupies. Base UI
   (`useDismiss.ts:440-474`) also takes these ordinary clicks for a scrollbar press: the border of a scrolling
-  element, `html` in a page scrolled on both axes, the first pixel column in RTL, one side of a two-sided
+  element, `html` in a page scrolled on both axes or locked with a stable gutter, the first pixel column in RTL, one side of a two-sided
   `scrollbar-gutter` and the resize handle. `brn-overlay-scrollbar.dom.spec.ts` has a test for each.
+- A click is judged by where its press began: Chromium sends a click for a press on content that is released over
+  a scrollbar. Not covered: a page scrollbar on the left, and a mirrored or rotated scroller in a shadow root.
 - A mousedown closes nothing while a finger is down for 1000 ms or longer. After the lift it closes at any
   length, because Base UI clears its touch state on `touchend` (`useDismiss.ts:704-705`).
 - Next: the policy of each component below, then gaps 4, 5 and 7, each with a design note to the lead first.
@@ -66,7 +68,8 @@ A component that names nothing gets sloppy for both (`utils/popups/interactions/
 
 ### Two points that were open, now closed
 
-- A touch drag on the backdrop of a nested overlay closes only that overlay, as a click does (`brnDraggedOutside`).
+- A touch drag on the backdrop of a nested overlay no longer reaches the overlay below it (`brnDraggedOutside`).
+  Without a policy it closed the lower overlay and now closes nothing; under "sloppy" it closes only the nested one.
 - An overlay that reopens during a touch is no longer part of it, whatever its policy is (Base UI:
   `useDismiss.ts:296-304`). This changed four cells of the press table on purpose: `overlay-registered` in the
   `touching` rows of idle, down, released and canceled, from `touch=t(a)` to `touch=t(-)`.
