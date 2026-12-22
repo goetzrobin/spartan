@@ -212,6 +212,15 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
       a controlled parent answers it, and none when the parent opened without a request;
     - a close that a controlled parent refuses is not announced. Base UI clears the combobox input on the close
       request (cbx-452).
+26. From the review of the last two pieces of pull request 205 (`pr-205-unreviewed-pieces-8953d4e70.txt`), no
+    blocker:
+    - 2.1, first: `hover-nested` in `leaving` is ignored for every `returnsTo`. For `following` (opened by
+      hover) it should cancel `hover-close` and go to `nested`; for the pinned returns it stays unchanged.
+      Order: hover card, focus leaves the trigger, then the pointer reaches an overlay open inside the card;
+      the card closes under the pointer. As before root-102, against the owner's rule. Test first;
+    - 1.1: a pen whose browser sends mousedown after the lift gets `release: 'pending'`. Take the release from
+      the pointer the trigger cell saw, not from the input type;
+    - 1.3: no select spec checks `release` (mouse, touch, key, label). Same unit as sel-374, for helper32.
 
 ## Gotchas
 
