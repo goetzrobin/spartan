@@ -1,0 +1,61 @@
+Range reviewed: 0a2aa0b6..f5c6459a. The text below is the reviewer's, unedited.
+
+explicit-state: changes needed
+
+Reviewed `git diff 0a2aa0b6 f5c6459a` at f5c6459a by reading only. No tests, lint or ratchet were run, as instructed.
+
+## Findings
+
+**1. `libs/brain/select-next/src/lib/brn-select-item.ts:134-138` with `libs/brain/select-next/src/lib/brn-select-release-dom.ts:3-15` (item 3, untrue events). Severity: blocker**
+
+- **Hidden state:** "whether the user's press has already produced its own click".
+- **What is untrue:** On an allowed drag release, the item dispatches a made-up `PointerEvent('click')` with `detail: 1` during `mouseup`. The select's own model handles this correctly with the explicit `awaiting-click` gesture. The shared overlay tree also listens for `click` on the document in the capture phase (`libs/brain/popover-next/src/lib/overlay-tree/brn-overlay-tree.ts:66-82`). It takes this event as the click that ends the user's press.
+- **Mechanism:** `clicked()` in `popover-next/src/lib/model/brn-overlay-press.ts` moves the pointer from `released` to `idle`. That drops the press's start `path` and `within`, but keeps `seen`. The browser then sends its real click for the same press, to the common ancestor of the trigger and the item (usually `body`). At that point:
+  - `path()` is null and `within` is empty;
+  - a popover or dialog that was open before the press is still in `seen`;
+  - `brnClickedOutside` therefore reports that parent as pressed outside.
+- **Effect:** With a select inside an open popover or dialog, dragging from the trigger to an item and releasing closes the parent. Before this change the parent stayed open, because the start path was still held.
+- **How sure:** The state transitions are confirmed by reading the code. I did not reproduce it in a browser.
+  - A `multiple` select stays open after the release, so its item is still in the document and the browser's click should follow.
+  - A single select depends on whether its item is still connected when the browser computes the click target.
+  - A select with no open overlay around it is not affected, because it is not in `seen`.
+- **Why the tests miss it:** `brn-select-in-popover.spec.ts` drags inside a popover, but its `release()` sends no click afterwards, and it releases on the selected item inside the guard. `brn-select-drag-click.spec.ts` has no parent overlay.
+- **Explicit form:** engine change needed. The overlay press model should tell a click dispatched by a component from the click that ends the press. One way is a separate event for it that leaves `released` in place. Another is to keep `released` until `press-end-elapsed`. Add a test that drags in a `multiple` select inside a popover and then sends a click to `document.body`.
+
+**2. `libs/brain/select-next/src/lib/model/brn-select-model.ts:30`, `brn-select-press.ts:193` (item 2). Severity: note**
+
+- **Hidden state:** the pointer type of the requested click, encoded in the request names `'mouse-click' | 'pen-click'`. The directive decodes it with two `if`s.
+- **Explicit form:** one request kind that carries `pointerType: BrnPointerType`, so the shared type is used and a new pointer type cannot be missed. Behaviour is correct today.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. `awaiting-click` and the closing highlight are model fields (`brn-select-gesture.ts:14-19`, `brn-select-fields.ts:61`), and `BrnSelectGovernor` has only `readonly` members and stores nothing. The new `signal()` calls are in spec hosts only.
+2. **Re-derived modes:** one note, finding 2. The form control now names its kind of change (`brn-form-control-settings.ts:7-13`) and value source (`brn-form-control-source.ts:13-34`) instead of deriving them from the event type.
+3. **Untrue events:** finding 1. No event is sent to another component's popover; `item-press` still goes to the select's own popover (`brn-select-item.ts:146`).
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. `Record<Row, Record<ColumnName, string>>` forces every pair for the new rows `open/awaiting-click` and `open/pen-over`. There is no new `default:` branch and no optional field on a state type.
+6. **Coordination outside a model:** none found in new code. Finding 1 is an existing coordinator, the overlay tree, being given a misleading event.
+7. **Ratchet:** none found. `tools/` is unchanged in the range, so no baseline or allowlist moved. A grep of the added lines found no `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `as unknown as`, `linkedSignal` or `effect`. `libs/brain/select/parity/baseline.json` went from 559 to 578 `done`, which matches the 19 traces added in `PARITY.md`. I did not run `pnpm ratchet`.
+
+## Outside the checklist
+
+**Code**
+
+- Finding 1 is also an ordinary correctness bug. I found no other one in the changed code.
+- The form control refactor relays the same values, sources and command order as before for every event I compared. Confirmed by reading both versions.
+
+**`libs/cli/src/generators/healthcheck/migrations/select-1x.json`**
+
+Fix these in the JSON, then regenerate `migrating-to-2.data.ts`.
+
+1. **Missing row: a removed selected item now resets the value. Confirmed.** When the selected item leaves a list that still has items, 2.0 changes the value to the initial value or to null, and drops it from a multiple value (`brnSelectOrphanRepair` in `model/brn-select-selection.ts`, run from `brnSelectItemsSettled`). It writes this to the form and emits `valueChange`. 1.x never did this. A list that is filtered or reloaded can lose the user's value without a warning. This needs a `notice` row and is the most serious gap in the map.
+2. **`value-change` (line 381): wrong. Confirmed.** It says `valueChange` emits "for the picks of the user only". The reset above emits it too, with no user action.
+3. **`item-to-string` (line 342): marked `script` but not mechanical. Confirmed.** The step says to also set `label` "where the content of an item does not start with that text", which someone has to judge. Make it `agent`, or keep the rename as `script` and move the label advice out; the `item` row already covers it.
+   - The row also omits a change for multiple selects. In 1.x, `brnSelectValue` passed the whole array to `itemToString`. 2.0 calls `itemToStringLabel` once per value and joins the results with `, `. A function that formats the array itself loses its format.
+4. **`close-on-outside` (line 459): the step is wrong for `true`. Confirmed.** It tells every user of `closeOnOutsidePointerEvents` to cancel outside presses. That is only right for `false`. `true` was the 1.x popover default, and following the step there stops the select from closing on an outside press. Say: remove it when true; cancel when false. A bound value needs the condition.
+5. **`helm-trigger-element` (line 71, `script`): incomplete. Confirmed.** The rewrite adds `<hlm-select-trigger-icon />`, but the step does not say to import `HlmSelectTriggerIcon`. A component that imports `HlmSelectTrigger` on its own, not through `HlmSelectImports`, will not compile. "Keep `size` and `class`" also leaves open what happens to other attributes, such as `aria-invalid`.
+6. **`value-template`, `values-template`, `helm-values-content` (lines 289, 300, 311): missing import. Confirmed.** The helm steps use `<brn-select-value>`, but `HlmSelectImports` does not include `BrnSelectValue`. The branch's own helm spec imports it separately. Add that to the steps.
+7. **`multiple-root` (line 49): confusing note. Confirmed.** It says `selected.value()` is a list, "but a value that you or a form set to null stays null until the first change". For a multiple select `selected.value()` is always a list, also for null (`brn-select-value.ts`, `brnSelectValues`), as the `values-template` row says. The exception is true only of the bound or form value, so name that.
+8. **`helm-portal-context`, `helm-portal-class` (lines 138, 148): brain is not covered. Confirmed.** Both are `lib: helm`, but 1.x `brnPopoverContent` takes `context` and `class` for brain users too. `content-element` (line 128, `script`) renames that directive to `brnSelectPortal`, which takes `brnSelectPortalContext` and has no `class` input. A mechanical rename leaves those bindings broken.
+
+The other `script` rows look mechanical against the 1.x and 2.0 sources: `multiple-root`, `brain-popover-attribute`, `helm-trigger-button-id`, `helm-portal-context`, `helm-show-scroll`, the four scroll-button rows, `helm-value-attribute`, `attr-data-state` and `var-select-width`. `content-element` is mechanical only when `*brnPopoverContent` has no `context` or `class`.
