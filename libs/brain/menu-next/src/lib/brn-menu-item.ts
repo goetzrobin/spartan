@@ -245,15 +245,9 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 				brnMenuReachable(this._focusability(), 'pointer'),
 		});
 		if (moved.pointer === 'focus') this.element.focus({ preventScroll: true });
-		if (moved.pointer === 'highlight') {
-			const hovered = {
-				type: 'item-hovered',
-				key: this.ref,
-				pointerType: brnPointerTypeOf(event),
-				moved: true,
-			} as const;
-			this.menu.send({ type: 'filter', event: hovered }, event);
-		}
+		if (moved.pointer !== 'highlight') return;
+		const pointerType = brnPointerTypeOf(event);
+		this.menu.send({ type: 'filter', event: { type: 'item-hovered', key: this.ref, pointerType, moved: true } }, event);
 	}
 
 	private _textEntryFocused(): boolean {

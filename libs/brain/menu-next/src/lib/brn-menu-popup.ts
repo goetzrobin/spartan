@@ -8,6 +8,7 @@ import {
 	computed,
 	inject,
 	input,
+	isDevMode,
 } from '@angular/core';
 import {
 	BRN_POPOVER_PORTAL_OWNER,
@@ -28,6 +29,11 @@ import { BRN_MENU_KEY_RELAY, BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-st
 import { brnMenuTextEntryFocused } from './model/brn-menu-hover';
 import { brnMenuKeyAction } from './model/brn-menu-navigation';
 import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
+
+const BRN_MENU_FILTER_WITHOUT_INPUT =
+	'BrnMenu: a menu with brnMenuFilter opened without a brnMenuInput. ' +
+	'Its items are filtered by what is typed there, and the input keeps the focus while they are highlighted. ' +
+	'Fix: add `<input brnMenuInput>` to its popup, or remove `brnMenuFilter`.';
 
 @Directive({
 	selector: '[brnMenuPopup]',
@@ -89,6 +95,7 @@ export class BrnMenuPopup implements OnDestroy {
 		const destroyRef = inject(DestroyRef);
 		afterNextRender({
 			read: () => {
+				if (isDevMode() && this._menu.input() === null) console.warn(BRN_MENU_FILTER_WITHOUT_INPUT);
 				const observer = new MutationObserver(() => {
 					this._menu.send({ type: 'content-mutated' });
 				});

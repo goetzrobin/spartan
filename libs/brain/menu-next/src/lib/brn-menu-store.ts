@@ -86,7 +86,7 @@ export {
 
 type Item = BrnMenuItemRef;
 type State = BrnMenuState<Item, BrnMenuInputRef>;
-type Event = BrnMenuEvent<Item, BrnMenuInputRef>;
+type MenuEvent = BrnMenuEvent<Item, BrnMenuInputRef>;
 
 @Injectable()
 export class BrnMenuStore {
@@ -125,7 +125,7 @@ export class BrnMenuStore {
 			this.send(event);
 		},
 	};
-	private readonly _program = brnProgram<State, Event, BrnMenuCommand<Item>, BrnMenuResult>({
+	private readonly _program = brnProgram<State, MenuEvent, BrnMenuCommand<Item>, BrnMenuResult>({
 		initial: brnInitialMenuState(
 			this.filter === null ? brnMenuRovingFocus() : brnMenuVirtualFocus(untracked(this.filter.matching)),
 		),
@@ -165,7 +165,7 @@ export class BrnMenuStore {
 		});
 	}
 
-	public send(event: Event, cause: globalThis.Event | null = null): BrnMenuResult {
+	public send(event: MenuEvent, cause: Event | null = null): BrnMenuResult {
 		const before = untracked(this.highlighted);
 		const outcome = this._program.send(event);
 		const after = untracked(this.highlighted);
@@ -215,10 +215,6 @@ export class BrnMenuStore {
 
 	public orientation(): BrnMenuOrientation {
 		return this._options.orientation();
-	}
-
-	public loopsFocus(): boolean {
-		return this._options.loopFocus();
 	}
 
 	public disabled(): boolean {
