@@ -10,9 +10,11 @@ Two options, both off for every library today.
 
 ## A change the owner has not answered
 
-`ownerAnswer` on the ready state is `settled`, or `awaited` with the emitted `value` and the value the owner had `given` until then. It starts when a controlled value (`owner: input`) or a governor still gives the old value after a change. It ends when the owner gives a value, or with `owner-render-passed` after one render, because a parent that refuses a change sends nothing. Only the runner that executed `await-owner-render` sends that event.
+`ownerAnswer` on the ready state is `settled`, or `awaited` with the `id` and the `value` of the emitted change. It starts when a controlled value (`owner: input`) still has the old value after a change. It ends when the owner gives a value, or with `owner-render-passed` after one render, because a parent that refuses a change sends nothing. Only the runner that executed `await-owner-render` sends that event, with the id of the change it waited for; a late one for an older change is ignored.
 
-`'reported'` and `'refused'` compare a proposal with the awaited value. A way back is emitted, and the same change is not emitted twice.
+`'reported'` and `'refused'` compare a proposal with the awaited value. A way back is emitted. The same change is not emitted twice, and the repeated proposal settles as taken, because the change it asks for was emitted.
+
+A governed control (a checkbox in a group, a toggle in a toggle group) never waits: it compares with the value its governor gives. The control of the group keeps the answer, because only the group knows its whole value.
 
 **Limit for controlled inputs.** Apply a change before the next render. A parent that applies it later, for example after a request, still gives the old value: a proposal back to that value in the meantime counts as equal and is not emitted. The test "compares with the old value when the parent applies a change after the render" shows it.
 
