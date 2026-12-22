@@ -1,6 +1,5 @@
 import { brnSliderAsked } from './brn-slider-ask';
 import type {
-	BrnSliderCommand,
 	BrnSliderContext,
 	BrnSliderEvent,
 	BrnSliderGesture,
@@ -25,7 +24,20 @@ type Dragged = Extract<BrnSliderPressInput, { readonly kind: 'touch-dragged' }>;
 type Touching<Cause> = Extract<BrnSliderEvent<Cause>, { readonly type: 'control-touched' }>;
 type TouchMoving<Cause> = Extract<BrnSliderEvent<Cause>, { readonly type: 'touch-moved' }>;
 
-const MOVES_BEFORE_DRAG = 2;
+function afterMove(input: Started): Started | Dragged {
+	const { identifier, moves } = input;
+	switch (moves) {
+		case 0: {
+			return { ...input, moves: 1 };
+		}
+		case 1: {
+			return { ...input, moves: 2 };
+		}
+		case 2: {
+			return { kind: 'touch-dragged', identifier };
+		}
+	}
+}
 
 function trackedBy(state: Live, identifier: number): Pressed | null {
 	const gesture = state.gesture;
@@ -34,20 +46,20 @@ function trackedBy(state: Live, identifier: number): Pressed | null {
 
 function touchStarted<Cause>(state: Live, event: Touching<Cause>, context: BrnSliderContext): BrnSliderStep<Cause> {
 	const { identifier } = event;
-	const started = brnSliderStarted(state, event, { kind: 'touch-started', identifier, moves: 0 }, context);
+	const contact = { ...event, pressedThumb: null };
+	const started = brnSliderStarted(state, contact, { kind: 'touch-started', identifier, moves: 0 }, context);
 	if (started === null) return brnSliderIgnored(state);
 	const { gesture, result } = started;
 	const prior = brnSliderEnded(state, event.cause, context);
-	const watch: readonly BrnSliderCommand<Cause>[] =
-		brnSliderFingerOf(state.gesture) === identifier ? [] : [{ type: 'watch-touch', identifier }];
-	const asked = brnSliderAsked({ ...prior.state, gesture }, { ...result, reason: 'track-press' }, event.cause, context);
+	const pressed: Live = { ...prior.state, presses: gesture.press, gesture };
+	const asked = brnSliderAsked(pressed, { ...result, reason: 'track-press' }, event.cause, context);
 	return {
 		state: asked.state,
 		commands: [
 			...prior.commands,
 			{ type: 'focus-thumb', index: result.thumbIndex, visible: false },
 			...asked.commands,
-			...watch,
+			{ type: 'watch-touch', identifier, press: gesture.press },
 		],
 		result: BRN_SLIDER_ACCEPTED,
 	};
@@ -65,7 +77,7 @@ export function brnSliderTouched<Cause>(
 	const input = { kind: 'touch-tracked', pointerId: gesture.input.pointerId, identifier } as const;
 	return {
 		state: { ...state, gesture: { ...gesture, input } },
-		commands: [{ type: 'watch-touch', identifier }],
+		commands: [{ type: 'watch-touch', identifier, press: gesture.press }],
 		result: BRN_SLIDER_ACCEPTED,
 	};
 }
@@ -77,13 +89,10 @@ function startedMoved<Cause>(
 	event: TouchMoving<Cause>,
 	context: BrnSliderContext,
 ): BrnSliderStep<Cause> {
-	const moves = input.moves + 1;
 	const drag = brnSliderDragOf(gesture, event, context);
-	const next: Started | Dragged =
-		drag.kind === 'dragged' && moves > MOVES_BEFORE_DRAG
-			? { kind: 'touch-dragged', identifier: input.identifier }
-			: { ...input, moves };
-	const counted: Live = { ...state, gesture: { ...gesture, input: next } };
+	const next = afterMove(input);
+	const found = drag.kind === 'dragged' || next.kind === 'touch-started';
+	const counted: Live = { ...state, gesture: { ...gesture, input: found ? next : input } };
 	return { ...brnSliderDragged(counted, drag, event.cause, context), result: BRN_SLIDER_ACCEPTED };
 }
 

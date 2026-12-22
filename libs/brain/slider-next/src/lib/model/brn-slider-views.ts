@@ -8,7 +8,6 @@ import {
 	type BrnSliderThumbEntry,
 } from './brn-slider-model';
 import { brnSliderPercent, type BrnSliderNumericValue } from './brn-slider-numbers';
-import { brnSliderFingerOf, brnSliderPointerOf } from './brn-slider-press-input';
 
 export type BrnSliderStyle = Readonly<Record<string, string | null>>;
 
@@ -118,12 +117,8 @@ export function brnSliderDragging(gesture: BrnSliderGesture): boolean {
 	return gesture.kind === 'pressed' && gesture.input.kind !== 'touch-started';
 }
 
-export function brnSliderPressedBy(state: BrnSliderState, pointerId: number): boolean {
-	return state.kind === 'live' && brnSliderPointerOf(state.gesture) === pointerId;
-}
-
-export function brnSliderTouchedBy(state: BrnSliderState, identifier: number): boolean {
-	return state.kind === 'live' && brnSliderFingerOf(state.gesture) === identifier;
+export function brnSliderIsPress(state: BrnSliderState, press: number): boolean {
+	return state.kind === 'live' && state.gesture.kind === 'pressed' && state.gesture.press === press;
 }
 
 export function brnSliderDefaultValueText(

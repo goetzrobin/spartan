@@ -99,6 +99,7 @@ export function brnSliderStarted(
 	if (thumbIndex === NONE) return null;
 	const gesture: Pressed = {
 		kind: 'pressed',
+		press: state.presses + 1,
 		thumbIndex,
 		grabOffset: contact.pressedThumb?.offset ?? null,
 		insetSize: insetOf(state, thumbIndex, context),
@@ -126,11 +127,7 @@ export function brnSliderPressed<Cause>(
 			? { type: 'prevent-default', cause: event.cause }
 			: { type: 'focus-thumb', index: result.thumbIndex, visible: false };
 	const prior = brnSliderEnded(state, event.cause, context);
-	const pressed: Live = { ...prior.state, gesture };
-	const watched = brnSliderPointerOf(state.gesture) === event.pointerId;
-	const watch: readonly BrnSliderCommand<Cause>[] = watched
-		? []
-		: [{ type: 'watch-pointer', pointerId: event.pointerId }];
+	const pressed: Live = { ...prior.state, presses: gesture.press, gesture };
 	const asked =
 		gesture.grabOffset === null
 			? brnSliderAsked(pressed, { ...result, reason: 'track-press' }, event.cause, context)
@@ -142,7 +139,7 @@ export function brnSliderPressed<Cause>(
 			focus,
 			...asked.commands,
 			{ type: 'capture-pointer', pointerId: event.pointerId },
-			...watch,
+			{ type: 'watch-pointer', press: gesture.press },
 		],
 		result: BRN_SLIDER_ACCEPTED,
 	};

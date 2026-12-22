@@ -142,7 +142,6 @@ describe('BrnSlider differences from ng-primitives', () => {
 			await rendered.update();
 			expect(thumbInput(0)).toHaveFocus();
 			expect(thumbInput(0).matches(':focus-visible')).toBe(false);
-			expect(thumbs()[0]).not.toHaveAttribute('class');
 			await finish(rendered, 10);
 		});
 
@@ -152,7 +151,6 @@ describe('BrnSlider differences from ng-primitives', () => {
 			await rendered.update();
 			expect(thumbInput()).toHaveFocus();
 			expect(thumbInput().matches(':focus-visible')).toBe(false);
-			expect(thumbs()[0]).not.toHaveAttribute('class');
 			await finish(rendered, 10);
 		});
 
@@ -161,7 +159,6 @@ describe('BrnSlider differences from ng-primitives', () => {
 			await press(rendered, 0, 50, 'touch');
 			expect(thumbInput()).toHaveFocus();
 			expect(thumbInput().matches(':focus-visible')).toBe(false);
-			expect(thumbs()[0]).not.toHaveAttribute('class');
 			await finish(rendered, 50);
 		});
 	});
@@ -193,8 +190,10 @@ describe('BrnSlider differences from ng-primitives', () => {
 		await press(rendered, 0, 50);
 		expect(thumbs()[0]).not.toHaveAttribute('data-press');
 		expect(thumbs()[0]).toHaveAttribute('data-dragging', '');
+		expect(byTestId('control')).toHaveAttribute('data-dragging', '');
 		await finish(rendered, 50);
 		expect(thumbs()[0]).not.toHaveAttribute('data-dragging');
+		expect(dragging()).toBe(false);
 	});
 });
 

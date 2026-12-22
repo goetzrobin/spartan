@@ -30,17 +30,20 @@ export interface BrnSliderThumbEntry {
 	readonly size: BrnSliderSize | null;
 }
 
+export type BrnSliderTouchMoves = 0 | 1 | 2;
+
 export type BrnSliderPressInput =
 	| { readonly kind: 'pointer'; readonly pointerId: number }
 	| { readonly kind: 'touch-pending'; readonly pointerId: number }
 	| { readonly kind: 'touch-tracked'; readonly pointerId: number; readonly identifier: number }
-	| { readonly kind: 'touch-started'; readonly identifier: number; readonly moves: number }
+	| { readonly kind: 'touch-started'; readonly identifier: number; readonly moves: BrnSliderTouchMoves }
 	| { readonly kind: 'touch-dragged'; readonly identifier: number };
 
 export type BrnSliderGesture =
 	| { readonly kind: 'idle' }
 	| {
 			readonly kind: 'pressed';
+			readonly press: number;
 			readonly thumbIndex: number;
 			readonly grabOffset: BrnPx | null;
 			readonly insetSize: BrnPx | null;
@@ -61,6 +64,7 @@ export type BrnSliderState =
 			readonly active: number | null;
 			readonly lastUsed: number | null;
 			readonly gesture: BrnSliderGesture;
+			readonly presses: number;
 			readonly asks: number;
 			readonly ask: BrnSliderAsk;
 	  }
@@ -165,8 +169,8 @@ export type BrnSliderCommand<Cause> =
 	| { readonly type: 'prevent-default'; readonly cause: Cause }
 	| { readonly type: 'stop-propagation'; readonly cause: Cause }
 	| { readonly type: 'capture-pointer'; readonly pointerId: number }
-	| { readonly type: 'watch-pointer'; readonly pointerId: number }
-	| { readonly type: 'watch-touch'; readonly identifier: number }
+	| { readonly type: 'watch-pointer'; readonly press: number }
+	| { readonly type: 'watch-touch'; readonly identifier: number; readonly press: number }
 	| { readonly type: 'release-pointer'; readonly pointerId: number };
 
 export type BrnSliderDecision = BrnDecision;
@@ -210,6 +214,7 @@ export const BRN_SLIDER_INITIAL: BrnSliderState = {
 	active: null,
 	lastUsed: null,
 	gesture: BRN_SLIDER_IDLE,
+	presses: 0,
 	asks: 0,
 	ask: BRN_SLIDER_QUIET,
 };

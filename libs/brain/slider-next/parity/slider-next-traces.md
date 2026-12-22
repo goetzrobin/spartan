@@ -28,16 +28,18 @@ the aria attributes.
 
 `src/lib/model/`: the state is `live` (the thumbs in DOM order with their measured width and height, the control's, whether a
 label part is rendered and its custom id, the active and the last used thumb, the gesture and the open question) or `destroyed`. The gesture is `idle` or
-`pressed` (pointer id, thumb index, grab offset, inset size, the values at the press, the last applied value and its
-reason). The question is `quiet` or `asking` (the proposal that `valueChangeDetails` announced and whether it was
+`pressed` (its number, the press input, thumb index, grab offset, inset size, the values at the press, the last applied value and its
+reason). The press input owns the ids: `pointer` and `touch-pending` have the pointer, `touch-tracked` the pointer and
+the finger, `touch-started` (with the count of its moves, 0 to 2) and `touch-dragged` the finger of a touch that no
+accepted `pointerdown` came before. The question is `quiet` or `asking` (the proposal that `valueChangeDetails` announced and whether it was
 canceled). The value itself is the form control's, passed in the context, so no fact is stored twice. Events are what the
-directives observe (`control-pressed`, `pointer-moved`, `pointer-released`, `pointer-cancelled`, `thumb-key-pressed`,
+directives observe (`control-pressed`, `pointer-moved`, `pointer-released`, `pointer-cancelled`, `control-touched`, `touch-moved`, `touch-ended`, `thumb-key-pressed`,
 `thumb-input-changed`, `thumb-focused`, `thumb-blurred`, `thumb-disabled-changed`, `thumb-registered`,
 `thumb-unregistered`, `thumb-resized`, `control-resized`, `label-registered`, `label-unregistered`, `label-clicked`,
 `disabled-changed` (the form control's disabled relay: the slider root is its governor), `change-cancelled`,
 `change-answered`, `change-settled`, `destroyed`); `BrnSliderOutsideEvent` is `never`. Commands ask
 before a change, propose a change to the form control,
-commit, focus, refocus or blur a thumb, release the field focus, capture or release the pointer, watch the pressed pointer on the document (listeners that end with the gesture), and prevent a default or stop
+commit, focus, refocus or blur a thumb, release the field focus, capture or release the pointer, watch the pressed pointer or finger on the document (each listener carries the number of its press and is deaf once another press or none is running), and prevent a default or stop
 a propagation. `model/brn-slider-transition-table.spec.ts` has one outcome for every state and event pair, and
 `model/brn-slider-numbers.spec.ts` ports Base UI's rounding, push and collision helper tests.
 
@@ -86,11 +88,11 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    control.
 10. `sld-10` **degrades safely when a custom render function drops the control ref** (react-only: render function and ref)
 11. `sld-11` **handles touch interactions that originate on a text node** (browser; covered)
-    control. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
-    touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
+    control. Upstream fires `touchstart` / `touchmove` / `touchend`; the port fires the same
+    gesture as the pointer events with `pointerType: 'touch'` that browsers send first.
 12. `sld-12` **ignores touch interactions when no thumbs are composed** (browser; covered)
-    control. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
-    touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
+    control. Upstream fires `touchstart` / `touchmove` / `touchend`; the port fires the same
+    gesture as the pointer events with `pointerType: 'touch'` that browsers send first.
 13. `sld-13` **ignores %s from another finger during a touch drag** (browser; covered)
     control.
 14. `sld-14` **ends a cancelled %s drag after disabling and re-enabling during a touch drag** (browser; covered)
@@ -169,8 +171,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 5. `sld-42` **does not drag a thumb disabled via the `disabled` prop** (browser; covered)
    root.
 6. `sld-43` **does not drag a disabled thumb with touch events** (browser; covered)
-   root. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
-   touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
+   root. Upstream fires `touchstart` / `touchmove` / `touchend`; the port fires the same
+   gesture as the pointer events with `pointerType: 'touch'` that browsers send first.
 7. `sld-44` **does not change a single disabled thumb when pressing the track** (browser; covered)
    root.
 8. `sld-45` **does not select a disabled thumb when pressing the track** (browser; covered)
@@ -238,7 +240,7 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 4. `sld-65` **keeps tracking a touch drag with touch listeners after the browser cancels the pointer** (browser; covered)
    touch, see sld-16 (root/SliderRoot.test.tsx:960).
 5. `sld-66` **handles a touch press normally after a cancelled %s gesture** (browser; covered)
-   commit. The second press is not prevented: upstream prevents it only to reach its touch-event path, which slider-next does not have (pointer events only).
+   commit. The second press is not prevented: upstream prevents it only to reach its touch-event path, which the port does not need: a press that is not prevented starts the same gesture.
 6. `sld-67` **does not change the value on a %s tap on the thumb** (browser; covered)
    commit.
 7. `sld-68` **array value** (browser; covered)
@@ -265,22 +267,22 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 1. `sld-77` **should call handlers** (browser; covered)
    commit. Upstream also asserts `activeThumbIndex` on the change details; the shared form-control details have no such property (see sld-92).
 2. `sld-78` **should support touch events** (browser; covered)
-   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
-   touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
+   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the port fires the same
+   gesture as the pointer events with `pointerType: 'touch'` that browsers send first.
 3. `sld-79` **should only listen to changes from the same touchpoint** (browser; covered)
-   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
-   touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
+   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the port fires the same
+   gesture as the pointer events with `pointerType: 'touch'` that browsers send first.
 4. `sld-80` **does not call onValueCommitted on outside taps after a touch interaction** (browser; covered)
-   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
-   touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
+   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the port fires the same
+   gesture as the pointer events with `pointerType: 'touch'` that browsers send first.
 5. `sld-81` **removes the document touchend listener after a touch interaction** (browser; covered)
    commit. Ours listens to pointer events, also for touch: the document `pointerup` listener added at the press is removed
    (its abort signal fires) when the gesture ends.
 6. `sld-82` **should hedge against a dropped mouseup event** (browser; covered)
    commit.
 7. `sld-83` **should focus the slider when touching** (browser; covered)
-   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the slider listens to pointer events only (browsers fire them for
-   touch too), so the port fires the same gesture as pointer events with `pointerType: 'touch'`.
+   commit. Upstream fires `touchstart` / `touchmove` / `touchend`; the port fires the same
+   gesture as the pointer events with `pointerType: 'touch'` that browsers send first.
 8. `sld-84` **should focus the slider when dragging** (browser; covered)
    commit.
 9. `sld-85` **should not override the event.target on touch events** (react-only: React synthetic events)
@@ -294,6 +296,7 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    A refused `pointerdown` (prevented by the consumer) leaves the touch to start the gesture too, also as in Base UI
    (control/SliderControl.tsx:445 returns before it marks the pointer gesture). A second `touchstart` ends the gesture
    that is running, commits it and starts over, so a lost `touchend` cannot leave the slider pressed.
+   Difference: Base UI starts over without a commit (control/SliderControl.tsx:195), as in ng-sld-12.
 2. `sld-88` **should apply data-dragging for dragging modality** (browser; covered)
    touch. See sld-87. Fails when the slider ignores such a touch, and when the third move does not start the drag.
 
@@ -1196,7 +1199,7 @@ We have no `dragStart` or `dragEnd` outputs.
 5. `ng-sld-5` **a value set from outside through a reactive form moves the thumb** (browser; covered)
    1.x.
 6. `ng-sld-6` **each thumb without a label is named by its position** (browser; covered)
-   Recorded difference. 1.x writes an aria-label by position. Ours writes Base UI's `aria-valuetext`, "<value> start
+   Recorded difference (Base UI wins). 1.x writes an aria-label by position. Ours writes Base UI's `aria-valuetext`, "<value> start
    range" / "end range" (sld-36; migration slider-1x:positional-labels). Fails without the positional value text.
 7. `ng-sld-7` **the slider is aria-invalid when its form control is invalid** (browser; covered)
    1.x.
@@ -1207,7 +1210,7 @@ We have no `dragStart` or `dragEnd` outputs.
 10. `ng-sld-10` **inverted fills from the other end** (browser; gap)
     open. A 1.x feature Base UI does not have (migration slider-1x:inverted). Owner decides.
 11. `ng-sld-11` **ticks are rendered when showTicks is set** (browser; covered)
-    Recorded difference. 1.x renders the ticks. Base UI has no tick part, its docs render the marks in the app
+    Recorded difference (Base UI wins). 1.x renders the ticks. Base UI has no tick part, its docs render the marks in the app
     (docs, slider/page.mdx:107), and so does ours (migration slider-1x:ticks). Fails when the control renders an
     element of its own.
 12. `ng-sld-12` **a second press during a drag commits the first drag and releases its pointer** (browser; covered)

@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { fireEvent } from '@testing-library/angular';
 import { cdp } from 'vitest/browser';
 import { renderSlider } from './brn-slider-host.test';
-import { byTestId, pointer, thumbInput, x } from './brn-slider-testing.test';
+import { byTestId, pointer, thumbInput, thumbs, x } from './brn-slider-testing.test';
 
 function touchEvent(type: string, target: EventTarget, identifier: number, at: { x: number; y: number }): void {
 	const touch = new Touch({ identifier, target, clientX: at.x, clientY: at.y });
@@ -144,6 +144,37 @@ describe('BrnSlider touch fallbacks (Base UI)', () => {
 			expect(control).not.toHaveAttribute('data-dragging');
 			touchEvent('touchend', document.body, identifier, x(70));
 			expect(host.commits).toEqual([20, 70]);
+		});
+
+		it.each(['mouse', 'touch'])(
+			'counts each move once when a %s press ended without the listeners seeing it',
+			async (first) => {
+				const { host, update } = await renderSlider((h) => h.defaultValue.set(90));
+				const control = byTestId('control');
+				if (first === 'mouse') pointer('pointerdown', control, x(20), { pointerId: 1 });
+				if (first === 'touch') touchEvent('touchstart', control, 1, x(20));
+				host.disabled.set(true);
+				await update();
+				host.disabled.set(false);
+				await update();
+				host.cancelWhen.set(() => true);
+				host.details.length = 0;
+
+				if (first === 'mouse') pointer('pointerdown', control, x(30), { pointerId: 1 });
+				if (first === 'touch') touchEvent('touchstart', control, 1, x(30));
+				if (first === 'mouse') pointer('pointermove', document.body, x(40), { pointerId: 1 });
+				if (first === 'touch') touchEvent('touchmove', document.body, 1, x(40));
+				expect(host.details.map(({ value }) => value)).toEqual([30, 40]);
+				if (first === 'mouse') pointer('pointerup', document.body, x(40), { pointerId: 1, buttons: 0 });
+				if (first === 'touch') touchEvent('touchend', document.body, 1, x(40));
+			},
+		);
+
+		it('moves the value to the finger when the touch lands on a thumb', async () => {
+			const { host } = await renderSlider((h) => h.defaultValue.set(50));
+			touchEvent('touchstart', thumbs()[0] ?? document.body, 1, x(52));
+			expect(host.changes).toEqual([52]);
+			touchEvent('touchend', document.body, 1, x(52));
 		});
 
 		it('starts on the touch that follows a prevented pointerdown', async () => {

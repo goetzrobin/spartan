@@ -30,13 +30,13 @@ describe('the third move of a touch', () => {
 	it('does not start the drag when the pressed value is gone', () => {
 		expect(gestureOf(movedOnce(beforeTheDrag, { value: [], values: [] }))).toMatchObject({
 			applied: null,
-			input: { kind: 'touch-started', identifier: 3, moves: 3 },
+			input: { kind: 'touch-started', identifier: 3, moves: 2 },
 		});
 	});
 
 	it('does not start the drag when the thumbs would come too close, and starts it on the next free move', () => {
 		const held = movedOnce(beforeTheDrag, { collision: 'none', values: [20, 60, 61], minStepsBetweenValues: 5 });
-		expect(gestureOf(held)).toMatchObject({ input: { kind: 'touch-started', identifier: 3, moves: 3 } });
+		expect(gestureOf(held)).toMatchObject({ input: { kind: 'touch-started', identifier: 3, moves: 2 } });
 		expect(gestureOf(movedOnce(held, {}))).toMatchObject({ input: { kind: 'touch-dragged', identifier: 3 } });
 	});
 

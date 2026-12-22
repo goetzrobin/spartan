@@ -14,10 +14,10 @@ import {
 } from './model/brn-slider-model';
 import type { BrnSliderNumericValue } from './model/brn-slider-numbers';
 import { nextBrnSliderState } from './model/brn-slider-steps';
-import { brnSliderPressedBy, brnSliderTouchedBy } from './model/brn-slider-views';
+import { brnSliderIsPress } from './model/brn-slider-views';
 
 export interface BrnSliderProgramSource {
-	readonly watch: Omit<BrnSliderWatchTarget, 'pressedBy' | 'send'>;
+	readonly watch: Omit<BrnSliderWatchTarget, 'isPress' | 'send'>;
 	context(): BrnSliderContext;
 	runner(): Omit<BrnSliderRunnerContext, 'send' | 'watchPointer' | 'watchTouch'>;
 }
@@ -37,16 +37,15 @@ export function brnSliderProgram(
 			const send = (event: BrnSliderEvent<Event>) => {
 				program.send(event);
 			};
-			const pressedBy = (pointerId: number) => brnSliderPressedBy(untracked(program.state), pointerId);
+			const isPress = (press: number) => brnSliderIsPress(untracked(program.state), press);
 			brnRunSliderCommand(command, {
 				...source.runner(),
 				send,
-				watchPointer: (pointerId) => {
-					brnSliderWatchPointer({ ...source.watch, pressedBy, send }, pointerId);
+				watchPointer: (press) => {
+					brnSliderWatchPointer({ ...source.watch, isPress, send }, press);
 				},
-				watchTouch: (identifier) => {
-					const touchedBy = (id: number) => brnSliderTouchedBy(untracked(program.state), id);
-					brnSliderWatchTouch({ ...source.watch, touchedBy, send }, identifier);
+				watchTouch: (identifier, press) => {
+					brnSliderWatchTouch({ ...source.watch, isPress, send }, identifier, press);
 				},
 			});
 		},
