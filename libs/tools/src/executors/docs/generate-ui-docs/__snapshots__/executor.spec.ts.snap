@@ -9074,7 +9074,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmContextMenuGroup": {
         "exportAs": "hlmContextMenuGroup",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "hidden",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmContextMenuGroup],hlm-context-menu-group",
@@ -9089,6 +9095,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "hidden",
             "required": false,
             "type": "boolean",
           },
@@ -16531,7 +16542,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmMenubarGroup": {
         "exportAs": "hlmMenubarGroup",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "hidden",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmMenubarGroup],hlm-menubar-group",
@@ -16546,6 +16563,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "inset",
+            "required": false,
+            "type": "boolean",
+          },
+          {
+            "name": "hidden",
             "required": false,
             "type": "boolean",
           },
