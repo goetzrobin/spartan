@@ -95,8 +95,7 @@ and item-removed events cannot be sent: the update derives them from the menu's 
 `model/brn-menu-virtual-transition-table.spec.ts` has a row for every menu phase with every filter phase.
 
 The filter's model and `BrnFilterProgram` moved to core in one behaviour-neutral commit, 32e6e725d
-(local branch `helper29-filter-move`, based on `claude/menu-round-6`). Its pull request comes after 193.
-On this branch the core file also has the 7 methods of slice 1 (`keyPressed`, `inputFocused`, ...).
+(on main since pull request 207).
 command-next keeps its embedded program for now; whether it follows is a later question for the lead.
 helper32 nests the same state in the select.
 
