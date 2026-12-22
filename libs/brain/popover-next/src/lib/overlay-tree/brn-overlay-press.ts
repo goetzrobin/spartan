@@ -122,13 +122,10 @@ export function brnTouchStart(event: TouchEvent): { fingers: number; x: BrnPx; y
 
 export function brnDraggedOutside(
 	overlays: readonly BrnOverlayRegistration[],
-	start: BrnOverlayTouchStart<Element, BrnOverlayRegistration>,
+	{ path, open }: BrnOverlayTouchStart<Element, BrnOverlayRegistration>,
 ): BrnOverlayRegistration[] {
-	return overlays.filter((overlay, index) => {
-		if (!start.open.includes(overlay)) return false;
-		const family = overlays.slice(index);
-		return !family.some((member) => brnOverlayContains(member, start.path));
-	});
+	const place = { press: brnClickPress(path), hit: path[0] ?? null, path, start: null };
+	return brnClickedOutside(overlays, place, (overlay) => open.includes(overlay));
 }
 
 export function brnPressedInside(

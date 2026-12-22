@@ -116,9 +116,11 @@ export function brnOverlayTouchWithout<Node, Overlay>(
 ): BrnOverlayTouch<Node, Overlay> {
 	const others = (overlay: Overlay) => overlay !== reopened;
 	switch (touch.kind) {
-		case 'none':
-		case 'started': {
+		case 'none': {
 			return touch;
+		}
+		case 'started': {
+			return { ...touch, open: touch.open.filter(others) };
 		}
 		case 'watched': {
 			return { ...touch, open: touch.open.filter(others), sloppy: touch.sloppy.filter(others) };

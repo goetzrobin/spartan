@@ -240,4 +240,63 @@ describe('an overlay with a press policy', () => {
 		expect(touches.map(([type]) => type).sort()).toEqual(['touchend', 'touchmove', 'touchstart']);
 		for (const [, , options] of touches) expect(options).toMatchObject({ passive: true });
 	});
+
+	describe('with a second overlay above it', () => {
+		let innerPopup: HTMLElement;
+		let innerBackdrop: HTMLElement;
+		let inner: BrnOverlayMembership;
+		let innerCauses: string[];
+
+		function registerInner(policy: BrnOverlayPressPolicy): void {
+			inner = tree.register({
+				...registration,
+				elements: () => [innerPopup],
+				popup: () => innerPopup,
+				backdrop: () => innerBackdrop,
+				pressPolicy: () => policy,
+				onOutsidePress: (_press, cause) => {
+					innerCauses.push(cause.type);
+				},
+			});
+		}
+
+		beforeEach(() => {
+			innerCauses = [];
+			[innerPopup, innerBackdrop] = ['div', 'div'].map((tag) =>
+				document.body.appendChild(document.createElement(tag)),
+			) as [HTMLElement, HTMLElement];
+		});
+
+		afterEach(() => {
+			inner.leave();
+			innerPopup.remove();
+			innerBackdrop.remove();
+		});
+
+		it.each([
+			{ gesture: 'drag', to: 12, closes: 'touchmove' },
+			{ gesture: 'lift after a short move', to: 6, closes: 'touchend' },
+		])('sloppy: a $gesture on the backdrop of the inner one closes only the inner one', ({ to, closes }) => {
+			register(SLOPPY, backdrop);
+			registerInner(SLOPPY);
+			touch(innerBackdrop, 'touchstart', 0);
+			touch(innerBackdrop, 'touchmove', to);
+			touch(innerBackdrop, 'touchend', to);
+			expect(innerCauses).toEqual([closes]);
+			expect(closedBy()).toEqual([]);
+		});
+
+		it.each([SLOPPY, INTENTIONAL])(
+			'drag: an overlay that reopened during a touch stays open, whatever the policy of the other is',
+			(other) => {
+				register(brnDragPressPolicy('none'));
+				registerInner(other);
+				touch(outside, 'touchstart', 0);
+				member.leave();
+				member = tree.register(registration);
+				touch(outside, 'touchmove', 12);
+				expect(closedBy()).toEqual([]);
+			},
+		);
+	});
 });

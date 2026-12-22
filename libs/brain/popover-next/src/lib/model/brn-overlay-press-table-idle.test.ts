@@ -149,7 +149,7 @@ export const idleRows: {
 		click: 'idle seen=- ignore=- touch=t(a) |  | closes(ab)',
 		'click/inside': 'idle seen=- ignore=- touch=t(a) |  | closes(-)',
 		'press-end-elapsed': 'idle seen=- ignore=- touch=t(a) |  | ',
-		'overlay-registered': 'idle seen=- ignore=- pages=a:p touch=t(a) |  | ',
+		'overlay-registered': 'idle seen=- ignore=- pages=a:p touch=t(-) |  | ',
 		'overlay-registered/unseen': 'idle seen=- ignore=- pages=c:p touch=t(a) |  | ',
 		'touch-started': 'idle seen=- ignore=- touch=u(ab) |  | ',
 		'touch-started/two-fingers': 'idle seen=- ignore=- |  | ',
