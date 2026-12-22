@@ -180,6 +180,7 @@ describe('Brain Select, for the select of 2.0', () => {
 			'<ng-template [hlmSelectValueTemplate]="t"></ng-template>',
 			'<span hlmSelectPlaceholder>Pick</span><hlm-select-value />',
 			'<span brnSelectPlaceholder>Pick</span><hlm-select-value />',
+			'<span hlmSelectPlaceholder/>',
 			'<span class="a" hlmSelectValue />',
 		].map((value): [string, string] => [
 			`the value part ${value}`,
@@ -325,9 +326,23 @@ describe('Brain Select, for the select of 2.0', () => {
 			const { issues, fixable: canFix } = await check();
 
 			expect(canFix).toBe(false);
-			expect(issues?.[0].details).toMatch(
-				/run the healthcheck again[\s\S]*`hlmSelectValueTemplate`[\s\S]*`selected\.value\(\)`[\s\S]*`hlmSelectPlaceholder`[\s\S]*`value="a"`[\s\S]*multiple select with \[\]/,
-			);
+			const parts = [
+				'run the healthcheck again. That does not help where `open` is right already',
+				'`hlmSelectValueTemplate`, `hlmSelectValues`, `brnSelectValueTemplate` or `brnSelectValues`',
+				'`selected.value()` there, in an `@if` with the placeholder in its `@else`',
+				'write `<hlm-select-value />`',
+				'`hlmSelectValuesContent` as an attribute',
+				'`class="flex gap-2"`',
+				'`hlmSelectPlaceholder` or `brnSelectPlaceholder`',
+				'put its text in `placeholder` on the `<hlm-select-value>`',
+				'`value="a"`',
+				'multiple select with []',
+				'`<hlm-select-placeholder>`',
+				'`<hlm-select-values-content>`',
+			];
+			const offsets = parts.map((part) => issues?.[0].details?.indexOf(part));
+			expect(offsets).not.toContain(-1);
+			expect(offsets).toEqual([...offsets].sort((a, b) => (a ?? 0) - (b ?? 0)));
 			expect(issues?.[0].details).toMatch(
 				/needs a decision[\s\S]*`\[items\]`[\s\S]*null, not with undefined[\s\S]*`class="block"`[\s\S]*`\[hlmSelectTrigger\]`[\s\S]*`HlmSelectPortal`[\s\S]*`state="open"`/,
 			);
