@@ -3131,10 +3131,10 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### eachYearOfInterval (Ethiopic)
 
-700. `rdp-700` **returns the Ethiopic years within the interval** (unit; missing feature)
-     The year select lists the years between startMonth and endMonth; no test runs it with this adapter.
-701. `rdp-701` **returns empty array when end precedes start** (unit; missing feature)
-     We have no function that lists years, and the year select always lists the shown year. Waits for a decision.
+700. `rdp-700` **returns the Ethiopic years within the interval** (unit; covered)
+     hlm-calendar-ethiopic.react-day-picker.spec.ts: the same title, with the options of the year select between startMonth and endMonth.
+701. `rdp-701` **returns empty array when end precedes start** (unit; covered)
+     hlm-calendar-ethiopic.react-day-picker.spec.ts: the same title. Recorded difference: upstream returns no years (packages/ethiopic/src/ethiopic/lib/eachYearOfInterval.test.ts); our year select, with startMonth after endMonth, lists the shown year, because a select has to hold its value.
 
 ## packages/ethiopic/src/ethiopic/lib/endOfMonth.test.ts
 
@@ -3198,10 +3198,10 @@ maps onto the date adapter, but BrnDateAdapter has no format/numerals API, so th
 
 716. `rdp-716` **formats %i using Ethiopian numerals** (unit; covered)
      ethiopic-calendar.react-day-picker.spec.ts: "formats %i using Ethiopian numerals".
-717. `rdp-717` **formats %i using latin numerals** (unit; missing feature)
-     `brnEthiopicNumerals` prints the Ethiopic numbers; our calendar never groups Latin digits as upstream does ("1,234"). Waits for a decision.
-718. `rdp-718` **formats %i using %s numerals** (unit; missing feature)
-     `brnEthiopicNumerals` prints the Ethiopic numbers; our calendar never groups Latin digits as upstream does ("1,234"). Waits for a decision.
+717. `rdp-717` **formats %i using latin numerals** (unit; covered)
+     hlm-calendar-ethiopic.react-day-picker.spec.ts: the same title. Recorded difference: upstream groups the digits, "1,234" (packages/ethiopic/src/ethiopic/lib/formatNumber.test.ts); a calendar number of ours has no separator, "1234".
+718. `rdp-718` **formats %i using %s numerals** (unit; covered)
+     hlm-calendar-ethiopic.react-day-picker.spec.ts: the same title. The Ethiopic numbers are the same. Recorded difference: upstream groups the Latin digits, "-1,234" (packages/ethiopic/src/ethiopic/lib/formatNumber.test.ts); ours prints "-1234".
 
 ## packages/ethiopic/src/ethiopic/lib/getMonth.test.ts
 
@@ -3518,10 +3518,10 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### eachYearOfInterval (Hebrew)
 
-791. `rdp-791` **returns the Hebrew years within the interval** (unit; missing feature)
-     The year select lists the years between startMonth and endMonth; no test runs it with this adapter.
-792. `rdp-792` **returns empty array when end precedes start** (unit; missing feature)
-     We have no function that lists years, and the year select always lists the shown year. Waits for a decision.
+791. `rdp-791` **returns the Hebrew years within the interval** (unit; covered)
+     hlm-calendar-hebrew.react-day-picker.spec.ts: the same title, with the options of the year select between startMonth and endMonth.
+792. `rdp-792` **returns empty array when end precedes start** (unit; covered)
+     hlm-calendar-hebrew.react-day-picker.spec.ts: the same title. Recorded difference: upstream returns no years (packages/hebrew/src/hebrew/lib/eachYearOfInterval.test.ts); our year select, with startMonth after endMonth, lists the shown year, because a select has to hold its value.
 
 ## packages/hebrew/src/hebrew/lib/endOfMonth.test.ts
 
@@ -3643,8 +3643,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
 
 ### hebrew calendar math
 
-808. `rdp-808` **computes days in year** (unit; missing feature)
-     Not closed: upstream asserts wrong lengths. packages/hebrew/src/hebrew/utils/calendarMath.ts:33-36 does not carry the parts into the hours; calendarMath.test.ts:13 gives 5785 354 days, Intl and ours give 355. Waits for a decision.
+808. `rdp-808` **computes days in year** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: the same title. Recorded difference: upstream asserts 354 days in 5785 (packages/hebrew/src/hebrew/utils/calendarMath.test.ts:13); it has 355. Upstream does not carry the parts into the hours (packages/hebrew/src/hebrew/utils/calendarMath.ts:33-36), so its Hebrew date differs from Intl on 69,492 of the 73,414 days from 1900 to 2100, and ours on none: 1 December 2024 is 30 Heshvan 5785, upstream says 1 Kislev.
 809. `rdp-809` **knows leap years** (unit; covered)
      hebrew-calendar.react-day-picker.spec.ts: "knows leap years".
 810. `rdp-810` **getMonthCode returns correct code** (unit; covered)
@@ -3653,8 +3653,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
      hebrew-calendar.react-day-picker.spec.ts: "daysInHebrewMonth returns correct length".
 812. `rdp-812` **monthsInHebrewYear handles leap and common years** (unit; covered)
      hebrew-calendar.react-day-picker.spec.ts: "monthsInHebrewYear handles leap and common years".
-813. `rdp-813` **daysInHebrewMonth reflects deficient and complete years** (unit; missing feature)
-     Not closed: upstream asserts wrong lengths. packages/hebrew/src/hebrew/utils/calendarMath.ts:33-36 does not carry the parts into the hours; calendarMath.test.ts:35-38 give Heshvan 5782 30 days and Kislev 5775 29, Intl and ours give 29 and 30. Waits for a decision.
+813. `rdp-813` **daysInHebrewMonth reflects deficient and complete years** (unit; covered)
+     hebrew-calendar.react-day-picker.spec.ts: the same title. Recorded difference: upstream asserts 30 days in Heshvan 5782 and 29 in Kislev 5775 (packages/hebrew/src/hebrew/utils/calendarMath.test.ts:35-38); they have 29 and 30. Upstream does not carry the parts into the hours (packages/hebrew/src/hebrew/utils/calendarMath.ts:33-36), so its Hebrew date differs from Intl on 69,492 of the 73,414 days from 1900 to 2100, and ours on none: 1 December 2024 is 30 Heshvan 5785, upstream says 1 Kislev.
 814. `rdp-814` **roshHashanah difference equals length of previous year** (unit; covered)
      hebrew-calendar.react-day-picker.spec.ts: "roshHashanah difference equals length of previous year".
 

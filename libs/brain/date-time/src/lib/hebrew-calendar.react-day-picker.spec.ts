@@ -110,3 +110,23 @@ describe('hebrew serial helpers', () => {
 		expect(brnClampDay(brnHebrewCalendar, { year: 5784, month: 1 }, 30).day).toBe(29);
 	});
 });
+
+describe('hebrew calendar math, where upstream asserts wrong lengths', () => {
+	it('computes days in year: 355 days in 5785, not 354 [rdp-808]', () => {
+		expect(brnHebrewDaysInYear(5784)).toBe(383);
+		expect(brnHebrewDaysInYear(5785)).toBe(355);
+	});
+
+	it('daysInHebrewMonth reflects deficient and complete years: 5782 and 5775 are regular [rdp-813]', () => {
+		expect(brnHebrewCalendar.daysInMonth(5782, 1)).toBe(29);
+		expect(brnHebrewCalendar.daysInMonth(5782, 2)).toBe(30);
+		expect(brnHebrewCalendar.daysInMonth(5775, 1)).toBe(29);
+		expect(brnHebrewCalendar.daysInMonth(5775, 2)).toBe(30);
+		expect(brnHebrewCalendar.daysInMonth(5785, 1)).toBe(30);
+		expect(brnHebrewCalendar.daysInMonth(5784, 2)).toBe(29);
+	});
+
+	it('reads 1 December 2024 as 30 Cheshvan 5785, where upstream reads 1 Kislev', () => {
+		expect(hebrewOf(2024, 11, 1)).toEqual({ year: 5785, month: 1, day: 30 });
+	});
+});

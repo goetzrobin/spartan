@@ -27,10 +27,10 @@ describe('calendar system date adapters', () => {
 		['buddhist', buddhist],
 		['ethiopic', ethiopic],
 		['hebrew', hebrew],
-	])('reads the same %s year and day as Intl on every day of 60 years', (calendar, adapter) => {
+	])('reads the same %s year and day as Intl on every day from 1900 to 2100', (calendar, adapter) => {
 		const format = new Intl.DateTimeFormat('en-US', { calendar, year: 'numeric', month: 'long', day: 'numeric' });
 		const different: string[] = [];
-		for (let date = new Date(1990, 0, 1); date.getFullYear() < 2050; date = native.add(date, { days: 1 })) {
+		for (let date = new Date(1900, 0, 1); date.getFullYear() <= 2100; date = native.add(date, { days: 1 })) {
 			const parts = format.formatToParts(date);
 			const shown = `${partOf(parts, 'year')}-${partOf(parts, 'day')}`;
 			if (shown !== `${adapter.getYear(date)}-${adapter.getDate(date)}`) different.push(date.toDateString());
