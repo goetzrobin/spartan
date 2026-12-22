@@ -84,6 +84,12 @@ const SUB_TRIGGER = 'hlmDropdownMenuSubTrigger';
 /** The tags of a 1.x list. 2.0 has no such tag. The attributes are the roots of 2.0, so they say nothing alone. */
 const LIST_TAGS = ['hlm-dropdown-menu', 'hlm-dropdown-menu-sub'];
 
+/** What gives a label a group to name, in 1.x and in 2.0. */
+const GROUPS = /^(?:hlm-?(?:dropdown-?menu|context-?menu|menubar)-?(?:radio-?)?group|brnMenu(?:Radio)?Group)$/i;
+
+/** What a label can stand in: a list of 1.x or a content of 2.0. */
+const LISTS = /^(?:hlm-?dropdown-?menu(?:-?sub)?|hlm-?(?:dropdown-?menu|context-?menu|menubar)-?(?:sub-?)?content)$/i;
+
 /** The inputs and outputs of the parts that change, by the row of the part. */
 const CHECK_MEMBERS = { triggered: 'item-triggered', keepOpen: 'check-keep-open' };
 const PART_MEMBERS: Record<string, Record<string, string>> = {
@@ -128,6 +134,7 @@ export const MENU_ROWS_COVERED: string[] = [
 	'sym-inject-config',
 	'sym-config-type',
 	'form-isolation',
+	'label-group',
 ];
 
 const WHICH_MENU =
@@ -184,6 +191,7 @@ const DONE_BY_REWRITE = [
 	'content-side-offset',
 	'item-triggered',
 	'form-isolation',
+	'label-group',
 ];
 
 /**
@@ -227,7 +235,12 @@ export function findMenuMigrations(
 	const triggers = tags.filter((tag) => hasAttribute(tag, menu.trigger));
 	const uses = [
 		...triggers.flatMap((tag) => triggerUses(menu, text, tag)),
-		...menuTemplates(menu, text, tags, triggers).flatMap((parts) => counted(parts.flatMap(partUses))),
+		...menuTemplates(menu, text, tags, triggers).flatMap((parts) =>
+			counted([...parts.flatMap(partUses), ...lonelyLabels(text, tags, parts, 'dropdown-menu')]),
+		),
+		...contentsOf(component, text, tags).flatMap((content) =>
+			counted(lonelyLabels(text, tags, [content, ...tagsInside(text, tags, content)], component)),
+		),
 		...symbolUses(menu, text),
 	];
 	if (triggers.length > 0) {
@@ -267,7 +280,7 @@ export function findMenuListsAlone(text: string): MigrationFinding[] {
 		if (!LIST_TAGS.includes(list.name) || reported.has(list)) continue;
 		const parts = [list, ...tagsInside(text, tags, list)].filter((tag) => !reported.has(tag));
 		for (const part of parts) reported.add(part);
-		uses.push(...counted(parts.flatMap(partUses)));
+		uses.push(...counted([...parts.flatMap(partUses), ...lonelyLabels(text, tags, parts, 'dropdown-menu')]));
 	}
 	return findingsOf(MENU_LIST_ROWS, text, uses);
 }
@@ -352,6 +365,37 @@ function partUses(tag: TemplateTag): Use[] {
 	}
 	return uses;
 }
+
+const isNamed = (tag: TemplateTag, name: RegExp) =>
+	name.test(tag.name) || tag.attributes.some(({ name: own, kind }) => kind !== 'ref' && name.test(own));
+
+/** The contents of a 2.0 menu that stand in no other one. */
+function contentsOf(component: MenuComponent, text: string, tags: TemplateTag[]): TemplateTag[] {
+	const contents = tags.filter((tag) =>
+		isNamed(tag, new RegExp(`^hlm-?${component.replace('-', '-?')}-?content$`, 'i')),
+	);
+	return contents.filter((tag) => !contents.some((outer) => tagsInside(text, tags, outer).includes(tag)));
+}
+
+/**
+ * The labels in the lists of a menu, by the name of `component`, with no group around them. A component around one can
+ * have the group.
+ */
+function lonelyLabels(text: string, tags: TemplateTag[], parts: TemplateTag[], component: MenuComponent): Use[] {
+	const label = new RegExp(`^hlm-?${component.replace('-', '-?')}-?label$`, 'i');
+	const lists = parts.filter((tag) => isNamed(tag, LISTS));
+	const listed = new Set(lists.flatMap((list) => tagsInside(text, tags, list)));
+	const labels = parts.filter((tag) => listed.has(tag) && isNamed(tag, label));
+	if (labels.length === 0) return [];
+	const isHelm = ({ name }: TemplateTag) => /^(?:hlm|ng)-/.test(name) || !name.includes('-');
+	const holders = [...tags.filter((tag) => isNamed(tag, GROUPS)), ...parts.filter((tag) => !isHelm(tag))];
+	const held = new Set(holders.flatMap((holder) => [holder, ...tagsInside(text, tags, holder)]));
+	return labels
+		.filter((tag) => !held.has(tag))
+		.map((tag) => ({ row: 'label-group', offset: tag.start, found: `${nameOf(tag, label)} without a group` }));
+}
+
+const nameOf = (tag: TemplateTag, part: RegExp) => tag.attributes.find(({ name }) => part.test(name))?.name ?? tag.name;
 
 /** One use for each row, at the first place, with the number of places. */
 function counted(uses: Use[]): Use[] {

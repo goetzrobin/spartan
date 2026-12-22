@@ -11,6 +11,7 @@ export const MENU_PARTS = [
 	'HlmDropdownMenuPortal',
 	'HlmDropdownMenuContent',
 	'HlmDropdownMenuItem',
+	'HlmDropdownMenuGroup',
 ];
 
 const TRIGGER = 'hlmDropdownMenuTrigger';
@@ -28,6 +29,9 @@ const NEEDS_PERSON =
 const ITEM = ['hlmDropdownMenuItem', 'hlm-dropdown-menu-item'];
 const LABEL = ['hlmDropdownMenuLabel', 'hlm-dropdown-menu-label'];
 const GROUP = ['hlmDropdownMenuGroup', 'hlm-dropdown-menu-group'];
+/** What ends the items a label names. */
+const SEPARATOR = ['hlmDropdownMenuSeparator', 'hlm-dropdown-menu-separator'];
+const ENDS = [...SEPARATOR, ...GROUP, ...LABEL];
 /** What can take part in a form around it, in this file or in another. The content of 2.0 sees no form outside. */
 const FORM_FIELD = /^(?:formControl|formControlName|formGroupName|formArrayName|ngModel|ngModelGroup)$/;
 
@@ -139,12 +143,14 @@ export function menuRewrite(
 	const items: Edit[] = [];
 	for (const { tag, ancestors: around } of inside.slice(1)) {
 		if (NEEDS_PERSON.test(tag.name)) return null;
-		// 2.0 throws for a label without a group
-		if (
-			isPart(tag, LABEL) &&
-			!around.some((outer) => outer.tag !== undefined && outer.tag.start > template.start && isPart(outer.tag, GROUP))
-		)
-			return null;
+		const isInGroup = around.some((outer) => outer.tag && outer.tag.start > template.start && isPart(outer.tag, GROUP));
+		if (isPart(tag, LABEL) && !isInGroup) {
+			// 2.0 throws for a label without a group
+			const end = endOfItems(text, tag, content, inside);
+			if (end === -1) return null;
+			items.push({ start: tag.start, end: tag.start, text: '<hlm-dropdown-menu-group>' });
+			items.push({ start: end, end, text: '</hlm-dropdown-menu-group>' });
+		}
 		for (const attribute of tag.attributes) {
 			if (attribute.kind !== 'ref' && NEEDS_PERSON.test(attribute.name)) return null;
 			if (FORM_FIELD.test(attribute.name)) return null;
@@ -177,6 +183,41 @@ export function menuRewrite(
 			{ start: last, end: last, text: '</ng-container>' },
 		],
 	};
+}
+
+/** The blocks that are open at the end of some markup, or -1 when a brace in it is none of a block. */
+function openBlocks(markup: string): number {
+	const OPEN = '\u0001';
+	const code = markup
+		.replace(/\{\{[\s\S]*?\}\}/g, '')
+		.replace(/<\/?[A-Za-z](?:"[^"]*"|'[^']*'|[^>"'])*>/g, '')
+		.replace(/@[a-z][a-z ]*(?:\([^{}]*\))?\s*\{/g, OPEN);
+	if (code.includes('{')) return -1;
+	let open = 0;
+	for (const character of code) {
+		if (character === OPEN) open++;
+		if (character === '}' && --open < 0) return -1;
+	}
+	return open;
+}
+
+/**
+ * The end of the items a label names, or -1 when a person has to say which these are. It is for a label that stands
+ * directly in the list with an item behind it: they go up to the next separator, group or label, or to the end of the list.
+ */
+function endOfItems(text: string, label: TemplateTag, list: TemplateTag, inside: readonly TemplateElement[]): number {
+	const isDirect = ({ ancestors }: TemplateElement) => ancestors[0]?.tag === list;
+	const own = inside.find(({ tag }) => tag === label);
+	if (own === undefined || !isDirect(own) || label.attributes.some(({ kind }) => kind === 'star')) return -1;
+	if (openBlocks(text.slice(openTagEnd(text, list) + 1, label.start)) !== 0) return -1;
+	const labelEnd = endOf(text, label);
+	const behind = inside.filter(({ tag }) => tag.start >= labelEnd);
+	const next = behind.find(({ tag }) => isPart(tag, ENDS));
+	const limit = next?.tag.start ?? closeTagStart(text, list);
+	if (labelEnd === 0 || labelEnd === -1 || (next !== undefined && !isDirect(next))) return -1;
+	if (!behind.some(({ tag }) => tag.start < limit && isPart(tag, ITEM))) return -1;
+	if (openBlocks(text.slice(labelEnd, limit)) !== 0) return -1;
+	return labelEnd + text.slice(labelEnd, limit).trimEnd().length;
 }
 
 const isPlainNumber = ({ kind, value }: TemplateAttribute) =>

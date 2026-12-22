@@ -16,6 +16,11 @@ const CONTENT = `<hlm-dropdown-menu-content *hlmDropdownMenuPortal>${ITEM}</hlm-
 const OPENS = '[hlmDropdownMenuTrigger]="menu"';
 const menu = (trigger: string, list = LIST) => `<button ${trigger}>M</button><ng-template #menu>${list}</ng-template>`;
 const PLAIN = menu(OPENS);
+const LABEL = '<hlm-dropdown-menu-label>L</hlm-dropdown-menu-label>';
+const listOf = (content: string) => menu(OPENS, `<hlm-dropdown-menu>${content}</hlm-dropdown-menu>`);
+const inGroup = (content: string) => `<hlm-dropdown-menu-group>${content}</hlm-dropdown-menu-group>`;
+const contentOf = (content: string) =>
+	`<ng-container hlmDropdownMenu><button hlmDropdownMenuTrigger>M</button><hlm-dropdown-menu-content *hlmDropdownMenuPortal>${content}</hlm-dropdown-menu-content></ng-container>`;
 
 const REWRITTEN: [string, string, string][] = [
 	[
@@ -48,6 +53,20 @@ const REWRITTEN: [string, string, string][] = [
 			'<hlm-dropdown-menu><hlm-dropdown-menu-group><hlm-dropdown-menu-label>L</hlm-dropdown-menu-label><hlm-dropdown-menu-item (triggered)="go()">A</hlm-dropdown-menu-item></hlm-dropdown-menu-group></hlm-dropdown-menu>',
 		),
 		'<ng-container hlmDropdownMenu><button hlmDropdownMenuTrigger>M</button><hlm-dropdown-menu-content *hlmDropdownMenuPortal><hlm-dropdown-menu-group><hlm-dropdown-menu-label>L</hlm-dropdown-menu-label><hlm-dropdown-menu-item (activateDetails)="go()">A</hlm-dropdown-menu-item></hlm-dropdown-menu-group></hlm-dropdown-menu-content></ng-container>',
+	],
+	[
+		'a label with its items, to the end of the list',
+		listOf(`${ITEM} ${LABEL}${ITEM}@if (on) {${ITEM}} `),
+		contentOf(`${ITEM} ${inGroup(`${LABEL}${ITEM}@if (on) {${ITEM}}`)} `),
+	],
+	[
+		'a label with its items, up to a separator, a group or another label',
+		listOf(
+			`<b hlmDropdownMenuLabel>L</b> ${ITEM} <hlm-dropdown-menu-separator />${LABEL}${ITEM}${LABEL}@for (x of list; track x) {${ITEM}}${inGroup(ITEM)}`,
+		),
+		contentOf(
+			`${inGroup(`<b hlmDropdownMenuLabel>L</b> ${ITEM}`)} <hlm-dropdown-menu-separator />${inGroup(`${LABEL}${ITEM}`)}${inGroup(`${LABEL}@for (x of list; track x) {${ITEM}}`)}${inGroup(ITEM)}`,
+		),
 	],
 	[
 		'a template in single quotes',
@@ -166,11 +185,18 @@ describe('Menus 2.0, what the fix writes', () => {
 		['a state class on the list', menu(OPENS, LIST.replace('menu>', 'menu class="data-[state=open]:a">'))],
 		['a tag nobody can read', menu(OPENS, LIST.replace('A<', '<b title="a"class="b"></b>A<'))],
 		['a field of a form', menu(OPENS, LIST.replace('A<', '<input formControlName="a" />A<'))],
-		['a label without a group', menu(OPENS, LIST.replace('menu>', 'menu><b hlmDropdownMenuLabel>L</b>'))],
+		['a label with nothing behind it', listOf(`${ITEM}${LABEL}`)],
+		['a label before a separator', listOf(`${LABEL}<hlm-dropdown-menu-separator />${ITEM}`)],
+		['a label before a group', listOf(`${LABEL}<hlm-dropdown-menu-group>${ITEM}</hlm-dropdown-menu-group>`)],
+		['a label in a block', listOf(`@if (on) {${LABEL}${ITEM}}`)],
 		[
-			'a label behind a group',
-			menu(OPENS, LIST.replace('menu>', 'menu><i hlmDropdownMenuGroup></i><b hlmDropdownMenuLabel>L</b>')),
+			'a label whose separator is in a block',
+			listOf(`${LABEL}${ITEM}@if (on) {<hlm-dropdown-menu-separator />}${ITEM}`),
 		],
+		['a label in an element', listOf(`<div>${LABEL}${ITEM}</div>`)],
+		['a label with a condition', listOf(`<b hlmDropdownMenuLabel *ngIf="on">L</b>${ITEM}`)],
+		['a label beside a brace that is no block', listOf(`${LABEL}{n, plural, other {x}}${ITEM}`)],
+		['two labels, of which one has no items', listOf(`${LABEL}${LABEL}${ITEM}`)],
 		[
 			'the details of an item that is an element',
 			menu(OPENS, '<hlm-dropdown-menu><hlm-dropdown-menu-item (triggered)="go($event)" /></hlm-dropdown-menu>'),

@@ -282,6 +282,16 @@
 			"sameName": "nothing"
 		},
 		{
+			"id": "label-group",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "hlmDropdownMenuLabel without a group around it",
+			"to": "hlm%Name%Label inside a group",
+			"by": "agent",
+			"note": "A label is the name of a group, as in Base UI. Without a group around it the menu throws when it opens: BrnMenu: brnMenuGroupLabel must be placed inside an element with brnMenuGroup or brnMenuRadioGroup.",
+			"step": "Wrap the label and its items in an element with hlm%Name%Group."
+		},
+		{
 			"id": "part-separator",
 			"kind": "selector",
 			"lib": "helm",
