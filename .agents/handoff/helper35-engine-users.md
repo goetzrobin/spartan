@@ -5,7 +5,8 @@ card, and the popover tests that need no engine change. Popover source is off li
 
 ## Shas
 
-- Last fully gated sha: none yet.
+- Last fully gated sha: `c162dcbae`. The long checks ran on `527077c60`, which has the same `.ts` files.
+- The review texts, unedited: `.agents/handoff/helper35-reviews/`.
 
 ## Sort of the open traces (at main f6574b27, 119 open)
 
@@ -69,3 +70,50 @@ static one below it, so the upper title wins. Test: `popover-two-titles.spec.ts.
 
 - A spec in brain popover-next cannot import menu-next (import cycle): such tests live in helm.
 - `root-94`: re-run on engine round 5 (`origin/claude/helper30-engine`).
+
+## Failing mutation of each ported test
+
+Each name is a small change of the source that turned the test red; the source was restored after it.
+`title-8` `title-9` `description-5` `description-6` and `root-94` are still open in the inventory.
+
+- `conformance-32`: press-ignored-touch
+- `conformance-33`: press-ignored-touch, press-never-closes
+- `conformance-35` `conformance-36`: trigger-node
+- `detached-conformance-18`: move-focuses-popup
+- `dismiss-conformance-34`: touch-inside
+- `focus-conformance-12` `focus-conformance-15`: final-ignores-element
+- `focus-conformance-13`: close-type-sticky, final-default-ignored, final-late
+- `focus-conformance-16`: final-default-ignored, final-ignores-element
+- `focus-conformance-18`: final-false-moves
+- `focus-conformance-19`: final-ignores-element, final-late
+- `focus-conformance-22`: final-mode-default
+- `focus-conformance-4`: no-autofocus
+- `focus-conformance-6`: tap-focuses-input
+- `pc-155`: no-outside-press
+- `pc-171`: container-fixed
+- `popup-10`: content-id
+- `popup-12`: tabs-too-far
+- `pc-143` `positioner-conformance-1`: anchor-never-hidden
+- `root-100`: escape-to-bottom, no-family-focus
+- `root-101` `root-104`: escape-to-bottom
+- `root-105`: no-family-focus
+- `root-106`: popup-leave-ignored
+- `root-107`: never-unregisters
+- `root-108`: no-press-no-focus-out
+- `root-103` `root-110`: nested-hover-outside
+- `root-88`: leave-ignored, uncancelled-hover
+- `root-90`: press-does-not-pin
+- `root-91`: escape-to-bottom, no-family-focus, tabs-too-far
+- `root-92`: stale-press-path
+- `root-93`: complete-twice
+- `root-94`: complete-twice, unmount-repeats
+- `root-95`: unmount-while-open
+- `root-96`: focus-out-after-close
+- `root-97`: press-seen-always, press-session-reset
+- `root-98`: press-session-reset
+- `description-2` `title-4`: ids-generated
+- `description-1` `title-5`: ids-custom
+- `description-5` `title-8`: ids-custom, titles-drop-all, titles-first
+- `description-6` `title-9`: ids-custom, titles-first
+- Alert dialog tests without an id: escape-no-prevent, escape-always-prevents, escape-wrong-event,
+  escape-ignored, ime-ignored (all in `_onKeyDown` of the overlay tree) and outside-always.
