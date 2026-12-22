@@ -86,7 +86,12 @@ module.exports = [
 		],
 	},
 	{
-		files: ['libs/brain/*-next/src/**/*.ts', 'libs/brain/core/src/time/**/*.ts', 'libs/brain/core/pure/**/*.ts'],
+		files: [
+			'libs/brain/*-next/src/**/*.ts',
+			'libs/brain/core/src/time/**/*.ts',
+			'libs/brain/core/src/helpers/brn-filter-program.ts',
+			'libs/brain/core/pure/**/*.ts',
+		],
 		languageOptions: {
 			parser: tseslint.parser,
 			parserOptions: {
@@ -105,7 +110,11 @@ module.exports = [
 		rules: everywhere,
 	},
 	{
-		files: ['libs/brain/*-next/src/**/*.ts', 'libs/brain/core/src/time/brn-time-executor.ts'],
+		files: [
+			'libs/brain/*-next/src/**/*.ts',
+			'libs/brain/core/src/time/brn-time-executor.ts',
+			'libs/brain/core/src/helpers/brn-filter-program.ts',
+		],
 		ignores: ['libs/brain/*-next/src/**/model/**'],
 		rules: outsideModels,
 	},

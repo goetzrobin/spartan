@@ -173,7 +173,9 @@ export function brnComboboxValueChanged<Key, Value, Cause>(
 			? { ...state, value, pending, highlight: BRN_LIST_NO_HIGHLIGHT }
 			: { ...state, value, pending };
 	const synced =
-		context.inputValueGiven || pending.kind !== 'none' ? [] : filled<Key, Value, Cause>(changed, 'none', context);
+		context.inputValue.kind === 'given' || pending.kind !== 'none'
+			? []
+			: filled<Key, Value, Cause>(changed, 'none', context);
 	return brnComboboxSettled(state, changed, context, BRN_COMBOBOX_LIST_SETTLE, synced);
 }
 
@@ -184,7 +186,7 @@ function refused<Key, Value, Cause>(
 	const dropped: Live<Key, Value, Cause> = { ...state, pending: { kind: 'none' } };
 	return brnComboboxStepped(
 		dropped,
-		context.inputValueGiven ? [] : filled<Key, Value, Cause>(dropped, 'none', context),
+		context.inputValue.kind === 'given' ? [] : filled<Key, Value, Cause>(dropped, 'none', context),
 	);
 }
 

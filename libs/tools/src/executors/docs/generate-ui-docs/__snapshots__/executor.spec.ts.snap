@@ -7150,6 +7150,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         ],
         "selector": "[brnCombobox],brn-combobox",
       },
+      "BrnComboboxAnchor": {
+        "exportAs": "brnComboboxAnchor",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnComboboxAnchor]",
+      },
       "BrnComboboxChip": {
         "exportAs": "brnComboboxChip",
         "inputs": [],
