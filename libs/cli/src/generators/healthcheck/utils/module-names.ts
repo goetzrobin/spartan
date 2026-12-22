@@ -20,14 +20,18 @@ export function exportedNames(text: string): ReadonlySet<string> | null {
 		}
 		if (!ts.canHaveModifiers(statement)) continue;
 		if (!ts.getModifiers(statement)?.some(({ kind }) => kind === ts.SyntaxKind.ExportKeyword)) continue;
-		if (ts.isVariableStatement(statement)) {
+		if (ts.getModifiers(statement)?.some(({ kind }) => kind === ts.SyntaxKind.DefaultKeyword)) {
+			names.add('default');
+		} else if (ts.isVariableStatement(statement)) {
 			for (const { name } of statement.declarationList.declarations) namesOf(name).forEach((each) => names.add(each));
 		} else if (
 			(ts.isClassDeclaration(statement) ||
 				ts.isFunctionDeclaration(statement) ||
 				ts.isInterfaceDeclaration(statement) ||
 				ts.isTypeAliasDeclaration(statement) ||
-				ts.isEnumDeclaration(statement)) &&
+				ts.isEnumDeclaration(statement) ||
+				ts.isModuleDeclaration(statement) ||
+				ts.isImportEqualsDeclaration(statement)) &&
 			statement.name !== undefined
 		) {
 			names.add(statement.name.text);

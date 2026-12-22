@@ -9,10 +9,11 @@ describe('exportedNames', () => {
 			'export function j() {}',
 			'export type K = 1; export interface L {} export enum M {}',
 			"export { n, o as p } from './o'; export * as q from './q';",
-			'const own = 1; class Own {} export default class {}',
+			'export namespace R {} export import S = R.x;',
+			'const own = 1; class Own {} export default class Own2 {}',
 		].join('\n');
 
-		expect([...(exportedNames(text) ?? [])].join()).toBe('A,B,c,d,f,g,h,i,j,K,L,M,n,p,q');
+		expect([...(exportedNames(text) ?? [])].join()).toBe('A,B,c,d,f,g,h,i,j,K,L,M,n,p,q,R,S,default');
 	});
 
 	it('does not know what a file exports that exports all of another one', () => {
