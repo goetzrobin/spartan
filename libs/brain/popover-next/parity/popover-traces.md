@@ -1003,6 +1003,9 @@ Source: ng-primitives `packages/ng-primitives/popover`, clone of 2026-11-11, 3,5
 ## Scroll and visibility
 
 60. `ngp-60` **closes on ancestor scroll when scroll behavior is `close`** (model + browser): the `scroll` event.
+    The listener starts one frame after the open, so a scroll in the same task as the open, before or after it, does
+    not close; the next one does. brn-popover-scroll-at-open.spec.ts pins that as it is today. The commit that added
+    the wait (d08cadf5d) gives no reason. A guess: scrolling caused by the opening itself must not close the popup.
 61. `ngp-61` **an input value overrides the configured default** (browser): DI config versus input.
 62. `ngp-62` **flags the popover while its trigger is scrolled out of view** (browser): `data-anchor-hidden`.
 
