@@ -77,9 +77,29 @@ From the review of `19a2fbff`, unedited: "`overlay-true-events` only inspects me
 cannot see these calls. The 0 for this model therefore does not show that the contract holds." It is
 about the named driver methods of `brnIndicatorPresence`. The rule is not changed here.
 
+### Filterable menu slice 1: BEFORE THE ONE-PROGRAM CHANGE
+
+Round 6 is pull request 193 (branch `claude/menu-round-6`). The code of slice 1 on this branch still has two
+programs per filterable menu: the menu's and an embedded `BrnFilterProgram` (`brn-menu-filter.ts`).
+The lead decided on 22 December that it becomes one:
+
+1. filter-next's pure model moves to `libs/brain/core/pure`, as one behaviour-neutral commit and its own pull
+   request. filter-next re-exports it; command, combobox and autocomplete do not change.
+2. The menu state gets a required union, `filter: { kind: 'none' } | { kind: 'filtering', ... }`, that nests
+   the filter state. Filter events arrive as one wrapped event `{ type: 'filter', event }`, with a table row
+   for every pair. Where behaviour could differ, a red test comes first.
+3. The directives and the browser tests stay. Read these for the behaviour: `brn-menu-filter*.spec.ts`
+   (101 upstream traces), `brn-menu-filter.ts`, `brn-menu-input.ts`, `brn-menu-empty.ts`, `brn-menu-list.ts`.
+
+helper32 nests the same state in the select and adds the rule for a press in a multiple list. command-next
+keeps its embedded program for now; whether it follows is a later question for the lead.
+
+Not done in slice 1: about 70 traces, helm parts, an example page, the ui docs snapshot, the parity notes.
+The directive name `brnMenuFilter` is with the owner. Recorded difference to write as a test: filtered-out
+items stay in the DOM with `hidden`; Base UI removes them.
+
 ### After round 6
 
-- Filterable menu slice 1 is on a local branch (not pushed), see "Filterable menu" below.
 - helper30's root-102 fix: `BrnOverlayTree.within(popup, node)` also counts the backdrop of an overlay opened
   inside the popup. Test for the menu: opened by hover with the release still pending, a modal dialog open
   inside it, the press released on that dialog's backdrop. It must stay open (`press-released-inside`);
