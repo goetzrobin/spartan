@@ -47,3 +47,19 @@ describe('formatNumber', () => {
 		expect(hlmCalendarFormatNumber(value, 'latn')).toBe(latin);
 	});
 });
+
+describe('am-ET locale', () => {
+	it('options are set (weekStartsOn, firstWeekContainsDate) [rdp-778]', async () => {
+		await render(
+			`<hlm-calendar locale="am-ET" [weekStartsOn]="1" [firstWeekContainsDate]="1" showWeekNumber [month]="month" />`,
+			{
+				imports: [...HlmCalendarImports],
+				providers: [provideEthiopicDateAdapter()],
+				componentProperties: { month: new Date(2022, 8, 11) },
+			},
+		);
+		const weekdays = [...document.querySelectorAll('th[abbr]')].map((header) => header.getAttribute('abbr'));
+		expect(weekdays.filter((name) => name === 'ሰኞ' || name === 'እሑድ')).toEqual(['ሰኞ', 'እሑድ']);
+		expect(screen.getAllByRole('rowheader')[0]).toHaveTextContent('01');
+	});
+});

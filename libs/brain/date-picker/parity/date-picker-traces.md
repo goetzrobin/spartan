@@ -1840,7 +1840,7 @@ Maps onto the date adapter: BrnZonedDateAdapter through the timeZone input, with
 Maps onto the date adapter: a Buddhist calendar system, which we do not ship (we have Jalali).
 
 414. `rdp-414` **should render BE year with Thai digits in caption** (browser; missing feature)
-     No Buddhist calendar adapter (we have native, UTC, Jalali, Luxon).
+     `provideBuddhistDateAdapter` counts the years; helm still prints its texts in the Gregorian calendar.
 
 ## examples/BuddhistEn.test.tsx
 
@@ -2099,7 +2099,7 @@ Maps onto components: the DropdownMultipleMonths example renders DayPicker, whic
 Maps onto the date adapter: an Ethiopic calendar system, which we do not ship.
 
 475. `rdp-475` **should render ታህሳስ ፳፻፲፯** (browser; missing feature)
-     No Ethiopic calendar adapter.
+     `provideEthiopicDateAdapter` does the date maths; helm still names months in the Gregorian calendar and prints no Ethiopic numbers.
 476. `rdp-476` **dropdown layout renders without crashing** (browser; missing feature)
      No Ethiopic calendar adapter.
 
@@ -2197,7 +2197,7 @@ Maps onto the date adapter: a Hebrew calendar system, which we do not ship.
 ### Hebrew example
 
 496. `rdp-496` **renders Hebrew caption with Hebrew locale defaults** (browser; missing feature)
-     No Hebrew calendar adapter.
+     `provideHebrewDateAdapter` does the date maths; helm still names months in the Gregorian calendar.
 497. `rdp-497` **renders every day in Tishri 5785** (browser; missing feature)
      No Hebrew calendar adapter.
 
@@ -3423,7 +3423,7 @@ neither directly: calendar-next has no locale objects. The helm locale input is 
 ### @daypicker/ethiopic
 
 773. `rdp-773` **exports the amET locale from the package entry point** (unit; not applicable; packages/ethiopic/src/index.test.ts:4, ours takes a locale string plus weekStartsOn and has no locale object to export)
-     Ours takes a locale string plus weekStartsOn; there is no locale object to export.
+     Lead decision under the owner's standing rule of 2026-12-21, reported to the owner: ours takes a locale string plus weekStartsOn and has no locale object to export.
 
 ## packages/ethiopic/src/locale/am-ET.test.ts
 
@@ -3432,15 +3432,15 @@ neither directly: calendar-next has no locale objects. The helm locale input is 
 ### am-ET locale
 
 774. `rdp-774` **has correct code** (unit; not applicable; packages/ethiopic/src/locale/am-ET.test.ts:7, ours takes a locale string plus weekStartsOn and has no locale object to export)
-     Ours takes a locale string plus weekStartsOn; there is no locale object to export.
+     Lead decision under the owner's standing rule of 2026-12-21, reported to the owner: ours takes a locale string plus weekStartsOn and has no locale object to export.
 775. `rdp-775` **localizes month names via Intl** (unit; covered)
      hlm-calendar-locale.react-day-picker.spec.ts: "localizes month names via Intl". locale am-ET: the month name in the caption.
 776. `rdp-776` **localizes weekday names via Intl** (unit; covered)
      hlm-calendar-locale.react-day-picker.spec.ts: "localizes weekday names via Intl". locale am-ET with weekdayFormat short: the first weekday header.
 777. `rdp-777` **ordinalNumber falls back to numeric string** (unit; not applicable)
      ordinalNumber is part of the date-fns Locale object; our calendar i18n (BrnCalendarI18n) has no ordinal formatting hook and needs none.
-778. `rdp-778` **options are set (weekStartsOn, firstWeekContainsDate)** (unit; not applicable; packages/ethiopic/src/locale/am-ET.test.ts:23, ours takes a locale string plus weekStartsOn and has no locale object to export)
-     Ours takes a locale string plus weekStartsOn; there is no locale object to export.
+778. `rdp-778` **options are set (weekStartsOn, firstWeekContainsDate)** (unit; covered)
+     hlm-calendar-ethiopic.react-day-picker.spec.ts: the same title. Upstream reads the two options from its locale object; ours takes them as the inputs weekStartsOn and firstWeekContainsDate, and the test reads the first weekday and the first week number of Meskerem 2015.
 779. `rdp-779` **Ethiopic time formatting uses locale code** (unit; missing feature)
      calendar-next: no time formatting. Helm formats only month, weekday and full-date names with Intl from the locale string; there is no Ethiopic format(date, pattern) and no am-ET locale object.
 780. `rdp-780` **falls back to en-US structures for distance/relative/match** (unit; not applicable)
@@ -3676,8 +3676,8 @@ maps onto the date adapter: calendar date maths that a non-Gregorian BrnDateAdap
      hebrew-calendar.react-day-picker.spec.ts: "conversion boundaries for past and future".
 820. `rdp-820` **ignores time component when converting** (unit; covered)
      hebrew-date-adapter.react-day-picker.spec.ts: "ignores time component when converting".
-821. `rdp-821` **handles very early gregorian dates** (unit; missing feature)
-     The day numbers go there and back, but upstream does it with a Date. Ours fails with one: BrnNativeDateAdapter builds dates with `new Date(year, ...)`, which reads the years 0 to 99 as 1900 to 1999.
+821. `rdp-821` **handles very early gregorian dates** (unit; covered)
+     hebrew-date-adapter.react-day-picker.spec.ts: the same title, through the adapter.
 
 ## packages/hebrew/src/hebrew/utils/serial.test.ts
 

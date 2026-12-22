@@ -147,4 +147,12 @@ describe('hebrew conversion of a date with a time', () => {
 		};
 		expect(adapter.startOfDay(adapter.create(fields))).toEqual(new Date(2024, 3, 23, 0, 0));
 	});
+
+	it('handles very early gregorian dates [rdp-821]', () => {
+		const early = new Date(2000, 0, 1);
+		early.setFullYear(10, 0, 15);
+		const fields = { year: adapter.getYear(early), month: adapter.getMonth(early), day: adapter.getDate(early) };
+		const back = adapter.startOfDay(adapter.create(fields));
+		expect([back.getFullYear(), back.getMonth(), back.getDate()]).toEqual([10, 0, 15]);
+	});
 });
