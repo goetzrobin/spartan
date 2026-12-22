@@ -1,5 +1,5 @@
 import { computed, DestroyRef, Directive, ElementRef, inject, type OnInit, untracked } from '@angular/core';
-import { brnScrollAreaPointerOf } from './brn-scroll-area-dom';
+import { brnReadScrollAreaCapture, brnScrollAreaPointerOf } from './brn-scroll-area-dom';
 import { injectBrnScrollArea, injectBrnScrollAreaScrollbar } from './brn-scroll-area-token';
 import { brnScrollAreaPlacement } from './model/brn-scroll-area-derived';
 
@@ -57,6 +57,8 @@ export class BrnScrollAreaThumb implements OnInit {
 	}
 
 	protected _pressed(event: PointerEvent): void {
+		const capture = brnReadScrollAreaCapture(untracked(() => this._root.machine()));
+		if (capture !== null) this._root.send(capture);
 		this._root.send({
 			type: 'thumb-pressed',
 			orientation: untracked(() => this._scrollbar.settings.orientation()),
