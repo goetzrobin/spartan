@@ -1,6 +1,4 @@
-function flooredRemainder(value: number, divisor: number): number {
-	return value - Math.floor(value / divisor) * divisor;
-}
+import { brnFlooredRemainder } from './floored-remainder';
 
 export const PersianDate = {
 	gregorianDaysInMonth: [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
@@ -14,7 +12,7 @@ export const PersianDate = {
 		let jalaliDayNo =
 			365 * jalaliYearDelta +
 			Math.floor(jalaliYearDelta / 33) * 8 +
-			Math.floor((flooredRemainder(jalaliYearDelta, 33) + 3) / 4);
+			Math.floor((brnFlooredRemainder(jalaliYearDelta, 33) + 3) / 4);
 		for (let i = 0; i < jalaliMonthIdx; ++i) jalaliDayNo += this.jalaliDaysInMonth[i] ?? Number.NaN;
 
 		jalaliDayNo += jalaliDayIdx;
@@ -22,7 +20,7 @@ export const PersianDate = {
 		let gregorianDayNo = jalaliDayNo + 79;
 
 		let gregorianYear = 1600 + 400 * Math.floor(gregorianDayNo / 146097);
-		gregorianDayNo = flooredRemainder(gregorianDayNo, 146097);
+		gregorianDayNo = brnFlooredRemainder(gregorianDayNo, 146097);
 
 		let leap = true;
 		if (gregorianDayNo >= 36525) {
@@ -82,7 +80,7 @@ export const PersianDate = {
 
 		let jalaliDayNo = gregorianDayNo - 79;
 		const jalaliCycleCount = Math.floor(jalaliDayNo / 12053);
-		jalaliDayNo = flooredRemainder(jalaliDayNo, 12053);
+		jalaliDayNo = brnFlooredRemainder(jalaliDayNo, 12053);
 
 		let jalaliYear = 979 + 33 * jalaliCycleCount + 4 * Math.floor(jalaliDayNo / 1461);
 
@@ -106,7 +104,7 @@ export const PersianDate = {
 
 	isLeapJalaliYear: function (year: number): boolean {
 		const breaks = [1, 5, 9, 13, 17, 22, 26, 30];
-		return breaks.includes(year % 33);
+		return breaks.includes(brnFlooredRemainder(year, 33));
 	},
 
 	getDaysInMonth: function (year: number, month: number): number {

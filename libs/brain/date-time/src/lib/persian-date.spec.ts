@@ -147,6 +147,12 @@ describe('PersianDate', () => {
 			expect(PersianDate.gregorianToJalali(1599, 3, 21)).toEqual([978, 1, 1]);
 		});
 
+		test('gives a leap year before the year 1 its thirtieth day in the last month', () => {
+			expect(PersianDate.gregorianToJalali(...PersianDate.jalaliToGregorian(-3, 12, 30))).toEqual([-3, 12, 30]);
+			expect(PersianDate.getDaysInMonth(-3, 12)).toBe(30);
+			expect(PersianDate.getDaysInMonth(-2, 12)).toBe(29);
+		});
+
 		test('gives the Jalali day of Intl on every day of 150 years, and the same day back', () => {
 			const format = new Intl.DateTimeFormat('en-US', {
 				calendar: 'persian',
