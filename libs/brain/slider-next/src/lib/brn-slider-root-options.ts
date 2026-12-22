@@ -1,3 +1,4 @@
+import { booleanAttribute } from '@angular/core';
 import type { BrnFormControlOptions } from '@spartan-ng/brain/form-control-next';
 import { brnFormatLocaleOf, type BrnLocale } from '@spartan-ng/brain/progress-next';
 import { brnSliderParseValue, brnSliderValuesEqual, type BrnSliderNumericValue } from './model/brn-slider-numbers';
@@ -21,6 +22,10 @@ export const BRN_SLIDER_CONTROL_MARK = 'data-brn-slider-control';
 
 export function brnSliderOptionalNumber(raw: unknown): number | undefined {
 	return raw === null || raw === undefined || raw === '' ? undefined : Number(raw);
+}
+
+export function brnSliderOptionalBoolean(raw: unknown): boolean | undefined {
+	return raw === null || raw === undefined ? undefined : booleanAttribute(raw);
 }
 
 export function brnSliderFormatter(
