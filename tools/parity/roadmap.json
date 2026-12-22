@@ -51,7 +51,7 @@
 		"primitive": "Menu base",
 		"state": "on the engine",
 		"inventory": "menu",
-		"notes": "The filterable menu has no filterable submenus and no pointer and touch focus handoff yet."
+		"notes": "Submenus in a filterable menu only half work (no key opens or closes them from the input), and it has no pointer and touch focus handoff yet."
 	},
 	{
 		"step": 5,

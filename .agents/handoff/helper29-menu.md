@@ -99,6 +99,16 @@ The filter's model and `BrnFilterProgram` moved to core in one behaviour-neutral
 command-next keeps its embedded program for now; whether it follows is a later question for the lead.
 helper32 nests the same state in the select.
 
+The virtual focus also holds the items the app hides (`hidden`) and the text of an IME composition
+(`draft`); both came from the review of `2765d9984`
+(`.agents/handoff/helper29-menu-reviews/filterable-menu-2765d9984.txt`). Left from that review:
+
+- Finding 6, for slice 2: a plain submenu in a filterable menu half works. The input swallows ArrowRight on a
+  submenu trigger, and a highlight that moves by key or pointer does not close a sibling's submenu.
+- `aria-activedescendant` reads the item's DOM id, so an id that changes while the item is highlighted is stale.
+- `[attr.hidden]` on an item or group loses against the host binding; `[hidden]` and `hidden` work.
+- Duplicate candidate: Android detection exists in drawer-next, input-otp-next and menu-next.
+
 Gap in `overlay-shared-vocabulary`: `BrnFilterModality` (`'keyboard' | 'pointer'`) is not listed in
 `tools/ratchet/shared-vocabulary.json`, because it would raise three counts from 0 to 1: context-menu-next,
 resizable-next and core-pure. Each of them has a larger union with both members.

@@ -734,7 +734,7 @@ A family (`describe.for`, `it.each`) is one line.
 68. `menu-261` **filters a Menu.SubmenuTrigger used inside a plain submenu root** (browser; missing feature)
     No filterable menu (`Menu.Input`, `Menu.List`, `Menu.Empty`, `Menu.Clear`).
 69. `menu-262` **keeps plain menu items and submenu triggers out of the tab order in a filterable list** (browser; covered)
-    brn-menu-filter-focus.spec.ts: "keeps virtual focus on the input without making the list tabbable".
+    brn-menu-filter-setups.spec.ts: "keeps plain items and submenu triggers out of the tab order".
 70. `menu-263` **retains the parent highlight when a submenu opens from a pointer** (browser; missing feature)
     No filterable menu (`Menu.Input`, `Menu.List`, `Menu.Empty`, `Menu.Clear`).
 71. `menu-264` **closes the submenu when the query filters out its trigger** (browser; missing feature)
@@ -852,7 +852,7 @@ A family (`describe.for`, `it.each`) is one line.
 ### <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider>
 
 113. `menu-306` **never mounts the Empty children while items match** (browser; covered)
-     brn-menu-filter-changes.spec.ts: "shows the content of Empty only while nothing matches".
+     brn-menu-filter-changes.spec.ts: "creates the content of Empty with the menu, and puts it in the page only while nothing matches". A difference from Base UI: its Empty never mounts its children while items match (packages/react/src/menu/filter-root/MenuFilterRoot.test.tsx:4932). Angular creates projected content with the component that declares it, so the content exists from the start and is only put in the page when nothing matches.
 
 ### <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › IME composition
 
@@ -941,7 +941,7 @@ A family (`describe.for`, `it.each`) is one line.
 ### <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › prop: onItemHighlighted
 
 141. `menu-334` **passes the keydown event to onItemHighlighted in a %s menu** (browser; covered)
-     brn-menu-filter-focus.spec.ts: "reports keyboard highlights while the input keeps focus".
+     brn-menu-filter-focus.spec.ts: "passes the keydown to itemHighlighted in a ... menu".
 142. `menu-335` **passes the keydown events when entering and leaving a filterable submenu** (browser; missing feature)
      No filterable menu (`Menu.Input`, `Menu.List`, `Menu.Empty`, `Menu.Clear`).
 143. `menu-336` **reports no keyboard reason when Enter opens a filterable submenu** (browser; missing feature)
@@ -983,7 +983,7 @@ A family (`describe.for`, `it.each`) is one line.
 ## useMenuFilterItem.test.tsx
 
 1. `menu-349` **keeps focus on the input when items are pressed** (browser; covered)
-   brn-menu-filter-items.spec.ts: "preserves input focus on item presses".
+   brn-menu-filter-items.spec.ts: "keeps the focus on the input when an item of any kind is pressed".
 
 ### item text resolution
 
@@ -996,7 +996,7 @@ A family (`describe.for`, `it.each`) is one line.
 5. `menu-353` **keeps the rendered text of a hidden item whose children render different text** (browser; covered)
    brn-menu-filter-items.spec.ts: "shows an item again after it was filtered out".
 6. `menu-354` **matches the new children of an item that changed while it was filtered out** (browser; covered)
-   brn-menu-filter-items.spec.ts: "matches text that changed after the item registered, and no longer the old one".
+   brn-menu-filter-items.spec.ts: "re-filters an item whose rendered text changes while it is hidden".
 7. `menu-355` **matches the updated text of an item rendered through its render element** (browser; covered)
    brn-menu-filter-items.spec.ts: "matches text that changed after the item registered, and no longer the old one".
 8. `menu-356` **matches a render element whose text changed while the item was filtered out** (browser; covered)
@@ -3232,7 +3232,7 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 11. `menu-770` **clears a stale highlight when items change with an empty query** (browser; covered)
     brn-menu-filter-changes.spec.ts: "clear a stale highlight when they change with an empty query".
 12. `menu-771` **resets keyboard modality on reopen without flashing on close** (browser; covered)
-    brn-menu-filter-changes.spec.ts: "shows the ring of the input again after a keyboard session and a pointer open".
+    brn-menu-filter-changes.spec.ts: "shows the ring again when the app reopens the menu, and not while it closes".
 
 ## FilterDropdownClear.test.tsx
 
