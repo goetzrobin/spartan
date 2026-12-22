@@ -26,6 +26,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'input-value-changed': 'closing "ch" value=Banana [a b*@1/none c d] user-query close-query="" | - | -',
 		'input-value-changed/auto': 'closing "ch" value=Banana [a b*@1/none c d] user-query close-query="" | - | -',
 		'input-value-changed/cleared': 'closing "" value=Banana [a b*@1/none c d] close-query="" | - | -',
+		'input-value-seeded': 'closing "an" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'input-value-input-changed': 'closing "Ch" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
@@ -123,6 +124,8 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] keyboard | - | -',
 		'popup-opened/given': 'open "Cherry" value=Banana [c] seeded pointer query-changed | - | report none@-1 none',
+		'popup-opened/given-left':
+			'open "an" value=Banana [b*@0/none] seeded pointer query-changed | - | report b@0 none, scroll b',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "Banana" value=Banana [a b c d] | - | report none@-1 none',
 		destroyed: 'destroyed | - | -',
@@ -162,6 +165,8 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) user-query close-query="" | - | -',
 		'input-value-changed/cleared':
 			'closing "" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" | - | -',
+		'input-value-seeded':
+			'closing "an" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" | - | -',
 		'input-value-input-changed':
 			'closing "Ch" value=Banana [a b*@1/none c d] pending=item-press(close) close-query="" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
@@ -263,6 +268,8 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) keyboard | - | -',
 		'popup-opened/given':
 			'open "Cherry" value=Banana [c] pending=item-press(close) seeded pointer query-changed | - | report none@-1 none',
+		'popup-opened/given-left':
+			'open "an" value=Banana [b*@0/none] pending=item-press(close) seeded pointer query-changed | - | report b@0 none, scroll b',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "Banana" value=Banana [a b c d] pending=item-press(close) | - | report none@-1 none',
 		destroyed: 'destroyed | - | -',

@@ -31,6 +31,7 @@ export const CLOSING_IN_POPUP_ROWS: Record<
 		'input-value-changed/auto': 'closing "ch" value=Banana [b] user-query in-popup close-query="an" left="an" | - | -',
 		'input-value-changed/cleared':
 			'closing "" value=Banana [b] hidden-in-popup in-popup close-query="an" left="an" | - | -',
+		'input-value-seeded': 'closing "an" value=Banana [b] hidden-in-popup in-popup close-query="an" left="an" | - | -',
 		'input-value-input-changed':
 			'closing "Ch" value=Banana [b] hidden-in-popup in-popup close-query="an" left="an" | - | -',
 		'input-value-input-changed/same':
@@ -133,6 +134,7 @@ export const CLOSING_IN_POPUP_ROWS: Record<
 		'popup-opened/keyboard':
 			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup keyboard | - | input "" input-clear, report b@1 none, scroll b',
 		'popup-opened/given': 'open "Cherry" value=Banana [c] seeded in-popup pointer query-changed | - | -',
+		'popup-opened/given-left': 'open "an" value=Banana [b] user-query in-popup pointer | - | input "" input-clear',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | input "" input-clear',
 		destroyed: 'destroyed | - | -',
@@ -171,6 +173,8 @@ export const CLOSING_IN_POPUP_ROWS: Record<
 			'closing "ch" value=Banana [b] user-query in-popup close-query="an" typed-while-closing | - | -',
 		'input-value-changed/cleared':
 			'closing "" value=Banana [b] hidden-in-popup in-popup close-query="an" typed-while-closing | - | -',
+		'input-value-seeded':
+			'closing "an" value=Banana [b] hidden-in-popup in-popup close-query="an" typed-while-closing | - | -',
 		'input-value-input-changed':
 			'closing "Ch" value=Banana [b] hidden-in-popup in-popup close-query="an" typed-while-closing | - | -',
 		'input-value-input-changed/same':
@@ -271,6 +275,7 @@ export const CLOSING_IN_POPUP_ROWS: Record<
 		'popup-opened': 'open "ana" value=Banana [b] user-query in-popup pointer query-changed | - | -',
 		'popup-opened/keyboard': 'open "ana" value=Banana [b] user-query in-popup keyboard query-changed | - | -',
 		'popup-opened/given': 'open "Cherry" value=Banana [c] seeded in-popup pointer query-changed | - | -',
+		'popup-opened/given-left': 'open "an" value=Banana [b] seeded in-popup pointer query-changed | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | input "" input-clear',
 		destroyed: 'destroyed | - | -',

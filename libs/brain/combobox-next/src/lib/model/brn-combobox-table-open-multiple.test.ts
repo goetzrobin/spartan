@@ -30,6 +30,8 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'input-value-changed/auto':
 			'open "ch" value=[Banana Cherry] [c*@0/none] user-query pointer query-changed | - | report c@0 none, scroll c',
 		'input-value-changed/cleared': 'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer | - | -',
+		'input-value-seeded':
+			'open "an" value=[Banana Cherry] [b*@0/none] user-query pointer | - | report b@0 none, scroll b',
 		'input-value-input-changed':
 			'open "Ch" value=[Banana Cherry] [c] user-query pointer query-changed | - | report none@-1 none',
 		'input-value-input-changed/same':
@@ -136,6 +138,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-opened/given': 'same | - | -',
+		'popup-opened/given-left': 'same | - | -',
 		'popup-closed': 'closing "" value=[Banana Cherry] [a b*@1/none c d] user-query close-query="" | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',
@@ -178,6 +181,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 			'open "ch" value=[Banana Cherry] [c*@0/none] pending=item-press(close) user-query pointer query-changed | - | report c@0 none, scroll c',
 		'input-value-changed/cleared':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(close) user-query pointer query-changed | - | report b@1 none, scroll b',
+		'input-value-seeded': 'open "an" value=[Banana Cherry] [b] pending=item-press(close) user-query pointer | - | -',
 		'input-value-input-changed':
 			'open "Ch" value=[Banana Cherry] [c] pending=item-press(close) user-query pointer query-changed | - | -',
 		'input-value-input-changed/same':
@@ -285,6 +289,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-opened/given': 'same | - | -',
+		'popup-opened/given-left': 'same | - | -',
 		'popup-closed':
 			'closing "" value=[Banana Cherry] [a b d] pending=item-press(close) user-query close-query="a" left="a" | - | input "" input-clear',
 		'popup-hidden': 'same | - | -',

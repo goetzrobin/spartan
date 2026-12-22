@@ -274,7 +274,7 @@ export class BrnCombobox implements OnChanges, OnInit, BrnPopoverAnchorSource {
 	ngOnInit(): void {
 		this._container.createComponent(BrnComboboxInputs, { injector: this._injector });
 		const given = this.inputValue() ?? this.defaultInputValue();
-		if (given !== undefined) this._injector.get(BrnComboboxStore).inputValueInputChanged(given);
+		if (given !== undefined) this._injector.get(BrnComboboxStore).inputValueSeeded(given);
 	}
 
 	public positioningAnchor(): BrnAnchor | null {

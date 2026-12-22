@@ -9,6 +9,7 @@ import { CLOSED_ROWS } from './brn-combobox-table-closed.test';
 import { CLOSING_ARROW_ROWS } from './brn-combobox-table-closing-arrow.test';
 import { CLOSING_IN_POPUP_ARROW_ROWS } from './brn-combobox-table-closing-in-popup-arrow.test';
 import { CLOSING_IN_POPUP_ROWS } from './brn-combobox-table-closing-in-popup.test';
+import { CLOSING_ITEMS_RENDERING_ROWS } from './brn-combobox-table-closing-items-rendering.test';
 import { CLOSING_ROWS } from './brn-combobox-table-closing.test';
 import { type ColumnName, columns, outcomeOf } from './brn-combobox-table-columns.test';
 import { DESTROYED_ROWS } from './brn-combobox-table-destroyed.test';
@@ -17,6 +18,7 @@ import { ITEMS_RENDERING_ROWS } from './brn-combobox-table-items-rendering.test'
 import { LISTED_CLOSING_ROWS } from './brn-combobox-table-listed-closing.test';
 import { LISTED_ROWS } from './brn-combobox-table-listed.test';
 import { OPEN_IN_POPUP_ROWS } from './brn-combobox-table-open-in-popup.test';
+import { OPEN_ITEMS_RENDERING_ROWS } from './brn-combobox-table-open-items-rendering.test';
 import { OPEN_MULTIPLE_ROWS } from './brn-combobox-table-open-multiple.test';
 import { OPEN_ROWS } from './brn-combobox-table-open.test';
 import { PICKING_ROWS } from './brn-combobox-table-picking.test';
@@ -36,6 +38,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	...LISTED_CLOSING_ROWS,
 	...AWAITING_AUTOFILL_ROWS,
 	...ITEMS_RENDERING_ROWS,
+	...OPEN_ITEMS_RENDERING_ROWS,
+	...CLOSING_ITEMS_RENDERING_ROWS,
 	...CLOSING_IN_POPUP_ROWS,
 	...OPEN_IN_POPUP_ROWS,
 	...AWAITING_CLEAR_ROWS,

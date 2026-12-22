@@ -20,6 +20,7 @@ const CLOSE_STYLE = `
 			[multiple]="multiple()"
 			[defaultValue]="initial()"
 			[defaultInputValue]="text()"
+			[defaultOpen]="startsOpen()"
 			(inputValueChangeDetails)="inputChanges.push($event)"
 		>
 			<button brnComboboxTrigger data-testid="trigger">Open</button>
@@ -40,6 +41,7 @@ class OwnStateHost {
 	public readonly multiple = signal(false);
 	public readonly initial = signal<unknown>(null);
 	public readonly text = signal<string | undefined>(undefined);
+	public readonly startsOpen = signal(false);
 	public readonly inputChanges: BrnComboboxInputValueChangeDetails[] = [];
 }
 
@@ -359,4 +361,19 @@ describe('ComboboxRoot.test.tsx reopening a closing popup that holds the input',
 			});
 		});
 	}
+
+	it('keeps an initial text the user never changed when it starts open', async () => {
+		const fixture = await own((host) => {
+			host.text.set('ap');
+			host.startsOpen.set(true);
+		});
+		await until(fixture, () => {
+			expect(get('popup').checkVisibility()).toBe(true);
+		});
+		input().focus();
+		await userEvent.keyboard('{Escape}');
+		await closing(fixture);
+		await reopened(fixture);
+		expect(input().value).toBe('ap');
+	});
 });

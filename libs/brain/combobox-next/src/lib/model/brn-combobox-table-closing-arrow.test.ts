@@ -27,6 +27,7 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'input-value-changed': 'closing "ch" value=Banana [a b*@1/none c d] user-query close-query="" | - | -',
 		'input-value-changed/auto': 'closing "ch" value=Banana [a b*@1/none c d] user-query close-query="" | - | -',
 		'input-value-changed/cleared': 'closing "" value=Banana [a b*@1/none c d] close-query="" | - | -',
+		'input-value-seeded': 'closing "an" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'input-value-input-changed': 'closing "Ch" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'input-value-input-changed/same': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'input-edited':
@@ -132,6 +133,8 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] keyboard | - | -',
 		'popup-opened/given':
 			'open "Cherry" value=Banana [c*@0/keyboard] seeded pointer query-changed | - | report c@0 keyboard, scroll c',
+		'popup-opened/given-left':
+			'open "an" value=Banana [b*@0/none] seeded pointer query-changed | - | report b@0 none, scroll b',
 		'popup-closed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'popup-hidden': 'closed "Banana" value=Banana [a b c d] | - | report none@-1 none',
 		destroyed: 'destroyed | - | -',

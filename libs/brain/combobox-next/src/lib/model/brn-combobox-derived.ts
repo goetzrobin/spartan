@@ -34,9 +34,9 @@ export function brnComboboxListEmpty<Key, Value, Cause>(
 	context: BrnComboboxContext<Key, Value>,
 ): boolean {
 	if (state.kind === 'destroyed') return false;
-	const itemsKnown = state.kind === 'open' || state.list === 'rendered' || state.entries.length > 0;
-	if (!itemsKnown) return context.collection?.length === 0;
-	return brnComboboxVisibleEntries(state, context).length === 0;
+	const registered = state.list === 'rendered' || state.entries.length > 0;
+	if (registered) return brnComboboxVisibleEntries(state, context).length === 0;
+	return context.collection === null ? state.kind === 'open' : context.collection.length === 0;
 }
 
 export function brnComboboxGroupHidden<Key, Value, Cause>(

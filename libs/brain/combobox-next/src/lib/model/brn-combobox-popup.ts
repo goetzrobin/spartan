@@ -8,7 +8,12 @@ import {
 	brnComboboxTextLeft,
 } from './brn-combobox-closing-text';
 import { brnComboboxRestingInputMode } from './brn-combobox-input-mode';
-import { BRN_COMBOBOX_LIST_SETTLE, type BrnComboboxSettle, brnComboboxSettled } from './brn-combobox-list';
+import {
+	BRN_COMBOBOX_LISTED_SETTLE,
+	BRN_COMBOBOX_LIST_SETTLE,
+	type BrnComboboxSettle,
+	brnComboboxSettled,
+} from './brn-combobox-list';
 import {
 	BRN_COMBOBOX_NOT_PICKING,
 	BRN_COMBOBOX_OPENING_SETTLED,
@@ -49,7 +54,7 @@ function reopening<Key, Value, Cause>(
 		}
 		case 'given': {
 			if (at === 'none') return { text: 'asked-to-clear', ...settled };
-			return { text: 'asked-to-clear', opening: { kind: 'awaiting-clear', at }, settle: BRN_COMBOBOX_LIST_SETTLE };
+			return { text: 'asked-to-clear', opening: { kind: 'awaiting-clear', at }, settle: BRN_COMBOBOX_LISTED_SETTLE };
 		}
 	}
 }
@@ -77,7 +82,7 @@ function reopened<Key, Value, Cause>(
 			autofill: state.autofill,
 			highlight: state.opening === 'none' ? state.highlight : BRN_LIST_NO_HIGHLIGHT,
 			modality,
-			query: cleared ? 'untouched' : brnComboboxReopenedQuery(state, held.inputValue, context),
+			query: text === 'kept' ? brnComboboxReopenedQuery(state, held.inputValue, context) : 'untouched',
 			opening,
 			pick: BRN_COMBOBOX_NOT_PICKING,
 		},

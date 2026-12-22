@@ -176,6 +176,7 @@ export function brnComboboxAutofillSettled<Key, Value, Cause>(
 		case 'mode-changed':
 		case 'value-settled':
 		case 'input-value-changed':
+		case 'input-value-seeded':
 		case 'input-value-input-changed':
 		case 'input-edited':
 		case 'composition-ended':

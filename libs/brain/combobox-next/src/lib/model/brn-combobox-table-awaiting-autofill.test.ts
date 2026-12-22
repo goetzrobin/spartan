@@ -37,6 +37,7 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 			'closed "ch" value=Banana [c] user-query forced list-rendered autofill="elderberry" | - | -',
 		'input-value-changed/cleared':
 			'closed "" value=Banana [a b c d] forced list-rendered autofill="elderberry" | - | -',
+		'input-value-seeded': 'closed "an" value=Banana [b] forced list-rendered autofill="elderberry" | - | -',
 		'input-value-input-changed': 'closed "Ch" value=Banana [c] forced list-rendered autofill="elderberry" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
@@ -137,6 +138,8 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendered autofill="elderberry" keyboard | - | report b@1 none, scroll b',
 		'popup-opened/given':
 			'open "Cherry" value=Banana [c] seeded forced list-rendered autofill="elderberry" pointer query-changed awaiting-items=none | - | -',
+		'popup-opened/given-left':
+			'open "an" value=Banana [b*@0/none] seeded forced list-rendered autofill="elderberry" pointer query-changed | - | report b@0 none, scroll b',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',
@@ -168,6 +171,7 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 		'input-value-changed': 'closed "ch" value=Banana [c] user-query forced autofill="elderberry" | - | -',
 		'input-value-changed/auto': 'closed "ch" value=Banana [c] user-query forced autofill="elderberry" | - | -',
 		'input-value-changed/cleared': 'closed "" value=Banana [a b c d] forced autofill="elderberry" | - | -',
+		'input-value-seeded': 'closed "an" value=Banana [b] forced autofill="elderberry" | - | -',
 		'input-value-input-changed': 'closed "Ch" value=Banana [c] forced autofill="elderberry" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
@@ -266,6 +270,8 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 			'open "Banana" value=Banana [a b*@1/none c d] forced autofill="elderberry" keyboard | - | report b@1 none, scroll b',
 		'popup-opened/given':
 			'open "Cherry" value=Banana [c] seeded forced autofill="elderberry" pointer query-changed awaiting-items=none | - | -',
+		'popup-opened/given-left':
+			'open "an" value=Banana [b*@0/none] seeded forced autofill="elderberry" pointer query-changed | - | report b@0 none, scroll b',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',

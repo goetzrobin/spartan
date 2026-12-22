@@ -211,4 +211,34 @@ describe('combobox reopening before the popup has hidden', () => {
 		const answered = step(asked.state, { type: 'input-value-input-changed', value: '' }, given(''));
 		expect(brnComboboxHighlighted(answered.state)).toBe('a');
 	});
+
+	it('gives up the waiting arrow key highlight on the next key when the parent refused to clear its text', () => {
+		const asked = step(after(closing(null, 'an'), [arrowDown], given('an')), reopen, given('an'));
+		const typed = { type: 'input-edited', value: 'ana', typed: true, composing: false, cause: 'input' } as const;
+		const echoed = { type: 'input-value-input-changed', value: 'ana' } as const;
+		const emptied = { type: 'input-value-input-changed', value: '' } as const;
+		const state = after(asked.state, [typed, echoed, emptied], given(''));
+		expect(brnComboboxHighlighted(state)).toBeNull();
+	});
+
+	it('applies the waiting arrow key highlight to the text the parent answers with', () => {
+		const asked = step(after(closing(null, 'an'), [arrowDown], given('an')), reopen, given('an'));
+		const answered = step(asked.state, { type: 'input-value-input-changed', value: 'ch' }, given('ch'));
+		expect(brnComboboxHighlighted(answered.state)).toBe('c');
+	});
+
+	it('asks the parent only once to clear a text nobody changes', () => {
+		const asked = step(closing(null, 'an'), reopen, given('an'));
+		expect(asked.commands).toContainEqual(clear);
+		const again = step(after(asked.state, [{ type: 'popup-closed' }], given('an')), reopen, given('an'));
+		expect(again.commands).not.toContainEqual(clear);
+	});
+
+	it('keeps an initial text that arrives after the popup opened', () => {
+		const seeded = { type: 'input-value-seeded', value: 'an' } as const;
+		for (const context of [{}, given('an')]) {
+			const state = after(listed(single(null)), [IN_POPUP, reopen, seeded, { type: 'popup-closed' }], context);
+			expect(step(state, reopen, context).commands).not.toContainEqual(clear);
+		}
+	});
 });

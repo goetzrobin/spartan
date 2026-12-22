@@ -41,6 +41,7 @@ import { brnComboboxPickDisarmed, brnComboboxPickOf, brnComboboxPressedCause } f
 import { brnComboboxPopupClosed, brnComboboxPopupHidden, brnComboboxPopupOpened } from './brn-combobox-popup';
 import { brnComboboxRenderedOf } from './brn-combobox-query';
 import { brnComboboxChipRemovePressed } from './brn-combobox-removal';
+import { brnComboboxSeeded } from './brn-combobox-seed';
 import {
 	brnComboboxClearPressed,
 	brnComboboxItemBlocked,
@@ -159,6 +160,9 @@ function live<Key, Value, Cause>(
 		}
 		case 'input-value-changed': {
 			return brnComboboxInputValueChanged(state, event.value, event.reason, event.typed, context);
+		}
+		case 'input-value-seeded': {
+			return brnComboboxSeeded(state, event.value, context);
 		}
 		case 'input-value-input-changed': {
 			if (event.value === state.inputValue) return brnComboboxUnchanged(state);

@@ -28,6 +28,7 @@ export const PICKING_ROWS: Record<'open/picking', Record<ColumnName, string>> = 
 		'input-value-changed/auto':
 			'open "ch" value=Banana [c*@0/none] user-query pointer query-changed | - | report c@0 none, scroll c',
 		'input-value-changed/cleared': 'open "" value=Banana [a b*@1/none c d] pointer | - | -',
+		'input-value-seeded': 'open "an" value=Banana [b*@0/none] pointer | - | report b@0 none, scroll b',
 		'input-value-input-changed': 'open "Ch" value=Banana [c] pointer query-changed | - | report none@-1 none',
 		'input-value-input-changed/same': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'input-edited':
@@ -128,6 +129,7 @@ export const PICKING_ROWS: Record<'open/picking', Record<ColumnName, string>> = 
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-opened/given': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
+		'popup-opened/given-left': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'popup-hidden': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		destroyed: 'destroyed | - | -',

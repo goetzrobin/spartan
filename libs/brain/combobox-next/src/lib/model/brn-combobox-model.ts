@@ -192,6 +192,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 			readonly reason: BrnComboboxChangeReason;
 			readonly typed: boolean;
 	  }
+	| { readonly type: 'input-value-seeded'; readonly value: string }
 	| { readonly type: 'input-value-input-changed'; readonly value: string }
 	| {
 			readonly type: 'input-edited';

@@ -28,6 +28,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'input-value-changed/auto':
 			'open "ch" value=Banana [c*@0/none] user-query pointer query-changed | - | report c@0 none, scroll c',
 		'input-value-changed/cleared': 'open "" value=Banana [a b*@1/none c d] pointer | - | -',
+		'input-value-seeded': 'open "an" value=Banana [b*@0/none] pointer | - | report b@0 none, scroll b',
 		'input-value-input-changed': 'open "Ch" value=Banana [c] pointer query-changed | - | report none@-1 none',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
@@ -127,6 +128,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-opened/given': 'same | - | -',
+		'popup-opened/given-left': 'same | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',
@@ -158,6 +160,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 			'open "ch" value=Banana [c*@0/none] user-query pointer query-changed | - | report c@0 none, scroll c',
 		'input-value-changed/cleared':
 			'open "" value=Banana [a b*@1/none c d] pointer query-changed | - | report b@1 none, scroll b',
+		'input-value-seeded': 'open "an" value=Banana [b] pointer | - | -',
 		'input-value-input-changed': 'open "Ch" value=Banana [c] pointer query-changed | - | -',
 		'input-value-input-changed/same': 'open "Banana" value=Banana [a b c d] pointer query-changed | - | -',
 		'input-edited': 'open "ch" value=Banana [c] user-query pointer query-changed | - | input "ch" input-change',
@@ -253,6 +256,7 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-opened/given': 'same | - | -',
+		'popup-opened/given-left': 'same | - | -',
 		'popup-closed': 'closing "an" value=Banana [b] user-query close-query="an" left="an" | - | -',
 		'popup-hidden': 'same | - | -',
 		destroyed: 'destroyed | - | -',

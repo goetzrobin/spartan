@@ -1,5 +1,6 @@
 import {
 	BRN_COMBOBOX_HANDLED,
+	BRN_COMBOBOX_OPENING_SETTLED,
 	type BrnComboboxEvent,
 	type BrnComboboxLive,
 	type BrnComboboxStep,
@@ -30,6 +31,7 @@ function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key,
 		case 'mode-changed':
 		case 'value-settled':
 		case 'input-value-changed':
+		case 'input-value-seeded':
 		case 'input-value-input-changed':
 		case 'input-edited':
 		case 'composition-ended':
@@ -61,8 +63,17 @@ export function brnComboboxOpeningAnswered<Key, Value, Cause>(
 	state: BrnComboboxLive<Key, Value, Cause>,
 	event: BrnComboboxEvent<Key, Value, Cause>,
 ): BrnComboboxLive<Key, Value, Cause> {
-	if (state.kind === 'open' || state.opening === 'none' || brnComboboxKeepsOpening(event)) return state;
-	return { ...state, opening: 'none' };
+	if (brnComboboxKeepsOpening(event)) return state;
+	switch (state.kind) {
+		case 'open': {
+			const waits = state.opening.kind === 'awaiting-clear' && event.type !== 'input-value-input-changed';
+			return waits ? { ...state, opening: BRN_COMBOBOX_OPENING_SETTLED } : state;
+		}
+		case 'closed':
+		case 'closing': {
+			return state.opening === 'none' ? state : { ...state, opening: 'none' };
+		}
+	}
 }
 
 export function brnComboboxArrowOpened<Key, Value, Cause>(
