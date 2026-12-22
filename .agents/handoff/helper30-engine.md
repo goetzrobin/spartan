@@ -238,6 +238,11 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     - 1.1: a pen whose browser sends mousedown after the lift gets `release: 'pending'`. Take the release from
       the pointer the trigger cell saw, not from the input type;
     - 1.3: no select spec checks `release` (mouse, touch, key, label). Same unit as sel-374, for helper32.
+27. From helper35, not urgent: the outside press policy gets `cover: 'backdrop' | 'none'` from a DOM reference
+    (`BrnPageBlock.backdrop`). A pure function of the open state could give it (`mode.kind === 'pinned'` and
+    `modality.blocksPage`, as `pinCommands` and `unpinCommands` in `brn-popover-steps.ts`). Check first that
+    both always agree, also while a pinned popover changes its owner or its modality; if they can differ, the
+    element on the page is the truth and it stays.
 
 ## Gotchas
 
