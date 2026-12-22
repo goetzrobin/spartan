@@ -45,8 +45,15 @@ export class BrnFormControlMembersRegistry {
 	}
 
 	public ownerOf(control: BrnFormControlRef<unknown>): BrnFormControlInputOwner {
-		const own = this._injector.get(BRN_FORM_CONTROL, null, { self: true });
-		return own === null || own === control ? 'own-control' : 'nested-control';
+		const own = this._injector.get(BRN_FORM_CONTROL, null, { self: true, optional: true });
+		if (own === null) {
+			throw new Error(
+				'BrnFormControlMembersRegistry: the element that provides the members has no form control. ' +
+					'A hidden input registers with the control on that same element. ' +
+					'Fix: put `BrnFormControl` in the `hostDirectives` of the directive that calls `provideBrnFormControlMembers`.',
+			);
+		}
+		return own === control ? 'own-control' : 'nested-control';
 	}
 
 	public input(): HTMLInputElement | null {

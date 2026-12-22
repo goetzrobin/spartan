@@ -97,6 +97,8 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=none forced close-query="" | - | keep mounted true, propose Cherry none by input',
+		'hidden-input-autofilled/in-collection':
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=none close-query="" | - | propose Elderberry none by input',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'closing "" value=Banana [a b*@1/none c d] pending=clear-press close-query="" | - | input "" clear-press, propose null clear-press by click, focus input',
@@ -112,6 +114,10 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'chip-key-pressed/open': 'same | consumed | focus input, open list-navigation',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',
+		'list-rendered': 'closing "Banana" value=Banana [a b*@1/none c d] list-rendered close-query="" | - | -',
+		'list-removed': 'same | - | -',
+		'added-items-rendered': 'same | - | -',
+		'added-items-rendered/label-match': 'same | - | -',
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] keyboard | - | -',
 		'popup-closed': 'same | - | -',
@@ -225,6 +231,8 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=none forced close-query="" | - | keep mounted true, propose Cherry none by input',
+		'hidden-input-autofilled/in-collection':
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=none close-query="" | - | propose Elderberry none by input',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'closing "" value=Banana [a b*@1/none c d] pending=clear-press close-query="" | - | input "" clear-press, propose null clear-press by click, focus input',
@@ -240,6 +248,11 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'chip-key-pressed/open': 'same | consumed | focus input, open list-navigation',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',
+		'list-rendered':
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) list-rendered close-query="" | - | -',
+		'list-removed': 'same | - | -',
+		'added-items-rendered': 'same | - | -',
+		'added-items-rendered/label-match': 'same | - | -',
 		'popup-opened': 'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) pointer | - | -',
 		'popup-opened/keyboard': 'open "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) keyboard | - | -',
 		'popup-closed': 'same | - | -',

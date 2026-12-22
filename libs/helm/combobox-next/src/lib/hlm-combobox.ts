@@ -10,6 +10,7 @@ import { classes } from '@spartan-ng/helm/utils';
 			directive: BrnCombobox,
 			inputs: [
 				'autoComplete',
+				'hiddenInputFocusable',
 				'multiple',
 				'inputValue',
 				'defaultInputValue',
