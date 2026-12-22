@@ -2,7 +2,8 @@ import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { fireEvent, render } from '@testing-library/angular';
-import { otpImports, otpSlots } from './testing/brn-input-otp-testing.test';
+import { userEvent } from 'vitest/browser';
+import { otpImports, otpSlots, slotValues, textboxes } from './testing/brn-input-otp-testing.test';
 
 describe('BrnInputOtp autoSubmit when something throws during the change', () => {
 	async function complete(control: FormControl<string>, changed: () => void) {
@@ -68,5 +69,39 @@ describe('BrnInputOtp autoSubmit when something throws during the change', () =>
 		});
 		expect(errors).toEqual([new Error('handler failed')]);
 		expect(heard).toEqual(['change', 'complete', 'submit']);
+	});
+
+	it('shows one character per slot when the form throws on every change', async () => {
+		const errors: string[] = [];
+		const failed = (event: ErrorEvent): void => {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			errors.push(event.message);
+		};
+		const control = new FormControl('', { nonNullable: true });
+		control.setValidators(({ value }) => {
+			if (value !== '') throw new Error('validator failed');
+			return null;
+		});
+		const { fixture } = await render(
+			`<brn-input-otp length="6" [formControl]="control">${otpSlots(6)}</brn-input-otp>`,
+			{
+				imports: [...otpImports, ReactiveFormsModule],
+				componentProperties: { control },
+			},
+		);
+		window.addEventListener('error', failed, { capture: true });
+		try {
+			await userEvent.click(textboxes()[0]);
+			await userEvent.keyboard('1');
+			await fixture.whenStable();
+			await userEvent.keyboard('2');
+			await fixture.whenStable();
+		} finally {
+			window.removeEventListener('error', failed, { capture: true });
+		}
+		expect(errors.length).toBeGreaterThan(0);
+		expect(control.value).toBe('12');
+		expect(slotValues()).toEqual(['1', '2', '', '', '', '']);
 	});
 });

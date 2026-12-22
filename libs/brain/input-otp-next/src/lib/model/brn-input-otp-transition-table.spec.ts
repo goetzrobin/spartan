@@ -318,7 +318,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'proposal-settled':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 123>3:none | - | accepted | []',
 		'proposal-settled/refused':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s1"}]',
 		'value-changed': 'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | ignored | []',
 		'value-changed/shrunk':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending none | - | refocus after render | accepted | [{"type":"await-render"}]',
@@ -422,7 +422,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'proposal-settled':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending 123>3:none | - | accepted | []',
 		'proposal-settled/refused':
-			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
+			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"}]',
 		'value-changed': 'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | ignored | []',
 		'value-changed/shrunk':
 			'rendered | slots s0,s1,s2,s3 | focus s2 | composing s2: | pending none | - | refocus after render | accepted | [{"type":"await-render"}]',
@@ -539,7 +539,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'proposal-settled':
 			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 123>3:none | - | accepted | []',
 		'proposal-settled/refused':
-			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | ignored | []',
+			'rendered | slots s0,s1,s2,s3 | focus s1 | composing none | pending 12>2:none | - | accepted | [{"type":"restore-slot","slot":"s1"}]',
 		'value-changed':
 			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"focus-slot","slot":"s2"}]',
 		'value-changed/shrunk':
@@ -661,7 +661,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'proposal-settled':
 			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending 123>3:none | - | accepted | []',
 		'proposal-settled/refused':
-			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
+			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | accepted | [{"type":"restore-slot","slot":"s2"}]',
 		'value-changed':
 			'rendered | slots s0,s1,s2,s3 | focus moving to s2 | composing none | pending none | - | ignored | []',
 		'value-changed/shrunk':
@@ -1038,7 +1038,7 @@ const table: Record<OtpRow, Record<OtpColumnName, string>> = {
 		'proposal-settled':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending 123>3:none | - | refocus after render | accepted | []',
 		'proposal-settled/refused':
-			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
+			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | accepted | [{"type":"restore-slot","slot":"s3"}]',
 		'value-changed':
 			'rendered | slots s0,s1,s2,s3 | focus s3 | composing none | pending none | - | refocus after render | ignored | []',
 		'value-changed/shrunk':
