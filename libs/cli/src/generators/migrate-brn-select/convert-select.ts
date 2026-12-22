@@ -104,8 +104,12 @@ function movePlaceholder(source: string, root: Element, values: Element[]): Edit
 	];
 }
 
-/** A bound class that can be a list or an object, or is a name that does not say. A button takes no list of classes. */
-const UNSAFE_CLASS = /^\s*(?:[[{]|[\w$.]+(?:\(\))?\s*$)/;
+/** Whether a bound class can be a list or an object, or is a name or a call that does not say. A button takes no list. */
+function isUnsafeClass({ raw, value }: TemplateAttribute): boolean {
+	if (raw !== '[class]' && raw !== 'bind-class') return false;
+	const code = (value ?? '').replace(/'[^']*'|"[^"]*"/g, '');
+	return /[[{]/.test(code) || /^\s*[\w$.]+(?:\(.*\))?\s*$/s.test(code);
+}
 
 /**
  * The trigger of 2.0, a button that holds its icon. Null when a person has to look: it sets the validity, which is on
@@ -115,7 +119,7 @@ const UNSAFE_CLASS = /^\s*(?:[[{]|[\w$.]+(?:\(\))?\s*$)/;
 function toButton({ tag, openEnd, close }: Element, icons: Element[]): Edit[] | null {
 	const has = (name: string) => tag.attributes.some((attribute) => attribute.name === name && attribute.kind !== 'ref');
 	if (has('forceInvalid') || has('disabled') || (has('id') && has('buttonId'))) return null;
-	if (tag.attributes.some(({ raw, value }) => raw === '[class]' && UNSAFE_CLASS.test(value ?? ''))) return null;
+	if (tag.attributes.some(isUnsafeClass)) return null;
 	if (tag.attributes.some(({ kind, value }) => kind === 'ref' && value === null)) return null;
 	if (icons.some((icon) => isInside(icon, { tag, openEnd, close }))) return null;
 	const end = tag.start + 1 + tag.name.length;
