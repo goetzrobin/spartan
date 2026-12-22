@@ -1,5 +1,6 @@
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import collapsibleMap from '../migrations/collapsible-1x.json';
+import comboboxMap from '../migrations/combobox-1x.json';
 import dialogMap from '../migrations/dialog-1x.json';
 import sheetMap from '../migrations/sheet-1x.json';
 import tabsMap from '../migrations/tabs-1x.json';
@@ -18,6 +19,7 @@ import { lineOf, scanTemplateTags } from '../utils/template-tags';
 /** The rows of each map this health check reads. */
 export const REMOVED_NAMES_MAPS = {
 	collapsible: rowsById(collapsibleMap),
+	combobox: rowsById(comboboxMap),
 	dialog: rowsById(dialogMap),
 	sheet: rowsById(sheetMap),
 	tabs: rowsById(tabsMap),
@@ -31,6 +33,9 @@ const SHEET = /^(?:hlm|brn)(?:-s|S)heet$/;
 const DIALOG = /^(?:hlm|brn)(?:-(?:alert-)?dialog|(?:Alert)?Dialog|-drawer|Drawer)$/;
 const TABS = /^(?:hlm-tabs|hlmTabs)$/;
 const COLLAPSIBLE = /^(?:hlm|brn)(?:-c|C)ollapsible$/;
+const COMBOBOX = /^(?:hlm|brn)(?:-combobox(?:-multiple)?|Combobox(?:Multiple)?)$/;
+const HELM_COMBOBOX = /^hlm(?:-combobox(?:-multiple)?|Combobox(?:Multiple)?)$/;
+const COMBOBOX_CHIP = /^(?:hlm|brn)(?:-combobox-chip|ComboboxChip)$/;
 const TOGGLE = /^(?:hlm|brn)Toggle$/;
 const TOGGLE_GROUP = /^(?:hlm|brn)(?:-toggle-group|ToggleGroup)$/;
 
@@ -47,14 +52,67 @@ const INPUTS = [
 	{ part: /^brnTabsChange$/, input: 'brnTabsChange', is: { map: 'tabs', row: 'value-controlled' } },
 	{ part: COLLAPSIBLE, input: 'expanded', is: { map: 'collapsible', row: 'open-inputs' } },
 	{ part: COLLAPSIBLE, input: 'expandedChange', is: { map: 'collapsible', row: 'open-inputs' } },
+	{ part: COMBOBOX, input: 'search', is: { map: 'combobox', row: 'input-search' } },
+	{ part: COMBOBOX, input: 'searchChange', is: { map: 'combobox', row: 'input-search' } },
+	{ part: COMBOBOX, input: 'itemToString', is: { map: 'combobox', row: 'input-item-to-string' } },
+	{ part: COMBOBOX, input: 'filterOptions', is: { map: 'combobox', row: 'input-filter-options' } },
+	{ part: COMBOBOX, input: 'closeOnSelect', is: { map: 'combobox', row: 'input-close-on-select' } },
+	{ part: COMBOBOX, input: 'isSingleValuePresent', is: { map: 'combobox', row: 'input-value-present' } },
+	{ part: COMBOBOX, input: 'isValuePresent', is: { map: 'combobox', row: 'input-value-present' } },
+	{ part: HELM_COMBOBOX, input: 'state', is: { map: 'combobox', row: 'popover-state' } },
+	{ part: HELM_COMBOBOX, input: 'offsetX', is: { map: 'combobox', row: 'popover-offset-x' } },
+	{
+		part: HELM_COMBOBOX,
+		input: 'closeOnOutsidePointerEvents',
+		is: { map: 'combobox', row: 'popover-close-on-outside' },
+	},
+	{ part: HELM_COMBOBOX, input: 'scrollStrategy', is: { map: 'combobox', row: 'popover-scroll-strategy' } },
+	{ part: HELM_COMBOBOX, input: 'stateChanged', is: { map: 'combobox', row: 'popover-state-changed' } },
+	{ part: HELM_COMBOBOX, input: 'closed', is: { map: 'combobox', row: 'popover-closed' } },
+	{ part: COMBOBOX_CHIP, input: 'value', is: { map: 'combobox', row: 'chip-value' } },
+	{
+		part: /^brnComboboxPopoverTrigger$/,
+		input: 'closeOnTriggerClick',
+		is: { map: 'combobox', row: 'close-on-trigger-click-removed' },
+	},
 	{ part: TOGGLE, input: 'state', is: { map: 'toggle', row: 'state-input' } },
 	{ part: TOGGLE, input: 'stateChange', is: { map: 'toggle', row: 'state-change-output' } },
 	{ part: TOGGLE_GROUP, input: 'type', is: { map: 'toggle-group', row: 'type-input' } },
 	{ part: TOGGLE_GROUP, input: 'change', is: { map: 'toggle-group', row: 'change-output' } },
 ] as const;
+/** The helm parts of 1.x that 2.0 does not have under this name, each with the row of its map. */
+const PARTS = {
+	'hlm-combobox-multiple': { map: 'combobox', row: 'helm-multiple' },
+	hlmComboboxMultiple: { map: 'combobox', row: 'helm-multiple' },
+	'hlm-combobox-input': { map: 'combobox', row: 'helm-input' },
+	hlmComboboxChipInput: { map: 'combobox', row: 'helm-chip-input' },
+	'hlm-combobox-trigger': { map: 'combobox', row: 'helm-trigger' },
+	'hlm-combobox-value': { map: 'combobox', row: 'helm-value' },
+	hlmComboboxValue: { map: 'combobox', row: 'helm-value' },
+	hlmComboboxValueTemplate: { map: 'combobox', row: 'helm-value' },
+	'hlm-combobox-placeholder': { map: 'combobox', row: 'helm-placeholder' },
+	hlmComboboxPlaceholder: { map: 'combobox', row: 'helm-placeholder' },
+	'hlm-combobox-status': { map: 'combobox', row: 'helm-status' },
+	hlmComboboxStatus: { map: 'combobox', row: 'helm-status' },
+	hlmComboboxValues: { map: 'combobox', row: 'helm-values' },
+	hlmComboboxSeparator: { map: 'combobox', row: 'helm-separator' },
+} as const;
+/** The keys of `provideBrnComboboxConfig` that 2.0 does not have. */
+const COMBOBOX_CONFIG = {
+	filterOptions: { map: 'combobox', row: 'config-filter-options' },
+	itemToString: { map: 'combobox', row: 'config-item-to-string' },
+	closeOnSelect: { map: 'combobox', row: 'config-close-on-select' },
+	isSingleValuePresent: { map: 'combobox', row: 'config-single-value-present' },
+} as const;
+/** The names that had a type argument, which 2.0 does not take. */
+const COMBOBOX_TYPED = {
+	provideBrnComboboxConfig: { map: 'combobox', row: 'sym-provide-config' },
+	injectBrnComboboxConfig: { map: 'combobox', row: 'sym-inject-config' },
+	BrnComboboxConfig: { map: 'combobox', row: 'sym-config-type' },
+} as const;
 const TRIGGER_FOR = /^(?:hlm|brn)(Sheet|Dialog|AlertDialog)TriggerFor$/;
 const MULTIPLE = /^(hlm|brn)(?:-select-multiple|SelectMultiple)$/;
-const MENTIONS = /sheet|dialog|drawer|tabs|collapsible|toggle|select-?multiple/i;
+const MENTIONS = /sheet|dialog|drawer|tabs|collapsible|toggle|select-?multiple|combobox/i;
 
 /** The rows that are not an input or output of a part. */
 const OTHER_ROWS = [
@@ -64,11 +122,22 @@ const OTHER_ROWS = [
 	{ map: 'tabs', row: 'value-controlled' },
 ] as const;
 
-type RemovedRow = (typeof INPUTS)[number]['is'] | (typeof OTHER_ROWS)[number];
+const NAMED = { ...PARTS, ...COMBOBOX_CONFIG, ...COMBOBOX_TYPED };
+
+type RemovedRow = (typeof INPUTS)[number]['is'] | (typeof OTHER_ROWS)[number] | (typeof NAMED)[keyof typeof NAMED];
 type RemovedName = MigrationFinding & RemovedRow;
 
 /** The rows this health check looks for. The type of a finding takes no other row, so a test of these is complete. */
-export const REMOVED_NAMES_ROWS: readonly RemovedRow[] = [...INPUTS.map((input) => input.is), ...OTHER_ROWS];
+export const REMOVED_NAMES_ROWS: readonly RemovedRow[] = [
+	...INPUTS.map((input) => input.is),
+	...Object.values(PARTS),
+	...Object.values(COMBOBOX_CONFIG),
+	...Object.values(COMBOBOX_TYPED),
+	...OTHER_ROWS,
+];
+
+const rowOf = <Row>(names: Readonly<Record<string, Row>>, name: string): Row | undefined =>
+	Object.hasOwn(names, name) ? names[name] : undefined;
 
 /** Lists what 1.x templates and code have that 2.0 has under another name, and that no other health check reports. */
 export function findRemovedNames(text: string): RemovedName[] {
@@ -76,7 +145,13 @@ export function findRemovedNames(text: string): RemovedName[] {
 	const add = (row: RemovedRow, offset: number, found: string) =>
 		findings.push({ ...row, line: lineOf(text, offset), found });
 
-	for (const { name: element, attributes } of scanTemplateTags(text)) {
+	for (const { name: element, start: tagStart, attributes } of scanTemplateTags(text)) {
+		const part = rowOf(PARTS, element);
+		if (part !== undefined) add(part, tagStart, element);
+		for (const { name, kind, raw, start } of attributes) {
+			const own = kind === 'ref' ? undefined : rowOf(PARTS, name);
+			if (own !== undefined) add(own, start, raw);
+		}
 		const names = [element, ...attributes.filter(({ kind }) => kind !== 'ref').map(({ name }) => name)];
 		const inputs = INPUTS.filter(({ part }) => names.some((name) => part.test(name)));
 		for (const { name, kind, value, raw, start } of attributes) {
@@ -92,6 +167,16 @@ export function findRemovedNames(text: string): RemovedName[] {
 	}
 	for (const { start } of callsOf(text, ['injectBrnDialogContext'])) {
 		add({ map: 'dialog', row: 'context-options' }, start, 'injectBrnDialogContext(options)');
+	}
+	for (const { start, properties } of callsOf(text, ['provideBrnComboboxConfig'])) {
+		for (const property of properties ?? []) {
+			const row = rowOf(COMBOBOX_CONFIG, property);
+			if (row !== undefined) add(row, start, `provideBrnComboboxConfig({ ${property} })`);
+		}
+	}
+	for (const { index, 1: name } of text.matchAll(/(?<![\w$])((?:provide|inject)?BrnComboboxConfig)</g)) {
+		const row = rowOf(COMBOBOX_TYPED, name);
+		if (row !== undefined) add(row, index, `${name}<T>`);
 	}
 	return findings;
 }
