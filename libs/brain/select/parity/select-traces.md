@@ -940,8 +940,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### closing
 
-1. `sel-352` **reports a close after the parent declined an open without canceling it** (browser; missing feature)
-   Open, engine: `program-close` on a controlled popover that is still closed is dropped (`libs/brain/popover-next/src/lib/model/brn-popover-closed.ts:164`), so `api.close()` reports nothing after a declined open. The same gap as menu-112.
+1. `sel-352` **reports a close after the parent declined an open without canceling it** (browser; covered)
+   rewrite brn-select-declined-open.spec.ts: "reports no close after the parent declined an open without canceling it, where Base UI reports one". Recorded difference: Base UI's store counts the last request as the state of a controlled popup until the `open` prop changes, so it reports the close (`packages/react/src/utils/popups/store.ts:393-396`); its test says the store cannot tell a declined open from a late one (`packages/react/src/select/root/SelectRoot.test.tsx:7948`). Our engine leaves the popup closed, so there is nothing to close. The same rule as menu-112. Fails when the engine reports a close from closed.
 2. `sel-353` **does not report a close after the parent canceled an open** (browser; missing feature)
    Open with sel-352: the port passes today, but only because no close is ever reported from closed, so it cannot fail.
 3. `sel-354` **does not notify the interactions of a close that onOpenChange cancels** (browser; missing feature)
