@@ -7,14 +7,6 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 @Component({
 	imports: [BrnPopoverImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	styles: `
-		.fading {
-			transition: opacity 10s !important;
-		}
-		.fading[data-ending-style] {
-			opacity: 0;
-		}
-	`,
 	template: `
 		<div brnPopover [open]="open()" [suspended]="suspended()" (openChange)="open.set($event)">
 			@for (name of triggers(); track name) {
@@ -38,9 +30,22 @@ class ReopenHost {
 	public readonly suspended = signal(false);
 }
 
+const FADING = '.fading { transition: opacity 10s !important } .fading[data-ending-style] { opacity: 0 }';
+
 const leftOf = (id: string) => get(id).getBoundingClientRect().left;
 
 describe.each(brnChangeDetectionModes)('BrnPopover opened again during its exit (%s)', (_mode, providers) => {
+	let style: HTMLStyleElement;
+
+	beforeEach(() => {
+		style = document.head.appendChild(document.createElement('style'));
+		style.textContent = FADING;
+	});
+
+	afterEach(() => {
+		style.remove();
+	});
+
 	async function openAtSecond(): Promise<ComponentFixture<ReopenHost>> {
 		TestBed.configureTestingModule({ providers });
 		const fixture = TestBed.createComponent(ReopenHost);
