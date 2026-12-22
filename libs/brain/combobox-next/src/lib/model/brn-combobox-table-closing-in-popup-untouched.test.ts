@@ -34,7 +34,7 @@ export const CLOSING_IN_POPUP_UNTOUCHED_ROWS: Record<'closing/in-popup-untouched
 		'input-value-input-changed/same':
 			'closing "Banana" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [c] user-query in-popup released-changed(untouched="an") | - | input "ch" input-change, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query in-popup released-changed | - | input "ch" input-change, report none@-1 none, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | input "ch" input-change',
 		'input-edited/empty':
@@ -42,10 +42,10 @@ export const CLOSING_IN_POPUP_UNTOUCHED_ROWS: Record<'closing/in-popup-untouched
 		'input-edited/empty-no-click-open':
 			'closing "" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | input "" input-change',
 		'input-edited/composing':
-			'closing "an" value=Banana [b*@0/none] hidden-in-popup in-popup released-untouched(untouched="an") | - | open input-change',
+			'closing "an" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [c] user-query in-popup released-changed(untouched="an") | - | input "ch" input-change, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query in-popup released-changed | - | input "ch" input-change, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "an" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -131,7 +131,8 @@ export const CLOSING_IN_POPUP_UNTOUCHED_ROWS: Record<'closing/in-popup-untouched
 		'popup-opened/given':
 			'open "Cherry" value=Banana [c] seeded in-popup pointer query-changed | - | report none@-1 none',
 		'popup-opened/given-left': 'open "an" value=Banana [b*@0/none] hidden-in-popup in-popup pointer | - | -',
-		'open-refused': 'closing "an" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | -',
+		'open-granted': 'same | - | -',
+		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden':
 			'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | input "" input-clear, report none@-1 none',

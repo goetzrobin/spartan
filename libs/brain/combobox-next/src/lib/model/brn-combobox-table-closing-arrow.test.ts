@@ -31,17 +31,16 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'input-value-input-changed': 'closing "Ch" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'input-value-input-changed/same': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [c] user-query released-changed(untouched="") | - | input "ch" input-change, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query released-changed | - | input "ch" input-change, report none@-1 none, open input-change',
 		'input-edited/autofill': 'closing "ch" value=Banana [a b*@1/none c d] untouched="" | - | input "ch" input-change',
 		'input-edited/empty':
 			'closing "" value=Banana [a b*@1/none c d] pending=input-clear untouched="" | - | input "" input-change, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
 			'closing "" value=Banana [a b*@1/none c d] pending=input-clear untouched="" | - | input "" input-change, propose null input-clear by input',
-		'input-edited/composing':
-			'closing "Banana" value=Banana [a b*@1/none c d] released-untouched(untouched="") | - | open input-change',
+		'input-edited/composing': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | open input-change',
 		'input-edited/read-only': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [c] user-query released-changed(untouched="") | - | input "ch" input-change, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query released-changed | - | input "ch" input-change, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] untouched="" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -132,6 +131,7 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 			'open "Cherry" value=Banana [c*@0/keyboard] seeded pointer query-changed | - | report c@0 keyboard, scroll c',
 		'popup-opened/given-left':
 			'open "an" value=Banana [b*@0/none] seeded pointer query-changed | - | report b@0 none, scroll b',
+		'open-granted': 'same | - | -',
 		'open-refused': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'popup-hidden': 'closed "Banana" value=Banana [a b c d] | - | report none@-1 none',

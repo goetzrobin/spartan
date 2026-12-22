@@ -116,8 +116,11 @@ function textOf(text: BrnComboboxClosingText): string {
 		case 'left': {
 			return `left="${text.text}"/"${text.query}"`;
 		}
+		case 'asking': {
+			return `asking(${textOf(text.left)})`;
+		}
 		case 'released': {
-			return `released-${text.query}(${textOf(text.held)})`;
+			return `released-${text.query}`;
 		}
 	}
 }

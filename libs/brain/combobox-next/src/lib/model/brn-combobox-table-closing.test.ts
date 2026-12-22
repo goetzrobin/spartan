@@ -30,17 +30,16 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'input-value-input-changed': 'closing "Ch" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [c] user-query released-changed(untouched="") | - | input "ch" input-change, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query released-changed | - | input "ch" input-change, report none@-1 none, open input-change',
 		'input-edited/autofill': 'closing "ch" value=Banana [a b*@1/none c d] untouched="" | - | input "ch" input-change',
 		'input-edited/empty':
 			'closing "" value=Banana [a b*@1/none c d] pending=input-clear untouched="" | - | input "" input-change, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
 			'closing "" value=Banana [a b*@1/none c d] pending=input-clear untouched="" | - | input "" input-change, propose null input-clear by input',
-		'input-edited/composing':
-			'closing "Banana" value=Banana [a b*@1/none c d] released-untouched(untouched="") | - | open input-change',
+		'input-edited/composing': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [c] user-query released-changed(untouched="") | - | input "ch" input-change, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query released-changed | - | input "ch" input-change, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] untouched="" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -125,7 +124,8 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'popup-opened/given': 'open "Cherry" value=Banana [c] seeded pointer query-changed | - | report none@-1 none',
 		'popup-opened/given-left':
 			'open "an" value=Banana [b*@0/none] seeded pointer query-changed | - | report b@0 none, scroll b',
-		'open-refused': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
+		'open-granted': 'same | - | -',
+		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "Banana" value=Banana [a b c d] | - | report none@-1 none',
 		destroyed: 'destroyed | - | -',
@@ -170,7 +170,7 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 			'closing "Ch" value=Banana [a b*@1/none c d] pending=item-press(close) untouched="" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [c] pending=item-press(close) user-query released-changed(untouched="") | - | input "ch" input-change, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] pending=item-press(close) user-query released-changed | - | input "ch" input-change, report none@-1 none, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) untouched="" | - | input "ch" input-change',
 		'input-edited/empty':
@@ -178,10 +178,10 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 		'input-edited/empty-no-click-open':
 			'closing "" value=Banana [a b*@1/none c d] pending=input-clear untouched="" | - | input "" input-change, propose null input-clear by input',
 		'input-edited/composing':
-			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) released-untouched(untouched="") | - | open input-change',
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) untouched="" | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [c] pending=item-press(close) user-query released-changed(untouched="") | - | input "ch" input-change, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] pending=item-press(close) user-query released-changed | - | input "ch" input-change, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) untouched="" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -269,7 +269,8 @@ export const CLOSING_ROWS: Record<'closing' | 'closing/proposing', Record<Column
 			'open "Cherry" value=Banana [c] pending=item-press(close) seeded pointer query-changed | - | report none@-1 none',
 		'popup-opened/given-left':
 			'open "an" value=Banana [b*@0/none] pending=item-press(close) seeded pointer query-changed | - | report b@0 none, scroll b',
-		'open-refused': 'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) untouched="" | - | -',
+		'open-granted': 'same | - | -',
+		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "Banana" value=Banana [a b c d] pending=item-press(close) | - | report none@-1 none',
 		destroyed: 'destroyed | - | -',

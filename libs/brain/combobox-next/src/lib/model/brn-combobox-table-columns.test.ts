@@ -229,6 +229,7 @@ export const columns = {
 	'popup-opened/keyboard': sent({ type: 'popup-opened', modality: 'keyboard' }),
 	'popup-opened/given': sent({ type: 'popup-opened', modality: 'pointer' }, given('Cherry')),
 	'popup-opened/given-left': sent({ type: 'popup-opened', modality: 'pointer' }, given('an')),
+	'open-granted': sent({ type: 'open-granted' }),
 	'open-refused': sent({ type: 'open-refused' }),
 	'popup-closed': sent({ type: 'popup-closed' }),
 	'popup-hidden': sent({ type: 'popup-hidden' }),

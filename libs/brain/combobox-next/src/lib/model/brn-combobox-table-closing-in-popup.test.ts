@@ -30,17 +30,17 @@ export const CLOSING_IN_POPUP_ROWS: Record<'closing/in-popup', Record<ColumnName
 		'input-value-input-changed/same':
 			'closing "Banana" value=Banana [b] hidden-in-popup in-popup left="an"/"an" | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [c] user-query in-popup released-changed(left="an"/"an") | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "ch" input-change, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [b] user-query in-popup left="an"/"an" | - | input "ch" input-change',
 		'input-edited/empty': 'closing "" value=Banana [b] user-query in-popup left="an"/"an" | - | input "" input-change',
 		'input-edited/empty-no-click-open':
 			'closing "" value=Banana [b] user-query in-popup left="an"/"an" | - | input "" input-change',
 		'input-edited/composing':
-			'closing "an" value=Banana [b] user-query in-popup released-changed(left="an"/"an") | - | open input-change',
+			'closing "an" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [c] user-query in-popup released-changed(left="an"/"an") | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "ch" input-change, open input-change',
 		'key-pressed':
 			'closing "an" value=Banana [b] user-query in-popup left="an"/"an" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -125,7 +125,8 @@ export const CLOSING_IN_POPUP_ROWS: Record<'closing/in-popup', Record<ColumnName
 			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup keyboard | - | input "" input-clear, report b@1 none, scroll b',
 		'popup-opened/given': 'open "Cherry" value=Banana [c] seeded in-popup pointer query-changed | - | -',
 		'popup-opened/given-left': 'open "an" value=Banana [b] user-query in-popup pointer | - | input "" input-clear',
-		'open-refused': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
+		'open-granted': 'same | - | -',
+		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | input "" input-clear',
 		destroyed: 'destroyed | - | -',

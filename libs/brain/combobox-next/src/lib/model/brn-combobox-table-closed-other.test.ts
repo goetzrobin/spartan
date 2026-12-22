@@ -113,6 +113,7 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 			'open "Cherry" value=null [c*@0/keyboard] seeded pointer query-changed | - | report c@0 keyboard, scroll c',
 		'popup-opened/given-left':
 			'open "an" value=null [b*@0/keyboard] seeded pointer query-changed | - | report b@0 keyboard, scroll b',
+		'open-granted': 'same | - | -',
 		'open-refused': 'closed "" value=null [a b c d] | - | -',
 		'popup-closed': 'closed "" value=null [a b c d] | - | -',
 		'popup-hidden': 'closed "" value=null [a b c d] | - | -',
@@ -242,6 +243,7 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 			'open "Cherry" value=[Banana Cherry] [c] seeded pointer query-changed awaiting-items=none | - | -',
 		'popup-opened/given-left':
 			'open "an" value=[Banana Cherry] [b*@0/none] seeded pointer query-changed | - | report b@0 none, scroll b',
+		'open-granted': 'same | - | -',
 		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',

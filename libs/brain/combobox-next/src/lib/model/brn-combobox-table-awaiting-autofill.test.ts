@@ -140,6 +140,7 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 			'open "Cherry" value=Banana [c] seeded forced list-rendered autofill="elderberry" pointer query-changed awaiting-items=none | - | -',
 		'popup-opened/given-left':
 			'open "an" value=Banana [b*@0/none] seeded forced list-rendered autofill="elderberry" pointer query-changed | - | report b@0 none, scroll b',
+		'open-granted': 'same | - | -',
 		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',
@@ -273,6 +274,7 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 			'open "Cherry" value=Banana [c] seeded forced autofill="elderberry" pointer query-changed awaiting-items=none | - | -',
 		'popup-opened/given-left':
 			'open "an" value=Banana [b*@0/none] seeded forced autofill="elderberry" pointer query-changed | - | report b@0 none, scroll b',
+		'open-granted': 'same | - | -',
 		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',

@@ -46,6 +46,7 @@ export type Row =
 	| 'closing/in-popup-untouched'
 	| 'closing/in-popup'
 	| 'closing/in-popup-typed'
+	| 'closing/in-popup-asking'
 	| 'closed/autofill-unlisted';
 
 const ARROW_DOWN: Event = {
@@ -114,7 +115,8 @@ export const starts: Record<Row, State> = {
 		{ type: 'input-value-seeded', value: 'an' },
 		{ type: 'popup-closed' },
 	]),
-	'closing/in-popup-typed': after(closingInPopup, [{ ...TYPED, value: 'ana' }]),
+	'closing/in-popup-asking': after(closingInPopup, [{ ...TYPED, value: 'ana' }]),
+	'closing/in-popup-typed': after(closingInPopup, [{ ...TYPED, value: 'ana' }, { type: 'open-granted' }]),
 	destroyed: { kind: 'destroyed' },
 };
 
@@ -131,6 +133,9 @@ export function rowOf(state: State): Row {
 			}
 			case 'left': {
 				return 'closing/in-popup';
+			}
+			case 'asking': {
+				return 'closing/in-popup-asking';
 			}
 			case 'released': {
 				return 'closing/in-popup-typed';

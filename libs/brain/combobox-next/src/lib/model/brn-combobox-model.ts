@@ -39,12 +39,16 @@ export type BrnComboboxInputPlacement = 'in-popup' | 'beside-trigger';
 export type BrnComboboxFocusTarget = 'trigger' | 'input-or-trigger';
 export type BrnComboboxLinkTarget = 'page' | 'hash';
 export type BrnComboboxQueryEdit = 'untouched' | 'changed';
-export type BrnComboboxHeldText =
-	| { readonly kind: 'untouched'; readonly query: string }
-	| { readonly kind: 'left'; readonly query: string; readonly text: string };
+export interface BrnComboboxLeftText {
+	readonly kind: 'left';
+	readonly query: string;
+	readonly text: string;
+}
 export type BrnComboboxClosingText =
-	| BrnComboboxHeldText
-	| { readonly kind: 'released'; readonly held: BrnComboboxHeldText; readonly query: BrnComboboxQueryEdit };
+	| { readonly kind: 'untouched'; readonly query: string }
+	| BrnComboboxLeftText
+	| { readonly kind: 'asking'; readonly left: BrnComboboxLeftText }
+	| { readonly kind: 'released'; readonly query: BrnComboboxQueryEdit };
 export type BrnComboboxGivenInput = { readonly kind: 'own' } | { readonly kind: 'given'; readonly value: string };
 export type BrnComboboxMount = 'on-demand' | 'forced';
 export type BrnComboboxAutofill = { readonly kind: 'none' } | { readonly kind: 'awaiting'; readonly value: string };
@@ -253,6 +257,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	| { readonly type: 'list-removed' }
 	| { readonly type: 'list-changes-rendered' }
 	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality }
+	| { readonly type: 'open-granted' }
 	| { readonly type: 'open-refused' }
 	| { readonly type: 'popup-closed' }
 	| { readonly type: 'popup-hidden' }

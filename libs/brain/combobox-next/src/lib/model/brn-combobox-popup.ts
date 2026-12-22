@@ -3,9 +3,9 @@ import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import {
 	brnComboboxInputHeld,
 	brnComboboxLeftover,
-	brnComboboxOpenRefused,
 	brnComboboxOpenedQuery,
 	brnComboboxReopenedQuery,
+	brnComboboxTextAnswered,
 	brnComboboxTextLeft,
 } from './brn-combobox-closing-text';
 import { brnComboboxRestingInputMode } from './brn-combobox-input-mode';
@@ -128,11 +128,14 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 	}
 }
 
-export function brnComboboxPopupOpenRefused<Key, Value, Cause>(
+export function brnComboboxOpenAnswered<Key, Value, Cause>(
 	state: BrnComboboxLive<Key, Value, Cause>,
+	answer: 'open-granted' | 'open-refused',
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxStep<Key, Value, Cause> {
-	return brnComboboxSettled(state, brnComboboxOpenRefused(state), context, BRN_COMBOBOX_LIST_SETTLE);
+	const answered = brnComboboxTextAnswered(state, answer);
+	if (answered === state) return brnComboboxUnchanged(state);
+	return brnComboboxSettled(state, answered, context, BRN_COMBOBOX_LIST_SETTLE);
 }
 
 export function brnComboboxPopupClosed<Key, Value, Cause>(

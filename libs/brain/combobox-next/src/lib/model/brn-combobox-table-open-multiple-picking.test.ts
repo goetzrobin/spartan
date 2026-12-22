@@ -148,8 +148,8 @@ export const OPEN_MULTIPLE_PICKING_ROWS: Record<'open/multiple-picking', Record<
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-opened/given': 'same | - | -',
 		'popup-opened/given-left': 'same | - | -',
-		'open-refused':
-			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query pointer query-changed | - | -',
+		'open-granted': 'same | - | -',
+		'open-refused': 'same | - | -',
 		'popup-closed':
 			'closing "" value=[Banana Cherry] [a b d] pending=item-press(close) user-query left="a"/"a" | - | input "" input-clear',
 		'popup-hidden': 'same | - | -',

@@ -138,6 +138,7 @@ export const ITEMS_RENDERING_ROWS: Record<'closed/items-rendering', Record<Colum
 			'open "Cherry" value=Banana [c] seeded forced list-rendering autofill="elderberry" pointer query-changed awaiting-items=none | - | -',
 		'popup-opened/given-left':
 			'open "an" value=Banana [b*@0/none] seeded forced list-rendering autofill="elderberry" pointer query-changed | - | report b@0 none, scroll b',
+		'open-granted': 'same | - | -',
 		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'same | - | -',

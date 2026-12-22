@@ -122,15 +122,6 @@ describe('combobox reopening before the popup has hidden', () => {
 		expect(brnComboboxHighlighted(answered.state)).toBe('a');
 	});
 
-	it('gives up the waiting arrow key highlight on the next key when the parent refused to clear its text', () => {
-		const asked = step(after(closing(null, 'an'), [arrowDown], given('an')), reopen, given('an'));
-		const typed = { type: 'input-edited', value: 'ana', typed: true, composing: false, cause: 'input' } as const;
-		const echoed = { type: 'input-value-input-changed', value: 'ana' } as const;
-		const emptied = { type: 'input-value-input-changed', value: '' } as const;
-		const state = after(asked.state, [typed, echoed, emptied], given(''));
-		expect(brnComboboxHighlighted(state)).toBeNull();
-	});
-
 	it('applies the waiting arrow key highlight to the text the parent answers with', () => {
 		const asked = step(after(closing(null, 'an'), [arrowDown], given('an')), reopen, given('an'));
 		const answered = step(asked.state, { type: 'input-value-input-changed', value: 'ch' }, given('ch'));
@@ -187,17 +178,6 @@ describe('combobox reopening before the popup has hidden', () => {
 		expect(step(state, reopen, given('an')).commands).not.toContainEqual(clear);
 	});
 
-	it('releases the left text once typing asked for the open, whoever opens the popup later', () => {
-		const typed = { type: 'input-edited', value: 'ana', typed: true, composing: false, cause: 'input' } as const;
-		const filledIn = { type: 'input-edited', value: 'an', typed: false, composing: false, cause: 'input' } as const;
-		const approached = { type: 'trigger-approached', by: 'mousedown' } as const;
-		const pressed = { type: 'input-pressed', cause: 'click' } as const;
-		for (const later of [[], [approached], [arrowDown], [pressed], [filledIn]] as const) {
-			const state = after(closing(null, 'an'), [typed, ...later], given('an'));
-			expect(step(state, reopen, given('an')).commands).not.toContainEqual(clear);
-		}
-	});
-
 	it('still clears the left text after an edit that asked for no open', () => {
 		const emptied = { type: 'input-edited', value: '', typed: true, composing: false, cause: 'input' } as const;
 		const filledIn = { type: 'input-edited', value: 'an', typed: false, composing: false, cause: 'input' } as const;
@@ -245,29 +225,11 @@ describe('combobox reopening before the popup has hidden', () => {
 		expect(step(state, reopen, given('Banana')).commands).not.toContainEqual(clear);
 	});
 
-	it('filters the closing list by the live text once typing has released the left text', () => {
-		const typed = { type: 'input-edited', value: 'ch', typed: true, composing: false, cause: 'input' } as const;
-		expect(describeState(after(closing(null, 'an'), [typed]))).toContain('[c]');
-	});
-
 	it('highlights the first match when an arrow key reopens after typing released the left text', () => {
 		const typed = { type: 'input-edited', value: 'ch', typed: true, composing: false, cause: 'input' } as const;
 		const { state, commands } = step(after(closing(null, 'an'), [typed, arrowDown]), reopen);
 		expect(brnComboboxHighlighted(state)).toBe('c');
 		expect(commands).not.toContainEqual(clear);
-	});
-
-	it('takes the left text and its query back when the open that typing asked for was refused', () => {
-		const typed = { type: 'input-edited', value: 'ch', typed: true, composing: false, cause: 'input' } as const;
-		const state = after(closing(null, 'an'), [typed, { type: 'open-refused' }], given('an'));
-		expect(describeState(state)).toContain('[b]');
-		expect(step(state, reopen, given('an')).commands).toContainEqual(clear);
-	});
-
-	it('filters by a released text that spells the selected label', () => {
-		const typed = { type: 'input-edited', value: 'Banana', typed: true, composing: false, cause: 'input' } as const;
-		const echoed = { type: 'input-value-input-changed', value: 'Banana' } as const;
-		expect(describeState(after(closing('Banana', 'Banan'), [typed, echoed], given('Banana')))).toContain('[b]');
 	});
 
 	it('keeps every item listed when a composition starts over a mirrored label', () => {

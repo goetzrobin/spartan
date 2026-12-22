@@ -16,6 +16,7 @@ import {
 	brnPressInput,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
+import { brnComboboxAskToOpen } from './brn-combobox-ask-open';
 import { brnComboboxKeyHandled } from './brn-combobox-keys';
 import { BrnComboboxPartsRegistry } from './brn-combobox-parts-registry';
 import { BrnComboboxStore } from './brn-combobox-store';
@@ -113,7 +114,7 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 		});
 		brnComboboxKeyHandled(result, event);
 		const request = result.request;
-		if (request.kind === 'open') this._popover.send({ type: 'owner-open', reason: request.reason }, event);
+		if (request.kind === 'open') brnComboboxAskToOpen(this._popover, this._store, request.reason, event);
 	}
 
 	protected onClick(event: MouseEvent): void {

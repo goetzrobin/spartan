@@ -2,7 +2,6 @@ import { brnComboboxInputModeAfter } from './brn-combobox-input-mode';
 import type {
 	BrnComboboxClosingText,
 	BrnComboboxContext,
-	BrnComboboxHeldText,
 	BrnComboboxLive,
 	BrnComboboxOpen,
 	BrnComboboxQueryEdit,
@@ -21,32 +20,34 @@ function writesQuery<Key, Value, Cause>(
 	return state.inputPlacement === 'in-popup' || !brnComboboxShowsLabel(state.value, text, context);
 }
 
-function queryBefore(text: BrnComboboxClosingText): BrnComboboxQueryEdit {
+function askedFrom(text: BrnComboboxClosingText, by: 'edit' | 'composition'): BrnComboboxClosingText {
 	switch (text.kind) {
-		case 'untouched': {
-			return 'untouched';
-		}
 		case 'left': {
-			return 'changed';
+			return { kind: 'asking', left: text };
 		}
+		case 'asking': {
+			return text;
+		}
+		case 'untouched':
 		case 'released': {
-			return text.query;
+			return by === 'edit' ? { kind: 'released', query: 'changed' } : text;
 		}
 	}
 }
 
-export function brnComboboxTextReleased<Key, Value, Cause>(
+export function brnComboboxTextAsking<Key, Value, Cause>(
 	state: Live<Key, Value, Cause>,
 	by: 'edit' | 'composition',
 ): Live<Key, Value, Cause> {
-	if (state.kind !== 'closing') return state;
-	const held = state.text.kind === 'released' ? state.text.held : state.text;
-	const query = by === 'edit' ? 'changed' : queryBefore(state.text);
-	return { ...state, text: { kind: 'released', held, query } };
+	return state.kind === 'closing' ? { ...state, text: askedFrom(state.text, by) } : state;
 }
 
-export function brnComboboxOpenRefused<Key, Value, Cause>(state: Live<Key, Value, Cause>): Live<Key, Value, Cause> {
-	return state.kind === 'closing' && state.text.kind === 'released' ? { ...state, text: state.text.held } : state;
+export function brnComboboxTextAnswered<Key, Value, Cause>(
+	state: Live<Key, Value, Cause>,
+	answer: 'open-granted' | 'open-refused',
+): Live<Key, Value, Cause> {
+	if (state.kind !== 'closing' || state.text.kind !== 'asking') return state;
+	return { ...state, text: answer === 'open-granted' ? { kind: 'released', query: 'changed' } : state.text.left };
 }
 
 export function brnComboboxQueryAfter<Key, Value, Cause>(
@@ -77,7 +78,7 @@ export function brnComboboxInputHeld<Key, Value, Cause>(
 export function brnComboboxTextLeft<Key, Value, Cause>(
 	state: BrnComboboxOpen<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
-): BrnComboboxHeldText {
+): BrnComboboxClosingText {
 	const query = brnComboboxFilterQuery(state, context);
 	switch (state.query) {
 		case 'untouched': {
@@ -95,6 +96,7 @@ export function brnComboboxLeftover<Key, Value, Cause>(
 ): boolean {
 	switch (state.text.kind) {
 		case 'untouched':
+		case 'asking':
 		case 'released': {
 			return false;
 		}
@@ -124,6 +126,9 @@ export function brnComboboxReopenedQuery<Key, Value, Cause>(
 	switch (state.text.kind) {
 		case 'untouched': {
 			return brnComboboxOpenedQuery(state, inputValue, context);
+		}
+		case 'asking': {
+			return 'changed';
 		}
 		case 'released': {
 			return state.text.query;

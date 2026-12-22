@@ -194,4 +194,22 @@ describe('ComboboxRoot.test.tsx reopening a closing popup whose text or open sta
 		expect(get('popup').hasAttribute('data-ending-style')).toBe(true);
 		expect(visibleOptions().map((option) => option.textContent.trim())).toEqual(['apple', 'apricot']);
 	});
+
+	it('forgets an arrow key on the trigger whose open a listener canceled', async () => {
+		const fixture = await parent((host) => {
+			host.open.set(false);
+			host.cancelsOpens.set(true);
+		});
+		const host = fixture.componentInstance;
+		get('trigger').focus();
+		await userEvent.keyboard('{ArrowDown}');
+		await settle(fixture);
+		host.cancelsOpens.set(false);
+		host.open.set(true);
+		await until(fixture, () => {
+			expect(visibleOptions()).toHaveLength(3);
+		});
+		await settle(fixture);
+		expect(document.querySelector('[data-highlighted]')).toBeNull();
+	});
 });

@@ -6,7 +6,7 @@ import {
 	brnListNextIndex,
 } from '@spartan-ng/brain/core/pure';
 import { brnComboboxTowardChips } from './brn-combobox-chip-keys';
-import { brnComboboxQueryAfter, brnComboboxTextReleased } from './brn-combobox-closing-text';
+import { brnComboboxQueryAfter, brnComboboxTextAsking } from './brn-combobox-closing-text';
 import type { BrnComboboxSettleCause } from './brn-combobox-highlight';
 import { brnComboboxInputModeAfter } from './brn-combobox-input-mode';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxSettled } from './brn-combobox-list';
@@ -68,7 +68,7 @@ export function brnComboboxInputEdited<Key, Value, Cause>(
 		{ type: 'propose-input-value', value, reason: 'input-change', typed, cause },
 	];
 	const request = editRequest(state, value, typed, context);
-	const edited = request.kind === 'open' ? brnComboboxTextReleased(state, 'edit') : state;
+	const edited = request.kind === 'open' ? brnComboboxTextAsking(state, 'edit') : state;
 	const cleared = value === '' && state.inputPlacement !== 'in-popup';
 	const step =
 		cleared && state.value.kind === 'single' && state.value.value !== null
@@ -95,13 +95,10 @@ export function brnComboboxComposing<Key, Value, Cause>(
 		case 'closed':
 		case 'closing': {
 			if (query === '') return brnComboboxUnchanged(state);
-			return brnComboboxRequesting(
-				brnComboboxStepped<Key, Value, Cause>(brnComboboxTextReleased(state, 'composition')),
-				{
-					kind: 'open',
-					reason: 'input-change',
-				},
-			);
+			return brnComboboxRequesting(brnComboboxStepped<Key, Value, Cause>(brnComboboxTextAsking(state, 'composition')), {
+				kind: 'open',
+				reason: 'input-change',
+			});
 		}
 	}
 }

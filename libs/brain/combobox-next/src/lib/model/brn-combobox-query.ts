@@ -60,6 +60,9 @@ function closingQuery<Key, Value, Cause>(
 		case 'left': {
 			return state.text.query;
 		}
+		case 'asking': {
+			return state.text.left.query;
+		}
 		case 'released': {
 			switch (state.text.query) {
 				case 'untouched': {

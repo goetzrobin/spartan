@@ -197,6 +197,7 @@ export function brnComboboxAutofillSettled<Key, Value, Cause>(
 		case 'hidden-input-focused':
 		case 'clear-pressed':
 		case 'chip-remove-pressed':
+		case 'open-granted':
 		case 'open-refused':
 		case 'popup-closed':
 		case 'popup-hidden':

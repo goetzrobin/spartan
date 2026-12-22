@@ -15,6 +15,7 @@ type Reopenable<Key, Value, Cause> = Extract<
 function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Cause>): boolean {
 	switch (event.type) {
 		case 'popup-opened':
+		case 'open-granted':
 		case 'input-registered':
 		case 'list-rendered':
 		case 'list-removed':
@@ -99,6 +100,7 @@ function endsClearWait<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Ca
 		case 'trigger-approached':
 		case 'item-hovered':
 		case 'items-left':
+		case 'open-granted':
 		case 'open-refused':
 		case 'hidden-input-focused':
 		case 'popup-hidden':
