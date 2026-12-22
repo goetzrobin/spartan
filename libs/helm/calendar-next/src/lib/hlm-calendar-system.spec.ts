@@ -64,7 +64,7 @@ describe('the calendar setting of hlm-calendar', () => {
 
 	it('names the thirteen months of a Hebrew leap year in the month select', async () => {
 		await show(
-			{ calendar: 'hebrew', locale: 'en-US', month: new Date(2024, 1, 12) },
+			{ calendar: 'hebrew', locale: 'en-US', month: new Date(2024, 1, 12), timeZone: undefined },
 			[provideHebrewDateAdapter()],
 			'dropdown',
 		);
@@ -87,7 +87,7 @@ describe('the calendar setting of hlm-calendar', () => {
 
 	it('names the short thirteenth month of the Ethiopic year', async () => {
 		await show(
-			{ calendar: 'ethiopic', locale: 'en-US', month: new Date(2024, 8, 6) },
+			{ calendar: 'ethiopic', locale: 'en-US', month: new Date(2024, 8, 6), timeZone: undefined },
 			[provideEthiopicDateAdapter()],
 			'dropdown',
 		);
@@ -108,6 +108,7 @@ describe('the calendar setting of hlm-calendar', () => {
 	it.each([
 		['hu', provideHebrewDateAdapter(), 'hebrew', new Date(2024, 9, 3), '5785. Tisri'],
 		['ru', provideBuddhistDateAdapter(), 'buddhist', new Date(2024, 11, 1), 'декабрь 2567 г.'],
+		['te', provideBuddhistDateAdapter(), 'buddhist', new Date(2024, 9, 1), 'అక్టోబర్ 2567'],
 		['tr', provideBuddhistDateAdapter(), 'buddhist', new Date(2024, 11, 1), 'Aralık 2567'],
 	] as const)(
 		'drops the era and keeps the rest of the caption in %s',

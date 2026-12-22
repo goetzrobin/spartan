@@ -58,6 +58,14 @@ function checkAdapter<D>(calendar: HlmCalendarSystem, dates: BrnDateAdapter<D>):
 	);
 }
 
+/**
+ * Telugu asks for the era, which is dropped afterwards. Without it Intl uses a broken pattern for a month and a year:
+ * Chromium prints the Gregorian year, and Node 22 aborts in `formatToParts`, which ends a server that renders the page.
+ */
+function captionEra(locale: string): Intl.DateTimeFormatOptions {
+	return new Intl.Locale(locale).language === 'te' ? { era: 'short' } : {};
+}
+
 function textOf(parts: readonly Intl.DateTimeFormatPart[]): string {
 	return parts.map((part) => part.value).join('');
 }
@@ -80,7 +88,12 @@ export function hlmCalendarSystemNames<D>(
 	checkAdapter(calendar, dates);
 	const ethiopicNumbers = printsEthiopicNumbers(calendar, settings.numerals());
 	const shared = { calendar, timeZone: 'UTC', numberingSystem: ethiopicNumbers ? 'latn' : settings.numerals() };
-	const caption = new Intl.DateTimeFormat(settings.locale(), { month: 'long', year: 'numeric', ...shared });
+	const caption = new Intl.DateTimeFormat(settings.locale(), {
+		month: 'long',
+		year: 'numeric',
+		...captionEra(settings.locale()),
+		...shared,
+	});
 	const month = new Intl.DateTimeFormat(settings.locale(), { month: 'short', ...shared });
 	const day = new Intl.DateTimeFormat(settings.locale(), {
 		weekday: 'long',
