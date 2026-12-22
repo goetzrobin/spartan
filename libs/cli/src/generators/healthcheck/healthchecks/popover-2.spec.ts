@@ -431,12 +431,21 @@ describe('popover 2.0 healthcheck', () => {
 	});
 
 	it.each(['brnSelect', 'brnSelectMultiple'])('leaves what a 1.x %s took from its popover to Select 2.0', (select) => {
-		const inputs = 'state="open" (stateChanged)="a()" (closed)="b()" offsetX="4" closeOnOutsidePointerEvents="false"';
+		const inputs =
+			'state="open" (stateChanged)="a()" (closed)="b()" offsetX="4" closeOnOutsidePointerEvents="false" [scrollStrategy]="s"';
 
 		expect(
 			rowsFound(`<div brnPopover ${select} ${inputs}><div brnSelectContent *brnPopoverContent></div></div>`),
 		).toEqual([]);
 		expect(rowsFound(`<div brnPopover ${select} restoreFocus="a"></div>`)).toEqual(['root-restore-focus']);
+	});
+
+	it('takes a reference with the name of a select part for no select', () => {
+		expect(
+			rowsFound(
+				'<div brnPopover #brnSelect="brnPopover" offsetX="1"><b #brnSelectContent *brnPopoverContent></b></div>',
+			),
+		).toEqual(['root-offset-x', 'content-structural']);
 	});
 
 	it('skips the helm components the CLI generated', async () => {

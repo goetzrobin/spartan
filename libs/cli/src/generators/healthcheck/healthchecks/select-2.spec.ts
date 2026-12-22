@@ -1,8 +1,13 @@
-import { type Tree, writeJson } from '@nx/devkit';
+import { type Tree, workspaceRoot, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { HealthcheckSeverity, HealthcheckStatus } from '../healthchecks';
 import map from '../migrations/select-1x.json';
 import { runHealthcheck } from '../utils/runner';
+import { brainParts2Healthcheck } from './brain-parts-2';
+import { fixable } from './fixable.test';
+import { popover2Healthcheck } from './popover-2';
 import { findSelectMigrations, select2Healthcheck, SELECT_ROWS_COVERED } from './select-2';
 
 const rowsOf = (text: string, file?: string) => findSelectMigrations(text, file).map(({ row }) => row);
@@ -40,6 +45,7 @@ const TEMPLATES: [string, string][] = [
 	['<ng-template brnSelectPortal [context]="c"></ng-template>', 'portal-context'],
 	['<div brnPopover brnSelectMultiple></div>', 'brain-popover-attribute'],
 	['<div brnSelectGroup><p><b brnSelectLabel>L</b></p></div>', 'group-label'],
+	['<hlm-select-group><b brnSelectLabel>L</b></hlm-select-group>', 'group-label'],
 	['<hlm-select-scroll-up class="dark:data-hidden:a" />', 'attr-data-hidden'],
 	['<hlm-select-scroll-down class="data-[hidden=true]:a" />', 'attr-data-hidden'],
 	['<hlm-select-value class="a data-hidden:hidden" />', 'attr-data-hidden'],
@@ -85,7 +91,7 @@ describe('Select 2.0', () => {
 		expect(rowsOf(imports(`BrnSelect, ${name}`), 'page.ts')).toEqual([row]);
 	});
 
-	it.each(HELM_SYMBOLS)('reports the import of %s from any helm path', (name, row) => {
+	it.each(HELM_SYMBOLS)('reports the import of %s from a helm library', (name, row) => {
 		expect(rowsOf(`import { HlmSelect, ${name} } from '@my/ui/select';`, 'page.ts')).toEqual([row]);
 	});
 
@@ -118,6 +124,16 @@ describe('Select 2.0', () => {
 
 		expect([...new Set<string>(SELECT_ROWS_COVERED)].sort()).toEqual([...cases].sort());
 		expect(SELECT_ROWS_COVERED.filter((id) => !ids.includes(id))).toEqual([]);
+	});
+
+	it.each([
+		'hlmSelectPlaceholder',
+		'brnSelectPlaceholder',
+		'brnSelectScrollUp',
+		'brnSelectScrollDown',
+		'hlmSelectValue',
+	])('reports data-hidden on %s, beside the part itself', (part) => {
+		expect(rowsOf(`<b ${part} class="data-hidden:a"></b>`)).toContain('attr-data-hidden');
 	});
 
 	it('names the line and what it found', () => {
@@ -174,6 +190,7 @@ describe('Select 2.0', () => {
 				'BrnSelect, BrnSelectItem, BrnSelectImports, BrnSelectPopup, injectBrnSelectConfig, A as BrnSelectValues',
 			),
 			"import { SelectItemToString, BrnSelectBase } from './own';",
+			"import { HlmSelectValues } from './lib/hlm-select-values'; export { HlmSelectMultiple } from '../select';",
 			"provideBrnSelectConfig({ itemsMounted: 'always' }); provideBrnSelectConfig(options); provideBrnSelectConfig({ ...options });",
 			"// import { BrnSelectValues } from '@spartan-ng/brain/select';",
 			'/* <hlm-select state="open"> w-(--brn-select-width) */',
@@ -210,6 +227,45 @@ describe('Select 2.0', () => {
 			expect(issues?.map(({ details }) => details?.split(' ')[0]).sort()).toEqual(['app/page.ts:1', 'app/type.ts:1']);
 			expect(issues?.find(({ details }) => details?.startsWith('app/page.ts'))?.details).toMatch(
 				/^app\/page\.ts:1 state [\s\S]* Fix: [\s\S]*\[state\]\.[\s\S]*defaultOpen/,
+			);
+		});
+
+		it('says nothing about the index of a helm copy', async () => {
+			tree.write('app/page.ts', '');
+			tree.write(
+				'libs/ui/select/src/index.ts',
+				readFileSync(join(workspaceRoot, 'libs/cli/src/generators/ui/libs/select/files/index.ts.template'), 'utf-8'),
+			);
+
+			expect((await run()).issues).toBeUndefined();
+		});
+
+		it('is the only check that says what the content of a brain select becomes', async () => {
+			const page = `import { BrnPopoverContent } from '@spartan-ng/brain/popover';\n@Component({ imports: [BrnPopoverContent], template: '<div brnSelectContent *brnPopoverContent></div>' })\nexport class Page {}\n`;
+			tree.write('app/page.ts', page);
+
+			const parts = await runHealthcheck(tree, brainParts2Healthcheck, '@spartan-ng/helm');
+			await fixable(brainParts2Healthcheck).fix(tree, { importAlias: '@spartan-ng/helm' });
+			await fixable(popover2Healthcheck).fix(tree, { importAlias: '@spartan-ng/helm' });
+
+			expect(tree.read('app/page.ts', 'utf-8')).toBe(page);
+			expect(parts.fixable).toBe(false);
+			expect(parts.issues?.map(({ details }) => details)).toEqual([
+				'app/page.ts:1 BrnPopoverContent is the template of a select content. A select has a portal of its own in 2.0. Fix: `write *brnSelectPortal and brnSelectPopup in the template, and import BrnSelectPortal and BrnSelectPopup in place of BrnPopoverContent`.',
+			]);
+			expect((await run()).issues?.map(({ details }) => details?.split(' ')[1])).toEqual(['brnSelectContent']);
+		});
+
+		it('leaves the select content also beside a popover, which gets its own parts', async () => {
+			tree.write(
+				'app/page.ts',
+				`import { BrnPopoverContent } from '@spartan-ng/brain/popover';\n@Component({ imports: [BrnPopoverContent], template: '<b brnSelectContent *brnPopoverContent></b><i *brnPopoverContent></i>' })\nexport class Page {}\n`,
+			);
+
+			await fixable(brainParts2Healthcheck).fix(tree, { importAlias: '@spartan-ng/helm' });
+
+			expect(tree.read('app/page.ts', 'utf-8')).toMatch(
+				/imports: \[BrnPopoverPopup, BrnPopoverPortal\], template: '<b brnSelectContent \*brnPopoverContent><\/b><i brnPopoverPopup \*brnPopoverPortal><\/i>'/,
 			);
 		});
 

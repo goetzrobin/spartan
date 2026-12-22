@@ -16,7 +16,14 @@ import {
 	helmMoveOf,
 	type TemplateUse,
 } from '../utils/brain-part-symbols';
-import { BRAIN_PARTS, type BrainPart, type BrainPartFinding, isHelmContent, rewritten } from '../utils/brain-parts';
+import {
+	BRAIN_PARTS,
+	type BrainPart,
+	type BrainPartFinding,
+	isHelmContent,
+	isSelectContent,
+	rewritten,
+} from '../utils/brain-parts';
 import { componentOf, importsRewrite, isRewriteReleased } from '../utils/rewrite-files';
 import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
 import { applySheetEdits, findSheetSideMigrations } from './sheet-2';
@@ -109,8 +116,9 @@ function templateUseOf(tags: readonly TemplateTag[], part: BrainPart): TemplateU
 	const contents = tags.filter((tag) => tag.attributes.some((attribute) => isTemplateOf(attribute, part)));
 	const isOther = (name: string) => name.startsWith(`brn${part.name}`) && name !== `brn${part.from}`;
 	return {
-		brain: contents.some((tag) => !isHelmContent(tag, part)),
+		brain: contents.some((tag) => !isHelmContent(tag, part) && !isSelectContent(tag)),
 		helm: contents.some((tag) => isHelmContent(tag, part)),
+		select: contents.some(isSelectContent),
 		otherParts: tags.some(
 			(tag) =>
 				tag.name === `brn-${part.library}` ||
@@ -186,6 +194,8 @@ function templateParts(
 			if (attribute.kind !== 'star' || part.portal === null) {
 				return rewrite(name, attribute.raw.replace(attribute.name, name));
 			}
+			// `Select 2.0` reports it
+			if (isSelectContent(tag)) return [];
 			if (isHelmContent(tag, part)) {
 				const helmPortal = `*hlm${part.portal}`;
 				const move = helmMoveOf(component, part, released, templateName ?? attribute.start);

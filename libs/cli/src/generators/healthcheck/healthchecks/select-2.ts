@@ -21,7 +21,7 @@ const ROOT = /^(?:hlm|brn)(?:-select(?:-multiple)?|Select(?:Multiple)?)$/;
 const TRIGGER = /^(?:hlm-select-trigger|(?:hlm|brn)SelectTrigger)$/;
 const CONTENT = /^hlm-select-content$/;
 const LABEL = /^brnSelectLabel$/;
-const GROUP = /^brnSelectGroup$/;
+const GROUP = /^(?:hlm-select-group|(?:hlm|brn)SelectGroup)$/;
 const PORTAL = /^(?:hlm|brn)SelectPortal$/;
 /** The parts that had `data-hidden` in 1.x. */
 const HIDDEN =
@@ -111,7 +111,7 @@ const rowOf = <Row>(names: Readonly<Record<string, Row>>, name: string): Row | u
 const isPart = ({ name: element, attributes }: TemplateTag, part: RegExp): boolean =>
 	part.test(element) || attributes.some(({ name, kind }) => kind !== 'ref' && kind !== 'star' && part.test(name));
 
-/** The names a file imports or exports again: those of the brain select, and those of helm from any path. */
+/** The names a file imports or exports again: those of the brain select, and those of helm from another library. */
 function importsOf(text: string): { name: string; start: number }[] {
 	const { statements } = ts.createSourceFile('file.ts', text, ts.ScriptTarget.Latest, true);
 	return statements.flatMap((statement) => {
@@ -122,7 +122,7 @@ function importsOf(text: string): { name: string; start: number }[] {
 		if (source === undefined || !ts.isStringLiteral(source)) return [];
 		return [...named.elements]
 			.map((element) => element.propertyName ?? element.name)
-			.filter((name) => source.text === BRAIN_SELECT || name.text.startsWith('Hlm'))
+			.filter((name) => source.text === BRAIN_SELECT || (name.text.startsWith('Hlm') && !source.text.startsWith('.')))
 			.map((name) => ({ name: name.text, start: name.getStart() }));
 	});
 }

@@ -90,3 +90,10 @@ export const isHelmContent = (tag: TemplateTag, part: BrainPart) =>
 			tag.name === `hlm-${kebabCase(name)}` ||
 			tag.attributes.some((attribute) => attribute.name === `hlm${name}` && attribute.kind === 'plain'),
 	);
+
+/**
+ * Whether an element is the content of a 1.x brain select, which stood on the template of a popover. It gets the portal
+ * and the popup of the select, as the health check `Select 2.0` says, and not those of the popover.
+ */
+export const isSelectContent = (tag: TemplateTag) =>
+	tag.attributes.some(({ name, kind }) => name === 'brnSelectContent' && kind !== 'ref');

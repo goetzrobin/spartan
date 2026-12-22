@@ -8,6 +8,8 @@ export interface TemplateUse {
 	brain: boolean;
 	/** The content sits on the helm content. */
 	helm: boolean;
+	/** The content sits on the content of a 1.x brain select, which has a portal of its own in 2.0. */
+	select: boolean;
 	/** The template uses another brain part of the library. */
 	otherParts: boolean;
 }
@@ -269,7 +271,7 @@ export function findBrainSymbols(
 		const portal = part.portal === null ? [] : [`Brn${part.portal}`];
 		const contents = brainImports(source, old, part.library, context.released);
 		const bundles = brainImports(source, bundle, part.library, context.released);
-		const isHelmUsed = context.templateUse(part, null).helm;
+		const { helm: isHelmUsed, brain: isBrainUsed, select: isSelectUsed } = context.templateUse(part, null);
 		const canMove =
 			context.released && [...contents, ...bundles].every(({ uses }) => uses.length > 0 && uses.every(isList));
 		const contentNodes = new Set(contents.flatMap(({ uses }) => uses.map(({ node }) => node.parent)));
@@ -296,6 +298,10 @@ export function findBrainSymbols(
 			names.map((name) => `${element.isTypeOnly ? 'type ' : ''}${name}`).join(', ');
 
 		for (const found of contents) {
+			if (isSelectUsed && !isHelmUsed && !isBrainUsed) {
+				report(found.element, old, selectStep(old));
+				continue;
+			}
 			if (isHelmUsed && !canMove) {
 				if (context.released) report(found.element, old, helmStep(part));
 				continue;
@@ -508,6 +514,12 @@ const helmStep = (part: BrainPart): BrainPartStep => ({
 	what: 'is the template of a helm content',
 	why: `A helm content takes *hlm${part.portal} in 2.0`,
 	step: `write *hlm${part.portal} in the template, and import Hlm${part.name}Imports in place of Brn${part.from}`,
+});
+
+const selectStep = (old: string): BrainPartStep => ({
+	what: 'is the template of a select content',
+	why: 'A select has a portal of its own in 2.0',
+	step: `write *brnSelectPortal and brnSelectPopup in the template, and import BrnSelectPortal and BrnSelectPopup in place of ${old}`,
 });
 
 /** The portal of a family takes its context through a nested host directive, so only the popover portal offers it. */

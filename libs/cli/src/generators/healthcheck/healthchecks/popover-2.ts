@@ -1,6 +1,6 @@
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import map from '../migrations/popover-1x.json';
-import { BRAIN_PARTS, isHelmContent } from '../utils/brain-parts';
+import { BRAIN_PARTS, isHelmContent, isSelectContent } from '../utils/brain-parts';
 import {
 	type AddFinding as Add,
 	applyEdits,
@@ -63,7 +63,8 @@ const SYMBOL_REPORTS: Record<string, string> = {
 const PORTAL_NAMES = ['brnPopoverContent', 'brnPopoverPortal', 'hlmPopoverPortal'];
 const [POPOVER_PART] = BRAIN_PARTS;
 /** What the 1.x select took from the popover on its own element. The health check `Select 2.0` says what each is now. */
-const SELECT_INPUTS = ['offsetX', 'state', 'stateChanged', 'closed', 'closeOnOutsidePointerEvents'];
+const SELECT_INPUTS = ['offsetX', 'state', 'stateChanged', 'closed', 'closeOnOutsidePointerEvents', 'scrollStrategy'];
+const SELECTS = ['brnSelect', 'brnSelectMultiple'];
 
 /** The ids of the map rows this health check looks for. */
 export const POPOVER_ROWS_COVERED: string[] = [
@@ -103,7 +104,7 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 		const root = helmRoot || tag.name === 'brn-popover' || has(tag, 'brnPopover');
 		const trigger = has(tag, 'brnPopoverTrigger', 'hlmPopoverTrigger', ...Object.keys(TRIGGER_FOR));
 		const helmContent = tag.name === 'hlm-popover-content' || has(tag, 'hlmPopoverContent');
-		const isSelect = has(tag, 'brnSelect', 'brnSelectMultiple');
+		const isSelect = tag.attributes.some(({ name, kind }) => SELECTS.includes(name) && kind !== 'ref');
 		const content = helmContent || has(tag, 'brnPopoverContent', 'brnPopoverPopup');
 
 		for (const attribute of tag.attributes) {
@@ -118,7 +119,7 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 				add('form-isolation', attribute.start, `${raw} inside a <form>`);
 			}
 			// the content of a select gets the portal and the popup of the select
-			if (kind === 'star' && name === 'brnPopoverContent' && !has(tag, 'brnSelectContent')) {
+			if (kind === 'star' && name === 'brnPopoverContent' && !isSelectContent(tag)) {
 				const isLeftToPerson = /\bclass\s*:/.test(value ?? '');
 				const edits =
 					isLeftToPerson || isHelmContent(tag, POPOVER_PART)
