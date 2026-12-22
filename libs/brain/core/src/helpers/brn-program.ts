@@ -27,16 +27,41 @@ export interface BrnProgramDefinition<State, Event, Command, Result> {
 	run(command: Command): void;
 }
 
+function throwAll(errors: readonly unknown[]): void {
+	if (errors.length === 0) return;
+	if (errors.length === 1) throw errors[0];
+	throw new AggregateError(
+		errors,
+		`${errors.length} errors were thrown while one event was sent. A command that throws does not stop the commands after it. Fix: read each one in the errors property.`,
+	);
+}
+
 export function brnProgram<State, Event, Command, Result>(
 	definition: BrnProgramDefinition<State, Event, Command, Result>,
 ): BrnProgram<State, Event, Result> {
 	const cell = signal<BrnProgramCell<State>>({ state: definition.initial, disposed: false });
 	const queue: Event[] = [];
-	const step = (event: Event): Result => {
+	const step = (event: Event, errors: unknown[]): Result => {
 		const next = definition.update(untracked(cell).state, event);
 		cell.update((current) => ({ ...current, state: next.state }));
-		for (const command of next.commands) definition.run(command);
+		for (const command of next.commands) {
+			try {
+				definition.run(command);
+			} catch (error) {
+				errors.push(error);
+			}
+		}
 		return next.result;
+	};
+	const stepQueued = (errors: unknown[]): void => {
+		try {
+			for (let queued = queue[0]; queued !== undefined && !untracked(cell).disposed; queued = queue[0]) {
+				step(queued, errors);
+				queue.shift();
+			}
+		} catch (error) {
+			errors.push(error);
+		}
 	};
 	return {
 		state: computed(() => cell().state),
@@ -48,13 +73,12 @@ export function brnProgram<State, Event, Command, Result>(
 			if (untracked(cell).disposed) return { kind: 'disposed' };
 			queue.push(event);
 			if (queue.length > 1) return { kind: 'queued' };
+			const errors: unknown[] = [];
 			try {
-				const result = step(event);
+				const result = step(event, errors);
 				queue.shift();
-				for (let queued = queue[0]; queued !== undefined && !untracked(cell).disposed; queued = queue[0]) {
-					step(queued);
-					queue.shift();
-				}
+				stepQueued(errors);
+				throwAll(errors);
 				return { kind: 'stepped', result };
 			} finally {
 				queue.length = 0;
