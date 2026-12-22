@@ -18,7 +18,7 @@ describe('combobox multiple selection', () => {
 		const typing = after(opened(multiple('Banana')), [typedA]);
 		const closed = step(typing, { type: 'popup-closed' });
 		expect(closed.commands.map(describeCommand)).toEqual(['input "" input-clear']);
-		expect(closed.state.kind === 'closing' ? closed.state.closeQuery : null).toBe('a');
+		expect(closed.state).toMatchObject({ kind: 'closing', text: { query: 'a' } });
 		const hidden = step(closed.state, { type: 'popup-hidden' });
 		expect(hidden.commands.map(describeCommand)).not.toContain('input "" input-clear');
 	});
