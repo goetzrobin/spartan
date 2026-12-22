@@ -107,6 +107,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'list-enter-pressed':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer clicking=b/enter | consumed | press highlighted',
 		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/in-collection': 'same | - | -',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press user-query pointer | - | report none@-1 pointer, input "" clear-press, propose [] clear-press by click, focus input, report b@1 none, scroll b',
@@ -125,6 +126,10 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'chip-key-pressed/open': 'same | consumed | focus input',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',
+		'list-rendered': 'open "" value=[Banana Cherry] [a b*@1/none c d] user-query list-rendered pointer | - | -',
+		'list-removed': 'same | - | -',
+		'added-items-rendered': 'same | - | -',
+		'added-items-rendered/label-match': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed': 'closing "" value=[Banana Cherry] [a b*@1/none c d] user-query close-query="" | - | -',
@@ -236,6 +241,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'item-link-pressed/skips-item-pressed': 'same | - | item-press-close click',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled': 'same | - | -',
+		'hidden-input-autofilled/in-collection': 'same | - | -',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=clear-press user-query pointer | - | input "" clear-press, propose [] clear-press by click, focus input, report b@1 none, scroll b',
@@ -254,6 +260,11 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple' | 'open/multiple-picking
 		'chip-key-pressed/open': 'same | consumed | focus input',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',
+		'list-rendered':
+			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query list-rendered pointer | - | -',
+		'list-removed': 'same | - | -',
+		'added-items-rendered': 'same | - | -',
+		'added-items-rendered/label-match': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed':

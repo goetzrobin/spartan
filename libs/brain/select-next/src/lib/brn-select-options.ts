@@ -6,6 +6,7 @@ import type { BrnSelectItemsMounted } from './model/brn-select-model';
 export interface BrnSelectOptions {
 	itemsMounted(): BrnSelectItemsMounted;
 	autoComplete(): string | undefined;
+	hiddenInputFocusable(): boolean;
 	multiple(): boolean;
 	highlightItemOnHover(): boolean;
 	alignItemWithTrigger(): boolean;

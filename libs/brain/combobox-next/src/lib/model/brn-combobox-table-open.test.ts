@@ -99,6 +99,8 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 			'open "Banana" value=Banana [a b*@1/none c d] pointer clicking=b/enter | consumed | press highlighted',
 		'hidden-input-autofilled':
 			'open "Banana" value=Banana [a b*@1/none c d] pending=none forced pointer | - | keep mounted true, propose Cherry none by input',
+		'hidden-input-autofilled/in-collection':
+			'open "Banana" value=Banana [a b*@1/none c d] pending=none pointer | - | propose Elderberry none by input',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'open "" value=Banana [a b*@1/none c d] pending=clear-press pointer | - | report none@-1 pointer, input "" clear-press, propose null clear-press by click, focus input, report b@1 none, scroll b',
@@ -114,6 +116,10 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'chip-key-pressed/open': 'same | consumed | focus input',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',
+		'list-rendered': 'open "Banana" value=Banana [a b*@1/none c d] list-rendered pointer | - | -',
+		'list-removed': 'same | - | -',
+		'added-items-rendered': 'same | - | -',
+		'added-items-rendered/label-match': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [a b*@1/none c d] close-query="" | - | -',
@@ -211,6 +217,8 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
 			'open "an" value=Banana [b] pending=none user-query forced pointer | - | keep mounted true, propose Cherry none by input',
+		'hidden-input-autofilled/in-collection':
+			'open "an" value=Banana [b] pending=none user-query pointer | - | propose Elderberry none by input',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'open "" value=Banana [a b*@1/none c d] pending=clear-press pointer | - | input "" clear-press, propose null clear-press by click, focus input, report b@1 none, scroll b',
@@ -226,6 +234,10 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'chip-key-pressed/open': 'same | consumed | focus input',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',
+		'list-rendered': 'open "an" value=Banana [b] user-query list-rendered pointer | - | -',
+		'list-removed': 'same | - | -',
+		'added-items-rendered': 'same | - | -',
+		'added-items-rendered/label-match': 'same | - | -',
 		'popup-opened': 'same | - | -',
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-closed': 'closing "an" value=Banana [b] user-query close-query="an" | - | -',

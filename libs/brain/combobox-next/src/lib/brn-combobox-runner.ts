@@ -6,6 +6,7 @@ import type {
 	BrnComboboxCommand,
 	BrnComboboxEntry,
 	BrnComboboxEvent,
+	BrnComboboxFocusTarget,
 	BrnComboboxValueReason,
 } from './model/brn-combobox-model';
 
@@ -30,7 +31,22 @@ export interface BrnComboboxRunTarget {
 	chip(index: number): HTMLElement | null;
 	renameTriggers(): void;
 	keepMounted(keep: boolean): void;
+	awaitItemsRender(): void;
 	send(event: BrnComboboxProgramEvent): void;
+}
+
+export function brnComboboxFocusElement(
+	to: BrnComboboxFocusTarget,
+	target: Pick<BrnComboboxRunTarget, 'input' | 'trigger'>,
+): HTMLElement | null {
+	switch (to) {
+		case 'trigger': {
+			return target.trigger();
+		}
+		case 'input-or-trigger': {
+			return target.input() ?? target.trigger();
+		}
+	}
 }
 
 export function brnRunComboboxCommand(command: BrnComboboxProgramCommand, target: BrnComboboxRunTarget): void {
@@ -77,9 +93,12 @@ export function brnRunComboboxCommand(command: BrnComboboxProgramCommand, target
 			target.chip(command.index)?.focus();
 			return;
 		}
+		case 'await-items-render': {
+			target.awaitItemsRender();
+			return;
+		}
 		case 'forward-focus': {
-			const input = command.to === 'trigger' ? null : target.input();
-			(input ?? target.trigger())?.focus();
+			brnComboboxFocusElement(command.to, target)?.focus();
 			return;
 		}
 	}
