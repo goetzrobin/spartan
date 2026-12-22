@@ -24,6 +24,12 @@ const mouseClick = (key: string): Event => ({
 	cause: 'click',
 });
 
+function releasedOn(state: State, key: string, context: Partial<Context> = {}): string {
+	const released = step(state, release(key), context);
+	const asked = `${describeCommands(released.commands)} | ${released.result.request}`;
+	return `${asked} | ${commandsOf(released.state, mouseClick(key), context)}`;
+}
+
 function commandsOf(state: State, event: Event, context: Partial<Context> = {}): string {
 	return describeCommands(step(state, event, context).commands);
 }
@@ -32,7 +38,7 @@ describe('select/trigger/SelectTrigger.tsx SELECTED_DELAY', () => {
 	it('starts the 400 ms guard when the popup opens', () => {
 		const result = step(after(open, [{ type: 'popup-closed' }]), { type: 'popup-opened' });
 		expect(describeCommands(result.commands)).toBe(
-			'start selection-guard 400, settle opening 2, lit b@1 none, focus b',
+			'lit none@-1 none, start selection-guard 400, settle opening 2, lit b@1 none, focus b',
 		);
 	});
 
@@ -43,8 +49,8 @@ describe('select/trigger/SelectTrigger.tsx SELECTED_DELAY', () => {
 
 	it('lets a release select both a selected and an unselected item after the guard', () => {
 		const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
-		expect(commandsOf(ready, release('a'))).toBe('focus a still, propose apple item-press by=mouseup');
-		expect(commandsOf(ready, release('b'))).toBe('focus b still, propose banana item-press by=mouseup');
+		expect(releasedOn(ready, 'a')).toBe('focus a still | click | propose apple item-press by=click');
+		expect(releasedOn(ready, 'b')).toBe('focus b still | click | propose banana item-press by=click');
 	});
 
 	it('guards again after the popup closes and reopens', () => {
@@ -62,7 +68,7 @@ describe('select/item/SelectItem.tsx drag selection', () => {
 		const short = after(open, [{ type: 'item-dragged', dy: px(7) }]);
 		const long = after(short, [{ type: 'item-dragged', dy: px(1) }]);
 		expect(commandsOf(short, release('a'))).toBe('-');
-		expect(commandsOf(long, release('a'))).toBe('focus a still, propose apple item-press by=mouseup');
+		expect(releasedOn(long, 'a')).toBe('focus a still | click | propose apple item-press by=click');
 	});
 
 	it('onPointerMove: drag upwards counts the same as drag downwards', () => {
@@ -96,13 +102,13 @@ describe('select/item/SelectItem.tsx drag selection', () => {
 		const pressed = after(ready, [{ type: 'item-pointer-down', key: 'b', pointerType: 'touch' }, release('b')]);
 		expect(commandsOf(pressed, release('a'))).toBe('-');
 		const entered = after(touched, [{ type: 'item-entered', key: 'a', pointerType: 'mouse' }]);
-		expect(commandsOf(entered, release('a'))).toBe('focus a still, propose apple item-press by=mouseup');
+		expect(releasedOn(entered, 'a')).toBe('focus a still | click | propose apple item-press by=click');
 		expect(commandsOf(ready, release('d'))).toBe('-');
 	});
 
 	it('onMouseUp: a filterable select commits without moving focus to the item', () => {
 		const ready = after(open, [{ type: 'selection-guard-elapsed' }]);
-		expect(commandsOf(ready, release('a'), { filterable: true })).toBe('propose apple item-press by=mouseup');
+		expect(releasedOn(ready, 'a', { filterable: true })).toBe('- | click | propose apple item-press by=click');
 	});
 });
 

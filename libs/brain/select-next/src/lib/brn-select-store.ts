@@ -36,6 +36,7 @@ import {
 	brnSelectShowsPlaceholder,
 	brnSelectTriggerFocus,
 } from './model/brn-select-derived';
+import { brnSelectTabbableKey } from './model/brn-select-highlight';
 import {
 	type BrnSelectListSource,
 	brnSelectListId,
@@ -107,6 +108,7 @@ export class BrnSelectStore {
 	public readonly controlsId = computed(() => brnSelectListId(this._list()) ?? this.popover.contentId());
 	public readonly aligned = computed(() => brnSelectOwnsPlacement(this._program.state()));
 	public readonly highlighted = computed(() => brnSelectHighlightedKey(this._program.state()));
+	public readonly tabbable = computed(() => brnSelectTabbableKey(this._program.state()));
 	public readonly hidesListScrollbar = computed(() => brnSelectHidesListScrollbar(this._program.state()));
 	public readonly multiple = computed(() => {
 		const state = this._program.state();

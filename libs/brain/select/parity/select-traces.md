@@ -320,10 +320,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
 3. `sel-108` **should not select an unselected item within the selected delay when aligned with the trigger** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-quick-selection-aligned.spec.ts`: "should not select an unselected item within the selected delay when aligned with the trigger".
-4. `sel-109` **should call onClick when selecting via drag-to-select (mousedown on trigger, mouseup on item)** (browser; missing feature)
-   No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-5. `sel-110` **does not fire click handlers on a disabled item during drag-to-select** (browser; missing feature)
-   No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
+4. `sel-109` **should call onClick when selecting via drag-to-select (mousedown on trigger, mouseup on item)** (browser; covered)
+   rewrite brn-select-drag-click.spec.ts: "should call onClick when selecting via drag-to-select (mousedown on trigger, mouseup on item)". An allowed release focuses the item and dispatches one mouse click, which commits. Fails without the dispatch.
+5. `sel-110` **does not fire click handlers on a disabled item during drag-to-select** (browser; covered)
+   rewrite brn-select-drag-click.spec.ts: "does not fire click handlers on a disabled item during drag-to-select". Fails when a release on a disabled item asks for a click and the item lets it through.
 6. `sel-111` **should not select a disabled item via drag-to-select** (browser; covered)
    No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
 7. `sel-112` **should not select on mouseup that follows a touch interaction** (browser; covered)
@@ -600,8 +600,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
     rewrite brn-select-root-value.spec.ts: "keeps [data-dirty] in multiple mode when the same values return in a different order". Fails with an order-insensitive value comparison.
 20. `sel-219` **ignores hidden-input autofill when $lockState $label** (browser; missing feature)
     No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-21. `sel-220` **does not commit item selection when root is %s and forced open** (browser; missing feature)
-    No `readOnly` input.
+21. `sel-220` **does not commit item selection when root is %s and forced open** (browser; covered)
+    rewrite brn-select-root-reports.spec.ts: "does not commit item selection when root is %s and forced open". The disabled case clicks with `force`, because Playwright waits for an `aria-disabled` option. Fails without the locks of the item, the commit and the form control.
 
 ### prop: modal
 
@@ -907,8 +907,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### prop: onItemHighlighted
 
-1. `sel-342` **reports the highlighted value and index with the reason for each change** (browser; missing feature)
-   No `onItemHighlighted` output.
+1. `sel-342` **reports the highlighted value and index with the reason for each change** (browser; covered)
+   rewrite brn-select-root-reports.spec.ts: "reports the highlighted value and index with the reason for each change". The item an opening highlights is reported with the reason `none`. Fails when it keeps `keyboard`.
 2. `sel-343` **reports a typeahead match as a keyboard highlight** (browser)
    No `onItemHighlighted` output.
 
@@ -941,13 +941,13 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### closing
 
 1. `sel-352` **reports a close after the parent declined an open without canceling it** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+   Open, engine: `program-close` on a controlled popover that is still closed is dropped (`libs/brain/popover-next/src/lib/model/brn-popover-closed.ts:164`), so `api.close()` reports nothing after a declined open. The same gap as menu-112.
 2. `sel-353` **does not report a close after the parent canceled an open** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+   Open with sel-352: the port passes today, but only because no close is ever reported from closed, so it cannot fail.
 3. `sel-354` **does not notify the interactions of a close that onOpenChange cancels** (browser; missing feature)
    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-4. `sel-355` **keeps the highlight on the item while the popup animates out** (browser; gap)
-   Ours has no exit animation of its own; `hlm-select-content` animates with `data-state`.
+4. `sel-355` **keeps the highlight on the item while the popup animates out** (browser; covered)
+   rewrite brn-select-root-reports.spec.ts: "keeps the highlight on the item while the popup animates out". The closing state keeps its highlight and reports it cleared once the popup is hidden. Fails when closing has no highlighted item.
 
 ### trigger render cost
 
@@ -1008,21 +1008,17 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### releasing the opening press
 
 1. `sel-372` **ignores a later release when the opening press was released immediately** (browser; missing feature)
-   No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-   Changed upstream in v1.10.0: the press helper returns the render result too; the assertions are the same.
+   Open with sel-374: nothing closes on a release yet, so a port of this test could not fail.
 2. `sel-373` **keeps the popup open when the press slips up to 5px off the trigger** (browser; missing feature)
-   No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-   Changed upstream in v1.10.0: the press helper returns the render result too; the assertions are the same.
+   Open with sel-374: nothing closes on a release yet, so a port of this test could not fail.
 3. `sel-374` **closes the popup when the press is dragged off the trigger and released** (browser; missing feature)
-   No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-   Changed upstream in v1.10.0: the press helper returns the render result too; the assertions are the same.
+   Open, engine: a press opens with `release: 'consumed'` (`libs/brain/popover-next/src/lib/model/brn-popover-owner.ts:104`), only a hover opening is `pending`, so `press-released-outside` does not close. The trigger needs a document `mouseup` listener that sends it, with Base UI's 5px reach.
 4. `sel-375` **keeps the popup open when the press is released inside a popup in a shadow root** (browser; missing feature)
-   No drag-to-select: a press that starts on the trigger and ends on an item does not select it; the select opens and selects on `click`.
-   Changed upstream in v1.10.0: the press helper returns the render result too; the assertions are the same.
+   Open with sel-374: nothing closes on a release yet, so a port of this test could not fail.
 5. `sel-568` **ignores a held press released after the popup closed and reopened** (browser; gap)
-   New upstream since c89b313.
+   Open with sel-374: nothing closes on a release yet, so a port of this test could not fail.
 6. `sel-569` **removes its document mouseup listener when unmounted during the opening press** (browser; gap)
-   New upstream since c89b313.
+   Open with sel-374: nothing closes on a release yet, so a port of this test could not fail.
 
 ### disabled state
 

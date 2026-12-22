@@ -16,6 +16,7 @@ import { type BrnPointerType, brnPointerTypeOf, brnPx } from '@spartan-ng/brain/
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnSelectMeasuredPart } from './brn-select-align-dom';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
+import { brnSelectReleaseClick } from './brn-select-release-dom';
 import type { BrnSelectItemRef } from './brn-select-runner';
 import { BrnSelectStore } from './brn-select-store';
 import type { BrnSelectClick } from './model/brn-select-model';
@@ -34,7 +35,7 @@ function pointerTypeOf(event: MouseEvent): BrnPointerType {
 		'[attr.data-selected]': 'selected() ? "" : null',
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
-		'[attr.tabindex]': 'highlighted() ? "0" : "-1"',
+		'[attr.tabindex]': '_tabbable() ? "0" : "-1"',
 		'(focus)': 'onFocus()',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerdown)': 'onPointerDown($event)',
@@ -57,6 +58,7 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	protected readonly _disabled = computed(() => this._select.itemDisabled(this));
 	public readonly selected = computed(() => this._select.selected(this));
 	public readonly highlighted = computed(() => this._select.highlighted() === this);
+	protected readonly _tabbable = computed(() => this._select.tabbable() === this);
 
 	constructor() {
 		const block = (event: Event): void => {
@@ -131,7 +133,7 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 
 	protected onMouseUp(event: MouseEvent): void {
 		const result = this._select.send({ type: 'item-released', key: this, cause: event });
-		if (result.request === 'close') this._popover.send({ type: 'item-press' }, event);
+		if (result.request === 'click') this.element.dispatchEvent(brnSelectReleaseClick(event));
 	}
 
 	protected onClick(event: MouseEvent): void {

@@ -27,7 +27,7 @@ export type BrnSelectedValue<Value> =
 export type BrnSelectChangeReason = 'item-press' | 'none';
 export type BrnSelectItemsMounted = 'on-focus' | 'on-open' | 'always';
 export type BrnSelectTimer = 'selection-guard' | 'scroll-tick';
-export type BrnSelectRequest = 'none' | 'open' | 'close' | 'tab-forward' | 'tab-backward';
+export type BrnSelectRequest = 'none' | 'open' | 'close' | 'tab-forward' | 'tab-backward' | 'click';
 
 export type BrnSelectKeyTarget<Key> =
 	{ readonly kind: 'trigger' } | { readonly kind: 'popup' } | { readonly kind: 'item'; readonly key: Key };

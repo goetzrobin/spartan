@@ -757,7 +757,8 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		[state.arrows.down, 'down'],
 		[state.openedBy !== 'mouse', `by=${state.openedBy ?? 'program'}`],
 	]);
-	if (state.kind === 'closing') return [...base, arrows].filter((part) => part !== '').join(' ');
+	const lit = state.highlight.kind === 'item' ? `lit=${brnSelectHighlightedKey(state) ?? ''}` : '';
+	if (state.kind === 'closing') return [...base, arrows, lit].filter((part) => part !== '').join(' ');
 	const live = flags([
 		[brnSelectAlignsItemWithTrigger(state), 'aligned'],
 		[state.alignment.kind !== 'pending' && state.alignment.kind !== 'anchored', alignmentName(state.alignment)],
@@ -918,6 +919,7 @@ function describeRequest(request: Step['result']['request']): string | null {
 		case 'close': {
 			return 'closes';
 		}
+		case 'click':
 		case 'open':
 		case 'tab-forward':
 		case 'tab-backward': {

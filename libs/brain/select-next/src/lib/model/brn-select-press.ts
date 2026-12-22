@@ -176,10 +176,6 @@ export function brnSelectItemReleased<Key, Value, List, Mark, Part, Cause>(
 	const focus: readonly BrnSelectCommand<Key, Value, List, Mark, Part, Cause>[] = context.filterable
 		? []
 		: [{ type: 'focus-item', key, preventScroll: true }];
-	return brnSelectStepped(
-		still,
-		[...focus, ...brnSelectCommit(still, entry, event.cause, context)],
-		true,
-		committed(still, context),
-	);
+	const { pointerType, guard } = still.gesture;
+	return brnSelectStepped({ ...still, gesture: { kind: 'pressing', key, pointerType, guard } }, focus, true, 'click');
 }
