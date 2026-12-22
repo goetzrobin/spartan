@@ -248,7 +248,7 @@ describe('filterable popup conformance', () => {
 		});
 	});
 
-	describe('while the popup animates out', () => {
+	describe('while the popup animates out, with the focus put back in the input: ours returns it when the close starts', () => {
 		const style = document.createElement('style');
 
 		beforeEach(() => {
