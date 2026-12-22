@@ -19,9 +19,9 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
   moves to the nearest day, as upstream. A day that was not given is clamped in all.
 - On the native adapter an invalid Date comes back unchanged, and its year, month and day are NaN. On a zoned
   adapter it throws, because `BrnZonedDateAdapter` itself throws for an invalid Date.
-- A month or day that is not a whole number throws in every calendar.
-- A step of days or hours goes to the civil adapter. Only a step of months or years, or setting a year, month or day,
-  moves a date outside the Hijri table back into it.
+- A year, month or day that is not a whole number throws in every calendar, and so does such a step of years or months.
+- A step of days or hours goes to the civil adapter, also outside the Hijri table. A step of months or years,
+  `startOfMonth`, `endOfMonth`, and a year, month or day that is set move such a date back into the table.
 - Each provider also provides the adapter in a zone, so the `timeZone` input of the calendar works.
 - `endOfMonth` is midnight of the last day, as the native adapter and upstream.
 
@@ -33,9 +33,15 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 
 ## Findings for the lead to assign
 
-- At the ends of the Hijri table the grid shows days outside it, which have no Hijri date. Their number is that of the
-  nearest end: November 2077 shows five days named "30", August 1924 six named "1", each group with one key.
-  calendar-next should hide a day outside `supportedDates`.
+- calendar-next does not know `supportedDates` yet. With the Hijri adapter, at 1 August 1924 and 16 November 2077:
+  - The grid shows days that have no Hijri date, with the number and the key of the nearest end: five days "30" in
+    November 2077, six days "1" in August 1924 (weeks from Sunday), twelve days "30" with `fixedWeeks`.
+  - They are not marked `outside`, so hiding outside days does not hide them, and they can be picked.
+  - The arrow keys walk past the end. From 21 November 2077 and 26 July 1924 the focused day is not in the grid, so no
+    day has a tab stop.
+  - `numberOfMonths` 3 from October 2077 shows the last month three times.
+  - ISO weeks number the first two rows of August 1924 both 1.
+  - rdp-833 to 838 ask for the first part of this: no month before the first or after the last.
 - `BrnZonedDateAdapter` throws for an invalid Date: `new BrnZonedDateAdapter('Asia/Tokyo').startOfDay(new Date(NaN))`
   gives `RangeError: Invalid time value`. The native adapter returns an invalid Date.
 
