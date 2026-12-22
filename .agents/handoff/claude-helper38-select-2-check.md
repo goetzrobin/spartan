@@ -9,8 +9,8 @@ Built on `claude/helper38-select-next-target` (pull request 206), so it goes in 
 - Report only, no fix. Each finding goes away when the code is changed.
 - The type of a finding takes only a listed row, as in `Tooltip 2.0`.
 - It reads each string of a TypeScript file, so also a template in a constant, a story or a test.
-- `Popover 2.0` leaves the inputs of a `brnPopover brnSelect` and the content of a select to this check: its fix wrote the
-  popup of the popover on it.
+- `Popover 2.0` and `Brain part names 2.0` leave the content of a 1.x brain select to this check, and `Popover 2.0` also the
+  inputs of a `brnPopover brnSelect`: their fixes wrote the parts of the popover on it.
 - The 9 rows that look the same in 1.x and in 2.0, and the 19 notices, are no finding. The list is in the design in
   `claude-helper38-select-next-target.md`.
 
@@ -39,6 +39,9 @@ Four fence tests are red on this branch, all on purpose:
 - `Popover 2.0` still offers its fix for a 1.x combobox or autocomplete content on `*brnPopoverContent`, which is wrong in the
   same way. Their maps belong to other helpers.
 - Not read: `import * as`, a dynamic import, a provider with a spread or a constant, `[ngClass]`, `[class.x]`.
+- A sentence in a string that names `<hlm-select state="open">` is a finding too, because every string is read. A template
+  joined from strings outside a `@Component` is not found.
+- The helm names count from a library, not from a relative path, where they are the helm copy itself.
 - `[data-slot=select]` is no finding: 2.0 does not set it, but an app may.
 - `Brain Select` names value templates and placeholders too, for a file it leaves to a person.
 
@@ -156,6 +159,86 @@ No check was weakened. The commit only adds a block to `migration-findings.test.
 ## What I did not check
 - Browser behaviour, and whether `brnSelectPopup` together with `brnPopoverPopup` throws or only misbehaves.
 - The full CLI suite, eslint, commitlint, the build, and the counts for the two outside repositories in the handoff.
+
+My worktree, its symlink and my temporary files are removed. I changed nothing in the main checkout.
+```
+
+## Second look by the same agent at 8cc388e07, unedited
+
+A, B, C, D, F and G are fixed after it, E is in "Open".
+
+```text
+# Confirmation of the Select 2.0 fixes
+
+**Verdict: request changes.** Findings 1, 2, 3, 5 and 6 are closed. **Finding 4 is only half closed:** `Brain part names 2.0` still offers the wrong fix on the content of a select, and it runs before `Popover 2.0`. The fix for finding 3 also adds a new false report on the `index.ts` of a helm copy.
+
+Reviewed at 8cc388e07 (code from 783e692a0). Paths are under `libs/cli/src/generators/healthcheck/`.
+
+| Finding | Closed? | Evidence |
+|---|---|---|
+| 1, stale docs data | Yes | `migration-docs --check` passes, its test is 15 of 15 |
+| 2, group label | Yes | Found through nested elements and `@if`; not found after the group is closed |
+| 3, class imports | Yes, with a side effect | See B |
+| 4, contradicting fix | **No, half** | See A and C |
+| 5, templates elsewhere | Yes | Constants, `render(...)`, stories and tagged templates are read |
+| 6, returning findings | Yes | Comments, `group-data-hidden:` and `not-data-hidden:` are quiet. A variable the app names itself is still reported, which is acceptable |
+| 10, test gaps | All but one | See F |
+
+## Still open or new
+
+### MEDIUM
+**A. `Brain part names 2.0` still makes the change you removed from `Popover 2.0`.**
+- Input: `<div brnSelectContent *brnPopoverContent>`.
+- `Popover 2.0` now leaves it alone. `healthchecks/brain-parts-2.ts` still says "accept the change".
+- I ran its fix. The result is `<div brnSelectContent brnPopoverPopup *brnPopoverPortal>`, and the import becomes `BrnPopoverPopup, BrnPopoverPortal`.
+- This is the outcome of the original finding: the step of `Select 2.0` names a `*brnPopoverContent` that is gone.
+- The new handoff line "its fix wrote the popup of the popover on it" is therefore solved for one of two checks. The `Popover 2.0` test cannot see this, because it runs only that check.
+- Fix: give `brain-parts-2.ts` the same exception, for the element and for the `BrnPopoverContent` import where only selects use it. Add a test that runs both checks.
+
+**B. New false report: the `index.ts` of a 1.x helm select gives 7 findings.**
+- Input: the CLI's own `select/files/index.ts.template` written to `libs/ui/select/src/index.ts`. It gives 7 findings that say to change generated code by hand.
+- Cause: helm names now count from any path, and this file imports them from `./lib/...`. `visitMigratable` skips only files named `hlm-*` and copies recorded unchanged in `components.json`, so an index that is not recorded, or was changed, is read.
+- The handoff still says the check "skips helm copies".
+- Fix: ignore `Hlm*` names imported from a relative path. That also removes the false report for `import { HlmSelectValues } from './own'`. An app that imports its helm by a relative path would then be missed, but the compiler reports that.
+
+### LOW
+**C. `scrollStrategy` is missing from the inputs `Popover 2.0` leaves alone (`popover-2.ts:66`).**
+- On `<div brnPopover brnSelect [scrollStrategy]="s">` both checks report it with different advice: `scrollBehavior` from one, `modal` from the other.
+- The 2.0 select has no `scrollBehavior` input, so the popover advice is wrong. Adding the sixth name closes it.
+
+**D. A template reference can now hide a real popover.**
+- `has()` also matches references. `<div brnPopover #brnSelect="brnPopover" state="open" offsetX="1">` and `<div #brnSelectContent *brnPopoverContent>` are now reported by neither `Popover 2.0` nor `Select 2.0`. Before, `Popover 2.0` reported both.
+- The names are unlikely. Filter out `kind === 'ref'`.
+
+**E. Limits of reading every string**
+- Prose is reported too: `it('sets <hlm-select state="open">')`, or a text that names `<hlm-select-placeholder>`. That is the price of finding 5 and worth a line under "Open".
+- Strings joined outside a `@Component`, such as `'<hlm-select ' + 'state="open">'`, are not found.
+- Each matching string blanks and scans a copy of the whole file. The generated docs data file took 2.4 s and the next slowest 0.3 s, so normal files are fine.
+
+**F. One mutation of the earlier set still survives:** dropping the attribute forms (`hlmSelectPlaceholder`, `brnSelectScrollUp`) from `HIDDEN`.
+
+**G. `brnSelectLabel` inside `<hlm-select-group>` or `[hlmSelectGroup]` is not reported.** `GROUP` matches only `brnSelectGroup`, and the helm group has that directive on its host. This mix is rare.
+
+## Is anything of a popover or a select now reported by nobody?
+- **Popover:** only the two reference cases in D. These are still reported:
+  - A popover around a select, and a popover element with a select inside its content.
+  - `restoreFocus`, `api-open`, the form warning, `[context]` on the template, and `data-[state=…]` classes.
+- **Select:** nothing from this change. All five inputs and the content arrive in `Select 2.0`.
+
+Reading imports from the syntax tree works for `import type`, a default beside named imports, comments between names, aliases and `export { … } from`.
+
+## What I ran
+- `select-2`, `popover-2` and both `brain-parts-2` specs: 233 of 233 pass.
+- About 37 probe inputs, the fixes of `Popover 2.0` and `Brain part names 2.0` in turn, and the 1.x helm index in four workspaces.
+- The finder over every tracked `.ts` and `.html` file that mentions the select. Nothing in `select-next`. The new hits are 1.x code, specs, message texts and the docs data.
+- 21 mutations: 20 killed, 1 survived.
+- Fence tests: exactly the four known failures, nothing weakened; the row minimum went up from 28 to 32.
+- `prettier --check` on the five changed CLI files: clean. `tsc` on the lib and spec configs: no error in them.
+
+## What I did not check
+- The full CLI suite, eslint, commitlint, the build and a browser.
+- The counts for the two outside repositories.
+- Whether the element from A throws at runtime or only misbehaves.
 
 My worktree, its symlink and my temporary files are removed. I changed nothing in the main checkout.
 ```
