@@ -935,3 +935,71 @@ The input-otp change is a pure move with the same behaviour. The new checkbox sp
 6. Coordination outside a model: finding 1; on main too: 6.
 7. Ratchet: none found. This diff changes nothing under `tools/`, and the branch changes only `shared-vocabulary.json` there. The changed spec expectation is stricter (`incomparable refused`). I did not run the ratchet report, as instructed.
 ```
+
+### Review of the touched handler fix, at `1fb73a2af`
+
+Findings 1 to 3 are fixed after it (`41e2ffa60`), except the case named under "Open". That fix has had no fresh review.
+
+```text
+explicit-state: changes needed
+
+There is one regression, narrow but permanent once hit. The three fixes themselves come out right in every order I followed. Everything here is traced by reading; I ran nothing and changed nothing.
+
+`M` = `/home/user/spartan/libs/brain/form-control-next/src/lib/model`
+
+## Findings
+
+**1. Should fix: a control with nothing waiting can now stay in `resuming` for good**
+- **Where:** `M/brn-form-control-reporting.ts:155-162`, with `/home/user/spartan/libs/brain/form-control-next/src/lib/brn-form-control.ts:115-120`. Items 1 and 6.
+- **Setup:** a toggle with its own form control, inside a toggle group whose `compareWith` can throw, e.g. `(a, b) => a.id === b.id`.
+- **Sequence:**
+  1. The toggle is pressed and the group answers `emitted`. The toggle goes to `reporting` and its form listener returns.
+  2. `change-reported` is stepped while the governance is still readable. The state becomes `resuming` with an empty queue, and `queue-resumed` is queued.
+  3. `emit-change` runs. The app's `pressedChange` handler calls `group.setValue([null])`.
+  4. `queue-resumed` is stepped. `update` reads the governance first, `compareWith` throws, and the event is dropped.
+  5. The app gives the group a good value again. The toggle is still in `resuming`, and nothing will send another `queue-resumed`.
+  6. Every later press joins `queued` with no commands (`M/brn-form-control-changes.ts:127-133`). The group is never asked. An asker hears nothing until the control is destroyed.
+- **Main:** does not have it. The change ends in `none` in the same step, so the toggle works again once the group value is good. The parent commit also ended in `none` here, because nothing waited and nothing was untold.
+- **Same cause, older than this commit:** if the form *listener* (step 1) makes the group value unreadable, `change-reported` is lost and the control stays in `reporting`. Main does not have that either.
+- **Hidden state:** "is a `queue-resumed` still on its way", which lives only in the program queue.
+- **Explicit form:** do not let an unreadable governance drop events that do not need it. `queue-resumed` needs it only to choose whether the field hears `own`. Either make it a context setting read on demand, or give the governance an `unreadable` kind. Add a test that repairs the group value and presses again.
+
+**2. Should fix: the handoff is now false on this point**
+- **Where:** `/home/user/spartan/.agents/handoff/helper31-form-control.md`, "Open", the bullet "A toggle group whose `compareWith` throws while a toggle has a change waiting".
+- Since this commit no waiting change is needed; any report is enough (finding 1). The bullet also leaves out the `reporting` variant.
+- "On main it waits in `announcing`" does not cover this sequence, which main survives.
+
+**3. Note: the second telling step has no table cell**
+- **Where:** `M/brn-form-control-table-fixture.test.ts:259-264`, `M/brn-form-control-resuming.ts:20-23`. Item 5.
+- `ready/resuming/untold` covers only step one: disabled is told, `heard` stays `only`. No start row has disabled told and read-only still untold, so the `relay-readonly` step is not pinned in either table.
+- It is covered only by the third test in `brn-form-control-touched-while-told.spec.ts`.
+- **Explicit form:** add the row `ready/resuming/untold-readonly`.
+
+## Sequences that came out right
+
+| Sequence | Result |
+|---|---|
+| Touched handler proposes `d`, `valueChange` handler disables | `d` joins `resuming`, disable applies, `d` is refused once |
+| Touched handler proposes `f`, `valueChange` handler proposes `g` | `f`, then `g`; each answered once |
+| Form writes `x`, then `[value]` gives `b`, equal to the current value | The held `x` is dropped; ends at `b` |
+| Form writes `x`, then `[value]` becomes undefined | Owner changes, `x` stays held and is released |
+| Governor throws on `disabledChanged` | The next resume is already queued; read-only is told |
+| Disabled or read-only flips back between the two steps | Only the real difference is told, once |
+| Governor changes disabled while it is being told | Told again with the new value; not stale |
+| Settle throws at the end of a report | The resume is already queued; the control reaches `none` |
+| Control destroyed while resuming | Waiting changes hear `refused` once |
+
+- **One live resume:** still true. The new `heard` branch uses one up and sends one, and `answering` cannot start before everything is heard.
+- **Table cells:** I found none that is wrong against the code. The `queue-resumed` cell of the `held` rows drops the held value, but the release always stands before the resume. It is reached only if that release throws, for example on a value the app cannot compare. Main loses such a write too.
+- **New tests:** all three would fail without the fix. Without it, `d` is `emitted`, the value ends at `x`, and `readonly` is missing.
+
+## Checklist
+
+1. Stored state outside the model: finding 1. No new mutable fields, containers or timers.
+2. Re-derived modes: none found. `holdsWrites` is a full switch over the pending kind.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: finding 3. No `default:` and no optional state field.
+6. Coordination outside a model: finding 1, the group's governance read before every event.
+7. Ratchet: none found. The commit changes nothing under `tools/` and adds no disable comment. The report was not run, as instructed.
+```
