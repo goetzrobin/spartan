@@ -53,6 +53,7 @@ export function brnCalendarContextOf<D>(
 		weekStartsOn: source.settings.weekStartsOn(),
 		homeEndScope: source.settings.homeEndScope(),
 		tabStop: source.settings.tabStop(),
+		monthPickFocus: source.settings.monthPickFocus(),
 		numberOfMonths: source.settings.numberOfMonths(),
 		pagedNavigation: source.pagedNavigation() ?? false,
 		fixedWeeks: source.fixedWeeks() ?? false,

@@ -25,6 +25,7 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		weekStartsOn: 0,
 		homeEndScope: 'week',
 		tabStop: 'first-day',
+		monthPickFocus: 'stay',
 		numberOfMonths: 1,
 		pagedNavigation: false,
 		fixedWeeks: false,

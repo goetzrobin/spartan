@@ -82,9 +82,9 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'item-pressed/highlighted': 'same | - | -',
 		'item-pressed/disabled-item': 'same | - | -',
 		'item-pressed/read-only': 'same | - | -',
-		'item-link-pressed': 'same | - | close item-press',
+		'item-link-pressed': 'same | - | item-press-close click',
 		'item-link-pressed/page': 'same | - | -',
-		'item-link-pressed/skips-item-pressed': 'same | - | close item-press',
+		'item-link-pressed/skips-item-pressed': 'same | - | item-press-close click',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
 			'open "Banana" value=Banana [] forced autofill="cherry" pointer awaiting-items=none | - | keep mounted true',
