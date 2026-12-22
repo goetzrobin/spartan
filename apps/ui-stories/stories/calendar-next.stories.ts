@@ -40,16 +40,31 @@ export const Multiple: Story<BrnCalendarRoot<Date>> = {
 	}),
 };
 
+/** A range whose ends move with each press. */
+export const RangeExtending: Story<BrnCalendarRoot<Date>> = {
+	notes: {
+		try: 'Press a day after the range, a day inside it, then the first day of it.',
+		expect: 'The end moves to the pressed day, first out and then in. A press on the first day leaves that day alone.',
+	},
+	render: () => ({
+		props: { today: new Date(2026, 5, 15), value: { start: new Date(2026, 5, 8), end: new Date(2026, 5, 12) } },
+		template: `
+    <hlm-calendar id='range-extending' class='rounded-lg border' mode='range' [today]='today' [defaultValue]='value' />
+    `,
+	}),
+};
+
 /** A range over two months. */
 export const Range: Story<BrnCalendarRoot<Date>> = {
 	notes: {
 		try: 'Press a day to start a range and a second day to end it. Press a third day.',
-		expect: 'The days between the two ends are marked. A press after a complete range starts a new one.',
+		expect:
+			'The days between the two ends are marked. With resetOnSelect, a press after a complete range starts a new one.',
 	},
 	render: () => ({
 		props: { today: new Date(2026, 5, 15), value: { start: new Date(2026, 5, 22), end: new Date(2026, 6, 6) } },
 		template: `
-    <hlm-calendar id='range' class='rounded-lg border' mode='range' [numberOfMonths]='2' [today]='today' [defaultValue]='value' />
+    <hlm-calendar id='range' class='rounded-lg border' mode='range' resetOnSelect [numberOfMonths]='2' [today]='today' [defaultValue]='value' />
     `,
 	}),
 };

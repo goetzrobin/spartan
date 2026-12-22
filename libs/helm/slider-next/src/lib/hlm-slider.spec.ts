@@ -35,6 +35,12 @@ describe('HlmSlider', () => {
 		expect(screen.getAllByRole('slider').map((input) => input.getAttribute('aria-valuenow'))).toEqual(['20', '60']);
 	});
 
+	it('passes rangeDrag on and marks the range with it', async () => {
+		await render(`<hlm-slider data-testid="slider" rangeDrag="range" [defaultValue]="[20, 60]" />`, { imports });
+		const range = screen.getByTestId('slider').querySelector('[data-slot="slider-range"]');
+		expect(range).toHaveAttribute('data-range-drag', 'range');
+	});
+
 	it('passes getAriaLabel and getAriaValueText to every thumb', async () => {
 		await render(`<hlm-slider [defaultValue]="[20, 60]" [getAriaLabel]="label" [getAriaValueText]="text" />`, {
 			imports,

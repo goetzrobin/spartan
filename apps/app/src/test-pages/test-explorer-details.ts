@@ -326,7 +326,17 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: 'A range over two months.',
 		notes: {
 			try: 'Press a day to start a range and a second day to end it. Press a third day.',
-			expect: 'The days between the two ends are marked. A press after a complete range starts a new one.',
+			expect:
+				'The days between the two ends are marked. With resetOnSelect, a press after a complete range starts a new one.',
+		},
+		args: [],
+	},
+	'calendar-next/range-extending': {
+		description: 'A range whose ends move with each press.',
+		notes: {
+			try: 'Press a day after the range, a day inside it, then the first day of it.',
+			expect:
+				'The end moves to the pressed day, first out and then in. A press on the first day leaves that day alone.',
 		},
 		args: [],
 	},

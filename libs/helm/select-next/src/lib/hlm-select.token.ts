@@ -10,12 +10,16 @@ const HLM_SELECT_DEFAULTS: HlmSelectConfig = { sideOffset: 4 };
 const selectConfig = brnConfig<HlmSelectConfig>('HlmSelectConfig', HLM_SELECT_DEFAULTS);
 
 function popoverKeys(config: HlmSelectConfig): Partial<BrnPopoverConfig> {
-	const { itemsMounted, ...popover } = config;
-	return itemsMounted === undefined ? config : popover;
+	const { itemsMounted, hiddenInputFocusable, ...popover } = config;
+	return itemsMounted === undefined && hiddenInputFocusable === undefined ? config : popover;
 }
 
 function selectKeys(config: HlmSelectConfig): Partial<BrnSelectConfig> {
-	return config.itemsMounted === undefined ? {} : { itemsMounted: config.itemsMounted };
+	const { itemsMounted, hiddenInputFocusable } = config;
+	return {
+		...(itemsMounted === undefined ? {} : { itemsMounted }),
+		...(hiddenInputFocusable === undefined ? {} : { hiddenInputFocusable }),
+	};
 }
 
 function popoverLayer(): BrnConfigLayer<BrnPopoverConfig> {

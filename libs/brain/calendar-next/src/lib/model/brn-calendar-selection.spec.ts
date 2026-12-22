@@ -21,6 +21,7 @@ const rules = (overrides: Partial<BrnCalendarSelectionRules> = {}): BrnCalendarS
 	min: 0,
 	max: null,
 	excludeDisabled: false,
+	resetOnSelect: true,
 	...overrides,
 });
 

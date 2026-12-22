@@ -1,3 +1,4 @@
+import { brnCarriedExit } from './brn-popover-close-answer';
 import type {
 	BrnCloseFocus,
 	BrnCloseRequest,
@@ -12,6 +13,7 @@ import type {
 	BrnPopoverStep,
 } from './brn-popover-model';
 import { BRN_BY_REQUEST, ownerTrigger } from './brn-popover-owner';
+import type { BrnDecidedClose } from './brn-popover-request-model';
 import { closeFrom } from './brn-popover-steps';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
@@ -47,16 +49,32 @@ export function requestCloseFor(
 	stay: BrnCloseStay,
 ): BrnPopoverStep {
 	const issued = issueClose(state, stay);
-	const close: BrnCloseRequest = {
+	const close: Omit<BrnDecidedClose, 'end'> = {
 		...asked,
-		exit: state.closeRequested?.exit ?? 'unmount',
+		exit: brnCarriedExit(state.closeRequested),
 		allowed: [...allowedSoFar(state), issued.number],
 	};
 	const request: BrnPopoverChange = { open: false, reason: close.reason, trigger: ownerTrigger(state.owner) };
 	if (context.controlled) {
 		return { state: { ...issued.asking, closeRequested: close }, commands: [], request, refused: issued.refused };
 	}
-	return { ...closeFrom(issued.asking, close, context, request), request, refused: issued.refused };
+	return {
+		...closeFrom(issued.asking, { ...close, end: 'closed' }, context, request),
+		request,
+		refused: issued.refused,
+	};
+}
+
+export function closeWithoutAsking(
+	state: OpenState,
+	asked: Omit<BrnDecidedClose, 'exit' | 'allowed'>,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	const { asking, number } = issueClose(state, staying(state));
+	const exit = brnCarriedExit(state.closeRequested);
+	const step = closeFrom(asking, { ...asked, exit, allowed: [...allowedSoFar(state), number] }, context, null);
+	const change: BrnPopoverChange = { open: false, reason: asked.reason, trigger: ownerTrigger(state.owner) };
+	return { ...step, commands: [...step.commands, { type: 'report-after-render', change, close: number }] };
 }
 
 export function staying(state: OpenState): BrnCloseStay {

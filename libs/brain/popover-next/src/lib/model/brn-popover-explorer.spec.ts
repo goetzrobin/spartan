@@ -52,6 +52,10 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'program-close' },
 	{ type: 'open-input', open: true },
 	{ type: 'open-input', open: false },
+	{ type: 'open-input-initial', open: true, entry: 'still' },
+	{ type: 'suspended-input', suspended: true, open: null },
+	{ type: 'suspended-input', suspended: true, open: false },
+	{ type: 'suspended-input', suspended: false, open: null },
 	{ type: 'hold', close: 1 },
 	{ type: 'enter-started' },
 	{ type: 'enter-finished' },
@@ -74,6 +78,15 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'created-open' },
 	{ type: 'parts-settled', trigger: T1 },
 	{ type: 'destroyed' },
+];
+
+const suspendedOpen: BrnPopoverEvent = { type: 'suspended-input', suspended: true, open: true };
+const resumedOpen: BrnPopoverEvent = { type: 'suspended-input', suspended: false, open: true };
+
+const crossingAndFocus: readonly BrnPopoverEvent[] = [
+	{ type: 'hover-cross', closeDelay: brnMs(0), from: { kind: 'trigger', trigger: T1 }, exit: { x: 0, y: 0 } },
+	{ type: 'hover-aim', zone: 'trough', side: 'right', sample: { kind: 'seen', x: -3, y: 0, at: 10 } },
+	{ type: 'popup-focus-lost', lastTabbable: null },
 ];
 
 const closedWorld: World = {
@@ -199,11 +212,15 @@ function invariants(context: BrnPopoverContext): Invariant[] {
 		(_before, _event, step, after) =>
 			step.state.kind === 'open' && !after.positioning ? 'is open without positioning' : null,
 		(_before, _event, step, after) =>
-			step.state.kind === 'closed' && !context.keepMounted && !step.state.kept && after.mounted
+			(step.state.kind === 'closed' || step.state.kind === 'suspended') &&
+			!context.keepMounted &&
+			!step.state.kept &&
+			after.mounted
 				? 'is closed with a view left mounted'
 				: null,
 		(_before, _event, step, after) =>
-			(step.state.kind === 'closed' || step.state.kind === 'destroyed') && after.inTree
+			(step.state.kind === 'closed' || step.state.kind === 'suspended' || step.state.kind === 'destroyed') &&
+			after.inTree
 				? 'is closed but still in the overlay tree'
 				: null,
 		(_before, _event, step, after) =>
@@ -241,7 +258,12 @@ function invariants(context: BrnPopoverContext): Invariant[] {
 			return switching ? null : `asks to set open to ${String(step.request.open)} while it already is`;
 		},
 		(before, event, step) =>
-			context.controlled && before.state.kind !== 'open' && step.state.kind === 'open' && event.type !== 'open-input'
+			context.controlled &&
+			before.state.kind !== 'open' &&
+			step.state.kind === 'open' &&
+			event.type !== 'open-input' &&
+			event.type !== 'open-input-initial' &&
+			event !== resumedOpen
 				? `opens on its own while controlled, on ${event.type}`
 				: null,
 	];
@@ -288,6 +310,11 @@ function explore(
 	return { states: seen.size, violations };
 }
 
+function sentTo(context: BrnPopoverContext): readonly BrnPopoverEvent[] {
+	const resumed = context.controlled ? [suspendedOpen, resumedOpen] : [];
+	return [...events, ...resumed, ...(context.pointerReversal === 'closes' ? crossingAndFocus : [])];
+}
+
 const setups = [false, true].flatMap((controlled) =>
 	[false, true].flatMap((keepMounted) =>
 		[false, true, 'trap-focus' as const].flatMap((modal) =>
@@ -305,15 +332,21 @@ const setups = [false, true].flatMap((controlled) =>
 	),
 );
 
+const optional: readonly BrnPopoverContext[] = [false, true].map((controlled) => ({
+	...brnDefaultContext(controlled),
+	hoverOpenFocus: 'initial',
+	pointerReversal: 'closes',
+	focusRecovery: 'tabbable',
+}));
+
 describe('BrnPopover model, every event order', () => {
-	it.each(setups.map((context) => [JSON.stringify({ ...context, disabledTriggers: [] }), context] as const))(
-		'keeps its invariants in every reachable state: %s',
-		(_name, context) => {
-			const { states, violations } = explore(context);
-			expect(states).toBeGreaterThan(5);
-			expect(violations.slice(0, 5)).toEqual([]);
-		},
-	);
+	it.each(
+		[...setups, ...optional].map((context) => [JSON.stringify({ ...context, disabledTriggers: [] }), context] as const),
+	)('keeps its invariants in every reachable state: %s', (_name, context) => {
+		const { states, violations } = explore(context, sentTo(context));
+		expect(states).toBeGreaterThan(5);
+		expect(violations.slice(0, 5)).toEqual([]);
+	});
 });
 
 const placementEvents: readonly BrnPopoverEvent[] = [

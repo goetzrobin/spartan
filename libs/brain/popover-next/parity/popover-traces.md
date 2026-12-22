@@ -36,11 +36,13 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
    then —trigger-pointer-enter(T)→ … —timer→ `open{T hover}` —trigger-pointer-leave(T)→ [start-timer(hover-close, 0)] —timer(hover-close)→ `closing{hover-leave}`.
    Point: being stuck does not carry over to the next open.
    **Model gap: `popup-press` event** (a press inside the popup makes a hover-open stick).
-1. `root-88` **closes on leave when hovering another trigger takes over a click-opened popup** (browser; gap)
+1. `root-88` **closes on leave when hovering another trigger takes over a click-opened popup** (browser; covered)
+   brn-popover-hover-takeover.spec.ts: the same title.
    New upstream since 315eba7. (with multiple triggers)
 1. `root-89` **does not move back to a clicked trigger when its pending hover delay elapses after another trigger takes over** (browser; gap)
    New upstream since 315eba7. (with multiple triggers)
-1. `root-90` **keeps a click-opened popup open when the pointer leaves its trigger** (browser; gap)
+1. `root-90` **keeps a click-opened popup open when the pointer leaves its trigger** (browser; covered)
+   brn-popover-hover-takeover.spec.ts: the same title.
    New upstream since 315eba7. (with multiple triggers)
 
 ### shared popup conformance suite
@@ -71,7 +73,8 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 14. `root-14` **keeps the popover open when a nested menu opens via Enter using a shared container** (browser)
 15. `root-15` **keeps the popover open when a nested menu opens via pointer using a shared container** (browser)
     A menu-next menu inside the popover, both moved into the same `<dialog open>` with `container` on `*brnPopoverPortal` and on `*brnMenuPortal` (Base UI's `Menu.Portal` has `container` too; `brnMenuPortalContainer` forwards to the popover portal's input). Pressing inside the menu is inside a child in the overlay tree, not outside. The spec lives in helm popover-next (`hlm-popover-menu.spec.ts`), which may import both brain entries; a spec in brain popover-next importing menu-next would be an import cycle.
-16. `root-91` **keeps the popover content tabbable after closing a nested menu with $name using a shared container** (browser; gap)
+16. `root-91` **keeps the popover content tabbable after closing a nested menu with $name using a shared container** (browser; covered)
+    helm (`hlm-popover-families.spec.ts`): the same title.
     New upstream since 315eba7.
 
 ### prop: defaultOpen
@@ -158,7 +161,8 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 44. `root-44` **no tabbable element elsewhere: tabbing out of the popup does not loop between guards** (browser)
 45. `root-45` **no tabbable element elsewhere: shift-tabbing out of the trigger does not loop between guards** (browser)
     Both end closed with focus on the trigger, each guard focused at most once.
-46. `root-92` **closes as soon as focus leaves the popup on pointer down outside after a nested trigger was pressed** (browser; gap)
+46. `root-92` **closes as soon as focus leaves the popup on pointer down outside after a nested trigger was pressed** (browser; covered)
+    brn-popover-open-lifetime.spec.ts: the same title.
     New upstream since 315eba7.
 
 ### pointerdown removal
@@ -185,11 +189,14 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
 57. `root-57` **clears the active trigger when `unmount` follows a controlled close** (model)
     `open{T1 press}` —open-input(false)→ `closing` —program-unmount→ `closed` —open-input(true), no request→ `open{program}`; T1 has `aria-expanded="false"`.
 58. `root-58` **clears the active trigger when a part calls `unmount` while a controlled close renders, with a stuck animation** (react-only render timing; the model side is 57 during `closing`)
-59. `root-93` **completes closing once when a popup descendant calls `unmount` in the commit that applies a pending `unmount`** (browser; gap)
-    New upstream since 315eba7. React commits: a react-only candidate for the owner, in the total until then.
-60. `root-94` **completes closing once when a popup descendant calls `unmount` on a controlled close** (browser; gap)
+59. `root-93` **completes closing once when a popup descendant calls `unmount` in the commit that applies a pending `unmount`** (browser; react-only: packages/react/src/popover/root/PopoverRoot.test.tsx:2348, a layout effect of a popup descendant calls `unmount` in the React commit that applies a pending `unmount`. In Angular the view of the popup is destroyed at once, so nothing inside it is left to call it)
+    New upstream since 315eba7. React-only by the owner's decision.
     New upstream since 315eba7.
-61. `root-95` **drops `unmount` when a controlled close is declined** (browser; gap)
+60. `root-94` **completes closing once when a popup descendant calls `unmount` on a controlled close** (browser; covered)
+    brn-popover-open-lifetime.spec.ts: the same title. A directive in the popup calls `unmount()` in `ngOnChanges`, the counterpart of the upstream layout effect.
+    New upstream since 315eba7.
+61. `root-95` **drops `unmount` when a controlled close is declined** (browser; covered)
+    brn-popover-open-lifetime.spec.ts: the same title.
     New upstream since 315eba7.
 
 ### prop: modal
@@ -233,7 +240,8 @@ Tests inside `describe.for` run for contained, detached and multiple detached tr
     `open` —program-close→ request-change(close) held and cancelled → still `open`; second program-close without hold → `closing` —exit-finished→ `closed` [unmount-view]. A hold belongs to the change it was given for.
 78. `root-78` **after a held close, destroying and recreating the root opened** (model)
     `closing{exit: hold}` —destroyed→ `destroyed` [unmount-view]; a new instance with defaultOpen starts `open{program}` and closes normally.
-79. `root-96` **does not close again on focus out after the popup closed** (browser; gap)
+79. `root-96` **does not close again on focus out after the popup closed** (browser; covered)
+    brn-popover-open-lifetime.spec.ts: the same title.
     New upstream since 315eba7.
 
 ### close requests
@@ -272,9 +280,11 @@ Base UI's Popover uses the press-popup rule (`getPressPopupInstantType`, plus `f
 
 ### dismissal across open sessions
 
-1. `root-97` **ignores a mouse press from before a close and reopen through $name** (browser; gap)
+1. `root-97` **ignores a mouse press from before a close and reopen through $name** (browser; covered)
+   brn-popover-press-sessions.spec.ts: the same title.
    New upstream since 315eba7.
-1. `root-98` **keeps a mouse press across an open call while already open** (browser; gap)
+1. `root-98` **keeps a mouse press across an open call while already open** (browser; covered)
+   brn-popover-press-sessions.spec.ts: the same title.
    New upstream since 315eba7.
 
 ### focus after an outside press
@@ -284,33 +294,43 @@ Base UI's Popover uses the press-popup rule (`getPressPopupInstantType`, plus `f
 
 ### nested popups from other families
 
-1. `root-100` **closes on Escape after a nested menu that switched triggers has closed** (browser; gap)
+1. `root-100` **closes on Escape after a nested menu that switched triggers has closed** (browser; covered)
+   helm (`hlm-popover-families.spec.ts`): the same title.
    New upstream since 315eba7.
-1. `root-101` **closes only a tooltip open inside it on the first Escape, and itself on the next** (browser; gap)
+1. `root-101` **closes only a tooltip open inside it on the first Escape, and itself on the next** (browser; covered)
+   helm (`hlm-popover-families.spec.ts`): the same title.
    New upstream since 315eba7.
 1. `root-102` **currently closes a hover-opened popover when the pointer leaves it for a select popup opened inside it** (browser; gap)
-   New upstream since 315eba7. Waits on a select rewrite only for the select popup; listed as a gap.
-1. `root-103` **currently closes a hover-opened popover when the pointer leaves it for a tooltip popup opened inside it** (browser; gap)
+   By the owner's decision ours stays open, where Base UI closes the popover (packages/react/src/popover/root/PopoverRoot.test.tsx:3802). Not true yet: a modal select opened by keyboard or by a click event closes the popover and the select, because the select's backdrop counts as leaving. Open until the engine is fixed.
    New upstream since 315eba7.
-1. `root-104` **currently closes the popover along with a hover-opened preview card inside it on Escape from the popover** (browser; gap)
+1. `root-103` **currently closes a hover-opened popover when the pointer leaves it for a tooltip popup opened inside it** (browser; covered)
+   helm (`hlm-popover-hover-families.spec.ts`): the same title. Recorded difference, by the owner's decision: Base UI closes the popover (packages/react/src/popover/root/PopoverRoot.test.tsx:3756) and its test calls that current behaviour, not the desired one. It stays open: the tooltip popup counts as part of the popover it was opened in.
    New upstream since 315eba7.
-1. `root-105` **keeps the popover open while pressing between the triggers of a nested menu** (browser; gap)
+1. `root-104` **currently closes the popover along with a hover-opened preview card inside it on Escape from the popover** (browser; covered)
+   helm (`hlm-popover-hover-families.spec.ts`): the same title. Recorded difference, by the owner's decision: Base UI closes the popover (packages/react/src/popover/root/PopoverRoot.test.tsx:3707) and its test calls that current behaviour, not the desired one. The first Escape closes only the hover card, the next one the popover.
+   New upstream since 315eba7.
+1. `root-105` **keeps the popover open while pressing between the triggers of a nested menu** (browser; covered)
+   helm (`hlm-popover-families.spec.ts`): the same title.
    New upstream since 315eba7.
 
 ### popup tree membership
 
-1. `root-106` **closes a hover-opened popover on leave while a kept-mounted popover nested in it is closed** (browser; gap)
+1. `root-106` **closes a hover-opened popover on leave while a kept-mounted popover nested in it is closed** (browser; covered)
+   brn-popover-nested-kept.spec.ts: the same title.
    New upstream since 315eba7.
-1. `root-107` **closes on Escape after a nested popover closes once its portal unmounted while open** (browser; gap)
+1. `root-107` **closes on Escape after a nested popover closes once its portal unmounted while open** (browser; covered)
+   brn-popover-nested-kept.spec.ts: the same title.
    New upstream since 315eba7.
-1. `root-108` **closes on Escape and on an outside press while a kept-mounted popover nested in it is closed** (browser; gap)
+1. `root-108` **closes on Escape and on an outside press while a kept-mounted popover nested in it is closed** (browser; covered)
+   brn-popover-nested-kept.spec.ts: the same title.
    New upstream since 315eba7.
 1. `root-109` **closes only a kept-mounted nested popover on Escape from the parent while it is open, then the parent** (browser; gap)
    New upstream since 315eba7.
-1. `root-110` **keeps a hover-opened popover open when the pointer leaves it for an open popover nested in it** (browser; gap)
+1. `root-110` **keeps a hover-opened popover open when the pointer leaves it for an open popover nested in it** (browser; covered)
+   brn-popover-nested-kept.spec.ts: the same title.
    New upstream since 315eba7.
-1. `root-111` **knows its tree, node and parent from the first render, and registers its node under that id** (browser; gap)
-   New upstream since 315eba7. React's first render and node registration: a react-only candidate for the owner, in the total until then.
+1. `root-111` **knows its tree, node and parent from the first render, and registers its node under that id** (browser; react-only: packages/react/src/popover/root/PopoverRoot.test.tsx:3925, reads the tree ids from the React store during the first render)
+   New upstream since 315eba7. Out of the total by the owner's decision.
 
 ### Summary for this file
 
@@ -424,10 +444,10 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
 
 ### React 17 id fallback (PopoverTrigger.react17.test.tsx)
 
-1. `trigger-21` **keeps the server-rendered trigger and opens the popup on hover after hydration** (browser; gap)
-   New upstream since 315eba7. React 17's id fallback: a react-only candidate for the owner, in the total until then.
-1. `trigger-22` **opens on hover** (browser; gap)
-   New upstream since 315eba7. React 17's id fallback: a react-only candidate for the owner, in the total until then.
+1. `trigger-21` **keeps the server-rendered trigger and opens the popup on hover after hydration** (browser; react-only: packages/react/src/popover/trigger/PopoverTrigger.react17.test.tsx:50, removes React.useId to test the React 17 id fallback after hydration)
+   New upstream since 315eba7. Out of the total by the owner's decision.
+1. `trigger-22` **opens on hover** (browser; react-only: packages/react/src/popover/trigger/PopoverTrigger.react17.test.tsx:36, removes React.useId to test the React 17 id fallback)
+   New upstream since 315eba7. Out of the total by the owner's decision.
 
 ## PopoverPopup.test.tsx
 
@@ -441,11 +461,13 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
    Title changed upstream in v1.10.0: "does not relay composite keys from the popup to the toolbar when $name".
 8. `popup-9` **inside a toolbar, arrow keys still work inside an input in the popup** (browser; waits for the toolbar rewrite)
 
-9. `popup-10` **keeps the generated id when undefined** (browser; gap)
+9. `popup-10` **keeps the generated id when undefined** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title.
    New upstream since 315eba7. (prop: id)
 10. `popup-11` **shows the focus ring of the trigger after a keyboard close when a keepMounted popup reopens before focus returns** (browser; gap)
     New upstream since 315eba7. (focus return)
-11. `popup-12` **skips the content of a closed keepMounted popup** (browser; gap)
+11. `popup-12` **skips the content of a closed keepMounted popup** (browser; covered)
+    brn-popover-kept-content.spec.ts: the same title.
     New upstream since 315eba7. (Tab order)
 12. `popup-13` **$name** (browser; gap)
     New upstream since 315eba7. (Tab order › inside an iframe)
@@ -477,32 +499,40 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
 
 ### PopoverTitle.test.tsx
 
-1. `title-4` **keeps the generated id when undefined** (browser; gap)
+1. `title-4` **keeps the generated id when undefined** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title.
    New upstream since 315eba7. (prop: id)
-1. `title-5` **labels the popup element with a custom id** (browser; gap)
+1. `title-5` **labels the popup element with a custom id** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title.
    New upstream since 315eba7. (prop: id)
-1. `title-6` **does not reference a missing id when the render element removes it** (browser; gap)
-   New upstream since 315eba7. (prop: render). Spartan has no render prop: a missing-feature candidate for the owner, in the total until then.
-1. `title-7` **labels the popup with the id of the render element** (browser; gap)
-   New upstream since 315eba7. (prop: render). Spartan has no render prop: a missing-feature candidate for the owner, in the total until then.
+1. `title-6` **does not reference a missing id when the render element removes it** (browser; not applicable; packages/react/src/popover/title/PopoverTitle.test.tsx:102, sets the `render` prop of the part. Ours is a directive on the element the template names, so there is no `render` prop)
+   New upstream since 315eba7. (prop: render). Out of the total by the owner's decision.
+1. `title-7` **labels the popup with the id of the render element** (browser; not applicable; packages/react/src/popover/title/PopoverTitle.test.tsx:84, sets the `render` prop of the part. Ours is a directive on the element the template names, so there is no `render` prop)
+   New upstream since 315eba7. (prop: render). Out of the total by the owner's decision.
 1. `title-8` **does not let an older title that unmounts clear the newer title** (browser; gap)
+   Red: a part in an `@if` registers after a static one below it, and the last registered one labels the popup.
    New upstream since 315eba7. (with two titles)
 1. `title-9` **does not let an older title without an id clear the newer title** (browser; gap)
+   Red: a part in an `@if` registers after a static one below it, and the last registered one labels the popup.
    New upstream since 315eba7. (with two titles)
 
 ### PopoverDescription.test.tsx
 
-1. `description-1` **describes the popup element with a custom id** (browser; gap)
+1. `description-1` **describes the popup element with a custom id** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title.
    New upstream since 315eba7. (prop: id)
-1. `description-2` **keeps the generated id when undefined** (browser; gap)
+1. `description-2` **keeps the generated id when undefined** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title.
    New upstream since 315eba7. (prop: id)
-1. `description-3` **describes the popup with the id of the render element** (browser; gap)
-   New upstream since 315eba7. (prop: render). Spartan has no render prop: a missing-feature candidate for the owner, in the total until then.
-1. `description-4` **does not reference a missing id when the render element removes it** (browser; gap)
-   New upstream since 315eba7. (prop: render). Spartan has no render prop: a missing-feature candidate for the owner, in the total until then.
+1. `description-3` **describes the popup with the id of the render element** (browser; not applicable; packages/react/src/popover/description/PopoverDescription.test.tsx:84, sets the `render` prop of the part. Ours is a directive on the element the template names, so there is no `render` prop)
+   New upstream since 315eba7. (prop: render). Out of the total by the owner's decision.
+1. `description-4` **does not reference a missing id when the render element removes it** (browser; not applicable; packages/react/src/popover/description/PopoverDescription.test.tsx:102, sets the `render` prop of the part. Ours is a directive on the element the template names, so there is no `render` prop)
+   New upstream since 315eba7. (prop: render). Out of the total by the owner's decision.
 1. `description-5` **does not let an older description that unmounts clear the newer description** (browser; gap)
+   Red: a part in an `@if` registers after a static one below it, and the last registered one labels the popup.
    New upstream since 315eba7. (with two descriptions)
 1. `description-6` **does not let an older description without an id clear the newer description** (browser; gap)
+   Red: a part in an `@if` registers after a static one below it, and the last registered one labels the popup.
    New upstream since 315eba7. (with two descriptions)
 
 ## PopoverViewport.test.tsx
@@ -546,7 +576,8 @@ The suite's five hover-only tests are skipped for the popover by the suite itsel
 3. `conformance-4` **controlled `open` opens it** (model): open-input(true) → `open{program}`.
 4. `conformance-5` **with `open` held true, every close request is reported and it stays open** (model): escape twice → two request-change(close, escape), state unchanged.
 5. `conformance-6` **`defaultOpen` opens and stays uncontrolled** (model)
-6. `conformance-7` **`defaultOpen` is ignored when `open` is false** (model): controlled wins at start. Setting both used to throw; now `defaultOpen` is ignored, as in Base UI, for every overlay built on the popover.
+6. `conformance-7` **`defaultOpen` is ignored when `open` is false** (model): controlled wins at start. Setting both used to throw; now `defaultOpen` is ignored, as in Base UI, for every overlay built on the popover. A popup that is open at creation, by `defaultOpen` or by `open`, shows without `data-starting-style` and completes its open once (event `open-input-initial`), as Base UI: `useTransitionStatus` starts `mounted` with `open` and no `'starting'` (`internals/useTransitionStatus.mjs:20` of the published @base-ui/react 1.10.0). A CSS keyframe entry still plays. A menu inside a parent that is entering still enters with it (`menu/root/MenuRoot.mjs:104`).
+   The `suspended` input follows Base UI's disabled tooltip root: nothing is shown and no open is taken while it is on, and when it ends the popover opens again if its controlled `open` is still true (`open = !disabled && openState`, `utils/popups/popupRoot.mjs:71`, of the same published package). An uncontrolled popover stays closed: brn-popover-suspended.spec.ts.
 7. `conformance-8` **`defaultOpen` is ignored when `open` is true, so Escape cannot close** (model)
 8. `conformance-9` **the change event carries the new state, the reason and the trigger** (model): open by press → request-change(open, trigger-press, T); escape → request-change(close, escape-key, T).
 9. `conformance-10` **cancelling an open keeps it closed, without `data-popup-open`** (model)
@@ -575,15 +606,19 @@ The suite's five hover-only tests are skipped for the popover by the suite itsel
 
 **Model correction: use Base UI's reason names exactly**: `trigger-press`, `trigger-hover`, `outside-press`, `escape-key`, `close-press`, `focus-out`, `imperative-action`, `none`. My draft names (`escape`, `program`, `hover-leave`) change to these.
 
-1. `conformance-32` **opens on a tap on the trigger** (browser; gap)
+1. `conformance-32` **opens on a tap on the trigger** (browser; covered)
+   brn-popover-tap-conformance.spec.ts: the same title.
    New upstream since 315eba7. (touch)
-1. `conformance-33` **closes on another tap on the trigger** (browser; gap)
+1. `conformance-33` **closes on another tap on the trigger** (browser; covered)
+   brn-popover-tap-conformance.spec.ts: the same title.
    New upstream since 315eba7. (touch)
-1. `conformance-34` **covers the page with a backdrop when a tap opens it** (browser; gap)
-   New upstream since 315eba7. (touch). Upstream skips it for the popover (`skipIf(!modal)`, the popover config is not modal): a not-applicable candidate for the owner, in the total until then.
-1. `conformance-35` **keeps the same node from the first commit through open and close** (browser; gap)
-   New upstream since 315eba7. (trigger DOM node). React replacing a DOM node between renders: a react-only candidate for the owner, in the total until then.
-1. `conformance-36` **keeps the same node when the `id` prop changes** (browser; gap)
+1. `conformance-34` **covers the page with a backdrop when a tap opens it** (browser; skipped upstream: packages/react/test/popupConformanceTests.tsx:553, registered only when the popup is modal by default)
+   New upstream since 315eba7. (touch). Out of the total by the owner's decision.
+1. `conformance-35` **keeps the same node from the first commit through open and close** (browser; covered)
+   brn-popover-tap-conformance.spec.ts: the same title.
+   New upstream since 315eba7. (trigger DOM node).
+1. `conformance-36` **keeps the same node when the `id` prop changes** (browser; covered)
+   brn-popover-tap-conformance.spec.ts: the same title.
    New upstream since 315eba7. (trigger DOM node)
 
 ## Shared suite: popupFocusPropsTests
@@ -622,7 +657,8 @@ All 13 are model + browser: the `focus` command carries the input type so the ru
 16. `detached-conformance-16` **a trigger still registered to an old popover resolves during a brief overlap** (react-only: React mount ordering)
 17. `detached-conformance-17-20` **reparenting: opens and closes when wrappers are removed or added, and when the handle is re-created** (17–18 browser; 19–20 react-only: Fast Refresh)
 
-18. `detached-conformance-18` **keeps focus in the popup when a controlled `triggerId` moves it to another trigger** (browser; gap)
+18. `detached-conformance-18` **keeps focus in the popup when a controlled `triggerId` moves it to another trigger** (browser; covered)
+    brn-popover-kept-content.spec.ts: the same title.
     New upstream since 315eba7. ($mode triggers › multiple triggers)
 
 ## Shared suite: viewportConformanceTests
@@ -643,7 +679,8 @@ All 13 are model + browser: the `focus` command carries the input type so the ru
 
 Offsets as a number and as a function, the data passed to the function, resting exactly at `collisionPadding`, the default side when it fits, the `collisionAvoidance` default and an explicit value, transform positioning without a Viewport, top/left with one, and switching when the Viewport mounts and unmounts. All browser tests against Floating UI.
 
-1. `positioner-conformance-1` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
+1. `positioner-conformance-1` **marks the anchor hidden while a scrolling ancestor clips it** (browser; covered)
+   brn-popover-kept-content.spec.ts: the same title.
    New upstream since 315eba7.
 
 ## Shared suite: popupDismissConformanceTests
@@ -745,15 +782,16 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
    New for the popover in v1.10.0.
 6. `dismiss-conformance-33` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; gap)
    New for the popover in v1.10.0.
-7. `dismiss-conformance-34` **stays open when a touch that starts inside the popup moves away** (browser; gap)
+7. `dismiss-conformance-34` **stays open when a touch that starts inside the popup moves away** (browser; covered)
+   brn-popover-dismiss-press.spec.ts: the same title.
    New for the popover in v1.10.0.
 
 ## Shared suite: popupFocusConformanceTests
 
 Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTrap` follows `modal`), with `restoreFocus: 'popup'` and `immediateScreenReaderFocus: false`. A test registered by either call is one line.
 
-1. `focus-conformance-1` **moves focus into the popup right away when a screen reader press opens it** (browser; gap)
-   New for the popover in v1.10.0. Upstream skips it for the popover (`skipIf(isJSDOM || !immediateScreenReaderFocus)`): a not-applicable candidate for the owner, in the total until then.
+1. `focus-conformance-1` **moves focus into the popup right away when a screen reader press opens it** (browser; skipped upstream: packages/react/test/popupFocusConformanceTests.tsx:103, switched off for the popover in PopoverPopup.test.tsx:109)
+   New for the popover in v1.10.0. Out of the total by the owner's decision.
 
 ### prop: initialFocus
 
@@ -762,42 +800,55 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 2. `focus-conformance-3` **focuses the checked radio of a named group by default** (browser; covered)
    brn-popover-focus-radio.spec.ts: "focuses the checked radio of a named group by default".
    New for the popover in v1.10.0.
-3. `focus-conformance-4` **focuses an element with autoFocus by default** (browser; gap)
+3. `focus-conformance-4` **focuses an element with autoFocus by default** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
 4. `focus-conformance-5` **moves focus into the popup one frame after a mouse press opens it** (browser; covered)
    brn-popover-focus-frames.spec.ts: "moves focus into the popup one frame after a mouse press opens it". Recorded difference, by the owner's decision (proposal 14, "b"): Base UI moves the initial focus one frame after the press (packages/react/test/popupFocusConformanceTests.tsx:181-193, enqueueFocus in FloatingFocusManager.tsx:751); ours moves it synchronously when the popup renders, so the test keeps the upstream scenario (frames held) and asserts focus is already inside before any frame runs. No user can see the one-frame difference.
    New for the popover in v1.10.0.
-5. `focus-conformance-6` **focuses the popup instead of its first input when a tap opens it** (browser; gap)
+5. `focus-conformance-6` **focuses the popup instead of its first input when a tap opens it** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
-6. `focus-conformance-7` **focuses the element of a ref** (browser; gap)
+6. `focus-conformance-7` **focuses the element of a ref** (browser; covered)
+   brn-popover-initial-focus.spec.ts: "focuses the element of a ref". The element is given as a template reference.
    New for the popover in v1.10.0.
-7. `focus-conformance-8` **focuses the right element when a function returns $name** (browser; gap)
+7. `focus-conformance-8` **focuses the right element when a function returns $name** (browser; covered)
+   brn-popover-initial-focus.spec.ts: "focuses the right element when a function returns $name".
    New for the popover in v1.10.0.
-8. `focus-conformance-9` **does not move focus when `false`** (browser; gap)
+8. `focus-conformance-9` **does not move focus when `false`** (browser; covered)
+   brn-popover-initial-focus.spec.ts: "does not move focus when false".
    New for the popover in v1.10.0.
-9. `focus-conformance-10` **passes the interaction type to a function, and does nothing when it returns undefined** (browser; gap)
+9. `focus-conformance-10` **passes the interaction type to a function, and does nothing when it returns undefined** (browser; covered)
+   brn-popover-initial-focus.spec.ts: "passes the interaction type to a function, and does nothing when it returns undefined". Ours passes null for an open from code.
    New for the popover in v1.10.0.
-10. `focus-conformance-11` **is not called again when the popup closes** (browser; gap)
+10. `focus-conformance-11` **is not called again when the popup closes** (browser; covered)
+    brn-popover-initial-focus.spec.ts: "is not called again when the popup closes".
     New for the popover in v1.10.0.
 
 ### prop: finalFocus
 
-1. `focus-conformance-12` **uses the latest finalFocus target without moving focus while open** (browser; gap)
+1. `focus-conformance-12` **uses the latest finalFocus target without moving focus while open** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
-2. `focus-conformance-13` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; gap)
+2. `focus-conformance-13` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
 3. `focus-conformance-14` **focuses the trigger by default** (browser; covered)
    New for the popover in v1.10.0.
-4. `focus-conformance-15` **focuses the element of a ref** (browser; gap)
+4. `focus-conformance-15` **focuses the element of a ref** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
-5. `focus-conformance-16` **focuses the right element when a function returns $name** (browser; gap)
+5. `focus-conformance-16` **focuses the right element when a function returns $name** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
 6. `focus-conformance-17` **focuses the first tabbable element inside a target that is not focusable** (browser; covered)
    brn-popover-focus-frames.spec.ts: "focuses the first tabbable element inside a target that is not focusable".
    New for the popover in v1.10.0.
-7. `focus-conformance-18` **does not move focus when a function returns $name** (browser; gap)
+7. `focus-conformance-18` **does not move focus when a function returns $name** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
-8. `focus-conformance-19` **calls a function while the refs inside the popup are still set** (browser; gap)
+8. `focus-conformance-19` **calls a function while the refs inside the popup are still set** (browser; covered)
+   brn-popover-focus-props.spec.ts: the same title.
    New for the popover in v1.10.0.
 9. `focus-conformance-20` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; covered)
    brn-popover-focus-frames.spec.ts: "$name the focus ring of the trigger it returns to after a $closeWith close".
@@ -805,7 +856,8 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 10. `focus-conformance-21` **does not scroll the page to the trigger it returns focus to** (browser; covered)
     brn-popover-focus-frames.spec.ts: "does not scroll the page to the trigger it returns focus to".
     New for the popover in v1.10.0.
-11. `focus-conformance-22` **does not move focus when `false`** (browser; gap)
+11. `focus-conformance-22` **does not move focus when `false`** (browser; covered)
+    brn-popover-focus-props.spec.ts: the same title.
     New for the popover in v1.10.0.
 12. `focus-conformance-23` **passes the close type of a click without a pointer type and $name** (browser; gap)
     New for the popover in v1.10.0.
@@ -834,10 +886,10 @@ Called from PopoverPopup.test.tsx for a non-modal and a modal popover (`focusTra
 ### focus recovery
 
 1. `focus-conformance-33` **$name** (browser; covered)
-   brn-popover-focus-frames.spec.ts: "$name".
+   brn-popover-focus-frames.spec.ts: "$name". The re-check runs one frame after the focus loss, and a close or a teardown cancels it (the `cancel-focus-frame` command), so it cannot move focus in a popover that has opened again since: "drops the focus re-check of a popover that closed before its frame, also when it reopens".
    New for the popover in v1.10.0.
 2. `focus-conformance-34` **moves focus to the popup when the focused element inside it is removed** (browser; covered)
-   brn-popover-focus-frames.spec.ts: "moves focus to the popup when the focused element inside it is removed".
+   brn-popover-focus-frames.spec.ts: "moves focus to the popup when the focused element inside it is removed". That is the default `focusRecovery: 'popup'`, which Base UI's Popover, Dialog and Drawer pass as `restoreFocus: "popup"`. An overlay whose behavior says `'tabbable'` moves focus to the element that last had it if that is still tabbable, else to the last tabbable element, else to the popup, as Base UI's Menu and Select (`restoreFocus: true`, `utils/popups/focus/FloatingFocusManager.mjs:306-311` of the published @base-ui/react 1.10.0): brn-popover-focus-recovery.spec.ts.
    New for the popover in v1.10.0.
 
 ## Shared suite: portalConformanceTests
@@ -859,10 +911,10 @@ Called from PopoverPortal.test.tsx since v1.10.0 (#6488), without `exhaustive`.
 
 ### event propagation
 
-1. `portal-conformance-6` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; gap)
-   New for the popover in v1.10.0.
-2. `portal-conformance-7` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
-   New for the popover in v1.10.0.
+1. `portal-conformance-6` **dispatches a nested popup click once per ancestor (stopPropagation: $stopPropagation)** (browser; react-only: packages/react/test/portalConformanceTests.tsx:248, counts onClick calls on JSX ancestors and on portal props across nested portals. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
+   New for the popover in v1.10.0. Out of the total by the owner's decision.
+2. `portal-conformance-7` **dispatches a bubbling event from the popup to React ancestors once** (browser; react-only: packages/react/test/portalConformanceTests.tsx:278, counts onClick calls on a JSX ancestor of the portal. React synthetic events bubble along the React tree, through portals, to JSX ancestors. Angular listeners follow the DOM only, so no listener sits on a component ancestor of a portaled popup)
+   New for the popover in v1.10.0. Out of the total by the owner's decision.
 3. `portal-conformance-8` **dispatches a bubbling event from the popup to the portal element once** (browser; covered)
    New for the popover in v1.10.0.
 

@@ -22,20 +22,6 @@ export type Step = BrnComboboxStep<Key, Value, Cause>;
 export type Command = BrnComboboxCommand<Key, Value, Cause>;
 export type Context = BrnComboboxContext<Key, Value>;
 export type Entry = BrnComboboxEntry<Key, Value>;
-export type Row =
-	| State['kind']
-	| 'open/typed'
-	| 'open/picking'
-	| 'open/awaiting-items'
-	| 'closed/proposing'
-	| 'closed/arrow-opening'
-	| 'closed/in-popup'
-	| 'closed/multiple'
-	| 'open/multiple'
-	| 'open/multiple-picking'
-	| 'closing/proposing'
-	| 'closing/arrow-opening';
-
 function contains(entries: readonly Entry[], query: string): BrnFilterResult<Key> {
 	const lower = query.toLocaleLowerCase();
 	const keys = entries.filter((entry) => entry.label.toLocaleLowerCase().includes(lower)).map((entry) => entry.key);
@@ -59,6 +45,7 @@ export const CONTEXT: Context = {
 	isItemEqualToValue: (item, value) => Object.is(item, value),
 	itemToStringLabel: (value) => value,
 	itemToStringValue: (value) => value,
+	collection: [],
 };
 
 export const IN_POPUP: Event = { type: 'input-registered', placement: 'in-popup' };
@@ -105,46 +92,6 @@ export function opened(value: BrnSelectedValue<Value>, context: Partial<Context>
 	return after(listed(value, context), [{ type: 'popup-opened', modality: 'pointer' }], context);
 }
 
-const ARROW_DOWN: Event = {
-	type: 'key-pressed',
-	press: { key: 'ArrowDown', modifiers: [], composing: false, caret: { kind: 'field', start: 0, end: 0, length: 0 } },
-	direction: 'ltr',
-	chips: { kind: 'outside' },
-	cause: 'key',
-};
-
-const ENTER: Event = { ...ARROW_DOWN, press: { ...ARROW_DOWN.press, key: 'Enter' } };
-
-const open = opened(single('Banana'));
-const openMultiple = opened(multiple('Banana', 'Cherry'));
-
-export const starts: Record<Row, State> = {
-	closed: listed(single('Banana')),
-	'closed/proposing': after(listed(single('Banana')), [{ type: 'clear-pressed', cause: 'click' }]),
-	open,
-	'open/awaiting-items': after(brnInitialComboboxState<Key, Value, Cause>(single('Banana'), null, CONTEXT), [
-		BESIDE,
-		{ type: 'popup-opened', modality: 'pointer' },
-	]),
-	'open/picking': after(open, [ENTER]),
-	'open/typed': after(open, [{ type: 'input-value-changed', value: 'an', reason: 'input-change', typed: true }]),
-	'open/multiple': openMultiple,
-	'open/multiple-picking': after(openMultiple, [
-		{ type: 'input-value-changed', value: 'a', reason: 'input-change', typed: true },
-		{ type: 'item-pressed', key: 'a', cause: 'click' },
-	]),
-	'closed/arrow-opening': after(listed(single(null)), [ARROW_DOWN]),
-	'closed/multiple': listed(multiple('Banana', 'Cherry')),
-	'closed/in-popup': after(
-		brnInitialComboboxState<Key, Value, Cause>(single('Banana'), null, CONTEXT),
-		ENTRIES.map((item) => added(item)),
-	),
-	closing: after(open, [{ type: 'popup-closed' }]),
-	'closing/proposing': after(open, [{ type: 'item-pressed', key: 'c', cause: 'click' }, { type: 'popup-closed' }]),
-	'closing/arrow-opening': after(open, [{ type: 'popup-closed' }, ARROW_DOWN]),
-	destroyed: { kind: 'destroyed' },
-};
-
 export const stateKinds = ['closed', 'open', 'closing', 'destroyed'] as const satisfies readonly State['kind'][];
 export const everyKindIsListed: [State['kind']] extends [(typeof stateKinds)[number]] ? true : never = true;
 
@@ -170,6 +117,7 @@ export function describeState(state: State): string {
 	if (state.inputMode !== 'mirrors-label') parts.push(state.inputMode);
 	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
 	if (state.mount === 'forced') parts.push('forced');
+	if (state.list !== 'absent') parts.push(`list-${state.list}`);
 	if (state.autofill.kind === 'awaiting') parts.push(`autofill="${state.autofill.value}"`);
 	switch (state.kind) {
 		case 'closed': {
@@ -220,6 +168,9 @@ export function describeCommand(command: Command): string {
 		case 'keep-mounted': {
 			return `keep mounted ${command.keep}`;
 		}
+		case 'await-items-render': {
+			return 'await items render';
+		}
 		case 'forward-focus': {
 			return `forward focus ${command.to}`;
 		}
@@ -240,6 +191,9 @@ export function describeRequest(result: Step['result']): readonly string[] {
 		case 'press-highlighted': {
 			return ['press highlighted'];
 		}
+		case 'item-press-close': {
+			return [`item-press-close ${result.request.cause}`];
+		}
 	}
 }
 
@@ -247,20 +201,4 @@ export function describeResult(result: Step['result']): string {
 	if (result.preventDefault && result.stopPropagation) return 'consumed';
 	if (result.preventDefault) return 'handled';
 	return result.stopPropagation ? 'stopped' : '-';
-}
-
-export function rowOf(state: State): Row {
-	if (state.kind === 'open' && state.pick.kind === 'clicking') return 'open/picking';
-	if (state.kind === 'open' && state.value.kind === 'multiple') {
-		return state.pending.kind === 'proposed' ? 'open/multiple-picking' : 'open/multiple';
-	}
-	if (state.kind === 'open' && state.inputMode === 'user-query') return 'open/typed';
-	if (state.kind === 'open' && state.opening.kind === 'awaiting-items') return 'open/awaiting-items';
-	if (state.kind === 'closed' && state.value.kind === 'multiple') return 'closed/multiple';
-	if (state.kind === 'closed' && state.inputPlacement === 'in-popup') return 'closed/in-popup';
-	if (state.kind === 'closed' && state.pending.kind === 'proposed') return 'closed/proposing';
-	if (state.kind === 'closed' && state.opening !== 'none') return 'closed/arrow-opening';
-	if (state.kind === 'closing' && state.opening !== 'none') return 'closing/arrow-opening';
-	if (state.kind === 'closing' && state.pending.kind === 'proposed') return 'closing/proposing';
-	return state.kind;
 }

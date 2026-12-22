@@ -82,6 +82,7 @@ export function brnNavigationMenuLockMenu(state: BrnPopoverState): BrnNavigation
 		}
 		case 'closed':
 		case 'closing':
+		case 'suspended':
 		case 'destroyed': {
 			return 'closed';
 		}

@@ -55,6 +55,7 @@ export class BrnMenuPopup implements OnDestroy {
 		id: this.id,
 		instant: this._instant,
 		positionerClass: this.positionerClass,
+		initialFocus: null,
 	});
 
 	protected readonly _labelledBy = injectBrnMenuLabelledBy();

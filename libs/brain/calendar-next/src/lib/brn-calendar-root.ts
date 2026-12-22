@@ -46,6 +46,7 @@ import {
 	type BrnCalendarEvent,
 	type BrnCalendarHomeEndScope,
 	type BrnCalendarModifiers,
+	type BrnCalendarMonthPickFocus,
 	type BrnCalendarState,
 	type BrnCalendarTabStop,
 } from './model/brn-calendar-model';
@@ -153,9 +154,17 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 		alias: 'tabStop',
 		transform: brnOptional,
 	});
+	public readonly monthPickFocusInput = input<
+		BrnCalendarMonthPickFocus | undefined,
+		BrnUnset<BrnCalendarMonthPickFocus>
+	>(undefined, { alias: 'monthPickFocus', transform: brnOptional });
 	public readonly minSelected = input<number | undefined, unknown>(undefined, { transform: brnCalendarOptionalNumber });
 	public readonly maxSelected = input<number | undefined, unknown>(undefined, { transform: brnCalendarOptionalNumber });
 	public readonly excludeDisabled = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly resetOnSelectInput = input<boolean | undefined, unknown>(undefined, {
+		alias: 'resetOnSelect',
+		transform: brnOptionalBoolean,
+	});
 	public readonly dir = input<BrnTextDirection | undefined, BrnUnset<BrnTextDirection>>(undefined, {
 		transform: brnOptional,
 	});
@@ -174,6 +183,8 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 		preserveTime: this.preserveTimeInput,
 		homeEndScope: this.homeEndScopeInput,
 		tabStop: this.tabStopInput,
+		monthPickFocus: this.monthPickFocusInput,
+		resetOnSelect: this.resetOnSelectInput,
 	});
 
 	private readonly _program = brnProgram<

@@ -5,6 +5,7 @@ import { brnCalendarPlace } from './model/brn-calendar-place';
 import { brnCalendarDaySelection, brnCalendarSelectionOf } from './model/brn-calendar-selection';
 import { nextBrnCalendarState } from './model/brn-calendar-steps';
 import { brnCalendarMonths, brnCalendarWeekdays, brnCalendarWeeks } from './model/brn-calendar-views';
+import { brnCalendarWeekRulesOf } from './model/brn-calendar-week-number';
 
 const adapter = new BrnNativeDateAdapter();
 
@@ -26,6 +27,7 @@ function context(overrides: Partial<BrnCalendarContext<Date>> = {}): BrnCalendar
 		weekStartsOn: 0,
 		homeEndScope: 'week',
 		tabStop: 'first-day',
+		monthPickFocus: 'stay',
 		numberOfMonths: 1,
 		pagedNavigation: false,
 		fixedWeeks: false,
@@ -154,6 +156,21 @@ describe('keyboard moves (react-day-picker getFocusableDate)', () => {
 		expect(moved(focused, key, modifiers, bounds)).toEqual(expected);
 	});
 
+	it.each([
+		['after by endOfWeek', 'End', new Date(2023, 0, 7)],
+		['after by startOfWeek', 'Home', new Date(2023, 0, 1)],
+	])('should move %s [rdp-121]', (_, key, expected) => {
+		expect(moved(focused, key, [], bounds)).toEqual(expected);
+	});
+
+	it.each([
+		['after by endOfWeek', 'End', new Date(2023, 0, 1)],
+		['after by startOfWeek', 'Home', new Date(2022, 11, 26)],
+	])('should move %s when ISOWeek is true [rdp-122]', (_, key, expected) => {
+		const { weekStartsOn } = brnCalendarWeekRulesOf({ ISOWeek: true, weekStartsOn: 0, firstWeekContainsDate: 1 });
+		expect(moved(focused, key, [], { ...bounds, weekStartsOn })).toEqual(expected);
+	});
+
 	it('should not move before startMonth [rdp-123]', () => {
 		expect(moved(new Date(2022, 0, 2), 'ArrowLeft', [], bounds)).toEqual(bounds.min);
 		expect(moved(bounds.min, 'ArrowLeft', [], bounds)).toEqual(bounds.min);
@@ -170,7 +187,7 @@ describe('days of a range (react-day-picker rangeIncludesDate)', () => {
 	const tomorrow = new Date(2026, 4, 16);
 	const includes = (start: Date | null, end: Date | null, day: Date): boolean => {
 		const selection = brnCalendarSelectionOf(
-			{ mode: 'range', required: false, min: 0, max: null, excludeDisabled: false },
+			{ mode: 'range', required: false, min: 0, max: null, excludeDisabled: false, resetOnSelect: true },
 			{ start, end },
 		);
 		const marks = brnCalendarDaySelection(adapter, selection, day);

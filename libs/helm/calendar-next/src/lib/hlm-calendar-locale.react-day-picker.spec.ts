@@ -102,6 +102,13 @@ describe('HlmCalendar (react-day-picker examples: Disabled)', () => {
 			name: new Intl.DateTimeFormat('en-US', { dateStyle: 'full' }).format(new Date(2022, 5, day)),
 		});
 
+	it('should not display the previous button: like upstream, it shows a blocked one [rdp-455]', async () => {
+		await shown();
+		const previous = screen.getByRole('button', { name: 'Go to the previous month' });
+		expect(previous).toHaveAttribute('aria-disabled', 'true');
+		expect(previous).toHaveAttribute('tabindex', '-1');
+	});
+
 	describe('when the first day is focused', () => {
 		it('should still display the same month [rdp-456]', async () => {
 			await shown();
@@ -142,6 +149,20 @@ describe('HlmCalendar (react-day-picker examples: MultipleMonthsPaged)', () => {
 		it('the last month should be October [rdp-587]', async () => {
 			expect((await previous())[1]).toHaveAccessibleName('October 2021');
 		});
+	});
+});
+
+describe('HlmCalendar (react-day-picker examples: MultipleMonthsWithEndMonth)', () => {
+	it('should display three months [rdp-588]', async () => {
+		const today = new Date(2025, 6, 1);
+		await render(`<hlm-calendar [numberOfMonths]="3" [endMonth]="today" [pagedNavigation]="false" [today]="today" />`, {
+			imports,
+			componentProperties: { today },
+		});
+		expect(screen.getAllByRole('grid')).toHaveLength(3);
+		for (const name of ['May 2025', 'June 2025', 'July 2025']) {
+			expect(screen.getByRole('grid', { name })).toBeInTheDocument();
+		}
 	});
 });
 

@@ -6,6 +6,7 @@ const STORIES = [
 	'default',
 	'multiple',
 	'range',
+	'range-extending',
 	'month-and-year-selection',
 	'disabled-dates',
 	'modifiers',
@@ -78,6 +79,20 @@ test.describe('calendar-next', () => {
 		await day('Tuesday, June 9, 2026').click();
 		await expect(day('Tuesday, June 9, 2026')).not.toHaveAttribute('data-selected', '');
 		await expect(page.locator('button[data-selected]')).toHaveCount(3);
+	});
+
+	test('moves the end of a complete range with each press', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--range-extending');
+		const day = (label: string) => page.getByRole('button', { name: label, exact: true });
+		await day('Wednesday, June 17, 2026').click();
+		await expect(day('Wednesday, June 17, 2026')).toHaveAttribute('data-range-end', '');
+		await expect(day('Friday, June 12, 2026')).toHaveAttribute('data-range-middle', '');
+		await day('Wednesday, June 10, 2026').click();
+		await expect(day('Wednesday, June 10, 2026')).toHaveAttribute('data-range-end', '');
+		await expect(day('Monday, June 8, 2026')).toHaveAttribute('data-range-start', '');
+		await day('Monday, June 8, 2026').click();
+		await expect(day('Monday, June 8, 2026')).toHaveAttribute('data-range-end', '');
+		await expect(page.locator('button[data-range-middle]')).toHaveCount(0);
 	});
 
 	test('shows two months and builds a new range from two presses', async ({ page }) => {

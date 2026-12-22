@@ -15,6 +15,7 @@ import type { BrnCalendarMode, BrnCalendarValue } from './model/brn-calendar-sel
 				brnCalendarRoot
 				data-testid="calendar"
 				[mode]="mode()"
+				resetOnSelect
 				[defaultValue]="defaultValue()"
 				[defaultFocusedDate]="start"
 				[name]="name()"

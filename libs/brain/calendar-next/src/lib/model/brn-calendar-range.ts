@@ -17,6 +17,7 @@ export interface BrnCalendarRangeRules {
 	readonly min: number;
 	readonly max: number | null;
 	readonly excludeDisabled: boolean;
+	readonly resetOnSelect: boolean;
 }
 
 export interface BrnCalendarRangeMarks {
@@ -64,31 +65,126 @@ function spanAllowed<D>(limits: BrnCalendarLimits<D>, rules: BrnCalendarRangeRul
 	);
 }
 
-export function brnCalendarRangeAfterPress<D>(
+export type BrnCalendarPickedDate<D> = (replaced: D | null) => D;
+
+export type BrnCalendarRangePress<D> =
+	| { readonly kind: 'clear' }
+	| { readonly kind: 'keep' }
+	| { readonly kind: 'restart'; readonly replaced: D | null }
+	| { readonly kind: 'pick-one-day' }
+	| { readonly kind: 'move-start'; readonly end: D; readonly replaced: D }
+	| { readonly kind: 'move-end'; readonly start: D; readonly replaced: D }
+	| { readonly kind: 'collapse'; readonly onto: D }
+	| { readonly kind: 'reopen'; readonly from: D };
+
+function movedPress<D>(
+	limits: BrnCalendarLimits<D>,
+	rules: BrnCalendarRangeRules,
+	range: { readonly start: D; readonly end: D },
+	date: D,
+): BrnCalendarRangePress<D> {
+	const { start, end } = range;
+	if (brnCalendarCompareDays(limits.dates, date, start) < 0) {
+		return spanAllowed(limits, rules, date, end)
+			? { kind: 'move-start', end, replaced: start }
+			: { kind: 'restart', replaced: start };
+	}
+	return spanAllowed(limits, rules, start, date)
+		? { kind: 'move-end', start, replaced: end }
+		: { kind: 'restart', replaced: start };
+}
+
+function collapsedPress<D>(
+	limits: BrnCalendarLimits<D>,
+	rules: BrnCalendarRangeRules,
+	kept: D,
+): BrnCalendarRangePress<D> {
+	return spanAllowed(limits, rules, kept, kept) ? { kind: 'collapse', onto: kept } : { kind: 'reopen', from: kept };
+}
+
+export function brnCalendarRangePressOf<D>(
 	limits: BrnCalendarLimits<D>,
 	rules: BrnCalendarRangeRules,
 	range: BrnCalendarRangeSelection<D>,
 	date: D,
-): BrnCalendarRangeSelection<D> | null {
+): BrnCalendarRangePress<D> {
 	const { dates } = limits;
 	switch (range.kind) {
 		case 'empty': {
-			return { kind: 'started', start: date };
+			return rules.resetOnSelect || !spanAllowed(limits, rules, date, date)
+				? { kind: 'restart', replaced: null }
+				: { kind: 'pick-one-day' };
 		}
 		case 'started': {
-			const order = brnCalendarCompareDays(dates, date, range.start);
-			if (order === 0) {
-				if (rules.min <= 0) return { kind: 'complete', start: range.start, end: date };
-				return rules.required ? null : BRN_CALENDAR_NO_RANGE;
-			}
-			const span = order < 0 ? { start: date, end: range.start } : { start: range.start, end: date };
-			return spanAllowed(limits, rules, span.start, span.end)
-				? { kind: 'complete', ...span }
-				: { kind: 'started', start: date };
+			const { start } = range;
+			if (!brnCalendarSameDay(dates, start, date)) return movedPress(limits, rules, { start, end: start }, date);
+			if (rules.min <= 0) return { kind: 'collapse', onto: start };
+			return { kind: rules.required ? 'keep' : 'clear' };
 		}
 		case 'complete': {
-			const onlyDay = brnCalendarSameDay(dates, range.start, date) && brnCalendarSameDay(dates, range.end, date);
-			return onlyDay && !rules.required ? BRN_CALENDAR_NO_RANGE : { kind: 'started', start: date };
+			const { start, end } = range;
+			const onStart = brnCalendarSameDay(dates, start, date);
+			const onEnd = brnCalendarSameDay(dates, end, date);
+			if (onStart && onEnd && !rules.required) return { kind: 'clear' };
+			if (rules.resetOnSelect) return { kind: 'restart', replaced: start };
+			if (onStart && onEnd) return { kind: 'keep' };
+			if (onStart) return collapsedPress(limits, rules, start);
+			if (onEnd) return collapsedPress(limits, rules, end);
+			return movedPress(limits, rules, { start, end }, date);
+		}
+	}
+}
+
+function replacedBy<D>(press: BrnCalendarRangePress<D>): D | null {
+	switch (press.kind) {
+		case 'restart':
+		case 'move-start':
+		case 'move-end': {
+			return press.replaced;
+		}
+		case 'clear':
+		case 'keep':
+		case 'pick-one-day':
+		case 'collapse':
+		case 'reopen': {
+			return null;
+		}
+	}
+}
+
+export function brnCalendarRangeAfterPress<D>(
+	limits: BrnCalendarLimits<D>,
+	rules: BrnCalendarRangeRules,
+	range: BrnCalendarRangeSelection<D>,
+	pressed: D,
+	picked: BrnCalendarPickedDate<D> = () => pressed,
+): BrnCalendarRangeSelection<D> | null {
+	const press = brnCalendarRangePressOf(limits, rules, range, pressed);
+	const date = picked(replacedBy(press));
+	switch (press.kind) {
+		case 'clear': {
+			return BRN_CALENDAR_NO_RANGE;
+		}
+		case 'keep': {
+			return null;
+		}
+		case 'restart': {
+			return { kind: 'started', start: date };
+		}
+		case 'pick-one-day': {
+			return { kind: 'complete', start: date, end: date };
+		}
+		case 'move-start': {
+			return { kind: 'complete', start: date, end: press.end };
+		}
+		case 'move-end': {
+			return { kind: 'complete', start: press.start, end: date };
+		}
+		case 'collapse': {
+			return { kind: 'complete', start: press.onto, end: press.onto };
+		}
+		case 'reopen': {
+			return { kind: 'started', start: press.from };
 		}
 	}
 }

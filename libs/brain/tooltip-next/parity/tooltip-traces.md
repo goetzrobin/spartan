@@ -684,14 +684,14 @@ Called from TooltipPortal.test.tsx since v1.10.0 (#6488), with `exhaustive: true
 
 ### prop: render › $name
 
-1. `tt-254` **renders the popup after the own children of the portal element** (browser; gap)
-   New for the tooltip in v1.10.0.
-2. `tt-255` **dispatches a bubbling event from the popup to React ancestors once** (browser; gap)
-   New for the tooltip in v1.10.0.
-3. `tt-256` **dispatches a bubbling event from the popup to the portal element once** (browser; gap)
-   New for the tooltip in v1.10.0.
-4. `tt-257` **mounts the popup content in the document when the portal element is replaced** (browser; gap)
-   New for the tooltip in v1.10.0.
+1. `tt-254` **renders the popup after the own children of the portal element** (browser; not applicable; packages/react/test/portalConformanceTests.tsx:718, sets the `render` prop of the portal element. Ours has no `render` prop and no portal element)
+   New for the tooltip in v1.10.0. Out of the total by the owner's decision.
+2. `tt-255` **dispatches a bubbling event from the popup to React ancestors once** (browser; not applicable; packages/react/test/portalConformanceTests.tsx:732, sets the `render` prop of the portal element. Ours has no `render` prop and no portal element)
+   New for the tooltip in v1.10.0. Out of the total by the owner's decision.
+3. `tt-256` **dispatches a bubbling event from the popup to the portal element once** (browser; not applicable; packages/react/test/portalConformanceTests.tsx:747, sets the `render` prop of the portal element. Ours has no `render` prop and no portal element)
+   New for the tooltip in v1.10.0. Out of the total by the owner's decision.
+4. `tt-257` **mounts the popup content in the document when the portal element is replaced** (browser; not applicable; packages/react/test/portalConformanceTests.tsx:758, sets the `render` prop of the portal element. Ours has no `render` prop and no portal element)
+   New for the tooltip in v1.10.0. Out of the total by the owner's decision.
 
 # ng-primitives tooltip tests
 

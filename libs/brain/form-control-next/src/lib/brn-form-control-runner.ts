@@ -72,7 +72,11 @@ export function brnRunFormControlCommand<Value>(
 			return;
 		}
 		case 'relay-value': {
-			target.governor()?.valueChanged(command.value);
+			target.governor()?.valueChanged(command.value, command.source);
+			return;
+		}
+		case 'relay-form-written': {
+			target.governor()?.formWritten(command.value);
 			return;
 		}
 		case 'relay-disabled': {

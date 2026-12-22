@@ -31,7 +31,7 @@ The rewrite follows Base UI's `AriaCombobox`, the root that its combobox, autoco
 
 - **Model** (`src/lib/model/`, pure, state in `brnProgram`). `BrnComboboxState` is `closed` (with the `opening` highlight an arrow key asked for), `open` (`highlight`, `modality`, `queryChanged`), `closing` (`highlight` and the `closeQuery` frozen for the exit animation, Base UI's `closeQuery`) or `destroyed`. Every live kind holds the registered `entries` (key, value, label, disabled, group), the selection (`BrnSelectedValue` from select-next: `single` or `multiple`), the `inputValue`, the match `result` (`BrnFilterResult` from filter-next) and `pending`, the value and reason of a proposal not yet settled by the form control (a different value that arrives meanwhile is an outside write, not the answer). Multiple selection is in the model: a pick toggles, Backspace in an empty input and a chip remove press drop a value, and `mode-changed` swaps single and multiple.
 - **Events** are what a directive saw: item registration, `value-changed` / `value-settled` from the form control, `input-value-changed` (an accepted input proposal) and `input-value-input-changed` (a controlled `inputValue`), `input-edited`, `composition-ended`, `key-pressed` (filter-next's key press with the caret), `input-pressed`, `item-hovered`, `items-left`, `item-pressed`, `clear-pressed`, `chip-remove-pressed`, `mode-changed`, the popover announcements `popup-opened` / `popup-closed` / `popup-hidden`, and `destroyed`. `BrnComboboxOutsideEvent` is `never`.
-- **Commands** carry their reason: `propose-value` and `propose-input-value` (`BrnComboboxChangeReason`: the popover reasons plus `input-change`, `input-clear`, `input-press`, `clear-press`, `list-navigation`, `chip-remove-press`), `request-open` / `request-close` with an open or close reason, `report-highlight`, `scroll-into-view`, `move-caret` (Home/End edit the text) and `focus-input`. A keyboard pick (Enter, or Space with an empty input) holds `pick: { kind: 'clicking', key, cause }` in the open state and asks for the highlighted item to be pressed; the item reads the key event from the model when its click arrives.
+- **Commands** carry their reason: `propose-value` and `propose-input-value` (`BrnComboboxChangeReason`: the popover reasons plus `input-change`, `input-clear`, `input-press`, `clear-press`, `list-navigation`, `chip-remove-press`), `request-open` / `request-close` with an open or close reason, `report-highlight`, `scroll-into-view`, `move-caret` (Home/End edit the text) and `focus-input`. A keyboard pick (Enter, or Space with an empty input) holds `pick: { kind: 'clicking', key, cause }` in the open state and asks for the highlighted item to be pressed; the item reads the key event from the model when its click arrives. The pick is one-shot: any event clears it before its own step. Open item: a `click()` that never dispatches (a native disabled host) leaves the pick until the next event of any kind; clearing it in the step that asks for the press would lose the key event for the `item-pressed` that follows. The two ways out are carrying the cause on the DOM click event (an expando, rejected) or a new event the directive sends after `click()` returns (`pick-dispatched`, a new table column); neither is built.
 - **The highlight is derived in the same update as the query**: every change of entries, input value, selection or open state goes through one settle step that re-matches and then places the highlight (selected item on open, first or last after an arrow key, first with `autoHighlight`, kept while its item stays visible).
 - **Matching** is passed in through the context (`match`), built by the directive from filter-next's `brnFilterMatches` with a predicate, a scorer or off, and `normalizeQuery` (trim by default) is a replaceable context function. A model may not import filter-next's values, so the matcher is injected instead of copied.
 - **Shared, not copied**: list highlight and next-index rules come from `@spartan-ng/brain/core/pure`; the selection union is select-next's `BrnSelectedValue` and should move to `core/pure` (that needs a select-next change, so it is left for the owner); the key press, match result, modality and pointer exit are filter-next's types. filter-next's own update is not reused: it is the menu's filter engine and clears its value on every close, which a single combobox with the input outside the popup must not do.
@@ -591,14 +591,18 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     Ours has no `Combobox.Value`: the input shows the selected label and the host renders anything else from `valueChange`.
 29. `cbx-197` **toggles derived values in multiple mode** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-collection.spec.ts`: "toggles derived values in multiple mode [cbx-197]".
-30. `cbx-198` **serializes derived values in multiple mode** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-31. `cbx-199` **serializes a derived value in single mode** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-32. `cbx-200` **serializes the derived value with itemToStringValue** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-33. `cbx-201` **matches browser autofill against %s** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+30. `cbx-198` **serializes derived values in multiple mode** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-collection-serialize.spec.ts`: "serializes derived values in multiple mode [cbx-198]".
+    Proof: fails when the root renders one hidden input for a multiple selection instead of one per value.
+31. `cbx-199` **serializes a derived value in single mode** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-collection-serialize.spec.ts`: "serializes a derived value in single mode [cbx-199]".
+    Proof: fails when the single hidden input carries no serialised value.
+32. `cbx-200` **serializes the derived value with itemToStringValue** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-collection-serialize.spec.ts`: "serializes the derived value with itemToStringValue [cbx-200]".
+    Proof: fails when the single hidden input carries no serialised value, and when it ignores `itemToStringValue` (`String(value)`).
+33. `cbx-201` **matches browser autofill against %s** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-collection-serialize.spec.ts`: "matches browser autofill against %s [cbx-201]" (both cases).
+    Proof: the derived-label case failed first (the collection match compared serialised values only; fixed in the same commit). Fails when the label fallback is removed; both cases fail when the hidden input ignores `itemToStringValue`. The model test "falls back to a collection label when no serialised value matches, after every value is tried" fails when values and labels are matched in one pass (Base UI AriaCombobox.tsx:1643-1664).
 34. `cbx-202` **passes the derived value to the Combobox.Value render prop** (react-only: the `render` prop)
 35. `cbx-203` **renders every selected label via Combobox.Value in multiple mode** (browser; missing feature)
     Ours has no `Combobox.Value`: the input shows the selected label and the host renders anything else from `valueChange`.
@@ -1038,12 +1042,14 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 10. `cbx-389` **should handle browser autofill** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-hidden-input.spec.ts`: "should handle browser autofill [cbx-389]".
-11. `cbx-390` **ignores hidden-input autofill when $lockState $label** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+11. `cbx-390` **ignores hidden-input autofill when $lockState $label** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-autofill-locked.spec.ts`: "ignores hidden-input autofill when $lock $label [cbx-390]", four cases.
+    Proof: all four fail when `brnFormControlAutofilled` does not put the kept value back in the hidden input. The value itself is guarded twice, by the combobox model and by the form control's own lock, so dropping one of those does not fail it.
 12. `cbx-391` **shows all items when opening after browser autofill** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "shows all items when opening after browser autofill [cbx-391]".
-13. `cbx-392` **does not open or filter the popup on browser autofill with insertReplacementText** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+13. `cbx-392` **does not open or filter the popup on browser autofill with insertReplacementText** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-autofill-items.spec.ts`: "does not open or filter the popup on browser autofill with insertReplacementText [cbx-392]".
+    Proof: fails when every input event counts as typed (`insertReplacementText` then opens the list and filters it).
 14. `cbx-851` **shows all options on open when the selected label has $name** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-reopen.spec.ts`: "shows all options on open when the selected label has ${name} [cbx-851]".
     Proof: fails when the filter query is the raw input value, so the mirrored label filters on open.
@@ -1058,16 +1064,21 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "matches browser autofill by serialized value before an earlier rendered label [cbx-396]".
 20. `cbx-397` **matches browser autofill when an earlier item has no rendered label** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-closed-autofill.spec.ts`: "matches browser autofill when an earlier item has no rendered label [cbx-397]".
-21. `cbx-398` **matches browser autofill against an item rendered label when using the items prop** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-22. `cbx-399` **does not force-mount the list when autofill matches a serialized value with the items prop** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-23. `cbx-400` **marks the field dirty and validates after successful autofill** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-24. `cbx-401` **does not update field state when autofill is canceled** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-25. `cbx-402` **does not mark the field dirty when input autofill is canceled** (browser; missing feature)
-    No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+21. `cbx-398` **matches browser autofill against an item rendered label when using the items prop** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-autofill-items.spec.ts`: "matches browser autofill against an item rendered label when using the items prop [cbx-398]".
+    Proof: fails when autofill matches neither `itemToStringLabel` nor the rendered label of a registered item.
+22. `cbx-399` **does not force-mount the list when autofill matches a serialized value with the items prop** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-autofill-items.spec.ts`: "does not force-mount the list when autofill matches a serialized value with the items prop [cbx-399]".
+    Proof: fails when autofill does not match a serialised value against the items collection (the list is then force-mounted). Fixed in this round: the model's context carries the collection values.
+23. `cbx-400` **marks the field dirty and validates after successful autofill** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-autofill-field.spec.ts`: "marks the field dirty and validates after successful autofill [cbx-400]".
+    Proof: fails when the input beside the trigger drops its `data-dirty` binding (added in this round with the other field state attributes).
+24. `cbx-401` **does not update field state when autofill is canceled** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-autofill-field.spec.ts`: "does not update field state when autofill is canceled [cbx-401]".
+    Proof: fails when the form control ignores a canceled change (temporary mutation of `brn-form-control-runner.ts`, reverted).
+25. `cbx-402` **does not mark the field dirty when input autofill is canceled** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-autofill-field.spec.ts`: "does not mark the field dirty when input autofill is canceled [cbx-402]".
+    Proof: fails when the form control ignores a canceled change (temporary mutation of `brn-form-control-runner.ts`, reverted).
 26. `cbx-403` **should pass autoComplete to the hidden input** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "should pass autoComplete to the hidden input [cbx-403]".
 
@@ -1541,8 +1552,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### Form
 
-1. `cbx-575` **submits stringified value to onFormSubmit when itemToStringValue is provided** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+1. `cbx-575` **submits stringified value to onFormSubmit when itemToStringValue is provided** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-form-values.spec.ts`: "submits stringified value to onFormSubmit when itemToStringValue is provided [cbx-575]".
+   Proof: fails when the members' form value serialises the raw item instead of calling `itemToStringValue` (`{ country: '{"code":"US",...}' }`). Base UI's `onFormSubmit` is `brnForm`'s `(formSubmit)` values.
 2. `cbx-576` **submits to an external form when `form` is provided** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "submits to an external form when `form` is provided [cbx-576]".
 3. `cbx-577` **submits multiple values to an external form when `form` is provided** (browser; covered)
@@ -1550,37 +1562,48 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### Form › serialization for object values
 
-1. `cbx-578` **serializes {value,label} objects using their value field** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-2. `cbx-579` **serializes multiple {value,label} objects into multiple hidden inputs** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-3. `cbx-580` **falls back to itemToStringValue when object lacks value** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+1. `cbx-578` **serializes {value,label} objects using their value field** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-serialize.spec.ts`: "serializes {value,label} objects using their value field [cbx-578]".
+   Proof: fails when the root's hidden input carries no serialised single value. The value comes from the root-owned hidden input (`BrnComboboxInputs`), as Base UI's root renders it.
+2. `cbx-579` **serializes multiple {value,label} objects into multiple hidden inputs** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-serialize.spec.ts`: "serializes multiple {value,label} objects into multiple hidden inputs [cbx-579]".
+   Proof: fails when the root renders no hidden input per selected value.
+3. `cbx-580` **falls back to itemToStringValue when object lacks value** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-serialize.spec.ts`: "falls back to itemToStringValue when object lacks value [cbx-580]".
+   Proof: fails when the single hidden input ignores `itemToStringValue`.
 
 ### Form
 
-1. `cbx-581` **triggers native HTML validation on submit** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-2. `cbx-582` **focuses trigger and surfaces errors when input is inside popup** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-3. `cbx-583` **submits when input renders a field-aware input** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-4. `cbx-584` **submits when input inside popup renders a field-aware input** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+1. `cbx-581` **triggers native HTML validation on submit** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-form-submit.spec.ts`: "triggers native HTML validation on submit [cbx-581]".
+   Proof: fails when the root does not provide `BRN_FORM_CONTROL_MEMBERS` (`provideBrnComboboxMembers`): the hidden inputs sit after the root element, so the form control saw only the valid visible input. Failed first, before the provider existed.
+2. `cbx-582` **focuses trigger and surfaces errors when input is inside popup** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-field-form.spec.ts`: "focuses trigger and surfaces errors when input is inside popup [cbx-582]".
+   Proof: fails when the trigger drops its `data-invalid` binding and when the members provider gives no focus target. Upstream renders its field-aware `Input`; ours is `input[brnComboboxInput]` in the popup, which carries no field attributes either.
+3. `cbx-583` **submits when input renders a field-aware input** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-form-values.spec.ts`: "submits when input renders a field-aware input [cbx-583]".
+   Proof: fails when the combobox input stops writing the picked label into its text (`[value]` bound to `''`): the field-aware input then submits `''`. Base UI's field-aware `Input` is `brnFieldControl` on the same element, which takes the field's `name`.
+4. `cbx-584` **submits when input inside popup renders a field-aware input** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-form-values.spec.ts`: "submits when input inside popup renders a field-aware input [cbx-584]".
+   The input provides an empty field for its own element inside the popup, as Base UI wraps it in the default field context (ComboboxInput.tsx:421-424).
+   Proof: fails (the input takes the field's name) when `brnComboboxInput` does not provide `BRN_FIELD`; failed first.
 5. `cbx-585` **clears external errors on change** (browser; not applicable)
    Not applicable: Base UI `Form` errors; in Angular the form control holds its errors.
-6. `cbx-586` **submits on Enter when no item is highlighted (does not prevent)** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-7. `cbx-587` **prevents submit on Enter when an item is highlighted** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+6. `cbx-586` **submits on Enter when no item is highlighted (does not prevent)** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-form-submit.spec.ts`: "submits on Enter when no item is highlighted (does not prevent) [cbx-586]".
+   Proof: fails when Enter without a highlight prevents the default. Plain native form: the upstream `Form`/`Field.Root` wrappers add nothing to this assertion.
+7. `cbx-587` **prevents submit on Enter when an item is highlighted** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-form-submit.spec.ts`: "prevents submit on Enter when an item is highlighted [cbx-587]".
+   Proof: fails when the keyboard pick lets Enter through (`brnComboboxPicking` returns PASSED). Plain native form, as cbx-586.
 
 ### Field
 
 1. `cbx-588` **should receive disabled prop from Field.Root** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-edge-cases.spec.ts`: "should receive disabled prop from Field.Root [cbx-588]".
    Proof: fails when the input's `[disabled]` and the trigger's `[attr.disabled]` bindings are removed.
-2. `cbx-589` **should receive name prop from Field.Root** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+2. `cbx-589` **should receive name prop from Field.Root** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-field-form.spec.ts`: "should receive name prop from Field.Root [cbx-589]".
+   Proof: fails when the root's hidden input drops its `name` binding.
 3. `cbx-590` **Field.Label links to Combobox.Trigger when input is inside popup and trigger has an explicit id** (browser; gap)
 4. `cbx-591` **does not apply validation ARIA attributes to input inside popup** (browser)
    1.x only, no test of the rewrite yet: brain input: "does not set aria-invalid or data-invalid even when the control is invalid". The brain test drives the part against a stubbed combobox. Ours suppresses the form-state attributes on an input inside the content.
@@ -2180,12 +2203,16 @@ Called from ComboboxRoot.test.tsx.
    `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "is hidden when the control takes no part in a form [cbx-830]".
 2. `cbx-831` **is a text input when $name is set** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-form.spec.ts`: "is a text input when $label is set [cbx-831]".
-3. `cbx-832` **is a text input inside Field.Root** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-4. `cbx-833` **stays focusable through inputRef** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
-5. `cbx-834` **grows from zero size to an on-screen 1px box when reported invalid** (browser; missing feature)
-   No hidden input, `name` or native form submission: the value reaches a form through `ControlValueAccessor` only.
+3. `cbx-832` **is a text input inside Field.Root** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-hidden-input-shape.spec.ts`: "is a text input inside Field.Root [cbx-832]".
+   Proof: fails when the shared `BrnFormControlInput` ignores the form control's `inField`; failed first, before combobox used the shared part.
+4. `cbx-833` **stays focusable through inputRef** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-hidden-input-focusable.spec.ts`: "stays focusable through inputRef [cbx-833]".
+   Angular has no `inputRef` (Base UI AriaCombobox.tsx:1695-1701, 1613-1621); the opt-in root input `hiddenInputFocusable` (owner's decision) takes its place, and the test focuses the hidden input itself.
+   Proof: fails when the root's inputs drop the `focusable` binding; failed first, before the option existed.
+5. `cbx-834` **grows from zero size to an on-screen 1px box when reported invalid** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-hidden-input-shape.spec.ts`: "grows from zero size to an on-screen 1px box when reported invalid [cbx-834]".
+   Proof: fails when the root's input drops `hiddenValue` (no pinned 0x0 style, no 1px grow from the member model's `shape`); failed first. Mechanism differs from Base UI (a model `shape` changed by `invalid-reported` instead of a style write), behaviour identical.
 
 ## Shared suite: positionerConformanceTests
 

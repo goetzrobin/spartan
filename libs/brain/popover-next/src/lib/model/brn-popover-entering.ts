@@ -1,5 +1,7 @@
 import type { BrnPopoverInstant } from './brn-popover-press-instant';
 
+export type BrnInitialEntry = 'still' | 'with-parent';
+
 export type BrnPopoverEntering =
 	| { kind: 'none' }
 	| { kind: 'own' }
@@ -9,6 +11,17 @@ export type BrnPopoverEntering =
 export const BRN_NOT_ENTERING: BrnPopoverEntering = { kind: 'none' };
 
 export const BRN_ENTERING_OWN: BrnPopoverEntering = { kind: 'own' };
+
+export function brnEntersInitially(entry: BrnInitialEntry): boolean {
+	switch (entry) {
+		case 'still': {
+			return false;
+		}
+		case 'with-parent': {
+			return true;
+		}
+	}
+}
 
 export function brnEnterStarted(entering: BrnPopoverEntering): BrnPopoverEntering {
 	switch (entering.kind) {

@@ -31,6 +31,7 @@ import {
 import { BrnComboboxChip } from './brn-combobox-chips';
 import { BrnComboboxInputs } from './brn-combobox-inputs';
 import { BRN_COMBOBOX_CONTAINS, type BrnComboboxMatching } from './brn-combobox-matching';
+import { provideBrnComboboxMembers } from './brn-combobox-members';
 import {
 	type BrnComboboxInputValueChangeDetails,
 	type BrnComboboxOptions,
@@ -135,6 +136,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		itemToStringLabel: combobox.itemToStringLabel,
 		itemToStringValue: combobox.itemToStringValue,
 		autoComplete: combobox.autoComplete,
+		hiddenInputFocusable: combobox.hiddenInputFocusable,
 		chips: combobox.chipElements,
 		items: () => brnComboboxItemsOf(combobox.items()),
 		trigger: () => untracked(combobox.triggers)[0]?.element ?? null,
@@ -169,6 +171,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 			},
 		},
 		provideBrnComboboxStore(brnComboboxOptions),
+		provideBrnComboboxMembers(),
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnComboboxStore },
 		{ provide: BRN_POPOVER_MODAL, useValue: false },
 	],
@@ -190,6 +193,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 })
 export class BrnCombobox implements OnChanges, OnInit {
 	public readonly autoComplete = input<string | undefined>(undefined);
+	public readonly hiddenInputFocusable = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly multiple = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly inputValue = input<string | undefined>(undefined);
 	public readonly defaultInputValue = input<string | undefined>(undefined);

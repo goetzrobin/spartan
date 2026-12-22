@@ -1,5 +1,6 @@
 import { brnAreaPressedAgain, brnAreaReleaseArmed } from './brn-popover-area-release';
-import { brnHeldRequest, brnUnaskedClose } from './brn-popover-close-exit';
+import { brnCloseAnswered, brnRequestReleased } from './brn-popover-close-answer';
+import { brnHeldRequest } from './brn-popover-close-exit';
 import { requestClose } from './brn-popover-close-request';
 import { fromClosed } from './brn-popover-closed';
 import { fromClosing } from './brn-popover-closing';
@@ -34,8 +35,10 @@ import { brnRefusalSettled } from './brn-popover-refusal';
 import { brnParentReleaseReason, dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
 import { brnReleasedWhileOpen } from './brn-popover-release-gesture';
 import { brnPayloadChanged, brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
+import { brnSuspensionWhileClosing, brnSuspensionWhileSuspended } from './brn-popover-resume';
 import { brnSettled } from './brn-popover-settle';
-import { closeFrom, unchanged, type BrnStateEvent } from './brn-popover-steps';
+import { unchanged, type BrnStateEvent } from './brn-popover-steps';
+import { brnClosingRefuses, brnSuspendedWhileOpen, fromSuspended } from './brn-popover-suspended';
 
 export { brnPopoverEntering } from './brn-popover-derived';
 export { initialBrnPopoverState } from './brn-popover-initial';
@@ -46,7 +49,7 @@ function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPop
 	if (event.type === 'trigger-renamed') return brnRenameTrigger(state, event.from, event.to, context);
 	if (event.type === 'trigger-recycled') return brnRecycleTrigger(state, event.trigger, event.kept, context);
 	if (event.type === 'payload-changed') return brnPayloadChanged(state, event.trigger);
-	if (event.type === 'popup-focus-lost') return brnPopupFocusLost(state);
+	if (event.type === 'popup-focus-lost') return brnPopupFocusLost(state, event.lastTabbable, context);
 	if (event.type === 'behavior-placement-changed' || event.type === 'positioned') {
 		return brnPlacementStep(state, event, context);
 	}
@@ -58,7 +61,12 @@ function stepFor(state: BrnPopoverState, event: BrnPopoverEvent, context: BrnPop
 			return fromOpen(state, event, context);
 		}
 		case 'closing': {
-			return fromClosing(state, event, context);
+			if (event.type === 'suspended-input') return brnSuspensionWhileClosing(state, event, context);
+			return brnClosingRefuses(state, event) ? unchanged(state) : fromClosing(state, event, context);
+		}
+		case 'suspended': {
+			if (event.type === 'suspended-input') return brnSuspensionWhileSuspended(state, event, context);
+			return fromSuspended(state, event, context);
 		}
 		case 'destroyed': {
 			return unchanged(state);
@@ -144,10 +152,12 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'portal-registered': {
 			return { state, commands: [{ type: 'mount-view' }], request: null };
 		}
-		case 'open-input': {
-			if (event.open) return unchanged(state);
-			const requested = state.closeRequested ?? brnUnaskedClose(state.owner);
-			return closeFrom(state, requested, context, null);
+		case 'open-input':
+		case 'open-input-initial': {
+			return event.open ? unchanged(state) : brnCloseAnswered(state, 'closed', context);
+		}
+		case 'suspended-input': {
+			return brnSuspendedWhileOpen(state, event, context);
 		}
 		case 'owner-gone': {
 			return brnOwnerGone(state, event.trigger, context);
@@ -177,7 +187,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 			return brnCrossWhileOpen(state, event);
 		}
 		case 'hover-aim': {
-			return brnAimWhileOpen(state, event);
+			return brnAimWhileOpen(state, event, context);
 		}
 		case 'hover-enter': {
 			return hoverWhileOpen(brnUntracked(state), event, context);
@@ -216,6 +226,9 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'destroyed': {
 			return brnTeardown(state);
 		}
+		case 'program-unmount': {
+			return unchanged(brnRequestReleased(state));
+		}
 		case 'hold': {
 			return unchanged(brnHeldRequest(state, event.close));
 		}
@@ -228,8 +241,7 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'keep-mounted-input':
 		case 'behavior-keep-changed':
 		case 'hover-move':
-		case 'exit-finished':
-		case 'program-unmount': {
+		case 'exit-finished': {
 			return unchanged(state);
 		}
 	}
