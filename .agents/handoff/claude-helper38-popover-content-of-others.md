@@ -7,21 +7,13 @@ Branch `claude/helper38-popover-content-of-others`, from main at `75fbc4212`.
 - `Popover 2.0` and `Brain part names 2.0` offered a fix that wrote the popup and the portal of the popover on it. Now
   neither changes it. `Brain part names 2.0` names the right parts, for the template and for the import, because no other
   check does. The maps of the two components did not change.
-- `claude/helper38-select-2-check` does the same for `brnSelectContent`, with `isSelectContent` in the same places. Whichever
-  goes in second takes the select into `ownPortalOf`; `Select 2.0` reports its template.
-
-- The content can stand on the popover template or inside it, also in an `ng-template`. `ownPortalsIn` finds the nearest one.
-  A popover around a whole combobox or autocomplete, with its root, stays a popover.
-- The step says where the parts go, what to import, where a class of the template goes, and that `brnPopover` beside the root
-  goes: the root of 2.0 brings its own.
+- `claude/helper38-select-2-check` adds the select to the same rule; `Select 2.0` reports its template.
 
 ## Open
 
 - In a file with such a content and a popover, the import gets the new popover parts. The content then lacks its directive
   until a person changes it, and its finding stays until then.
 - A list of parts in a file of its own, without a template, gets the popover parts, as before.
-- An `hlm-select` or `brnSelect` on the element with `*brnPopoverContent` would have the same problem as a combobox root
-  there. No check looks for it.
 - A combobox root on `*brnDialogContent` is still rewritten, with the same problem, as before.
 - The step for a root on the popover template does not say where its `let` and its `class:` go.
 - The maps of the two components have no row for `brnPopover` on the root, as the select has with `brain-popover-attribute`.

@@ -20,7 +20,7 @@ import {
 	brnPx,
 	brnTextDirectionOf,
 } from '@spartan-ng/brain/core';
-import { BrnPopover } from '@spartan-ng/brain/popover-next';
+import { BrnPopover, brnDragOutsidePress } from '@spartan-ng/brain/popover-next';
 import { brnMenuEntries, brnMenuItemHolding, brnMenuVisibleItems } from './brn-menu-dom';
 import { brnMenuListProgram } from './brn-menu-list-program';
 import {
@@ -149,6 +149,7 @@ export class BrnMenuStore {
 
 	constructor() {
 		this.popover.behavior.use({
+			outsidePress: brnDragOutsidePress,
 			announces: () => true,
 			ignoresAdded: () => true,
 			announced: (announcement) => {

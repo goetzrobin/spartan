@@ -1,20 +1,27 @@
-import type { BrnPressPolicies, BrnPressPolicy } from '@spartan-ng/brain/core/pure';
+import type { BrnPressPolicies } from '@spartan-ng/brain/core/pure';
+import type { BrnPopoverState } from './brn-popover-model';
 import {
-	type BrnComponentOutsidePress,
+	type BrnNamedOutsidePress,
+	type BrnOutsidePressScene,
 	type BrnOutsidePressSetting,
-	brnOutsidePressPolicies,
+	type BrnOverlayPageCover,
+	type BrnOverlayPressPolicy,
+	brnAppPressPolicies,
+	brnComponentPressPolicies,
+	brnConfiguredModal,
 } from './brn-popover-outside-press';
+
+export type { BrnOverlayPageCover, BrnOverlayPressPolicy } from './brn-popover-outside-press';
 
 export type BrnOverlayPressInput = keyof BrnPressPolicies;
 
 export type BrnOverlayPressMoment = 'press' | 'click' | 'drag' | 'lift' | 'tap';
 
-export interface BrnOverlayPressPolicy {
-	readonly mouse: BrnPressPolicy;
-	readonly touch: BrnPressPolicy | 'drag';
+export interface BrnOverlayPressPolicySource {
+	state(): BrnPopoverState;
+	outsidePress(): BrnOutsidePressSetting;
+	readonly behavior: { outsidePress(scene: BrnOutsidePressScene): BrnNamedOutsidePress };
 }
-
-export type BrnOverlayPageCover = 'backdrop' | 'none';
 
 export function brnDragPressPolicy(cover: BrnOverlayPageCover): BrnOverlayPressPolicy {
 	switch (cover) {
@@ -27,13 +34,29 @@ export function brnDragPressPolicy(cover: BrnOverlayPageCover): BrnOverlayPressP
 	}
 }
 
+export function brnDragOutsidePress(scene: BrnOutsidePressScene): BrnOverlayPressPolicy {
+	return brnDragPressPolicy(scene.cover);
+}
+
+export const brnPopoverOutsidePress = brnDragOutsidePress;
+
 export function brnRegisteredPressPolicy(
 	setting: BrnOutsidePressSetting,
-	component: BrnComponentOutsidePress,
+	component: BrnNamedOutsidePress,
 	cover: BrnOverlayPageCover,
 ): BrnOverlayPressPolicy {
-	if (setting === 'component' && component === 'by-backdrop') return brnDragPressPolicy(cover);
-	return brnOutsidePressPolicies(setting, component, cover === 'backdrop');
+	if (setting !== 'component') return brnAppPressPolicies(setting);
+	return brnComponentPressPolicies(component, cover === 'backdrop');
+}
+
+export function brnOpenPressPolicy(
+	source: BrnOverlayPressPolicySource,
+	cover: BrnOverlayPageCover,
+): BrnOverlayPressPolicy | null {
+	const state = source.state();
+	if (state.kind !== 'open') return null;
+	const component = source.behavior.outsidePress({ modal: brnConfiguredModal(state.modality), cover });
+	return brnRegisteredPressPolicy(source.outsidePress(), component, cover);
 }
 
 function mouseMoments(policy: BrnOverlayPressPolicy['mouse']): readonly BrnOverlayPressMoment[] {

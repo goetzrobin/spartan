@@ -160,6 +160,7 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 			disabled: this.disabledInput(),
 		});
 		this._destroyRef.onDestroy(() => this._slider.send({ type: 'thumb-unregistered', id }));
+		this._destroyRef.onDestroy(this._slider.registerThumbFocus(this._element));
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnSliderThumb>): void {

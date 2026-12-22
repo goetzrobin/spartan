@@ -40,7 +40,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover pointer reversal (%s)', (_mod
 		TestBed.configureTestingModule({ providers });
 		const fixture = TestBed.createComponent(ReversalHost);
 		await settle(fixture);
-		if (reaction !== null) fixture.componentInstance.popover().behavior.use({ pointerReversal: () => reaction });
+		if (reaction !== null) fixture.componentInstance.popover().behavior.add({ pointerReversal: () => reaction });
 		await moveTo(160, 55);
 		await until(fixture, () => find('popup') !== null);
 		await settle(fixture);

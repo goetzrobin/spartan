@@ -23,6 +23,7 @@ import {
 	isHelmContent,
 	isOwnRoot,
 	isPopoverTemplate,
+	outsideComments,
 	ownPortalsIn,
 	rewritten,
 } from '../utils/brain-parts';
@@ -94,8 +95,9 @@ export function findBrainParts(
 		...unquotedParts(text, parts),
 	].map((finding) => (isUnclear(component, finding, context.released) ? withoutEdits(finding) : finding));
 	if (typescript) {
-		const inline = scanTemplateTags(text);
-		const files = context.templates.map((template) => ({ ...template, tags: scanTemplateTags(template.text) }));
+		const tagsIn = (template: string) => outsideComments(template, scanTemplateTags(template));
+		const inline = tagsIn(text);
+		const files = context.templates.map((template) => ({ ...template, tags: tagsIn(template.text) }));
 		const tagsOf = (component: ComponentScope | null) =>
 			component === null
 				? [...inline, ...files.flatMap(({ tags }) => tags)]
@@ -203,12 +205,15 @@ function templateParts(
 				const hasClass =
 					/\bclass\s*:/.test(attribute.value ?? '') ||
 					(tag.name === 'ng-template' && tag.attributes.some(({ name, kind }) => name === 'class' && kind !== 'ref'));
+				const hasContext =
+					tag.name === 'ng-template' && tag.attributes.some(({ name, kind }) => name === 'context' && kind !== 'ref');
 				return report(
 					`becomes *brn${other}Portal with brn${other}Popup`,
 					'That content has a portal and a popup of its own in 2.0',
 					`write *brn${other}Portal and brn${other}Popup on the element with brn${other}Content, in place of that and of ` +
 						`brn${part.from}, import Brn${other}Portal and Brn${other}Popup, ` +
 						(hasClass ? 'put the class of the template on that element, because the portal takes none, ' : '') +
+						(hasContext ? `give its context to the portal as brn${other}PortalContext, ` : '') +
 						(tag.name === 'ng-template' ? 'remove the ng-template, ' : '') +
 						`and remove brnPopover beside brn${other}, which brings its own`,
 				);

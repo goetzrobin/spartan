@@ -6438,7 +6438,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/select-next',
 			helm: '@spartan-ng/helm/select-next',
 		},
-		healthChecks: [],
+		healthChecks: ['Select 2.0'],
 		rows: [
 			{
 				id: 'touched-on-blur',
@@ -7425,6 +7425,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'The two thumbs of a range get aria-valuetext "<value> start range" and "<value> end range" and no generated name',
 				by: 'notice',
 				note: 'As Base UI. Label the thumbs with aria-label, getAriaLabel or brnSliderLabel.',
+			},
+			{
+				id: 'focus-region',
+				kind: 'behaviour',
+				lib: 'brain',
+				from: 'The slider counts as touched once the focus leaves the whole slider',
+				to: 'It counts as touched, and an onBlur field validates, once the focus leaves the thumbs, also for another element inside the slider such as a help button',
+				by: 'notice',
+				note: "As Base UI. Moving between the thumbs of a range still does not count. hlm-slider has no other focusable element, so nothing changes there. Provide provideBrnSliderConfig({ focusRegion: 'root' }) for the 1.x behaviour, for the app or for one component.",
 			},
 			{
 				id: 'value-shape',

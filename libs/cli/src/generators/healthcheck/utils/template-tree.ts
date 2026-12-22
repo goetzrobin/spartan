@@ -14,7 +14,7 @@ export interface TemplateElement {
 	ancestors: TemplateAncestor[];
 }
 
-const TOKEN = /<(\/?)([A-Za-z][\w:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;
+const TOKEN = /<(\/?)([A-Za-z][\w:-]*)((?:"[^"]*"|'[^']*'|[^<>"'])*)>/g;
 
 /**
  * Lists the elements of one template with the elements they are written in. Give it text without
