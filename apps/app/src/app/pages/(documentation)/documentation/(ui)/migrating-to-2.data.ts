@@ -6078,7 +6078,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'the page behind an open select stays usable',
 				to: 'an open select covers the rest of the page, so a click there only closes it, and locks its scrolling',
 				by: 'notice',
-				note: 'As Base UI. For the 1.x behaviour set both [modal]="false" and [alignItemWithTrigger]="false" on the root: a popup that opens over its trigger locks page scrolling even in a non-modal select.',
+				note: 'As Base UI. For the 1.x behaviour set both [modal]="false" and [alignItemWithTrigger]="false" on the root: a popup that opens over its trigger locks page scrolling even in a non-modal select. After a touch the page is locked only when the popup is about as wide as the screen.',
 			},
 			{
 				id: 'drag-to-select',
@@ -6322,8 +6322,8 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'scrollStrategy',
 				to: 'modal',
 				by: 'agent',
-				note: 'A select is modal by default, which locks page scrolling while it is open. A popup that opens over its trigger locks it as well, also in a non-modal select.',
-				step: 'Remove scrollStrategy for a block strategy: that is the default. For a page that keeps scrolling, set [modal]="false" and [alignItemWithTrigger]="false" on the root; the popup follows the trigger.',
+				note: 'A select is modal by default, which locks page scrolling while it is open. A popup that opens over its trigger locks it as well, also in a non-modal select. After a touch the page is locked only when the popup is about as wide as the screen; otherwise it scrolls and the popup follows the trigger. No setting closes a select when the page scrolls.',
+				step: 'Remove scrollStrategy for a block strategy and for \'close\': the page cannot scroll behind an open select, except after a touch. For a page that keeps scrolling, set [modal]="false" and [alignItemWithTrigger]="false" on the root; the popup follows the trigger.',
 			},
 			{
 				id: 'attr-data-hidden',
