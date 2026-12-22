@@ -262,6 +262,10 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     delay with the pointer's leave, Base UI waits for its child to close, so an inner delay that is longer
     than the outer one still closes both when the outer delay ends.
 
+32. From the lead, once pull request 213 is on main: replace `BrnPopoverViewportPoint`
+    (`model/brn-popover-viewport.ts`) with `BrnPxPoint` of `core/pure`, a small commit of a later unit, unless
+    the two mean different coordinate spaces; then say so.
+
 ## Gotchas
 
 - The repository's Playwright wants a newer Chromium than some containers have. Point
