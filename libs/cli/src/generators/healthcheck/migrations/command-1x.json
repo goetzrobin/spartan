@@ -116,7 +116,7 @@
 			"lib": "helm",
 			"from": "hlm-command-dialog (closed) after the exit animation",
 			"to": "(openChangeComplete) emits false after the exit animation",
-			"by": "script",
+			"by": "agent",
 			"step": "Replace (closed)=\"x()\" with (openChangeComplete)=\"!$event && x()\".",
 			"note": "The dialog-next completion output, which fires once the exit animation ends."
 		},

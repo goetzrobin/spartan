@@ -1181,6 +1181,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'Replace the literal state="open" with defaultOpen, and remove state="closed". Bind [open] to a boolean in place of a bound [state], and write each new value back in (openChange), which replaces (stateChange), because nothing else can close the dialog. A binding that only sets the start value becomes defaultOpen as well.',
 			},
 			{
+				id: 'dialog-closed',
+				kind: 'api',
+				lib: 'helm',
+				from: 'hlm-command-dialog (closed) after the exit animation',
+				to: '(openChangeComplete) emits false after the exit animation',
+				by: 'agent',
+				note: 'The dialog-next completion output, which fires once the exit animation ends.',
+				step: 'Replace (closed)="x()" with (openChangeComplete)="!$event && x()".',
+			},
+			{
 				id: 'dialog-content-class',
 				kind: 'api',
 				lib: 'helm',
@@ -1189,16 +1199,6 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'agent',
 				note: 'shadcn CommandDialog takes no content class either; its classes live in the copied file.',
 				step: 'Style the dialog through a class on hlm-command inside it, or edit the copied hlm-command-dialog file.',
-			},
-			{
-				id: 'dialog-closed',
-				kind: 'api',
-				lib: 'helm',
-				from: 'hlm-command-dialog (closed) after the exit animation',
-				to: '(openChangeComplete) emits false after the exit animation',
-				by: 'script',
-				note: 'The dialog-next completion output, which fires once the exit animation ends.',
-				step: 'Replace (closed)="x()" with (openChangeComplete)="!$event && x()".',
 			},
 			{
 				id: 'filter',
