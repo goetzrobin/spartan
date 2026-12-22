@@ -48,8 +48,8 @@ they are open and what comes next.
 
 ## Queue
 
-Before the list: the three LOW findings of `helper34-reviews/review-09-33cd1ede.txt`. Finding 3 of
-`review-10-8a0fb7e7.txt` (a clear is lost while the owner has not applied a date) waits for the form control.
+Finding 3 of `helper34-reviews/review-10-8a0fb7e7.txt` (a clear is lost while the owner has not applied a date)
+waits for the form control. The owner decides whether the three new members of `BrnDateAdapter` become optional.
 
 1. The date picker's multiple and range modes: `old-dp-22` to `31`, `38`, `39`. The lead accepted the design:
    `mode`, `minSelected`, `maxSelected`, values as the calendar has them, formats and `parse` of ONE date in every
