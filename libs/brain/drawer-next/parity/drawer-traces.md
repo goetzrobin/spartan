@@ -30,6 +30,16 @@ Four rules of a drag that no upstream test covers follow Base UI, each with a te
 - A drag of such a drawer that never took its axis dismisses past 40px (`useSwipeDismiss.ts:34`, `185-188`, `446-452`).
 - Only a down drawer resists an overdrag past its fully open edge (`DrawerViewport.tsx:300`).
 
+None of the four has a migration row: they need snap points, and the 1.x drawer has none (`libs/brain/drawer/src/lib/brn-drawer.ts`,
+`brn-drawer-handle.ts`: its only distance is `closeThreshold`). This command replays 300,000 random drags through the
+model and through Base UI's own helpers and prints the mismatches, 0 when it was written. It leaves out fast flicks and
+the release of a vertical drawer with valid snap points:
+
+```bash
+pnpm exec esbuild .agents/handoff/helper36-engine-tests/drawer-drag-replay.ts.txt --bundle --platform=node \
+  --loader:.txt=ts --tsconfig=tsconfig.base.json --log-level=error | node
+```
+
 # Base UI drawer tests
 
 ## DrawerRoot.test.tsx
