@@ -324,13 +324,6 @@ Numbered as in the log of PR 148. The recommended option is marked.
   (recommended): the members are optional with defaults for a Gregorian calendar, and a
   non-Gregorian adapter without `getIsoDay` throws a named error instead of submitting a wrong day.
   B: keep them required, with a migration row.
-- 17: a paragraph for `AGENTS.md` after the sentence on `brnProgram`. A (recommended), as written:
-  "A command that throws stops the commands behind it in the same list, so a list may say 'write,
-  then submit'. It does not stop the events that wait: they are stepped, and `send` throws at the
-  end, one error as it is, several as one `AggregateError`. An event whose `update` throws changes
-  nothing. Only `dispose` drops events. So never let a state wait for something that a later command
-  of the same list would cause: if an earlier one throws, it never comes. Let the runner report the
-  result as an event, also for a failure."
 
 Older, still open:
 
