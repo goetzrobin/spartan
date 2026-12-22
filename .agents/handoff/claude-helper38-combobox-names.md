@@ -4,8 +4,8 @@ Branch `claude/helper38-combobox-names`. Report only, no fix.
 
 - The combobox is in the check that already reports names from several maps, and not in a check of its own. So its messages
   come from the call that the fence already lists, and `DYNAMIC` gets no new entry. `migration-findings.test.mjs` renders each row.
-- It reports 28 rows of `combobox-1x.json`: 14 of inputs and outputs, 8 of helm parts, 4 config keys, and the type argument of 3
-  names (one row stands for two inputs). The map did not change.
+- It reports 29 rows of `combobox-1x.json`: 13 of inputs and outputs, 9 of helm parts, 4 config keys, and the type argument of 3
+  names. The map did not change.
 - Lessify/localess at `3994da77`: 28 findings in 8 files, where there was none. In this repository: only 1.x code, and one spec
   of `combobox-next` that holds the 1.x template to compare the classes.
 
