@@ -2708,7 +2708,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'autoCloseOnEndSelection, also as a config key',
 				to: 'closeOnSelect',
 				by: 'agent',
-				note: 'With mode="range" the popup closes at the press that sets the end. When the picker already has a complete range, a press that changes its end closes at once, and a press before its start or on its last day changes the start and stays open. With resetOnSelect on hlm-calendar the press starts a new range and stays open.',
+				note: 'With mode="range" the popup closes at the press that sets the end. When the picker already has a range of more than one day, a press that changes its end closes at once, and a press before its start or on its last day changes the start and stays open. On a range of one day, a press on another day closes. With resetOnSelect on hlm-calendar the press starts a new range and stays open.',
 				step: 'Rename the input. The config key becomes closeOnSelect, which holds for every mode, so set it on the element where only this picker closes.',
 			},
 			{

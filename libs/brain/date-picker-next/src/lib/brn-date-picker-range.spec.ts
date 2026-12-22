@@ -116,7 +116,8 @@ describe('a date picker of a range', () => {
 
 	it.each([
 		['no start and no end', { start: undefined, end: undefined }, 'Pick dates', ['', '']],
-		['only a start and no end key set', { start: june(10), end: undefined }, 'Mon Jun 10 2024', ['2024-06-10', '']],
+		['a start and an undefined end', { start: june(10), end: undefined }, 'Mon Jun 10 2024', ['2024-06-10', '']],
+		['a start and no end key', { start: june(10) }, 'Mon Jun 10 2024', ['2024-06-10', '']],
 		['only a start', { start: june(10), end: null }, 'Mon Jun 10 2024', ['2024-06-10', '']],
 		[
 			'only an end, the range of that day',
@@ -186,17 +187,19 @@ describe('a date picker of a range', () => {
 		await vi.waitFor(() => expect(form?.checkValidity()).toBe(true));
 	});
 
-	it('keeps the range of an owner that refuses the change', async () => {
-		const kept = (details: { cancel(): void }): void => {
+	it('keeps its range when a change is refused', async () => {
+		const kept = vi.fn((details: { cancel(): void }): void => {
 			details.cancel();
-		};
-		await picker('[value]="stay" (valueChangeDetails)="kept($event)"', {
+		});
+		const { changed } = await picker('[defaultValue]="stay" (valueChangeDetails)="kept($event)"', {
 			stay: { start: june(10), end: june(13) },
 			kept,
 		});
 		await open();
 		await userEvent.click(dayOf(june(20)));
-		await new Promise((resolve) => setTimeout(resolve, 50));
+		await vi.waitFor(() => expect(kept).toHaveBeenCalledOnce());
+		expect(changed).not.toHaveBeenCalled();
 		expect(submitted()).toEqual(['2024-06-10', '2024-06-13']);
+		expect(screen.getByTestId('trigger')).toHaveTextContent('Mon Jun 10 2024 - Thu Jun 13 2024');
 	});
 });

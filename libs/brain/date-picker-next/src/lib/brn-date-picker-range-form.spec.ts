@@ -1,5 +1,4 @@
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import type { BrnCalendarRange } from '@spartan-ng/brain/calendar-next';
 import { BrnFieldImports, BrnForm } from '@spartan-ng/brain/field-next';
 import { render, screen } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
@@ -12,8 +11,13 @@ const submitted = (): FormDataEntryValue[] => {
 	return new FormData(form).getAll('stay');
 };
 
-async function required(initial: BrnCalendarRange<Date> | null) {
-	const stay = new FormControl<BrnCalendarRange<Date> | null>(initial, Validators.required);
+interface Stay {
+	readonly start: Date | null | undefined;
+	readonly end: Date | null | undefined;
+}
+
+async function required(initial: Stay | null) {
+	const stay = new FormControl<Stay | null>(initial, Validators.required);
 	const view = await render(
 		`<form><div brnDatePicker mode="range" name="stay" [formControl]="stay" [editFormat]="editFormat" [parse]="parse">
 			<input brnDatePickerInput aria-label="Dates" />
@@ -57,6 +61,13 @@ describe('a date picker of a range in a form control with Validators.required', 
 		const stay = await required({ start: null, end: null });
 		expect(screen.getByTestId('trigger')).toHaveTextContent('Pick dates');
 		expect(stay.valid).toBe(true);
+	});
+
+	it('reads undefined ends of the form as empty', async () => {
+		const stay = await required({ start: june(10), end: june(13) });
+		stay.setValue({ start: undefined, end: undefined });
+		await vi.waitFor(() => expect(submitted()).toEqual(['', '']));
+		expect(screen.getByTestId('trigger')).toHaveTextContent('Pick dates');
 	});
 
 	it('is valid with only a start, which counts as filled', async () => {

@@ -201,6 +201,8 @@ describe('calendar selection', () => {
 			const range = { start, end: null };
 			expect(brnCalendarValueFrom({ start: undefined, end: undefined })).toEqual({ start: null, end: null });
 			expect(brnCalendarValueFrom({ start, end: undefined })).toEqual({ start, end: null });
+			expect(brnCalendarValueFrom({ start })).toEqual({ start, end: null });
+			expect(brnCalendarValueFrom({ end: start })).toEqual({ start: null, end: start });
 			expect(brnCalendarValueFrom(undefined)).toBeNull();
 			for (const value of [null, start, [start], range]) expect(brnCalendarValueFrom(value)).toBe(value);
 		});
