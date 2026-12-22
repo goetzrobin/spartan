@@ -6925,7 +6925,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hiddenInputFocusable",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "multiple",
@@ -6950,22 +6950,22 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "highlightItemOnHover",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "keepHighlight",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "loopFocus",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "openOnInputClick",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "limit",
@@ -7046,6 +7046,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "defaultOpen",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
           },
           {
             "name": "side",
@@ -7383,7 +7388,7 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "hiddenInputFocusable",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "multiple",
@@ -7408,22 +7413,22 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           {
             "name": "highlightItemOnHover",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "keepHighlight",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "loopFocus",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "openOnInputClick",
             "required": false,
-            "type": "boolean",
+            "type": "boolean | undefined",
           },
           {
             "name": "limit",
@@ -7504,6 +7509,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "defaultOpen",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "anchor",
+            "required": false,
+            "type": "BrnAnchor | null | undefined",
           },
           {
             "name": "side",
