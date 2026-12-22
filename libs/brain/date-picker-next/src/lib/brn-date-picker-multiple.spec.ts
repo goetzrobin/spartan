@@ -307,17 +307,25 @@ describe('a date picker whose mode changes', () => {
 });
 
 describe('the formats of the app', () => {
-	it.each(['single', 'multiple'])('get the date and nothing else (%s)', async (mode) => {
-		const format = vi.fn((date: Date) => date.toDateString());
+	it.each([
+		['single', undefined],
+		['single', 'Asia/Tokyo'],
+		['multiple', undefined],
+		['multiple', 'Asia/Tokyo'],
+	])('get the date and nothing else (%s, time zone %s)', async (mode, timeZone) => {
+		const display = vi.fn((date: Date) => date.toDateString());
+		const edit = vi.fn((date: Date) => date.toDateString());
 		const value = mode === 'single' ? june(15) : [june(15), june(17)];
 		await render(
-			`<div brnDatePicker [mode]="mode" [displayFormat]="format" [editFormat]="format" [defaultValue]="value">
+			`<div brnDatePicker [mode]="mode" [timeZone]="timeZone" [displayFormat]="display" [editFormat]="edit" [defaultValue]="value">
 				<input brnDatePickerInput aria-label="Dates" />
 			</div>`,
-			{ imports: datePickerImports, componentProperties: { mode, format, value } },
+			{ imports: datePickerImports, componentProperties: { mode, timeZone, display, edit, value } },
 		);
+		expect(display).toHaveBeenCalled();
+		edit.mockClear();
 		field().focus();
-		await vi.waitFor(() => expect(format).toHaveBeenCalled());
-		expect(new Set(format.mock.calls.map((call) => call.length))).toEqual(new Set([1]));
+		await vi.waitFor(() => expect(edit).toHaveBeenCalled());
+		for (const call of [...display.mock.calls, ...edit.mock.calls]) expect(call).toEqual([expect.any(Date)]);
 	});
 });

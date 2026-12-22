@@ -17,8 +17,12 @@ With `mode="multiple"` the value is a list of dates. `null` is taken as an empty
 - `displayFormat`, `editFormat` and `parse` are functions of one date. The picker joins and splits the text with
   `displaySeparator` and `editSeparator`, which are `", "`. The config sets them per mode:
   `editSeparator: { multiple: '; ' }`.
-- The edit separator must not be in the text of a date. In dev mode that is an error.
-- `minSelected` and `maxSelected` limit presses and typed text. A typed list with too few or too many dates is refused.
+- The edit separator, without its trailing spaces, must not be in the text of a date. With a text field, that is an error
+  in dev mode.
+- With `outOfRange: 'refuse'`, the default, a typed list with fewer dates than `minSelected` or more than `maxSelected` is
+  refused: the text stays and the picker has no dates.
+- A press on a day when the list is full starts a new list with that day. A press cannot take a day away when that leaves
+  fewer dates than `minSelected`.
 - The value must fit the mode. A list in a picker of one date, or one date in a picker of several, shows as empty, but
   the form control keeps the value and `Validators.required` still passes. Change `mode` and the value together.
 
