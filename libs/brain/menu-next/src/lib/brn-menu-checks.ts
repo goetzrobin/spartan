@@ -1,6 +1,16 @@
-import { Directive, booleanAttribute, computed, inject, input, output } from '@angular/core';
+import {
+	Directive,
+	type OnChanges,
+	type SimpleChanges,
+	booleanAttribute,
+	computed,
+	inject,
+	input,
+	output,
+} from '@angular/core';
 import { brnOptionalBoolean, brnProgram } from '@spartan-ng/brain/core';
 import { BrnMenuGroup } from './brn-menu-group';
+import { BrnMenuIndicatorOwner } from './brn-menu-indicator-owner';
 import {
 	BRN_MENU_ITEM_KIND,
 	BRN_MENU_PLAIN_ITEM,
@@ -64,7 +74,7 @@ export interface BrnMenuRadioGroupChangeDetails<Value> {
 		'(click)': 'onClick($event)',
 	},
 })
-export class BrnMenuCheckboxItem {
+export class BrnMenuCheckboxItem implements OnChanges {
 	public readonly checkedInput = input<boolean | undefined, unknown>(undefined, {
 		alias: 'checked',
 		transform: brnOptionalBoolean,
@@ -75,6 +85,7 @@ export class BrnMenuCheckboxItem {
 
 	private readonly _item = inject(BrnMenuItem);
 	private readonly _own = brnMenuChoice<boolean>();
+	public readonly indicators = new BrnMenuIndicatorOwner();
 	public readonly checked = computed(() => {
 		const controlled = this.checkedInput();
 		return brnMenuCheckValue(
@@ -85,6 +96,11 @@ export class BrnMenuCheckboxItem {
 	});
 	public readonly highlighted = this._item.highlighted;
 	public readonly disabled = this._item.isDisabled;
+
+	ngOnChanges(changes: SimpleChanges<BrnMenuCheckboxItem>): void {
+		if (changes.checkedInput === undefined && changes.defaultChecked === undefined) return;
+		this.indicators.checkSourceChanged();
+	}
 
 	protected onClick(event: MouseEvent): void {
 		if (this._item.isDisabled()) return;
@@ -100,24 +116,9 @@ export class BrnMenuCheckboxItem {
 		});
 		if (decision.signal.aborted) return;
 		this._own.send({ type: 'chosen', value: checked });
+		this.indicators.checkSourceChanged();
 		this.checkedChange.emit(checked);
 	}
-}
-
-@Directive({
-	selector: '[brnMenuCheckboxItemIndicator]',
-	exportAs: 'brnMenuCheckboxItemIndicator',
-	host: {
-		'aria-hidden': 'true',
-		'[attr.hidden]': '_item.checked() ? null : ""',
-		'[attr.data-checked]': '_item.checked() ? "" : null',
-		'[attr.data-unchecked]': '_item.checked() ? null : ""',
-		'[attr.data-disabled]': '_item.disabled() ? "" : null',
-		'[attr.data-highlighted]': '_item.highlighted() ? "" : null',
-	},
-})
-export class BrnMenuCheckboxItemIndicator {
-	protected readonly _item = inject(BrnMenuCheckboxItem);
 }
 
 @Directive({
@@ -129,7 +130,7 @@ export class BrnMenuCheckboxItemIndicator {
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 	},
 })
-export class BrnMenuRadioGroup<Value = unknown> {
+export class BrnMenuRadioGroup<Value = unknown> implements OnChanges {
 	public readonly valueInput = input<Value | undefined>(undefined, { alias: 'value' });
 	public readonly defaultValue = input<Value | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
@@ -137,6 +138,7 @@ export class BrnMenuRadioGroup<Value = unknown> {
 	public readonly valueChange = output<Value>();
 
 	private readonly _own = brnMenuChoice<Value>();
+	public readonly indicators = new BrnMenuIndicatorOwner();
 	public readonly value = computed(() => {
 		const controlled = this.valueInput();
 		return brnMenuCheckValue<Value | undefined>(
@@ -146,9 +148,15 @@ export class BrnMenuRadioGroup<Value = unknown> {
 		);
 	});
 
+	ngOnChanges(changes: SimpleChanges<BrnMenuRadioGroup<Value>>): void {
+		if (changes.valueInput === undefined && changes.defaultValue === undefined) return;
+		this.indicators.checkSourceChanged();
+	}
+
 	public select(value: Value): void {
 		if (this.disabled() || Object.is(this.value(), value)) return;
 		this._own.send({ type: 'chosen', value });
+		this.indicators.checkSourceChanged();
 		this.valueChange.emit(value);
 	}
 
@@ -180,7 +188,7 @@ export class BrnMenuRadioGroup<Value = unknown> {
 		'(click)': 'onClick($event)',
 	},
 })
-export class BrnMenuRadioItem<Value = unknown> {
+export class BrnMenuRadioItem<Value = unknown> implements OnChanges {
 	public readonly value = input.required<Value>();
 
 	private readonly _item = inject(BrnMenuItem);
@@ -189,23 +197,14 @@ export class BrnMenuRadioItem<Value = unknown> {
 	public readonly highlighted = this._item.highlighted;
 	public readonly disabled = this._item.isDisabled;
 
+	public readonly indicators = this._group.indicators;
+
+	ngOnChanges(changes: SimpleChanges<BrnMenuRadioItem<Value>>): void {
+		if (changes.value === undefined) return;
+		this.indicators.checkSourceChanged();
+	}
+
 	protected onClick(event: MouseEvent): void {
 		if (!this._item.isDisabled()) this._group.selectFrom(this.value(), event);
 	}
-}
-
-@Directive({
-	selector: '[brnMenuRadioItemIndicator]',
-	exportAs: 'brnMenuRadioItemIndicator',
-	host: {
-		'aria-hidden': 'true',
-		'[attr.hidden]': '_item.checked() ? null : ""',
-		'[attr.data-checked]': '_item.checked() ? "" : null',
-		'[attr.data-unchecked]': '_item.checked() ? null : ""',
-		'[attr.data-disabled]': '_item.disabled() ? "" : null',
-		'[attr.data-highlighted]': '_item.highlighted() ? "" : null',
-	},
-})
-export class BrnMenuRadioItemIndicator {
-	protected readonly _item = inject(BrnMenuRadioItem);
 }

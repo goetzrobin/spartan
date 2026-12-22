@@ -5,7 +5,7 @@ import { nextBrnMenuState } from './brn-menu-update';
 const browsing: TestEvent[] = [
 	...['a', 'b', 'c'].map((item): TestEvent => ({ type: 'item-registered', item })),
 	{ type: 'opening', highlight: 'first' },
-	{ type: 'rendered', open: true, entries: ENTRIES },
+	{ type: 'rendered', open: true, focus: 'outside', entries: ENTRIES },
 	{ type: 'item-focused', item: 'a' },
 ];
 const moveTo = (item: string, point = INSIDE): TestEvent => ({ type: 'pointer-moved', point, item, focusable: true });
