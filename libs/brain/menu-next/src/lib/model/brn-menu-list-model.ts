@@ -1,14 +1,12 @@
 export type BrnMenuListState<List> =
 	| { readonly kind: 'none' }
 	| { readonly kind: 'rendered'; readonly list: List }
-	/** Two or more lists at once: one that replaces another and is created first, or a mistake. */
 	| {
 			readonly kind: 'contested';
 			readonly lists: readonly [List, List, ...List[]];
 			readonly report: BrnMenuSecondListReport;
 	  };
 
-/** Whether the render that decides if a second list stays is still awaited, or the mistake was reported. */
 export type BrnMenuSecondListReport = 'awaiting' | 'reported';
 
 export type BrnMenuListEvent<List> =
@@ -121,7 +119,6 @@ export function nextBrnMenuListState<List>(
 	}
 }
 
-/** The list that has the menu role: the newest, as it replaces the others or is the mistake to report. */
 export function brnMenuListOf<List>(state: BrnMenuListState<List>): List | null {
 	return listsOf(state).at(-1) ?? null;
 }
