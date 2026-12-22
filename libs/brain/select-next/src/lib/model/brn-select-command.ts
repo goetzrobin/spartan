@@ -25,7 +25,7 @@ export type BrnSelectCommand<Key, Value, List, Mark, Part, Cause> =
 			readonly index: number;
 			readonly reason: BrnHighlightReason;
 	  }
-	| { readonly type: 'await-press-end'; readonly cause: Cause }
+	| { readonly type: 'await-next-press' }
 	| { readonly type: 'scroll-into-view'; readonly key: Key }
 	| { readonly type: 'click-item'; readonly key: Key }
 	| { readonly type: 'focus-item'; readonly key: Key; readonly preventScroll: boolean }

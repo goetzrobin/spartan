@@ -336,9 +336,9 @@ export const starts: Record<Row, State> = {
 	'open/dragged': after(open, [{ type: 'item-dragged', dy: px(8) }]),
 	'open/anchored': after(closed, [{ type: 'popup-opened' }, { type: 'selection-guard-elapsed' }], UNALIGNED),
 	'open/pen-over': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'pen' }]),
-	'closed/trigger-pressed': after(closed, [{ type: 'trigger-pressed', cause: 'mousedown' }]),
-	'open/trigger-pressed': after(ready, [{ type: 'trigger-pressed', cause: 'mousedown' }]),
-	'closing/trigger-pressed': after(open, [{ type: 'trigger-pressed', cause: 'mousedown' }, { type: 'popup-closed' }]),
+	'closed/trigger-pressed': after(closed, [{ type: 'trigger-pressed' }]),
+	'open/trigger-pressed': after(ready, [{ type: 'trigger-pressed' }]),
+	'closing/trigger-pressed': after(open, [{ type: 'trigger-pressed' }, { type: 'popup-closed' }]),
 	'closing/placed': after(placed, [{ type: 'popup-closed' }]),
 	'open/touched': after(ready, [{ type: 'item-entered', key: 'a', pointerType: 'touch' }]),
 	'open/scrolling': after(ready, [{ type: 'arrow-hovered', direction: 'down', moved: true, arrowHeight: px(10) }]),
@@ -434,7 +434,7 @@ export const columns = {
 	'popup-hidden': sent({ type: 'popup-hidden' }),
 	'selection-guard-elapsed': sent({ type: 'selection-guard-elapsed' }),
 	'trigger-focused': sent({ type: 'trigger-focused' }),
-	'trigger-pressed': sent({ type: 'trigger-pressed', cause: 'mousedown' }),
+	'trigger-pressed': sent({ type: 'trigger-pressed' }),
 	'trigger-press-ended': sent({ type: 'trigger-press-ended' }),
 	'trigger-clicked': sent({ type: 'trigger-clicked' }),
 	'window-resized': sent({ type: 'window-resized' }),
@@ -842,8 +842,8 @@ export function describeCommand(command: Command): string {
 		case 'report-second-list': {
 			return 'second list ignored';
 		}
-		case 'await-press-end': {
-			return `await press end by=${command.cause}`;
+		case 'await-next-press': {
+			return 'await next press';
 		}
 		case 'reset-popup-origin': {
 			return 'reset popup origin';

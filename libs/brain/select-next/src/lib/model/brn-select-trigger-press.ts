@@ -43,11 +43,7 @@ export function brnSelectTriggerPressed<Key, Value, List, Mark, Part, Cause>(
 ): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
 	switch (event.type) {
 		case 'trigger-pressed': {
-			return brnSelectStepped(
-				{ ...state, triggerPress: 'awaiting-click' },
-				[{ type: 'await-press-end', cause: event.cause }],
-				true,
-			);
+			return brnSelectStepped({ ...state, triggerPress: 'awaiting-click' }, [{ type: 'await-next-press' }], true);
 		}
 		case 'trigger-press-ended': {
 			return ended(state);

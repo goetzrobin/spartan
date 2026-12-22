@@ -56,7 +56,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-hidden': 'same | ignored | -',
 		'selection-guard-elapsed': 'same | ignored | -',
 		'trigger-focused': 'closed v=banana anchor=b [a b c d] wanted | - | keep items mounted',
-		'trigger-pressed': 'closed v=banana anchor=b [a b c d] trigger-pressed | handled | await press end by=mousedown',
+		'trigger-pressed': 'closed v=banana anchor=b [a b c d] trigger-pressed | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -194,7 +194,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | ignored | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'closed v=banana anchor=b [a b c d] mounting="Apple" trigger-pressed | handled | await press end by=mousedown',
+			'closed v=banana anchor=b [a b c d] mounting="Apple" trigger-pressed | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -331,8 +331,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-hidden': 'same | ignored | -',
 		'selection-guard-elapsed': 'same | ignored | -',
 		'trigger-focused': 'same | - | -',
-		'trigger-pressed':
-			'closed v=banana anchor=b [a b c d] wanted trigger-pressed | handled | await press end by=mousedown',
+		'trigger-pressed': 'closed v=banana anchor=b [a b c d] wanted trigger-pressed | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -476,7 +475,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned lit=b anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -643,7 +642,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=b anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -819,7 +818,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] wanted list=list-1 trigger-pressed aligned selected-ok unselected-ok lit=b anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] wanted list=list-1 trigger-pressed aligned selected-ok unselected-ok lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -994,7 +993,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned sizing selected-ok unselected-ok lit=b anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned sizing selected-ok unselected-ok lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -1170,7 +1169,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned placed=bottom+grows selected-ok unselected-ok lit=b anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned placed=bottom+grows selected-ok unselected-ok lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -1343,7 +1342,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok pointer=touch lit=b anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok pointer=touch lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -1517,7 +1516,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok scrolling=down | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok scrolling=down | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -1685,7 +1684,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=[banana] anchor=b [a b c d] wanted trigger-pressed aligned lit=b anchored | handled | await press end by=mousedown',
+			'open v=[banana] anchor=b [a b c d] wanted trigger-pressed aligned lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -1850,7 +1849,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=[banana] anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | handled | await press end by=mousedown',
+			'open v=[banana] anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=b anchored activating=c echo=c | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -2025,7 +2024,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=[banana] anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=b anchored echo=c | handled | await press end by=mousedown',
+			'open v=[banana] anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=b anchored echo=c | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -2199,7 +2198,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=[banana] anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=b anchored activating=c | handled | await press end by=mousedown',
+			'open v=[banana] anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=b anchored activating=c | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -2368,7 +2367,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored settled | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned lit=b anchored settled | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned lit=b anchored settled | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -2532,7 +2531,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=- [a c d] wanted reconcile=items aligned selected-ok unselected-ok anchored | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=- [a c d] wanted trigger-pressed reconcile=items aligned anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=- [a c d] wanted trigger-pressed reconcile=items aligned anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -2702,7 +2701,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=- [a c d] wanted reconcile=items aligned selected-ok unselected-ok anchored settled | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=- [a c d] wanted trigger-pressed reconcile=items aligned anchored settled | handled | await press end by=mousedown',
+			'open v=banana anchor=- [a c d] wanted trigger-pressed reconcile=items aligned anchored settled | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -2858,8 +2857,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-hidden': 'same | ignored | -',
 		'selection-guard-elapsed': 'same | ignored | -',
 		'trigger-focused': 'closed v=banana anchor=- [a c d] wanted reconcile=items | - | keep items mounted',
-		'trigger-pressed':
-			'closed v=banana anchor=- [a c d] trigger-pressed reconcile=items | handled | await press end by=mousedown',
+		'trigger-pressed': 'closed v=banana anchor=- [a c d] trigger-pressed reconcile=items | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -2998,7 +2996,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | ignored | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'closing v=banana anchor=- [a c d] wanted trigger-pressed reconcile=items | handled | await press end by=mousedown',
+			'closing v=banana anchor=- [a c d] wanted trigger-pressed reconcile=items | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -3146,7 +3144,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused':
 			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown | - | keep items mounted',
 		'trigger-pressed':
-			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none trigger-pressed initial=unknown | handled | await press end by=mousedown',
+			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none trigger-pressed initial=unknown | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -3292,8 +3290,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-hidden': 'closed v=banana anchor=b [a b c d] wanted | - | lit none@-1 none',
 		'selection-guard-elapsed': 'same | ignored | -',
 		'trigger-focused': 'same | - | -',
-		'trigger-pressed':
-			'closing v=banana anchor=b [a b c d] wanted trigger-pressed lit=b | handled | await press end by=mousedown',
+		'trigger-pressed': 'closing v=banana anchor=b [a b c d] wanted trigger-pressed lit=b | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -3581,7 +3578,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned placed=fixed selected-ok unselected-ok lit=b anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned placed=fixed selected-ok unselected-ok lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -3756,7 +3753,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] wanted trigger-pressed refused selected-ok unselected-ok lit=b anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed refused selected-ok unselected-ok lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -3916,8 +3913,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closed v=banana anchor=b [a b c d] wanted | - | clear alignment popup overflow=xy, lit none@-1 none',
 		'selection-guard-elapsed': 'same | ignored | -',
 		'trigger-focused': 'same | - | -',
-		'trigger-pressed':
-			'closing v=banana anchor=b [a b c d] wanted trigger-pressed lit=b | handled | await press end by=mousedown',
+		'trigger-pressed': 'closing v=banana anchor=b [a b c d] wanted trigger-pressed lit=b | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -4069,7 +4065,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] wanted trigger-pressed selected-ok unselected-ok lit=b anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed selected-ok unselected-ok lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -4242,7 +4238,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned unselected-ok lit=b anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned unselected-ok lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -4418,7 +4414,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted trigger-pressed initial=unknown aligned lit=b anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted trigger-pressed initial=unknown aligned lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -4600,7 +4596,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted reconcile=empty aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted trigger-pressed reconcile=empty aligned lit=b anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted trigger-pressed reconcile=empty aligned lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -4776,7 +4772,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused':
 			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:apple | - | keep items mounted',
 		'trigger-pressed':
-			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none trigger-pressed initial=written:apple | handled | await press end by=mousedown',
+			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none trigger-pressed initial=written:apple | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -4941,7 +4937,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:apple aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted trigger-pressed initial=written:apple aligned lit=b anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted trigger-pressed initial=written:apple aligned lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -5120,7 +5116,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | ignored | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'closing v=banana anchor=b [a b c d] marks= texts= value-part=none wanted trigger-pressed initial=unknown lit=b | handled | await press end by=mousedown',
+			'closing v=banana anchor=b [a b c d] marks= texts= value-part=none wanted trigger-pressed initial=unknown lit=b | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -5282,7 +5278,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | ignored | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'closing v=banana anchor=b [a b c d] marks= texts= value-part=none wanted trigger-pressed initial=written:apple lit=b | handled | await press end by=mousedown',
+			'closing v=banana anchor=b [a b c d] marks= texts= value-part=none wanted trigger-pressed initial=written:apple lit=b | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -5440,7 +5436,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused':
 			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=captured:banana | - | keep items mounted',
 		'trigger-pressed':
-			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none trigger-pressed initial=captured:banana | handled | await press end by=mousedown',
+			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none trigger-pressed initial=captured:banana | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -5605,7 +5601,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=captured:banana aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted trigger-pressed initial=captured:banana aligned lit=b anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted trigger-pressed initial=captured:banana aligned lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -5785,7 +5781,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | ignored | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'closing v=banana anchor=b [a b c d] marks= texts= value-part=none wanted trigger-pressed initial=captured:banana lit=b | handled | await press end by=mousedown',
+			'closing v=banana anchor=b [a b c d] marks= texts= value-part=none wanted trigger-pressed initial=captured:banana lit=b | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -5943,7 +5939,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused':
 			'closed v=[banana] anchor=b [a b c d] marks= texts= value-part=none wanted initial=captured:[banana] | - | keep items mounted',
 		'trigger-pressed':
-			'closed v=[banana] anchor=b [a b c d] marks= texts= value-part=none trigger-pressed initial=captured:[banana] | handled | await press end by=mousedown',
+			'closed v=[banana] anchor=b [a b c d] marks= texts= value-part=none trigger-pressed initial=captured:[banana] | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -6103,7 +6099,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'trigger-focused':
 			'closed v=[banana] anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:[apple] | - | keep items mounted',
 		'trigger-pressed':
-			'closed v=[banana] anchor=b [a b c d] marks= texts= value-part=none trigger-pressed initial=written:[apple] | handled | await press end by=mousedown',
+			'closed v=[banana] anchor=b [a b c d] marks= texts= value-part=none trigger-pressed initial=written:[apple] | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | ignored | -',
@@ -6264,7 +6260,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'selection-guard-elapsed': 'same | - | -',
 		'trigger-focused': 'same | - | -',
 		'trigger-pressed':
-			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok pointer=pen lit=b anchored | handled | await press end by=mousedown',
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok pointer=pen lit=b anchored | handled | await next press',
 		'trigger-press-ended': 'same | ignored | -',
 		'trigger-clicked': 'same | handled toggle | -',
 		'window-resized': 'same | closes | -',
@@ -6422,7 +6418,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-hidden': 'same | ignored | -',
 		'selection-guard-elapsed': 'same | ignored | -',
 		'trigger-focused': 'closed v=banana anchor=b [a b c d] wanted trigger-pressed | - | keep items mounted',
-		'trigger-pressed': 'same | handled | await press end by=mousedown',
+		'trigger-pressed': 'same | handled | await next press',
 		'trigger-press-ended': 'closed v=banana anchor=b [a b c d] | - | -',
 		'trigger-clicked': 'closed v=banana anchor=b [a b c d] | handled | -',
 		'window-resized': 'same | ignored | -',
@@ -6577,7 +6573,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closed v=banana anchor=b [a b c d] wanted trigger-pressed | - | cancel selection-guard, lit none@-1 none',
 		'selection-guard-elapsed': 'same | - | -',
 		'trigger-focused': 'same | - | -',
-		'trigger-pressed': 'same | handled | await press end by=mousedown',
+		'trigger-pressed': 'same | handled | await next press',
 		'trigger-press-ended':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored | - | -',
 		'trigger-clicked':
@@ -6743,7 +6739,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'popup-hidden': 'closed v=banana anchor=b [a b c d] wanted trigger-pressed | - | lit none@-1 none',
 		'selection-guard-elapsed': 'same | ignored | -',
 		'trigger-focused': 'same | - | -',
-		'trigger-pressed': 'same | handled | await press end by=mousedown',
+		'trigger-pressed': 'same | handled | await next press',
 		'trigger-press-ended': 'closing v=banana anchor=b [a b c d] wanted lit=b | - | -',
 		'trigger-clicked': 'closing v=banana anchor=b [a b c d] wanted lit=b | handled | -',
 		'window-resized': 'same | ignored | -',

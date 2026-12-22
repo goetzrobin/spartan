@@ -25,25 +25,19 @@ export function brnSelectScroller(
 	}
 }
 
-export function brnSelectAwaitPressEnd(pressed: EventTarget | null, destroyRef: DestroyRef, ended: () => void): void {
-	if (!(pressed instanceof HTMLElement) || destroyRef.destroyed) return;
+export function brnSelectAwaitNextPress(page: Document, destroyRef: DestroyRef, began: () => void): void {
+	if (destroyRef.destroyed) return;
 	const listening = new AbortController();
 	const forget = destroyRef.onDestroy(() => {
 		listening.abort();
 	});
-	const end = (): void => {
-		listening.abort();
-		forget();
-		ended();
-	};
-	const options = { capture: true, signal: listening.signal };
-	const page = pressed.ownerDocument;
-	page.addEventListener('pointerdown', end, options);
 	page.addEventListener(
-		'mouseup',
-		(event) => {
-			if (event.button === 0 && !event.composedPath().includes(pressed)) end();
+		'pointerdown',
+		() => {
+			listening.abort();
+			forget();
+			began();
 		},
-		options,
+		{ capture: true, signal: listening.signal },
 	);
 }
