@@ -76,11 +76,7 @@ const FALLBACK_STYLE: Style = 'vega';
 /** The tree of an Angular CLI workspace throws for a missing file in some versions of `@nx/devkit`. */
 const readIfThere = (tree: Tree, path: string) => (tree.exists(path) ? tree.read(path, 'utf-8') : null);
 
-/**
- * What the released CLIs wrote: the styles that give each digest, and `unstyled` for the template itself, which a
- * copy written without a style is. An unstyled copy is replaced in the style of components.json.
- * A list of another digest format cannot be compared with this CLI's digests: nothing is known then.
- */
+/** A list of another digest format cannot be compared with this CLI's digests: nothing is known then. */
 const releasedFiles: Record<string, Record<string, string[]>> = released.format === HELM_DIGEST_FORMAT
 	? (released.files as Record<string, Record<string, string[]>>)
 	: {};
@@ -186,7 +182,7 @@ async function scanLibrary(
 			state = 'current';
 		else if (record !== undefined && !isCurrentDigest(record)) state = 'unknown';
 		else if (record !== undefined) state = digest === record ? 'unchanged' : 'customised';
-		else state = releasedFiles[`${name}/${file}`]?.[digest] === undefined ? 'unknown' : 'unchanged';
+		else state = releasedStyles.length > 0 ? 'unchanged' : 'unknown';
 		if (state === 'unchanged' && !generated) state = 'obsolete';
 		files.push({
 			file,
