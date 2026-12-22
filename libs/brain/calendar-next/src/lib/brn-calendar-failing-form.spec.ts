@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, type ValidationErrors } from '@angular/forms';
 import { BrnCalendarImports } from '../index';
@@ -8,7 +8,13 @@ import { at, days, press, settle } from './brn-calendar-host.test';
 	imports: [BrnCalendarImports, ReactiveFormsModule],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnCalendarRoot [formControl]="control" [defaultFocusedDate]="start">
+		<div
+			brnCalendarRoot
+			[formControl]="control"
+			[defaultFocusedDate]="start"
+			[month]="month()"
+			(monthChange)="months.push($event)"
+		>
 			<table brnCalendarGrid #grid="brnCalendarGrid" aria-label="days">
 				<tbody>
 					@for (week of grid.weeks(); track $index) {
@@ -27,6 +33,8 @@ import { at, days, press, settle } from './brn-calendar-host.test';
 })
 class FailingFormHost {
 	public readonly start = at(2025, 6, 15);
+	public readonly month = signal<Date | undefined>(undefined);
+	public readonly months: Date[] = [];
 	public readonly control = new FormControl<Date | null>(null, (control): ValidationErrors | null => {
 		if (control.value !== null) throw new Error('the validator failed');
 		return null;
@@ -74,5 +82,20 @@ describe('a calendar whose form control throws while it takes the picked day', (
 		expect(errors.join()).toContain('the validator failed');
 		expect(document.activeElement?.getAttribute('aria-label')).toBe(picked.toDateString());
 		expect(day(picked)?.tabIndex).toBe(0);
+	});
+
+	it('does not ask the parent of a controlled month for the month of the picked day', async () => {
+		const fixture = TestBed.createComponent(FailingFormHost);
+		fixture.componentInstance.month.set(at(2025, 6, 1));
+		await settle(fixture);
+		const button = day(at(2025, 7, 1));
+		if (button === undefined) throw new Error('the day is not shown');
+		button.focus();
+		press(button, 'Enter');
+		await settle(fixture);
+		expect(errors).toHaveLength(1);
+		expect(fixture.componentInstance.control.value).toEqual(at(2025, 7, 1));
+		expect(fixture.componentInstance.months).toEqual([]);
+		expect(document.activeElement?.getAttribute('aria-label')).toBe(at(2025, 6, 15).toDateString());
 	});
 });
