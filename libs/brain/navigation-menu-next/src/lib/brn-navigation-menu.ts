@@ -30,6 +30,7 @@ import { BrnNavigationMenuMotion } from './brn-navigation-menu-motion';
 import {
 	type BrnNavigationMenuLandmark,
 	type BrnNavigationMenuLevel,
+	brnNavigationMenuDismissal,
 	brnNavigationMenuLandmark,
 	brnNavigationMenuFollows as follows,
 } from './brn-navigation-menu-placement';
@@ -156,6 +157,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
 			'brnNavigationMenu',
 		);
 		this.popover.behavior.use({
+			...brnNavigationMenuDismissal(() => this.popover.parts.positioner() !== null),
 			initialFocus: () => (input) => input !== null && input !== 'keyboard',
 			popupPress: () => 'keeps-hover',
 			finalFocus: () => BRN_NAVIGATION_MENU_FINAL_FOCUS,
