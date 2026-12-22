@@ -191,6 +191,30 @@ describe('what the keys of the filter input reach', () => {
 		expect(field().value).toBe('名');
 	});
 
+	it('reports the composed text again when it is pasted after the app emptied the query', async () => {
+		await renderFocused((created) => created.value.set(''));
+		field().value = '名';
+		field().dispatchEvent(new CompositionEvent('compositionend', { data: '名', bubbles: true }));
+		host.value.set('名');
+		await settle(fixture);
+		host.value.set('');
+		await settle(fixture);
+		edit('名');
+		expect(host.changed.mock.calls).toEqual([['名'], ['名']]);
+	});
+
+	it('reports a composed text once when the app rewrites it before the browser repeats it', async () => {
+		await renderFocused((created) => created.value.set(''));
+		field().value = 'NAME';
+		field().dispatchEvent(new CompositionEvent('compositionend', { data: 'NAME', bubbles: true }));
+		host.value.set('name');
+		fixture.detectChanges();
+		edit('NAME');
+		await settle(fixture);
+		expect(host.changed.mock.calls).toEqual([['NAME']]);
+		expect(field().value).toBe('name');
+	});
+
 	it('reports it once, too, when the app that controls the query rejects it', async () => {
 		await renderFocused((created) => created.value.set(''));
 		field().value = '名';

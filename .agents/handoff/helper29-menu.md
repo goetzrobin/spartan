@@ -123,15 +123,20 @@ The second review read `de36abb5e` (`filterable-menu-de36abb5e.txt` beside the f
 - A key the IME composes (`brnMenuComposing`) does nothing in the popup.
 - The menu's own `disabled` sends `items-changed`.
 - After a composition the draft is `composed` and keeps the reported text until the next key, edit,
-  clear or close. An input
+  clear or close, or until the app empties the query. An input
   event with that text is not reported again; some browsers may send one (not checked in one that does).
 
 The fourth review read `5c1a33135` (`filterable-menu-5c1a33135.txt`): pass with notes. Its finding 1 (text
 pasted after Clear) and its test gaps are fixed after it.
 
+The fifth review read `5c1a33135..7aec9c1e2` (`filterable-menu-7aec9c1e2.txt`): pass. Both findings are fixed
+after it: a value the app empties ends `composed`, and a composition that ends while the filter is not open
+stores nothing. A value the app rewrites does not end it, because the browser may still repeat the text.
+
 Left from them:
 
-- After a composition, a paste of the same text by mouse is lost once when the app itself reset the query between.
+- After a composition, a paste of the same text by mouse is lost once when the app itself set another, not empty,
+  query between.
 - An item whose own text starts to match is stepped over until the next render, and an item hidden with
   `[attr.hidden]` counts as reachable during a pending render.
 - A keyboard request to open that a controlling app ignores stays in the popover, so a later opening by the app

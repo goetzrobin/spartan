@@ -86,8 +86,11 @@ function filterEdited<Item, Input>(
 		case 'clear-pressed': {
 			return compositionForgotten(focus);
 		}
+		case 'value-changed': {
+			return event.value === '' ? compositionForgotten(focus) : focus;
+		}
 		case 'composition-ended': {
-			return { ...focus, draft: { kind: 'composed', text: event.value } };
+			return { ...focus, draft: focus.filter.kind === 'open' ? { kind: 'composed', text: event.value } : COMMITTED };
 		}
 		case 'item-changed':
 		case 'items-ordered':
@@ -95,7 +98,6 @@ function filterEdited<Item, Input>(
 		case 'group-registered':
 		case 'group-removed':
 		case 'matching-input-changed':
-		case 'value-changed':
 		case 'change-accepted':
 		case 'input-blurred':
 		case 'input-pressed':

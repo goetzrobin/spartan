@@ -90,11 +90,11 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/group-removed': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/matching-input-changed': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box pending | await-items',
 		'filter/value-changed': 'idle items=abc hl=- dir=ltr filter=closed q=pp in=box pending | await-items',
+		'filter/value-changed/empty': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box pending | await-items',
 		'filter/change-accepted': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/input-edited': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box pending | await-items',
 		'filter/input-edited/composing': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box draft=pp | ',
-		'filter/composition-ended':
-			'idle items=abc hl=- dir=ltr filter=closed q=- in=box composed=pp pending | await-items',
+		'filter/composition-ended': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box pending | await-items',
 		'input-key-pressed/up': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'input-key-pressed/enter': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'input-key-pressed/text': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
@@ -228,6 +228,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/matching-input-changed':
 			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending | await-items',
 		'filter/value-changed': 'idle items=abc hl=- dir=ltr filter=open:keyboard:ring q=pp in=box pending | await-items',
+		'filter/value-changed/empty':
+			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending | await-items',
 		'filter/change-accepted': 'idle items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'filter/input-edited':
 			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending | propose-value(pp,input-change), await-items',
@@ -376,13 +378,15 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'idle items=abc hl=- dir=ltr filter=closing q=an held=an in=box pending | await-items',
 		'filter/value-changed':
 			'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=pp held=an in=box pending | await-items',
+		'filter/value-changed/empty':
+			'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=- held=an in=box pending | await-items',
 		'filter/change-accepted': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'filter/input-edited':
 			'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box pending | await-items',
 		'filter/input-edited/composing':
 			'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box draft=pp | ',
 		'filter/composition-ended':
-			'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box composed=pp pending | await-items',
+			'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box pending | await-items',
 		'input-key-pressed/up': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'input-key-pressed/enter': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'input-key-pressed/text': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
@@ -498,11 +502,11 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/matching-input-changed':
 			'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box pending | await-items',
 		'filter/value-changed': 'opening/first items=abc hl=- dir=ltr filter=closed q=pp in=box pending | await-items',
+		'filter/value-changed/empty': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box pending | await-items',
 		'filter/change-accepted': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/input-edited': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box pending | await-items',
 		'filter/input-edited/composing': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box draft=pp | ',
-		'filter/composition-ended':
-			'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box composed=pp pending | await-items',
+		'filter/composition-ended': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box pending | await-items',
 		'input-key-pressed/up': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'input-key-pressed/enter': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'input-key-pressed/text': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
@@ -657,6 +661,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending | await-items',
 		'filter/value-changed':
 			'opening/first items=abc hl=- dir=ltr filter=open:keyboard:ring q=pp in=box pending | await-items',
+		'filter/value-changed/empty':
+			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending | await-items',
 		'filter/change-accepted': 'opening/first items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'filter/input-edited':
 			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending | propose-value(pp,input-change), await-items',
@@ -826,13 +832,15 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'opening/first items=abc hl=- dir=ltr filter=closing q=an held=an in=box pending | await-items',
 		'filter/value-changed':
 			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=pp held=an in=box pending | await-items',
+		'filter/value-changed/empty':
+			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=- held=an in=box pending | await-items',
 		'filter/change-accepted': 'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'filter/input-edited':
 			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box pending | await-items',
 		'filter/input-edited/composing':
 			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box draft=pp | ',
 		'filter/composition-ended':
-			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box composed=pp pending | await-items',
+			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box pending | await-items',
 		'input-key-pressed/up': 'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'input-key-pressed/enter': 'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'input-key-pressed/text': 'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
@@ -991,6 +999,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending | await-items',
 		'filter/value-changed':
 			'opening/last items=abc hl=- dir=ltr filter=open:keyboard:ring q=pp in=box pending | await-items',
+		'filter/value-changed/empty':
+			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending | await-items',
 		'filter/change-accepted': 'opening/last items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'filter/input-edited':
 			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending | propose-value(pp,input-change), await-items',
@@ -1124,11 +1134,11 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/matching-input-changed':
 			'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box pending | await-items',
 		'filter/value-changed': 'opening/none items=abc hl=- dir=ltr filter=closed q=pp in=box pending | await-items',
+		'filter/value-changed/empty': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box pending | await-items',
 		'filter/change-accepted': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/input-edited': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box pending | await-items',
 		'filter/input-edited/composing': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box draft=pp | ',
-		'filter/composition-ended':
-			'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box composed=pp pending | await-items',
+		'filter/composition-ended': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box pending | await-items',
 		'input-key-pressed/up': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'input-key-pressed/enter': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'input-key-pressed/text': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
@@ -1309,6 +1319,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending | await-items',
 		'filter/value-changed':
 			'opening/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=pp in=box pending | await-items',
+		'filter/value-changed/empty':
+			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending | await-items',
 		'filter/change-accepted': 'opening/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'filter/input-edited':
 			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending | propose-value(pp,input-change), await-items',
@@ -1513,6 +1525,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'opening/none items=abc hl=- dir=ltr filter=closing q=an held=an in=box pending | await-items',
 		'filter/value-changed':
 			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=pp held=an in=box pending | await-items',
+		'filter/value-changed/empty':
+			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=- held=an in=box pending | await-items',
 		'filter/change-accepted':
 			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'filter/input-edited':
@@ -1520,7 +1534,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/input-edited/composing':
 			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box draft=pp | ',
 		'filter/composition-ended':
-			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box composed=pp pending | await-items',
+			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box pending | await-items',
 		'input-key-pressed/up':
 			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'input-key-pressed/enter':
@@ -1669,13 +1683,15 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box pending ptr=unmoved | await-items',
 		'filter/value-changed':
 			'browsing/none items=abc hl=- dir=ltr filter=closed q=pp in=box pending ptr=unmoved | await-items',
+		'filter/value-changed/empty':
+			'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box pending ptr=unmoved | await-items',
 		'filter/change-accepted': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
 		'filter/input-edited':
 			'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box pending ptr=unmoved | await-items',
 		'filter/input-edited/composing':
 			'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box draft=pp ptr=unmoved | ',
 		'filter/composition-ended':
-			'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box composed=pp pending ptr=unmoved | await-items',
+			'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box pending ptr=unmoved | await-items',
 		'input-key-pressed/up': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
 		'input-key-pressed/enter': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
 		'input-key-pressed/text': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
@@ -1864,6 +1880,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | await-items',
 		'filter/value-changed':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=pp in=box pending ptr=unmoved | await-items',
+		'filter/value-changed/empty':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | await-items',
 		'filter/change-accepted':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'filter/input-edited':
@@ -2076,6 +2094,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=- dir=ltr filter=closing q=an held=an in=box pending ptr=unmoved | await-items',
 		'filter/value-changed':
 			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=pp held=an in=box pending ptr=unmoved | await-items',
+		'filter/value-changed/empty':
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=- held=an in=box pending ptr=unmoved | await-items',
 		'filter/change-accepted':
 			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box ptr=unmoved | ',
 		'filter/input-edited':
@@ -2083,7 +2103,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/input-edited/composing':
 			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box draft=pp ptr=unmoved | ',
 		'filter/composition-ended':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box composed=pp pending ptr=unmoved | await-items',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box pending ptr=unmoved | await-items',
 		'input-key-pressed/up':
 			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box ptr=unmoved | ',
 		'input-key-pressed/enter':
@@ -2290,6 +2310,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | await-items',
 		'filter/value-changed':
 			'browsing/idling items=abc hl=- dir=ltr filter=open:keyboard:ring q=pp in=box pending ptr=unmoved | await-items',
+		'filter/value-changed/empty':
+			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | await-items',
 		'filter/change-accepted':
 			'browsing/idling items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'filter/input-edited':
@@ -2508,6 +2530,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending at=104,50 ptr=moved | await-items',
 		'filter/value-changed':
 			'browsing/armed items=abc hl=- dir=ltr filter=open:keyboard:ring q=pp in=box pending at=104,50 ptr=moved | await-items',
+		'filter/value-changed/empty':
+			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending at=104,50 ptr=moved | await-items',
 		'filter/change-accepted':
 			'browsing/armed items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | ',
 		'filter/input-edited':
@@ -2727,6 +2751,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending at=150,50 ptr=moved | await-items',
 		'filter/value-changed':
 			'browsing/resting items=abc hl=- dir=ltr filter=open:keyboard:ring q=pp in=box pending at=150,50 ptr=moved | await-items',
+		'filter/value-changed/empty':
+			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending at=150,50 ptr=moved | await-items',
 		'filter/change-accepted':
 			'browsing/resting items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | ',
 		'filter/input-edited':
@@ -2936,6 +2962,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- pending ptr=unmoved | await-items',
 		'filter/value-changed':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=pp in=- pending ptr=unmoved | await-items',
+		'filter/value-changed/empty':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- pending ptr=unmoved | await-items',
 		'filter/change-accepted': 'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | ',
 		'filter/input-edited':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- pending ptr=unmoved | propose-value(pp,input-change), await-items',
@@ -3153,6 +3181,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | ',
 		'filter/value-changed':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=pp in=box pending ptr=unmoved | ',
+		'filter/value-changed/empty':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | ',
 		'filter/change-accepted':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | ',
 		'filter/input-edited':
@@ -3372,6 +3402,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning pending ptr=unmoved | await-items',
 		'filter/value-changed':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=pp in=box:returning pending ptr=unmoved | await-items',
+		'filter/value-changed/empty':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning pending ptr=unmoved | await-items',
 		'filter/change-accepted':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | ',
 		'filter/input-edited':
@@ -3542,6 +3574,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box pending ptr=unmoved | await-items',
 		'filter/value-changed':
 			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=pp in=box pending ptr=unmoved | await-items',
+		'filter/value-changed/empty':
+			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box pending ptr=unmoved | await-items',
 		'filter/change-accepted': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'filter/input-edited':
 			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box pending ptr=unmoved | propose-value(pp,input-change), await-items',
@@ -3755,6 +3789,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ pending ptr=unmoved | await-items',
 		'filter/value-changed':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=pp in=box draft=にほ pending ptr=unmoved | await-items',
+		'filter/value-changed/empty':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ pending ptr=unmoved | await-items',
 		'filter/change-accepted':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | ',
 		'filter/input-edited':
@@ -3973,6 +4009,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp pending ptr=unmoved | await-items',
 		'filter/value-changed':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=pp in=box composed=pp pending ptr=unmoved | await-items',
+		'filter/value-changed/empty':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | await-items',
 		'filter/change-accepted':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | ',
 		'filter/input-edited':
@@ -4179,6 +4217,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c pending ptr=unmoved | await-items',
 		'filter/value-changed':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=pp in=box hidden=c pending ptr=unmoved | await-items',
+		'filter/value-changed/empty':
+			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c pending ptr=unmoved | await-items',
 		'filter/change-accepted':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
 		'filter/input-edited':
@@ -4315,6 +4355,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/group-removed': 'destroyed | ',
 		'filter/matching-input-changed': 'destroyed | ',
 		'filter/value-changed': 'destroyed | ',
+		'filter/value-changed/empty': 'destroyed | ',
 		'filter/change-accepted': 'destroyed | ',
 		'filter/input-edited': 'destroyed | ',
 		'filter/input-edited/composing': 'destroyed | ',

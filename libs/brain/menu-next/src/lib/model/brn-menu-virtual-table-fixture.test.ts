@@ -145,6 +145,7 @@ export const columns = {
 	'filter/group-removed': sent(filtered({ type: 'group-removed', key: 'g' })),
 	'filter/matching-input-changed': sent(filtered({ type: 'matching-input-changed', matching: { kind: 'off' } })),
 	'filter/value-changed': sent(filtered({ type: 'value-changed', value: 'pp' })),
+	'filter/value-changed/empty': sent(filtered({ type: 'value-changed', value: '' })),
 	'filter/change-accepted': sent(filtered({ type: 'change-accepted', value: 'pp', reason: 'input-change' })),
 	'filter/input-edited': sent(filtered({ type: 'input-edited', value: 'pp', composing: false })),
 	'filter/input-edited/composing': sent(filtered({ type: 'input-edited', value: 'pp', composing: true })),
