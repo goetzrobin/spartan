@@ -19,7 +19,7 @@ export interface DecoratedClass {
 function isTemplateOpaque(config: ts.ObjectLiteralExpression): boolean {
 	return config.properties.some((property) => {
 		if (ts.isSpreadAssignment(property)) return true;
-		const name = property.name?.getText().replace(/['"]/g, '');
+		const name = property.name?.getText().replace(/['"[\]]/g, '');
 		if (name !== 'template' && name !== 'templateUrl') return false;
 		return !ts.isPropertyAssignment(property) || !ts.isStringLiteralLike(property.initializer);
 	});

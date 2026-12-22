@@ -13,7 +13,7 @@ export const BRAIN_COLLAPSIBLE_IMPORT = /['"]@spartan-ng\/brain\/collapsible['"]
 /** Whether the fix leaves a file to a person. The helm elements do not replace the root and the content as attributes. */
 export const usesBrainCollapsibleParts = (tree: Tree) =>
 	brainPartsServed(tree, {
-		kept: /(?<![\w"'=-])brnCollapsible(?:Content)?(?![\w-])/,
+		isKept: (_, text) => /(?<![\w"'=-])brnCollapsible(?:Content)?(?![\w-])/.test(text),
 		changed: /<brn-collapsible|\sbrnCollapsibleTrigger\b/g,
 		library: '@spartan-ng/brain/collapsible',
 		classes: ['BrnCollapsibleImports', 'BrnCollapsible', 'BrnCollapsibleTrigger', 'BrnCollapsibleContent'],

@@ -12,7 +12,7 @@ export const brnSelectHealthcheck: Healthcheck = {
 		const keepsBrain = usesBrainSelectParts(tree);
 		for (const file of selectFilesOf1x(tree)) {
 			const contents = tree.read(file, 'utf-8') ?? '';
-			const isChanged = convertSelect(contents) !== contents;
+			const isChanged = convertSelect(file, contents) !== contents;
 			if (!isChanged && !BRAIN_SELECT_IMPORT.test(contents) && !contents.includes('<brn-select')) continue;
 			const canFix = isChanged && !keepsBrain(file);
 			failure(

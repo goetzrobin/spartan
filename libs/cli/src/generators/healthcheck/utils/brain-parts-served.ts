@@ -7,8 +7,8 @@ import { visitUserFiles } from './user-files';
 
 /** What a fix from brain to helm can change, and what it cannot. */
 export interface BrainParts {
-	/** A brain part in a template that has no helm part in its place. */
-	kept: RegExp;
+	/** Whether the text of a file has a part the fix cannot change, such as one without a helm part in its place. */
+	isKept(file: string, text: string): boolean;
 	/** What the fix changes in a template. It is global, to be counted. */
 	changed: RegExp;
 	/** The entry point of the brain library. */
@@ -30,9 +30,14 @@ function arrayAround(name: ts.Identifier): ts.ArrayLiteralExpression | null {
 	const item = ts.isSpreadElement(name.parent) ? name.parent : name;
 	if (!ts.isArrayLiteralExpression(item.parent)) return null;
 	const array = item.parent;
-	const owner = ts.isAsExpression(array.parent) ? array.parent.parent : array.parent;
+	const isConst = ts.isAsExpression(array.parent) && array.parent.type.getText() === 'const';
+	const owner = isConst ? array.parent.parent : array.parent;
 	const isImported = ts.isPropertyAssignment(owner) && ['imports', 'exports'].includes(owner.name.getText());
-	const isShared = ts.isVariableDeclaration(owner) && owner.type === undefined;
+	// a constant can also be the host directives of a class, which take no array of helm
+	const isShared =
+		ts.isVariableDeclaration(owner) &&
+		owner.type === undefined &&
+		!/\bhostDirectives\b/.test(name.getSourceFile().text);
 	return isImported || isShared ? array : null;
 }
 
@@ -119,7 +124,7 @@ function lookAt(tree: Tree, parts: BrainParts): (file: string) => boolean {
 	const alone = new Set<string>();
 	const templates = new Map<string, string[]>();
 	for (const [file, text] of texts) {
-		if (parts.kept.test(text)) left.add(file);
+		if (parts.isKept(file, text)) left.add(file);
 		if (!file.endsWith('.ts')) continue;
 		const named = templateFilesOf(tree, file, text);
 		if (named.length > 0) templates.set(file, named);

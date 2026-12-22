@@ -16,7 +16,7 @@ export function mayBeOn2(tree: Tree): boolean {
 /** The template files of a TypeScript file: the ones it names, and the one beside it. */
 export function templateFilesOf(tree: Tree, file: string, contents: string): string[] {
 	if (!file.endsWith('.ts')) return [];
-	const named = [...contents.matchAll(/templateUrl:\s*['"`]([^'"`]+)['"`]/g)].map(([, url]) =>
+	const named = [...contents.matchAll(/templateUrl['"]?\s*:\s*['"`]([^'"`]+)['"`]/g)].map(([, url]) =>
 		join(dirname(file), url),
 	);
 	const beside = join(dirname(file), basename(file).replace(/\.ts$/, '.html'));

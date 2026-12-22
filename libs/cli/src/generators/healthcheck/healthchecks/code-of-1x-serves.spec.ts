@@ -1,3 +1,4 @@
+import { parseTemplate } from '@angular/compiler';
 import { type Tree, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import type ts from 'typescript';
@@ -198,7 +199,7 @@ describe('the 1.x fixes, on a file that serves templates which are not in a comp
 	});
 
 	describe.each([
-		['an array', 'export const SHARED = [NAME];\n'],
+		['an array', 'export const SHARED = [NAME] as const;\n'],
 		['a module', '@NgModule({ imports: [NAME], exports: [NAME] })\nexport class SHARED {}\n'],
 	])('%s that components share', (_, shared) => {
 		const component = (name: string, template: string) =>
@@ -290,6 +291,29 @@ describe('the 1.x fixes, on a file that serves templates which are not in a comp
 			[
 				'the host directives of a component',
 				{ 'a.ts': own(component('', `hostDirectives: [BrnCollapsible], template: '${CLOSED}'`)) },
+			],
+			[
+				'a list that is the host directives',
+				{
+					'a.ts': own(
+						"const DIRS = [BrnCollapsible];\n@Directive({ selector: '[appC]', hostDirectives: DIRS })\nexport class C {}\n",
+					),
+				},
+			],
+			['a list with a cast', { 'a.ts': own('export const LIST = [BrnCollapsible] as Type<unknown>[];\n') }],
+			[
+				'a component whose template file is not there',
+				{
+					'a.ts': `${COLLAPSIBLE}${component('', "imports: [BrnCollapsibleImports], templateUrl: './gone.html'")}`,
+					'b.ts': NEEDS_BRAIN,
+				},
+			],
+			[
+				'a component with a computed key',
+				{
+					'a.ts': `${COLLAPSIBLE}${component('', "imports: [BrnCollapsibleImports], ['template']: VIEW")}`,
+					'b.ts': NEEDS_BRAIN,
+				},
 			],
 			['a list with a type', { 'a.ts': own('export const LIST: Type<unknown>[] = [BrnCollapsible];\n') }],
 			[
@@ -528,6 +552,16 @@ describe('the 1.x fixes, on a file that serves templates which are not in a comp
 			expect(tree.read(FILE, 'utf-8')).toContain('imports: [HlmSelectImports]');
 		});
 
+		it('but a template that a quoted key names, beside a file that needs brain', async () => {
+			tree.write('app/b.ts', NEEDS_BRAIN);
+			tree.write('app/v.html', CLOSED);
+			tree.write(FILE, `${COLLAPSIBLE}${component('', "imports: [BrnCollapsibleImports], 'templateUrl': './v.html'")}`);
+
+			await run(brainCollapsibleHealthcheck);
+
+			expect(tree.read('app/v.html', 'utf-8')).toBe('<hlm-collapsible></hlm-collapsible>');
+		});
+
 		it('but what an earlier fix left in a component that has the helm part', async () => {
 			tree.write('app/b.ts', NEEDS_BRAIN);
 			tree.write(FILE, component('', `imports: [HlmCollapsibleImports], template: '${CLOSED}'`));
@@ -589,6 +623,131 @@ describe('the 1.x fixes, on a file that serves templates which are not in a comp
 			await run(brnSelectHealthcheck);
 
 			expect(tree.read(FILE, 'utf-8')?.match(/\*hlmSelectPortal/g)).toHaveLength(1);
+		});
+
+		const isValid = (template: string) => parseTemplate(template, 'a.html').errors === null;
+		const VALUE = '<hlm-select-value />';
+		const CONTENT = '<hlm-select-content><hlm-option [value]="1">a</hlm-option></hlm-select-content>';
+		const DONE =
+			'<hlm-select-content *hlmSelectPortal><hlm-select-group><hlm-select-item [value]="1">a</hlm-select-item></hlm-select-group></hlm-select-content>';
+
+		it.each([
+			[
+				'closing tags on two lines',
+				`<brn-select>${CONTENT.replace(/(<\/[\w-]+)>/g, '$1\n>')}</brn-select\n>`,
+				`<hlm-select>${DONE.replace(/(<\/hlm-select-(?:item|content))>/g, '$1\n>')}</hlm-select\n>`,
+			],
+			[
+				'a comment with the same names',
+				`<!-- <hlm-select-content> <brn-select> --><brn-select>${CONTENT}</brn-select>`,
+				`<!-- <hlm-select-content> <brn-select> --><hlm-select>${DONE}</hlm-select>`,
+			],
+			[
+				'a > in an attribute',
+				`<brn-select [disabled]="n > 3">${CONTENT.replace('content>', 'content [class.big]="n > 5">')}</brn-select>`,
+				`<hlm-select [disabled]="n > 3">${DONE.replace('Portal>', 'Portal [class.big]="n > 5">')}</hlm-select>`,
+			],
+			[
+				'a portal after a > in an attribute',
+				'<brn-select><hlm-select-content [class.big]="n > 5" *hlmSelectPortal></hlm-select-content></brn-select>',
+				'<hlm-select><hlm-select-content [class.big]="n > 5" *hlmSelectPortal></hlm-select-content></hlm-select>',
+			],
+			[
+				'a portal around the content',
+				'<brn-select><ng-template hlmSelectPortal><hlm-select-content></hlm-select-content></ng-template></brn-select>',
+				'<hlm-select><ng-template hlmSelectPortal><hlm-select-content></hlm-select-content></ng-template></hlm-select>',
+			],
+			[
+				'a placeholder for a value with attributes',
+				`<brn-select placeholder='Pick $$ a' i18n-placeholder="@@pick"><hlm-select-value class="x" /></brn-select>`,
+				`<hlm-select><hlm-select-value placeholder='Pick $$ a' i18n-placeholder="@@pick" class="x" /></hlm-select>`,
+			],
+			[
+				'a bound placeholder',
+				`<brn-select [disabled]="n > 3" [placeholder]="text()">${VALUE}</brn-select>`,
+				'<hlm-select [disabled]="n > 3"><hlm-select-value [placeholder]="text()" /></hlm-select>',
+			],
+			[
+				'a group that is there',
+				`<brn-select>${CONTENT.replace('content>', 'content><hlm-select-group>').replace('</hlm-select-content', '</hlm-select-group></hlm-select-content')}</brn-select>`,
+				`<hlm-select>${DONE}</hlm-select>`,
+			],
+			[
+				'scroll parts in every form',
+				'<brn-select><hlm-select-scroll-up/><hlm-select-scroll-down class="x"></hlm-select-scroll-down><hlm-select-scroll-up /></brn-select>',
+				'<hlm-select></hlm-select>',
+			],
+			[
+				'two selects',
+				`<brn-select>${VALUE}</brn-select><hlm-select>${CONTENT}</hlm-select>`,
+				`<hlm-select>${VALUE}</hlm-select><hlm-select>${DONE}</hlm-select>`,
+			],
+		])('converts %s', async (_, template, converted) => {
+			tree.write(
+				FILE,
+				`${SELECT}@Component({ imports: [BrnSelectImports, HlmSelectImports], templateUrl: './part.html' })\nexport class A {}\n`,
+			);
+			tree.write('app/part.html', template);
+			expect([isValid(template), isValid(converted)]).toEqual([true, true]);
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read('app/part.html', 'utf-8')).toBe(converted);
+			expect(tree.read(FILE, 'utf-8')).not.toContain('Brn');
+		});
+
+		it.each([
+			['a select in a select', `<hlm-select><brn-select>${VALUE}</brn-select></hlm-select>`],
+			['a placeholder without a value', '<brn-select placeholder="Pick"></brn-select>'],
+			['two placeholders', '<brn-select placeholder="Pick"><hlm-select-value placeholder="Mine" /></brn-select>'],
+			['a condition on the content', '<brn-select><hlm-select-content *ngIf="open"></hlm-select-content></brn-select>'],
+			['a select that ends in another block', '<brn-select>'],
+			['a tag the scanner cannot read', `<brn-select><hlm-option value="1"class="b">a</hlm-option></brn-select>`],
+		])('leaves %s to a person', async (_, template) => {
+			const component = `${SELECT}@Component({ imports: [BrnSelectImports, HlmSelectImports], templateUrl: './part.html' })\nexport class A {}\n`;
+			tree.write(FILE, component);
+			tree.write('app/part.html', template);
+
+			expect((await run(brnSelectHealthcheck)).fixable).toBe(false);
+
+			expect([tree.read(FILE, 'utf-8'), tree.read('app/part.html', 'utf-8')]).toEqual([component, template]);
+		});
+
+		it('keeps a quoted template on its line, and the comments of the code', async () => {
+			const comment = '/** Shows a `<hlm-select-content>` in a `<brn-select>`. */\n';
+			tree.write(
+				FILE,
+				`${SELECT}${comment}@Component({ imports: [BrnSelectImports, HlmSelectImports], template: '<brn-select>${CONTENT}</brn-select>' })\nexport class A {}\n`,
+			);
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read(FILE, 'utf-8')).toBe(
+				`\n${comment}@Component({ imports: [HlmSelectImports], template: '<hlm-select>${DONE}</hlm-select>' })\nexport class A {}\n`,
+			);
+		});
+
+		it('converts a select whose only 1.x part is a scroll button', async () => {
+			tree.write('app/part.html', '<hlm-select><hlm-select-scroll-up /></hlm-select>');
+
+			expect((await run(brnSelectHealthcheck)).fixable).toBe(true);
+
+			expect(tree.read('app/part.html', 'utf-8')).toBe('<hlm-select></hlm-select>');
+		});
+
+		it('says nothing about the files of the helm select', async () => {
+			tree.write('libs/ui/hlm-select-content.ts', "const PARENTS = ['<brn-select>', '<hlm-option>'];\n");
+
+			expect((await again()).issues).toBeUndefined();
+		});
+
+		it('leaves a quoted template with escaped quotes to a person', async () => {
+			const code = `${SELECT}@Component({ imports: [BrnSelectImports, HlmSelectImports], template: "<brn-select class=\\"x\\"></brn-select>" })\nexport class A {}\n`;
+			tree.write(FILE, code);
+
+			await run(brnSelectHealthcheck);
+
+			expect(tree.read(FILE, 'utf-8')).toBe(code);
 		});
 
 		it('converts the options in a component of their own', async () => {
