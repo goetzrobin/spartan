@@ -6,7 +6,7 @@ import type { BrnPopoverViewportRef } from './brn-popover-registry';
 import type { BrnPopoverReports } from './brn-popover-report';
 import type { BrnPopoverSizer } from './brn-popover-sizer';
 import type { BrnPopoverDecision } from './model/brn-popover-decision';
-import type { BrnHoverExitCommand, BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
+import type { BrnHoverExitCommand, BrnPopoverEvent, BrnPopoverState, BrnTriggerId } from './model/brn-popover-model';
 import type { BrnOutsidePressSetting } from './model/brn-popover-outside-press';
 import type { BrnOverlayKind } from './overlay-tree/brn-overlay-registration';
 import type { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
@@ -27,6 +27,7 @@ export interface BrnPopoverRunnerHost {
 	holdsFocus(): boolean;
 	kind(): BrnOverlayKind;
 	outsidePress(): BrnOutsidePressSetting;
+	state(): BrnPopoverState;
 	mountView(): void;
 	unmountView(): void;
 	startPositioning(): void;

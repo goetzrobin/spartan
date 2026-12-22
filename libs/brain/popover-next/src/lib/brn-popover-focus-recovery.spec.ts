@@ -39,7 +39,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus recovery (%s)', (_mode,
 		TestBed.configureTestingModule({ providers });
 		const fixture = TestBed.createComponent(RecoveryHost);
 		await settle(fixture);
-		fixture.componentInstance.popover().behavior.use({ focusRecovery: () => recovery });
+		fixture.componentInstance.popover().behavior.add({ focusRecovery: () => recovery });
 		clickMouse(get('trigger'));
 		await until(fixture, () => find('popup')?.contains(document.activeElement) === true);
 		return fixture;

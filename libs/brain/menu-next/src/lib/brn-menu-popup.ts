@@ -62,7 +62,7 @@ export class BrnMenuPopup implements OnDestroy {
 	protected readonly _list = this._menu.list;
 
 	constructor() {
-		this._popover.behavior.use({
+		this._popover.behavior.add({
 			initialFocus: () => (this._menu.parent === null ? (this._list()?.element ?? this._element) : false),
 		});
 		this._menu.send({ type: 'popup-mounted', direction: this._menu.mountedDirection() });

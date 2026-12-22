@@ -93,13 +93,13 @@ export const isHelmContent = (tag: TemplateTag, part: BrainPart) =>
 	);
 
 /** The libraries whose 1.x brain content stood on the template of a popover, and that have a portal of their own in 2.0. */
-const OWN_PORTALS = ['Combobox', 'Autocomplete'];
+const OWN_PORTALS = ['Combobox', 'Autocomplete', 'Select'];
 
 const isOwnContent = (tag: TemplateTag, name: string) =>
 	tag.attributes.some((attribute) => attribute.name === `brn${name}Content` && attribute.kind !== 'ref');
 
-const OWN_ROOT = /^(?:brn|hlm)-?(?:combobox|autocomplete)(?:-?(?:multiple|search))?$/i;
-/** Whether an element is the root of a combobox or an autocomplete, which brings a popover of its own in 2.0. */
+const OWN_ROOT = /^(?:brn|hlm)-?(?:combobox|autocomplete|select)(?:-?(?:multiple|search))?$/i;
+/** Whether an element is the root of a combobox, an autocomplete or a select, which brings a popover of its own in 2.0. */
 export const isOwnRoot = (tag: TemplateTag) =>
 	OWN_ROOT.test(tag.name) || tag.attributes.some(({ name, kind }) => kind !== 'ref' && OWN_ROOT.test(name));
 
@@ -109,6 +109,12 @@ export const isPopoverTemplate = (tag: TemplateTag) =>
 		({ name, kind }) =>
 			name === 'brnPopoverContent' && (kind === 'star' || (tag.name === 'ng-template' && kind !== 'ref')),
 	);
+
+/** The tags of a text that do not stand in an HTML comment. An open mark in a string of TypeScript starts none. */
+export function outsideComments(text: string, tags: readonly TemplateTag[]): TemplateTag[] {
+	const comments = [...text.matchAll(/<!--[\s\S]*?-->/g)].map(({ 0: { length }, index }) => [index, index + length]);
+	return tags.filter((tag) => !comments.some(([start, end]) => start < tag.start && tag.start < end));
+}
 
 /**
  * The 1.x popover templates of a text that hold the brain content of another library, on their element or inside it,
@@ -120,8 +126,9 @@ export function ownPortalsIn(text: string, tags: readonly TemplateTag[]): Readon
 	const rangeOf = (tag: TemplateTag) => ({ tag, end: closeTagStart(text, tag) });
 	const holds = ({ tag, end }: { tag: TemplateTag; end: number }, inner: TemplateTag) =>
 		tag.start < inner.start && inner.start < end;
-	const templates = tags.filter(isPopoverTemplate).map(rangeOf);
-	const roots = tags.filter(isOwnRoot).map(rangeOf);
+	const written = outsideComments(text, tags);
+	const templates = written.filter(isPopoverTemplate).map(rangeOf);
+	const roots = written.filter(isOwnRoot).map(rangeOf);
 	const templateOf = (content: TemplateTag) => {
 		if (isPopoverTemplate(content)) return content;
 		const template = templates.filter((each) => holds(each, content)).at(-1)?.tag;
@@ -132,7 +139,7 @@ export function ownPortalsIn(text: string, tags: readonly TemplateTag[]): Readon
 		return isAround ? undefined : template;
 	};
 	const found = new Map<TemplateTag, string>();
-	for (const content of tags) {
+	for (const content of written) {
 		const name = OWN_PORTALS.find((each) => isOwnContent(content, each));
 		const template = name === undefined ? undefined : templateOf(content);
 		if (name !== undefined && template !== undefined && !isHelmContent(template, popover)) found.set(template, name);
