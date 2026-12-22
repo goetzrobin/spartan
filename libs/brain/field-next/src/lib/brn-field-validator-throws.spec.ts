@@ -31,7 +31,7 @@ async function renderForm(first: Validator, onError: () => void = () => undefine
 			<button type="submit">Submit</button>
 		</form>`,
 		{
-			imports: [BrnFieldImports],
+			imports: [...BrnFieldImports],
 			providers: [{ provide: ErrorHandler, useValue: { handleError } }],
 			componentProperties: {
 				first,
