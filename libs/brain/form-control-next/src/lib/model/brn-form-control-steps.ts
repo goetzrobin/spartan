@@ -104,7 +104,8 @@ function configuring<Value, Cause, Change, Touch>(
 			const change = brnSettingsAfter(state, event, context);
 			if (change === null) return brnValueKept(stay(state));
 			const next = { ...state, ...change };
-			return brnValueWritten(moved({ ...next, initialValue: next.value }));
+			const step = moved<Value, Cause, Change, Touch>({ ...next, initialValue: next.value });
+			return 'value' in change ? brnValueWritten(step) : brnValueKept(step);
 		}
 	}
 }
@@ -113,21 +114,22 @@ function settingsChanged<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 	event: Event<Value, Cause, Change, Touch>,
 	context: BrnFormControlContext<Value>,
-): Step<Value, Cause, Change, Touch> {
+): Sourced<Value, Cause, Change, Touch> {
 	const change = brnSettingsAfter(state, event, context);
-	if (change === null) return stay(state);
+	if (change === null) return brnValueKept(stay(state));
+	const sourced = 'value' in change ? brnValueWritten : brnValueKept;
 	const next: Ready<Value, Cause, Change, Touch> = { ...state, ...change };
 	const now = brnSettingsDisabled(next);
-	if (brnSettingsDisabled(state) === now) return moved(next);
+	if (brnSettingsDisabled(state) === now) return sourced(moved(next));
 	const settled: Ready<Value, Cause, Change, Touch> = now ? { ...next, focus: { kind: 'blurred' } } : next;
 	const unfocused: readonly BrnFormControlCommand<Value, Cause, Change, Touch>[] =
 		now && state.focus.kind === 'focused' ? [{ type: 'report-field-unfocused' }] : [];
 	switch (settled.label.kind) {
 		case 'none': {
-			return moved(settled, unfocused);
+			return sourced(moved(settled, unfocused));
 		}
 		case 'marked': {
-			return moved(settled, [...unfocused, { type: 'mark-label', id: settled.label.id, disabled: now }]);
+			return sourced(moved(settled, [...unfocused, { type: 'mark-label', id: settled.label.id, disabled: now }]));
 		}
 	}
 }
@@ -188,7 +190,7 @@ function ready<Value, Cause, Change, Touch>(
 		case 'readonly-input-changed':
 		case 'form-change-registered':
 		case 'form-touch-registered': {
-			return brnValueWritten(settingsChanged(state, event, context));
+			return settingsChanged(state, event, context);
 		}
 		case 'default-value-input-changed':
 		case 'initialised': {
