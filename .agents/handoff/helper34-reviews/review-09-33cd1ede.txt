@@ -1,0 +1,54 @@
+explicit-state: pass
+
+Reviewed d066b749..33cd1ede (one commit). I found nothing that must be fixed before the merge. All four intended changes do what the commit says for the adapters spartan ships.
+
+## Must fix before a merge
+None found.
+
+## Can be a follow-up
+
+**1. LOW: a page key that lands on a closed first or last date from the neighbouring month still searches outward, so focus does not move.**
+- Where: `libs/brain/calendar-next/src/lib/model/brn-calendar-keys.ts:44-54`
+- Confirmed by reading.
+- The inward search only happens when the adapter clamps the step back into the same month (`shiftedMonths`) or misses the target year (`shiftedYears`). If the clamped target is in the neighbouring month, or in the expected year, the function returns it unchanged. `brnCalendarResolve` then searches outward, finds nothing, and focus stays on the origin.
+- Sequence with the shipped Hijri adapter:
+  - Setup: `dateDisabled = { dayOfWeek: [5, 6] }`, focus on 1 Safar 1343, press PageUp.
+  - The target is exactly 1 Muharram 1343 (1924-08-01, a Friday). It is closed and the step is -1, so focus stays put.
+  - From 15 Muharram the same key now reaches 1924-08-03.
+- This Hijri case was the same before the commit, and it matches what a closed day exactly on `min` does with any adapter. It is not a regression.
+- Sequence with a custom adapter that begins inside a month and follows the new migration text:
+  - Setup: first date 15 Sept, closed; focus on 10 Oct, press PageUp.
+  - The adapter returns 15 Sept, and focus stays on 10 Oct.
+  - A plain `min` of 15 Sept would resolve inward to the next open day, so here the two do differ.
+- Shift+PageUp and Shift+PageDown behave the same way when the first or last date falls inside a year.
+- Fix: when `supported` is set and the target equals `supported.first` (step -1) or `supported.last` (step 1), return the day one step beyond it, as the new code already does. Alternatively, retry inward in `keyPressed` when the outward search finds nothing, which would also cover `min` and `max`. Add a test that starts in the neighbouring month.
+
+**2. LOW: months the adapter does not have are disabled, but they show the name of another month.**
+- Where: `model/brn-calendar-view-cells.ts:72-80` and `model/brn-calendar-views.ts:251-258`. The label comes from `libs/helm/calendar-next/src/lib/hlm-calendar.ts:114` and `hlm-calendar-caption-selects.ts:38`.
+- Confirmed by reading. Only a custom adapter whose range begins or ends inside a year is affected. The Hijri range covers whole years, and the other shipped adapters have no limit.
+- A missing month keeps the clamped `date`, and helm prints `monthName(cell.date)`. With the test's 15 to 20 Sept adapter, the month view shows twelve buttons that all read "Sep", eleven of them disabled. The month select has the same twelve labels.
+- The missing cells also share one `data-brn-calendar-cell` key. That is harmless, because the `focus-cell` command skips disabled buttons.
+- Fix: leave missing months out of the cells and options, or give the entry an explicit "missing" kind so helm can label it by `value`. If entries are left out, `withTabStop` can no longer use the month number as an index.
+
+**3. LOW: a held Space with a modifier on a day changed, and no test covers it.**
+- Where: `model/brn-calendar-day-steps.ts:173`
+- The missing test is confirmed. I do not suspect a wrong pick.
+- Repeats of Shift+Space on a day are now prevented, while the first keydown is not. On a month or year cell, Space repeats are deliberately left alone (`brn-calendar-view-steps.ts:121`). The new columns and DOM tests only use Enter with Shift.
+- I expect one pick on release, because the button is already active from the first keydown. That depends on the browser, and jsdom cannot show it.
+- Fix: add a `key-pressed/space-held-with-shift` column and one browser check that holding and releasing Shift+Space picks exactly once.
+
+## Checklist
+1. Stored state outside the model: none found. `repeat` is read from the DOM event and passed on as event data.
+2. Re-derived modes: none found. The new conditions read the event, not a mode built from several state fields.
+3. Untrue events: none found.
+4. Intercepted outputs: none found. `brn-calendar-asking.ts:158` now passes on the commands of an ignored step. The only non-empty case it can receive is the held-key `prevent-default`.
+5. Undecided pairs: none found. There is no new state kind or event type, and the two new columns have an entry in every state's table.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. `tools/ratchet/baseline.json` is unchanged, and the diff has no new disables, allowlist entries or weakened checks. The six changed `space-held` table rows match the intended change: Space on a cell presses on release.
+
+## What I did not check
+- I ran nothing: no tests, type check, lint, ratchet, build or browser. The claims about the tests come from reading them.
+- I did not check real browser behaviour of held keys, including how Firefox and Safari treat a prevented repeat of Space.
+- I did not check what a held Enter does after a date picker closes and focus returns to its trigger. That is outside this diff.
+- I read the non-test files the diff touches in full, plus the availability, place, runner and Hijri adapter code they depend on. I did not open the parity trace files beyond a text search.
+- I left out the three items you listed as already known.

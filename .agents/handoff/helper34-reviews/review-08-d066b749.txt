@@ -1,0 +1,73 @@
+explicit-state: changes needed
+
+Reviewed round4c.diff at d066b749. Nothing was run; every finding comes from reading code. The one step taken from platform knowledge is that a keydown for Enter that is not prevented clicks the focused button, and does so again on each repeat.
+
+## Must fix before a merge
+
+**1. A held Enter picks a day while a month request is open (regression).** Checklist 5 (wrong table rows). Blocker.
+- **Where:** `libs/brain/calendar-next/src/lib/model/brn-calendar-asking.ts:155-159`.
+- **Cause:** `pending()` turns every ignored day step into `brnCalendarIgnored(state)`, which drops its commands. The new held-key branch (`brn-calendar-day-steps.ts:177`) returns `ignored` plus `prevent-default`, so all five `*-asking` states lose the `prevent-default`. The old guard in `brn-calendar-day.ts` prevented it in every state.
+- **Sequence:**
+  1. `[month]` is held at May, and the owner refuses the change or answers late.
+  2. The user opens the month view, focuses June and holds Enter.
+  3. The first keydown clicks the cell, giving `arriving-asking`. Focus goes to the May day, giving `active-asking`.
+  4. The next repeat lands on that May day and is ignored without `prevent-default`. The browser clicks, `day-pressed` runs, and a May day nobody chose is selected (or an already selected one is cleared).
+  - The same happens with Enter held on an outside day under a held month. That gives `moving-asking` and focus on the May day (row `key-pressed/enter-on-a-day-beyond-month-held`).
+- **The tables record the fault as correct:** `brn-calendar-table-extend.test.ts:302-303, 362-363, 422-423, 482-483` and `brn-calendar-table-beyond-asking.test.ts:344-345` all expect `[]`.
+- **Confidence:** model path confirmed; native click from platform knowledge.
+- **Fix:** in `pending`, return `{ state, commands: step.commands, result: 'ignored' }`. Correct those ten rows to `prevent-default`, and add a DOM test with `[month]` held that expects `defaultPrevented`.
+
+**2. Held Shift+Enter (or Ctrl, Alt, Meta) picks again on every repeat (regression for days).** Blocker.
+- **Where:** `brn-calendar-day-steps.ts:176-177`. The repeat check sits inside `event.modifiers.length === 0`. The old guard did not look at modifiers.
+- **Sequence:** focus a day and hold Shift+Enter. `brnCalendarKeyMove` returns null, the step is ignored with no commands, and each repeat clicks. A single date toggles on and off; a range keeps changing.
+- **Cells:** `brn-calendar-view-steps.ts:119` returns on modifiers before its repeat check at line 121. A held Shift+Enter therefore goes from a year cell to a month cell to a day. Cells had no guard before, so there it is an incomplete new rule, not a regression.
+- **Confidence:** model path confirmed; that browsers also click on Enter with a modifier is platform knowledge (surest for Shift).
+- **Fix:** in both functions, test `repeat && (Enter or Space)` before looking at modifiers. Add `enter-held-with-shift` columns for `key-pressed` and `cell-key-pressed`.
+
+**3. The new migration step tells people to write an adapter that breaks the grid.** Wrong migration row.
+- **Where:** `libs/cli/src/generators/healthcheck/migrations/calendar-1x.json:137`, and its generated copy in `apps/app/.../(ui)/migrating-to-2.data.ts`. It says `add` and `subtract` must "return the nearest supported day" for a date outside the limits.
+- **Why it is wrong:** the grid needs real days beyond the limits.
+  - `brnCalendarWeekStart`, `brnCalendarWeekEnd` and `brnCalendarWeeks` (`brn-calendar-views.ts:62-80`) step by days past both ends, and `brnCalendarDayKey` has a `beyond-` key for those days.
+  - Spartan's own Hijri adapter does not clamp day steps: `calendar-system-date-adapter.ts`, `_shift`, returns `civil.add(date, { days })`.
+- **Sequence:** an agent follows the step for a calendar that runs 15 to 20 August.
+  - `weekStart(first)` clamps to 15 August, a Friday, which then sits in the first weekday column.
+  - At the end, `start + 7` clamps to `last`. `compare(start, last) <= 0` stays true, so the loop runs to `WEEKS_LIMIT` and adds rows made only of 20 August, with duplicate day keys.
+- **Confidence:** confirmed by reading.
+- **Fix:** say that none of these methods may throw; that steps of days go on past the limits; and that only steps of months and years, `set`, `startOfMonth` and `endOfMonth` return the nearest supported day. Regenerate the docs data.
+
+## Can be a follow-up
+
+**4. Page keys at the end of a limited calendar do not behave "as at a min and a max" when the end date is closed.** Should fix.
+- **Where:** `brn-calendar-keys.ts:44-54`.
+- **Cause:** the target becomes exactly `supported.first`, still with `step: -1`. If that day is disabled, `brnCalendarFindEnabled` steps outward, hits the limit and returns null, so focus stays. With a real `min`, the target lies before it, and `brnCalendarResolve` searches inward.
+- **Sequence:** Hijri adapter, Fridays and Saturdays disabled. 1 August 1924, the first date, is a Friday. PageUp from mid-month does nothing; with `min` on that date it goes to Sunday 3 August. The last date with PageDown and the Shift variants have the same shape.
+- **Confidence:** confirmed by reading. Not a regression, since the key did nothing here before either.
+- **Fix:** when the target is replaced by an end, also search inward (`step` 1 at the first date, -1 at the last). Extend the test at `brn-calendar-supported-dates.spec.ts:113` with a disabled end; it checks only `target`, never where focus lands.
+
+**5. The month view and month select repeat a month when the limits end inside a year.** Should fix; it matters only for adapters of an app's own.
+- **Where:** `brnCalendarMonthCells` (`brn-calendar-view-cells.ts:71-79`) and `brnCalendarMonthOptions` (`brn-calendar-views.ts`).
+- **Sequence:** the last date is 20 August and `set` returns the nearest supported day, as finding 3's step asks. September to December then all become August cells: enabled, with the same key, and each marked `selected` and `today`. The year cells guard against this with `getYear(date) !== value`; the month cells do not.
+- **Confidence:** confirmed by reading. Spartan's own limited adapter (Hijri) covers whole years, so it is not affected.
+- **Fix:** disable an entry, and do not mark it, when `dates.getMonth(date) !== value`.
+
+**6. No DOM test covers `repeat` on month and year cells.** Should fix.
+- **Where:** `brn-calendar-view.ts:12`. Replacing `event.repeat` with `false` would fail no test: the tables build their own events, and the only DOM test with `repeat: true` in the calendar specs presses days (`brn-calendar-supported-dates.spec.ts:204-214`).
+- **Fix:** press a month cell and a year cell with `{ repeat: true }`, and expect `defaultPrevented` and an unchanged view.
+
+**7. `fixedWeeks` with the new first row has no test.** Note.
+- **Where:** `brn-calendar-views.ts:62-75`. When the first supported date is mid-month, the grid starts later and still fills six rows, so it runs further into the next month. This looks intended but nothing pins it.
+
+## Checklist
+1. Stored state outside the model: none found. `_reach` in the date picker store is a `computed`.
+2. Re-derived modes: none found.
+3. Untrue events: none found. `repeat` is read from the DOM event that is sent.
+4. Intercepted outputs: none found.
+5. Undecided pairs: wrong rows (finding 1) and missing held-with-modifier columns (finding 2). No new `default:` branch or optional state field.
+6. Coordination outside a model: none found.
+7. Ratchet: this diff changes no baseline, allowlist or lint disable. The edits to existing assertions add `repeat: false` or tighten them; none is weakened.
+
+## Not checked
+- No tests, type check, lint, ratchet or browser were run.
+- I sampled the transition tables, concentrating on the held-key rows, and did not recompute every value.
+- I did not review the rest of the merge from `origin/main`, helm styling or the trace file.
+- I did not check how each browser treats a held Space on month and year cells, where the first keydown is not prevented but the repeats are. I expect the click on key-up to survive, but that needs a real-browser check.
