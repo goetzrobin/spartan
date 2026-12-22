@@ -39,11 +39,13 @@ const CONVERTED: [string, string, string][] = [
 		'<hlm-select><hlm-select-trigger><ng-icon name="x" /></hlm-select-trigger></hlm-select>',
 		`<hlm-select><button hlmSelectTrigger><ng-icon name="x" />${ICON}</button></hlm-select>`,
 	],
+	[
+		'a placeholder with markup, where the finding puts it',
+		'<hlm-select><hlm-select-trigger><hlm-select-value #selected="hlmSelectValue">@if (selected.value() !== null) { {{ selected.value() }} } @else { <ng-icon name="x" /> Pick }</hlm-select-value></hlm-select-trigger></hlm-select>',
+		`<hlm-select><button hlmSelectTrigger><hlm-select-value #selected="hlmSelectValue">@if (selected.value() !== null) { {{ selected.value() }} } @else { <ng-icon name="x" /> Pick }</hlm-select-value>${ICON}</button></hlm-select>`,
+	],
 ];
 
-/** What the finding says about a placeholder with markup, in a select that then converts. */
-const PLACEHOLDER_WITH_MARKUP =
-	'<hlm-select><hlm-select-trigger><hlm-select-value #selected="hlmSelectValue">@if (selected.value() !== null) { {{ selected.value() }} } @else { <ng-icon name="x" /> Pick }</hlm-select-value></hlm-select-trigger></hlm-select>';
 /** What the finding says about names of 1.x that give no error. */
 const NAMES_WITHOUT_ERROR =
 	'<hlm-select state="open" closeOnOutsidePointerEvents="false" (stateChanged)="go()" (closed)="go()"><button hlmSelectTrigger><ng-template hlmSelectValueTemplate let-v>{{ v }}</ng-template><span hlmSelectValue></span><span hlmSelectPlaceholder>Pick</span></button></hlm-select>';
@@ -234,11 +236,8 @@ describe('Brain Select, for the select of 2.0', () => {
 			);
 		};
 		try {
-			const converted = [...CONVERTED.map(([, before]) => before), PLACEHOLDER_WITH_MARKUP].map(
-				(before) => convertSelectTemplates('a.html', before, OF_2) ?? '',
-			);
 			// each call builds a program of some seconds, so all templates without an error share one
-			expect(compile([...converted, NAMES_WITHOUT_ERROR])).toEqual([]);
+			expect(compile([...CONVERTED.map(([, , after]) => after), NAMES_WITHOUT_ERROR])).toEqual([]);
 			// not any message: an import the template does not use gives one too
 			expect(compile([CONVERTED[1][1]])).toContainEqual(
 				expect.stringContaining("'hlm-select-trigger' is not a known element"),
