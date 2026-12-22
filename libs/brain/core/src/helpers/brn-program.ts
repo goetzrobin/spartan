@@ -32,7 +32,7 @@ function throwAll(errors: readonly unknown[]): void {
 	if (errors.length === 1) throw errors[0];
 	throw new AggregateError(
 		errors,
-		`${errors.length} errors were thrown while one event was sent. A command that throws does not stop the commands after it. Fix: read each one in the errors property.`,
+		`${errors.length} errors were thrown while a program handled one event. An error stops the commands behind it in the same step, not the events that wait. Fix: read each error in the \`errors\` property.`,
 	);
 }
 
@@ -44,23 +44,21 @@ export function brnProgram<State, Event, Command, Result>(
 	const step = (event: Event, errors: unknown[]): Result => {
 		const next = definition.update(untracked(cell).state, event);
 		cell.update((current) => ({ ...current, state: next.state }));
-		for (const command of next.commands) {
-			try {
-				definition.run(command);
-			} catch (error) {
-				errors.push(error);
-			}
+		try {
+			for (const command of next.commands) definition.run(command);
+		} catch (error) {
+			errors.push(error);
 		}
 		return next.result;
 	};
 	const stepQueued = (errors: unknown[]): void => {
-		try {
-			for (let queued = queue[0]; queued !== undefined && !untracked(cell).disposed; queued = queue[0]) {
+		for (let queued = queue[0]; queued !== undefined && !untracked(cell).disposed; queued = queue[0]) {
+			try {
 				step(queued, errors);
-				queue.shift();
+			} catch (error) {
+				errors.push(error);
 			}
-		} catch (error) {
-			errors.push(error);
+			queue.shift();
 		}
 	};
 	return {
