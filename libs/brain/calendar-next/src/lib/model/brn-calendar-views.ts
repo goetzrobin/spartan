@@ -13,6 +13,7 @@ import {
 	BRN_CALENDAR_DAYS_PER_WEEK,
 	brnCalendarCompareMonths,
 	brnCalendarDayKey,
+	brnCalendarInYear,
 	brnCalendarMonthEnd,
 	brnCalendarMonthStart,
 	brnCalendarSameDay,
@@ -257,7 +258,7 @@ export function brnCalendarYearOptions<D>(
 	const to = Math.max(endYear, current);
 	return Array.from({ length: to - from + 1 }, (_, index) => {
 		const value = from + index;
-		const month = brnCalendarMonthStart(dates, dates.set(first, { year: value }));
+		const month = brnCalendarInYear(dates, first, value);
 		return { value, month, selected: value === current, disabled: brnCalendarYearOutOfRange(context, month) };
 	});
 }

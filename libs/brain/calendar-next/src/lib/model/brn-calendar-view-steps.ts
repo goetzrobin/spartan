@@ -1,5 +1,5 @@
 import { brnCalendarNearestEnabledInMonth, type BrnCalendarSearchStep } from './brn-calendar-availability';
-import { brnCalendarMonthStart, brnCalendarShiftYearStart } from './brn-calendar-dates';
+import { brnCalendarInYear, brnCalendarMonthStart, brnCalendarShiftYearStart } from './brn-calendar-dates';
 import { brnCalendarMoved } from './brn-calendar-focusing';
 import type {
 	BrnCalendarCommand,
@@ -72,7 +72,7 @@ export function brnCalendarViewStepTarget<D>(
 		}
 		case 'years': {
 			const page = brnCalendarYearPage(context, state.cursor);
-			const edge = dates.set(state.cursor, { year: step < 0 ? page.start - 1 : page.end + 1 });
+			const edge = brnCalendarInYear(dates, state.cursor, step < 0 ? page.start - 1 : page.end + 1);
 			return brnCalendarYearOutOfRange(context, edge)
 				? null
 				: brnCalendarShiftYearStart(dates, state.cursor, step * BRN_CALENDAR_YEARS_PER_PAGE);
@@ -191,7 +191,7 @@ function yearCellPressed<D, Cause>(
 		case 'years':
 		case 'years-moving': {
 			if (brnCalendarYearOutOfRange(context, year)) return brnCalendarIgnored(state);
-			const cursor = brnCalendarMonthStart(dates, dates.set(state.cursor, { year: dates.getYear(year) }));
+			const cursor = brnCalendarInYear(dates, state.cursor, dates.getYear(year));
 			const months = settled<D>({ kind: 'months', focused: state.focused, month: state.month, cursor }, context);
 			return { state: months, commands: focusingCell<D, Cause>(months, context), result: 'accepted' };
 		}

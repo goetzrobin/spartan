@@ -66,6 +66,10 @@ export function brnCalendarShiftYearStart<D>(dates: BrnCalendarDates<D>, date: D
 	return dates.startOfDay(years < 0 ? dates.subtract(start, { years: -years }) : dates.add(start, { years }));
 }
 
+export function brnCalendarInYear<D>(dates: BrnCalendarDates<D>, date: D, year: number): D {
+	return brnCalendarShiftYearStart(dates, date, year - dates.getYear(date));
+}
+
 export function brnCalendarDayInMonth<D>(dates: BrnCalendarDates<D>, month: D, day: number): D {
 	const start = brnCalendarMonthStart(dates, month);
 	const last = dates.getDate(dates.endOfMonth(start));

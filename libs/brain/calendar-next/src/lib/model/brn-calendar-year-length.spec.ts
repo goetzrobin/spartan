@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { BrnCalendarDates, BrnCalendarDuration } from './brn-calendar-dates';
 import { brnCalendarKeyMove } from './brn-calendar-keys';
+import { nextBrnCalendarState } from './brn-calendar-steps';
 import { calendarContext } from './brn-calendar-table-fixture.test';
-import { brnCalendarMonthCells } from './brn-calendar-view-cells';
+import { brnCalendarMonthCells, brnCalendarYearCells } from './brn-calendar-view-cells';
 import { brnCalendarViewKeyTarget } from './brn-calendar-view-keys';
 import { brnCalendarViewStepTarget } from './brn-calendar-view-steps';
-import { brnCalendarMonthOptions } from './brn-calendar-views';
+import { brnCalendarMonthOptions, brnCalendarYearOptions } from './brn-calendar-views';
 
 const MONTH = 28;
 const PAIR = 25 * MONTH;
@@ -114,5 +115,34 @@ describe('a calendar whose years do not all have 12 months', () => {
 		expect(told(brnCalendarViewStepTarget(months(at(101, 3)), context, -1))).toEqual({ year: 100, month: 3, day: 1 });
 		expect(told(brnCalendarViewStepTarget(years(at(101, 3)), context, 1))).toEqual({ year: 113, month: 3, day: 1 });
 		expect(told(brnCalendarViewStepTarget(years(at(101, 3)), context, -1))).toEqual({ year: 89, month: 3, day: 1 });
+	});
+
+	it('stays in the picked year from a month that year does not have', () => {
+		const options = brnCalendarYearOptions(context, at(101, 13), { before: 1, after: 1 });
+		expect(options.map(({ value, month }) => [value, partsOf(month).year])).toEqual([
+			[100, 100],
+			[101, 101],
+			[102, 102],
+		]);
+		const cells = brnCalendarYearCells(context, at(101, 13), at(101, 13));
+		expect(cells.map(({ date }) => partsOf(date).year)).toEqual(cells.map(({ value }) => value));
+		const picked = nextBrnCalendarState<Date, string>(
+			{ kind: 'resting', focused: at(101, 13, 10), month: at(101, 13) },
+			{ type: 'year-picked', year: 102, position: 0 },
+			context,
+		);
+		expect(picked.state).toEqual({ kind: 'resting', focused: at(102, 12, 10), month: at(102, 12) });
+		const pressed = nextBrnCalendarState<Date, string>(
+			years(at(101, 13)),
+			{ type: 'year-cell-pressed', year: at(102, 1) },
+			context,
+		);
+		expect(pressed.state).toMatchObject({ kind: 'months', cursor: at(102, 12) });
+	});
+
+	it('goes to the first and the last year of the page with Home and End, from a month those years do not have', () => {
+		const target = (key: string) => told(brnCalendarViewKeyTarget(years(at(101, 13)), context, key, 'ltr'));
+		expect(target('Home')).toEqual({ year: 96, month: 12, day: 1 });
+		expect(target('End')).toEqual({ year: 107, month: 13, day: 1 });
 	});
 });

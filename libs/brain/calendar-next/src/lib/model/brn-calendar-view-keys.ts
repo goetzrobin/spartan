@@ -1,5 +1,10 @@
 import type { BrnTextDirection } from '@spartan-ng/brain/core';
-import { brnCalendarMonthStart, brnCalendarShiftMonthStart, brnCalendarShiftYearStart } from './brn-calendar-dates';
+import {
+	brnCalendarInYear,
+	brnCalendarMonthStart,
+	brnCalendarShiftMonthStart,
+	brnCalendarShiftYearStart,
+} from './brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarSettledPickingState } from './brn-calendar-model';
 import { BRN_CALENDAR_VIEW_COLUMNS, BRN_CALENDAR_YEARS_PER_PAGE, brnCalendarYearPage } from './brn-calendar-view-cells';
 
@@ -33,7 +38,7 @@ function edgeOf<D>(state: BrnCalendarSettledPickingState<D>, context: BrnCalenda
 		}
 		case 'years': {
 			const page = brnCalendarYearPage(context, state.cursor);
-			return dates.set(state.cursor, { year: last ? page.end : page.start });
+			return brnCalendarInYear(dates, state.cursor, last ? page.end : page.start);
 		}
 	}
 }

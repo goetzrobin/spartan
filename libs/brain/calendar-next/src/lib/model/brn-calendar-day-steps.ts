@@ -1,5 +1,5 @@
 import { brnCalendarResolve } from './brn-calendar-availability';
-import { brnCalendarSameDay } from './brn-calendar-dates';
+import { brnCalendarInYear, brnCalendarSameDay } from './brn-calendar-dates';
 import { brnCalendarDayFocused, brnCalendarDayFocusMissed, brnCalendarDaysBlurred } from './brn-calendar-day-focus';
 import {
 	brnCalendarFocusing,
@@ -248,7 +248,9 @@ export function brnCalendarDaysStep<D, Cause>(
 			);
 		}
 		case 'year-picked': {
-			return brnCalendarMonthPicked(state, context, event.position, (shown) => dates.set(shown, { year: event.year }));
+			return brnCalendarMonthPicked(state, context, event.position, (shown) =>
+				brnCalendarInYear(dates, shown, event.year),
+			);
 		}
 		case 'view-opened': {
 			return brnCalendarViewOpened(state, context, event.view);

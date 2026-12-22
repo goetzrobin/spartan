@@ -182,7 +182,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly prevClick = output<D>();
 
 	public readonly settings = injectBrnCalendarSettings({
-		mode: () => this.modeInput() ?? this._owner?.mode(),
+		mode: () => this._owner?.mode() ?? this.modeInput(),
 		weekStartsOn: this.weekStartsOnInput,
 		firstWeekContainsDate: this.firstWeekContainsDateInput,
 		ISOWeek: this.isoWeekInput,
