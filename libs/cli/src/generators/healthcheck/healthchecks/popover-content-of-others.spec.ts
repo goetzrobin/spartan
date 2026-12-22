@@ -102,6 +102,21 @@ describe.each(['Combobox', 'Autocomplete'])('the popover template of a 1.x brain
 		expect(await fix()).toContain(`template: '<div brnPopoverPopup *brnPopoverPortal>${inner}</div>'`);
 	});
 
+	it.each([
+		`<hlm-${name.toLowerCase()}-multiple><b ${content}></b></hlm-${name.toLowerCase()}-multiple>`,
+		`<div hlm${name}Search><b ${content}></b></div>`,
+	])('knows the root of %s', async (inner) => {
+		tree.write(PAGE, page('BrnPopoverContent', `<div *brnPopoverContent>${inner}</div>`));
+
+		expect(await fix()).toContain(`<div brnPopoverPopup *brnPopoverPortal>${inner}</div>`);
+	});
+
+	it('takes a root on the popover template itself for a whole one', async () => {
+		tree.write(PAGE, page('BrnPopoverContent', `<div brn${name} *brnPopoverContent><b ${content}></b></div>`));
+
+		expect(await fix()).toContain(`<div brn${name} brnPopoverPopup *brnPopoverPortal><b ${content}></b></div>`);
+	});
+
 	it('is one for a person inside its own root, and beside a popover before it', async () => {
 		const root = `<div brnPopover brn${name}><ng-template brnPopoverContent><b ${content}></b></ng-template></div>`;
 		const html = `import { BrnPopoverContent } from '@spartan-ng/brain/popover';\n@Component({ imports: [BrnPopoverContent], template: '${root}' })\nexport class Page {}\n`;

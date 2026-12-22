@@ -98,7 +98,7 @@ const OWN_PORTALS = ['Combobox', 'Autocomplete'];
 const isOwnContent = (tag: TemplateTag, name: string) =>
 	tag.attributes.some((attribute) => attribute.name === `brn${name}Content` && attribute.kind !== 'ref');
 
-const OWN_ROOT = /^(?:brn|hlm)-?(?:combobox|autocomplete)(?:-?multiple)?$/i;
+const OWN_ROOT = /^(?:brn|hlm)-?(?:combobox|autocomplete)(?:-?(?:multiple|search))?$/i;
 const isOwnRoot = (tag: TemplateTag) =>
 	OWN_ROOT.test(tag.name) || tag.attributes.some(({ name, kind }) => kind !== 'ref' && OWN_ROOT.test(name));
 
@@ -126,7 +126,7 @@ export function ownPortalsIn(text: string, tags: readonly TemplateTag[]): Readon
 		const template = templates.filter((each) => holds(each, content)).at(-1)?.tag;
 		// a popover around a whole combobox is a popover
 		const isAround = roots.some(
-			(root) => template !== undefined && template.start < root.tag.start && holds(root, content),
+			(root) => template !== undefined && template.start <= root.tag.start && holds(root, content),
 		);
 		return isAround ? undefined : template;
 	};
