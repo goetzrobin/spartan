@@ -87,8 +87,7 @@ export const SUBMIT_ROWS: Record<
 		'popup-opened/auto': 'same | - | -',
 		'popup-closed': 'closing "a" [a*@0/keyboard b d] submits="Apple" | - | -',
 		'popup-hidden': 'same | - | -',
-		'inline-changed/on':
-			'inline "a" [a*@0/keyboard b d] submits="Apple" keyboard unfocused clicking=a | - | close none',
+		'inline-changed/on': 'inline "a" [a*@0/keyboard b d] submits="Apple" keyboard unfocused clicking=a | - | -',
 		'inline-changed/off': 'same | - | -',
 		'submit-rendered': 'same | - | -',
 		'input-focused': 'open "a" [a*@0/keyboard b d] submits="Apple" focused keyboard clicking=a | - | -',
@@ -181,7 +180,7 @@ export const SUBMIT_ROWS: Record<
 		'popup-opened/auto': 'open "a" [a b d] submits="Cherry" pointer | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "a" [a b d] submits="Cherry" | - | -',
-		'inline-changed/on': 'inline "a" [a b d] submits="Cherry" pointer unfocused | - | close none',
+		'inline-changed/on': 'inline "a" [a b d] submits="Cherry" pointer unfocused | - | -',
 		'inline-changed/off': 'same | - | -',
 		'submit-rendered': 'same | - | -',
 		'input-focused': 'closing "a" [a b d] submits="Cherry" focused | - | -',

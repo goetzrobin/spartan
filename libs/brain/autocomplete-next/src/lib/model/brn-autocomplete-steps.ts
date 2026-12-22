@@ -5,7 +5,8 @@ import {
 	brnAutocompleteHiddenInputAutofilled,
 	brnAutocompleteHiddenInputFocused,
 } from './brn-autocomplete-hidden-input';
-import { brnAutocompleteInlineEntered, brnAutocompleteInlineNext } from './brn-autocomplete-inline';
+import { brnAutocompleteInlineNext } from './brn-autocomplete-inline';
+import { brnAutocompleteInlineEntered } from './brn-autocomplete-inline-switch';
 import {
 	brnAutocompleteComposing,
 	brnAutocompleteInputEdited,

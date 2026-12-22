@@ -1,37 +1,30 @@
-import { BRN_LIST_NO_HIGHLIGHT, brnListHighlightCommands } from '@spartan-ng/brain/core/pure';
 import {
 	brnAutocompleteFocusOf,
 	brnAutocompleteInlineArmed,
 	brnAutocompleteInlineFocused,
-	brnAutocompleteInlineFocusFrom,
 } from './brn-autocomplete-focus';
 import {
 	brnAutocompleteHiddenInputAutofilled,
 	brnAutocompleteHiddenInputFocused,
 } from './brn-autocomplete-hidden-input';
+import { BRN_AUTOCOMPLETE_INLINE_POPUP_CLOSED, brnAutocompleteInlineLeft } from './brn-autocomplete-inline-switch';
 import {
-	BRN_AUTOCOMPLETE_NOT_CLICKING,
 	BRN_AUTOCOMPLETE_OPENING_SETTLED,
-	BRN_AUTOCOMPLETE_REINDEX_SETTLED,
 	brnAutocompleteBaseOf,
-	brnAutocompleteRequesting,
 	brnAutocompleteStepped,
 	type BrnAutocompleteCommand,
 	type BrnAutocompleteContext,
 	type BrnAutocompleteEvent,
 	type BrnAutocompleteInline,
-	type BrnAutocompleteLive,
 	type BrnAutocompleteOpen,
 	type BrnAutocompletePressRequest,
 	type BrnAutocompleteResult,
 	type BrnAutocompleteState,
 	type BrnAutocompleteStep,
 } from './brn-autocomplete-model';
-import { brnAutocompleteReindexFlushed } from './brn-autocomplete-reindex';
 
 type Inline<Key, Value, Cause> = BrnAutocompleteInline<Key, Value, Cause>;
 type Open<Key, Value, Cause> = BrnAutocompleteOpen<Key, Value, Cause>;
-type Live<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause>;
 type Event<Key, Value, Cause> = BrnAutocompleteEvent<Key, Value, Cause>;
 type Context<Key, Value> = BrnAutocompleteContext<Key, Value>;
 
@@ -102,6 +95,7 @@ function backInline<Key, Value, Cause>(
 			const open = step.state;
 			const state: Inline<Key, Value, Cause> = {
 				kind: 'inline',
+				popup: before.popup,
 				...brnAutocompleteBaseOf(open),
 				inputPlacement: before.inputPlacement,
 				highlight: open.highlight,
@@ -131,23 +125,6 @@ function delegated<Key, Value, Cause>(
 	return backInline(armed, open(asOpen(armed), event, context));
 }
 
-function leftInline<Key, Value, Cause>(state: Inline<Key, Value, Cause>): BrnAutocompleteInlineStep<Key, Value, Cause> {
-	return inlineStepped<Key, Value, Cause>(
-		{
-			kind: 'closed',
-			...brnAutocompleteBaseOf(state),
-			focus: brnAutocompleteFocusOf(state.focus),
-			typing: 'idle',
-			completion: '',
-			opening: 'none',
-		},
-		[
-			...brnAutocompleteReindexFlushed<Key, Cause>(state.reindex, state.highlight),
-			...brnListHighlightCommands(state.highlight, BRN_LIST_NO_HIGHLIGHT, 'none'),
-		],
-	);
-}
-
 function keyPressed<Key, Value, Cause>(
 	state: Inline<Key, Value, Cause>,
 	event: Extract<Event<Key, Value, Cause>, { readonly type: 'key-pressed' }>,
@@ -166,54 +143,6 @@ function keyPressed<Key, Value, Cause>(
 	return { ...step, commands: [...step.commands, clear] };
 }
 
-export function brnAutocompleteInlineEntered<Key, Value, Cause>(
-	state: Live<Key, Value, Cause>,
-	inline: boolean,
-): BrnAutocompleteStep<Key, Value, Cause> {
-	if (!inline) return brnAutocompleteStepped(state);
-	const entered = (
-		highlight: Inline<Key, Value, Cause>['highlight'],
-		carried: Pick<Inline<Key, Value, Cause>, 'modality' | 'pick'>,
-		commands: readonly BrnAutocompleteCommand<Key, Cause>[],
-	): BrnAutocompleteStep<Key, Value, Cause> =>
-		brnAutocompleteStepped<Key, Value, Cause>(
-			{
-				kind: 'inline',
-				...brnAutocompleteBaseOf(state),
-				highlight,
-				focus: brnAutocompleteInlineFocusFrom(state.focus),
-				modality: carried.modality,
-				pick: carried.pick,
-				reindex: BRN_AUTOCOMPLETE_REINDEX_SETTLED,
-			},
-			commands,
-		);
-	const fresh: Pick<Inline<Key, Value, Cause>, 'modality' | 'pick'> = {
-		modality: 'pointer',
-		pick: BRN_AUTOCOMPLETE_NOT_CLICKING,
-	};
-	const closing = (step: BrnAutocompleteStep<Key, Value, Cause>): BrnAutocompleteStep<Key, Value, Cause> =>
-		brnAutocompleteRequesting(step, { kind: 'close', reason: 'none' });
-	switch (state.kind) {
-		case 'closed': {
-			const step = entered(BRN_LIST_NO_HIGHLIGHT, fresh, []);
-			return state.opening === 'none' ? step : closing(step);
-		}
-		case 'open': {
-			return closing(
-				entered(
-					state.highlight,
-					{ modality: state.modality, pick: state.pick },
-					brnAutocompleteReindexFlushed<Key, Cause>(state.reindex, state.highlight),
-				),
-			);
-		}
-		case 'closing': {
-			return closing(entered(state.highlight, fresh, []));
-		}
-	}
-}
-
 export function brnAutocompleteInlineNext<Key, Value, Cause>(
 	state: Inline<Key, Value, Cause>,
 	event: Event<Key, Value, Cause>,
@@ -222,7 +151,9 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 ): BrnAutocompleteInlineStep<Key, Value, Cause> {
 	switch (event.type) {
 		case 'inline-changed': {
-			return event.inline ? inlineStepped(state) : leftInline(state);
+			if (event.inline) return inlineStepped(state);
+			const left = brnAutocompleteInlineLeft(state, context);
+			return inlineStepped(left.state, left.commands);
 		}
 		case 'hidden-input-autofilled': {
 			const step = brnAutocompleteHiddenInputAutofilled(state, event.value, event.cause, context);
@@ -245,10 +176,14 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 		case 'key-pressed': {
 			return keyPressed(state, event, context, open);
 		}
-		case 'popup-opened':
+		case 'popup-opened': {
+			return inlineStepped({ ...state, popup: { kind: 'open', modality: event.modality } });
+		}
 		case 'popup-closed':
 		case 'popup-hidden': {
-			return inlineStepped(state);
+			return inlineStepped(
+				state.popup.kind === 'closed' ? state : { ...state, popup: BRN_AUTOCOMPLETE_INLINE_POPUP_CLOSED },
+			);
 		}
 		case 'destroyed': {
 			return inlineStepped({ kind: 'destroyed' });

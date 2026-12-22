@@ -64,6 +64,7 @@ const EXTRA_ROWS = [
 	'inline/awaiting-render',
 	'inline/hovered',
 	'inline/typing',
+	'inline/popup-open',
 	'inline/queried',
 	'inline/picking',
 	'inline/requeried',

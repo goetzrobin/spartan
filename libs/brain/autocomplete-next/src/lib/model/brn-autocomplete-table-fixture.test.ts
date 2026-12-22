@@ -44,6 +44,7 @@ export type Row =
 	| 'inline/awaiting-render'
 	| 'inline/hovered'
 	| 'inline/typing'
+	| 'inline/popup-open'
 	| 'inline/queried'
 	| 'inline/picking'
 	| 'inline/requeried'
@@ -202,6 +203,7 @@ export const starts: Record<Row, State> = {
 		{ type: 'input-edited', value: 'an', typed: true, composing: false, cause: 'input' },
 	]),
 	'inline/queried': queriedInline,
+	'inline/popup-open': after(focusedInline, [{ type: 'popup-opened', modality: 'keyboard' }]),
 	'inline/queried-unfocused': after(queriedInline, [{ type: 'input-blurred', to: 'page' }]),
 	'inline/picking': after(focusedInline, [press('ArrowDown'), press('Enter')]),
 	'inline/requeried': after(focusedInline, [press('ArrowDown'), { type: 'value-changed', value: 'ap' }]),
@@ -253,6 +255,7 @@ export function rowOf(state: State): Row {
 }
 
 function inlineRowOf(state: Extract<State, { readonly kind: 'inline' }>): Row {
+	if (state.popup.kind === 'open') return 'inline/popup-open';
 	if (state.pick.kind === 'clicking') return 'inline/picking';
 	if (state.reindex.kind === 'reordering') return 'inline/reordering';
 	if (state.reindex.kind === 'requeried') return 'inline/requeried';

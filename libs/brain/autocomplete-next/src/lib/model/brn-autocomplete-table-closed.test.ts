@@ -172,7 +172,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/arrow-opening', Record<Colum
 		'popup-opened/auto': 'open "a" [a b*@1/keyboard d] pointer | - | report b@1 keyboard, scroll b',
 		'popup-closed': 'closed "a" [a b d] | - | -',
 		'popup-hidden': 'closed "a" [a b d] | - | -',
-		'inline-changed/on': 'inline "a" [a b d] pointer unfocused | - | close none',
+		'inline-changed/on': 'inline "a" [a b d] pointer unfocused | - | -',
 		'inline-changed/off': 'same | - | -',
 		'submit-rendered': 'same | - | -',
 		'input-focused': 'closed "a" [a b d] focused opening=last | - | -',

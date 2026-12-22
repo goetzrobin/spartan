@@ -178,6 +178,7 @@ const ROW_CONTEXT: Record<Row, Partial<Context>> = {
 	'inline/awaiting-render': { submitOnItemClick: true },
 	'inline/hovered': {},
 	'inline/typing': {},
+	'inline/popup-open': {},
 	'inline/queried': { autoHighlight: 'when-filtered' },
 	'inline/queried-unfocused': { autoHighlight: 'when-filtered' },
 	'inline/picking': {},

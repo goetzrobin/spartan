@@ -16,9 +16,7 @@ import {
 	BRN_COMBOBOX_CONTAINS,
 	type BrnComboboxAutoHighlightInput,
 	type BrnComboboxFilter,
-	type BrnComboboxItemRef,
 	type BrnComboboxMatching,
-	type BrnComboboxPressRequest,
 	brnComboboxAutoHighlightInput,
 	brnComboboxAutoHighlightOf,
 } from '@spartan-ng/brain/combobox-next';
@@ -123,7 +121,17 @@ function brnAutocompleteOptions(): BrnAutocompleteOptions {
 		},
 		{
 			directive: BrnPopover,
-			inputs: ['open', 'defaultOpen', 'side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'keepMounted'],
+			inputs: [
+				'open',
+				'defaultOpen',
+				'suspended: inline',
+				'side',
+				'align',
+				'sideOffset',
+				'alignOffset',
+				'collisionPadding',
+				'keepMounted',
+			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 	],
@@ -159,25 +167,10 @@ export class BrnAutocomplete implements OnChanges, OnInit {
 		const matching = changes.filter ?? changes.limit ?? changes.locale;
 		if (matching?.firstChange === false) store.matchingChanged();
 		if (changes.mode?.firstChange === false) store.modeChanged();
-		if (changes.inline) this._inlineChanged(store.inlineChanged(this.inline()).request);
+		if (changes.inline) store.inlineChanged(this.inline());
 	}
 
 	ngOnInit(): void {
 		this._container.createComponent(BrnAutocompleteInputs, { injector: this._injector });
-	}
-
-	private _inlineChanged(request: BrnComboboxPressRequest<BrnComboboxItemRef, Event>): void {
-		switch (request.kind) {
-			case 'none':
-			case 'open':
-			case 'press-highlighted':
-			case 'item-press-close': {
-				return;
-			}
-			case 'close': {
-				if (request.reason !== 'item-press') this._popover.send({ type: 'owner-close', reason: request.reason }, null);
-				return;
-			}
-		}
 	}
 }

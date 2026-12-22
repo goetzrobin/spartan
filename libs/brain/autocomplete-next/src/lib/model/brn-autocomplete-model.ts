@@ -102,6 +102,9 @@ export type BrnAutocompleteOpening =
 
 export const BRN_AUTOCOMPLETE_OPENING_SETTLED: BrnAutocompleteOpening = { kind: 'settled' };
 
+export type BrnAutocompleteInlinePopup =
+	{ readonly kind: 'closed' } | { readonly kind: 'open'; readonly modality: BrnFilterModality };
+
 export type BrnAutocompleteState<Key, Value, Cause> =
 	| ({
 			readonly kind: 'closed';
@@ -124,6 +127,7 @@ export type BrnAutocompleteState<Key, Value, Cause> =
 	  } & BrnAutocompleteBase<Key, Value>)
 	| ({
 			readonly kind: 'inline';
+			readonly popup: BrnAutocompleteInlinePopup;
 			readonly highlight: BrnAutocompleteHighlight<Key>;
 			readonly focus: BrnAutocompleteInlineFocus<Key>;
 			readonly modality: BrnFilterModality;

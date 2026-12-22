@@ -80,7 +80,7 @@ export const CLOSING_ROWS: Record<'closing' | 'destroyed', Record<ColumnName, st
 		'popup-opened/auto': 'open "a" [a*@0/keyboard b d] pointer | - | -',
 		'popup-closed': 'same | - | -',
 		'popup-hidden': 'closed "a" [a b d] | - | report none@-1 none',
-		'inline-changed/on': 'inline "a" [a*@0/keyboard b d] pointer unfocused | - | close none',
+		'inline-changed/on': 'inline "a" [a*@0/keyboard b d] pointer unfocused | - | -',
 		'inline-changed/off': 'same | - | -',
 		'submit-rendered': 'same | - | -',
 		'input-focused': 'closing "a" [a*@0/keyboard b d] focused | - | -',

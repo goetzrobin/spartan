@@ -103,6 +103,7 @@ export function describeState(state: State, context: Partial<Context>): string {
 		}
 		case 'inline': {
 			parts.push(state.modality);
+			if (state.popup.kind === 'open') parts.push(`popup=${state.popup.modality}`);
 			if (state.focus.kind !== 'inside') {
 				parts.push(state.focus.kind === 'outside' ? 'unfocused' : 'window-away');
 				if (state.focus.left.kind === 'item') parts.push(`left=${state.focus.left.index}/${state.focus.left.reason}`);

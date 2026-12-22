@@ -260,7 +260,8 @@ describe('BrnAutocomplete entering inline from an open popup', () => {
 		await settle(popup);
 
 		expect(popup.componentInstance.openChanges.at(-1)?.open).toBe(false);
-		expect(popup.componentInstance.openChanges.at(-1)?.reason).toBe('none');
+		expect(popup.componentInstance.openChanges.at(-1)?.reason).toBe('disabled');
+		expect(document.activeElement).toBe(input());
 		expect(input().getAttribute('aria-expanded')).toBe('true');
 	});
 });
