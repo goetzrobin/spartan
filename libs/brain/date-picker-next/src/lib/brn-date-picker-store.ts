@@ -25,7 +25,7 @@ import {
 import { BRN_DATE_PICKER_DEFAULTS, type BrnDatePickerFormat } from './brn-date-picker-config';
 import { BRN_DATE_PICKER_OPTIONS, type BrnDatePickerOptions } from './brn-date-picker-options';
 import { brnRunDatePickerCommand } from './brn-date-picker-runner';
-import { brnSameWallDay, brnSameWallTime } from './brn-date-picker-wall';
+import { brnSameWallDate, brnSameWallDay, brnSameWallTime } from './brn-date-picker-wall';
 import {
 	BRN_DATE_PICKER_NO_PARTS,
 	type BrnDatePickerPart,
@@ -240,7 +240,8 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 		const dates = this._dates();
 		const value = dates === this._plain ? typed : brnSameWallDay(this._plain, dates, typed);
 		const { supported } = this._reach();
-		return brnCalendarSupports({ dates, supported }, value) ? { kind: 'parsed', value } : { kind: 'invalid' };
+		const kept = brnSameWallDate(this._plain, typed, dates, value);
+		return kept && brnCalendarSupports({ dates, supported }, value) ? { kind: 'parsed', value } : { kind: 'invalid' };
 	}
 
 	private _formatted(format: BrnDatePickerFormat<D>): BrnDatePickerFormat<D> {
