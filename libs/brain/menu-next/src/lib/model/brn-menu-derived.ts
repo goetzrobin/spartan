@@ -1,6 +1,13 @@
+import type { BrnPressInput } from '@spartan-ng/brain/core';
 import { type BrnFilterState, type BrnHighlightReason, brnFilterInputValue } from '@spartan-ng/brain/core/pure';
 import { brnMenuHighlightReason } from './brn-menu-highlight';
-import { type BrnMenuEvent, type BrnMenuState, brnMenuHighlightReasonOf, brnMenuHighlighted } from './brn-menu-model';
+import {
+	type BrnMenuEvent,
+	type BrnMenuOpenedBy,
+	type BrnMenuState,
+	brnMenuHighlightReasonOf,
+	brnMenuHighlighted,
+} from './brn-menu-model';
 
 export function brnMenuFilterStateOf<Item, Input>(state: BrnMenuState<Item, Input>): BrnFilterState<Item> {
 	if (state.kind === 'destroyed' || state.focus.kind === 'roving') return { kind: 'destroyed' };
@@ -36,4 +43,9 @@ export function brnMenuReportedReason<Item, Input>(
 ): BrnHighlightReason {
 	if (state.kind === 'destroyed' || state.focus.kind === 'roving') return brnMenuHighlightReasonOf(state);
 	return brnMenuHighlighted(state) === null ? brnMenuHighlightReason(null, event) : brnMenuHighlightReasonOf(state);
+}
+
+export function brnMenuOpenedBy(input: BrnPressInput | null): BrnMenuOpenedBy {
+	if (input === null) return 'program';
+	return input === 'keyboard' ? 'keyboard' : 'pointer';
 }

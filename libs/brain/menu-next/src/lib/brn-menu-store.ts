@@ -16,10 +16,9 @@ import {
 	brnMs,
 	brnProgram,
 	brnPx,
-	brnTextDirectionOf,
 } from '@spartan-ng/brain/core';
 import { BrnPopover, type BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
-import { brnMenuEntries, brnMenuItemHolding, brnMenuVisibleItems } from './brn-menu-dom';
+import { brnMenuEntries, brnMenuItemHolding, brnMenuMountedDirection, brnMenuVisibleItems } from './brn-menu-dom';
 import { BRN_MENU_FILTER } from './brn-menu-filter-token';
 import type { BrnMenuInputRef } from './brn-menu-filter-types';
 import { brnMenuListProgram } from './brn-menu-list-program';
@@ -42,6 +41,7 @@ import {
 	brnMenuHiddenItems,
 	brnMenuInputOf,
 	brnMenuInputValue,
+	brnMenuOpenedBy,
 	brnMenuReportedReason,
 } from './model/brn-menu-derived';
 import { type BrnMenuFocusModel, brnMenuRovingFocus, brnMenuVirtualFocus } from './model/brn-menu-focus-state';
@@ -52,7 +52,6 @@ import {
 	type BrnMenuContext,
 	type BrnMenuEntry,
 	type BrnMenuEvent,
-	type BrnMenuOpenedBy,
 	type BrnMenuResult,
 	type BrnMenuState,
 	brnInitialMenuState,
@@ -88,11 +87,6 @@ export {
 type Item = BrnMenuItemRef;
 type State = BrnMenuState<Item, BrnMenuInputRef>;
 type MenuEvent = BrnMenuEvent<Item, BrnMenuInputRef>;
-
-function brnMenuOpenedBy(input: BrnPressInput | null): BrnMenuOpenedBy {
-	if (input === null) return 'program';
-	return input === 'keyboard' ? 'keyboard' : 'pointer';
-}
 
 @Injectable()
 export class BrnMenuStore {
@@ -268,11 +262,7 @@ export class BrnMenuStore {
 	}
 
 	public mountedDirection(): BrnTextDirection | null {
-		const host = this._host instanceof Element ? this._host : this._host.parentElement;
-		const anchor = this.popover.parts.anchor();
-		const area = anchor instanceof Element ? anchor : (anchor?.contextElement ?? null);
-		const source = this.popover.parts.triggerElement(null) ?? area ?? this.parent?.content() ?? host;
-		return source === null ? null : brnTextDirectionOf(source);
+		return brnMenuMountedDirection(this.popover.parts, this.parent?.content() ?? null, this._host);
 	}
 
 	private _context(): BrnMenuContext {

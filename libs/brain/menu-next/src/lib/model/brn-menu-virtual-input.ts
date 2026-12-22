@@ -1,0 +1,177 @@
+import type { BrnMenuFilterEvent, BrnMenuInputDraft, BrnMenuVirtualFocus } from './brn-menu-focus-state';
+import type { BrnMenuEvent, BrnMenuStepCommand } from './brn-menu-model';
+
+export interface BrnMenuVirtualStep<Item, Input> {
+	readonly focus: BrnMenuVirtualFocus<Item, Input>;
+	readonly commands: readonly BrnMenuStepCommand<Item>[];
+}
+
+const COMMITTED: BrnMenuInputDraft = { kind: 'committed' };
+
+function itemsAwaited<Item, Input>(focus: BrnMenuVirtualFocus<Item, Input>): BrnMenuVirtualStep<Item, Input> {
+	switch (focus.rendering) {
+		case 'pending': {
+			return { focus, commands: [] };
+		}
+		case 'settled': {
+			return { focus: { ...focus, rendering: 'pending' }, commands: [{ type: 'await-items' }] };
+		}
+	}
+}
+
+function itemsSettled<Item, Input>(focus: BrnMenuVirtualFocus<Item, Input>): BrnMenuVirtualStep<Item, Input> {
+	switch (focus.rendering) {
+		case 'settled': {
+			return { focus, commands: [] };
+		}
+		case 'pending': {
+			return {
+				focus: { ...focus, rendering: 'settled' },
+				commands: [{ type: 'read-items' }, { type: 'write-input' }],
+			};
+		}
+	}
+}
+
+function changesItems<Item>(event: BrnMenuFilterEvent<Item>): boolean {
+	switch (event.type) {
+		case 'item-registered':
+		case 'composition-ended': {
+			return true;
+		}
+		case 'input-edited': {
+			return !event.composing;
+		}
+		case 'item-changed':
+		case 'items-ordered':
+		case 'items-input-changed':
+		case 'group-registered':
+		case 'group-removed':
+		case 'matching-input-changed':
+		case 'value-changed':
+		case 'change-accepted':
+		case 'key-pressed':
+		case 'input-blurred':
+		case 'input-pressed':
+		case 'input-hovered':
+		case 'list-pointed':
+		case 'item-hovered':
+		case 'items-left':
+		case 'clear-pressed':
+		case 'highlight-requested':
+		case 'move-requested': {
+			return false;
+		}
+	}
+}
+
+function without<Item>(items: readonly Item[], item: Item): readonly Item[] {
+	return items.includes(item) ? items.filter((other) => other !== item) : items;
+}
+
+function filterEdited<Item, Input>(
+	focus: BrnMenuVirtualFocus<Item, Input>,
+	event: BrnMenuFilterEvent<Item>,
+): BrnMenuVirtualFocus<Item, Input> {
+	switch (event.type) {
+		case 'item-registered': {
+			return { ...focus, hidden: without(focus.hidden, event.entry.key) };
+		}
+		case 'input-edited': {
+			return { ...focus, draft: event.composing ? { kind: 'composing', text: event.value } : COMMITTED };
+		}
+		case 'composition-ended': {
+			return { ...focus, draft: COMMITTED };
+		}
+		case 'item-changed':
+		case 'items-ordered':
+		case 'items-input-changed':
+		case 'group-registered':
+		case 'group-removed':
+		case 'matching-input-changed':
+		case 'value-changed':
+		case 'change-accepted':
+		case 'key-pressed':
+		case 'input-blurred':
+		case 'input-pressed':
+		case 'input-hovered':
+		case 'list-pointed':
+		case 'item-hovered':
+		case 'items-left':
+		case 'clear-pressed':
+		case 'highlight-requested':
+		case 'move-requested': {
+			return focus;
+		}
+	}
+}
+
+/** What an event does to the input of a filterable menu, its draft, and the reading of the items. */
+export function brnMenuInputStepped<Item, Input>(
+	focus: BrnMenuVirtualFocus<Item, Input>,
+	event: BrnMenuEvent<Item, Input>,
+): BrnMenuVirtualStep<Item, Input> {
+	switch (event.type) {
+		case 'input-rendered': {
+			return { focus: { ...focus, input: event.input }, commands: [] };
+		}
+		case 'input-removed': {
+			const removed = focus.input === event.input;
+			return { focus: removed ? { ...focus, input: null, draft: COMMITTED } : focus, commands: [] };
+		}
+		case 'input-focus-asked': {
+			if (focus.input === null) return { focus, commands: [] };
+			return { focus: { ...focus, inputFocus: 'returning' }, commands: [{ type: 'return-focus' }] };
+		}
+		case 'input-focus-returned': {
+			return { focus: { ...focus, inputFocus: 'settled' }, commands: [] };
+		}
+		case 'item-hidden': {
+			return { focus: { ...focus, hidden: [...without(focus.hidden, event.item), event.item] }, commands: [] };
+		}
+		case 'item-unregistered': {
+			return { focus: { ...focus, hidden: without(focus.hidden, event.item) }, commands: [] };
+		}
+		case 'hidden': {
+			return { focus: { ...focus, draft: COMMITTED }, commands: [] };
+		}
+		case 'items-changed': {
+			return itemsAwaited(focus);
+		}
+		case 'content-mutated': {
+			return { focus, commands: [{ type: 'read-items' }] };
+		}
+		case 'items-settled': {
+			return itemsSettled(focus);
+		}
+		case 'filter': {
+			const edited = filterEdited(focus, event.event);
+			return changesItems(event.event) ? itemsAwaited(edited) : { focus: edited, commands: [] };
+		}
+		case 'item-registered':
+		case 'input-focused':
+		case 'auto-highlight-changed':
+		case 'opening':
+		case 'popup-mounted':
+		case 'rendered':
+		case 'key-moved':
+		case 'typed':
+		case 'item-focused':
+		case 'item-blurred':
+		case 'pointer-left-item':
+		case 'trigger-pointer-left':
+		case 'pointer-entered':
+		case 'pointer-moved':
+		case 'popup-pointer-moved':
+		case 'popup-pointer-left':
+		case 'submenu-pointer-entered':
+		case 'popup-unmounted':
+		case 'rest-elapsed':
+		case 'idle-elapsed':
+		case 'opened':
+		case 'closed':
+		case 'destroyed': {
+			return { focus, commands: [] };
+		}
+	}
+}
