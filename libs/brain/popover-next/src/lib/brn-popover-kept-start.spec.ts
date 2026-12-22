@@ -94,7 +94,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover keepMounted (%s)', (_mode, pr
 		const content = () => document.querySelector<HTMLElement>('[data-testid="content"]');
 		try {
 			await settle(fixture);
-			host.popover().behavior.use({ keepsMounted: () => host.wanted() });
+			host.popover().behavior.add({ keepsMounted: () => host.wanted() });
 			expect(content()).toBeNull();
 			host.wanted.set(true);
 			host.popover().behaviorKeepChanged(true);
@@ -115,7 +115,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover keepMounted (%s)', (_mode, pr
 		const content = () => document.querySelector<HTMLElement>('[data-testid="content"]');
 		try {
 			await settle(fixture);
-			host.popover().behavior.use({ keepsMounted: () => true });
+			host.popover().behavior.add({ keepsMounted: () => true });
 			host.popover().api.open();
 			await settle(fixture);
 			expect(content()?.checkVisibility()).toBe(true);
@@ -134,7 +134,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover keepMounted (%s)', (_mode, pr
 		try {
 			host.keep.set(true);
 			await settle(fixture);
-			host.popover().behavior.use({ keepsMounted: () => true });
+			host.popover().behavior.add({ keepsMounted: () => true });
 			host.keep.set(false);
 			await settle(fixture);
 			expect(content()?.checkVisibility()).toBe(false);
@@ -150,7 +150,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover keepMounted (%s)', (_mode, pr
 		const mounts: boolean[] = [];
 		try {
 			await settle(fixture);
-			host.popover().behavior.use({
+			host.popover().behavior.add({
 				announces: () => true,
 				keepsMounted: () => host.wanted(),
 				mounted: () => mounts.push(content() !== null),
@@ -174,7 +174,7 @@ describe.each(brnChangeDetectionModes)('BrnPopover keepMounted (%s)', (_mode, pr
 		const mounts: boolean[] = [];
 		try {
 			await settle(fixture);
-			host.popover().behavior.use({
+			host.popover().behavior.add({
 				announces: () => true,
 				mounted: () => mounts.push(document.querySelector('[data-testid="content"]') !== null),
 			});

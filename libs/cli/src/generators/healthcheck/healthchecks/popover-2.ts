@@ -62,6 +62,9 @@ const SYMBOL_REPORTS: Record<string, string> = {
 
 const PORTAL_NAMES = ['brnPopoverContent', 'brnPopoverPortal', 'hlmPopoverPortal'];
 const [POPOVER_PART] = BRAIN_PARTS;
+/** What the 1.x select took from the popover on its own element. The health check `Select 2.0` says what each is now. */
+const SELECT_INPUTS = ['offsetX', 'state', 'stateChanged', 'closed', 'closeOnOutsidePointerEvents', 'scrollStrategy'];
+const SELECTS = ['brnSelect', 'brnSelectMultiple'];
 
 /** The ids of the map rows this health check looks for. */
 export const POPOVER_ROWS_COVERED: string[] = [
@@ -103,6 +106,7 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 		const root = helmRoot || tag.name === 'brn-popover' || has(tag, 'brnPopover');
 		const trigger = has(tag, 'brnPopoverTrigger', 'hlmPopoverTrigger', ...Object.keys(TRIGGER_FOR));
 		const helmContent = tag.name === 'hlm-popover-content' || has(tag, 'hlmPopoverContent');
+		const isSelect = tag.attributes.some(({ name, kind }) => SELECTS.includes(name) && kind !== 'ref');
 		const content = helmContent || has(tag, 'brnPopoverContent', 'brnPopoverPopup');
 
 		for (const attribute of tag.attributes) {
@@ -130,7 +134,7 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 			}
 			if (TRIGGER_FOR[name]) add(TRIGGER_FOR[name], attribute.start, raw);
 
-			if (root) {
+			if (root && !(isSelect && SELECT_INPUTS.includes(name))) {
 				if (kind === 'ref' && (value === 'brnPopover' || value === 'hlmPopover')) {
 					refs.set(name, value === 'hlmPopover' ? 'helm' : 'brain');
 				}
@@ -157,7 +161,7 @@ export function findPopoverMigrations(text: string): PopoverFinding[] {
 
 			if (trigger && name === 'type' && kind === 'input')
 				add('trigger-type', attribute.start, raw, [rename(attribute, 'attr.type')]);
-			if (tag.name === 'ng-template' && content && name === 'context' && kind === 'input') {
+			if (tag.name === 'ng-template' && content && name === 'context' && kind === 'input' && !own.has(tag)) {
 				add('content-context', attribute.start, raw);
 			}
 			if ((content || trigger) && name === 'class' && kind === 'plain' && value) {

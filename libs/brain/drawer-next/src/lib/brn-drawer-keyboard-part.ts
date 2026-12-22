@@ -109,7 +109,7 @@ export class BrnDrawerVirtualKeyboardProvider implements BrnDrawerVirtualKeyboar
 				};
 
 	constructor() {
-		this._popover.behavior.use({
+		this._popover.behavior.add({
 			announced: (announcement) => {
 				switch (announcement.type) {
 					case 'announce-opened': {
