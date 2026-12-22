@@ -23,7 +23,16 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
     review note 3 (queue item 2 of the lead's brief).
   - `54014267` and the commit after `181b15e4`, fix(combobox): one autofill order (collection, then
     items; every value before any label), also for a waiting autofill when the collection arrives late.
-- Gate: see the last report to the lead; no red test known.
+- Last fully gated sha: `a934e5d5` = round 5, pull request 173 (branch `claude/combobox-round-5`).
+- After it, main `fe0627fc` merged; static checks green on `dd177fa1`, browser suites still running when
+  this was pushed, no fresh review yet:
+  - the shared helper `brnFormControlAutofilled` (form-control-next) and its use in combobox and select:
+    a form no longer submits an autofill the control refused;
+  - `hiddenInputFocusable` on both roots and in helm (cbx-833, sel-509), docs snapshot;
+  - the select spec for a checkbox nested in the root;
+  - the `list-rendered` / `list-removed` events: labels settle a waiting autofill only after the render;
+  - review notes 4 to 7 (one focus target function, a table column for the collection, settling when the
+    collection changes, an error for a members registry without a form control).
 
 ## Done in round 5 (since main's round 4)
 
@@ -161,27 +170,20 @@ cbx-9, cbx-87, cbx-140, cbx-147, cbx-187, cbx-254, cbx-268, cbx-274, cbx-296, cb
 
 ## Queue, in order
 
-1. Round 5: gated sha to the lead, who opens the pull request.
-2. `hiddenInputFocusable` (owner's decision, name approved by the lead): opt-in root option on the
-   combobox and select roots, default off, that turns the hidden input's `focusable` on. Closes cbx-833
-   (combobox commit) and sel-509 (select commit: only `brn-select-inputs.ts`, the root's inputs and a new
-   spec). Helm roots forward it; docs snapshot in its own commit.
-3. Review note 5: `brn-combobox-item.ts` must not work out a link press from `href`; the directive sends
+1. Gate and review the batch above, report it to the lead.
+2. Combobox config (`provideBrnComboboxConfig`, helm config) for the root's options: design note to the
+   lead first (which options, names). The select has one (`brn-select-config.ts`, `hlm-select.token.ts`).
+3. (Held until the engine helper's `press` commit is on main.) Review note 5: `brn-combobox-item.ts` must not work out a link press from `href`; the directive sends
    the click with the facts as event data and the model's result says what kind of press it was.
-4. Traces: cbx-390; cbx-584 (design note to the lead first, it needs field-next; Base UI
-   ComboboxInput.tsx:421-424); cbx-649 and 650 test Autocomplete: send the lead file, line and assertion.
+4. cbx-649 and 650 test Autocomplete; file, line and assertion were sent to the lead for its helper.
 5. The open Base UI traces by upstream file, then ng-primitives, then 1.x. cbx-285 stays open: its engine
    gap (close and unmount in one batch) is with the engine helper.
 6. Narrow `BrnComboboxCloseReason` to the owner reasons only after autocomplete-next has adopted
    `BrnComboboxPressRequest`; the lead sequences it. Then delete the `close` / `item-press` branch in
    `brn-combobox-input.ts`.
 
-Open review findings: without an `items` collection a waiting autofill settles on the first registered
-item whose label matches, before a later item whose value matches has registered (main does the same).
-Fixing it needs an event that says the forced list has rendered; the lead has the question. Notes: `send`
-returns the widest request type; the focus target is decided in the model and again in
-`brn-combobox-members.ts`; the table has no column for an autofill found in the collection; `hiddenValue`
-is read once when the input registers.
+Open review notes: `send` returns the widest request type (do it with item 6); `hiddenValue` is read once
+when the input registers (both uses are static attributes).
 
 ## Gotchas
 
