@@ -7,7 +7,7 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
 
 - Last fully gated sha: see the last report to the lead. Commits after it are listed there.
 - Red tests: none.
-- Done: the Buddhist, Ethiopic and Hebrew arithmetic and adapters, 95 traces closed, 3 out of the total
+- Done: the Buddhist, Ethiopic and Hebrew arithmetic and adapters, 103 traces closed, 3 out of the total
   (rdp-773, 774, 778: no locale object to export).
 
 ## Design
@@ -26,20 +26,18 @@ rdp-905 (230 traces: Buddhist 7, Ethiopic 100, Hebrew 45, Hijri 78).
    `getTime`, no era, no `dateStyle` for the day label, Geez numerals, month names from the date.
 2. `monthsInYear(date)` in the adapter, once `BrnDateAdapter` has it (helper34).
 3. The rendered tests: `libs/helm/calendar-next/src/lib/hlm-calendar-{buddhist,ethiopic,hebrew,hijri}.react-day-picker.spec.ts`.
-   Approved recorded differences: rdp-684, 708 to 712, 714, 779, 781. rdp-782 is a real test with `labels`.
+   Recorded already: rdp-701, 717, 718, 792, 808, 813. Approved recorded differences still to write: rdp-684, 708 to 712, 714, 779, 781. rdp-782 is a real test with `labels`.
 4. Hijri: copy only the month table of @tabby_ai/hijri-converter 1.0.5 with its MIT notice in a separate
    file. Helm takes the Hijri month and year from the adapter. Send the lead a note on the supported range
    (1 August 1924 to 16 November 2077) before building.
 
 ## Waiting for a decision
 
-- rdp-808, rdp-813: upstream asserts wrong year lengths. `packages/hebrew/src/hebrew/utils/calendarMath.ts:33-36`
-  does not carry the parts into the hours. Ours equals Intl.
 - rdp-821: a Date in the years 0 to 99. `BrnNativeDateAdapter` builds dates with `new Date(year, ...)`, which reads
   them as 1900 to 1999. The 1.x calendar uses that adapter too, so the lead decides whether it changes.
 - rdp-414, 475 and 496 say that the adapters do not exist. Their notes are outside the range of this branch.
 - rdp-704: a `test.todo` without a body. The parity tool refuses `skipped upstream` for this library.
-- rdp-701, 792 (a reversed interval of years) and rdp-717, 718 (grouped Latin numbers): ours has no such function.
+- rdp-778 (the Amharic week starts on Monday): put back into the total and test it with `weekStartsOn`, or leave it out.
 
 ## Gotchas
 
