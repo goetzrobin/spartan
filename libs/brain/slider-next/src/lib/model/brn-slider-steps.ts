@@ -38,7 +38,7 @@ function keyPressed<Cause>(state: Live, event: KeyPressed<Cause>, context: BrnSl
 	const stop: readonly BrnSliderCommand<Cause>[] = BRN_SLIDER_NAVIGATION_KEYS.includes(event.key)
 		? [{ type: 'stop-propagation', cause: event.cause }]
 		: [];
-	const value = brnSliderKeyValue(event, context);
+	const value = brnSliderKeyValue(state.thumbs, event, context);
 	const prevent: BrnSliderCommand<Cause> = { type: 'prevent-default', cause: event.cause };
 	const refocus: readonly BrnSliderCommand<Cause>[] = event.focusVisible
 		? []
@@ -74,10 +74,13 @@ function settled<Cause>(
 	}
 }
 
-function registered<Cause>(state: Live, id: string, position: number): BrnSliderStep<Cause> {
+function registered<Cause>(
+	state: Live,
+	{ id, position, disabled }: Extract<BrnSliderEvent<Cause>, { readonly type: 'thumb-registered' }>,
+): BrnSliderStep<Cause> {
 	if (state.thumbs.some((thumb) => thumb.id === id)) return brnSliderIgnored(state);
 	const at = Math.min(Math.max(position, 0), state.thumbs.length);
-	const thumbs = [...state.thumbs.slice(0, at), { id, size: null }, ...state.thumbs.slice(at)];
+	const thumbs = [...state.thumbs.slice(0, at), { id, size: null, disabled }, ...state.thumbs.slice(at)];
 	return { state: { ...state, thumbs }, commands: [], result: BRN_SLIDER_ACCEPTED };
 }
 
@@ -106,12 +109,23 @@ function unregistered<Cause>(state: Live, id: string): BrnSliderStep<Cause> {
 	};
 }
 
+function thumbDisabled<Cause>(state: Live, index: number, disabled: boolean): BrnSliderStep<Cause> {
+	const lost = disabled && state.active === index;
+	if (!lost && (state.thumbs[index]?.disabled ?? disabled) === disabled) return brnSliderIgnored(state);
+	const thumbs = state.thumbs.map((thumb, at) => (at === index ? { ...thumb, disabled } : thumb));
+	return {
+		state: { ...state, thumbs, active: lost ? null : state.active },
+		commands: lost ? [{ type: 'release-focus' }] : [],
+		result: BRN_SLIDER_ACCEPTED,
+	};
+}
+
 function inputChanged<Cause>(
 	state: Live,
 	event: Extract<BrnSliderEvent<Cause>, { readonly type: 'thumb-input-changed' }>,
 	context: BrnSliderContext,
 ): BrnSliderStep<Cause> {
-	const value = brnSliderNativeValue(event, context);
+	const value = brnSliderNativeValue(state.thumbs, event, context);
 	if (context.disabled || value === null) return brnSliderIgnored(state);
 	const proposal = { value, reason: 'input-change', thumbIndex: event.index, swapped: false } as const;
 	const asked = brnSliderAsked(state, proposal, event.cause, context);
@@ -122,7 +136,7 @@ function inputChanged<Cause>(
 function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSliderContext): BrnSliderStep<Cause> {
 	switch (event.type) {
 		case 'thumb-registered': {
-			return registered(state, event.id, event.position);
+			return registered(state, event);
 		}
 		case 'thumb-unregistered': {
 			return unregistered(state, event.id);
@@ -197,8 +211,7 @@ function live<Cause>(state: Live, event: BrnSliderEvent<Cause>, context: BrnSlid
 			};
 		}
 		case 'thumb-disabled-changed': {
-			if (!event.disabled || state.active !== event.index) return brnSliderIgnored(state);
-			return { state: { ...state, active: null }, commands: [{ type: 'release-focus' }], result: BRN_SLIDER_ACCEPTED };
+			return thumbDisabled(state, event.index, event.disabled);
 		}
 		case 'disabled-changed': {
 			return brnSliderDisabled(state, event.disabled);

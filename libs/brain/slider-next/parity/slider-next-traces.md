@@ -33,8 +33,8 @@ reason). The press input owns the ids: `pointer` and `touch-pending` have the po
 the finger, `touch-started` (with the count of its moves, 0 to 2) and `touch-dragged` the finger of a touch that no
 accepted `pointerdown` came before. The grab is `thumb` (with the offset of the pointer from its middle) or `range`
 (with the value under the pointer at the press, `rangeDrag`). `rangeDrag` is `none` (default), `range` (the indicator moves all thumbs) or
-`only` (so do the thumbs and the keys, and the track does nothing). A range with a disabled thumb cannot be moved, because
-a disabled thumb must not move. The question is `quiet` or `asking` (the proposal that `valueChangeDetails` announced and whether it was
+`only` (so do the thumbs and the keys, and the track does nothing). A range with a disabled thumb
+does not move, by pointer, key or native input; a plain drag that pushes a disabled neighbour is unchanged. The question is `quiet` or `asking` (the proposal that `valueChangeDetails` announced and whether it was
 canceled). The value itself is the form control's, passed in the context, so no fact is stored twice. Events are what the
 directives observe (`control-pressed`, `pointer-moved`, `pointer-released`, `pointer-cancelled`, `control-touched`, `touch-moved`, `touch-ended`, `thumb-key-pressed`,
 `thumb-input-changed`, `thumb-focused`, `thumb-blurred`, `thumb-disabled-changed`, `thumb-registered`,
@@ -298,7 +298,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    waits there for the third move, while a pointer press sets it at once. Fails when the touch sets it at once.
    A refused `pointerdown` (prevented by the consumer) leaves the touch to start the gesture too, also as in Base UI
    (control/SliderControl.tsx:445 returns before it marks the pointer gesture). When that `pointerdown` was on a thumb,
-   Base UI has kept the grab offset (thumb/SliderThumb.tsx) and ours has not: the value goes to the finger. A second `touchstart` ends the gesture
+   Base UI has kept the
+   thumb and the grab offset (thumb/SliderThumb.tsx:499) and ours has not: the closest thumb goes to the finger. A second `touchstart` ends the gesture
    that is running, commits it and starts over, so a lost `touchend` cannot leave the slider pressed.
    Difference: Base UI starts over without a commit (control/SliderControl.tsx:195), as in ng-sld-12.
 2. `sld-88` **should apply data-dragging for dragging modality** (browser; covered)

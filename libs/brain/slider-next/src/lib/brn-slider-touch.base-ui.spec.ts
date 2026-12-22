@@ -177,6 +177,26 @@ describe('BrnSlider touch fallbacks (Base UI)', () => {
 			touchEvent('touchend', document.body, 1, x(52));
 		});
 
+		it('drags the range with a touch that no pointer event came before', async () => {
+			const { host, update } = await renderSlider((h) => {
+				h.defaultValue.set([20, 60]);
+				h.thumbCount.set(2);
+				h.rangeDrag.set('range');
+			});
+			touchEvent('touchstart', byTestId('indicator'), 1, x(40));
+			expect(host.changes).toEqual([]);
+			for (const to of [45, 50, 55]) touchEvent('touchmove', document.body, 1, x(to));
+			await update();
+			expect(host.changes).toEqual([
+				[25, 65],
+				[30, 70],
+				[35, 75],
+			]);
+			expect(byTestId('control')).toHaveAttribute('data-dragging', '');
+			touchEvent('touchend', document.body, 1, x(55));
+			expect(host.commits).toEqual([[35, 75]]);
+		});
+
 		it('starts on the touch that follows a prevented pointerdown', async () => {
 			const { host, update } = await renderSlider((h) => h.defaultValue.set(90));
 			const control = byTestId('control');

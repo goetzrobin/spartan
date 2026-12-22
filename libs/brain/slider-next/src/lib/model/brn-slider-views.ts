@@ -115,7 +115,7 @@ export function brnSliderIndicatorStyle(layout: BrnSliderLayout): BrnSliderStyle
 		'--start-position': inset ? startValue : null,
 		'--relative-size': inset && range ? sizeValue : null,
 		[startSide(layout)]: offsetOf(range, inset, startValue),
-		'margin-inline-start': layout.inverted && !vertical ? 'auto' : null,
+		...(layout.inverted && !vertical ? { 'margin-inline-start': 'auto' } : {}),
 		[vertical ? 'height' : 'width']: lengthOf(range, inset, startValue, sizeValue),
 	};
 }

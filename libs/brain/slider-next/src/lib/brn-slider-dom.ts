@@ -92,10 +92,6 @@ export function brnSliderPressTargetOf(
 	return { kind: target instanceof Element && target.closest(INDICATOR) !== null ? 'range' : 'track' };
 }
 
-export function brnSliderSomeDisabled(thumbs: readonly BrnSliderThumbElements[]): boolean {
-	return thumbs.some(({ input }) => input?.disabled === true);
-}
-
 export function brnSliderActiveElement(element: HTMLElement): Element | null {
 	const root = element.getRootNode();
 	return root instanceof Document || root instanceof ShadowRoot ? root.activeElement : null;

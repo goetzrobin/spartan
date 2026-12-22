@@ -16,7 +16,6 @@ import {
 	viewChild,
 } from '@angular/core';
 import { BrnIds, brnOptional, brnPx, type BrnUnset } from '@spartan-ng/brain/core';
-import { brnSliderSomeDisabled } from './brn-slider-dom';
 import { brnSliderInputStyle, brnSliderThumbPosition } from './brn-slider-thumb-dom';
 import { injectBrnSlider } from './brn-slider-token';
 import { brnSliderDefaultValueText, brnSliderMark, brnSliderThumbStyle } from './model/brn-slider-views';
@@ -157,6 +156,7 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 			type: 'thumb-registered',
 			id,
 			position: brnSliderThumbPosition(this._slider.element, this._element),
+			disabled: this.disabledInput(),
 		});
 		this._destroyRef.onDestroy(() => this._slider.send({ type: 'thumb-unregistered', id }));
 	}
@@ -176,7 +176,6 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 			shift: event.shiftKey,
 			prevented: event.defaultPrevented,
 			focusVisible: event.target instanceof Element && event.target.matches(':focus-visible'),
-			someDisabled: brnSliderSomeDisabled(this._slider.thumbElements()),
 		});
 	}
 
@@ -188,7 +187,6 @@ export class BrnSliderThumb implements OnInit, OnChanges {
 			cause: event,
 			index: untracked(this.index),
 			value: target.valueAsNumber,
-			someDisabled: brnSliderSomeDisabled(this._slider.thumbElements()),
 		});
 	}
 

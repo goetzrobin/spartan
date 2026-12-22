@@ -41,9 +41,9 @@ export function brnSliderPressed<Cause>(
 	const watch: readonly BrnSliderCommand<Cause>[] =
 		watched === null ? [{ type: 'watch-pointer', press: gesture.press }] : [];
 	const focus: BrnSliderCommand<Cause> =
-		event.focusedThumb === gesture.thumbIndex
+		event.focusedThumb === started.focusIndex
 			? { type: 'prevent-default', cause: event.cause }
-			: { type: 'focus-thumb', index: gesture.thumbIndex, visible: false };
+			: { type: 'focus-thumb', index: started.focusIndex, visible: false };
 	const prior = brnSliderEnded(state, event.cause, context);
 	const pressed: Live = { ...prior.state, presses: Math.max(state.presses, gesture.press), gesture };
 	const asked =
@@ -104,7 +104,7 @@ export function brnSliderMoved<Cause>(
 	const gesture = state.gesture;
 	if (gesture.kind === 'idle' || brnSliderPointerOf(gesture) !== event.pointerId) return brnSliderIgnored(state);
 	if (event.buttons === NO_BUTTONS) return brnSliderReleased(state, event.cause, event.pointerId, context);
-	return brnSliderDragged(state, brnSliderDragOf(gesture, event, context), event.cause, context);
+	return brnSliderDragged(state, brnSliderDragOf(state.thumbs, gesture, event, context), event.cause, context);
 }
 
 export function brnSliderDragged<Cause>(
@@ -122,7 +122,7 @@ export function brnSliderDragged<Cause>(
 			if (gesture.kind === 'idle' || gesture.applied === null) return brnSliderIgnored(state);
 			return { state: { ...state, gesture: { ...gesture, applied: null } }, commands: [], result: BRN_SLIDER_ACCEPTED };
 		}
-		case 'too-close': {
+		case 'held': {
 			return brnSliderIgnored(state);
 		}
 		case 'dragged': {

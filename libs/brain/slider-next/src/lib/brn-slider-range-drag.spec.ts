@@ -105,11 +105,43 @@ describe('BrnSlider rangeDrag', () => {
 		const { host, update } = await rendered(mode);
 		host.disabledThumbs.set([1]);
 		await update();
-		drag(indicator(), 40, 50);
+		pointer('pointerdown', indicator(), x(40));
+		await update();
+		expect(byTestId('control')).not.toHaveAttribute('data-dragging');
+		pointer('pointermove', document, x(50));
+		pointer('pointerup', document, x(50), { buttons: 0 });
 		expect(host.changes).toEqual([]);
 		thumbInput(0).focus();
 		fireEvent.keyDown(thumbInput(0), { key: 'ArrowRight' });
 		expect(host.changes).toEqual(mode === 'only' ? [] : [[21, 60]]);
+	});
+
+	it('stops moving the range while a thumb becomes disabled, and commits what it had moved', async () => {
+		const { host, update } = await rendered('range');
+		pointer('pointerdown', indicator(), x(40));
+		pointer('pointermove', document, x(50));
+		host.disabledThumbs.set([1]);
+		await update();
+		pointer('pointermove', document, x(60));
+		expect(host.changes).toEqual([[30, 70]]);
+		host.disabledThumbs.set([]);
+		await update();
+		pointer('pointermove', document, x(55));
+		expect(host.changes).toEqual([
+			[30, 70],
+			[35, 75],
+		]);
+		pointer('pointerup', document, x(55), { buttons: 0 });
+		expect(host.commits).toEqual([[35, 75]]);
+	});
+
+	it.each(['touch', 'pen'])('drags the range with a %s pointer', async (pointerType) => {
+		const { host } = await rendered('range');
+		pointer('pointerdown', indicator(), x(40), { pointerType });
+		pointer('pointermove', document, x(50), { pointerType });
+		pointer('pointerup', document, x(50), { pointerType, buttons: 0 });
+		expect(host.changes).toEqual([[30, 70]]);
+		expect(host.commits).toEqual([[30, 70]]);
 	});
 
 	it('is off by default and with a single thumb', async () => {

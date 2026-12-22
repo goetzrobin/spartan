@@ -29,6 +29,7 @@ export interface BrnSliderSize {
 export interface BrnSliderThumbEntry {
 	readonly id: string;
 	readonly size: BrnSliderSize | null;
+	readonly disabled: boolean;
 }
 
 export type BrnSliderTouchMoves = 0 | 1 | 2;
@@ -98,7 +99,7 @@ export interface BrnSliderContact {
 }
 
 export type BrnSliderEvent<Cause> =
-	| { readonly type: 'thumb-registered'; readonly id: string; readonly position: number }
+	| { readonly type: 'thumb-registered'; readonly id: string; readonly position: number; readonly disabled: boolean }
 	| { readonly type: 'thumb-unregistered'; readonly id: string }
 	| { readonly type: 'label-registered'; readonly id: string | null }
 	| { readonly type: 'label-id-changed'; readonly id: string | null }
@@ -144,14 +145,12 @@ export type BrnSliderEvent<Cause> =
 			readonly shift: boolean;
 			readonly prevented: boolean;
 			readonly focusVisible: boolean;
-			readonly someDisabled: boolean;
 	  }
 	| {
 			readonly type: 'thumb-input-changed';
 			readonly cause: Cause;
 			readonly index: number;
 			readonly value: number;
-			readonly someDisabled: boolean;
 	  }
 	| { readonly type: 'thumb-disabled-changed'; readonly index: number; readonly disabled: boolean }
 	| { readonly type: 'disabled-changed'; readonly disabled: boolean }

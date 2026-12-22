@@ -1,4 +1,9 @@
-import { type BrnSliderContext, type BrnSliderEvent, brnSliderRangeModeOf } from './brn-slider-model';
+import {
+	type BrnSliderContext,
+	type BrnSliderEvent,
+	brnSliderRangeModeOf,
+	type BrnSliderThumbEntry,
+} from './brn-slider-model';
 import {
 	brnSliderInputValue,
 	brnSliderKeepsDistance,
@@ -6,7 +11,7 @@ import {
 	brnSliderRoundToStep,
 	brnSliderStepped,
 } from './brn-slider-numbers';
-import { brnSliderShifted } from './brn-slider-range';
+import { brnSliderShifted, brnSliderSomeDisabled } from './brn-slider-range';
 
 type KeyPressed = Extract<BrnSliderEvent<unknown>, { readonly type: 'thumb-key-pressed' }>;
 type InputChanged = Extract<BrnSliderEvent<unknown>, { readonly type: 'thumb-input-changed' }>;
@@ -60,9 +65,13 @@ function keyShift(key: string, shift: boolean, context: BrnSliderContext): numbe
 	return forward ? size : -size;
 }
 
-export function brnSliderKeyValue(event: KeyPressed, context: BrnSliderContext): BrnSliderNumericValue | null {
+export function brnSliderKeyValue(
+	thumbs: readonly BrnSliderThumbEntry[],
+	event: KeyPressed,
+	context: BrnSliderContext,
+): BrnSliderNumericValue | null {
 	if (brnSliderRangeModeOf(context) === 'only') {
-		return event.someDisabled
+		return brnSliderSomeDisabled(thumbs)
 			? null
 			: brnSliderShifted(context.values, keyShift(event.key, event.shift, context), context);
 	}
@@ -73,11 +82,15 @@ export function brnSliderKeyValue(event: KeyPressed, context: BrnSliderContext):
 	return brnSliderKeepsDistance(value, context.step, context.minStepsBetweenValues) ? value : null;
 }
 
-export function brnSliderNativeValue(event: InputChanged, context: BrnSliderContext): BrnSliderNumericValue | null {
+export function brnSliderNativeValue(
+	thumbs: readonly BrnSliderThumbEntry[],
+	event: InputChanged,
+	context: BrnSliderContext,
+): BrnSliderNumericValue | null {
 	const before = context.values[event.index];
 	if (Number.isNaN(event.value) || before === undefined) return null;
 	if (brnSliderRangeModeOf(context) === 'only') {
-		return event.someDisabled ? null : brnSliderShifted(context.values, event.value - before, context);
+		return brnSliderSomeDisabled(thumbs) ? null : brnSliderShifted(context.values, event.value - before, context);
 	}
 	const array = context.value !== null && typeof context.value !== 'number';
 	const value = brnSliderInputValue(event.value, event.index, context.min, context.max, array, context.values);

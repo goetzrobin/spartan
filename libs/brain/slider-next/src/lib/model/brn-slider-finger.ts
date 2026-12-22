@@ -7,12 +7,14 @@ import type {
 	BrnSliderGesture,
 	BrnSliderGrab,
 	BrnSliderPressInput,
+	BrnSliderPressTarget,
 	BrnSliderState,
+	BrnSliderThumbEntry,
 	BrnSliderThumbHit,
 } from './brn-slider-model';
 import { brnSliderLength } from './brn-slider-model';
 import { brnSliderClamp, brnSliderIsArray, brnSliderKeepsDistance, brnSliderRoundToStep } from './brn-slider-numbers';
-import { brnSliderHoldOf, brnSliderShifted } from './brn-slider-range';
+import { brnSliderHoldOf, brnSliderShifted, brnSliderSomeDisabled } from './brn-slider-range';
 
 interface BrnSliderPlace {
 	readonly point: BrnPx;
@@ -20,6 +22,7 @@ interface BrnSliderPlace {
 }
 
 type Live = Extract<BrnSliderState, { readonly kind: 'live' }>;
+type BrnSliderPressedThumb = Extract<BrnSliderPressTarget, { readonly kind: 'thumb' }>;
 type Pressed = Extract<BrnSliderGesture, { readonly kind: 'pressed' }>;
 
 const HALF = 2;
@@ -97,8 +100,27 @@ function insetOf(state: Live, index: number, context: BrnSliderContext): BrnPx |
 	return brnSliderLength(state.thumbs[index]?.size ?? null, context.orientation);
 }
 
+function pressedThumb(target: BrnSliderPressTarget): BrnSliderPressedThumb | null {
+	return target.kind === 'thumb' ? target : null;
+}
+
+function grabbedThumb(target: BrnSliderPressTarget, input: BrnSliderPressInput): BrnSliderPressedThumb | null {
+	switch (input.kind) {
+		case 'pointer':
+		case 'touch-pending':
+		case 'touch-tracked': {
+			return pressedThumb(target);
+		}
+		case 'touch-started':
+		case 'touch-dragged': {
+			return null;
+		}
+	}
+}
+
 export interface BrnSliderStarted {
 	readonly gesture: Pressed;
+	readonly focusIndex: number;
 	readonly proposal: BrnSliderCollisionResult | null;
 }
 
@@ -108,9 +130,9 @@ export function brnSliderStarted(
 	input: BrnSliderPressInput,
 	context: BrnSliderContext,
 ): BrnSliderStarted | null {
-	const hold = context.disabled ? 'nothing' : brnSliderHoldOf(contact, context);
+	const hold = context.disabled ? 'nothing' : brnSliderHoldOf(state.thumbs, contact, context);
 	if (hold === 'nothing') return null;
-	const on = contact.on.kind === 'thumb' ? contact.on : null;
+	const on = hold === 'range' ? pressedThumb(contact.on) : grabbedThumb(contact.on, input);
 	const thumbIndex = closestThumb(contact.thumbs, contact.point, on?.index ?? null, context);
 	if (thumbIndex === NONE) return null;
 	const insetSize = insetOf(state, thumbIndex, context);
@@ -131,20 +153,28 @@ export function brnSliderStarted(
 	};
 	const result = finger(gesture, context, contact);
 	if (result === null) return null;
-	return { gesture, proposal: hold === 'range' || on !== null ? null : result };
+	const proposal = hold === 'range' || on !== null ? null : result;
+	return { gesture, focusIndex: result.thumbIndex, proposal };
 }
 
 export type BrnSliderDrag =
 	| { readonly kind: 'disabled' }
 	| { readonly kind: 'no-value' }
-	| { readonly kind: 'too-close' }
+	| { readonly kind: 'held' }
 	| { readonly kind: 'dragged'; readonly result: BrnSliderCollisionResult };
 
-export function brnSliderDragOf(gesture: Pressed, at: BrnSliderPlace, context: BrnSliderContext): BrnSliderDrag {
+export function brnSliderDragOf(
+	thumbs: readonly BrnSliderThumbEntry[],
+	gesture: Pressed,
+	at: BrnSliderPlace,
+	context: BrnSliderContext,
+): BrnSliderDrag {
 	if (context.disabled) return { kind: 'disabled' };
 	const result = finger(gesture, context, at);
 	if (result === null) return { kind: 'no-value' };
-	if (gesture.grab.kind === 'range') return { kind: 'dragged', result };
-	const apart = brnSliderKeepsDistance(result.value, context.step, context.minStepsBetweenValues);
-	return apart ? { kind: 'dragged', result } : { kind: 'too-close' };
+	const free =
+		gesture.grab.kind === 'range'
+			? !brnSliderSomeDisabled(thumbs)
+			: brnSliderKeepsDistance(result.value, context.step, context.minStepsBetweenValues);
+	return free ? { kind: 'dragged', result } : { kind: 'held' };
 }
