@@ -15,6 +15,7 @@ const buddhist = brnBuddhistDateAdapter(native);
 const ethiopic = brnEthiopicDateAdapter(native);
 const hebrew = brnHebrewDateAdapter(native);
 const hijri = brnHijriDateAdapter(native);
+const tokyo = new BrnZonedDateAdapter('Asia/Tokyo');
 
 const fieldsOf = (adapter: BrnDateAdapter<Date>, date: Date): readonly number[] => [
 	adapter.getYear(date),
@@ -68,6 +69,10 @@ describe('calendar system date adapters', () => {
 		['Ethiopic', ethiopic],
 		['Hebrew', hebrew],
 		['Hijri', hijri],
+		['Buddhist zoned', brnBuddhistDateAdapter(tokyo)],
+		['Ethiopic zoned', brnEthiopicDateAdapter(tokyo)],
+		['Hebrew zoned', brnHebrewDateAdapter(tokyo)],
+		['Hijri zoned', brnHijriDateAdapter(tokyo)],
 	])('passes an invalid date through the %s adapter, as the native adapter does', (_, adapter) => {
 		const invalid = new Date(Number.NaN);
 		expect(fieldsOf(adapter, invalid)).toEqual([Number.NaN, Number.NaN, Number.NaN]);
