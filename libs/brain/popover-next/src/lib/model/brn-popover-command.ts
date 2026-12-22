@@ -11,6 +11,7 @@ import type {
 import type {
 	BrnHoverSource,
 	BrnHoverTimer,
+	BrnNestedOrigin,
 	BrnPopoverChangeReason,
 	BrnPopoverEvent,
 	BrnPopoverOpenedBy,
@@ -68,7 +69,9 @@ export type BrnPopoverCommand =
 	| { type: 'start-timer'; timer: BrnHoverTimer; ms: number; trigger: BrnTriggerId | null }
 	| { type: 'cancel-timer'; timer: BrnHoverTimer }
 	| { type: 'track-hover-exit'; closeDelay: BrnMs; from: BrnHoverSource; exit: BrnPoint }
-	| { type: 'track-nested-exit'; from: BrnHoverSource }
+	| { type: 'track-nested-exit'; from: BrnNestedOrigin }
+	| { type: 'track-nested-return' }
+	| { type: 'stop-nested-return' }
 	| { type: 'stop-hover-exit-tracking' }
 	| { type: 'announce-mounted' }
 	| { type: 'announce-opened'; by: BrnPopoverOpenedBy }
@@ -80,5 +83,9 @@ export type BrnPopoverCommand =
 
 export type BrnHoverExitCommand = Extract<
 	BrnPopoverCommand,
-	{ type: 'track-hover-exit' } | { type: 'track-nested-exit' } | { type: 'stop-hover-exit-tracking' }
+	| { type: 'track-hover-exit' }
+	| { type: 'track-nested-exit' }
+	| { type: 'stop-hover-exit-tracking' }
+	| { type: 'track-nested-return' }
+	| { type: 'stop-nested-return' }
 >;

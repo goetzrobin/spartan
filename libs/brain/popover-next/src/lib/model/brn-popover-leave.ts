@@ -3,6 +3,7 @@ import type {
 	BrnFocusDestination,
 	BrnHoverReason,
 	BrnHoverSource,
+	BrnHoverVia,
 	BrnPendingOpen,
 	BrnPopoverContext,
 	BrnPopoverEvent,
@@ -50,14 +51,33 @@ export function brnUnhighlightsPending(pending: BrnPendingOpen | null, trigger: 
 	return pending === null || pending.trigger === trigger;
 }
 
+export type BrnLeaveAwaits = 'nested' | 'nothing';
+
 export interface BrnHoverEnd {
 	readonly from: BrnHoverSource;
 	readonly closeDelay: BrnMs;
 	readonly endReason: BrnHoverReason;
+	readonly awaits: BrnLeaveAwaits;
+}
+
+function awaitsAfter(via: BrnHoverVia): BrnLeaveAwaits {
+	switch (via) {
+		case 'hover': {
+			return 'nested';
+		}
+		case 'focus': {
+			return 'nothing';
+		}
+	}
 }
 
 export function brnLeaveEnd(event: Extract<BrnPopoverEvent, { type: 'hover-leave' }>): BrnHoverEnd {
-	return { from: event.from, closeDelay: event.closeDelay, endReason: brnHoverReason(event.via) };
+	return {
+		from: event.from,
+		closeDelay: event.closeDelay,
+		endReason: brnHoverReason(event.via),
+		awaits: awaitsAfter(event.via),
+	};
 }
 
 export function brnAbandonedEnd(event: Extract<BrnPopoverEvent, { type: 'trigger-abandoned' }>): BrnHoverEnd {
@@ -65,5 +85,6 @@ export function brnAbandonedEnd(event: Extract<BrnPopoverEvent, { type: 'trigger
 		from: { kind: 'trigger', trigger: event.trigger },
 		closeDelay: event.closeDelay,
 		endReason: 'trigger-hover',
+		awaits: 'nothing',
 	};
 }
