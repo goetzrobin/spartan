@@ -215,6 +215,10 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   shadcn's list for it (`shadcnParity`).
 - An input without a group keeps the slot `autocomplete-input` and the outline of the browser, because no box shows the
   focus. shadcn has no such layout.
-- Open: the red look of an invalid box. The theme looks for `data-matches-spartan-invalid`, which 1.x and select set and
-  autocomplete does not. Combobox has the same two gaps, found by reading.
-- Tests: "autocomplete-next focus ring" in `apps/ui-e2e`, `hlm-autocomplete.spec.ts`, `hlm-autocomplete-input.spec.ts`.
+- The red look of an invalid box comes from `data-matches-spartan-invalid`, on one element per box: the input, or the
+  trigger when the input is inside the popup. A trigger beside the input has no mark, or button styles would draw a
+  second red border. Same as combobox (pull request 231).
+- Changed with it, as in Base UI: an input inside the popup gets no `aria-invalid` and no `data-invalid` by itself; the
+  trigger, which is the combobox there, has them. `aria-invalid` set by the app wins on both.
+- Tests: "autocomplete-next focus ring" in `apps/ui-e2e`, `hlm-autocomplete.spec.ts`,
+  `hlm-autocomplete-input.spec.ts`, `brn-autocomplete-invalid.spec.ts`, `hlm-autocomplete-invalid.spec.ts`.

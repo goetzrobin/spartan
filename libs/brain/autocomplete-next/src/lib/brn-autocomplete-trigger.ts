@@ -8,6 +8,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -27,10 +28,13 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 		'[attr.aria-haspopup]': '_store.inputInsidePopup() ? "dialog" : "listbox"',
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
+		'[attr.aria-invalid]': '_invalid() ? "true" : null',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-list-empty]': '_store.empty() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.data-readonly]': '_store.control.readonly() ? "" : null',
+		'[attr.data-invalid]': '_marked() ? "" : null',
+		'[attr.data-matches-spartan-invalid]': '_marked() ? "true" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(mousedown)': 'onMouseDown($event)',
@@ -40,6 +44,10 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly ariaInvalid = input<boolean | undefined, unknown>(undefined, {
+		alias: 'aria-invalid',
+		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
+	});
 
 	protected readonly _store = inject(BrnAutocompleteStore);
 	protected readonly _popover = inject(BrnPopover);
@@ -55,6 +63,8 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 	protected readonly _disabled = computed(
 		() => this.disabled() || this._store.control.disabled() || this._store.control.readonly(),
 	);
+	protected readonly _marked = computed(() => this._store.inputInsidePopup() && this._store.control.invalid());
+	protected readonly _invalid = computed(() => this.ariaInvalid() ?? this._marked());
 	private readonly _ownId = computed(() => this.id() ?? `${this._store.control.controlId()}-trigger`);
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
 

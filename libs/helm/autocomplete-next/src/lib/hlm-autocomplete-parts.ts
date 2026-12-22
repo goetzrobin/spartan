@@ -30,7 +30,7 @@ export class HlmAutocompleteClear {}
 @Directive({
 	selector: 'button[hlmAutocompleteTrigger]',
 	exportAs: 'hlmAutocompleteTrigger',
-	hostDirectives: [{ directive: BrnAutocompleteTrigger, inputs: ['id', 'disabled'] }],
+	hostDirectives: [{ directive: BrnAutocompleteTrigger, inputs: ['id', 'disabled', 'aria-invalid'] }],
 	host: { 'data-slot': 'autocomplete-trigger' },
 })
 export class HlmAutocompleteTrigger {}
