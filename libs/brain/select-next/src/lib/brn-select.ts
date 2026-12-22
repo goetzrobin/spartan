@@ -85,6 +85,7 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 @Directive({
 	selector: '[brnSelect],brn-select',
 	exportAs: 'brnSelect',
+	host: { '[attr.id]': 'null' },
 	providers: [
 		provideBrnPopoverInstantRule('press-popup'),
 		provideBrnSelectStore(brnSelectOptions),
