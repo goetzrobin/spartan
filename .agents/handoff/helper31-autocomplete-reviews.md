@@ -1,12 +1,14 @@
 # Reviews of the autocomplete branch
 
+Paths: an absolute checkout prefix was removed from the review texts; nothing else was edited.
+
 The explicit-state reviews of `claude/helper31-autocomplete`, word for word. Each came from a fresh agent that saw only the diff from `4563d276`.
 
 ## Review 1, on `963358ed`
 
 explicit-state: changes needed
 
-Reviewed 4563d276..963358ed by reading only. No tests and no `pnpm ratchet` were run. Paths are relative to `/home/user/spartan/libs/brain/autocomplete-next/src/lib/` unless a full repo path is given.
+Reviewed 4563d276..963358ed by reading only. No tests and no `pnpm ratchet` were run. Paths are relative to `libs/brain/autocomplete-next/src/lib/` unless a full repo path is given.
 
 **Findings**
 
@@ -249,7 +251,7 @@ Reviewed 4563d276..f81dc948 by reading only. I ran no tests, no ratchet and no b
 
 explicit-state: changes needed
 
-I reviewed by reading only: `git diff 4563d276 a158158c` on the given paths, plus the full non-test sources of `libs/brain/autocomplete-next`. I ran no tests and no ratchet. "Confirmed by reading" means I traced the path through the code but did not reproduce it. Paths without a prefix are under `/home/user/spartan/libs/brain/autocomplete-next/src/lib/`.
+I reviewed by reading only: `git diff 4563d276 a158158c` on the given paths, plus the full non-test sources of `libs/brain/autocomplete-next`. I ran no tests and no ratchet. "Confirmed by reading" means I traced the path through the code but did not reproduce it. Paths without a prefix are under `libs/brain/autocomplete-next/src/lib/`.
 
 ## Findings
 
@@ -321,7 +323,7 @@ I reviewed by reading only: `git diff 4563d276 a158158c` on the given paths, plu
 - If the delegated path ever returns a state other than `open`, `backInline` silently drops both the new state and its commands. `model/brn-autocomplete-inline-delegation.spec.ts` shows this does not happen for the tabled pairs.
 - **Explicit form:** a narrower return type for the delegated path, so the branch cannot exist.
 
-**9. note: `/home/user/spartan/libs/brain/autocomplete/parity/autocomplete-traces.md:160` (test evidence)**
+**9. note: `libs/brain/autocomplete/parity/autocomplete-traces.md:160` (test evidence)**
 
 - `ac-41` says it "fails when the input never reports its focus, so the inline state stays `outside`". The model has no `outside` state and no focus event, so the recorded failure cannot be produced. Correct the text, or make it true by fixing finding 3.
 
@@ -411,7 +413,7 @@ All paths are under `libs/brain/autocomplete-next/src/lib/` unless stated.
 
 explicit-state: changes needed
 
-I reviewed `git diff 4563d276 a36dd93d` by reading only; I ran no tests and no ratchet. Paths are relative to `/home/user/spartan/libs/brain/autocomplete-next/src/lib/` unless stated.
+I reviewed `git diff 4563d276 a36dd93d` by reading only; I ran no tests and no ratchet. Paths are relative to `libs/brain/autocomplete-next/src/lib/` unless stated.
 
 ## Findings
 
@@ -781,7 +783,8 @@ Explicit form for 1 and 2, either:
 
 ## The `id` of the root, second version, at `a3969cf5f`
 
-Findings 1 to 3 are fixed after it. 4 and 5 are in the handoff as known limits. The fix has had no fresh review.
+Findings 1 and 3 are fixed after it. Of 2, the click tests are there; typing with the trigger first is open, on main too.
+4 and 5 are in the handoff as known limits.
 
 ```text
 explicit-state: changes needed
@@ -836,4 +839,57 @@ Everything below is traced from the code. Nothing was run and no file was change
 5. Undecided pairs: none found; no new state kinds or events.
 6. Coordination outside a model: finding 1 (init order decides who owns the key).
 7. Ratchet: none found; no changes under `tools/`, no new disables. I did not run the ratchet report.
+```
+
+## The `id` of the root, third review, at `aa3778d4e`
+
+No source changed after it. 1 to 3 and 5 are in the handoff as known limits or open; the assertion of 4 is stricter now.
+
+```text
+explicit-state: changes needed
+
+Everything is traced from source; nothing was run. The ordinary layouts (input first, trigger first, late input, input in popup) register distinct keys. No blocker found. `L` = `libs/brain/autocomplete-next/src/lib`.
+
+**1. Should fix (item 1): keys can still collide while the ids in the page are unique.** `L/brn-autocomplete-trigger.ts:64`, `L/brn-autocomplete-input.ts:125`
+- **Steps:** root `id="city"`, a trigger without an id, and an input in the popup with `id="city-trigger"`. The page ids are `city` and `city-trigger`, but both keys are `city-trigger`.
+- **Effect:** click the trigger. The mounting input overwrites its entry (`libs/brain/popover-next/src/lib/brn-popover-handle.ts:104`), so:
+  - the popup anchors to its own input;
+  - a second click is `'ignored'`;
+  - unmounting the input deletes the key, so later clicks do nothing.
+- **Same class:** keys are frozen but ids move. Change the input's id from `a` to `b`, then mount a trigger with `id="a"`.
+- **On main:** the same keys collide, but there the page ids are duplicated too. The silent form is new. Unlikely in practice.
+- **Hidden state:** "which id this part had at init", sharing one namespace with user ids.
+- **Explicit form:** a generated key per part (`BrnIds`), never a user id.
+
+**2. Should fix: with the trigger before a page input, typing opens the popup at the trigger.** `L/brn-autocomplete-input.ts:179`
+- **Steps:** `TriggerFirstHost`, type `a` without having opened it before.
+- **Cause:** the open carries `trigger: null`, which resolves to the first registered part (`libs/brain/popover-next/src/lib/brn-popover-registry.ts:117-122`). Base UI uses the input group or input (`ComboboxPositioner.tsx`).
+- **On main:** yes. Combobox passes an explicit anchor; autocomplete does not.
+- **Handoff:** `helper31-autocomplete-reviews.md:784` says findings 1 to 3 are fixed. Finding 2 also asked for "typing anchors to the input" here (`:809`). That test is missing, and it would fail.
+
+**3. Note: two triggers without their own id share one key.** `L/brn-autocomplete-trigger.ts:64`
+- The second overwrites the first, so clicking the first opens at the second.
+- Main has this, with a duplicate `<id>-trigger`. With the input in the popup, both triggers now carry the root id. Not in the known limits.
+
+**4. Note: one weak assertion.** `L/brn-autocomplete-root-id.spec.ts:88`
+- The tolerance is the anchor's full width. By my estimate the trigger's centre is about 100px from the input's and the input is about 150px wide. "Opens at the input…" would then also pass at the trigger. It does catch the clear button.
+
+**5. Note: root ids have no server or hydration spec.** `L/brn-autocomplete.server.spec.ts` uses only an input id. By trace, `[attr.id]: null` removes the static id on the server and client.
+
+**Would the tests fail without the change?**
+- **Fail on main:** plain id, changed id, own input id, own trigger id, in-popup, both trigger-first id tests, helm.
+- **Pass on main:** "stays open…", "opens at the input…" and both trigger-first click tests. They guard against the two rejected designs, as the handoff says.
+
+**Handoff section:** its statements about current behaviour match the code and Base UI (`ComboboxTrigger.tsx:90`, `:167`). The known limits are accurate but omit findings 1 to 3. I did not verify the history of the rename attempt.
+
+**No problem found:** focus return and outside press with distinct keys; id changes while open; `<label for>`; helm forwarding. No autocomplete input or API method takes a trigger key.
+
+**Checklist**
+1. Stored state outside the model: finding 1; no new mutable fields.
+2. Re-derived modes: none found.
+3. Untrue events: none found in the diff; under findings 1 and 3 a `trigger-press` carries another part's key.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new kinds or events.
+6. Coordination outside a model: finding 2, registration order picks the anchor (already on main).
+7. Ratchet: none found; `tools/` is unchanged and there are no new disables. The ratchet was not run.
 ```

@@ -218,6 +218,12 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
     typing opened it at the clear button;
   - the `id` in the page as the key of the trigger: a trigger that stands before the input registered under the key of
     the input and did nothing when pressed.
+- Two parts can still share a key when an app gives one part the id that another part registered with, for example the
+  root `city` and an input inside the popup with the id `city-trigger`, or two triggers without an id. The last one
+  takes the key. Main has it too. A generated key would prevent it, but `triggerId` in `openChangeDetails` is that key,
+  and apps read it as the id of the trigger.
+- Open, on main too, found by reading: with the trigger before the input, typing opens the popup at the trigger. An
+  open that names no trigger takes the first part that registered. Combobox has a registry of anchors for this.
 - Known limits, found by reading. When a page input is removed, no element has the root's `id`. With a page input and a
   popup input at once, the input and the trigger both have it, as Base UI's rules give too. With the input inside the
   popup, the trigger has no `aria-labelledby`, unlike Base UI (`ComboboxTrigger.tsx:167`), and `brnFieldLabel` renders no

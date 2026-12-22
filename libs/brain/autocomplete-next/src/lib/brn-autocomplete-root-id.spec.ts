@@ -87,8 +87,15 @@ describe('BrnAutocomplete id', () => {
 		const popup = get('popup');
 		expect(popup.closest('[data-anchor-hidden]')).toBeNull();
 		expect(popup.querySelector('[data-anchor-hidden]')).toBeNull();
-		const [anchor, box] = [get(name).getBoundingClientRect(), popup.getBoundingClientRect()];
-		expect(Math.abs(box.left + box.width / 2 - (anchor.left + anchor.width / 2))).toBeLessThan(anchor.width);
+		const middle = (element: Element): number => {
+			const { left, width } = element.getBoundingClientRect();
+			return left + width / 2;
+		};
+		const parts = ['input', 'trigger', 'clear'].filter(
+			(part) => document.querySelector(`[data-testid="${part}"]`) !== null,
+		);
+		const distance = (part: string): number => Math.abs(middle(get(part)) - middle(popup));
+		expect([...parts].sort((a, b) => distance(a) - distance(b))[0]).toBe(name);
 	}
 
 	afterEach(() => {
