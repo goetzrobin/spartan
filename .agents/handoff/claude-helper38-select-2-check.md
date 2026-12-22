@@ -243,6 +243,62 @@ Reading imports from the syntax tree works for `import type`, a default beside n
 My worktree, its symlink and my temporary files are removed. I changed nothing in the main checkout.
 ```
 
+## Last confirmation by the same agent at db8216f56, unedited
+
+Its three notes are open.
+
+```text
+# Last confirmation of the Select 2.0 check
+
+**Verdict: approve.** B, C, D, F and G are closed. A is closed for the form I reported. One rarer form of A still gets contradicting advice, but no wrong template edit. It is LOW and can be recorded as open.
+
+Reviewed at db8216f56 (code from 1070a10c6).
+
+| Finding | Closed? | Evidence |
+|---|---|---|
+| A, `Brain part names 2.0` | Yes for `*brnPopoverContent`; the `ng-template` form is left (note 1) | Its fix and the one of `Popover 2.0` leave the select file unchanged, inline and with a `.html` template |
+| B, index of a helm copy | Yes | Relative `Hlm*` imports are ignored; new test with the CLI's own index |
+| C, `scrollStrategy` | Yes | Only `Select 2.0` reports it, with `modal` |
+| D, references | Yes | `#brnSelect` and `#brnSelectContent` no longer hide a popover |
+| E | Recorded as open | In the handoff |
+| F, `data-hidden` attribute forms | Yes | That mutation is now killed |
+| G, helm group | Yes | Works; the `hlmSelectGroup` attribute form has no test (note 3) |
+
+## Did anything change for code that is not a 1.x brain select?
+No. I ran the code from before the two popover changes (61659b75c) and the new code side by side:
+- **The repository:** findings and edits of both checks on 2,792 `.ts` and `.html` files, without the health check's own folder. One file differs: `brn-dialog.service.spec.ts`, which has a 1.x brain select.
+- **Same result, before and after the fix:** a real popover, dialog, combobox, autocomplete, a helm popover content, an import used only in a shared list, and the two reference cases.
+
+| Import of `BrnPopoverContent` | Result |
+|---|---|
+| Used only by a select | Kept and reported for a person, no edit |
+| Select and dialog in one file | The dialog is converted, the select is left |
+| Select and popover, in one component or in two | The popover is converted. The import and both `imports` lists get the new popover names. The select's template keeps `*brnPopoverContent`, and `Select 2.0` still names it |
+| Select and helm popover content | The import becomes `HlmPopoverImports`; the select is still named |
+
+In the last two rows the select's template has lost its import until a person changes it. That is acceptable: brain 2.0 has no `BrnPopoverContent`, and the finding stays until it is done.
+
+## Notes, all LOW
+1. **`<ng-template brnPopoverContent><div brnSelectContent>`.** `Brain part names 2.0` still says to put `*brnPopoverPortal` and `brnPopoverPopup` on the content, and its fix renames the import to the popover parts. `Select 2.0` says `<ng-template brnSelectPortal>`. The template itself is not edited. `isSelectContent` looks only at the element that carries the directive. The "Open" entry about this form covers a missed input, not this conflict.
+2. **A use in `hostDirectives` is hidden for a while.** With a select content and `hostDirectives: [BrnPopoverContent]` in one file, only the select message is shown. By reading, the other one returns once the select is changed.
+3. **Two mutations survive:** dropping `hlmSelectGroup` from `GROUP`, and dropping `!isHelmUsed` in `brain-part-symbols.ts`. The second is the "select and helm popover" row above, which has no test.
+
+## What I ran
+- `select-2`, `popover-2` and both `brain-parts-2` specs: 243 of 243 pass.
+- 15 probe workspaces through three checks and two fixes, on old and new code.
+- 11 mutations: 9 killed, 2 survived.
+- Fence tests: exactly the four known failures. `migration-docs --check`: up to date.
+- `prettier --check` on the changed files: clean. `tsc` on the CLI lib and spec configs: no error in the health check folder.
+
+No check was weakened.
+
+## What I did not check
+- The full CLI suite, eslint, commitlint, the build and a browser.
+- Brain before 2.0 with a `-next` import beside a 1.x select.
+
+My worktree, its symlink and my temporary files are removed. I changed nothing in the main checkout.
+```
+
 ## For pull request 206: the confirmation of its last fixes (8be70462a), unedited
 
 Kept here so that the head of that pull request did not change again. Its two optional notes are open.
