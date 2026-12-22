@@ -220,3 +220,52 @@ The code handles both inputs correctly today.
 
 **Cleanup:** I removed only my own worktrees and folder. The `wt-cb` worktree is no longer listed; I did not touch it.
 ```
+
+## Last look by the same agent at f3482c94d, unedited
+
+Both misjudged roots and the test gap are fixed after it.
+
+```text
+# Last look at the two small CLI fixes
+
+**Verdict for f3482c94d: approve.** B and both test gaps are closed. A is closed for the inputs I gave, but one real 1.x root is missing from the rule. It is LOW: the user gets wrong advice, and nothing wrong is written. I would add it before the merge, because it is a one-word change.
+
+| Item | State |
+|---|---|
+| A. Popover around a whole combobox | **Closed** for both inputs: the outer popover gets its own fix again. One root is missed, see below. |
+| B. Remove the `ng-template` | **Closed.** The step says it only for an `ng-template`. |
+| Gap: end of the template | **Closed.** The mutation now fails 2 tests. |
+| Gap: popover guard for a dialog | **Closed.** The mutation now fails 2 tests. |
+
+## The root rule
+
+**Judged right**
+- **Root outside the template:** goes to a person, with a star, a wrapper or an `ng-template`.
+- **No root in the file:** goes to a person.
+- **Multiple combobox:** right inside its own root and as a whole one in a popover. I ran `hlm-combobox-multiple` in both places, `hlmComboboxMultiple` around the content, and `brnCombobox [multiple]` as the root. The brain multiple has the selector `[brnCombobox]`, so it is covered.
+- **A combobox in another combobox's content:** each template goes to its own content, with stars, with `ng-template`s, and with a helm portal on the inner one.
+- **Other parts**, such as `brnComboboxList` and `brnComboboxAnchor`, are not taken for a root.
+
+**Misjudged, both LOW**
+1. **`hlm-autocomplete-search` and `[hlmAutocompleteSearch]` are not known as roots.**
+   - They are a real 1.x root: `libs/helm/autocomplete/src/lib/hlm-autocomplete-search.ts:7`.
+   - Input: `<div *brnPopoverContent><hlm-autocomplete-search><i brnAutocompleteContent></i></hlm-autocomplete-search></div>`. The outer popover gets no fix and the wrong step.
+   - Fix: `(?:-?(?:multiple|search))?` in `OWN_ROOT`, with a test. The brain search uses `[brnAutocomplete]` and is fine.
+2. **A root on the template element itself.**
+   - Input: `<div brnCombobox *brnPopoverContent><i brnComboboxContent></i></div>`. This is also a popover around a whole combobox, but `template.start < root.tag.start` excludes it.
+   - `<=` would cover it. This shape is rare, so recording it is enough.
+
+**Test gap, LOW:** removing `multiple` from `OWN_ROOT` survives. One test with `hlm-combobox-multiple` closes it, and the search root could go in the same table.
+
+## What I ran
+- **Specs:** `popover-content-of-others`, `brain-parts-2` and `popover-2`, 178 passed.
+- **Probe:** 20 template shapes.
+- **Mutations:** 5, of which 1 survived (the gap above).
+- **Repo files:** outside the handoff note, only `brn-autocomplete.spec.ts` holds such a template, as intended.
+- **Prettier:** clean on the three changed files.
+- **Weakened checks:** none.
+
+**Not checked:** browser, lint, typecheck, build, commitlint, the full suite, and the docs commit 83f2aa26a on top.
+
+**Cleanup:** my worktree and folder are removed. `wt-c2` is untouched.
+```
