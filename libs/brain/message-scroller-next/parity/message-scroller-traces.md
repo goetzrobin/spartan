@@ -33,7 +33,7 @@ followed again at its bottom; `releasedRoom="keep"` restores that (migration row
 counts as automatic (180 ms), as in shadcn, so its port stops that timer. `msc-34` and `msc-35` need that time to be
 over once the reader reaches the real bottom, so their ports hold the timer and end it before the turn arrives (shadcn's
 clock ends it around the reader's first scroll). `msc-37` reads `data-autoscrolling` after the follow scroll, which starts
-its own 180 ms, so its port holds the timer too.
+its own 180 ms, so its port ends the opening's first.
 
 The performance tests (`msc-88` to `msc-93`) keep shadcn's sizes and limits. Its `getMessageScrollerScrollable` is our
 measurement plus the edges computed from it. Its React commit is a change detection pass; the scroller answers a growing

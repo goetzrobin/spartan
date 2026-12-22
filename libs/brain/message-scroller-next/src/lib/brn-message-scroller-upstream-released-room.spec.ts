@@ -1,10 +1,13 @@
 import { fireEvent } from '@testing-library/angular';
-import { describe, expect, it, vi } from 'vitest';
-import { type FixtureMessage, holdTimers, settle, setup } from './brn-message-scroller-testing.test';
+import { describe, expect, it } from 'vitest';
 import {
-	BRN_MESSAGE_SCROLLER_AUTOSCROLLING_CLEAR_DELAY,
-	brnMessageScrollerReleasedRoom,
-} from './brn-message-scroller-token';
+	endTheAutomaticScroll,
+	type FixtureMessage,
+	holdTimers,
+	settle,
+	setup,
+} from './brn-message-scroller-testing.test';
+import { brnMessageScrollerReleasedRoom } from './brn-message-scroller-token';
 
 const THREE: readonly FixtureMessage[] = [
 	{ id: 'message-1', height: 80 },
@@ -32,12 +35,6 @@ async function openAtTheEnd(): Promise<View> {
 	expect(view.viewport.scrollTop).toBe(140);
 	expect(view.getByTestId('root').hasAttribute('data-autoscrolling')).toBe(true);
 	return view;
-}
-
-function endTheAutomaticScroll(view: View): void {
-	vi.advanceTimersByTime(BRN_MESSAGE_SCROLLER_AUTOSCROLLING_CLEAR_DELAY);
-	view.fixture.detectChanges();
-	expect(view.getByTestId('root').hasAttribute('data-autoscrolling')).toBe(false);
 }
 
 async function addTurn(view: View): Promise<void> {
@@ -109,14 +106,16 @@ describe('BrnMessageScroller released room against the shadcn message scroller',
 		const view = await openAtTheEnd();
 		await addTurn(view);
 		await scrollAway(view, 150);
+		const room = spacerOf(view).offsetHeight;
+		expect(room).toBe(16);
 
 		await scrollAway(view, 165);
-		expect(spacerOf(view).hidden).toBe(false);
+		expect(spacerOf(view).offsetHeight).toBe(room);
 		expect(view.viewport.scrollTop).toBe(165);
 
 		endTheAutomaticScroll(view);
 		await settle(view);
-		expect(spacerOf(view).hidden).toBe(false);
+		expect(spacerOf(view).offsetHeight).toBe(room);
 		expect(view.viewport.scrollTop).toBe(165);
 
 		await scrollAway(view, 168);
