@@ -48,7 +48,7 @@ const DELAY_OF: Record<string, string> = {
 /** What a rewritten template uses. */
 const HELM_PARTS = ['HlmTooltip', 'HlmTooltipTrigger', 'HlmTooltipPortal', 'HlmTooltipContent', 'HlmTooltipArrow'];
 
-/** The rows of the map this health check looks for. A finding takes no other row, so a test of these is complete. */
+/** The rows of the map this health check looks for. The type of a finding takes no other row, so a test of these is complete. */
 export const TOOLTIP_ROWS_COVERED = [
 	'text-input',
 	...Object.values(TRIGGER_ROWS),
@@ -67,7 +67,7 @@ export function findTooltipMigrations(
 	component: string | null = null,
 	hasOwnDelay = false,
 ): MigrationFinding[] {
-	const findings: MigrationFinding[] = [];
+	const findings: (MigrationFinding & { row: TooltipRow })[] = [];
 	const add = (row: TooltipRow, offset: number, found: string, edits?: Edit[]) =>
 		findings.push({ row, line: lineOf(text, offset), found, edits });
 	const isClosed = component === null || readsTooltip(component);
