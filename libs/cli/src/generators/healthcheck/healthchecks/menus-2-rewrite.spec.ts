@@ -127,6 +127,8 @@ describe('Menus 2.0, what the fix writes', () => {
 		['a template that a block passes on in an object', `${PLAIN}@if (f({ a: menu })) {}`],
 		['a template that a list takes in', `${PLAIN}<my-list [of]="[...menu]" />`],
 		['a template that a message reads', `${PLAIN}{menu, plural, other {x}}`],
+		['a template that a block in a block reads', `${PLAIN}@if (a) { x } @else { @if (f(1, menu)) { y } }`],
+		['a template that a variable in a block reads', `${PLAIN}@if (a) { x } @else { @let q = f(1, menu); }`],
 		['a template that the text reads', `${PLAIN}{{ menu }}`],
 		['a template that a variable reads', `${PLAIN}@let other = menu;`],
 		['two templates of one name', `${PLAIN}<ng-template #menu>${LIST}</ng-template>`],
@@ -189,6 +191,12 @@ describe('Menus 2.0, what the fix writes', () => {
 		expect(rewrite(PLAIN.replace('hlmDropdownMenuItem', 'hlmDropdownMenuItem cdkCopyToClipboard="a"'))).toContain(
 			'*hlmDropdownMenuPortal',
 		);
+	});
+
+	it('rewrites a menu in a block that has commas in it', () => {
+		const text = `@if (a) { x } @else { ${PLAIN.replace('>A<', '>Save, close<')} }`;
+
+		expect(rewrite(text)).toContain('*hlmDropdownMenuPortal');
 	});
 
 	it('rewrites a menu in a form that has no field of it', () => {

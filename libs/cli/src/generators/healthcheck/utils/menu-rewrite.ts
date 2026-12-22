@@ -45,6 +45,14 @@ export const readsMenu = (component: string, template: string) =>
 	/\b(?:HlmDropdownMenu(?!Imports\b)\w*|CdkMenu\w*)\b/.test(component) ||
 	new RegExp(`['"\`]${escaped(template)}['"\`]`).test(component);
 
+/** The expressions outside the tags: of a text, a block, a variable and a message. Each is searched alone, as they nest. */
+const IN_TEXT = [
+	/\{\{([\s\S]*?)\}\}/g,
+	/@[a-z][a-z ]*\(([\s\S]*?)\)\s*\{/g,
+	/@let\s([^;]*);/g,
+	/\{([^{},]*),\s*(?:plural|select)/g,
+];
+
 /** How often the expressions of a template use a name. Text and plain attributes are none. */
 function usesOf(text: string, elements: readonly TemplateElement[], name: string): number {
 	const word = new RegExp(`(?<![\\w$]|(?<!\\.\\.)\\.)${escaped(name)}(?![\\w$])`, 'g');
@@ -52,9 +60,7 @@ function usesOf(text: string, elements: readonly TemplateElement[], name: string
 		...elements.flatMap(({ tag }) =>
 			tag.attributes.flatMap(({ kind, value }) => (kind === 'plain' || kind === 'ref' ? [] : (value ?? ''))),
 		),
-		...[...text.matchAll(/\{\{([\s\S]*?)\}\}|@[a-z][a-z ]*\(([\s\S]*?)\)\s*\{|@let\s([^;]*);|\{([^{},]*),/g)].map(
-			(found) => found.slice(1).find((expression) => expression !== undefined) ?? '',
-		),
+		...IN_TEXT.flatMap((pattern) => [...text.matchAll(pattern)].map(([, expression]) => expression)),
 	];
 	return expressions.reduce((count, expression) => count + [...expression.matchAll(word)].length, 0);
 }
