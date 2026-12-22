@@ -46,7 +46,7 @@ function focusAt<Item>(entries: readonly BrnMenuEntry<Item>[], index: number): B
 
 function removed<Item>(state: BrnMenuLive<Item>, item: Item): BrnMenuStepped<Item> {
 	const next = brnMenuUnregistered(state, item);
-	if (next.kind !== 'browsing' || next.grace.kind === 'none' || next.grace.trigger !== item) return stepOf(next);
+	if (next.kind !== 'browsing' || next.grace.kind === 'none' || next.grace.path.trigger !== item) return stepOf(next);
 	return stepOf({ ...next, grace: { kind: 'none' } }, brnMenuGraceStopped(next.grace));
 }
 
@@ -140,7 +140,7 @@ export function brnMenuStepped<Item>(
 			return brnMenuOpened(state, state.kind === 'opening' ? state.pending : 'none', event.direction);
 		}
 		case 'rendered': {
-			return brnMenuRendered(state, event.open, event.entries);
+			return brnMenuRendered(state, event);
 		}
 		case 'key-moved': {
 			return brnMenuPointerGone(moved(state, event.move, event.entries, context), null);

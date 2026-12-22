@@ -1,0 +1,65 @@
+explicit-state: changes needed
+
+Reviewed `git diff fe5902a2 claude/helper29-menu -- libs` (branch head 6b94c596) from source only. No test, build or ratchet was run. Paths are relative to `/home/user/spartan/libs/brain/menu-next/src/lib/`; line numbers are those of the branch.
+
+## Findings
+
+**1. `model/brn-menu-list-model.ts:46-51` and `:59-61`, with `brn-menu-list-program.ts:20-31`. Checklist item 1. Severity: should fix.**
+- **Hidden state:** whether a render wait is already pending, and whether this contest was already reported.
+  - `contested` does not record either, so "waiting for the render" and "waited, and it is a mistake" are the same state.
+  - The real answer is the number of callbacks in Angular's after-render queue, which decides how often the error is reported.
+- **Bug, by event sequence.** A popup renders three `brnMenuList` at once:
+  1. `list-rendered(a)` gives `rendered(a)`.
+  2. `list-rendered(b)` gives `contested(ab)` and `await-render`, the first `afterNextRender`.
+  3. `list-rendered(c)` gives `contested(abc)` and `await-render` again, the second `afterNextRender`.
+  4. The render ends and the first `render-settled` gives `report-second-list`, which throws.
+  5. The second `render-settled` finds the state still `contested` and throws the same error again.
+- Angular catches each hook's error separately, so `ErrorHandler` gets two identical errors for one mistake.
+- The same happens within one render for: rendered `a`, create `b`, remove `a`, create `c`, keep `b` and `c`. That sequence also queues two waits.
+- The cell `contested x list-rendered/third` (`model/brn-menu-list-model.spec.ts:45`) pins the second `await-render`. The browser test (`brn-menu-list-part.spec.ts:230`) uses only two lists, so its "exactly once" assertion does not catch this.
+- **Explicit form:**
+  - Put the phase in the state, for example `contested` with `report: 'awaiting' | 'reported'`. A third list while `awaiting` then sends no command, and `render-settled` moves `awaiting` to `reported`.
+  - To cover the leave-and-re-enter sequence too, give the wait a run id: `await-render { run }` and `render-settled { run }`, with a stale run ignored. The popover viewport does this with `token: command.run`.
+  - Add rows for both phases and a browser case with three lists that expects one error.
+
+**2. `model/brn-menu-list-model.spec.ts:10-14`. Checklist item 5. Severity: note.**
+- Every state kind is paired with every event type. However, `contested` starts only from two lists, so removing one of three (`contested(abc)` to `contested(bc)`, no command) has no row.
+- With finding 1 fixed, that outcome depends on the phase, so it should be an explicit row.
+
+**3. `brn-menu-list.ts:30-32`. Checklist item 3. Severity: note, in a file this change does not touch.**
+- `list-rendered` is sent from the directive's constructor, so it means "created", not "rendered".
+- That was harmless before. The model now has a separate `render-settled` event and depends on creation coming before the render, so the name is misleading.
+- `list-created` or `list-added` would be accurate. The event is sent by the directive that observed it, to its own store, so I do not count it as an untrue event.
+
+## Checklist
+
+1. **Stored state outside the model:** finding 1. Otherwise none found: `brn-menu-list-program.ts` has no mutable field, `let`, container or timer, and list state lives in `brnProgram` (`brn-menu-store.ts:141`).
+2. **Re-derived modes:** none found. `next.kind === 'contested'` (`model/brn-menu-list-model.ts:50`) reads one explicit kind.
+3. **Untrue events:** none found. `render-settled` is sent only from an `afterNextRender` callback, to its own program (`brn-menu-list-program.ts:21-30`). See the naming note in finding 3.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** no missing kind and event pair, no `default:`, no optional state field. One sub-case has no row (finding 2). `BrnMenuListOutsideEvent = never` is still declared (`model/brn-menu-list-model.ts:12`).
+6. **Coordination outside a model:** none found. Which list has the menu role, and whether two lists are a mistake, are both decided in the model (`:53-63`, `:83-85`).
+7. **Ratchet:** no change under `tools/`, no baseline raised, no new `eslint-disable`, no allowlist grown. The live ratchet count was not run.
+
+## Changed or deleted existing assertions
+
+All are in `model/brn-menu-list-model.spec.ts`. No existing test was deleted or skipped.
+
+- **Per-cell assertions** (old lines 32-33, new line 72):
+  - Before: `expect(brnMenuListOf(step.state)).toBe(table[row][column])` and `expect(step.commands).toEqual([])`.
+  - After: ``expect(`${described(step.state)} | ${commands}`).toBe(table[row][column])``.
+  - This is stricter: it checks the full state and the command types.
+- **`brnMenuListOf`** is no longer checked in every cell. Three assertions replace that, one per state kind (new lines 77-81).
+- **`brn-menu-list-part.spec.ts`:** existing assertions are unchanged; only imports, hosts and tests were added.
+
+## Changed existing transition-table cells
+
+- **List table, one behaviour change:** `rendered x list-rendered/other` went from `'b'` with no commands to `contested(ab) | await-render`. The list with the menu role is still `b`.
+- **List table, other seven existing cells:** same outcome in the new notation (`'a'` is now `'rendered(a) | '`, `null` is now `'none | '`).
+- **Menu table (`model/brn-menu-transition-table.spec.ts`):** no existing cell changed. Two columns were added, `rendered/focus-inside` and `rendered/closed-focus-inside`, in all 23 rows. Every new cell equals its `rendered` or `rendered/closed` counterpart.
+
+## Other correctness checks
+
+- The only bug I can show with an event sequence is the duplicate error in finding 1.
+- From the source, a list that replaces another in the same render does not raise a false error in either order. `render-settled` arrives after the old list's `list-removed` and finds `rendered`.
+- Removing the newest of two lists now gives the menu role back to the older one. The old model left the popup with no list in that case, so this is an improvement.

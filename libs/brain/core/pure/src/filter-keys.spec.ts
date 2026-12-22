@@ -1,7 +1,7 @@
-import type { BrnTextCaret } from '@spartan-ng/brain/core';
 import { describe, expect, it } from 'vitest';
-import { brnFilterKeyAction, brnFilterKeyMove } from './brn-filter-keys';
-import type { BrnFilterKeyAction, BrnFilterKeyPress } from './brn-filter-model';
+import { brnFilterKeyAction, brnFilterKeyMove } from './filter-keys';
+import type { BrnFilterKeyAction, BrnFilterKeyPress } from './filter-types';
+import type { BrnTextCaret } from './text-caret';
 
 function key(
 	value: string,
