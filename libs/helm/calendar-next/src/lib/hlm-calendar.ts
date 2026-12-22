@@ -21,6 +21,7 @@ import {
 	provideHlmCalendarConfigLayer,
 	type HlmCalendarCaptionLayout,
 	type HlmCalendarNavLayout,
+	type HlmCalendarSystem,
 	type HlmCalendarWeekdayFormat,
 } from './hlm-calendar.token';
 
@@ -110,7 +111,7 @@ import {
 						@for (cell of _root.viewCells(); track cell.value) {
 							@if (_root.view() === 'months') {
 								<button [brnCalendarMonthCell]="cell" [class]="_ui.viewCell">
-									{{ _text.monthName(cell.value) }}
+									{{ _text.monthName(cell.date) }}
 								</button>
 							} @else {
 								<button [brnCalendarYearCell]="cell" [class]="_ui.viewCell">{{ _text.number(cell.value) }}</button>
@@ -181,6 +182,11 @@ export class HlmCalendar<D> {
 	/** The locale of the month, weekday and day names. */
 	public readonly locale = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 
+	/** The calendar the months and years are named in. Provide the date adapter of the same calendar. */
+	public readonly calendar = input<HlmCalendarSystem | undefined, BrnUnset<HlmCalendarSystem>>(undefined, {
+		transform: brnOptional,
+	});
+
 	/** The language the calendar is read in. The locale when it is not set. */
 	public readonly lang = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 
@@ -234,6 +240,7 @@ export class HlmCalendar<D> {
 	public readonly settings = injectHlmCalendarSettings({
 		captionLayout: this.captionLayout,
 		locale: this.locale,
+		calendar: this.calendar,
 		weekdayFormat: this.weekdayFormat,
 		numerals: this.numerals,
 		labels: this.labels,

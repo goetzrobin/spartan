@@ -13,6 +13,8 @@ export function brnEthiopicIsLeapYear(year: number): boolean {
 
 export const brnEthiopicCalendar: BrnCalendarSystem = {
 	name: 'Ethiopic',
+	supportedDays: null,
+	missingDay: 'throws',
 	fromDayNumber: (dayNumber) => {
 		const days = dayNumber - DAYS_BEFORE_YEAR_ZERO;
 		const fours = Math.floor(days / DAYS_PER_4_YEARS);

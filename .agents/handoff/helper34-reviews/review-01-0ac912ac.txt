@@ -1,0 +1,104 @@
+explicit-state: changes needed
+
+No blockers. The text model, the new `beyond` states and their transition tables hold up. "Changes needed" comes from the skill's rule that every checklist item must be "none found", and from the behaviour, accessibility and migration findings below.
+
+This was a read-only review: no test, build or `pnpm ratchet --report` was run. HEAD was 0ac912ac with a clean tree. Findings come from reading the code. Paths under `date-picker-next/src/lib` are shortened to the file name.
+
+## Should fix
+
+**1. The migration row `force-invalid` is untrue, and following it loses the red style.**
+- Where: `libs/cli/src/generators/healthcheck/migrations/date-picker-1x.json:171-178`, repeated in the generated `migrating-to-2.data.ts` (note at line 1932). Migration text / behaviour.
+- The note says "The styles follow aria-invalid". They do not. `spartan-input`, `spartan-input-group` and `spartan-button` style `data-matches-spartan-invalid=true` (`libs/registry/src/styles/style-mira.css:858`, `:1599`, `:187`).
+- The new parts bind that attribute to `_store.control.invalid()`, not to the `aria-invalid` override: `brn-date-picker-input.ts:42`, `brn-date-picker-trigger.ts:43`.
+- In 1.x, `forceInvalid` set both attributes (`libs/helm/date-picker/src/lib/hlm-date-picker-input.ts:81`, `hlm-date-picker-trigger.ts:62`). A user who replaces it with `aria-invalid="true"` gets the announcement but no destructive border or ring.
+- `hlm-date-picker-input-a11y.1x.spec.ts:61` checks only `aria-invalid`, so it does not catch this.
+- Fix: bring back a force-invalid path that also sets `data-matches-spartan-invalid`, or correct the row to say the styling is lost.
+
+**2. An `id` on the field or trigger breaks the field label, and the migration tells users to write one.**
+- Where: `brn-date-picker-input.ts:86`, `brn-date-picker-trigger.ts:82-85`; migration rows at `date-picker-1x.json:127` ("move buttonId to id") and `:137` ("inputId becomes id"). Behaviour / accessibility.
+- The label's `for` comes from the id the form control registers (`libs/brain/form-control-next/src/lib/brn-form-control.ts:225-229`). That is the picker's own id or a generated one. The part's `id` input is never reported to it.
+- So `<label hlmFieldLabel>` with `<button hlmDatePickerTrigger id="date">` gets a `for` that matches no element, and clicking the label no longer focuses the control. The name still arrives through `aria-labelledby`.
+- In 1.x this worked, because `labelableId` was the trigger's id (`libs/helm/date-picker/src/lib/hlm-date-picker.ts:116`). The 1.x `WithHintAndError` story uses exactly this shape.
+- The label test (`brn-date-picker-popup.spec.ts:116-126`) covers only the default id.
+- Fix: register the part's effective id as the control id, or have the migration put the id on `hlm-date-picker`. Add a test with an explicit id.
+
+**3. In a field, the trigger's accessible name leaves out the picked date.**
+- Where: `brn-date-picker-trigger.ts:90-96`. Accessibility.
+- Without an input part, `aria-labelledby` is the field label alone, and it replaces the button's content. In the `InField` story the button is named "Date" both before and after a pick, so a screen reader user never hears "Mon Jun 22 2026".
+- axe does not report this, because the button does have a name.
+- Fix: include the value in the reference (label id plus the id of the value part), and assert the full name in a test.
+
+**4. A rejected text looks and sounds like a valid one.**
+- Where: `brn-date-picker-input.ts:32`, `:40`, `:88`. Accessibility / behaviour.
+- The model has an explicit `rejected` state, but no host binding reads it. On an optional control the field keeps "nope" while the form value is null, with no `aria-invalid` and no data attribute.
+- 1.x also kept invalid text silently. The new default `outOfRange: 'refuse'` widens the problem: a well-formed date outside `min`/`max` now stays visible while the value is empty.
+- Fix: derive the mark from `state().kind === 'rejected'` (`aria-invalid` or `data-rejected`).
+
+**5. A typed time on the same day is silently dropped.**
+- Where: `brn-date-picker.ts:37`, through `libs/brain/calendar-next/src/lib/brn-calendar-control.ts:14` and `:19`. Behaviour.
+- The picker reuses the calendar's options: equality is by day, and equal proposals are refused. With a `parse` and format that include a time, changing `15/06/2024 10:00` to `15/06/2024 11:00` is refused, and the field goes back to the old time.
+- 1.x committed every parsed value (`libs/brain/date-picker/src/lib/brn-date-input.ts:200-201`). No migration row mentions this.
+- Fix: compare typed proposals with the adapter's `isEqual`, or add a row.
+
+**6. Year changes from month 13 can land in the wrong year.**
+- Where: `libs/brain/calendar-next/src/lib/model/brn-calendar-view-cells.ts:92`, `brn-calendar-view-steps.ts:75` and `:194`, `brn-calendar-day-steps.ts:251`, `brn-calendar-views.ts:260`, `brn-calendar-view-keys.ts:36`. Behaviour.
+- 6be5ce1f moved the year steps to `add({ years })`, but these places still call `dates.set(date, { year })` with the cursor on month 13.
+- The adapter contract does not say that `set` clamps the month (`libs/brain/date-time/src/lib/date-adapter.ts:23-26`), and the migration row only constrains `add`.
+- With the spec's own adapter (`brn-calendar-year-length.spec.ts:44-47`), `set(101/13, { year: 102 })` gives month 1 of year 103. Picking 102 in the year select would show 103, and the year cell for 102 would hold a date in 103.
+- The spec tests month 13 only through Shift+Arrow and Shift+Page keys.
+- Fix: route these through one helper that starts from month 1 and clamps with `monthsInYear`, or state the clamping rule on `set` and in the row. Add month-13 cases for the year select, the year cells and Home/End.
+
+**7. The date picker migration is not the complete list the README says it is.**
+- `libs/cli/src/generators/healthcheck/migrations/README.md:121` says it "lists every input, output, part and behaviour of the 1.x single date picker that changes". These are missing:
+  - **`HlmDatePickerAnchor`** (`[hlmDatePickerAnchor]`, `hlmDatePickerAnchorFor`), exported in 1.x (`libs/helm/date-picker/src/lib/hlm-date-picker-anchor.ts:5`) and absent from the new entry point.
+  - **When a change is emitted.** 1.x called `updateDate` on every blur and every Enter (`brn-date-input.ts:163-203`), so leaving an untouched empty field emitted `dateChange(null)` and notified the form. 2.0 emits only on a real change.
+  - **The popup offset.** 1.x used `sideOffset="5"` (`hlm-date-picker.ts:40`); 2.0 takes 4 from `libs/helm/popover-next/src/lib/hlm-popover.token.ts:7`.
+  - **The popup classes.** 1.x set `w-fit p-0` on the popup and `rounded-none border-0` on the calendar (`hlm-date-picker.ts:43-46`). The step of `calendar-in-template` (`date-picker-1x.json:27`) does not mention any class, and `hlm-popover-content` defaults to `w-72`.
+  - **The brain exports** `BrnDateInput`, `provideBrnDatePicker`, `injectBrnDatePicker`, `BrnDatePickerToken` and the trigger token (`libs/brain/date-picker/src/index.ts`).
+- Fix: add the rows, or weaken the README sentence.
+
+**8. The `from` of `touched-on-blur` is incomplete.**
+- Where: `date-picker-1x.json:193`. Migration text.
+- It lists popup close, Enter and the clear button. 1.x also touched the control on every blur of the field, including when focus moved into the picker's own popup or buttons (`brn-date-input.ts:182-203`). That is the case that changes most for field users.
+
+**9. Some assertions cannot fail.**
+- `brn-date-picker-popup.spec.ts:122`: the calendar root never binds `aria-labelledby`; only the grid does (`brn-calendar-grid.ts:12`). Half of "and the calendar is not" is therefore not tested. The `for` checks at `:119` and `:124` are real.
+- `hlm-date-picker-form.1x.spec.ts:46-50` (`old-dp-5`): nothing in brain or helm `calendar-next` binds `aria-invalid`, `data-invalid` or `data-matches-spartan-invalid`, and the caption selects are plain `<select>` elements. The loop passes whatever state leaks from the picker.
+- Fix: assert something that would move if the isolation in `brn-date-picker-parts.ts:26-30` were removed, such as the control id registered with the field, or the field's dirty and invalid state after a calendar event.
+
+## Notes
+
+**10. `brn-date-picker-trigger.ts:84, 88, 94, 100` (item 2).**
+- Hidden state: "whether the trigger is the labelled control or a companion of the field". It is worked out four times from `hasInput()`.
+- Explicit form: one derived union, for example `triggerRole: 'control' | 'companion'`, switched on once.
+
+**11. `brn-date-picker-store.ts:118` and `model/brn-date-picker-text-steps.ts:221` (item 2).**
+- Hidden state: "locked", computed separately in the store and in the model. `BrnCalendarRoot` receives it twice as well: through the governance (`store.ts:132`) and the owner's `disabled`/`readOnly` (`:130-131`).
+- Explicit form: one pure `brnDatePickerLocked(context)` used by both.
+
+**12. `brn-date-picker-store.ts:84` and `:168` (item 6).**
+- Hidden state: "which field gets focus and which group anchors the popup when there are several". It is decided by `.at(-1)` in the store.
+- Explicit form: a named pure selector over the registrations, or document that one of each is supported.
+
+**13. `brn-date-picker-store.ts:134`.** `value as D | null` is unchecked, and `mode` on the calendar wins over the owner's (`brn-calendar-root.ts:185`). `<hlm-calendar hlmDatePickerCalendar mode="range">` would write a range into a single date. Let the owner's mode win, or reject the other modes.
+
+**14. `libs/brain/date-time/src/lib/date-adapter.ts:83`.** `monthsInYear` is a required member of an interface the 1.x calendar also uses. A 1.x user with their own adapter gets a type error on upgrade, before migrating anything. The branch's own handoff lists `libs/brain/date-time` as not allowed (`.agents/handoff/helper34-calendar.md:12-13`), so the owner should confirm this.
+
+**15. `apps/ui-e2e/src/date-picker-next/date-picker-next.spec.ts:4`.** The `input-closing` and `in-field` stories have only an axe check on the closed page. No test covers where focus goes after a pick when the popup was opened from the field with the down arrow.
+
+**16. `PARITY.md:39`, from `tools/parity/roadmap.json:116`.** It still says "no date picker yet".
+
+## Checked and found true
+
+- The other rows I compared with the 1.x code: `date-to-value`, `date-change-to-value-change`, `auto-close-on-select`, `format-date`, `format-input-date`, `parse-date`, `calendar-inputs`, `open-on-click`, `typed-out-of-range`, `clear-focuses-field`, `open-close-methods` and the config rows.
+- The new `calendar-adapter-months-in-year` row in `calendar-1x.json`, apart from the missing `set` rule in finding 6.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. The text state and the registrations live in `brnProgram`; the wait for the owner is an `await-owner` command answered by `render-passed`.
+2. **Re-derived modes:** findings 10 and 11 (notes).
+3. **Untrue events:** none found. `item-press`, `owner-open`, `owner-close`, `trigger-press` and `focus-guard` go only to the picker's own popover, and all are in `BrnPopoverOutsideEvent`.
+4. **Intercepted outputs:** none found. The store uses `behavior.use({ announced })` at `brn-date-picker-store.ts:141`, as select-next does, and cancels or re-emits nothing.
+5. **Undecided pairs:** none found. All 6 text states and 12 event types have table entries, checked against the source at `brn-date-picker-text-transition-table.spec.ts:516`. `beyond` and `beyond-asking` have full calendar tables. No `default:` branch and no optional state field.
+6. **Coordination outside a model:** finding 12 (note).
+7. **Ratchet:** none found. `a11y-baseline.json` gains only five new pages at 0, `tools/ratchet/baseline.json` is unchanged, and there is no new `eslint-disable`, allowlist entry or weakened rule.

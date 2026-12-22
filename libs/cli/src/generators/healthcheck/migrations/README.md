@@ -127,6 +127,9 @@ reads it yet.
 to carousel-next (helm only, on embla-carousel). No 1.x test is closed by a row alone: each 1.x test has a
 port in the rewrite (`libs/brain/carousel/parity/carousel-traces.md`). No health check reads it yet.
 
+`date-picker-1x.json` lists every input, output, part and behaviour of the 1.x single date picker that changes in
+date-picker-next. The multiple, range and month-year pickers are not in it yet, and no health check reads it yet.
+
 `calendar-1x.json` holds the behaviour changes from the 1.x calendar to calendar-next that the owner
 accepted. It is not a full map of the 1.x API yet. No 1.x test is closed by a row alone: where a port
 asserts a changed behaviour the trace names the row (`calendar-nav-aria-disabled`, in

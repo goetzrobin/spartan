@@ -316,3 +316,21 @@ describe('BrnCalendarYearCell and BrnCalendarMonthCell', () => {
 		expect(one('[brnCalendarNextMonth]')).not.toHaveAttribute('aria-disabled');
 	});
 });
+
+describe('a held key on a cell', () => {
+	it.each([
+		['year', TO_YEARS, 'years'],
+		['month', TO_MONTHS, 'months'],
+	])('does not press the %s it moved to', async (_name, trigger, view) => {
+		const { host, click, cells, key } = await renderViews();
+		await click(trigger);
+		cells()
+			.find((button) => button.tabIndex === 0)
+			?.focus();
+		expect((await key('Enter', { repeat: true })).defaultPrevented).toBe(true);
+		expect((await key('Enter', { repeat: true, shiftKey: true })).defaultPrevented).toBe(true);
+		expect((await key('Enter')).defaultPrevented).toBe(false);
+		expect((await key(' ', { repeat: true })).defaultPrevented).toBe(false);
+		expect(host.calendar().view()).toBe(view);
+	});
+});

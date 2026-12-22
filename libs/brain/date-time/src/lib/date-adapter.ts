@@ -78,6 +78,12 @@ export interface BrnDateAdapter<T> {
 	getMonth(date: T): number;
 
 	/**
+	 * Get the number of months in the year of the date. 12 when the adapter does not say it, so an adapter for a
+	 * calendar with other years, such as the Hebrew or the Ethiopic one, needs it.
+	 */
+	monthsInYear?(date: T): number;
+
+	/**
 	 * Get the date.
 	 */
 	getDate(date: T): number;
@@ -110,7 +116,7 @@ export interface BrnDateAdapter<T> {
 	getMilliseconds(date: T): number;
 
 	/**
-	 * Get the time.
+	 * Get the time in milliseconds since 1 January 1970 UTC, as Date.getTime does. NaN for an invalid date.
 	 */
 	getTime(date: T): number;
 
@@ -133,6 +139,34 @@ export interface BrnDateAdapter<T> {
 	 * Get the end of the day.
 	 */
 	endOfDay(date: T): T;
+
+	/**
+	 * Get the Gregorian day of the date as YYYY-MM-DD, whatever calendar the adapter counts in.
+	 * Null for an invalid date. An adapter whose getYear, getMonth and getDate are Gregorian can leave it out.
+	 * For any other adapter without it, a calendar or date picker with form inputs throws an error, and a date
+	 * picker without them when a brnForm around it reads its values. An adapter that
+	 * extends one of spartan inherits it, and has to override it when it reads the day in another time zone.
+	 */
+	getIsoDay?(date: T): string | null;
+
+	/**
+	 * Get the first and the last day the calendar supports, both included and at the start of the day.
+	 * Null when the calendar has no limit, which is also taken when the adapter does not have this method. An
+	 * adapter that reads its months from a table needs it.
+	 */
+	supportedDates?(): BrnSupportedDates<T> | null;
+}
+
+export interface BrnSupportedDates<T> {
+	/**
+	 * The first supported day.
+	 */
+	readonly first: T;
+
+	/**
+	 * The last supported day.
+	 */
+	readonly last: T;
 }
 
 export interface BrnDateUnits {

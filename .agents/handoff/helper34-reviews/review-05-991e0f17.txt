@@ -1,0 +1,75 @@
+explicit-state: changes needed
+
+The skill allows "pass" only when every checklist item is "none found", and items 2 and 5 each have a small finding. I found no blocker.
+
+## Must be fixed before a merge
+None found.
+
+## Can be a follow-up (most severe first)
+
+**1. Should fix. With two triggers and no field, the label and the id point at different triggers.**
+- Where: `brn-date-picker-store.ts:54-56` (`usable(...).at(-1)`), used by `takesLabel` (:167) and `focusTarget` (:163). The id is set in `brn-date-picker-trigger.ts:97-102`.
+- Sequence: a `brnField` holds a label and a picker with triggers A and B.
+  - A, the first, gets `controlId`. B gets `controlId-trigger-2`.
+  - `takesLabel` picks the last usable trigger, so the field label registers B's id. A click on the label presses B, and a blocked submit focuses B.
+  - A plain `<label for="<picker id>">` reaches A.
+- Before this change both triggers had the same id, so the browser resolved the field label to A. The label target therefore moved. Focus on a blocked submit already went to the last trigger.
+- Status: confirmed by reading. No test covers the label or the focus with two triggers.
+- Fix: take the first usable trigger for label and focus, and add a two-trigger case to `brn-date-picker-form.spec.ts`.
+
+**2. Should fix (checklist item 2). Default trigger ids depend on position, so removing one trigger makes the popup lose its opener.**
+- Where: `brn-date-picker-trigger.ts:97-102`, `brn-date-picker-store.ts:179-188`.
+- Sequence: triggers A, B and C have no `id`, and the popup was opened from B. An `@if` removes A.
+  - In one microtask batch the popover handle sees one removal plus the renames of B and C. `_reportRenames` (`brn-popover-handle.ts`) then sends `trigger-recycled` with `kept: false`.
+  - `brnRecycleTrigger` sets the owner to `programOwner(null, null, trigger)`.
+  - `positioningAnchor` now finds no opener and falls back to `own.at(-1)`, so the open popup jumps from B to C.
+- With only A and B the place stays right, but the popover no longer knows B opened it.
+- Status: the lost owner and the jump are confirmed by reading. I only suspect that the next press on B then takes ownership instead of closing.
+- Hidden state: "which trigger this is", worked out from its index in a list that changes.
+- Fix: give each extra trigger a stable id when it attaches (from `BrnIds`), and use `controlId` only for the first one.
+- Related: `positioningAnchor` works out the anchoring trigger itself (`kind === 'open' || 'closing' ? owner.trigger : null`). The engine has `brnPopoverAnchorTrigger` for this, which also handles `removed`, but `popover-next/src/index.ts` does not export it. Exporting it is an engine change for the owner to decide.
+
+**3. Note. A trigger placed before a field with `[disabled]="true"` may leave the label without a target after the first render.**
+- Where: `brn-date-picker-trigger.ts:128-148`, `brn-date-picker-input.ts:113-140`.
+- Sequence on the first pass, with trigger first and field second:
+  - The trigger's `ngOnInit` and `ngDoCheck` run while the field's `disabled` input is still false, so the trigger does not take the label.
+  - The field's input is then set, so the field does not take it either. Nobody registers an id until the next check of that view, which can be late in an OnPush parent.
+- Before this change the field always registered itself.
+- Status: hook order and `refreshView` read. I only suspect the visible effect, because another signal write may cause a second pass. A static `disabled` attribute is not affected, and that is the only form the new test uses. The usual order, field then trigger, is not affected.
+- Fix: add a test with a bound `[disabled]` and the trigger first. If it fails, make the label target a value computed in the store instead of one sent from `ngDoCheck`.
+
+**4. Note. `asked` outlives a change of the value to null.**
+- Where: `brn-date-picker-text-answers.ts:91-105` (`valueEmptied`), `brn-date-picker-text-steps.ts:137`.
+- Sequence: the value is May. The user types a valid June date and presses Enter, and the owner refuses, so the state is `editing` with `asked: true`. The app then resets the value to null while the field still has focus. On blur the model goes to `awaiting-owner`, then `rejected`. The valid date is marked `aria-invalid` and the owner is never asked about it against the empty value. Before this change the blur asked again.
+- Status: confirmed by reading; the table records each step.
+- Fix: set `asked: false` when the value is emptied under `editing`, or record the current outcome as intended with a named test.
+
+**5. Note (checklist item 5). The new route into `field-disabled` has no table column.**
+- Where: `model/brn-date-picker-text-table.test.ts:61`.
+- The only column uses `context: { disabled: true }`. The new sender (`brn-date-picker-input.ts:113`) fires while the control itself is enabled, so `context.disabled` is false.
+- The outcome is the same today because `left(state)` ignores the context, and `brn-date-picker-text.spec.ts:186` covers the `editing` state in the browser.
+- Status: confirmed.
+- Fix: add `field-disabled/only-the-field` with `context: {}`.
+
+**6. Note. A field disabled by a native fieldset is now treated as usable.**
+- Where: `brn-date-picker-store.ts:49-56`.
+- The old check was `element.matches(':disabled')`; the new one reads only the part's own `disabled` input. If just the text field sits in `<fieldset disabled>` and the trigger is outside it, a blocked submit calls `focus()` on the disabled field and focus goes nowhere. Before, the trigger got it.
+- Status: confirmed by reading. Rare markup.
+
+## Checklist
+1. Stored state outside the model: none found. The parts registry now holds `disabled()` readers over signal inputs, not copies.
+2. Re-derived modes: finding 2.
+3. Untrue events: none found. `field-disabled` is sent by the input that saw its own change, and by the store when the control is disabled, which also disables the field.
+4. Intercepted outputs: none found.
+5. Undecided pairs: finding 5. Every state and event pair has a row; no `default:` and no optional state field.
+6. Coordination outside a model: none found beyond findings 1 and 2.
+7. Ratchet: no baseline number went up. The only entries the branch adds to `a11y-baseline.json` are five new pages at 0.
+
+I found no weakened assertion in the diff. The changed table cells follow from `asked`, and the new browser tests look able to fail without the change. The two edited migration rows match the code, and the docs data for the anchor row matches too.
+
+## What I did not check
+- I ran nothing: no tests, types, lint, ratchet or browser. Everything above comes from reading.
+- I read the 974-line diff and all non-test files of `date-picker-next`, plus the parts of `popover-next`, `field-next`, `form-control-next`, helm and the e2e spec that they touch.
+- I did not review the slider, dropdown-menu and CLI popover changes that came in with the merge of main, nor calendar-next.
+- I did not re-review the branch before 019c61f2.
+- I did not check real screen reader output, or whether browsers fire `blur` when a focused field is disabled.
