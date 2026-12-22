@@ -90,6 +90,9 @@ Built for a fixed text on the helm tooltip. Before and after:
 
 - `position`, `sideOffset` and `tooltipDisabled` go to the root, `showDelay` and `hideDelay` to the trigger. `show` and
   `hide` have no output of their own in 2.0, so an element with one of them stays a finding.
+- A trigger without a `showDelay` gets `delay="0"`, the 1.x default since 1.5, where 2.0 waits 600ms. An app that calls
+  `provideBrnTooltipDefaultOptions` gets none, because it would win over the config. The distance of 4px instead of 8px
+  is not kept: the map already has it as an accepted change (`default-gap`).
 - localess: 80 of 146 fixed texts are rewritten in one run, 66 fixed and 72 bound ones stay findings. The second run
   changes nothing. The build has the same 116 errors as before the rewrite, so it added none that the compiler sees.
 - It leaves a `[disabled]` element that has no `hlmBtn`. The 2.0 trigger has an input `disabled`, so Angular gives it
@@ -636,6 +639,165 @@ Both APIs are valid in 1.0.0 and 1.11.3; I checked the published packages. The s
 - I did not run lint, format, the ratchet or the full test suite. The 8 related spec files pass (133 tests), and a `tsc` run on the CLI library config printed no errors.
 - The main checkout now has uncommitted work (`tooltip-rewrite.ts`, `tooltip-2-rewrite.spec.ts`, edits to `removed-names-2.ts`, `tooltip-2.ts` and others). It is not part of this review and may already change some findings under (d).
 ```
+
+## Independent review of 2e08cee7 and f5687d6c, unedited
+
+H1 to H4, M1 to M4 and most low findings are handled in `11f5ea0f`, which nobody has reviewed. Open: an unstyled copy of
+the current template counts as an earlier release, and the first line of some findings is hard to read, because the `to`
+of the map row is a description.
+
+````text
+# Second review: `2e08cee7` (tooltip rewrite) and `f5687d6c` (answer to the first review)
+
+**Verdict: request changes.** Most earlier findings are resolved, and the exact cases from the first review now behave. Four things should be fixed first:
+- H1: the new engine removes a brain class that is still used, in files without semicolons.
+- H2: select and collapsible still strip imports from modules and shared arrays.
+- H3: a tooltip on an SVG child breaks.
+- H4: every rewritten tooltip opens later and loses its arrow, and nothing says so.
+
+"Ran" means a probe at f5687d6c. Paths are relative to `libs/cli/src/generators/` unless they start with `libs/`.
+
+## HIGH
+
+### H1. In a file without semicolons, `BrnToggle` is removed while the template still uses it · `healthcheck/utils/brain-to-helm.ts:115` · ran; new in f5687d6c
+`templateOf` strips imports with `/^\s*import\b[^;]*;/gm` before it looks for uses. With `semi: false`, that match runs from the first import to the first `;` anywhere, and can swallow the template.
+
+```ts
+import { BrnToggle } from '@spartan-ng/brain/toggle'
+import { HlmToggle } from '@spartan-ng/helm/toggle'
+
+@Component({
+  imports: [BrnToggle, HlmToggle],
+  template: '<button brnToggle></button><button hlmToggle></button>',
+  styles: ':host { display: block; }',
+})
+```
+
+- **On `^1.11.3`**, run 1 removes `BrnToggle` from the imports and keeps `<button brnToggle>`. The toggle is dead, with no compile error.
+- **On `^2.0.0`** the same happens when the file also has one `brnToggle hlm`, and runs 2 and 3 report nothing.
+
+The toggle group uses the same engine, so it is exposed too (read).
+
+**Fix:** remove the import statements by their TypeScript nodes, or search only the template text (`templateTextsOf`). Add a case without semicolons.
+
+### H2. Select and collapsible still remove imports that another file needs · `migrate-brn-select/generator.ts:9,33`, `migrate-collapsible/generator.ts:11,34` · ran on `^1.11.3`
+`usesBrainSelectParts` and `usesBrainCollapsibleParts` look only at the file and its own templates. A module or a shared array has none.
+
+- `@NgModule({ imports: [BrnSelectImports], declarations: [A] })`, with `<div brnSelect>` in A's template, becomes `imports: []`.
+- `export const UI = [BrnSelectImports, CommonModule]` becomes `[CommonModule]`, while a component that imports `UI` uses `brnSelect`.
+- A module with `BrnCollapsibleImports` gets `HlmCollapsibleImports`, while the template keeps `brnCollapsible` and `brnCollapsibleContent`.
+
+All three are valid 1.11 code, offered as fixable, and broken on the first run. Runs 2 and 3 report nothing.
+
+**Fix:** for a file that is not a component, check all templates, as `brain-to-helm.ts` does for modules, or do not offer the fix.
+
+### H3. A tooltip on an SVG child is rewritten into one that never shows and throws · `healthcheck/utils/tooltip-rewrite.ts:21, 32` · ran, rendered in Chromium
+`isNative` accepts every name without a hyphen. `<svg><circle hlmTooltip="Dot"/></svg>` puts `<hlm-tooltip-content>` inside the `<svg>`, so Angular creates it in the SVG namespace.
+
+Result: an `SVGElement` with a 0 × 0 rectangle, plus `TypeError: className.split is not a function`. The same markup outside an SVG renders correctly.
+
+**Fix:** return null when an ancestor is `svg` or `math`. A tooltip on the `<svg>` element itself is not affected by this.
+
+### H4. Every rewritten tooltip changes behaviour without a word · `healthcheck/utils/tooltip-rewrite.ts` (returned edits), `healthcheck/migrations/tooltip-1x.json` · ran, rendered both versions
+
+| `hlmTooltip="Dot"` | 1.x helm | rewritten |
+| --- | --- | --- |
+| Opens after (measured) | 39 ms | 644 ms |
+| Arrow | yes | no |
+| Default offset (read) | 8 | 4 |
+
+- 1.x has a `showDelay` default of 0; 2.0 has a `delay` default of 600. The tooltip map has no row for this.
+- The 2.0 content draws no arrow itself; the rewrite does not write `<hlm-tooltip-arrow />`.
+- The offset has a notice row (`default-gap`), but the finding does not mention it.
+
+The code comment says the edits apply "where the template and its component show that nothing else changes". That is not true today.
+
+**Fix, for the owner to choose:** write `delay="0"` and the arrow, or take the new defaults on purpose and say so in the finding and in a map row for the delay.
+
+## MEDIUM
+
+### M1. Having the helm part "somewhere" is too weak a condition · `healthcheck/utils/brain-to-helm.ts:99-102`, `healthcheck/utils/tooltip-rewrite.ts:44` · ran
+- **Unrelated module.** Any `@NgModule` in the workspace that names `HlmToggle` allows conversion of every component without `imports:`. If A belongs to a module that has only `BrnToggle`, its `<button brnToggle hlm>` still becomes `<button hlmToggle>` and is dead. On 2.0 the later runs report nothing.
+- **Two components in one file.** The test reads the whole file. With `HlmToggle` in A and only `BrnToggle` in B, B's template is converted and B's import removed.
+- **Tooltip, same cause.** B with `imports: [HlmTooltip]`, next to A with `HlmTooltipImports`, is rewritten to parts that B does not import.
+
+**Fix:** read the `imports` array of the component that owns the template. For a module, require that it declares the component. Otherwise report the file as unclear.
+
+### M2. A rewrite inside an `i18n` element changes the translated message · `healthcheck/utils/tooltip-rewrite.ts:32` · ran; messages compared with Angular's parser
+`<p i18n>Press <button hlmTooltip="Save">S</button> now</p>` gets a new message that contains the container, the content element and the word "Save". Generated ids no longer match, and existing translations with an `@@id` lack the new placeholders.
+
+**Fix:** return null when an ancestor has `i18n`.
+
+### M3. New false positive in the dialog context check · `healthcheck/healthchecks/removed-names-2.ts:88` · ran; new in f5687d6c
+`<[^;]*?>` can run past the call to a later `>(`. These valid 2.0 lines are reported as `injectBrnDialogContext(options)`:
+- `x(injectBrnDialogContext<A>(), inject<B>(TOKEN));`
+- without semicolons: `ctx = injectBrnDialogContext<A>()`, then `open = signal<boolean>(false)` on the next line
+
+**Fix:** find the call with the TypeScript parser and check `arguments.length > 0`.
+
+### M4. Lossy toggle group rewrites on 1.x · `migrate-brn-toggle-group/generator.ts:15-19` · ran
+- `<brn-toggle-group hlm multiple>` (no value) keeps `multiple`. The 1.x group has only `type`, so it is silently single-select. `[multiple]="true"` is kept too and should not compile.
+- `(change)` is kept on `<hlm-toggle-group>`. The 1.x helm group exposes only `valueChange`, so the handler never gets the group's event. The 2.0 names check does not report `change` either.
+
+**Fix:** write `type="multiple"` for the bare attribute. Leave elements with a bound `multiple` or with `(change)` as unclear.
+
+## LOW
+
+- **`tooltip-rewrite.ts:65`** (ran): `#hlmTooltip="hlmTooltip"` gets past the reference check, because `own` filters by name and not by kind. The reference stays on the trigger, which no longer exports that name.
+- **`tooltip-rewrite.ts:91`** (ran): `#position` on the element is moved to the container and renamed `#side`, so `go(position)` loses its reference.
+- **`tooltip-rewrite.ts`** (ran): content under `ngNonBindable` is rewritten, which changes text shown as an example. An element with both `hlmTooltip="a"` and `[hlmTooltip]="b"` keeps the second binding, which 2.0 does not have.
+- **`tooltip-rewrite.ts`** (ran): an inner element that the tag scanner cannot read, such as `<hlm-dialog [class.w-1/2]="a">`, is not seen, so the outer element is rewritten.
+- **`brn-select.ts:26`, `brn-collapsible.ts:32`** (ran): when the fix is not offered, the message still says to accept it.
+- **`migrate-toggle/generator.ts:18`** (ran): `brnToggle hlm #t="brnToggle"` on 2.0 is neither changed nor reported. `<div brnToggleGroup hlm>` on 2.0 is not either.
+- **`removed-names-2.ts`** (ran): some first lines are hard to read, because the `to` field of a map row is a description. Example: "type becomes multiple = input<boolean | undefined>(undefined); not set means the value of …".
+
+## Answers
+
+### 1. Earlier findings
+
+| Finding | Status | Ran |
+| --- | --- | --- |
+| H1 select sign | Resolved | yes |
+| H2 toggle without helm | Resolved for one component per file; partly in M1 cases | yes |
+| H3 toggle group | Resolved: closing tags, whole names, `multiple="true"` on both majors, `type` reported on 2.0. Rest in M4 | yes |
+| H4 unreadable version | Resolved for `catalog:`, `workspace:*` and `latest` | yes |
+| M1 tabs step | Resolved: names `defaultValue` for a static value | yes |
+| M2 `brnSelectMultiple` | Resolved | yes |
+| M3 silent 1.x forms | Resolved for all listed forms | yes |
+| M4 collapsible | Resolved by the names check | yes |
+| M5 brain-only on 1.11 | Partly: components yes, modules and shared arrays no (H2 above) | yes |
+| Low: group sign | Resolved | yes |
+| Low: alias import | Resolved: no fix offered, no added space | yes |
+| Low: `#t="brnToggle"`, class `hlm` | Resolved: both left alone | yes |
+| Low: handle step | Resolved | yes |
+| Low: context with nested generics | Resolved, but caused M3 above | yes |
+| Low: `hlmTooltip=""` | Resolved | read |
+| Low: `hasHelmOfEarlierRelease` and unstyled copies | Not addressed: `helm-copies.ts` is in neither commit | read |
+
+### 2. Tooltip rewrite
+- **Can it break a template?** Yes: SVG children (H3), a component without the parts (M1), and the two reference cases (LOW).
+- **Can it change behaviour silently?** Yes: H4 for every tooltip, and M2.
+- **Can it change something in a second run?** No. In about 40 templates, runs 2 and 3 changed nothing. With nested tooltips, the inner one is written and the outer one stays reported.
+- **Conditions that held:** siblings, `*ngFor`, `*ngIf … else`, `*ngSwitchCase`, table cells, unclosed `<li>`, entities, templates joined from strings, and children of user components, also through `@if` and `ng-template`. The `SELECTING` list covers the current helm components with a selecting `<ng-content>` that I found.
+
+### 3. `brain-to-helm.ts`
+- **Wrong or lossy on 1.x:** H1, M1, M4.
+- **Wrong or lossy on 2.0:** H1 and M1.
+- **Do detect and fix disagree?** No. Both use the same result, and I found no case that stays fixable. What is missing is a report after a wrong conversion on 2.0.
+
+### 4. Removed names check
+- **New false positives:** M3 is the only new one. In 1,205 repo files that use `-next`, the names check reported nothing, and the tooltip check reported one 1.x tooltip. `[state]` or `(closed)` on a user component that also carries `hlmDialog` is still reported, as before.
+- **Are the new steps right?** Yes, checked against the sources (read). `openChange` and `openChangeComplete` exist and emit booleans on dialog, alert dialog, sheet and drawer. `handle`, the create functions and the trigger names are right. So are `pressed`, `defaultPressed` and `pressedChange` for toggle, `open`, `defaultOpen` and `openChange` for collapsible, and `multiple` for toggle group.
+
+## Not checked
+
+- I rendered only the SVG, `*ngFor` and plain tooltip cases. The other rewritten templates were read, not compiled by me; the commit's own spec that compiles templates with strict checks passes.
+- The browser version the repo expects was not installed, so I used an older Chromium headless build.
+- I did not run a real workspace, the Angular CLI wrapper or the interactive prompts.
+- I did not probe a project whose 1.x helm tooltip copy is customised and kept. By reading, templates are rewritten there too, although that copy has no 2.0 parts.
+- I did not run lint, format, the ratchet or the docs check. The CLI generator and tooltip specs I ran pass (381 tests), and `tsc` on the CLI library printed no errors.
+- The branch has moved to e53a5ba2 since; I did not review that commit.
+````
 
 ## Next
 
