@@ -29,7 +29,7 @@ export interface BrnProgramDefinition<State, Event, Command, Result> {
 }
 
 function loopError(limit: keyof BrnProgramConfig, reached: string): Error {
-	const message = `A program did not come to rest after ${reached} that followed from one event. The answer to each event sends the next one, for example a handler that opens on close and closes on open, or a long list is worked off one entry at a time. The events that still waited were dropped. Fix: stop sending an event from the handler of the change that it causes, or raise \`${limit}\` with \`provideBrnProgramConfig\` when the work does come to an end.`;
+	const message = `A program did not come to rest after ${reached} that followed from one event. The answer to each event sends the next one, for example a handler that opens on close and closes on open, or a long list is worked off one entry at a time. The events that still waited were dropped, so what the program belongs to may stay in the middle of a change until it is created again. Fix: stop sending an event from the handler of the change that it causes, or raise \`${limit}\` with \`provideBrnProgramConfig\` in the injector that creates the program when the work does come to an end.`;
 	return Object.assign(new Error(message), { name: 'BrnProgramLoopError' });
 }
 
