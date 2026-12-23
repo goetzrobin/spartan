@@ -33,8 +33,9 @@ configurable.
 The owner said yes to a second limit on 23 December: 100,000 events for one `send`, over all rounds, the first event
 included. It stops a loop in which every event sends two or more, which doubles per round and never reaches round 10,000.
 
-Measured in node with a bare program: one event per event stops after 10,000 rounds in 5 ms; two per event after 100,000
-events in 0.7 s; three per event in 1.5 s.
+Measured in node with a bare program, time until the error: one event per event 7 ms (10,000 rounds); two per event 15 ms;
+three 17 ms; twenty 57 ms (100,000 events each). Before a round left the queue at once, two per event took 0.7 s and twenty
+more than 25 s.
 
 20,000 random programs (nested sends, throwing updates and commands, dispose), old loop against new one: 0 differences.
 
@@ -53,7 +54,10 @@ does not go through a program. That test is part of the queue unit, `claude/help
 - `round-limit-review-1-9a15a030c.md` (limit of 100): "changes needed"; led to 10,000.
 - `round-limit-review-2-8e5c46838.md` (configurable round limit, before the event limit): PASS. Notes 2 and 3 are in the
   error text now, note 6 is a test, note 1 is the proposed sentence above.
-- The final code, with the event limit: NOT REVIEWED YET.
+- `round-limit-review-3-5a882085e.md` (both limits): PASS. Fixed after it: finding 1 (a whole round leaves the queue at
+  once), 2 (tests with dispose), 3 and most of 7 (texts). Left: 4 (many command errors hide the loop error at the end of
+  the `AggregateError`), 5 and 6 (known, see above). The fixes themselves have had no review.
+- Still possible: with about a thousand events per event the memory may run out before the limit (a guess of the review).
 
 After the limit a component can stay in the middle of a change, because the event it waits for was dropped. Traced for the
 form control and the checkbox group. The error says so. A real recovery needs an event "loop stopped" in each model.
