@@ -117,6 +117,9 @@ It read `claude/helper37-story-names` at `c89714699` and `claude/helper37-violat
 are fixed in `f90121652`, each with a test, except the last sentence of B4: no workflow runs `tools/verify/__tests__`. That is
 for the lead to decide. `f90121652` was not reviewed again.
 
+Two notes to it. Of B2, a lost shard still gives a lower count for its mode, because the results do not say what is missing. And
+the 2 that remain on each sidebar page are the two landmark rules of group (c), measured in the browser, not unnamed buttons.
+
 **A (story-names): approve, no findings.**
 **B (violations-per-mode): fix finding 1 first; the rest is minor.**
 
