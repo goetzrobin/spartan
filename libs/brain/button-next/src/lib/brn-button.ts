@@ -15,7 +15,14 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, brnOptional, brnOptionalBoolean, brnProgram, type BrnUnset } from '@spartan-ng/brain/core';
+import {
+	brnDefaultButtonType,
+	BrnIds,
+	brnOptional,
+	brnOptionalBoolean,
+	brnProgram,
+	type BrnUnset,
+} from '@spartan-ng/brain/core';
 import { BrnButtonAnnouncer } from './brn-button-announcer';
 import { brnApplyAction, brnDispatchClick, brnIsLink } from './brn-button-dom';
 import { brnActiveSources } from './brn-button-sources';
@@ -45,7 +52,7 @@ import {
 	type BrnButtonState,
 } from './model/brn-button-model';
 import { nextBrnButtonState } from './model/brn-button-update';
-import { brnButtonHost, brnButtonMarks, brnButtonNativeByDefault, type BrnButtonType } from './model/brn-button-views';
+import { brnButtonHost, brnButtonMarks, brnButtonNativeByDefault } from './model/brn-button-views';
 
 const ID_PREFIX = 'brn-button-';
 const ARIA_DISABLED_KINDS: readonly BrnButtonSourceKind[] = ['announced', 'announced-and-styled'];
@@ -61,7 +68,6 @@ function tabIndexAttribute(value: unknown): number | undefined {
 	exportAs: 'brnButton',
 	host: {
 		'[id]': 'buttonId()',
-		'[attr.type]': '_marks().type',
 		'[attr.role]': '_marks().role',
 		'[attr.tabindex]': '_marks().tabIndex',
 		'[attr.disabled]': '_marks().disabled',
@@ -93,7 +99,6 @@ export class BrnButton implements OnChanges, AfterViewChecked {
 	public readonly focusableWhenDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly nativeButton = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly pending = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly type = input<BrnButtonType>('button');
 	public readonly tabIndex = input<number | undefined, unknown>(undefined, {
 		alias: 'tabindex',
 		transform: tabIndexAttribute,
@@ -117,12 +122,12 @@ export class BrnButton implements OnChanges, AfterViewChecked {
 	protected readonly _marks = computed(() =>
 		brnButtonMarks(this.state(), this._context(), {
 			host: this.host(),
-			type: this.type(),
 			tabIndex: this.tabIndex() ?? null,
 		}),
 	);
 
 	constructor() {
+		brnDefaultButtonType();
 		const renderer = inject(Renderer2);
 		const capture = { capture: true };
 		const block = (event: Event): void => {
