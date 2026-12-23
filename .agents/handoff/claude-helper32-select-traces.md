@@ -22,10 +22,13 @@ Last fully gated sha: none. No fresh review yet. No deliberate breaks beyond the
   the page gets the `mouseup` after the press that closed it, but not the click.
   sel-588 is half done: the engine does not keep a composition pending for 5 ms after its end.
 - openChangeComplete and unmounting by action: sel-172 to 175, 177 to 182, 442, 451 to 456, 458. Tests only, no code change.
+- sel-354, 554, 559, selng-1, nglb-16, ngsel-26, 27, 159. Tests only.
 - The whole select suite passed after the outside press change, except sel-256, whose helper was then fixed and passes.
 
 ## Open questions for the lead
 
+- Engine: the event `item-press` of the popover does not say how the item was pressed. sel-157, 161, 521 and 581 wait for it.
+  Six libraries send that event.
 - sel-176 (React transitions) and sel-450 (React commits): menu, dialog and combobox list them as react-only.
 
 ## Not run

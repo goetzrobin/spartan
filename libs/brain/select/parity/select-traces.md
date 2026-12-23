@@ -278,8 +278,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 3. `sel-89` **preserves the kept-mounted element across selection changes** (browser; covered)
    No `keepMounted`: the content is destroyed when it closes.
    Changed upstream in v1.10.0: also asserts that the kept-mounted indicator never gets the `hidden` attribute (styles hide it, so they can animate it).
-4. `sel-554` **marks its exit transition while the item is deselected** (browser; gap)
-   New upstream since c89b313.
+4. `sel-554` **marks its exit transition while the item is deselected** (browser; covered)
+   rewrite brn-select-ported-gaps.spec.ts: "marks its exit transition while the item is deselected".
 
 ## SelectItemText.test.tsx
 
@@ -440,8 +440,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 15. `sel-156` **closes the aligned popup when the window is resized** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-align-close.spec.ts`: "closes the aligned popup when the window is resized". The close reason is `window-resize`.
 
-16. `sel-157` **passes the keyboard close type of an item press to a finalFocus function** (browser; missing feature)
-    No `finalFocus` input.
+16. `sel-157` **passes the keyboard close type of an item press to a finalFocus function** (browser; gap)
+    Open: tried; the function gets `''`, because the engine's `item-press` event does not carry how the item was pressed (as sel-161, 521). Engine question.
 
 ### data-instant
 
@@ -662,8 +662,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-240` **sets the disabled state** (browser)
 2. `sel-241` **updates the disabled state when the disabled prop changes** (browser)
-3. `sel-559` **enables the trigger before a parent $name runs** (browser; gap)
-   New upstream since c89b313.
+3. `sel-559` **enables the trigger before a parent $name runs** (browser; covered)
+   rewrite brn-select-ported-gaps.spec.ts: "enables the trigger before an afterRenderEffect of the parent runs". Upstream runs it with a layout effect and an effect. `afterRenderEffect` is the one Angular runs after rendering.
 
 ### prop: readOnly
 
@@ -947,8 +947,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    rewrite brn-select-declined-open.spec.ts: "reports no close after the parent declined an open without canceling it, where Base UI reports one". Recorded difference: Base UI's store counts the last request as the state of a controlled popup until the `open` prop changes, so it reports the close (`packages/react/src/utils/popups/store.ts:393-396`); its test says the store cannot tell a declined open from a late one (`packages/react/src/select/root/SelectRoot.test.tsx:7948`). Our engine leaves the popup closed, so there is nothing to close. The same rule as menu-112. Fails when the engine reports a close from closed.
 2. `sel-353` **does not report a close after the parent canceled an open** (browser; covered)
    rewrite brn-select-canceled-open.spec.ts: "does not report a close after the parent canceled an open of a $kind select". It runs on a controlled select, as upstream, and on an uncontrolled one, where the cancel decides whether it opens. The report itself cannot fail on its own, because the engine reports no close from closed (sel-352). Fails when the open is not canceled.
-3. `sel-354` **does not notify the interactions of a close that onOpenChange cancels** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+3. `sel-354` **does not notify the interactions of a close that onOpenChange cancels** (browser; covered)
+   rewrite brn-select-ported-gaps.spec.ts: "does not notify openChange of a close that openChangeDetails cancels". Upstream listens on an internal store. Here it is the output `openChange`, the only one that hears of a close.
 4. `sel-355` **keeps the highlight on the item while the popup animates out** (browser; covered)
    rewrite brn-select-root-reports.spec.ts: "keeps the highlight on the item while the popup animates out". The closing state keeps its highlight and reports it cleared once the popup is hidden. Fails when closing has no highlighted item.
 
@@ -1678,10 +1678,10 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ### rendered inside the select
 
-1. `ngsel-26` **stays open when non-focusable content is pressed** (browser; gap)
-   The rewrite has the container input (`brnSelectPortalContainer`); the case with the container inside the select is not ported yet.
-2. `ngsel-27` **selects a pressed option and closes** (browser; gap)
-   The rewrite has the container input (`brnSelectPortalContainer`); the case with the container inside the select is not ported yet.
+1. `ngsel-26` **stays open when non-focusable content is pressed** (browser; covered)
+   rewrite brn-select-rendered-inside.spec.ts: "stays open when non-focusable content is pressed". Recorded difference: DOM focus is in the popup, as in Base UI, where ng-primitives keeps it on the select.
+2. `ngsel-27` **selects a pressed option and closes** (browser; covered)
+   rewrite brn-select-rendered-inside.spec.ts: "selects a pressed option and closes".
 3. `ngsel-28` **leaves the keys of a text field to the field** (browser; covered)
    rewrite brn-select-popup-content.ngp.spec.ts: "leaves the keys of a text field to the field". Recorded difference from Base UI, where the list takes the letters (`packages/react/src/utils/popups/interactions/useTypeahead.ts:112`): the owner chose ng-primitives' behaviour, because a field nobody can type in is of no use. brn-select-text-field.spec.ts: "differs from Base UI (useTypeahead.ts:112), where the list takes the letters". Fails when the popup reports the key as pressed in the list.
 
@@ -2012,8 +2012,8 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 11. `ngsel-158` **should expose container on the injected state so it can be set programmatically** (browser; gap)
     The rewrite has the container input (`brnSelectPortalContainer`), not a settable injected state; not ported yet.
-12. `ngsel-159` **should render dropdown into updated container when [ngpSelectDropdownContainer] changes between opens** (browser; gap)
-    The rewrite has the container input (`brnSelectPortalContainer`); a container that changes between opens is not ported yet.
+12. `ngsel-159` **should render dropdown into updated container when [ngpSelectDropdownContainer] changes between opens** (browser; covered)
+    rewrite brn-select-rendered-inside.spec.ts: "renders the popup into the updated container when it changes between opens".
 
 ## select-signal-forms.test.ts
 
@@ -2069,8 +2069,8 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
    rewrite brn-select-ng-primitives-forms.spec.ts: "reflects disabled state from the form control".
 8. `nglb-15` **does not allow selection while the form control is disabled** (browser; covered)
    rewrite brn-select-ng-primitives-forms.spec.ts: "reflects disabled state from the form control".
-9. `nglb-16` **marks the control as touched on focusout** (browser; missing feature)
-   No standalone listbox: the list of a select is reached only through its trigger and never takes focus.
+9. `nglb-16` **marks the control as touched on focusout** (browser; covered)
+   rewrite brn-select-ported-gaps.spec.ts: "marks the control as touched when the focus leaves the list". With Tab, and not with a sent `focusout`.
 10. `nglb-17` **does not loop writeValue back through onChange (regression)** (browser; covered)
     rewrite brn-select-ng-primitives-forms.spec.ts: "does not loop writeValue back through onChange (regression)".
 
@@ -2294,7 +2294,8 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 
 ## Angular forms, signals and the trigger
 
-1. `selng-1` **writes a value from the form control to the trigger** (browser; gap)
+1. `selng-1` **writes a value from the form control to the trigger** (browser; covered)
+   rewrite brn-select-ported-gaps.spec.ts: "writes a value from the form control to the trigger".
 2. `selng-2` **reports a selection to the form control** (browser; covered)
    e2e: "should not be able to select a disabled option". The story prints the value of the form control.
 3. `selng-3` **takes the disabled state from its input or from the form control, also while open** (browser; covered)
