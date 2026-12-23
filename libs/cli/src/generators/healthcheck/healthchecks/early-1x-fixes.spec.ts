@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Healthcheck } from '../healthchecks';
 import { runHealthcheck } from '../utils/runner';
+import { brainRadioHealthcheck } from './brn-radio';
 import { fixable } from './fixable.test';
 import { datePickerMinMaxHealthcheck } from './hlm-date-picker-min-max';
 import { hlmInputIdHealthcheck } from './hlm-input-id';
@@ -33,6 +34,11 @@ const CODE_OF_2: Record<string, Code> = {
 		check: datePickerMinMaxHealthcheck,
 		imports: { 'helm/date-picker': 'HlmDatePickerImports' },
 		template: '<hlm-date-picker [min]="day" [max]="day"><button hlmDatePickerTrigger>Pick</button></hlm-date-picker>',
+	},
+	'a brain radio': {
+		check: brainRadioHealthcheck,
+		imports: { 'brain/radio-group': 'BrnRadioGroupImports' },
+		template: '<div brnRadioGroup><brn-radio value="a">A</brn-radio></div>',
 	},
 };
 const cases = Object.entries(CODE_OF_2).map(([name, code]) => ({ name, ...code }));
@@ -97,6 +103,25 @@ describe('the fixes of early 1.x releases', () => {
 
 	describe.each(['^1.11.3', '^2.0.0'])('on brain %s', (version) => {
 		beforeEach(() => withBrain(version));
+
+		it('rename a styled brain radio with its own closing tag, and no other', async () => {
+			expect(
+				await fixed(
+					brainRadioHealthcheck,
+					'<brn-radio value="a">A</brn-radio><brn-radio hlm value="b">B</brn-radio><brn-radio class="a hlm b" value="c">C</brn-radio>',
+					'app/page.html',
+				),
+			).toBe(
+				'<brn-radio value="a">A</brn-radio><hlm-radio value="b">B</hlm-radio><brn-radio class="a hlm b" value="c">C</brn-radio>',
+			);
+		});
+
+		it.each([[brainRadioHealthcheck, '<brn-radio value="a">A</hlm-radio>']])(
+			'do not touch a template that an earlier run left half renamed',
+			async (check, template) => {
+				await leaves(check, { 'app/page.html': template });
+			},
+		);
 
 		it('rename the id of a command input, which 2.0 calls inputId too', async () => {
 			expect(await fixed(hlmInputIdHealthcheck, '<hlm-command-input id="a" />', 'app/page.html')).toBe(
