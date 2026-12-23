@@ -1,14 +1,17 @@
 # Handoff: submenus in a filterable menu, slice 2 (branch `claude/helper29-menu-slice2`)
 
-State on 23 December 2026, 09:45 UTC. The branch starts at `61787d38c` of `claude/helper29-menu` (slice 1). It does not have
-the last merge of main. **It was never gated and never reviewed.** The last fully gated sha below it is `4e9ece345`.
+State on 23 December 2026, 12:15 UTC. The branch holds slice 1 (`claude/helper29-menu` at `7edbf5848`) and main `482e2bdd0`.
+**It was never fully gated and has no review yet.** The last fully gated sha below it is `4e9ece345` of slice 1.
 
-## The two commits
+## The commits
 
-1. `8cf986e50` opens submenus from the input. 61 new tests ran green, in `brn-submenu-filter-keyboard`, `-pointer`, `-navigation`
-   and `brn-menu-filter-close-key` (`.spec.ts`).
-2. `f011fca0f` closes a submenu with its own sideways key and moves a horizontal menu on. **Work in progress: its tests were never
-   run.** `tsc -p libs/brain/tsconfig.spec.json` and eslint on the changed files are clean.
+1. `8cf986e50`, `f011fca0f`: submenus from the input, and the sideways keys that close one.
+2. `f9958ded2`: keys on the trigger go to the input; a press on the list leaves the focus in the input; the mouse takes the focus into
+   a submenu and back.
+3. `9359dff3f`: `aria-selected` for VoiceOver in Safari, tried in Chromium with a faked `CSS.supports` only.
+
+Ran green: all specs of menu, context-menu, menubar and navigation-menu (203 files) on `3b2bf74c8`; after it the new specs and
+`brn-menu-virtual-transition-table.spec.ts` as each was written. On each commit: tsc of the brain specs, eslint, prettier, `pnpm ratchet`.
 
 ## How it works
 
@@ -21,30 +24,30 @@ the last merge of main. **It was never gated and never reviewed.** The last full
   moves on from the trigger, without wrapping in a filterable parent.
 - An `aria-haspopup` the app writes on a trigger wins.
 
+- On the trigger of an open filterable menu, up and down act in the input, typing moves the focus there, left and right do nothing.
+- A press on the popup or the list, off its controls, is prevented, so the focus does not move (`onMouseDown` in `brn-menu-popup.ts`).
+- The mouse over a filterable popup brings the focus into its input, unless the focus is in it or in an overlay above it
+  (`_focusIsElsewhere`). The mouse on a submenu trigger of a filterable menu takes the focus back from that submenu.
+
 ## Half done, and where
 
-- Never run: `brn-submenu-filter-orientation.spec.ts` (`menu-382`, `383`), `-press.spec.ts` (`155`, `227`, `228`, `359`, `363` to
-  `366`), `-query.spec.ts` (`235`, `367` to `370`), `-parts.spec.ts` (`165`, `166`, `185`, `193`, `360` to `362`, `384`). The first
-  builds its templates in functions, which Angular may refuse at runtime.
-- The four specs of the first commit were not run again after the second.
-- The older menu, context menu, menubar and navigation menu specs were never run on this branch. The new closing rule
-  (`brnMenuKeyAction` in `model/brn-menu-navigation.ts`) and `finalFocus` of submenus (`brn-menu.ts`) affect menus without a filter.
-- The two transition tables fit the first commit. `key-moved` in a virtual menu changed after it (no wrap when `autoHighlight` is
-  false), so cells may be red. Read each one before changing it. In the first commit no old cell of the roving table changed; 137
-  of the virtual one did, each only by an added `items-unhighlighted`.
-- `parity/menu-traces.md` and its baseline are not updated: no trace of this slice is closed there.
-- No trace has its proof yet (a code change that turns its test red).
-- Still to write: `menu-782` (the locale changes) and `menu-787` (all items removed).
-- Known difference: a submenu that closes by hover after a `closeDelay` reports the highlight reason `keyboard`; Base UI reports `none`.
+- The proof of each trace is running: a change in the code that must turn its test red. `parity/menu-traces.md` is updated only for
+  proven traces, so it is behind the tests. A test names its trace in its title.
+- Changed cells of the virtual table, each read: 137 gained `items-unhighlighted`; in 14 `key-moved` no longer wraps; 138 lost `:ring`,
+  because an input that goes away or is replaced does not count as focused.
+- Known differences: a submenu that closes by hover after a `closeDelay` reports the highlight reason `keyboard`, Base UI `none`.
+  Focus that the mouse took into a submenu stays there while the mouse is on the parent's edge; Base UI takes it back at once.
+- An app cancels a key on the trigger with `preventDefault` in a capture listener. A template listener runs after ours.
 - Untested case from the review of slice 1: a filterable menu opened by hover that holds a hover-opened popover.
 
 Traces of the slice: `menu-151`, `155`, `165` to `173`, `185`, `193`, `214`, `222`, `223`, `226` to `233`, `235`, `241` to `252`,
-`255`, `258` to `265`, `276`, `284`, `293` to `295`, `335` to `337`, `359` to `384`.
+`255`, `258` to `265`, `276`, `284`, `293` to `295`, `335` to `337`, `359` to `384`. Beyond
+it: `174` to `177`, `321` to `327`, `339`, `341` to `348`, `691` to `694`, `697`, `698`, `777`, `782`, `787`.
 
 ## Checks not run
 
-The specs above, all helm specs, build, `pnpm ratchet`, `pnpm parity`, the ratchet and tools tests, the docs snapshot, the browser
-tests and the explicit-state review. The push hook ran lint, typecheck and format on the affected projects.
+The other brain groups and all helm specs on this branch, build, `pnpm parity`, the ratchet and tools tests, the docs snapshot, the
+browser tests, the explicit-state review.
 
 ## Reviews
 
@@ -57,9 +60,6 @@ None of its own. Those of the menu are in `claude-helper29-menu.md` on `claude/h
 
 ## Next three steps
 
-1. Merge `claude/helper29-menu`, run the eight new specs, then the whole menu family. Fix what is red.
-2. Check the tables, prove each trace, update the parity file, `pnpm ratchet`, docs snapshot.
-3. A review by a fresh agent, the full checks, then the pull request.
-
-After that, slice 3: pointer and touch focus, keys on the trigger (`menu-174` to `177`, `697`, `698`), a press in the list (`691` to
-`694`), `194`, `321` to `327`, `761` to `764`, and the WebKit cases (`339` to `348`, `777`).
+1. Finish the proofs, update the parity file and its baseline.
+2. The docs snapshot, a review by a fresh agent, the full checks, then the pull request after the one of slice 1.
+3. What is left of slice 3: `menu-194` (waits for press, drag, release), `761` to `764`, `147`, `215`, `523`, `524`.
