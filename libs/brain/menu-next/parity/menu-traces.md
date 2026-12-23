@@ -1567,12 +1567,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuSubmenuTrigger.voiceOver.test.tsx
 
-1. `menu-539` **omits the expanded state when the submenu is opened with ArrowRight** (browser; gap)
-   Missing: a click with `detail === 0` and no key event, as screen readers send.
-2. `menu-540` **omits the expanded state when the submenu is opened with Enter** (browser; gap)
-   Missing: a click with `detail === 0` and no key event, as screen readers send.
-3. `menu-541` **keeps the expanded state when the submenu is opened with a pointer** (browser; gap)
-   Missing: a click with `detail === 0` and no key event, as screen readers send.
+1. `menu-539` **omits the expanded state when the submenu is opened with ArrowRight** (browser; covered)
+   brn-submenu-voice-over.spec.ts: "is left out on a Mac when ArrowRight opens the submenu, so VoiceOver reads the item".
+2. `menu-540` **omits the expanded state when the submenu is opened with Enter** (browser; covered)
+   brn-submenu-voice-over.spec.ts: "is left out on an iPhone when Enter opens the submenu".
+3. `menu-541` **keeps the expanded state when the submenu is opened with a pointer** (browser; covered)
+   brn-submenu-voice-over.spec.ts: "stays on a Mac when a pointer opens the submenu".
 
 ## MenuTrigger.test.tsx
 
@@ -2999,14 +2999,14 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 ### container
 
-3. `ngmenu-244` **should attach the menu to a custom container when provided via the input** (browser; missing feature)
-   The portal always renders into the body.
-4. `ngmenu-245` **should expose container on the injected state so it can be set programmatically (fixes #782)** (browser; missing feature)
-   The portal always renders into the body.
-5. `ngmenu-246` **should honour setContainer() called after the menu has already been opened (fixes #928)** (browser; missing feature)
-   The portal always renders into the body.
-6. `ngmenu-247` **should render menu into updated container when [ngpMenuTriggerContainer] changes between opens** (browser; missing feature)
-   The portal always renders into the body.
+3. `ngmenu-244` **should attach the menu to a custom container when provided via the input** (browser; covered)
+   brn-menu-portal-container-change.spec.ts: "holds the menu".
+4. `ngmenu-245` **should expose container on the injected state so it can be set programmatically (fixes #782)** (browser; covered)
+   brn-menu-portal-container-change.spec.ts: "can be set from code, for a menu and for its submenu". Upstream calls `setContainer()` on the state; here code sets the value the `container` of the portal is bound to.
+5. `ngmenu-246` **should honour setContainer() called after the menu has already been opened (fixes #928)** (browser; covered)
+   brn-menu-portal-container-change.spec.ts: "is the new one at the next opening, after the menu was open in another". Upstream calls `setContainer()`; here the bound value changes.
+6. `ngmenu-247` **should render menu into updated container when [ngpMenuTriggerContainer] changes between opens** (browser; covered)
+   brn-menu-portal-container-change.spec.ts: "is the new one at the next opening, after the menu was open in another".
 
 ### dynamic content
 
@@ -3069,8 +3069,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 ## submenu-custom-content.test.ts
 
-1. `ngmenu-273` **stays open after the pointer leaves the trigger once the content reports the pointer over it** (browser; gap)
-   Missing: no menu test for this yet.
+1. `ngmenu-273` **stays open after the pointer leaves the trigger once the content reports the pointer over it** (browser; covered)
+   brn-menu-position-click.spec.ts: "stays open once the pointer reports it is over the submenu, however long it rests".
 
 ## submenu-trigger.test.ts
 
@@ -3104,8 +3104,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 8. `ngmenu-281` **should attach the submenu to a custom container when provided via the input (fixes #792)** (browser; covered)
    brn-menu-position-submenu.spec.ts: "should attach the submenu to a custom container when provided via the input (fixes #792)".
-9. `ngmenu-282` **should expose container on the injected state so it can be set programmatically (fixes #792)** (browser; missing feature)
-   The portal always renders into the body.
+9. `ngmenu-282` **should expose container on the injected state so it can be set programmatically (fixes #792)** (browser; covered)
+   brn-menu-portal-container-change.spec.ts: "can be set from code, for a menu and for its submenu". Upstream calls `setContainer()` on the state; here code sets the value the `container` of the portal is bound to.
 10. `ngmenu-283` **should render submenu into updated container when [ngpSubmenuTriggerContainer] changes between opens** (browser; covered)
     brn-menu-position-submenu.spec.ts: "should render submenu into updated container when [ngpSubmenuTriggerContainer] changes between opens".
 
@@ -3274,7 +3274,7 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 ### getFilter
 
 1. `menu-782` **caches different locales separately** (model; covered)
-   brn-menu-filter-items.spec.ts: "filters open items again for each locale the app sets". Upstream compares two cached filters; here the matches change with the `locale` input.
+   brn-menu-locale.spec.ts: "gives each locale its own matches, also when it changes back". Upstream compares two cached filters; here the matches change with the `locale` input, which brn-menu-filter-item-changes.spec.ts shows in the page.
 2. `menu-783` **caches equivalent locale inputs** (model; missing feature)
    Not decided yet: upstream checks the cache behind `getFilter`; our `locale` input builds its filter in a `computed`.
 3. `menu-784` **matches locale-aware substrings without accent sensitivity** (unit; covered)
@@ -3289,7 +3289,7 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 2. `menu-786` **publishes every registration under StrictMode double effects** (browser; missing feature)
    Not decided yet: upstream checks its React registry, which publishes a snapshot per commit.
 3. `menu-787` **publishes an empty snapshot once the last item unregisters** (browser; covered)
-   brn-menu-filter-items.spec.ts: "leaves an empty menu once the last item goes away". Upstream reads its registry; here the menu shows its empty text and no key highlights anything.
+   brn-menu-filter-item-changes.spec.ts: "leaves an empty menu once the last item goes away". Upstream reads its registry; here the menu shows its empty text and no key highlights anything.
 
 ## Not applicable
 

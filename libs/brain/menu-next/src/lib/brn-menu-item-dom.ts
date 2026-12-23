@@ -23,6 +23,11 @@ export function brnMenuWebKit(): boolean {
 	return typeof CSS !== 'undefined' && CSS.supports('-webkit-backdrop-filter', 'none');
 }
 
+/** An Apple system, where the screen reader can be VoiceOver. */
+export function brnMenuApple(element: Element): boolean {
+	return /^(mac|iphone|ipad|ipod)/i.test(element.ownerDocument.defaultView?.navigator.platform ?? '');
+}
+
 export function brnMenuAndroid(element: Element): boolean {
 	return /android/i.test(element.ownerDocument.defaultView?.navigator.userAgent ?? '');
 }

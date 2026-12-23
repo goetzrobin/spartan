@@ -135,7 +135,7 @@ export class BrnMenuStore {
 		},
 	});
 
-	private readonly _openInput = computed<BrnPressInput | null>(() => {
+	public readonly openedWith = computed<BrnPressInput | null>(() => {
 		const state = this.popover.api.state();
 		if (state.kind !== 'open' || state.owner.kind !== 'trigger') return null;
 		return state.owner.gesture.kind === 'press' ? state.owner.gesture.input : null;
@@ -166,7 +166,7 @@ export class BrnMenuStore {
 				this._announced(announcement);
 			},
 		});
-		if (untracked(this.popover.isOpen)) this._opened(untracked(this._openInput));
+		if (untracked(this.popover.isOpen)) this._opened(untracked(this.openedWith));
 		this._target.destroyRef.onDestroy(() => {
 			this.send({ type: 'destroyed' });
 		});
@@ -199,7 +199,7 @@ export class BrnMenuStore {
 		brnSubmenuAnnounced(this, announcement);
 		switch (announcement.type) {
 			case 'announce-opened': {
-				this._opened(announcement.by === 'hover' ? 'mouse' : untracked(this._openInput));
+				this._opened(announcement.by === 'hover' ? 'mouse' : untracked(this.openedWith));
 				return;
 			}
 			case 'announce-closed': {

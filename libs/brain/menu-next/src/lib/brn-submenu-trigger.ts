@@ -33,27 +33,17 @@ import {
 import { injectBrnMenuSettings } from './brn-menu-config';
 import { brnMenuPopupFocused, brnMenuPopupHolds } from './brn-menu-dom';
 import { BrnMenuItem } from './brn-menu-item';
+import { brnMenuApple } from './brn-menu-item-dom';
 import {
 	BRN_MENU_ITEM_KIND,
 	BRN_MENU_ITEM_LIST,
 	BRN_MENU_PLAIN_ITEM,
 	type BrnMenuItemKind,
 } from './brn-menu-item-kind';
-import { BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
+import { BrnMenuStore } from './brn-menu-store';
+import { brnSubmenuParent } from './brn-submenu-parent';
 import { brnMenuHoverTiming } from './model/brn-menu-model';
 import { brnMenuClosesFrom, brnMenuKeyAction, brnMenuVirtualPress } from './model/brn-menu-navigation';
-
-function parentMenu(): BrnMenuStore {
-	const parent = inject(BRN_MENU_PARENT);
-	if (parent === null) {
-		throw new Error(
-			'BrnMenu: brnSubmenuTrigger must be placed inside an element with brnSubmenu. ' +
-				'It opens the submenu it is placed in. ' +
-				'Fix: wrap it in an element with `brnSubmenu`.',
-		);
-	}
-	return parent;
-}
 
 function submenuTriggerKind(): BrnMenuItemKind {
 	const injector = inject(Injector);
@@ -77,7 +67,7 @@ function submenuTriggerKind(): BrnMenuItemKind {
 	selector: '[brnSubmenuTrigger]',
 	exportAs: 'brnSubmenuTrigger',
 	providers: [
-		{ provide: BRN_MENU_ITEM_LIST, useFactory: parentMenu },
+		{ provide: BRN_MENU_ITEM_LIST, useFactory: brnSubmenuParent },
 		{ provide: BRN_MENU_ITEM_KIND, useFactory: submenuTriggerKind },
 	],
 	hostDirectives: [
@@ -86,7 +76,7 @@ function submenuTriggerKind(): BrnMenuItemKind {
 	host: {
 		'[id]': 'triggerId()',
 		'[attr.aria-haspopup]': '_hasPopup',
-		'[attr.aria-expanded]': '_open()',
+		'[attr.aria-expanded]': '_expanded()',
 		'[attr.aria-controls]': '_open() ? _submenu.controlledId() : null',
 		'[attr.data-popup-open]': '_open() ? "" : null',
 		'(pointerdown)': 'onPointerDown($event)',
@@ -123,6 +113,11 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	public readonly triggerId = computed(() => this._cell.id() ?? this._requestedId());
 	protected readonly _open = computed(() => this._popover.isOpen());
+	/** Left out when a key opened it on an Apple system: VoiceOver would read the state, not the item that gets the focus. */
+	protected readonly _expanded = computed(() => (this._keptQuiet() ? null : this._open()));
+	private readonly _keptQuiet = computed(
+		() => this._submenu.openedWith() === 'keyboard' && brnMenuApple(this._element),
+	);
 	protected readonly _hasPopup =
 		inject(new HostAttributeToken('aria-haspopup'), { optional: true }) ??
 		(this._submenu.filter === null ? 'menu' : 'dialog');
