@@ -2,6 +2,7 @@ import { readJson, type Tree, workspaceRoot, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { healthcheckGenerator } from '../generator';
 import { HealthcheckStatus } from '../healthchecks';
 import { runHealthcheck } from '../utils/runner';
 import { buttonType2Healthcheck, migrateButtonType, TYPED_IN_1X, TYPED_IN_2_ONLY } from './button-type-2';
@@ -9,6 +10,8 @@ import { fixable } from './fixable.test';
 
 const ALIAS = '@spartan-ng/helm';
 const PAGE = 'app/page.html';
+
+vi.mock('enquirer', () => ({ prompt: vi.fn() }));
 
 /** What the fix does, by the text of the template. */
 const REWRITTEN: [name: string, before: string, after: string][] = [
@@ -27,6 +30,26 @@ const REWRITTEN: [name: string, before: string, after: string][] = [
 		'a button that names its form',
 		'<form id="f"></form><button hlmBtn form="f">Save</button>',
 		'<form id="f"></form><button type="submit" hlmBtn form="f">Save</button>',
+	],
+	[
+		'a button that binds the name of its form',
+		'<button hlmBtn [attr.form]="f">Save</button>',
+		'<button type="submit" hlmBtn [attr.form]="f">Save</button>',
+	],
+	[
+		'a button that names its form from another place',
+		'<ng-template #actions><button hlmBtn form="f">Save</button></ng-template>',
+		'<ng-template #actions><button type="submit" hlmBtn form="f">Save</button></ng-template>',
+	],
+	[
+		'a button in each block of a structural directive',
+		'<form><p *ngFor="let a of b"><i *ngSwitchCase="1"><b *ngSwitchDefault><button hlmBtn>x</button></b></i></p></form>',
+		'<form><p *ngFor="let a of b"><i *ngSwitchCase="1"><b *ngSwitchDefault><button type="submit" hlmBtn>x</button></b></i></p></form>',
+	],
+	[
+		'a button beside a reference with the name of a trigger',
+		'<form><button hlmBtn #hlmDialogTrigger>x</button></form>',
+		'<form><button type="submit" hlmBtn #hlmDialogTrigger>x</button></form>',
 	],
 	[
 		'a button with a click of its own',
@@ -57,10 +80,17 @@ const UNTOUCHED: [name: string, template: string][] = [
 	['a button in a comment', '<form><!-- <button hlmBtn>x</button> --></form>'],
 	['the trigger of a dialog', '<form><button hlmBtn hlmDialogTrigger>x</button></form>'],
 	['the trigger of a dropdown menu', '<form><button hlmBtn [hlmDropdownMenuTrigger]="menu">x</button></form>'],
+	['a trigger of the CDK', '<form><button hlmBtn [cdkMenuTriggerFor]="menu">x</button></form>'],
+	['a menu trigger of an early release', '<form><button hlmBtn [brnMenuTriggerFor]="menu">x</button></form>'],
+	['a part that only 2.0 has', '<form><button hlmBtn brnMenuTrigger>x</button></form>'],
+	['a type in capitals', '<form><button hlmBtn TYPE="button">x</button></form>'],
+	['a reference and an output with the name of a button', '<form><button #hlmBtn (brnButton)="a()">x</button></form>'],
 	['a toggle', '<form><button hlmBtn brnToggle>x</button></form>'],
 ];
 
 const REPORTED: [name: string, reason: string, template: string][] = [
+	['a close button of brain', 'brnDialogClose', '<form><button hlmBtn brnDialogClose>Cancel</button></form>'],
+	['a tag it cannot read', 'cannot be read', '<form><button class="a"hlmBtn>x</button></form>'],
 	['a close button', 'hlmDialogClose', '<form><button hlmBtn hlmDialogClose>Cancel</button></form>'],
 	[
 		'a button in a portal in the form',
@@ -125,12 +155,93 @@ describe('the type of a 1.x button in a form', () => {
 		expect(applied()).toEqual(['button-type']);
 	});
 
+	it('leaves a button alone whose type a directive of the user sets, itself or with a part of spartan', async () => {
+		tree.write(
+			'app/directives.ts',
+			`@Directive({ selector: 'button[appPlain],[appOther]', host: { type: 'button' } })
+class Plain {}
+@Directive({ selector: '[appMenu]', hostDirectives: [{ directive: HlmDropdownMenuTrigger, inputs: ['menu'] }] })
+class Menu {}
+@Directive({ selector: '[appMore]', hostDirectives: [Menu] })
+class More {}
+@Directive({ selector: '[appColor]', host: { class: 'a' } })
+class Color {}
+`,
+		);
+		const button = (name: string, type = '') => `<form><button${type} hlmBtn ${name}>x</button></form>\n`;
+		const typed = ['appPlain', 'appOther', 'appMenu', 'appMore'].map((name) => button(name)).join('');
+		tree.write(PAGE, typed + button('appColor'));
+		await fix();
+
+		expect(tree.read(PAGE, 'utf-8')).toBe(typed + button('appColor', ' type="submit"'));
+	});
+
+	it('reports each of two buttons on one line', async () => {
+		tree.write(PAGE, '<form><button hlmBtn>A</button><button hlmBtn>B</button></form>');
+
+		expect(await details()).toHaveLength(2);
+	});
+
+	it.each([
+		['escaped quotes', '"<form><button hlmBtn class=\\"a\\">x</button></form>"', "type='submit'"],
+		['escaped white space', "'<form><button\\n\\thlmBtn>x</button></form>'", 'type="submit"'],
+	])('is written in a string with %s', async (_, template, type) => {
+		tree.write('app/a.ts', `@Component({ template: ${template} }) class A {}\n`);
+		await fix();
+
+		expect(tree.read('app/a.ts', 'utf-8')).toBe(
+			`@Component({ template: ${template.replace('<button', `<button ${type}`)} }) class A {}\n`,
+		);
+	});
+
+	it.each([
+		[
+			'a constant',
+			"const page = '<form><button hlmBtn>x</button></form>';\n@Component({ template: page }) class A {}\n",
+		],
+		['a story', "export const Page = { render: () => ({ template: '<form><button hlmBtn>x</button></form>' }) };\n"],
+	])('is left to a person in %s', async (_, code) => {
+		tree.write('app/a.ts', code);
+		const { issues, fixable: canFix } = await run();
+
+		expect(canFix).toBe(false);
+		expect(issues?.[0].details).toContain('outside of the template of a component');
+		await fix();
+		expect(tree.read('app/a.ts', 'utf-8')).toBe(code);
+	});
+
+	it('is written by the whole health check, and not on the triggers that another fix renames', async () => {
+		vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ version: '9.9.9' }) }));
+		writeJson(tree, 'components.json', {
+			componentsPath: 'libs/ui',
+			buildable: true,
+			generateAs: 'entrypoint',
+			importAlias: ALIAS,
+			style: 'vega',
+		});
+		tree.write(
+			PAGE,
+			'<form><button hlmBtn>Save</button><button hlmBtn hlmDialogTrigger>A</button><button hlmBtn [brnMenuTriggerFor]="m">B</button></form>',
+		);
+		try {
+			await healthcheckGenerator(tree, { skipFormat: true, autoFix: true });
+		} finally {
+			vi.unstubAllGlobals();
+		}
+
+		const page = tree.read(PAGE, 'utf-8') ?? '';
+		expect(page.match(/type="submit"/g)).toHaveLength(1);
+		expect(page).toContain('<button type="submit" hlmBtn>Save</button>');
+		expect(applied()).toContain('button-type');
+	});
+
 	it('names each button with a click of its own, and says once what it does not see', async () => {
 		tree.write(PAGE, '<form>\n<button hlmBtn (click)="a()">A</button>\n<button hlmBtn>B</button>\n</form>');
 		const [first, second] = await details();
 
 		expect(first).toContain(`${PAGE}:2`);
-		expect(first).toContain('(click)');
+		expect(first).toContain('with a (click)');
+		expect(first).toContain('or `type="button"` when its (click) is all it should do');
 		expect(first).not.toContain('not seen');
 		expect(second).toContain(`${PAGE}:3`);
 		expect(second).not.toContain('(click)');
@@ -217,7 +328,7 @@ function partsOf(isNext: boolean): Map<string, Part> {
 					const hosted = /hostDirectives:\s*\[([\s\S]*?)\n?\t?\],?\n/.exec(`${config}\n`)?.[1] ?? '';
 					parts.set(name, {
 						attributes: selector.split(',').flatMap((one) => {
-							const [, element, attribute] = /^\s*([\w-]*)\[(\w+)\]/.exec(one) ?? [];
+							const [, element, attribute] = /^\s*([\w-]*)\[([\w-]+)\]/.exec(one) ?? [];
 							return attribute !== undefined && (element === '' || element === 'button') ? [attribute] : [];
 						}),
 						setsType: /(?:^|[\s{,])(?:type: 'button'|'\[(?:attr\.)?type\]':)/.test(config),

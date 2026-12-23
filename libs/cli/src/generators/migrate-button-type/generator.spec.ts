@@ -22,7 +22,7 @@ describe('migrate-button-type generator', () => {
 		expect(tree.read('app/page.html', 'utf-8')).toBe('<form><button type="submit" hlmBtn>Save</button></form>');
 	});
 
-	it('names the button it leaves, and what it does not see', async () => {
+	it('names the button it leaves and what it does not see, and records that a person took over', async () => {
 		const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
 		const info = vi.spyOn(logger, 'info').mockImplementation(() => undefined);
 		const template = '<form><button hlmBtn hlmDialogClose>Cancel</button></form>';
@@ -30,8 +30,8 @@ describe('migrate-button-type generator', () => {
 		await migrateButtonTypeGenerator(tree, { skipFormat: true });
 
 		expect(tree.read('app/page.html', 'utf-8')).toBe(template);
-		expect(warn).toHaveBeenCalledWith(expect.stringContaining('app/page.html:1: <button hlmBtn>'));
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('app/page.html:1:7: <button hlmBtn>'));
 		expect(info).toHaveBeenCalledWith(expect.stringContaining('is not seen'));
-		expect(tree.exists('components.json') ? readJson(tree, 'components.json') : {}).toEqual({});
+		expect(readJson(tree, 'components.json')).toEqual({ appliedMigrations: ['button-type'] });
 	});
 });

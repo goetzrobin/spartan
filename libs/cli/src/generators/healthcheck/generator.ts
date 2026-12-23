@@ -91,7 +91,6 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		brainCollapsibleHealthcheck,
 		helmMenuHealthcheck,
 		helmDialogHealthcheck,
-		// before the fixes that give the triggers of 1.x their names of 2.0
 		buttonType2Healthcheck,
 		brainParts2Healthcheck,
 		helmDialogPortalHealthcheck,

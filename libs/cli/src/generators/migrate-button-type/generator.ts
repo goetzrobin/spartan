@@ -13,9 +13,9 @@ export async function migrateButtonTypeGenerator(
 ): Promise<void> {
 	const { changed, left } = migrateButtonType(tree, true);
 	for (const file of changed) logger.info(`Wrote type="submit" in ${file}`);
-	for (const { file, line, button, reason } of left) {
+	for (const { file, line, column, button, reason } of left) {
 		logger.warn(
-			`${file}:${line}: <button ${button}> has no type in a form. It may have submitted the form in 1.x, and the generator cannot tell whether it should: ${reason}. Fix: add \`type="submit"\` or \`type="button"\` by hand.`,
+			`${file}:${line}:${column}: <button ${button}> has no type in a form. It may have submitted the form in 1.x, and the generator cannot tell whether it should: ${reason}. Fix: add \`type="submit"\` or \`type="button"\` by hand.`,
 		);
 	}
 	logger.info(BUTTON_TYPE_LIMIT);
