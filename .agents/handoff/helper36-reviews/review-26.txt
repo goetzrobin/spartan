@@ -1,0 +1,56 @@
+explicit-state: pass
+
+Reviewed `git diff origin/main...claude/helper36-slider-notes`, head commit `5459904c45d50eba29c4a93fe40037b9d3186a66` (with `9a1843807` below it), merge base `d10362805`. I read the code and traced it by hand; no tests were run. There are no blockers and no "should fix" findings. The three notes are about wording and need not hold up the change.
+
+## Findings
+
+**1. note: `.agents/handoff/claude-helper36-sweep.md:68-69` (accuracy, no checklist item)**
+- The new bullet says that unregistering the outer of two nested elements "drops the focus that the inner still holds". It states this without a condition.
+- It is true when the outer was registered before the focus arrived. `_regionOf` then picks the outer (`libs/brain/form-control-next/src/lib/brn-form-control-regions.ts:125-129`), and `region-removed` on the held region emits `lose-focus` (`model/brn-form-control-region-focus.ts`).
+- It is not true when the outer is registered while the inner already has the focus. The inner is then the held region, so removing the outer is ignored and the focus stays.
+- Suggested wording: "unregistering the outer drops the focus that the inner still has, if the outer was registered when the focus came in".
+
+**2. note: `libs/brain/form-control-next/src/lib/brn-form-control-regions.ts:21` (warning text, no checklist item)**
+- "Until one is registered" is more exact than "until a part that registers one renders", because any `register` call ends the condition.
+- One exception remains. An element registered while detached, which then ends up outside the control, ends the condition for the warning but its focus is still never heard. The handoff already records this limit (`.agents/handoff/claude-helper36-sweep.md:64-65`), so the short text is acceptable.
+
+**3. note: `libs/brain/form-control-next/src/lib/brn-form-control-regions.ts:21` (wording from before this change)**
+- "The field is neither touched nor blurred" does not hold for a control with a popup. `popup-closed` with the reason `focus-out` or `outside-press` sets `touched` and reports the field as blurred without any region (`model/brn-form-control-popup.ts`, `brnPopupClosed`).
+- Today only the slider sets `focusScope: 'registered'` in library code (`libs/brain/slider-next/src/lib/brn-slider-root-options.ts:9`), and it has no popup, so no shipped component shows this.
+
+## Extra questions
+
+- **Test strength: stronger.** `brn-form-control-focus-scope.spec.ts:154-160` compared the warning with the exported constant, so any rewording passed. It now holds the literal text and still requires exactly one call with exactly that argument. I joined the three string parts with a script, and they equal the constant. No assertion was removed. The slider spec matches the substring `no focus region is registered`, which is unchanged.
+- **Warning form: correct.** It has one sentence for what, one for why, and one `Fix:` sentence. Both fixes exist in the API. Its truth is covered by findings 2 and 3.
+- **Trace note (`libs/brain/slider-next/parity/slider-next-traces.md:519`): true.**
+  - The host sees only the shadow child as the target, so `_regionOf` always picks the first registered of several thumbs in one shadow root.
+  - Removing that first thumb ends the focus of another one.
+  - Removing a focused later thumb sends `region-removed` for a region that is not held, which is ignored. Only a `focusout` that reaches the host then ends the focus.
+- **Handoff:**
+  - The shadow root sentence is true for the same reason.
+  - The nested sentence is true with the condition in finding 1.
+  - "The slider registers no nested elements" is true of the library code: it registers either the thumbs or the root, never both (`libs/brain/slider-next/src/lib/brn-slider-focus.ts:12-20`).
+  - The added comma changes no meaning.
+- **Four review files:** each has exactly two changes, the path and the marking line.
+  - In `review-1.txt`, `review-2.txt` and `review-7.txt` only the local prefix of one path was removed.
+  - In `review-11.txt` one scratch path became "the reviewer's scratch folder".
+  - Each marking line is true. Git history shows no other edit to these files since they were added. The verdict is still the first line of each file.
+- **Machine paths, email addresses, credentials:** none in any added line. No local path is left in `.agents/handoff/helper36-reviews/`. Handoff files of other helpers still contain local paths; they are outside this diff.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. The only production change is one string constant.
+2. **Re-derived modes:** none found.
+3. **Untrue events:** none found. No event or `send` was changed.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No state kind, event type, `default:` branch or optional field was added.
+6. **Coordination outside a model:** none found in this change. The choice of one region in `_regionOf` was there before, and its limits are what the notes record.
+7. **Ratchet:** none found. Nothing under `tools/` changed, there is no new `eslint-disable`, and no test was weakened.
+
+## Not checked
+
+- Whether the specs pass, and type check, lint, formatting, build and commitlint. None of these were run.
+- `pnpm ratchet --only explicitState --report`, which the skill prescribes. It reads the working tree, not this branch, and heavy jobs were excluded. Item 7 rests on the diff.
+- Which browsers send a `focusout` when a focused element in a shadow root is removed. The notes leave that open, and I did not test it.
+- The Base UI line references in the trace note and the handoff. This change did not touch them.
+- The parts of the four review files that this change did not touch.
