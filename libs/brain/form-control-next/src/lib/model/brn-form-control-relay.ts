@@ -12,6 +12,7 @@ import type {
 } from './brn-form-control-model';
 import { brnToldOf } from './brn-form-control-reporting';
 import { type BrnFormControlSourcedStep, brnFormWriteSeen } from './brn-form-control-source';
+import { brnSameWithStart } from './brn-form-control-start';
 
 type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change, Touch>;
 type Live<Value, Cause, Change, Touch> =
@@ -64,7 +65,11 @@ function valueRelayed<Value, Cause, Change, Touch>(
 		case 'kept': {
 			return step;
 		}
-		case 'written':
+		case 'written': {
+			return brnSameWithStart(context, context.start).equal(before, state.value)
+				? step
+				: { ...step, ...brnValueRelayed(state, context, source, step.commands) };
+		}
 		case 'proposed': {
 			return context.equal(before, state.value)
 				? step

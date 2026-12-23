@@ -27,6 +27,31 @@ A governed control (a checkbox in a group, a toggle in a toggle group) never wai
 
 Autocomplete stays in `typing: 'typed'` after a typed change that the parent does not answer with a new value (it refuses, or the user typed the way back before the render). A later value of the parent then counts as typed. The plan is an event after the owner's render.
 
+## The value a multiple control starts with
+
+- A control for several choices starts with `[]`, as in Base UI (`SelectRoot.tsx:126`, `AriaCombobox.tsx:310`). Before, it
+  started with `null` and ended with `[]` after the last choice was taken away, so a field without a form stayed dirty.
+- `start` in the form control options says what to use instead of `empty`. The model reads it with `initialised`
+  (`brnStartValue`), before the field hears of the control. `brnMultipleStart(multiple)` is the helper for a mode.
+- It counts only when nobody gave a value. A `[value]` and a value that a form or `ngModel` writes stay as they are, `null`
+  included. A `[defaultValue]` of `null` counts as no value, as in Base UI.
+- `null` and `[]` both mean no choice then, and only `model/brn-form-control-start.ts` knows it. The dirty state,
+  `valueGiven` and every value the field gets (registration, change, blur, and the value it reads for a check or a reset)
+  go through `brnEmptyAsStart`. So a `[value]` that turns into `null` leaves the field clean, and a validator of the field
+  gets `[]` for no choice.
+- A mode that changes later is an event of the model, `start-changed`: a start value that is still unused is replaced by the
+  one of the new mode. The library sends it with `startChanged()`, which gives back the value for the new mode. It must take that and not read
+  `value()`: a mode changed in a `valueChangeDetails` or `touched` handler lets the event wait until the handler is done. The unused
+  list is one frozen array, told apart by identity, so an item whose value is an empty list is left alone.
+- Limit: the field keeps the value it saw first. After a mode change, a choice made and taken away leaves the field dirty,
+  as in Base UI, where the initial value does not follow the mode either. On main it was clean from multiple to single, and
+  dirty from single to multiple. A `null` that is bound after the mode changed is no choice, so the field stays clean then.
+- Different from Base UI: with `[value]="null"` and no Angular form, a validator of the field gets `[]`, while `value()` of
+  the control is `null`. Base UI gives the validator `null`. The field knows one empty value only, because with two of them
+  it would be dirty after the parent takes a choice back. Has a test.
+- Different from 1.x: `value()` of an untouched multiple select or combobox was `null` there, checked by a run.
+- A date range is left alone: an empty range stays `null`.
+
 ## The outcome of a proposal
 
 `settle` gets a `BrnFormControlOutcome`, not a boolean:
@@ -1098,4 +1123,226 @@ The two fixes work for the sequences they name. The same cause still leaves a to
 5. Undecided pairs: none found; no `default:`, no optional state field.
 6. Coordination outside a model: findings 1 and 3.
 7. Ratchet: none found; neither commit touches `tools/`. The report was not run, as instructed.
+```
+
+### Review of the value a multiple control starts with, first version
+
+All fixed, 1 to 3 by the present design, except: 5 is in the migration row of select, and of 8 `ngModel` inside a `<form>` and
+helm have no test.
+
+```text
+explicit-state: changes needed
+
+All findings are traced by reading. Nothing was run, `pnpm ratchet` included.
+
+**1. should fix (item 5): a multiple control that turns single keeps `[]` as its one value. New for an untouched control.**
+- Steps: `<div brnSelect name="x" [multiple]="m()">`, no value, `m` goes true → false.
+- `modeChanged` (`libs/brain/select-next/src/lib/brn-select-governor.ts:47`, `libs/brain/combobox-next/src/lib/brn-combobox-store.ts`) makes `{kind:'single', value: []}`. `serializeValue([])` is `"[]"`.
+- Select: the placeholder disappears, the text is `[]`, and the hidden input submits `x=[]`. Combobox: `[]` is proposed as input text. App `itemToString*` functions receive an array.
+- Main: `null`, so placeholder and `""`. Main has the bug only after a choice was made.
+- Hidden state: "this list is only the start value". Explicit form: `mode-changed` reads an empty list as `null` in single mode. No test covers this.
+
+**2. should fix (item 5): a `[value]` that goes from `undefined` to `null` marks an untouched field dirty. New.**
+- Steps: `brnField` > `brnSelect multiple [value]="v()"`, `v` starts `undefined`, then `null`.
+- `brnSettingsAfter` writes `null`. `equal([], null)` is false, so it is relayed (`brn-form-control-relay.ts`, `valueRelayed`). `initialValue` stays `[]`.
+- Result: `data-dirty` on trigger and field, `required: 'enforced'`, and validation in `onChange` mode (`field-next/.../brn-field-steps.ts`, `valueChanged`).
+- Main: `null` equals `null`, nothing happens.
+- Explicit form: decide this pair in the model, for example the first given value replaces an unused start as `initialValue`.
+
+**3. should fix (item 5): the model ignores a seen form write when the owner is `self`.**
+- `brn-form-control-start.ts`, `givenBySomeone`: `self` returns false without reading `formWrite`. The new `configuring/form-written` cell therefore replaces the written empty value, against the lead's condition.
+- Not reachable through Angular forms: `setUpControl` writes and registers synchronously.
+- Fix: return true whenever `formWrite.kind === 'seen'`.
+
+**4. note: `valueGiven` is now true for an untouched multiple control.** `brn-form-control-views.ts:53` compares `initialValue !== empty`. The only reader is toggle-group, which has no `start`, so nothing breaks today.
+
+**5. note: visible text change, not in the migration.** With a placeholder and a null label in `items`, an untouched multiple select showed that label and now shows the placeholder (`brn-select-value-base.ts:28`). Base UI shows neither.
+
+**6. note: `NO_CHOICE` (`brn-form-control-token.ts:172`) is shared and not frozen.** No library code mutates it. An app that casts and pushes would change every later start. Base UI documents its array as frozen.
+
+**7. note: migration rows.** The 1.x half is true. But `BrnSelect` and `BrnCombobox` have no `value()`, `selected.value()` was already a list, and a bound app value stays as it was. Name the form control's `value()`. The handoff is true but omits finding 1.
+
+**8. note: tests.** The reactive and ngModel cases are guards that also pass on main. The plain-host and `no value` cases need the change. Missing: mode change, late `null`, `ngModel` inside `<form>`, helm.
+
+**Checked, no problem found**
+- Mode at `initialised`: Angular sets all inputs before the first hook, so static, bound and helm-forwarded `multiple` are known. Server render uses the same path.
+- `ngModel` in `<form>` registers a microtask later: the control shows `[]`, then `null`. The field takes dirty from the form.
+- `required`, reset, `filled`, hidden inputs and FormData treat `[]` and `null` alike in multiple mode.
+- The stores hold the same empty list as the control. Helm has no `null` check.
+
+**Checklist**
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: findings 1–3. Every table row has the new column. No optional state field, no `default:`.
+6. Coordination outside a model: none found.
+7. Ratchet: no baseline, allowlist or disable changed in the diff.
+```
+
+### Review of the value a multiple control starts with, second version
+
+It led to the present design (`start-changed`). 1, 2 and 4 are fixed with tests. Of 3, the control is clean and the field is
+the limit named above. The commits it read were replaced before the first push.
+
+```text
+explicit-state: changes needed
+
+All traced by reading; nothing was run, `pnpm ratchet` included.
+
+**1. should fix (item 5): blur, submit, validate and reset still give the field raw `null`.**
+- `libs/brain/form-control-next/src/lib/brn-form-control.ts`: `fieldBlurred` and `_handle.value` read `this.value` without `brnFormControlFieldValue`.
+- Reset: `brnForm` > `brnField` > `brnSelect multiple [value]="v()"`, `v` null. Reset the form: `initialValue` becomes `null` (`brn-field-form-port.ts:35`). Set `v` to `['a']`, then `null`: the field hears `[]`, so it stays dirty while the control is clean. Main: clean.
+- Validator: in `onChange` mode, `['a']` → `null` calls it with `[]`; blur or submit calls it with `null`. Main: always `null`.
+- Fix: normalise both reads.
+
+**2. should fix (item 5): a select that turns single still shows `[]` without a placeholder.**
+- Steps: `<brn-select-value />` without `placeholder`, untouched, `multiple` true → false.
+- `libs/brain/select-next/src/lib/brn-select-value-base.ts:21,25` reads the raw control value. The text is `[]`, `itemToStringLabel` receives an array, and `value` is `[]`. With a placeholder, a null label in `items` is skipped. `HlmSelectValue` shares this.
+- Main: null label or empty text.
+- Fix: `brnSelectSingleValue` there. The new test sets a placeholder, so it misses this.
+
+**3. should fix (item 5): after the mode change, clearing leaves the control and field dirty.**
+- Steps: untouched multiple combobox in `brnField`, turn it single, pick `a`, empty the input.
+- The value is `null`, but `initialValue` stays `[]` in both models. `start` is now `empty`, so nothing equates them. Main: clean.
+- Hidden state: which mode `initialValue` was captured in. Fix: keep the start in the model, or handle the mode change there.
+
+**4. should fix (item 2): a single select whose item value is `[]` submits nothing.**
+- Steps: never multiple, `[value]="[]"` on an item, pick it.
+- `brnSelectSingleValue` in `brn-select-inputs.ts:48` and `brn-select-members.ts:17` (combobox: `:48`, `:22`) gives `''`, so `required` fails. The store still holds `[]` as a value (`valueChanged` uses `brnSelectedValueOf`), so the item shows as chosen. Main submits `"[]"`.
+- Hidden state: "this list is a leftover start". Finding 3's fix could carry it.
+
+**5. note: handoff.** "What the field hears all go through `brnEmptyAsStart`" is false (1). "For the text" is false for select (2). "The mode is read once" holds only for the start value; dirty, `valueGiven` and reports follow the live mode. Both migration rows are true.
+
+**6. note: tests.** The mode tests and the `valueGiven` test pass on main; they guard only against the earlier branch commits. Missing: reset, blur, no placeholder, clearing after the mode change.
+
+**No problem found:** calendar, date picker and toggle group (no `start`, same path as before); dirty and touched under Angular forms; `start()` reads (computed or untracked); the frozen array; the new table cells, including the corrected `form-written` one.
+
+**Checklist**
+1. Stored state outside the model: none found.
+2. Re-derived modes: finding 4.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: findings 1–3; every table row has the new column.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; `tools/` is unchanged.
+```
+
+### Review of the value a multiple control starts with, third version
+
+Fixed: 1 (`startChanged()` gives back the value for the new mode; a red test in select and in combobox), 3, 4 (red test), 5, 6
+and 7. Of 2, the case stays as Base UI has it: it is named in the limit above and has a test.
+
+```text
+explicit-state: changes needed
+
+All traced by reading; nothing run, `pnpm ratchet` included.
+
+**1. should fix (items 1, 6): `startChanged()` can be queued, and `modeChanged` then reads the old list.**
+- Steps: untouched `brnCombobox [multiple]="m()"`. A `(touched)` handler (or a cancelling `(valueChangeDetails)` one) sets `m` to false and calls `detectChanges()`.
+- The control's program is still running that command, so `send` only queues (`libs/brain/core/src/helpers/brn-program.ts`).
+- `modeChanged` (`combobox-next/src/lib/brn-combobox-store.ts:248`, `select-next/src/lib/brn-select-governor.ts:43`) reads the frozen list and stores `{single, []}`. `start-changed` then makes the control `null`, without a relay.
+- Result: the control has `null`, the library model `[]`. The combobox proposes `[]` as text; the select model counts a value.
+- origin/main: no, it reads `null`.
+- Hidden state: "start-changed is still waiting". Fix: read through `brnEmptyAsStart` with the new start, or relay the value from the model.
+
+**2. should fix (item 5): the field gets dirty without any choice, beyond the named limit.**
+- Steps: `brnField` > select, `[value]` undefined, single. Turn it multiple, then set `[value]` to `null`.
+- `brnStartChanged` (`form-control-next/src/lib/model/brn-form-control-start.ts:48`) turns `null` into `[]` without telling the field. The later `null` differs from `[]`, is relayed, and the field hears `[]` against its initial `null` (`field-next/src/lib/model/brn-field-steps.ts:81`).
+- Result: field dirty, `required` enforced, validation in `onChange` mode; control clean.
+- origin/main: no.
+- Fix: let the field know of an unused start, or name this case in the limit.
+
+**3. should fix (AGENTS.md, outside events): `start-changed` is missing from `BrnFormControlOutsideEvent`** (`form-control-next/src/lib/model/brn-form-control-model.ts:215`). The libraries cause it through `startChanged()`. The events behind `propose`, `setValue`, `focusLost`, `popupChanged` and `governorDisabledChanged` are all listed.
+
+**4. note: `start` without `filled` marks an untouched control filled.** The fallback in `form-control-next/src/lib/brn-form-control.ts` (`filled()`) compares with raw `empty`. Select and combobox pass `filled`, so nothing breaks today.
+
+**5. note: migration step.** `BRN_FORM_CONTROL` gives `value()` as `unknown`, so `(value() ?? []).length` does not compile there. Say to narrow it first. The rest of both rows is consistent with the code.
+
+**6. note: handoff.** "On main it was clean" holds for multiple → single. For single → multiple, a choice picked and removed by the user is dirty on main too (`[]` against `null`).
+
+**7. note: tests.**
+- "keeps a choice and a bound null when the mode changes" never binds `null`.
+- These also pass on main: `valueGiven`, the reactive and ngModel cases, both libraries' mode tests, the `[]` item.
+- Missing: field marks after a mode change; finding 1.
+
+**No problem found**
+- Hook order: `BrnFormControl` initialises before the library's `ngOnChanges`; `start-changed` goes out only when `multiple` changes.
+- `start-changed` while announcing, resuming or held; the new table cells.
+- Field report extraction: same order and arguments, except the intended value.
+- Frozen array: picks, removals and clears propose new arrays. Apps see it only through `value()` and field validators.
+- Single mode; Base UI references.
+
+**Checklist**
+1. Stored state outside the model: finding 1.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: finding 2; every table row has the new columns.
+6. Coordination outside a model: finding 1.
+7. Ratchet: none found; `tools/` unchanged, no new disables.
+```
+
+### Review of the value a multiple control starts with, fourth version
+
+Fixed: 2 (its test said dirty before, it failed first with clean) and 4. Of 1, the behaviour stays, is named above as
+different from Base UI and has a test; the migration rows name it. 3 is left: main has the same visible result.
+
+```text
+explicit-state: changes needed
+
+I traced all of this by reading and ran nothing, `pnpm ratchet` included. I read the handoff and its earlier review texts only after I had these findings. They already name the behaviour in 1 and 2 as chosen, so I say below why I still report both.
+
+**1. should fix (item 5): a `null` that the parent gives reaches the field's validator as `[]`. New.**
+- **Where:** `libs/brain/form-control-next/src/lib/brn-form-control.ts:145` (handle value), `:127` (blur), `:229` (registration), and `model/brn-form-control-field.ts:84` (report).
+- **Steps:**
+  1. Use `<div brnField [validate]="v => v === null ? 'Pick one' : null"><div brnSelect multiple [value]="null">`, without an Angular form.
+  2. Submit the form, call `validateNow()`, or blur in `onBlur` mode.
+- **Wrong result:** the validator gets `[]` and returns no error, while `control.value()` is `null`. One value reads differently in two places.
+- **origin/main:** no, the validator gets `null`.
+- **Base UI:** gives the raw value. `SelectRoot.tsx` registers `value`, and `useFieldControlRegistration.ts` commits `registration.value`. Only an untouched, uncontrolled control has `[]` there.
+- **Why report it:** the migration rows say "A [value] and a value that a form or ngModel writes stay as they are, null included". That is untrue for the validator.
+- **Hidden state:** "is this empty value the start's or the parent's". The model knows it (`givenBySomeone`), but these four reads ignore it.
+- **Fix:** give the field the raw `state.value`, which `initialised` has already set to `[]` when nobody gave a value. Make "null equals `[]`" part of the comparison only: tell the field the equality, or skip the report when both sides are the same under `brnSameWithStart`. If the present behaviour stays, correct both migration rows and record the difference from Base UI.
+
+**2. should fix (item 5): an untouched field becomes dirty when `null` is bound after a mode change. New.**
+- **Where:** `model/brn-form-control-relay.ts:69`, with `model/brn-form-control-start.ts` (`brnStartChanged`). The test at `brn-form-control-start.spec.ts:244` fixes the wrong result in place.
+- **Steps:**
+  1. Put a select or combobox in `brnField`, `[multiple]` false, `[value]` `undefined`.
+  2. Set `multiple` to true.
+  3. In a later render, set `[value]` to `null`.
+- **Wrong result:**
+  - `start-changed` makes the value `[]` without telling the field, which captured `null`.
+  - The later `null` differs from `[]` under the raw `context.equal`, so the field hears `[]` and compares it with `null`.
+  - The field gets `data-dirty` and enforced `required`, and validates in `onChange` mode. `control.dirty()` is false. Nobody made a choice.
+- **origin/main:** no, `null` equals `null`, so nothing is relayed.
+- **Base UI:** by reading, it stays clean. The value was uncontrolled at the first render and is still `null`. The handoff's "stays as Base UI has it" does not hold for this case.
+- **Fix:** in `valueRelayed`, compare with `brnSameWithStart(context, context.start)`. Then `[]` to `null` is no change, and nothing is reported. Change the test to expect a clean field.
+
+**3. note (item 1): object identity carries "nobody has chosen yet".**
+- **Where:** `brn-form-control-token.ts:173` (`NO_CHOICE`), read by `Object.is` in `model/brn-form-control-start.ts`.
+- **Steps:** use an uncontrolled `brnSelect multiple name="x"`, pick `a`, take it away, then turn it single.
+- **Result:** the value stays `[]`, the control is dirty, and the hidden input submits `x=[]`. An untouched control that turns single submits `x=`. Two empty lists that look the same behave differently.
+- **origin/main:** same visible result, there through `null` against `[]`.
+- **Fix:** a settings field such as `choice: { kind: 'start' } | { kind: 'made' }`, set by the events that write a value.
+
+**4. note (item 5): a forgotten start is silent.** `brnFormControlValueGiven` (`model/brn-form-control-views.ts:54`) defaults `start` to `BRN_START_EMPTY`. Make the parameter required.
+
+**Traced and found sound**
+- **Hook order:** inputs are set before hooks, and `BrnFormControl` initialises before the library's `modeChanged`.
+- **Mode change inside a handler:** `start-changed` waits in the queue, and `startChanged()` still returns the new mode's value. A cancelled and an accepted choice both end correctly.
+- **Values kept in the control:** reactive forms and `ngModel` keep `null`, and nothing is emitted before the first choice.
+- **Late `undefined` to `null` without a mode change:** field and control stay clean.
+- **Multiple to single, then choose and clear:** the field is dirty and the control clean. main was clean, Base UI is dirty, and the handoff records it.
+- **Combobox:** a relayed `null` is unchanged in its model, so typed text stays.
+- **Extraction of `brnFormControlProgram`:** the same wiring as before.
+
+**Checklist**
+1. Stored state outside the model: finding 3.
+2. Re-derived modes: none found beyond the missing distinction in finding 1.
+3. Untrue events: none found; `start-changed` is in `BrnFormControlOutsideEvent`.
+4. Intercepted outputs: none found.
+5. Undecided pairs: findings 1, 2 and 4. The table rows I read have the new columns; no `default:` and no optional state field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; `tools/` is unchanged.
 ```
