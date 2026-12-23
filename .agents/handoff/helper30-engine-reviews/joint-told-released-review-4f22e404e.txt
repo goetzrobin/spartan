@@ -1,10 +1,13 @@
 explicit-state: changes needed
 
+Replaced later: the path of the scratch folder before `sim-review` was removed, once, and 3 machine paths by paths
+relative to the repository. Nothing else was edited.
+
 The fix works for the case it names: the control's last disabled or read-only state always reaches the governor and the field, and never with an outdated value. "Exactly once" does not hold, though: there is a new duplicate (finding 1).
 
-How I checked: I read the code, and I ran the pure model of both commits (926839c19^ and 4f22e404e) in a plain node script. The script copies the queue rule of `brn-program.ts` and the program commands of the runner, with no Angular in it. No vitest, tsc, lint, ratchet or build was run. The script and the extracted models are in /tmp/claude-0/s/898061016637/scratchpad/sim-review. The checkout is untouched.
+How I checked: I read the code, and I ran the pure model of both commits (926839c19^ and 4f22e404e) in a plain node script. The script copies the queue rule of `brn-program.ts` and the program commands of the runner, with no Angular in it. No vitest, tsc, lint, ratchet or build was run. The script and the extracted models are in sim-review. The checkout is untouched.
 
-Paths: `fc/` = /tmp/claude-0/s/898061016637/scratchpad/prog/libs/brain/form-control-next/src/lib/, `brain/` = .../prog/libs/brain/, `cli/` = .../prog/libs/cli/.
+Paths: `fc/` = libs/brain/form-control-next/src/lib/, `brain/` = libs/brain/, `cli/` = libs/cli/.
 
 ## Findings
 

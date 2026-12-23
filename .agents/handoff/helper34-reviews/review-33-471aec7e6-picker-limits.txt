@@ -1,0 +1,112 @@
+explicit-state: pass
+
+Findings under the explicit-state checklist: none.
+
+1. Stored state outside the model: none found. The change adds one input (`brn-date-picker.ts:116`), one pass-through (`brn-date-picker-parts.ts:49`) and pure functions. `LIMITS` (`brn-calendar-context.ts:36`) is a constant list of names.
+2. Re-derived modes: none found.
+3. Untrue events: none found. No event was added.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state kind, event type or `default:`.
+6. Coordination outside a model: none found. `limitsOf` picks the source of the settings inside a computed; it holds nothing.
+7. Ratchet: `tools/ratchet/baseline.json` is identical at both ends. No disables and no allowlist growth in the diff.
+
+## Summary
+
+The change does what it says. Typed ranges and presses now ask the same rule. The six limits of a calendar inside a picker are an error in dev mode and are ignored in production. I found no regression. One new test cannot fail for the reason in its name, and one README sentence is too strong. **I would merge it after finding 1 is fixed.** Findings 2 and 3 are cheap to fix in the same go.
+
+I ran no tests. "Verified" below means verified by reading the code.
+
+## Findings
+
+### 1. HIGH (test) · 90% · new · verified by reading, not by a mutation run
+**"is no error when it is bound to undefined" passes even if the calendar throws** · `libs/brain/date-picker-next/src/lib/brn-date-picker-calendar-limits.spec.ts:101-105`
+
+- The test only asserts that `popup` is in the document.
+- The portal appends the popup to the document first and runs `view.detectChanges()` after that (`brn-popover-portal.ts`, `_place`). When the calendar throws, the popup element is already there and stays.
+- The error does not reach the test. The `beforeEach` listener calls `preventDefault` and `stopImmediatePropagation` on every window error, for all tests in that `describe`.
+- Testing Library's `findBy…` runs change detection in a microtask, so a throw there also ends up as a window error that is swallowed.
+- Concrete case: change `!== undefined` in `limitsOf` so that an unset limit throws. This test stays green.
+
+**Fix:** move this test and the production test out of the `describe` that installs the listener. Assert something only a rendered calendar has, for example that the button for 18 June is enabled. Add a `null` row, since `null` takes the same path and is not tested.
+
+The other new tests can fail for the right reason. The six error rows compare the full message. The production test reads day buttons, which exist only if the calendar rendered.
+
+### 2. MEDIUM (docs) · 90% · new · verified
+**The README promises a refusal that `outOfRange: 'accept'` turns off** · `libs/brain/date-picker-next/README.md:16` and `:48-49`
+
+- "They hold for presses and for typed text" and "a typed one is refused" are true only with the default `outOfRange: 'refuse'`.
+- With `'accept'`, `brnDatePickerTyped` (`brn-date-picker-text-derived.ts:38-41`) returns the parsed value without asking `inRange`. Typing `15/06/2024 - 20/06/2024` over a disabled 17 June with `excludeDisabled` is then taken.
+- The migration guide recommends `'accept'` to anyone who wants the 1.x behaviour, so readers will have it set. The section on several dates already names the default.
+
+**Fix:** "They hold for presses, and for typed text with `outOfRange: 'refuse'`, the default."
+
+### 3. LOW · 75% · new · verified
+**A `false` is an error too, and the text gives a reason that does not apply** · `libs/brain/calendar-next/src/lib/brn-calendar-context.ts:43-46`
+
+- `[excludeDisabled]="false"`, `[dateDisabled]="false"`, `[dateDisabled]="[]"` and `minSelected="0"` on the calendar all throw, because only `undefined` counts as unset (`null` becomes `undefined`).
+- The message then says the picker "could take a typed date that its calendar refuses". A calendar with `false` refuses nothing.
+- Who meets it: an app component that wraps the calendar and forwards a boolean input with default `false`. It breaks in dev mode in every picker.
+- Being strict is defensible: a `false` on the calendar next to a `true` on the picker would be ignored silently. But nothing tests or documents it.
+
+**Fix:** decide it on purpose. Either keep it, add a test row for `false`, and say "also when it is `false`" in the README. Or let `false` pass for `excludeDisabled`.
+
+### 4. LOW · 85% · older rule, newly reachable by typing · verified
+**`excludeDisabled` with a function looks at the first 3660 days only** · `libs/brain/calendar-next/src/lib/model/brn-calendar-matchers.ts:58` and `:225`
+
+- Case: `dateDisabled` is a function that is true only for 1 January 2020. Typed: `01/01/2000 - 31/12/2024`. The range is accepted.
+- The same cap holds for presses, so the two agree. But a range that long takes one line to type and hundreds of clicks to press.
+- Dates, weekdays and closed ranges given as matchers are not affected.
+
+**Fix:** not needed here. Name the limit in the README, or open an issue.
+
+## Answers to the five questions
+
+**1. Regressions: none found**
+- **Calendar on its own:** `limitsOf` returns the calendar's own settings when there is no owner, so every value and fallback is as before.
+- **One date and several dates:** the typed checks for these modes are untouched.
+- **Range:** the new rule compares the same values as the old code: end day against start day plus min, and start day plus max.
+  - One day counts as 0 days, as before.
+  - Swapped ends are still refused in the rule, and typed ends are put in order before it.
+  - An invalid number (`NaN`) for min or max also gives the same answer with the native adapter.
+- **Time zones:** the rule uses the picker's zoned dates, as the old code did, and shifts from the start of the day. The calendar takes its zone from the picker.
+
+**2. When the error is raised**
+
+| Case | Result |
+| --- | --- |
+| `undefined`, `null` | No error |
+| Empty string for the two numbers | No error |
+| Value that arrives later | Error at the next change detection, because the context is a computed. Not tested. |
+| `false`, `0`, `[]` | Error, see finding 3 |
+| Server rendering | A popup is not rendered on the server, so no error there. A calendar placed inline in the picker throws on the server in dev mode, as it does in the browser. |
+| Config for all calendars | Cannot happen: neither the brain nor the helm calendar config has any of the six |
+| Popup that is never opened | No error, because the calendar does not exist yet. Someone who only tests typing will not see it. |
+
+Nothing in the repository sets one of the six on a calendar inside a picker. I checked stories, test pages, specs, docs, helm and the CLI templates. The only uses are the error and production tests in the new spec.
+
+**3. Other settings where presses and typed text can still disagree (all older, all verified by reading)**
+- **`startMonth`, `endMonth`:** with `endMonth` June 2024 on the calendar, 2 July cannot be pressed, but `02/07/2024` typed is taken. The picker passes `null, null` for both (`brn-date-picker-values.ts:32`).
+- **`dateHidden`:** with `{ dayOfWeek: [0] }` on the calendar, Sundays cannot be pressed, but a typed Sunday is taken. The picker uses `dateHidden: false`.
+- **`required`:** on the calendar only, a press on the selected day keeps it, while emptying the text field clears it. With several dates the calendar also refuses to remove the last one.
+- **`disabled`, `readOnly`:** on the calendar only, presses are blocked and typing still works. This may be wanted.
+- **`preserveTime`** (input or calendar config): with the value 15 June 10:30, a press on 18 June gives 10:30, while a typed `18/06/2024` gives the time from `parse`, normally 00:00.
+- **`resetOnSelect`** (input or calendar config): no conflict about which ranges are allowed. Only the first step differs: one press gives a start without an end, one typed date gives the range of that day.
+- **`disableNavigation`:** presses reach only the months shown; typing reaches any date.
+- **`mode`:** no gap. The picker's mode always wins, also over the config. A different `mode` on the calendar is ignored without a message.
+- **`timeZone`:** no gap. It already throws, in production too.
+
+`startMonth`, `endMonth` and `dateHidden` are the same kind of gap as the six fixed here, so they are the ones to look at next.
+
+**4. Production**
+What the README says is true. `limitsOf` returns the picker's limits whatever the calendar has, and no other code in the calendar or its helm component reads the calendar's own values. If the picker sets no limit, there is none. The exception about typed text is finding 2.
+
+**5. Tests, texts, migration, snapshot**
+- **Changed assertion:** the helm range test used to pin that a typed range over a disabled day was taken. It now expects a refusal and adds a range that is accepted. That is the intended change, not a weakening. The test without `excludeDisabled` is still there.
+- **Error text:** it names the input and the fix, in the same form as the existing time zone error. See finding 3 for `false`.
+- **Migration row:** the JSON note and the docs data have the same text, and the content is right.
+- **Snapshot:** `excludeDisabled` was added once for the brain picker and once for the helm picker, in the place where the input is declared. I did not regenerate it.
+
+## Not checked
+- I ran no tests, type check, lint, ratchet, build or snapshot generation. The mutation in finding 1 is reasoned, not run.
+- I did not check a calendar with its own date adapter inside a picker, or adapters other than the native one with invalid numbers.
+- I did not check the pull request body.
