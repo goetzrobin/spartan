@@ -14,6 +14,7 @@ import { BrnAutocompleteTrigger } from './lib/brn-autocomplete-trigger';
 
 export * from './lib/brn-autocomplete';
 export * from './lib/brn-autocomplete-config';
+export * from './lib/brn-autocomplete-filters';
 export * from './lib/brn-autocomplete-group';
 export * from './lib/brn-autocomplete-input';
 export * from './lib/brn-autocomplete-item';

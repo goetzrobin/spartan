@@ -576,8 +576,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     No `filteredItems` input: an externally filtered window is not supported, so a label resolves from the collection's own data or falls back.
 21. `cbx-189` **passes source items to a custom root filter** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-collection-filter.spec.ts`: "passes source items to a custom root filter [cbx-189]".
-22. `cbx-190` **labels a derived selection when useFilter receives its value** (browser; missing feature)
-    No `useFilter` hook with a selected `value` option: ours ships `comboboxContainsFilter`, `comboboxStartsWithFilter` and `comboboxEndsWithFilter`. The root filter itself receives the source item (cbx-189).
+22. `cbx-190` **labels a derived selection when useFilter receives its value** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-filters.spec.ts`: "labels a derived selection when useFilter receives its value [cbx-190]". `selected` is a function here, so the filter reads the value again for every item.
 23. `cbx-191` **lets a custom root filter match source fields that are neither the value nor the label** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-collection-filter.spec.ts`: "lets a custom root filter match source fields that are neither the value nor the label [cbx-191]".
 24. `cbx-192` **labels a selected value that is not in the collection as itself** (browser; covered)
@@ -1805,12 +1805,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ## useFilter.test.tsx
 
-1. `cbx-654` **uses default options when called without arguments** (browser; gap)
-   Ours ships `comboboxContainsFilter`, `comboboxStartsWithFilter` and `comboboxEndsWithFilter` with an `Intl.Collator`.
-2. `cbx-655` **matches the start and end of an item label** (browser; gap)
-   Ours ships `comboboxContainsFilter`, `comboboxStartsWithFilter` and `comboboxEndsWithFilter` with an `Intl.Collator`.
-3. `cbx-656` **filters selected and unselected items in single and multiple modes** (browser; gap)
-   Ours ships `comboboxContainsFilter`, `comboboxStartsWithFilter` and `comboboxEndsWithFilter` with an `Intl.Collator`.
+1. `cbx-654` **uses default options when called without arguments** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-filters.spec.ts`: "uses default options when called without arguments [cbx-654]".
+2. `cbx-655` **matches the start and end of an item label** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-filters.spec.ts`: "matches the start and end of an item label [cbx-655]".
+3. `cbx-656` **filters selected and unselected items in single and multiple modes** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-filters.spec.ts`: "filters selected and unselected items in single and multiple modes [cbx-656]". There is no `multiple` option: a combobox with several values leaves `selected` out.
 
 ## ComboboxStatus.iOS.test.tsx
 

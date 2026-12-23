@@ -1880,10 +1880,10 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'symbol',
 				lib: 'brain',
 				from: 'comboboxContainsFilter, comboboxStartsWithFilter, comboboxEndsWithFilter',
-				to: null,
+				to: 'brnComboboxFilters',
 				by: 'agent',
-				note: 'A combobox without a `filter` finds the text anywhere in the label, ignoring case and accents. Unlike `comboboxContainsFilter` it does not ignore punctuation. The other two have no counterpart.',
-				step: 'Remove `comboboxContainsFilter` where it was the filter itself. For the other two, or to ignore punctuation, write the function with your own `new Intl.Collator(undefined, { usage: "search", sensitivity: "base", ignorePunctuation: true })`. For the start of the label: `(item: Fruit, search: string, itemToString: (value: unknown) => string) => collator.compare(itemToString(item).slice(0, search.length), search) === 0`. For the end, compare `itemToString(item).slice(-search.length)`. To find the text anywhere, compare every slice of that length.',
+				note: '`brnComboboxFilters()` makes the three filters `contains`, `startsWith` and `endsWith`. A combobox without a `filter` still finds the text anywhere in the label and ignores case, accents and punctuation. The options of `Intl.Collator` and a `locale` are now arguments of `brnComboboxFilters`, because a filter no longer receives the collator of the combobox.',
+				step: 'Remove `comboboxContainsFilter` where it was the filter itself. For the other two, add a field `readonly filter = brnComboboxFilters().startsWith` or `.endsWith` and bind it with `[filter]="filter"`. In a function of your own, call `contains(item, search, itemToString)` in place of `comboboxContainsFilter(item, search, collator, itemToString)`. To compare punctuation too, pass `{ ignorePunctuation: false }`.',
 			},
 			{
 				id: 'sym-types',

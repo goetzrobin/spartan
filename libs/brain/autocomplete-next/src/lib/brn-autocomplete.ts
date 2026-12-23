@@ -22,7 +22,7 @@ import {
 	brnComboboxAutoHighlightOf,
 } from '@spartan-ng/brain/combobox-next';
 import { type BrnHighlightReason, brnBooleanOrTrue, brnOptionalBoolean } from '@spartan-ng/brain/core';
-import { brnFilterContains } from '@spartan-ng/brain/core/pure';
+import { BRN_FILTER_COLLATION, brnFilterContains } from '@spartan-ng/brain/core/pure';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
@@ -63,7 +63,7 @@ function matchingOf(
 	if (filter === undefined) {
 		return {
 			kind: 'test',
-			test: brnFilterContains(new Intl.Collator(locale, { usage: 'search', sensitivity: 'base' })),
+			test: brnFilterContains(new Intl.Collator(locale, BRN_FILTER_COLLATION)),
 		};
 	}
 	if (filter === null) return { kind: 'off' };

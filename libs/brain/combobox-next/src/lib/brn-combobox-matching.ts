@@ -1,9 +1,5 @@
-import {
-	type BrnFilterMatching,
-	type BrnFilterResult,
-	brnFilterContains,
-	brnFilterMatches,
-} from '@spartan-ng/brain/filter-next';
+import { BRN_FILTER_COLLATION, brnFilterContains } from '@spartan-ng/brain/core/pure';
+import { type BrnFilterMatching, type BrnFilterResult, brnFilterMatches } from '@spartan-ng/brain/filter-next';
 import type { BrnComboboxEntry } from './model/brn-combobox-model';
 
 export type BrnComboboxFilter = (itemValue: never, query: string, itemToString: (value: unknown) => string) => boolean;
@@ -11,7 +7,7 @@ export type BrnComboboxFilter = (itemValue: never, query: string, itemToString: 
 export type BrnComboboxMatching =
 	BrnFilterMatching | { readonly kind: 'value'; readonly test: (value: unknown, query: string) => boolean };
 
-export const BRN_COMBOBOX_COLLATOR = new Intl.Collator(undefined, { usage: 'search', sensitivity: 'base' });
+export const BRN_COMBOBOX_COLLATOR = new Intl.Collator(undefined, BRN_FILTER_COLLATION);
 
 export const BRN_COMBOBOX_CONTAINS: BrnComboboxMatching = {
 	kind: 'test',
@@ -19,7 +15,7 @@ export const BRN_COMBOBOX_CONTAINS: BrnComboboxMatching = {
 };
 
 export function brnComboboxTextEquals(a: string, b: string): boolean {
-	return BRN_COMBOBOX_COLLATOR.compare(a, b) === 0;
+	return a.length === b.length && BRN_COMBOBOX_COLLATOR.compare(a, b) === 0;
 }
 
 export function brnComboboxMatch<Key>(

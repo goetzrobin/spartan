@@ -51,7 +51,7 @@ export function brnAutocompleteCompletes<Key, Value>(context: BrnAutocompleteCon
 	}
 }
 
-export function brnAutocompleteFilters<Key, Value>(context: BrnAutocompleteContext<Key, Value>): boolean {
+export function brnAutocompleteIsFiltering<Key, Value>(context: BrnAutocompleteContext<Key, Value>): boolean {
 	switch (context.mode) {
 		case 'list':
 		case 'both': {
@@ -68,7 +68,7 @@ export function brnAutocompleteRenderedOf<Key, Value, Cause>(
 	state: Exclude<BrnAutocompleteState<Key, Value, Cause>, { readonly kind: 'destroyed' }>,
 	context: BrnAutocompleteContext<Key, Value>,
 ): Entries<Key, Value> {
-	const query = brnAutocompleteFilters(context) ? context.normalizeQuery(state.value) : '';
+	const query = brnAutocompleteIsFiltering(context) ? context.normalizeQuery(state.value) : '';
 	return context.rendered(state.entries, query);
 }
 

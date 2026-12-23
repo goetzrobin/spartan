@@ -29,6 +29,22 @@ export function brnFilterEndsWith(collator: BrnFilterCollator): BrnFilterTest {
 		(text.length >= query.length && collator.compare(text.slice(text.length - query.length), query) === 0);
 }
 
+export interface BrnFilterTests {
+	readonly contains: BrnFilterTest;
+	readonly startsWith: BrnFilterTest;
+	readonly endsWith: BrnFilterTest;
+}
+
+export const BRN_FILTER_COLLATION = { usage: 'search', sensitivity: 'base', ignorePunctuation: true } as const;
+
+export function brnFilterTests(collator: BrnFilterCollator): BrnFilterTests {
+	return {
+		contains: brnFilterContains(collator),
+		startsWith: brnFilterStartsWith(collator),
+		endsWith: brnFilterEndsWith(collator),
+	};
+}
+
 interface Scored<Key> {
 	readonly entry: BrnFilterEntry<Key>;
 	readonly score: number;
