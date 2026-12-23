@@ -1327,6 +1327,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'As Base UI, where both follow the validated state. In a 2.0 field the error shows after a submit, unless `validationMode` says otherwise on the field, on its form or in `provideBrnFieldConfig`; without a field it shows on touch, as before. `aria-invalid` comes at the same time, but not on a disabled combobox, where 1.x announced a forced error.',
 			},
 			{
+				id: 'press-on-added-element',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'A press on an element that was added to the page while the popup was open closes the popup',
+				to: 'A press on an element that was added to the page while the popup was open leaves the popup open',
+				by: 'notice',
+				note: 'As Base UI, because such an element belongs to something else that opened later, for example a toast or a widget of a third party. A press on an element that was there before still closes the popup. To close it anyway, call `close()` on the `api` of the combobox in the handler of that element.',
+			},
+			{
 				id: 'close-on-trigger-click-removed',
 				kind: 'input',
 				lib: 'both',

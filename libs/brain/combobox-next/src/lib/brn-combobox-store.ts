@@ -145,6 +145,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	constructor() {
 		this.popover.behavior.use({
 			outsidePress: brnDragOutsidePress,
+			ignoresAdded: () => true,
 			announces: () => true,
 			keepsMounted: () => brnComboboxForcedMounted(untracked(this._program.state)),
 			initialFocus: () =>

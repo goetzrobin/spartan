@@ -644,6 +644,15 @@
 			"by": "agent",
 			"note": "The theme draws an error border on a button with it, so a trigger beside the input would get a second one next to that of the box. The input has it there, and the trigger only when the input is inside the popup.",
 			"step": "Where a style of a trigger beside the input uses `[data-matches-spartan-invalid]`, use `[data-invalid]`."
+		},
+		{
+			"id": "press-on-added-element",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "A press on an element that was added to the page while the popup was open closes the popup",
+			"to": "A press on an element that was added to the page while the popup was open leaves the popup open",
+			"by": "notice",
+			"note": "As Base UI, because such an element belongs to something else that opened later, for example a toast or a widget of a third party. A press on an element that was there before still closes the popup. To close it anyway, call `close()` on the `api` of the combobox in the handler of that element."
 		}
 	]
 }

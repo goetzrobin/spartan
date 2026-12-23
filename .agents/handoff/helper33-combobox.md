@@ -44,9 +44,18 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
   - context `inputValue: own | given { value }`, and `collection: null` when `[items]` is not bound.
 - `87250c538` merges main `e94356ac9` (engine pull request 205). Both sides are kept: every `owner-open` names its
   trigger and its answer still goes to `brnComboboxHearAnswer`; `trigger-press` carries `release: 'consumed'`.
-- Queued, not in batch 3: the three open cases under cbx-297 (the canceled typed open after a popup that typing opened,
-  the ignored open that nobody typed, the highlight after a canceled typed open); the
-  two-trigger case of a controlled combobox, possible since 205.
+- The three open cases under cbx-297 stay recorded differences, behind the open traces. There is no model event for a
+  removed input: Base UI keeps the last `inputInsidePopup` too (ComboboxInput.tsx, `setInputElement`).
+- Dismissal suite of Base UI (`popupDismissConformanceTests`), branch `claude/helper33-traces` on top of the input group:
+  16 traces closed; `ignoresAdded` is on, as Base UI's combobox has it (ComboboxRoot.test.tsx:279-283). Still open:
+  - cbx-869, first case (a composition that ends right before the Escape): needs the engine, as sel-588 does.
+    Red test: `helper33-combobox-tests/brn-combobox-dismiss-composition.spec.ts`.
+  - cbx-874: it closes, but `triggerId` is null, because the input opens without a trigger. With the input as the
+    trigger, a click on the button beside it would ask for an open instead of a close.
+    Red test: `helper33-combobox-tests/brn-combobox-dismiss-shadow.spec.ts`.
+  - cbx-879 and cbx-892: the outside press policy, a unit of its own from main (`claude/helper33-press-policy`).
+  - cbx-880 to cbx-890 run upstream only when `mouse` is not `sloppy` (popupDismissConformanceTests.tsx:602-613);
+    the combobox passes `sloppy`. The lead decides what they become.
 - After batch 3 (reported at `ab3aa2a62`): a plain root `id` goes to the control only. Row
   `root-id` in `combobox-1x.json`.
 - Waits for the engine (helper32's unit): a CHANGED `[id]` of the root, the input or the trigger is not followed. `e185c7682` built it with

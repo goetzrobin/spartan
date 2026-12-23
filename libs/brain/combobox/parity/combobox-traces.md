@@ -2306,31 +2306,46 @@ Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', to
 
 ### Escape key
 
-1. `cbx-864` **prevents the default action of the Escape key that closes it** (browser; gap)
-2. `cbx-865` **passes the Escape keydown to onOpenChange** (browser; gap)
-3. `cbx-866` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
-4. `cbx-867` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; gap)
+1. `cbx-864` **prevents the default action of the Escape key that closes it** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the Escape listener of the overlay tree never matches the key.
+2. `cbx-865` **passes the Escape keydown to onOpenChange** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the Escape listener of the overlay tree never matches the key.
+3. `cbx-866` **keeps the default action of an Escape key whose close is canceled** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the Escape listener of the overlay tree never matches the key.
+4. `cbx-867` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; covered)
+   `brn-combobox-dismiss-conformance-layers.spec.ts`. Fails when the Escape listener of the overlay tree never matches the key.
 
 ### IME composition
 
-1. `cbx-748` **dismisses after a composition is dropped without compositionend** (browser; gap)
+1. `cbx-748` **dismisses after a composition is dropped without compositionend** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the Escape listener of the overlay tree never matches the key.
    Moved in v1.10.0 from popupConformanceTests › IME dismissal to this suite.
-2. `cbx-868` **dismisses on an Escape after the composition ends** (browser; gap)
-3. `cbx-749` **preserves the popup for an IME Escape identified by $name** (browser; gap)
+2. `cbx-868` **dismisses on an Escape after the composition ends** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the Escape listener ignores `isComposing` and key code 229.
+3. `cbx-749` **preserves the popup for an IME Escape identified by $name** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the Escape listener ignores `isComposing` and key code 229.
    Moved in v1.10.0 from popupConformanceTests › IME dismissal to this suite.
 4. `cbx-869` **$name** (browser; gap)
 
 ### outside press
 
-1. `cbx-870` **closes on an outside click** (browser; gap)
-2. `cbx-871` **stays open on a click inside the popup** (browser; gap)
-3. `cbx-872` **closes on an outside press that a listener on its target stops** (browser; gap)
-4. `cbx-873` **$name on a press on $on of a scrolling outside element** (browser; gap)
+1. `cbx-870` **closes on an outside click** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the overlay tree finds no overlay outside of a press.
+2. `cbx-871` **stays open on a click inside the popup** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the tree reads every press as outside, forgets presses that began inside, and `ignoresAdded` is off. Without all three it stays green, because each guard keeps the popup open.
+3. `cbx-872` **closes on an outside press that a listener on its target stops** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the overlay tree finds no overlay outside of a press.
+4. `cbx-873` **$name on a press on $on of a scrolling outside element** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. The staying cases fail when no press is read as one on a scrollbar, the closing cases when the overlay tree finds no overlay outside of a press.
 5. `cbx-874` **closes on a press on $name when rendered in a shadow root** (browser; gap)
-6. `cbx-875` **registers its document touch listeners as passive** (browser; gap)
-7. `cbx-876` **does not cancel the default action of an outside touchmove** (browser; gap)
-8. `cbx-877` **stays open on a click on an element added to the page while open** (browser; gap)
-9. `cbx-878` **$name on a press inside the $pressed of two instances opened in $order** (browser; gap)
+6. `cbx-875` **registers its document touch listeners as passive** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the touch listeners are registered as not passive.
+7. `cbx-876` **does not cancel the default action of an outside touchmove** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the `touchmove` listener is not passive and prevents the default.
+8. `cbx-877` **stays open on a click on an element added to the page while open** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the store does not set `ignoresAdded`.
+9. `cbx-878` **$name on a press inside the $pressed of two instances opened in $order** (browser; covered)
+   `brn-combobox-dismiss-conformance-layers.spec.ts`. Fails when the tree reads every press as outside and `ignoresAdded` is off.
 10. `cbx-879` **closes on the outside $pointerType press, before its click** (browser; gap)
 11. `cbx-880` **closes on the click of an outside $pointerType press, not on the press** (browser; gap)
 12. `cbx-881` **stays open when a press starts inside and is released outside** (browser; gap)
@@ -2343,7 +2358,8 @@ Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', to
 19. `cbx-888` **ignores only an outside click right after the press is $name outside** (browser; gap)
 20. `cbx-889` **closes on the next outside click when no click follows the release** (browser; gap)
 21. `cbx-890` **stays open on an outside click after $name while open** (browser; gap)
-22. `cbx-891` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; gap)
+22. `cbx-891` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; covered)
+    `brn-combobox-dismiss-conformance.spec.ts`. Fails when the policy for touch is `sloppy`.
 23. `cbx-892` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; gap)
 
 ## Shared suite: popupFocusConformanceTests
