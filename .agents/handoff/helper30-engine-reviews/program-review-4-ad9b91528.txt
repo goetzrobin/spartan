@@ -1,0 +1,104 @@
+explicit-state: pass
+
+The pass covers the skill's seven checklist items only. Findings 1 to 3 lie outside them and should be fixed or decided before the merge.
+
+Reviewed: e67a57d2d...ad9b91528. The diff does not touch `libs/brain/form-control-next`, `libs/brain/core/pure` or `tools`, so the model is unchanged.
+
+## Findings
+
+**1. Should fix or decide: some loops that main ends now never end.** `libs/brain/core/src/helpers/brn-program.ts:62-68`
+- The loop runs until the queue is empty or the program is disposed. On main the first throw emptied the queue and so ended the cycle.
+- I ran three sequences on both versions. My script disposed the program at about 2,000 rounds, because nothing else stops it:
+  - A command sends an event, then throws, and that event lists the same command again. Main: 1 run, then the error. HEAD: endless.
+  - `update` sends an event and then throws, every time. Main: 1 update. HEAD: endless.
+  - Events a and b send each other, and b's command throws. Main: 2 runs. HEAD: endless.
+- `send` never returns, so no error is reported. The `errors` array grows and the tab hangs.
+- The first sequence is close to what AGENTS.md:149-150 recommends ("Let the runner report the result as an event, also for a failure"). A runner that sends `failed` and rethrows, with a model that retries on `failed`, hangs.
+- Main has it only partly: the same cycles without a throw also hang there.
+- I did not find such a cycle in the repository, but I did not search every model.
+- No test covers this, and neither AGENTS.md nor the README mentions it. The simulation cannot show it, because `limit` caps each place at 3 firings.
+- Proposal: a round limit with a named error, or at least a sentence in AGENTS.md that a failure event must not list the failing command again unconditionally.
+
+**2. Should fix: the README undercounts the sequences where the new rule adds a fault.** `.agents/handoff/helper30-form-control-simulation/README.md:37-43`
+- The numbers reproduce exactly (see below), but "more / as many / fewer" compares how many different kinds of fault each side has. A sequence that loses one kind and gains another counts as "as many" or "fewer", and only the 4,802 "more" are analysed.
+- In the same 2,040,696 sequences, 33,877 have a kind of fault under the new rule that main does not have there. 29,072 of them are in the "as many" or "fewer" groups.
+- With `explain()` from `enum.mjs`, 5,457 of those 29,072 are not on main with the throw left out either. They come on top of the README's 2,077.
+- Shortest example: `{"first":["p:b"],"eq":"announced","plan":{"details":["dis"],"gDisabled":["throw"]}}`
+  - Main: stuck in `announcing`, the asker gets no answer, value and form stay `a`.
+  - New rule: the listener is called and `b` is emitted while the control is disabled. Value and form become `b`.
+- The new rule may still be the better one. But "a disabled control writes to the form" is a new outcome, and the README should say so.
+
+**3. Should fix: the README's commands do not work on this repository without `RULE=1`.** README.md:8-16, `sim.mjs.txt` (`report-change` case)
+- The "new" runner sends `change-reported`, which only the model of c0cb5350a knows. With this checkout as "new", `one.mjs` and `enum.mjs single` report `error:Cannot destructure property 'step' of 'undefined'` (103,680 sequences without a throw in `single`).
+- Say that steps 3 to 5 need a "new" checkout with that model.
+
+**4. Note: two sentences in AGENTS.md:145-150 are slightly too strong.**
+- "An event whose `update` throws changes nothing": its own state change is dropped, but events that `update` sent before it threw are stepped (tested at spec:330).
+- "Only `dispose` drops events": a queued event with the value `undefined` ends the loop (`brn-program.ts:63`), and `finally` (line 88) drops it and everything behind it. I ran `send(undefined); send('c')` inside a command, and `c` was lost without an error. Main has this too. A check on `queue.length` would fix it.
+
+**5. Note: the AggregateError message is inaccurate.** `brn-program.ts:36`
+- It says "while a program handled one event", but the errors usually come from several events.
+- With nested programs, an AggregateError can contain AggregateErrors. An error object thrown in two steps is listed twice.
+
+**6. Note: the simulation's copy of the rule is not the final rule.** `sim.mjs.txt` (`isNew` branch)
+- If the first `update` throws, the copy drops the waiting events; the code steps them since 3a81f7cbc. The copy also throws only `errs[0]`, which could hide a second, unplanned error.
+- I replaced it with the real rule and reran all five sets. The `UNEXPLAINED` counts are the same and no error was hidden, so the results stand.
+
+**7. Note: stale or small documentation points.**
+- `.agents/handoff/README.md:327-333` still lists the AGENTS.md paragraph as open question 17, although this diff adds it.
+- `.agents/handoff/helper31-form-control.md:146` still says queued events are dropped when a command throws.
+- README.md:23 leaves out the actions `cancel`, `set` and `fdis`.
+- "A few seconds each" was 11 s (`single`), 26 s (`pairs`) and 9 s (`small`) on this busy machine.
+- `BrnProgramAttempt` (`brn-program.ts:30`) has no `readonly` fields, unlike the other types in the file.
+
+## What `send` does (run on main and HEAD with the real Angular signals)
+
+| Case | HEAD | Main |
+|---|---|---|
+| First `update` throws | Its state is unchanged, events it sent are stepped, its error is thrown first | Those events are dropped |
+| Queued `update` throws | That event changes no state, the rest is stepped, thrown at the end | The rest is dropped |
+| A command throws | The later commands of that step are skipped, its state stays, the rest is stepped, thrown at the end | The rest is dropped |
+| Several errors | One AggregateError, in the order thrown | Only the first, because it stopped there |
+| Only a queued event fails | `send` throws, so the caller loses the first event's result | Same |
+| `dispose` in `update` | The step finishes and its commands run | Same |
+| `dispose` in a queued command that throws | The queue is dropped and all errors so far are thrown | The queued event never ran |
+| `send` inside `update` | `queued`, stepped afterwards | Same |
+| Outermost `send` inside a computed | Angular's write error is thrown, state unchanged, the next `send` works | Same |
+| `send` inside a computed that a command reads | `queued`, stepped afterwards | Same |
+
+Apart from finding 1, I found no lost error and no error thrown a second time by a later `send`.
+
+## Tests
+
+I ran the spec in plain node with a small stand-in for `expect` and `TestBed`, against HEAD, main and 17 deliberately broken versions.
+- HEAD passes 23 of 23 cases, main 11 of 23.
+- Every new test fails on at least one broken version.
+- Four new cases also pass on main, so they guard the rule but do not show the change: spec:208, spec:248, spec:257 and the `[0,1,2,3]` row of spec:304. The same holds for spec:354.
+- No existing assertion changed. The only removed line is a title: "drops the queue when a step throws, so the next send steps again" is now "steps the next send after an update that threw" (spec:55), with the same body.
+- Not tested: a repeating throw (finding 1), nested programs, `send` inside a computed, a queued `undefined`.
+
+## README and AGENTS.md claims
+
+- Reproduced exactly: 2,040,696 sequences; none without a throw ends differently; 170,058 fewer, 75,413 as many, 4,802 more; 2,725 / 2,077 / 1,492 / 585.
+- The `p:b, p:a, en` example behaves as described.
+- Both regressions of c0cb5350a against 72256a342 reproduce, built from those two commits.
+- The other AGENTS.md sentences match the code.
+
+## Checklist
+
+1. Stored state outside the model: none found. `errors` (`brn-program.ts:79`) lives for one `send`; the queue was there before.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. The diff adds no model state or event type, no `default:` and no optional state field; the optional fields at spec:148-154 belong to a test type.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. `tools/` is untouched, and there is no new disable, allowlist entry or weakened test.
+
+## Not checked
+
+- vitest, tsc, eslint, `pnpm ratchet --report`, format check, commitlint and browser tests, as instructed.
+- How the libraries that use `brnProgram` behave in practice under the new rule. I read only some of their runners.
+- `strict.mjs`, and the README's statements that five sequences were traced and that a second throw did the harm in one of them.
+- Whether the owner approved the AGENTS.md paragraph. The message of ad9b91528 says so; I cannot confirm it.
+
+I edited nothing in the repository. My scripts are in [local path replaced: the reviewer's scratch folder].

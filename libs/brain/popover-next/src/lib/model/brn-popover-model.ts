@@ -3,7 +3,7 @@ import type { BrnAimSample, BrnCrossingAim, BrnCrossingMode, BrnHoverCrossing } 
 import type { BrnParentRelease } from './brn-popover-command';
 import type { BrnInitialEntry, BrnPopoverEntering } from './brn-popover-entering';
 import type { BrnFocusable, BrnPressedControl } from './brn-popover-focus-model';
-import type { BrnLeavingMode } from './brn-popover-leaving-model';
+import type { BrnAwayMode, BrnLeavingMode, BrnNestedClosed, BrnNestedOrigin } from './brn-popover-leaving-model';
 import type { BrnCloseExit, BrnHoverFocus, BrnPopoverModality, BrnPopoverPlacedBy } from './brn-popover-option-model';
 import type { BrnPopoverOwner, BrnPressOnTrigger } from './brn-popover-owner-model';
 import type { BrnPinMemory } from './brn-popover-pin-memory';
@@ -37,8 +37,6 @@ export type BrnInputSource =
 
 export type BrnHoverSource = { kind: 'trigger'; trigger: BrnTriggerId } | { kind: 'popup' };
 
-export type BrnNestedOrigin = BrnHoverSource | { kind: 'page' };
-
 export type BrnCloseCause = 'hover-ended' | 'dismissed';
 
 export type BrnCloseEnd = 'closed' | 'suspended';
@@ -51,9 +49,10 @@ export type BrnHoverTimer = 'hover-open' | 'hover-close' | 'patient-click' | 'ho
 
 export type BrnReleaseTiming = { kind: 'now' } | { kind: 'after-delay'; closeDelay: BrnMs };
 
-export type BrnHoverPhase = 'impatient' | 'held' | 'patient' | 'crossing' | 'nested' | 'interacted' | 'leaving';
+export type BrnHoverPhase =
+	'impatient' | 'held' | 'patient' | 'crossing' | 'nested' | 'interacted' | 'away' | 'leaving';
 
-export type BrnHoverPatience = Exclude<BrnHoverPhase, 'crossing' | 'nested' | 'interacted' | 'leaving'>;
+export type BrnHoverPatience = Exclude<BrnHoverPhase, 'crossing' | 'nested' | 'interacted' | 'away' | 'leaving'>;
 
 export type BrnTriggerTarget =
 	{ kind: 'none' } | { kind: 'mounted'; trigger: BrnTriggerId } | { kind: 'unmounted'; trigger: BrnTriggerId };
@@ -70,7 +69,7 @@ export type BrnLeavingReturn =
 	| 'pinned-by-early-click'
 	| 'pinned-by-popup-press';
 
-export type { BrnPinReturn, BrnPressPinReturn } from './brn-popover-leaving-model';
+export type { BrnNestedOrigin, BrnPinReturn, BrnPressPinReturn } from './brn-popover-leaving-model';
 
 export type BrnPinnedSince = 'trigger-press' | 'early-click' | 'popup-press' | 'program';
 
@@ -123,6 +122,7 @@ export type BrnPopoverMode =
 	| { kind: 'hovering'; phase: BrnHoverPatience }
 	| BrnCrossingMode
 	| { kind: 'hovering'; phase: 'nested' | 'interacted'; patience: BrnHoverPatience }
+	| BrnAwayMode
 	| BrnLeavingMode
 	| ({ kind: 'pinned'; since: BrnPinnedSince; pendingOpen: BrnPendingOpen | null } & BrnPinMemory);
 
@@ -224,6 +224,7 @@ export type BrnPopoverEvent =
 	| { type: 'popup-opener-press' }
 	| ({ type: 'hover-cross' } & BrnHoverCrossing)
 	| { type: 'hover-nested'; from: BrnNestedOrigin }
+	| ({ type: 'nested-closed' } & BrnNestedClosed)
 	| { type: 'hover-aim'; zone: BrnCrossingAim; side: BrnSide; sample: BrnAimSample }
 	| ({ type: 'hover-leave'; closeDelay: BrnMs; from: BrnHoverSource } & (
 			{ via: 'hover' } | { via: 'focus'; to: BrnFocusDestination }

@@ -93,8 +93,7 @@ A family (`describe.for`, `it.each`) is one line. Base UI runs the `uncontrolled
 22. `pc-22` **keeps the parent open and re-opens the child when re-entering after partial close** (browser; covered)
     nested: "keeps the outer card when the pointer comes back to it before its close delay ends, and the inner one opens again". Was a bug: the outer card took a move into the inner card for a leave. Hover now asks the overlay tree (`BrnOverlayTree.within`).
 23. `pc-23` **parent popup closes as soon as the child popup closes** (browser; covered)
-    nested: "keeps both open while the pointer is in the inner card, and closes both when it leaves for the page". Each card runs its own close delay; with equal delays they close together.
-    Recorded difference: Base UI (`useHoverPopupInteraction.mjs:61-80`, 1.10.0) starts no close of the parent while the child is open and closes it when the child has closed. Ours starts the close delay of the outer card when the pointer leaves, so an inner card with a longer close delay closes with the outer one. nested: "known difference from Base UI (useHoverPopupInteraction.mjs:61-80 waits for the inner card to close): …". A pointer that comes back to the inner card within the delay keeps both open.
+    nested: "keeps both open while the pointer is in the inner card, and closes both when it leaves for the page" and "waits for the inner card, whose close delay is longer, and then closes both". As in Base UI (`useHoverPopupInteraction.mjs:53-80`, 1.10.0) the outer card starts no close while the inner one is open: it is `hovering`, phase `away`. When the pointer has closed the inner card, the outer one closes at once, whatever its own close delay. A pointer that comes back to either card keeps both open.
 
 ### close requests
 

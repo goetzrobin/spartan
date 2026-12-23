@@ -189,10 +189,9 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
    root.
 2. `sld-47` **sets the data-orientation attribute** (browser; covered)
    root.
-3. `sld-48` **does not set the orientation via appearance for WebKit browsers** (browser; gap)
-   gap. Upstream root/SliderRoot.test.tsx:512 runs only in WebKit. The browser project runs Chromium only, where
-   `slider-vertical` is no longer a valid appearance, so a port could not fail. Our vertical input sets only `writing-mode`.
-   Proposal: a WebKit instance in the browser project, then port it.
+3. `sld-48` **does not set the orientation via appearance for WebKit browsers** (browser; covered)
+   root. Upstream's guard (`root/SliderRoot.test.tsx:511`) matches `WebKit` in the user agent, so upstream runs it in Chromium too. Chromium accepts
+   `slider-vertical`, so the assertion can fail there; the test checks that the browser still accepts the value.
 4. `sld-49` **should report the right position** (browser; covered)
    root.
 
@@ -516,7 +515,7 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 5. `sld-176` **does not commit field validation when moving focus between range thumbs** (browser; covered)
    thumb.
 6. `sld-177` **commits field validation when focus moves from a thumb to an arbitrary Control child** (browser; covered)
-   focus region. Only the thumbs count as the focus of the form control (`focusScope: 'registered'`, `thumb/SliderThumb.tsx:374-390`). `focusRegion: 'root'` in the config keeps the whole slider as the control, as 1.x did. Other focusable content inside a thumb counts as the thumb here, and leaving it touches the field; upstream listens on the input only. Several thumbs in the shadow root of one child cannot be told apart, so removing one can end the focus of another.
+   focus region. Only the thumbs count as the focus of the form control (`focusScope: 'registered'`, `thumb/SliderThumb.tsx:374-390`). `focusRegion: 'root'` in the config keeps the whole slider as the control, as 1.x did. Other focusable content inside a thumb counts as the thumb here, and leaving it touches the field; upstream listens on the input only. Several thumbs in the shadow root of one child cannot be told apart, so removing one can end the focus of another, and removing the focused one may not end its own unless the browser sends a `focusout`.
 
 ### change
 

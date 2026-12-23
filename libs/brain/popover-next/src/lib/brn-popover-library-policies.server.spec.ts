@@ -22,12 +22,11 @@ const NAMES: Record<string, string> = {
 const FOLLOWS_MENU = ['context-menu-next', 'menubar-next'];
 const FOLLOWS_DIALOG = ['drawer-next', 'sheet-next'];
 
-function sourceOf(library: string): string {
+function filesOf(library: string): string[] {
 	const src = join(BRAIN, library, 'src');
 	return readdirSync(src, { recursive: true, encoding: 'utf8' })
 		.filter((file) => file.endsWith('.ts') && !/\.(spec|test)\.ts$/.test(file))
-		.map((file) => readFileSync(join(src, file), 'utf8'))
-		.join('\n');
+		.map((file) => readFileSync(join(src, file), 'utf8'));
 }
 
 function hostedBy(source: string): Set<string> {
@@ -53,7 +52,13 @@ function hostedBy(source: string): Set<string> {
 
 const libraries = readdirSync(BRAIN, { withFileTypes: true })
 	.filter((entry) => entry.isDirectory() && entry.name.endsWith('-next') && entry.name !== 'popover-next')
-	.map(({ name }) => ({ name, source: sourceOf(name) }));
+	.map(({ name }) => {
+		const files = filesOf(name);
+		const hosted = new Set(
+			files.filter((file) => file.includes('hostDirectives')).flatMap((file) => [...hostedBy(file)]),
+		);
+		return { name, source: files.join('\n'), hosted };
+	});
 
 describe('the outside press policy of every library on the popover engine', () => {
 	it('is named once in each library that calls behavior.use, and is the one listed here', () => {
@@ -65,13 +70,13 @@ describe('the outside press policy of every library on the popover engine', () =
 	});
 
 	it('comes from the menu store in each library that hosts BrnPopover and names none', () => {
-		const silent = libraries.filter(({ name, source }) => hostedBy(source).has('BrnPopover') && !(name in NAMES));
+		const silent = libraries.filter(({ name, hosted }) => hosted.has('BrnPopover') && !(name in NAMES));
 		expect(silent.map(({ name }) => name)).toEqual(FOLLOWS_MENU);
 		for (const { source } of silent) expect(source).toContain('provideBrnMenuStore(');
 	});
 
 	it('comes from the dialog in each library that hosts BrnDialog', () => {
-		const onDialog = libraries.filter(({ source }) => hostedBy(source).has('BrnDialog')).map(({ name }) => name);
+		const onDialog = libraries.filter(({ hosted }) => hosted.has('BrnDialog')).map(({ name }) => name);
 		expect(onDialog).toEqual(FOLLOWS_DIALOG);
 		expect(onDialog.filter((name) => name in NAMES)).toEqual([]);
 	});

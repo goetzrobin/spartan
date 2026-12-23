@@ -16,6 +16,7 @@ import { BRN_FINAL_FOCUS_TRIGGER, BRN_NO_BUBBLES } from './model/brn-popover-con
 import { type BrnPopoverDecision, type BrnRequestAnswer, brnPopoverDecision } from './model/brn-popover-decision';
 import type { BrnPopoverInstant, BrnPopoverPositionerInstant } from './model/brn-popover-derived';
 import type { BrnPopupPress } from './model/brn-popover-interacted';
+import type { BrnNestedHover } from './model/brn-popover-leaving-model';
 import type {
 	BrnBehaviorPlacement,
 	BrnFocusLeaveElsewhere,
@@ -120,6 +121,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public unlistedTriggerPress(): BrnTriggerPress {
 		return this._source.unlistedTriggerPress?.() ?? 'toggles';
+	}
+
+	public nestedHover(): BrnNestedHover {
+		return this._source.nestedHover?.() ?? 'waited-for';
 	}
 
 	public focusLeaveElsewhere(): BrnFocusLeaveElsewhere {

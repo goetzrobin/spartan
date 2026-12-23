@@ -42,6 +42,7 @@ import { injectBrnPopoverInstant } from './brn-popover-instant-rule';
 import { brnPopoverForeignOverrideMessage } from './brn-popover-messages';
 import { BRN_POPOVER_PARENT, BrnPopoverNesting } from './brn-popover-nesting';
 import { injectBrnPopoverReporter } from './brn-popover-observer';
+import { brnPlaces, injectBrnOverlayNesting } from './brn-popover-overlay-nesting';
 import { BRN_POPOVER_SURFACE, type BrnAnchor, BrnPopoverPositioning, injectBrnModal } from './brn-popover-positioning';
 import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRelations } from './brn-popover-relations';
@@ -157,10 +158,14 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	);
 
 	private readonly _reports = new BrnPopoverReports(this);
+	private readonly _overlayNesting = injectBrnOverlayNesting(this, this._state, this._generatedContentId, (event) => {
+		this._runner.defer(() => event);
+	});
 	private readonly _runner = new BrnPopoverRunner({
 		injector: this._injector,
 		document: inject(DOCUMENT),
 		tree: inject(BrnOverlayTree),
+		overlayNesting: this._overlayNesting,
 		content: () => this.parts.content(),
 		placed: () => this.parts.placed(),
 		size: this.parts.size,
@@ -180,12 +185,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			});
 		},
 		unmountView: () => this.parts.portal()?.unmount(),
-		startPositioning: () => {
-			this._positioning.start();
-		},
-		stopPositioning: () => {
-			this._positioning.stop();
-		},
+		...brnPlaces(this._positioning),
 		closesOnScroll: () => brnClosesOnScroll(this._settings.scrollBehavior()),
 		emit: (event, cause) => this._zone.run(() => this.send(event, cause)),
 		reports: this._reports,
@@ -294,7 +294,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			finalFocus: brnFinalFocusMode(this.finalFocus(), this.behavior.finalFocus()),
 			...this.behavior.dismissal(),
 			ownerRemoved: this.triggerRemoved() ?? this.behavior.ownerRemoved(),
-			hasChildren: this.nesting.hasChildren(),
+			...this._overlayNesting.context(),
 		};
 	}
 }
