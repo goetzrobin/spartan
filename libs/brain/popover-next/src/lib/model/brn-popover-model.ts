@@ -5,6 +5,7 @@ import type { BrnInitialEntry, BrnPopoverEntering } from './brn-popover-entering
 import type { BrnFocusable, BrnFocusGuard, BrnPressedControl, BrnTabbingOut } from './brn-popover-focus-model';
 import type { BrnAwayMode, BrnLeavingMode, BrnNestedClosed, BrnNestedOrigin } from './brn-popover-leaving-model';
 import type { BrnCloseExit, BrnHoverFocus, BrnPopoverModality, BrnPopoverPlacedBy } from './brn-popover-option-model';
+import type { BrnOutsidePressed } from './brn-popover-outside-press';
 import type { BrnPopoverOwner, BrnPressOnTrigger } from './brn-popover-owner-model';
 import type { BrnPinMemory } from './brn-popover-pin-memory';
 import type { BrnPopoverInstant } from './brn-popover-press-instant';
@@ -175,8 +176,6 @@ export type BrnPopoverState =
 	  }
 	| { kind: 'destroyed' };
 
-export type BrnOutsideTarget = 'page' | 'added';
-
 export type BrnPopoverEvent =
 	| ({ type: 'trigger-press' } & BrnPressOnTrigger)
 	| { type: 'area-press'; input: BrnPressInput; releaseDelay: BrnMs }
@@ -185,7 +184,7 @@ export type BrnPopoverEvent =
 	| { type: 'anchor-pressed'; pressed: BrnPressedControl }
 	| { type: 'press-released-outside' }
 	| { type: 'press-released-inside' }
-	| { type: 'outside-press'; pressed: BrnPressedControl; target: BrnOutsideTarget }
+	| ({ type: 'outside-press' } & BrnOutsidePressed)
 	| { type: 'escape-key' }
 	| { type: 'close-requested'; cancelable: boolean }
 	| { type: 'close-press'; reason: BrnClosePressReason }

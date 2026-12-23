@@ -123,9 +123,9 @@ describe('popover announcements', () => {
 
 	it('announces the reason of each close', () => {
 		const closedBy = (event: BrnPopoverEvent) => announced([press, event])[1];
-		expect(closedBy({ type: 'outside-press', pressed: { kind: 'none' }, target: 'page' })).toEqual([
-			'closed outside-press',
-		]);
+		expect(
+			closedBy({ type: 'outside-press', pressed: { kind: 'none' }, target: 'page', moment: 'focus-settled' }),
+		).toEqual(['closed outside-press']);
 		expect(closedBy({ type: 'focus-out' })).toEqual(['closed focus-out']);
 		expect(closedBy({ type: 'item-press' })).toEqual(['closed item-press']);
 		expect(closedBy({ type: 'program-close' })).toEqual(['closed imperative-action']);
