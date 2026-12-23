@@ -29,8 +29,8 @@ export type BrnDatePickerTextEvent<Cause> =
 	| { readonly type: 'proposal-settled'; readonly taken: boolean }
 	| { readonly type: 'render-passed' }
 	| { readonly type: 'date-picked' }
-	| { readonly type: 'pick-kept' }
-	| { readonly type: 'pick-settled'; readonly taken: boolean };
+	| { readonly type: 'pick-kept'; readonly completes: boolean }
+	| { readonly type: 'pick-settled'; readonly taken: boolean; readonly completes: boolean };
 
 export type BrnDatePickerTextOutsideEvent = never;
 
