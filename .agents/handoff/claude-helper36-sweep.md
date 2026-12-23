@@ -85,10 +85,28 @@ warning and these notes).
 - Open, on main too, accordion only: turning the root `keepMounted` off can take several panels away in one step. If the
   content of one throws while it is destroyed, the later ones stay, and the next open creates a second one beside each
   (`review-30`, finding 1; seen on the models, not in a browser).
-- Open, on main too: `tab-49` fails about one time in some hundred runs. A new tab panel is in the page before its
-  `data-starting-style` is rendered, at opacity 1. When the attribute comes after a style was computed, the panel fades out for 1 ms, and the test
-  passes on the end of that transition. If the attribute goes before the fade has moved, the browser cancels it, and
-  there is no enter animation. To see it: click a tab and read `getComputedStyle(panel).opacity` in the same task.
+
+## The starting style of a panel that is created
+
+- `tab-49` failed about one time in some hundred runs: a new panel was in the page before its `data-starting-style` was
+  rendered, at opacity 1. The presence now renders the new view one time inside `mount()`, so the attribute is there in
+  the same task, as in Base UI (`useTransitionStatus.ts:31` sets it during render).
+- Who had it: zoneless apps, in tabs, accordion and collapsible, for 2 to 11 ms after the click. With zone.js, change
+  detection ran in the same task already.
+- Tabs: the panel registers behind the creation step, so until then it reads the slot of the presence around it.
+- Open, for the owner: a helm collapsible that is removed while closed never runs an enter TRANSITION, with zone.js and
+  without. `brnClasses` (core, `brn-classes.ts:122-130`) puts `transition: none !important` on every element it styles
+  first, until the next frame. The collapsible measures its new panel before that and finds no motion. Red test:
+  `helper36-engine-tests/hlm-collapsible-enter-transition.spec.ts.txt` (put it in `libs/helm/collapsible-next/src/lib`);
+  it is green when that one inline style is blocked. Fix it in core (only for elements that come from the server) or in
+  the collapsible (measure a frame later).
+- Who else could be hit, by a search for reads of transition or animation styles, not tried:
+  `collapsible-next/src/lib/brn-collapsible-dom.ts:35-39` (the accordion runs it too, but the helm accordion uses a
+  keyframe animation); `popover-next/src/lib/positioning/brn-float-place.ts:30` (chooses the side it is placed from);
+  `field-next/src/lib/brn-field-error.ts:203` (asks for running animations). These wait for running animations through
+  the time executor, and could end an ENTER wait early: `radio-group-next/src/lib/brn-radio-program.ts`,
+  `select-next/src/lib/brn-select-item-indicator-program.ts`, `popover-next/src/lib/brn-popover-animations.ts`,
+  `navigation-menu-next/src/lib/brn-navigation-menu-motion.ts`, `toast-next/src/lib/brn-toast-runner.ts`.
 
 ## Gotchas
 
