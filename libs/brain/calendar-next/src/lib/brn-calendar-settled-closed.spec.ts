@@ -171,6 +171,44 @@ describe('what a calendar tells when a day closes under it', () => {
 		expect(errors).toEqual([]);
 	});
 
+	it.each([
+		{
+			name: 'picks the next open month',
+			react: (host: SettledHost) => {
+				host.closedMonths.set([6]);
+				host.calendar()?.send({ type: 'month-picked', month: 7, position: 0 });
+			},
+			shows: at(2025, 8, 1),
+			told: [],
+		},
+		{
+			name: 'picks the year that is shown',
+			react: (host: SettledHost) => {
+				host.closedMonths.set([6]);
+				host.calendar()?.send({ type: 'year-picked', year: 2025, position: 0 });
+			},
+			shows: at(2025, 8, 1),
+			told: [],
+		},
+		{
+			name: 'sends a key to it',
+			react: (host: SettledHost) => {
+				host.closedDays.set([at(2025, 7, 1).getTime()]);
+				press(shownDay(at(2025, 7, 1)), 'ArrowRight');
+			},
+			shows: at(2025, 7, 2),
+			told: ['month 2025-7-1'],
+		},
+	])('limit: is not the new day when the value handler closes the picked day and $name', async (limit) => {
+		const { fixture, host } = await shownSettledHost();
+		host.react = () => limit.react(host);
+		shownDay(at(2025, 7, 1)).click();
+		await settle(fixture);
+		expect(shownDay(limit.shows).tabIndex).toBe(0);
+		expect(host.told).toEqual(['value 2025-7-1', ...limit.told]);
+		expect(errors).toEqual([]);
+	});
+
 	it('is the month too when fewer months are shown and the focus moves inside the month that is left', () => {
 		const step = nextBrnCalendarState<Date, string>(
 			{ kind: 'active', focused: day('2026-06-15'), month: day('2026-05-01') },

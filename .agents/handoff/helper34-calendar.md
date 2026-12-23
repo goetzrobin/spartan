@@ -118,11 +118,17 @@ month. A `valueChange` handler that moves the calendar on hears less than on mai
 dropped and `monthChange` does not tell it; main told July first. The review's own case, a handler that focuses the day the
 calendar is on, does ask for July: the press leaves `arriving-asking`, not `resting-asking` (the spec has it).
 
+Worse than main, accepted by the lead for this unit (`review-39`, finding 1): a handler that closes the picked day and then
+picks a month or a year hears nothing after the value, and one that sends a key hears the month but not the day. main told
+1 July and July, which was not the final place either. `brn-calendar-settled-closed.spec.ts` pins the three cases with
+"limit" in the title. A fix changes cells of the table that were decided for a controlled month.
+
+The explorer tests on the dev server: the preview was ready after 3.2 to 5.1 s in 18 loads, 6 each on this branch, main
+and months, against a limit of 5 s. On the built app, as in CI, they pass.
+
 Limits; main tells the place in none of them either. With a controlled `[month]`, a day that closes is stored without a
 word when the focus leaves the days before the calendar answers (`days-blurred`, `review-37`, finding 1, case C): a general
-rule for every event changes about 150 decided cells of the table. A handler that closes the picked day and then picks a month or a
-year, or sends a key, stores the new place without a word (`review-39`, finding 1); the same cells of the table stand
-against it. While a controlled month is still asked for, the day is
+rule for every event changes about 150 decided cells of the table. While a controlled month is still asked for, the day is
 the one the calendar holds, also when it is closed. A handler that picks another day and changes the time zone steps the
 queued pick with the dates of the new zone (`review-37`, finding 6, suspected). When the handler closes the day AND changes
 the time zone, the picked day is told in the new zone first, then the open day.
