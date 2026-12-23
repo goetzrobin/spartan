@@ -11,6 +11,7 @@ import {
 	openWithKeyboard,
 	openWithMouse,
 	renderList,
+	shown,
 	waitForClosed,
 } from './brn-combobox-list-testing.test';
 import { find, get, settle, until } from './brn-combobox-testing.test';
@@ -134,14 +135,16 @@ describe('ComboboxRoot.test.tsx › popupListConformanceTests › dismissal and 
 	it('closes only itself on Escape inside a dialog [cbx-829]', async () => {
 		const fixture = TestBed.createComponent(DialogHost);
 		await until(fixture, () => {
-			expect(find('dialog')?.checkVisibility()).toBe(true);
+			expect(shown(find('dialog'))).toBe(true);
 		});
 		await settle(fixture);
 		await openWithKeyboard(fixture);
 
 		await userEvent.keyboard('{Escape}');
 		await waitForClosed(fixture);
-		expect(get('dialog').checkVisibility()).toBe(true);
+		await settle(fixture);
+		expect(shown(get('dialog'))).toBe(true);
+		expect(get('dialog').hasAttribute('data-open')).toBe(true);
 
 		await userEvent.keyboard('{Escape}');
 		await until(fixture, () => {

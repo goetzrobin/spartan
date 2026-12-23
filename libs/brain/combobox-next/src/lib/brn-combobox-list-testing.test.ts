@@ -52,20 +52,25 @@ export class ListHost {
 export type ListFixture = ComponentFixture<ListHost>;
 
 export function options(): HTMLElement[] {
-	return Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'));
+	return Array.from(document.querySelectorAll<HTMLElement>('[role="option"]:not([hidden])'));
+}
+
+export function shown(element: HTMLElement | null): boolean {
+	return element?.checkVisibility({ opacityProperty: true, visibilityProperty: true }) === true;
 }
 
 export function item(index: number): HTMLElement {
-	const found = options()[index];
-	if (found === undefined) throw new Error(`no option ${index}`);
-	return found;
+	const found = options().filter((option) => option.textContent.trim() === ITEMS[index]);
+	const [only] = found;
+	if (only === undefined || found.length > 1) throw new Error(`${found.length} options are named "Item ${index}"`);
+	return only;
 }
 
 export function highlightedIndex(): number {
 	const highlighted = options().filter((option) => option.hasAttribute('data-highlighted'));
-	if (highlighted.length > 1) throw new Error(`${highlighted.length} items are highlighted`);
 	const [first] = highlighted;
-	return first === undefined ? -1 : options().indexOf(first);
+	if (highlighted.length > 1) throw new Error(`${highlighted.length} items are highlighted`);
+	return first === undefined ? -1 : ITEMS.indexOf(first.textContent.trim());
 }
 
 export function focusOwner(): 'trigger' | 'item' | 'popup' | 'outside' {
@@ -96,7 +101,7 @@ export function expanded(): string | null {
 export async function waitForOpen(fixture: ComponentFixture<unknown>): Promise<void> {
 	await until(fixture, () => {
 		expect(expanded()).toBe('true');
-		expect(item(0).checkVisibility()).toBe(true);
+		expect(shown(item(0))).toBe(true);
 	});
 	await settle(fixture);
 }

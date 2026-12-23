@@ -1962,3 +1962,72 @@ Same rows, `note`. The row is `lib: both` and says to call `close()` on "the `ap
 - I did not read all of `autocomplete-next` in full, as the skill asks. I read most of the changed store file, all of the new spec, and the engine code involved.
 - I did not work through touch presses, shadow roots, an input inside the popup, or an autocomplete nested in another overlay. The new tests do not cover them either.
 - The Base UI package has no test sources, so I could not check whether its autocomplete tests cover this case.
+
+## List suite, `b71f3abad`
+
+explicit-state: pass
+
+I compared all 39 ported tests (cbx-783 to cbx-829, without the 8 not-applicable ids) with upstream line by line. None drops an upstream assertion, changes the scene in a way that matters, or is unable to fail. The findings below are all notes; none blocks.
+
+Paths: `S` = libs/brain/combobox-next/src/lib, `T` = libs/brain/combobox/parity/combobox-traces.md
+
+**Findings**
+
+1. **note: options are found by position and hidden ones count.** `S/brn-combobox-list-testing.test.ts:54-69`
+   - Upstream uses `getByRole(role, { name })`, which ignores hidden elements and checks the label. Ours takes every `[role="option"]` by index, although `BrnComboboxItem` keeps filtered-out items in the DOM with `hidden`.
+   - Failure scenario: a regression highlights a filtered-out option. Upstream reports no highlight and fails; ours returns its index and passes. Items rendered in the wrong order also go unseen.
+   - This is mostly masked today: no scene filters, and `waitForOpen` requires item 0 to be visible. So cbx-803 would still fail if opening filtered on "Item 8".
+   - Fix: build `options()` on the existing `visibleOptions()` and compare the text.
+
+2. **note: cbx-829 checks the dialog without settling.** `S/brn-combobox-list-conformance-dismiss.spec.ts:143-145`
+   - After the first Escape it checks only `checkVisibility()`, as soon as the input says closed. Upstream has the same timing.
+   - Failure scenario: Escape closes both overlays, but the dialog is still mounted in its closing phase at that moment. The check passes, and the later "dialog is gone" check passes too.
+   - Exit takes a render plus microtasks, so the dialog is probably already gone by then. The trace's claim is plausible, but the test depends on that timing.
+   - Fix: `settle` first, or assert `data-open` on the dialog.
+
+3. **note: visibility check is slightly weaker than upstream.** `S/brn-combobox-list-testing.test.ts:99`, `S/brn-combobox-list-conformance-dismiss.spec.ts:137,145`
+   - Plain `checkVisibility()` ignores `visibility: hidden` and `opacity: 0`; upstream's `toBeVisible()` does not.
+   - Failure scenario: a popup left at `opacity: 0` counts as open.
+   - Fix: pass `{ opacityProperty: true, visibilityProperty: true }`.
+
+4. **note: cbx-822 cannot catch a disabled-item pick on its own.** `S/brn-combobox-list-conformance-keys.spec.ts:227`
+   - ArrowDown then ArrowUp leaves the list, so Enter has nothing highlighted. Upstream has the same limit, the trace says so honestly (`T:2258`), and cbx-791 covers the single change.
+
+5. **note: trace text.**
+   - `T:2191` (cbx-793): "in Chromium neither change alone does it" is hard to follow. From the code, it means both listening on `pointerenter` and dropping the `moved` check.
+   - `T:2706` (ngcbx-102) still says "no test of the rewrite yet" for closing on an outside click. cbx-826 now tests that behaviour in the rewrite.
+   - The legend at `T:16` says the spec and the test title follow a covered trace. The 39 new notes give only a bare file name.
+
+**Scene differences that do not matter**
+
+- cbx-785, 786: a real hover scrolls items 4 and 6 into view first.
+- cbx-794: hovers a chosen visible point, so it does not scroll by itself.
+- cbx-808, 829: 3 items and no before/after buttons.
+- cbx-826: a real press on blank body instead of a synthetic one.
+- cbx-816: dispatches on the input, after asserting that it has focus.
+- cbx-823, 807: focus is checked at once, which is stricter.
+
+**Trace notes**
+
+- Reading the code supports the named changes for hover, leave, touch, scrolling, arrow keys, opening, Enter/Space, disabled items, focus-out and outside press.
+- cbx-801's note names a general change (a pointer opening highlights the first item). The test would also catch a highlight left over from before.
+- cbx-792's note covers only the input half. The item half fails only if an item picks on pointer or mouse down/up; upstream is the same.
+- The count is right: 12 + 9 + 7 + 5 + 6 = 39, and 539 + 39 = 578.
+- The handoff note's "without a change to the library" matches the diff.
+
+**Checklist**
+
+1. Stored state outside the model: none found (the host arrays and signals are test fixtures).
+2. Re-derived modes: none found.
+3. Untrue events: none found. The synthetic pointer events in cbx-788 to 790 are DOM events, as upstream, not model events.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no state or event was added.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. No ratchet baseline, allowlist, disable comment or weakened test is in the diff; only the parity `done` count rose.
+
+**Not checked**
+
+- I ran nothing: no tests, type check, lint, `pnpm ratchet` or `pnpm parity`.
+- I did not apply any of the mutations the traces name. "Fails when ..." is judged from the code only, and Chromium's behaviour in cbx-793 is taken from upstream's comment and the listener code.
+- I did not trace the Escape, outside-press and modal mutations (cbx-823, 826, 827, 829) through the whole overlay engine.
+- I did not check flakiness or timing, or whether other specs already cover the same behaviour.

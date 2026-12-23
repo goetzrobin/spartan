@@ -2189,7 +2189,7 @@ Called from ComboboxRoot.test.tsx with virtual focus, `selectable`, no Home and 
 10. `cbx-792` **ignores right clicks on the trigger and on items** (browser; covered)
     `brn-combobox-list-conformance-pointer.spec.ts`. Fails when the input opens on `pointerdown`, so with any button.
 11. `cbx-793` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser; covered)
-    `brn-combobox-list-conformance-pointer.spec.ts`. Fails when an item takes the highlight on `pointerenter` without a moved pointer; in Chromium neither change alone does it.
+    `brn-combobox-list-conformance-pointer.spec.ts`. Fails when an item takes the highlight on `pointerenter` and the check for a moved pointer is gone (both at once; with one of them it stays green in Chromium).
 12. `cbx-794` **does not scroll the list when hovering a partially visible item at either edge** (browser; covered)
     `brn-combobox-list-conformance-pointer.spec.ts`. Fails when a highlight by the pointer scrolls into view.
 
