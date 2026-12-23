@@ -163,10 +163,7 @@ describe('a filterable submenu of a plain menu', () => {
 		expect(pointedAt('folder-input')).toBe('documents');
 	});
 
-	it.each([
-		['Escape', 'menu-371'],
-		['ArrowLeft', 'menu-373'],
-	])('gives the focus back to its trigger on %s [%s]', async (key) => {
+	it.each(['Escape', 'ArrowLeft'])('gives the focus back to its trigger on %s [menu-371, menu-373]', async (key) => {
 		const fixture = await renderPlainParent();
 		await press(fixture, '{ArrowDown}{ArrowDown}{ArrowRight}');
 		await focusOn(fixture, 'folder-input');

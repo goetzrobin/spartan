@@ -72,9 +72,9 @@ describe('a filterable submenu in a plain menu', () => {
 	});
 
 	it.each([
-		[true, 'rename', 'menu-232'],
-		[false, 'folder-trigger', 'menu-233'],
-	])('as the last item, with loopFocus %s, gives the focus on to %s [%s]', async (loopFocus, to) => {
+		[true, 'rename'],
+		[false, 'folder-trigger'],
+	])('as the last item, with loopFocus %s, gives the focus on to %s [menu-232, menu-233]', async (loopFocus, to) => {
 		const fixture = await renderOnTrigger((host) => {
 			host.loopFocus.set(loopFocus);
 			host.withDelete.set(false);

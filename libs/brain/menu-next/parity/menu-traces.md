@@ -448,8 +448,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 1. `menu-146` **hides a radio group, label included, when the query filters out all of its items** (browser; covered)
    brn-menu-filter-items.spec.ts: "hides a group, label included, once the query filters out all of its items".
-2. `menu-147` **hides a group whose kept-mounted filterable submenu has its own groups** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
+2. `menu-147` **hides a group whose kept-mounted filterable submenu has its own groups** (browser; covered)
+   brn-submenu-filter-kept.spec.ts: "keeps its groups out of the query of the menu, which hides its own group".
 
 ## MenuFilterParts.test.tsx
 
@@ -462,8 +462,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuFilterPopup.test.tsx
 
-1. `menu-151` **returns focus with the %s %s close key** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
+1. `menu-151` **returns focus with the %s %s close key** (browser; covered)
+   brn-menu-filter-close-key.spec.ts: "gives the focus back to the input: ..., ..., ...".
 
 ## MenuFilterRoot.initialHighlight.test.tsx
 
@@ -473,8 +473,8 @@ A family (`describe.for`, `it.each`) is one line.
    brn-menu-filter-focus.spec.ts: "highlights the $position enabled action when $key opens the menu".
 3. `menu-154` **clears the initial highlight when typing and permits an empty result** (browser; covered)
    brn-menu-filter-focus.spec.ts: "clears the initial highlight when typing and permits an empty result".
-4. `menu-155` **focuses a submenu input when a screen reader press opens the submenu** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
+4. `menu-155` **focuses a submenu input when a screen reader press opens the submenu** (browser; covered)
+   brn-submenu-filter-press.spec.ts: "focuses the input after the press of a screen reader".
 5. `menu-156` **does not focus the input when an item is tapped after a touch open** (browser; covered)
    brn-menu-filter-focus.spec.ts: "does not focus the input when an item is tapped after a touch open".
 6. `menu-157` **does not focus the input when opened on hover** (browser; covered)
@@ -498,38 +498,38 @@ A family (`describe.for`, `it.each`) is one line.
    brn-menu-filter-setups.spec.ts: "leaves a plain menu untouched".
 6. `menu-164` **throws when a filter part is rendered in a plain menu** (browser; covered)
    brn-menu-filter.spec.ts: "throws when a filter part is rendered in a plain menu".
-7. `menu-165` **throws when a filter part is rendered in a plain submenu of a filterable menu** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
-8. `menu-166` **does not extend to a plain submenu inside the filterable menu** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
-9. `menu-167` **filters a submenu that uses FilterSubmenuRoot** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
-10. `menu-168` **filters a submenu of a plain menu** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+7. `menu-165` **throws when a filter part is rendered in a plain submenu of a filterable menu** (browser; covered)
+   brn-submenu-filter-parts.spec.ts: "need a provider on the submenu itself".
+8. `menu-166` **does not extend to a plain submenu inside the filterable menu** (browser; covered)
+   brn-submenu-filter-parts.spec.ts: "leave a plain submenu a plain menu".
+9. `menu-167` **filters a submenu that uses FilterSubmenuRoot** (browser; covered)
+   brn-submenu-filter-pointer.spec.ts: "is kept apart from the query of a submenu".
+10. `menu-168` **filters a submenu of a plain menu** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "is a dialog named by its trigger".
 11. `menu-169` **announces a dialog from a detached trigger attached to a filterable root** (browser; covered)
     brn-menu-filter-parts.spec.ts: "announces a dialog and opens the menu with the focus on its input".
-12. `menu-170` **enters and leaves a plain submenu with the cross-axis keys from the input** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+12. `menu-170` **enters and leaves a plain submenu with the cross-axis keys from the input** (browser; covered)
+    brn-submenu-filter-keyboard.spec.ts: "is entered and left with the arrow keys from the input".
 
 ### <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › leaving a plain submenu while it animates out
 
-13. `menu-171` **highlights the trigger as soon as %s closes the submenu** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-14. `menu-172` **keeps focus off the input while an item press closes the whole menu** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-15. `menu-173` **returns focus to the input as soon as the pointer closes the submenu** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+13. `menu-171` **highlights the trigger as soon as %s closes the submenu** (browser; covered)
+    brn-submenu-filter-keyboard.spec.ts: "gives the highlight back as soon as ... closes it, before its exit ends".
+14. `menu-172` **keeps focus off the input while an item press closes the whole menu** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "closes the whole menu without giving the focus to the input".
+15. `menu-173` **returns focus to the input as soon as the pointer closes the submenu** (browser; covered)
+    brn-submenu-filter-pointer.spec.ts: "gives the focus back as soon as it closes a plain submenu, before its exit ends".
 
 ### <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › trigger key relay
 
-16. `menu-174` **moves ArrowDown from the trigger into the input and highlights the first item** (browser; missing feature)
-    The trigger of a filterable menu does not pass its keys on to the input yet.
-17. `menu-175` **moves a typed character from the trigger into the input** (browser; missing feature)
-    The trigger of a filterable menu does not pass its keys on to the input yet.
-18. `menu-176` **keeps focus on the trigger for modified keys and cross-axis arrows** (browser; missing feature)
-    The trigger of a filterable menu does not pass its keys on to the input yet.
-19. `menu-177` **lets a consumer onKeyDown cancel the relay** (browser; missing feature)
-    The trigger of a filterable menu does not pass its keys on to the input yet.
+16. `menu-174` **moves ArrowDown from the trigger into the input and highlights the first item** (browser; covered)
+    brn-menu-filter-trigger-keys.spec.ts: "moves the focus into the input and highlights the first item with ArrowDown".
+17. `menu-175` **moves a typed character from the trigger into the input** (browser; covered)
+    brn-menu-filter-trigger-keys.spec.ts: "moves a typed character into the input".
+18. `menu-176` **keeps focus on the trigger for modified keys and cross-axis arrows** (browser; covered)
+    brn-menu-filter-trigger-keys.spec.ts: "stays on the trigger with a modifier, or when it points across the list".
+19. `menu-177` **lets a consumer onKeyDown cancel the relay** (browser; covered)
+    brn-menu-filter-trigger-keys.spec.ts: "stays on the trigger when the app prevents it". Base UI has `preventBaseUIHandler`; here `preventDefault` in a listener that runs first cancels it.
 
 ### <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › development warnings
 
@@ -553,8 +553,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### independent menu focus inside a filterable menu
 
-27. `menu-185` **returns to its own trigger on Shift+Tab** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+27. `menu-185` **returns to its own trigger on Shift+Tab** (browser; covered)
+    brn-submenu-filter-parts.spec.ts: "gives the focus back to its own trigger on Shift+Tab".
 
 ### independent menu focus inside a filterable menu › focus navigation
 
@@ -572,8 +572,8 @@ A family (`describe.for`, `it.each`) is one line.
     brn-menu-filter-tab.spec.ts: "leaves a popup that is not modal".
 34. `menu-192` **does not trap a menu opened by touch** (browser; covered)
     brn-menu-filter-tab.spec.ts: "does not trap a menu opened by touch".
-35. `menu-193` **leaves a filterable submenu accessible inside its parent** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+35. `menu-193` **leaves a filterable submenu accessible inside its parent** (browser; covered)
+    brn-submenu-filter-parts.spec.ts: "keep a filterable submenu in the accessibility tree".
 
 ## MenuFilterRoot.test.tsx
 
@@ -628,13 +628,13 @@ A family (`describe.for`, `it.each`) is one line.
     brn-menu-filter-highlight.spec.ts: "keeps the highlight when an item's text changes with autoHighlight="always"".
 20. `menu-213` **supports a controlled query** (browser; covered)
     brn-menu-filter-changes.spec.ts: "highlights the first match of a query the app controls and accepts".
-21. `menu-214` **supports persistent always highlighting inside a filterable submenu** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+21. `menu-214` **supports persistent always highlighting inside a filterable submenu** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "always highlights an item with autoHighlight always".
 
 ### <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › filtering
 
-22. `menu-215` **does not highlight the first item while closing from the trigger with a pointer** (browser; missing feature)
-    No test of ours for it yet.
+22. `menu-215` **does not highlight the first item while closing from the trigger with a pointer** (browser; covered)
+    brn-menu-filter-conformance.spec.ts: "highlights nothing when a press on the trigger closes it".
 23. `menu-216` **moves focus past the menu when tabbing from the input** (browser; covered)
     brn-menu-filter-closing.spec.ts: "moves focus past the menu when tabbing from the input".
 24. `menu-217` **uses the configured locale for default matching** (browser; covered)
@@ -650,10 +650,10 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › filtering › cross-axis arrow keys with a query
 
-29. `menu-222` **opens the highlighted submenu with ArrowRight only from the end of the text** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-30. `menu-223` **closes the submenu with ArrowLeft only from the start of the text** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+29. `menu-222` **opens the highlighted submenu with ArrowRight only from the end of the text** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "open a submenu only from the end of the query".
+30. `menu-223` **closes the submenu with ArrowLeft only from the start of the text** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "close a submenu only from the start of its query".
 
 ### <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › filtering
 
@@ -661,26 +661,26 @@ A family (`describe.for`, `it.each`) is one line.
     brn-menu-filter-highlight.spec.ts: "uses Home and End for list navigation after an item is highlighted".
 32. `menu-225` **hides a group, label included, when the query filters out all of its items** (browser; covered)
     brn-menu-filter-items.spec.ts: "hides a group, label included, once the query filters out all of its items".
-33. `menu-226` **closes a filterable submenu and moves focus to the next element when tabbing forward** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-34. `menu-227` **closes a pointer-opened filterable submenu and moves focus forward when tabbing** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-35. `menu-228` **focuses a click-opened filterable submenu input so typing filters the submenu** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-36. `menu-229` **uses dialog semantics for a filterable submenu** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-37. `menu-230` **lets the ordinary parent menu own its main-axis navigation keys** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-38. `menu-231` **keeps disabled parent items reachable during main-axis navigation** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-39. `menu-232` **wraps parent navigation when loopFocus is enabled** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-40. `menu-233` **stops parent navigation at the boundary when loopFocus is disabled** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+33. `menu-226` **closes a filterable submenu and moves focus to the next element when tabbing forward** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "leave the whole menu with Tab from a submenu".
+34. `menu-227` **closes a pointer-opened filterable submenu and moves focus forward when tabbing** (browser; covered)
+    brn-submenu-filter-press.spec.ts: "closes with the menu when Tab leaves it".
+35. `menu-228` **focuses a click-opened filterable submenu input so typing filters the submenu** (browser; covered)
+    brn-submenu-filter-press.spec.ts: "filters what is typed next, and the menu does not".
+36. `menu-229` **uses dialog semantics for a filterable submenu** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "is a dialog named by its trigger".
+37. `menu-230` **lets the ordinary parent menu own its main-axis navigation keys** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "leaves the arrow keys along the list to the menu".
+38. `menu-231` **keeps disabled parent items reachable during main-axis navigation** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "is followed by a disabled item the arrow keys reach".
+39. `menu-232` **wraps parent navigation when loopFocus is enabled** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "as the last item, with loopFocus ..., gives the focus on to ...".
+40. `menu-233` **stops parent navigation at the boundary when loopFocus is disabled** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "as the last item, with loopFocus ..., gives the focus on to ...".
 41. `menu-234` **resets the input value once when the popup closes** (browser; covered)
     brn-menu-filter-closing.spec.ts: "resets the input value once when the popup closes".
-42. `menu-235` **keeps submenu filtering updated during the exit transition** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+42. `menu-235` **keeps submenu filtering updated during the exit transition** (browser; covered)
+    brn-submenu-filter-query.spec.ts: "filters items that come while the submenu animates out, and starts empty again".
 43. `menu-236` **leaves the uncontrolled query and visible items unchanged when a change is canceled** (browser; covered)
     brn-menu-filter-changes.spec.ts: "leaves the query, the items and the highlight alone when a change is canceled".
 44. `menu-237` **clears a positional highlight when a controlled query replaces the visible item** (browser; covered)
@@ -691,56 +691,56 @@ A family (`describe.for`, `it.each`) is one line.
     brn-menu-filter-parts.spec.ts: "labels the popup and the list with the id the app gave the trigger".
 47. `menu-240` **releases a popup id override when the prop is removed** (browser; covered)
     brn-menu-filter-parts.spec.ts: "returns to the generated ids when the app takes its own away".
-48. `menu-241` **focuses the input when a filterable submenu opens with the keyboard** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-49. `menu-242` **opens a virtually focused submenu with the keyboard** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-50. `menu-243` **keeps cross-axis keys as caret keys while the submenu query is not empty (autoHighlight: %s)** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-51. `menu-244` **uses RTL cross-axis keys to enter and leave a filterable submenu** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-52. `menu-245` **returns virtual focus to the parent input on Escape and resumes filtering** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-53. `menu-246` **does not reclaim focus when a controlled submenu closes after focus moves outside** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-54. `menu-247` **opens a submenu from a filterable submenu input** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-55. `menu-248` **opens a virtually focused submenu with Enter from the input** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-56. `menu-249` **does not reopen a stale submenu with a cross-axis key** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-57. `menu-250` **moves focus into the submenu input once the pointer enters it** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-58. `menu-251` **closes a hover-opened submenu from a virtually focused parent** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-59. `menu-252` **focuses the first item when entering a hover-opened submenu from a filterable menu** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+48. `menu-241` **focuses the input when a filterable submenu opens with the keyboard** (browser; covered)
+    brn-submenu-filter-keyboard.spec.ts: "takes the focus into its input when a key opens it".
+49. `menu-242` **opens a virtually focused submenu with the keyboard** (browser; covered)
+    brn-submenu-filter-keyboard.spec.ts: "opens with the open key and hands the focus to its input".
+50. `menu-243` **keeps cross-axis keys as caret keys while the submenu query is not empty (autoHighlight: %s)** (browser; covered)
+    brn-submenu-filter-keyboard.spec.ts: "keeps the close key for the caret while its query is not empty (autoHighlight: ...)".
+51. `menu-244` **uses RTL cross-axis keys to enter and leave a filterable submenu** (browser; covered)
+    brn-submenu-filter-keyboard.spec.ts: "opens and closes with the opposite keys from right to left".
+52. `menu-245` **returns virtual focus to the parent input on Escape and resumes filtering** (browser; covered)
+    brn-submenu-filter-keyboard.spec.ts: "gives the focus back on Escape, and the input filters again".
+53. `menu-246` **does not reclaim focus when a controlled submenu closes after focus moves outside** (browser; covered)
+    brn-submenu-filter-keyboard.spec.ts: "leaves the focus outside when the app closes it after the focus went there".
+54. `menu-247` **opens a submenu from a filterable submenu input** (browser; covered)
+    brn-submenu-filter-keyboard.spec.ts: "opens a submenu of its own from its input".
+55. `menu-248` **opens a virtually focused submenu with Enter from the input** (browser; covered)
+    brn-submenu-filter-keyboard.spec.ts: "opens with Enter from the input".
+56. `menu-249` **does not reopen a stale submenu with a cross-axis key** (browser; covered)
+    brn-submenu-filter-keyboard.spec.ts: "opens only the submenu of the highlighted item".
+57. `menu-250` **moves focus into the submenu input once the pointer enters it** (browser; covered)
+    brn-submenu-filter-pointer.spec.ts: "moves the focus into the input of the submenu once it enters that input".
+58. `menu-251` **closes a hover-opened submenu from a virtually focused parent** (browser; covered)
+    brn-submenu-filter-pointer.spec.ts: "leaves a submenu it opened to the close key".
+59. `menu-252` **focuses the first item when entering a hover-opened submenu from a filterable menu** (browser; covered)
+    brn-submenu-filter-pointer.spec.ts: "leaves a plain submenu it opened to the open key, which focuses the first item".
 60. `menu-253` **filters items and selects the active item while focus remains on the input** (browser; covered)
     brn-menu-filter-focus.spec.ts: "filters items and runs the highlighted one while focus stays on the input".
 61. `menu-254` **does not activate the highlighted item when Enter commits an IME composition** (browser; covered)
     brn-menu-filter-query.spec.ts: "does not activate the highlighted item when Enter commits an IME composition".
-62. `menu-255` **does not forward submenu navigation keys while composing text** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+62. `menu-255` **does not forward submenu navigation keys while composing text** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "open nothing while they compose text or with a modifier".
 63. `menu-256` **disables filter controls when the root is disabled** (browser; covered)
     brn-menu-filter-query.spec.ts: "disables filter controls when the root is disabled".
 64. `menu-257` **uses an updated custom filter function** (browser; covered)
     brn-menu-filter-query.spec.ts: "uses an updated custom filter function".
-65. `menu-258` **filters a non-filterable submenu trigger from a filterable parent** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-66. `menu-259` **keeps a submenu trigger visible when the query matches its label** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-67. `menu-260` **matches a submenu trigger on its label** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-68. `menu-261` **filters a Menu.SubmenuTrigger used inside a plain submenu root** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+65. `menu-258` **filters a non-filterable submenu trigger from a filterable parent** (browser; covered)
+    brn-submenu-filter-pointer.spec.ts: "filters the triggers of its submenus like items".
+66. `menu-259` **keeps a submenu trigger visible when the query matches its label** (browser; covered)
+    brn-submenu-filter-pointer.spec.ts: "filters the triggers of its submenus like items".
+67. `menu-260` **matches a submenu trigger on its label** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "is what the query matches".
+68. `menu-261` **filters a Menu.SubmenuTrigger used inside a plain submenu root** (browser; covered)
+    brn-submenu-filter-pointer.spec.ts: "filters the triggers of its submenus like items".
 69. `menu-262` **keeps plain menu items and submenu triggers out of the tab order in a filterable list** (browser; covered)
     brn-menu-filter-setups.spec.ts: "keeps plain items and submenu triggers out of the tab order".
-70. `menu-263` **retains the parent highlight when a submenu opens from a pointer** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-71. `menu-264` **closes the submenu when the query filters out its trigger** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-72. `menu-265` **keeps an open submenu trigger mounted when its filter close is canceled** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+70. `menu-263` **retains the parent highlight when a submenu opens from a pointer** (browser; covered)
+    brn-submenu-filter-pointer.spec.ts: "opens a submenu, keeps its trigger highlighted and leaves the focus in the input".
+71. `menu-264` **closes the submenu when the query filters out its trigger** (browser; covered)
+    brn-submenu-filter-pointer.spec.ts: "closes a submenu when it filters its trigger out".
+72. `menu-265` **keeps an open submenu trigger mounted when its filter close is canceled** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "keeps its trigger when the query filters it out".
 73. `menu-266` **filters each menu item variant without changing its role** (browser; covered)
     brn-menu-filter-items.spec.ts: "filters each kind of item without changing its role".
 74. `menu-267` **preserves uncontrolled checkbox state while the item is filtered out** (browser; covered)
@@ -770,8 +770,8 @@ A family (`describe.for`, `it.each`) is one line.
     brn-menu-filter-items.spec.ts: "shows an item again after it was filtered out".
 82. `menu-275` **preserves input focus on item presses** (browser; covered)
     brn-menu-filter-items.spec.ts: "preserves input focus on item presses".
-83. `menu-276` **returns focus to the input with the RTL submenu close key** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+83. `menu-276` **returns focus to the input with the RTL submenu close key** (browser; covered)
+    brn-menu-filter-close-key.spec.ts: "gives the focus back to the input: ..., ..., ...".
 84. `menu-277` **releases the highlight when the query is cleared** (browser; covered)
     brn-menu-filter-changes.spec.ts: "releases the highlight when it is cleared".
 85. `menu-278` **keeps the query when the popup-close reset is canceled** (browser; covered)
@@ -786,8 +786,8 @@ A family (`describe.for`, `it.each`) is one line.
     brn-menu-filter-items.spec.ts: "preserves modifiers when the input activates a link item".
 90. `menu-283` **leaves modified editing keys to the input while an item is highlighted** (browser; covered)
     brn-menu-filter-items.spec.ts: "leaves modified editing keys to the input while an item is highlighted".
-91. `menu-284` **does not open a highlighted submenu with a modified cross-axis key from the input** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+91. `menu-284` **does not open a highlighted submenu with a modified cross-axis key from the input** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "open nothing while they compose text or with a modifier".
 92. `menu-285` **calls onOpenChangeComplete when the menu opens and closes** (browser; covered)
     brn-menu-filter-changes.spec.ts: "reports the end of its opening and of its closing".
 93. `menu-286` **does not seed a highlight when the trigger regains focus while open** (browser; covered)
@@ -813,12 +813,12 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › hover-opened submenu ownership
 
-100. `menu-293` **closes when the pointer sweeps off the trigger** (browser; missing feature)
-     No test of ours for it yet.
-101. `menu-294` **closes when the pointer leaves the submenu popup** (browser; missing feature)
-     No test of ours for it yet.
-102. `menu-295` **closes and resets after a query was typed into the hover-opened submenu** (browser; missing feature)
-     No test of ours for it yet.
+100. `menu-293` **closes when the pointer sweeps off the trigger** (browser; covered)
+     brn-submenu-filter-pointer.spec.ts: "closes the submenu when it moves to another item".
+101. `menu-294` **closes when the pointer leaves the submenu popup** (browser; covered)
+     brn-submenu-filter-pointer.spec.ts: "closes the submenu when it leaves its popup for another item".
+102. `menu-295` **closes and resets after a query was typed into the hover-opened submenu** (browser; covered)
+     brn-submenu-filter-pointer.spec.ts: "empties the query of a submenu it left".
 
 ### <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › prop: filter
 
@@ -899,20 +899,20 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › focus ownership inside the popup
 
-128. `menu-321` **leaves focus on another control in the popup when the pointer moves** (browser; missing feature)
-     A filterable menu does not support submenus yet, and a submenu has no filter yet.
-129. `menu-322` **returns focus to the parent input when the pointer moves back over the parent popup** (browser; missing feature)
-     A filterable menu does not support submenus yet, and a submenu has no filter yet.
-130. `menu-323` **returns focus to the parent input when a mouse enters the trigger after a tap** (browser; missing feature)
-     A filterable menu does not support submenus yet, and a submenu has no filter yet.
-131. `menu-324` **restores the parent input highlight when the pointer returns from a plain submenu** (browser; missing feature)
-     A filterable menu does not support submenus yet, and a submenu has no filter yet.
-132. `menu-325` **returns focus to the parent input once a pointer-opened submenu unmounts** (browser; missing feature)
-     A filterable menu does not support submenus yet, and a submenu has no filter yet.
-133. `menu-326` **opens a hovered submenu without moving focus until the pointer enters it** (browser; missing feature)
-     A filterable menu does not support submenus yet, and a submenu has no filter yet.
-134. `menu-327` **moves focus back to the parent input while the pointer moves between submenu triggers** (browser; missing feature)
-     A filterable menu does not support submenus yet, and a submenu has no filter yet.
+128. `menu-321` **leaves focus on another control in the popup when the pointer moves** (browser; covered)
+     brn-submenu-filter-pointer.spec.ts: "leaves the focus on another control in the popup".
+129. `menu-322` **returns focus to the parent input when the pointer moves back over the parent popup** (browser; covered)
+     brn-submenu-filter-pointer.spec.ts: "gives the focus back when it returns from the clicked input to the trigger". The focus the mouse took into a submenu stays there while the mouse is on the edge of the menu; Base UI takes it back at once (packages/react/src/filter-dropdown/popup/useFilterDropdownPopup.ts:62-98). On the trigger both take it back.
+130. `menu-323` **returns focus to the parent input when a mouse enters the trigger after a tap** (browser; covered)
+     brn-submenu-filter-pointer.spec.ts: "gives the focus back when a mouse enters the trigger after a tap in the submenu".
+131. `menu-324` **restores the parent input highlight when the pointer returns from a plain submenu** (browser; covered)
+     brn-submenu-filter-pointer.spec.ts: "gives the focus and the highlight back when it returns from a plain submenu".
+132. `menu-325` **returns focus to the parent input once a pointer-opened submenu unmounts** (browser; covered)
+     brn-submenu-filter-pointer.spec.ts: "leaves the focus in the input once a submenu it opened is gone".
+133. `menu-326` **opens a hovered submenu without moving focus until the pointer enters it** (browser; covered)
+     brn-submenu-filter-pointer.spec.ts: "moves the focus into the input of a submenu once it is over its popup".
+134. `menu-327` **moves focus back to the parent input while the pointer moves between submenu triggers** (browser; covered)
+     brn-submenu-filter-pointer.spec.ts: "takes the focus along between two filterable submenus".
 
 ### <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › leaving the menu
 
@@ -942,15 +942,15 @@ A family (`describe.for`, `it.each`) is one line.
 
 141. `menu-334` **passes the keydown event to onItemHighlighted in a %s menu** (browser; covered)
      brn-menu-filter-focus.spec.ts: "passes the keydown to itemHighlighted in a ... menu".
-142. `menu-335` **passes the keydown events when entering and leaving a filterable submenu** (browser; missing feature)
-     A filterable menu does not support submenus yet, and a submenu has no filter yet.
-143. `menu-336` **reports no keyboard reason when Enter opens a filterable submenu** (browser; missing feature)
-     A filterable menu does not support submenus yet, and a submenu has no filter yet.
+142. `menu-335` **passes the keydown events when entering and leaving a filterable submenu** (browser; covered)
+     brn-submenu-filter-navigation.spec.ts: "are reported as the reason the highlight left and came back".
+143. `menu-336` **reports no keyboard reason when Enter opens a filterable submenu** (browser; covered)
+     brn-submenu-filter-navigation.spec.ts: "are not reported as the reason when Enter opens a submenu".
 
 ### filterable menu navigation regressions › with a filtered submenu: %s
 
-144. `menu-337` **restores input focus after opening with %s and closing with %s** (browser; missing feature)
-     A filterable menu does not support submenus yet, and a submenu has no filter yet.
+144. `menu-337` **restores input focus after opening with %s and closing with %s** (browser; covered)
+     brn-submenu-filter-navigation.spec.ts: "open it with ... and give the focus back to the input with ...".
 
 ### filterable menu navigation regressions
 
@@ -959,26 +959,26 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## MenuFilterRoot.webkit.test.tsx
 
-1. `menu-339` **marks only the highlighted item while its input is focused in WebKit** (browser; missing feature)
-   The input of a filterable menu has no WebKit handling of the marked items yet.
+1. `menu-339` **marks only the highlighted item while its input is focused in WebKit** (browser; covered)
+   brn-menu-filter-webkit.spec.ts: "marks only the highlighted item, while the input has the focus".
 2. `menu-340` **keeps selection state for an auto-focused input in Strict Mode** (browser; missing feature)
    The input of a filterable menu has no WebKit handling of the marked items yet.
-3. `menu-341` **keeps selection state when a focused input is replaced** (browser; missing feature)
-   The input of a filterable menu has no WebKit handling of the marked items yet.
-4. `menu-342` **keeps selection in sync when a focused input is replaced without autofocus** (browser; missing feature)
-   The input of a filterable menu has no WebKit handling of the marked items yet.
-5. `menu-343` **clears selection when the focused input unmounts while the menu stays open** (browser; missing feature)
-   The input of a filterable menu has no WebKit handling of the marked items yet.
-6. `menu-344` **does not restore selection after a focused input unmounts and the menu reopens on hover** (browser; missing feature)
-   The input of a filterable menu has no WebKit handling of the marked items yet.
-7. `menu-345` **preserves checked state on checkbox and radio items in WebKit** (browser; missing feature)
-   The input of a filterable menu has no WebKit handling of the marked items yet.
-8. `menu-346` **marks highlighted links and submenu triggers while their input is focused in WebKit** (browser; missing feature)
-   The input of a filterable menu has no WebKit handling of the marked items yet.
-9. `menu-347` **marks items inside an opened submenu while its input is focused** (browser; missing feature)
-   The input of a filterable menu has no WebKit handling of the marked items yet.
-10. `menu-348` **leaves plain menu items alone, which navigate with real focus** (browser; missing feature)
-    The input of a filterable menu has no WebKit handling of the marked items yet.
+3. `menu-341` **keeps selection state when a focused input is replaced** (browser; covered)
+   brn-menu-filter-webkit.spec.ts: "marks the item again once an input that replaced the focused one has the focus".
+4. `menu-342` **keeps selection in sync when a focused input is replaced without autofocus** (browser; covered)
+   brn-menu-filter-webkit.spec.ts: "marks nothing while an input that replaced the focused one has no focus".
+5. `menu-343` **clears selection when the focused input unmounts while the menu stays open** (browser; covered)
+   brn-menu-filter-webkit.spec.ts: "marks nothing once the input is gone".
+6. `menu-344` **does not restore selection after a focused input unmounts and the menu reopens on hover** (browser; covered)
+   brn-menu-filter-webkit.spec.ts: "marks nothing when hover opens it again and the input has no focus".
+7. `menu-345` **preserves checked state on checkbox and radio items in WebKit** (browser; covered)
+   brn-menu-filter-webkit.spec.ts: "keeps what a checkbox and a radio item say about being checked".
+8. `menu-346` **marks highlighted links and submenu triggers while their input is focused in WebKit** (browser; covered)
+   brn-menu-filter-webkit.spec.ts: "marks links and submenu triggers".
+9. `menu-347` **marks items inside an opened submenu while its input is focused** (browser; covered)
+   brn-menu-filter-webkit.spec.ts: "marks the items of a submenu while its input has the focus".
+10. `menu-348` **leaves plain menu items alone, which navigate with real focus** (browser; covered)
+    brn-menu-filter-webkit.spec.ts: "leaves the items of a plain menu alone".
 
 ## useMenuFilterItem.test.tsx
 
@@ -1011,81 +1011,81 @@ A family (`describe.for`, `it.each`) is one line.
 
 ## useMenuFilterSubmenuTrigger.test.tsx
 
-1. `menu-359` **keeps real focus on the parent input until the submenu opens** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
+1. `menu-359` **keeps real focus on the parent input until the submenu opens** (browser; covered)
+   brn-submenu-filter-press.spec.ts: "takes the focus from the input of the menu, which had it until then".
 
 ### accessible semantics of a plain submenu
 
-2. `menu-360` **reports a menu popup on a trigger whose submenu has no filter** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
-3. `menu-361` **lets a consumer override aria-haspopup** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
-4. `menu-362` **lets a consumer override aria-haspopup on the root trigger** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
+2. `menu-360` **reports a menu popup on a trigger whose submenu has no filter** (browser; covered)
+   brn-submenu-filter-parts.spec.ts: "leave a plain submenu a plain menu".
+3. `menu-361` **lets a consumer override aria-haspopup** (browser; covered)
+   brn-submenu-filter-parts.spec.ts: "leave aria-haspopup to the app when it sets one".
+4. `menu-362` **lets a consumer override aria-haspopup on the root trigger** (browser; covered)
+   brn-submenu-filter-parts.spec.ts: "leave aria-haspopup to the app when it sets one".
 
 ## MenuFilterSubmenuRoot.pointerFocus.test.tsx
 
-1. `menu-363` **handles a %s press without hover opening** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
-2. `menu-364` **does not focus the input after a touch press with hover opening enabled** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
-3. `menu-365` **does not focus a hover-opened input on a %s press** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
-4. `menu-366` **lets keyboard activation enter a hover-opened submenu** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
+1. `menu-363` **handles a %s press without hover opening** (browser; covered)
+   brn-submenu-filter-press.spec.ts: "focuses the input of the submenu after a ... press: ...".
+2. `menu-364` **does not focus the input after a touch press with hover opening enabled** (browser; covered)
+   brn-submenu-filter-press.spec.ts: "leaves the input alone after a touch press with hover opening on".
+3. `menu-365` **does not focus a hover-opened input on a %s press** (browser; covered)
+   brn-submenu-filter-press.spec.ts: "leaves the input alone after a ... press when hover opened the submenu".
+4. `menu-366` **lets keyboard activation enter a hover-opened submenu** (browser; covered)
+   brn-submenu-filter-press.spec.ts: "enters a submenu hover opened when it is activated without a pointer".
 
 ## MenuFilterSubmenuRoot.test.tsx
 
 ### <Menu.FilterProvider><Menu.SubmenuRoot/></Menu.FilterProvider> › prop: value
 
-1. `menu-367` **renders the controlled query and reports changes** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
-2. `menu-368` **keeps the uncontrolled query when the change is canceled** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
-3. `menu-369` **resets the controlled query when an item press closes the whole menu** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
+1. `menu-367` **renders the controlled query and reports changes** (browser; covered)
+   brn-submenu-filter-query.spec.ts: "shows what the app sets and reports what the user does".
+2. `menu-368` **keeps the uncontrolled query when the change is canceled** (browser; covered)
+   brn-submenu-filter-query.spec.ts: "stays as it is when the app cancels a change".
+3. `menu-369` **resets the controlled query when an item press closes the whole menu** (browser; covered)
+   brn-submenu-filter-query.spec.ts: "is emptied once when an item closes the whole menu".
 
 ### <Menu.FilterProvider><Menu.SubmenuRoot/></Menu.FilterProvider> › prop: filter
 
-4. `menu-370` **keeps externally filtered items while the submenu animates out** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
+4. `menu-370` **keeps externally filtered items while the submenu animates out** (browser; covered)
+   brn-submenu-filter-query.spec.ts: "keeps the items the app filtered until the exit of the submenu ends".
 
 ### <Menu.FilterProvider><Menu.SubmenuRoot/></Menu.FilterProvider> › inside a plain parent menu
 
-5. `menu-371` **closes with Escape and returns focus to the highlighted trigger** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
-6. `menu-372` **opens with the cross-axis key and focuses the submenu input** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
-7. `menu-373` **closes with the cross-axis close key and returns focus to the trigger** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
-8. `menu-374` **hands the cursor back to the submenu input when the open key repeats** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
-9. `menu-375` **keeps the automatic highlight when the keyboard enters a hover-opened submenu** (browser; missing feature)
-   A filterable menu does not support submenus yet, and a submenu has no filter yet.
-10. `menu-376` **moves along the parent list with the main-axis keys** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-11. `menu-377` **closes when the close key arrives while the trigger holds focus** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-12. `menu-378` **keeps focus in the submenu input when the pointer crosses the trigger again** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-13. `menu-379` **leaves a key that is neither an axis nor an activation key to the parent** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+5. `menu-371` **closes with Escape and returns focus to the highlighted trigger** (browser; covered)
+   brn-submenu-filter-keyboard.spec.ts: "gives the focus back to its trigger on ...".
+6. `menu-372` **opens with the cross-axis key and focuses the submenu input** (browser; covered)
+   brn-submenu-filter-keyboard.spec.ts: "takes the focus into its input when a key opens it".
+7. `menu-373` **closes with the cross-axis close key and returns focus to the trigger** (browser; covered)
+   brn-submenu-filter-keyboard.spec.ts: "gives the focus back to its trigger on ...".
+8. `menu-374` **hands the cursor back to the submenu input when the open key repeats** (browser; covered)
+   brn-submenu-filter-navigation.spec.ts: "takes the focus back when the open key repeats".
+9. `menu-375` **keeps the automatic highlight when the keyboard enters a hover-opened submenu** (browser; covered)
+   brn-submenu-filter-navigation.spec.ts: "keeps its automatic highlight when a key enters it after the pointer opened it".
+10. `menu-376` **moves along the parent list with the main-axis keys** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "leaves the arrow keys along the list to the menu".
+11. `menu-377` **closes when the close key arrives while the trigger holds focus** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "closes with the close key on its trigger".
+12. `menu-378` **keeps focus in the submenu input when the pointer crosses the trigger again** (browser; covered)
+    brn-submenu-filter-pointer.spec.ts: "leaves the focus in the submenu input when it crosses the trigger again".
+13. `menu-379` **leaves a key that is neither an axis nor an activation key to the parent** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "leaves Home to the menu".
 
 ### filtered submenu trigger navigation
 
-14. `menu-380` **prevents native scrolling when moving along the parent menu** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+14. `menu-380` **prevents native scrolling when moving along the parent menu** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "takes the native scrolling from those keys".
 
 ### closing a filtered submenu from the keyboard
 
-15. `menu-381` **ignores a close key that composes text in the submenu input** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-16. `menu-382` **moves a horizontal parent on when a vertical submenu closes on its main-axis key (filterable parent: $parentFilterable, filterable submenu: $submenuFilterable)** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-17. `menu-383` **does not wrap a filterable parent when closing from its first item (filterable submenu: %s)** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
-18. `menu-384` **moves a filterable parent on when a submenu portaled into a shadow root closes** (browser; missing feature)
-    A filterable menu does not support submenus yet, and a submenu has no filter yet.
+15. `menu-381` **ignores a close key that composes text in the submenu input** (browser; covered)
+    brn-submenu-filter-navigation.spec.ts: "stays open for a close key that composes text".
+16. `menu-382` **moves a horizontal parent on when a vertical submenu closes on its main-axis key (filterable parent: $parentFilterable, filterable submenu: $submenuFilterable)** (browser; covered)
+    brn-submenu-filter-orientation.spec.ts: "closes with the key along the menu, which moves on from its trigger: ...".
+17. `menu-383` **does not wrap a filterable parent when closing from its first item (filterable submenu: %s)** (browser; covered)
+    brn-submenu-filter-orientation.spec.ts: "leaves the highlight on its trigger when that is the first item: ... submenu".
+18. `menu-384` **moves a filterable parent on when a submenu portaled into a shadow root closes** (browser; covered)
+    brn-submenu-filter-parts.spec.ts: "closes with the key along a horizontal menu, which moves on".
 
 ## MenuGroupLabel.test.tsx
 
@@ -1193,8 +1193,8 @@ A family (`describe.for`, `it.each`) is one line.
 
 ### filterable menu list semantics
 
-9. `menu-418` **reads an item id when navigating to it** (browser; missing feature)
-   No `Menu.List` part; it belongs to the filterable menu.
+9. `menu-418` **reads an item id when navigating to it** (browser; covered)
+   brn-menu-filter-item-changes.spec.ts: "points at an item by the id it has when a key gets there".
 10. `menu-419` **exposes horizontal navigation on the menu instead of the dialog** (browser; covered)
     brn-menu-filter-focus.spec.ts: "exposes horizontal navigation on the menu instead of the dialog".
 
@@ -1522,10 +1522,10 @@ A family (`describe.for`, `it.each`) is one line.
    brn-submenu-trigger-press.spec.ts: "names the submenu trigger, not the pressed icon inside it, as the opener of a screen reader press".
 5. `menu-522` **ignores an ordinary mouse press with the default `openOnHover`** (browser; covered)
    brn-submenu-trigger-press.spec.ts: "ignores an ordinary mouse press with the default openOnHover". A submenu trigger that opens on hover ignores a mouse or pen press, open or closed, as Base UI `MenuSubmenuTrigger` passes `ignoreMouse: openOnHover` and `stickIfOpen: openOnHover` to `useClick` (MenuSubmenuTrigger.tsx:176-187); it no longer reports the click as a hover with no delay. Touch, keyboard and screen reader presses still toggle.
-6. `menu-523` **opens a filterable submenu from a filterable parent and focuses its input** (browser; gap)
-   Missing: no menu test for this yet.
-7. `menu-524` **keeps focus in a kept-mounted filterable submenu opened by a screen reader press** (browser; gap)
-   Missing: a click with `detail === 0` and no key event, as screen readers send.
+6. `menu-523` **opens a filterable submenu from a filterable parent and focuses its input** (browser; covered)
+   brn-submenu-filter-press.spec.ts: "focuses the input after the press of a screen reader".
+7. `menu-524` **keeps focus in a kept-mounted filterable submenu opened by a screen reader press** (browser; covered)
+   brn-submenu-filter-kept.spec.ts: "keeps the focus after the press of a screen reader opened it".
 
 ## MenuSubmenuTrigger.test.tsx
 
@@ -2014,14 +2014,14 @@ Called from MenuFilterRoot.test.tsx.
 
 ### list focus
 
-12. `menu-691` **returns focus to the input when a press focuses the list** (browser; missing feature)
-    A filterable menu does not hand the focus of a pointer or touch press back to its input yet.
-13. `menu-692` **returns focus to the input when a touch press focuses the list after the touch ends** (browser; missing feature)
-    A filterable menu does not hand the focus of a pointer or touch press back to its input yet.
-14. `menu-693` **keeps focus on the list when a screen reader moves it there from the input** (browser; missing feature)
-    A filterable menu does not hand the focus of a pointer or touch press back to its input yet.
-15. `menu-694` **leaves focus on the list when the input did not have it** (browser; missing feature)
-    A filterable menu does not hand the focus of a pointer or touch press back to its input yet.
+12. `menu-691` **returns focus to the input when a press focuses the list** (browser; covered)
+    brn-menu-filter-list-press.spec.ts: "stays in the input for a press on a label in the list".
+13. `menu-692` **returns focus to the input when a touch press focuses the list after the touch ends** (browser; covered)
+    brn-menu-filter-list-press.spec.ts: "stays in the input for a touch, whose mousedown comes after the finger is up".
+14. `menu-693` **keeps focus on the list when a screen reader moves it there from the input** (browser; covered)
+    brn-menu-filter-list-press.spec.ts: "goes to the list when a screen reader moves it there".
+15. `menu-694` **leaves focus on the list when the input did not have it** (browser; covered)
+    brn-menu-filter-list-press.spec.ts: "stays on the list when the input did not have it".
 
 ### while the popup animates out
 
@@ -2032,10 +2032,10 @@ Called from MenuFilterRoot.test.tsx.
 
 ### trigger relay
 
-18. `menu-697` **moves focus to the input and highlights once for an arrow key on the trigger** (browser; missing feature)
-    The trigger of a filterable menu does not pass its keys on to the input yet.
-19. `menu-698` **moves typing on the trigger into the input** (browser; missing feature)
-    The trigger of a filterable menu does not pass its keys on to the input yet.
+18. `menu-697` **moves focus to the input and highlights once for an arrow key on the trigger** (browser; covered)
+    brn-menu-filter-trigger-keys.spec.ts: "highlights one item with one arrow key".
+19. `menu-698` **moves typing on the trigger into the input** (browser; covered)
+    brn-menu-filter-trigger-keys.spec.ts: "filters the items with what is typed".
 
 ## Shared suite: popupDismissConformanceTests
 
@@ -3205,14 +3205,14 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 1. `menu-760` **renders the expected markup and ARIA relationships** (browser; covered)
    brn-menu-filter-parts.spec.ts: "renders the expected markup and relationships".
-2. `menu-761` **keeps focus on the input when the list or popup background is clicked** (browser; missing feature)
-   A filterable menu does not hand the focus of a pointer or touch press back to its input yet.
-3. `menu-762` **focuses the input when the pointer enters or the popup itself receives focus** (browser; missing feature)
-   A filterable menu does not hand the focus of a pointer or touch press back to its input yet.
-4. `menu-763` **does not focus a parent input when the pointer enters a portalled nested popup** (browser; missing feature)
-   A submenu has no filter yet, and the input does not take focus when the pointer enters the popup.
-5. `menu-764` **does not focus a parent input when the pointer enters an inline nested popup** (browser; missing feature)
-   A submenu has no filter yet, and the input does not take focus when the pointer enters the popup.
+2. `menu-761` **keeps focus on the input when the list or popup background is clicked** (browser; covered)
+   brn-menu-filter-list-press.spec.ts: "stays in the input for a press on the list and on the edge of the popup".
+3. `menu-762` **focuses the input when the pointer enters or the popup itself receives focus** (browser; covered)
+   brn-menu-filter-list-press.spec.ts: "goes to the input when the mouse enters the popup, or the popup itself gets it".
+4. `menu-763` **does not focus a parent input when the pointer enters a portalled nested popup** (browser; covered)
+   brn-submenu-filter-pointer.spec.ts: "moves the focus into the input of a submenu once it is over its popup".
+5. `menu-764` **does not focus a parent input when the pointer enters an inline nested popup** (browser; covered)
+   brn-submenu-filter-kept.spec.ts: "takes the focus into a submenu whose popup is inside that of the menu".
 6. `menu-765` **updates relationships when id props change** (browser; covered)
    brn-menu-filter-parts.spec.ts: "keeps the relationships when the ids change".
 7. `menu-766` **releases id overrides when their props are removed** (browser; covered)
@@ -3253,8 +3253,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 ### FilterDropdownInput (WebKit)
 
-1. `menu-777` **$name: passes focus through the popup when an arrow key returns to the input** (browser; missing feature)
-   The input of a filterable menu has no WebKit handling of the marked items yet.
+1. `menu-777` **$name: passes focus through the popup when an arrow key returns to the input** (browser; covered)
+   brn-menu-filter-webkit.spec.ts: "passes the focus through the popup when an arrow key returns to the input".
 
 ## getFilterKeyAction.test.ts
 
@@ -3273,8 +3273,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 
 ### getFilter
 
-1. `menu-782` **caches different locales separately** (model; missing feature)
-   Not decided yet: upstream checks the cache behind `getFilter`; our `locale` input builds its filter in a `computed`.
+1. `menu-782` **caches different locales separately** (model; covered)
+   brn-menu-filter-items.spec.ts: "filters open items again for each locale the app sets". Upstream compares two cached filters; here the matches change with the `locale` input.
 2. `menu-783` **caches equivalent locale inputs** (model; missing feature)
    Not decided yet: upstream checks the cache behind `getFilter`; our `locale` input builds its filter in a `computed`.
 3. `menu-784` **matches locale-aware substrings without accent sensitivity** (unit; covered)
@@ -3288,8 +3288,8 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
    Not decided yet: upstream checks its React registry, which publishes a snapshot per commit.
 2. `menu-786` **publishes every registration under StrictMode double effects** (browser; missing feature)
    Not decided yet: upstream checks its React registry, which publishes a snapshot per commit.
-3. `menu-787` **publishes an empty snapshot once the last item unregisters** (browser; missing feature)
-   Not decided yet: upstream checks its React registry, which publishes a snapshot per commit.
+3. `menu-787` **publishes an empty snapshot once the last item unregisters** (browser; covered)
+   brn-menu-filter-items.spec.ts: "leaves an empty menu once the last item goes away". Upstream reads its registry; here the menu shows its empty text and no key highlights anything.
 
 ## Not applicable
 
