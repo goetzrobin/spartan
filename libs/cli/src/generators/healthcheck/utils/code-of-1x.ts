@@ -66,6 +66,17 @@ function ownersIn(tree: Tree): Owners {
 	return { rewrites, components, modules };
 }
 
+/** The files that share most folders with a file: each app of a workspace can declare an `AppComponent`. */
+function nearest(file: string, candidates: readonly string[]): string[] {
+	const folders = dirname(file).split('/');
+	const shared = candidates.map((candidate) => {
+		const others = dirname(candidate).split('/');
+		const end = folders.findIndex((folder, index) => folder !== others[index]);
+		return end === -1 ? folders.length : end;
+	});
+	return candidates.filter((_, index) => shared[index] === Math.max(...shared));
+}
+
 /**
  * Tells whether the code of a primitive in a file is that of 2.0: the workspace can be on 2.0, or the component of the
  * file, or the module that declares it, imports the `<primitive>-next` entry point. A fix of an early 1.x release
@@ -79,8 +90,11 @@ export function codeOf2(tree: Tree): (file: string, primitive: string) => boolea
 		const owners = file.endsWith('.ts') ? [file] : [file.replace(/\.html$/, '.ts'), ...(components.get(file) ?? [])];
 		const declaring = owners
 			.filter((owner) => tree.exists(owner))
-			.flatMap((owner) => [...(tree.read(owner, 'utf-8') ?? '').matchAll(/\bclass\s+(\w+)/g)])
-			.flatMap(([, name]) => modules.get(name) ?? []);
+			.flatMap((owner) =>
+				[...(tree.read(owner, 'utf-8') ?? '').matchAll(/\bclass\s+(\w+)/g)].flatMap(([, name]) =>
+					nearest(owner, modules.get(name) ?? []),
+				),
+			);
 		return [...owners, ...declaring].some((owner) => rewrites.get(owner)?.has(primitive));
 	};
 }
