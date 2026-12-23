@@ -2985,6 +2985,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'Take type out of the inputs of a hostDirectives entry and out of an inputBinding, and write the attribute on the button.',
 			},
 			{
+				id: 'trigger-type-input',
+				kind: 'input',
+				lib: 'both',
+				from: "type = input<'button' | 'submit' | 'reset'>('button') on the trigger of a dialog and of an alert dialog",
+				to: null,
+				by: 'agent',
+				note: 'Removed as an input, so that a type the app writes wins, as in Base UI. type and [type] in a template keep working on the button. [attr.type], which 1.x overwrote at first, works now: a button that has it with submit now submits its form. [type] is no longer checked against button, submit and reset, and a [type] that another directive on the button takes as its input does not reach the button.',
+				step: 'Take type out of the inputs of a hostDirectives entry and out of an inputBinding, and write the attribute on the button.',
+			},
+			{
 				id: 'root-ref',
 				kind: 'api',
 				lib: 'both',
@@ -3050,7 +3060,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 			brain: '@spartan-ng/brain/drawer-next',
 			helm: '@spartan-ng/helm/drawer-next',
 		},
-		healthChecks: [],
+		healthChecks: ['Names 2.0 does not have'],
 		rows: [
 			{
 				id: 'helm-handle-element',
@@ -3128,6 +3138,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'agent',
 				note: 'Base UI names the part Backdrop. It fades with the swipe through --drawer-swipe-progress. The portal template has one root element, so the backdrop sits inside the viewport.',
 				step: 'With helm, remove <hlm-drawer-overlay> from your template. With brain, put an element with brnDrawerBackdrop inside the brnDrawerViewport element, before the popup.',
+			},
+			{
+				id: 'trigger-type-input',
+				kind: 'input',
+				lib: 'both',
+				from: "type = input<'button' | 'submit' | 'reset'>('button') on the trigger",
+				to: null,
+				by: 'agent',
+				note: 'Removed as an input, so that a type the app writes wins, as in Base UI. type and [type] in a template keep working on the button. [attr.type], which 1.x overwrote at first, works now: a button that has it with submit now submits its form. [type] is no longer checked against button, submit and reset, and a [type] that another directive on the button takes as its input does not reach the button.',
+				step: 'Take type out of the inputs of a hostDirectives entry and out of an inputBinding, and write the attribute on the button.',
 			},
 			{
 				id: 'direction-to-swipe-direction',
@@ -7502,6 +7522,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'agent',
 				note: 'closed emitted the result of the close. openChangeComplete emits false once the exit animation has finished, and has no result.',
 				step: 'Use (openChangeComplete), and act when the value is false. Keep the result in your own state before you close.',
+			},
+			{
+				id: 'trigger-type-input',
+				kind: 'input',
+				lib: 'both',
+				from: "type = input<'button' | 'submit' | 'reset'>('button') on the trigger",
+				to: null,
+				by: 'agent',
+				note: 'Removed as an input, so that a type the app writes wins, as in Base UI. type and [type] in a template keep working on the button. [attr.type], which 1.x overwrote at first, works now: a button that has it with submit now submits its form. [type] is no longer checked against button, submit and reset, and a [type] that another directive on the button takes as its input does not reach the button.',
+				step: 'Take type out of the inputs of a hostDirectives entry and out of an inputBinding, and write the attribute on the button.',
 			},
 			{
 				id: 'side-on-content',
