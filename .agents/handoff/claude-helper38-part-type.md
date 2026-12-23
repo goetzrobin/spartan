@@ -31,7 +31,7 @@ Tried on a test directive. A host binding that reads the static attribute loses 
 
 ## Tests
 
-- `brn-default-button-type-parts.spec.ts` looks at the exports of every `-next` entry point of brain. A part with a pressed name or a click listener of its own needs a static type, a place in a form, or a reason to have none.
+- `brn-default-button-type-parts.spec.ts` looks at the exports of every `-next` entry point of brain. A part with a pressed name or a click listener in its `host` needs a static type, a place in a form, or a reason to have none. A part with another name that adds its click listener in code is not found.
 - `brn-default-button-type.spec.ts` holds the function, `hlm-button-on-a-part.spec.ts` the parts with `hlmBtn`.
 - `brn-root-hydration.html` is the page the server renders, stored by a test. It got `type="button"` on its four triggers and nothing else.
 - The explicit-state counts of the ratchet did not move.
@@ -42,23 +42,9 @@ Tried on a test directive. A host binding that reads the static attribute loses 
 
 Limits, besides those in `claude-helper38-button-type.md`: `hlmCarouselNext`, `hlmCarouselPrevious`, `hlmSidebarTrigger` and `hlmNavigationMenuTrigger` with a tooltip get the type submit, and nothing is said about them without one. That handoff says the carousel buttons submitted in 1.x. A run in Chromium gave 0 submits for `hlmCarouselNext`, most likely because it was disabled with nothing to scroll to.
 
-## Proposed migration rows, not edited
+## Migration rows
 
-For `tooltip-1x.json`:
-
-- id `trigger-button-type`, kind `behaviour`, lib `both`, by `script`
-- from: "a plain button with a tooltip has the browser default, submit"
-- to: "the trigger gives a native button the type button, unless it has a type"
-- note: "As Base UI. A button in a form that relied on the default to submit it no longer does."
-- step: "Add type=\"submit\" to a button with a tooltip that should submit its form and has no type."
-
-For `dialog-1x.json`, `sheet-1x.json` and `drawer-1x.json`:
-
-- id `close-button-type`, kind `behaviour`, lib `both`, by `agent`
-- from: "a plain close button has the browser default, submit"
-- to: "the close part gives a native button the type button, unless it has a type"
-- note: "As Base UI. A close button in a form no longer submits it, which is most likely what was wanted."
-- step: "Add type=\"submit\" to a close button that should also submit the form around it."
+Added: `trigger-button-type` in `tooltip-1x.json`, and `close-button-type` in `dialog-1x.json`, `sheet-1x.json` and `drawer-1x.json`. The alert dialog has none: its action and cancel set the type button in 1.x and in 2.0, and `brnAlertDialogClose` is new in 2.0.
 
 ## Open
 
@@ -67,7 +53,7 @@ For `dialog-1x.json`, `sheet-1x.json` and `drawer-1x.json`:
 
 ## Reviews
 
-Two agents that did not write the code. The first did the explicit-state review. One section at its end is left out, because the reviewer itself marked it as not for publication: it was about its own test runs on this machine (a run that ended for lack of memory, a shared test cache, the clean-up of its files), not about the change. After the review its findings 1, 3 and 4 and the comment of 5 were done; it has not seen those commits. The other two texts are on the check.
+Two agents that did not write the code. The first did the explicit-state review. One section at its end is left out, because the reviewer itself marked it as not for publication: it was about its own test runs on this machine (a run that ended for lack of memory, a shared test cache, the clean-up of its files), not about the change. After the review its findings 1, 3 and 4 and the comment of 5 were done. It then reviewed those commits, up to `c243e9842`, as the other agent did: their last texts stand at the end. One private line to the author about its own working files is left out of the last text. Its new note is done: the wording above. The other two texts are on the check.
 
 **Does the explicit-state rule accept the DOM write in the constructor? Yes.**
 
@@ -276,3 +262,74 @@ I ran my earlier inputs again (detect, fix, second fix), the whole generator onc
 
 - I remember an early release with `<hlm-tooltip><button hlmTooltipTrigger>`. The history in this clone is cut off, so I could not check it. The 1.x libraries here do not have it.
 - Such a button is only reported, so just the text would be wrong. "It is the trigger of a 2.0 tooltip" is enough without the second half.
+
+---
+
+# Last look of the first agent
+
+```
+explicit-state: pass
+```
+
+Reviewed: the commits a60d313b4, 705bd4003, c243e9842 and 3dfcddaab, in `libs/brain` only. All seven checklist items: none found. The call in the constructors of the three options adds no field, signal, effect, event or output handling. These commits change no baseline, rule or allowlist.
+
+## Findings of the first review
+
+1. **Dynamically created host: fixed.** I ran `BrnTooltipTrigger` on a component with a `button[...]` selector, made with `createComponent`:
+
+   | Case                                                 | Type seen |
+   | ---------------------------------------------------- | --------- |
+   | `hostDirectives`, no `hostElement`                   | `button`  |
+   | `hostDirectives`, `hostElement` is a button          | `button`  |
+   | `directives`, no `hostElement`                       | `button`  |
+   | `directives`, `hostElement` is a button              | `button`  |
+   | `hostDirectives`, `hostElement` with `type="submit"` | `submit`  |
+   | `directives`, `hostElement` with `type="submit"`     | `submit`  |
+
+2. **Tooltip trigger: resolved, the code is right as it is.** My doubt from memory was wrong. In @base-ui/react 1.10.0, `renderTag` in `internals/useRenderElement.mjs` writes `type: "button"` before the props of the user, and `tooltip/trigger/TooltipTrigger.mjs:154` renders a `button` through it. The new comment, "as Base UI does for each button it renders", is true. The change is described in `libs/cli/src/generators/healthcheck/migrations/README.md`.
+
+3. **Options of select, combobox and autocomplete: fixed.** An inline combobox and an inline autocomplete in a form, with the option on a plain button: `type="button"` and 0 submits each (before: no type, 1 submit). The select option is covered by the parts spec. The commit message is right about Base UI: `SelectItem.mjs` and `ComboboxItem.mjs` render a `div` and have `nativeButton = false` by default.
+
+4. **Net of the parts spec: mostly fixed.** A new `BrnTooltipPin` with a `(click)` host listener is now reported, and `BrnNavigationMenuLink` has an entry. One gap is left, see the new finding.
+
+5. **Null and undefined: fixed.** The sentence "A binding that becomes null leaves no type" agrees with what I saw for `[attr.type]`.
+
+6. **`[attr.type]` on parts that own the type:** not changed, recorded as a follow-up as you say. It is older than this work.
+
+## New finding
+
+**note: a click listener that is added in code is not seen by the net (confirmed)**
+
+- Where: `libs/brain/core/src/helpers/brn-default-button-type-parts.spec.ts`, `isPressed` and the comment above `PRESSED`
+- Input: an exported `BrnTooltipExpand` whose constructor calls `addEventListener('click', ...)`, with no host listener and no type.
+- Seen: not reported. In the same run `BrnTooltipPin` was.
+- This way of listening is in use: `BrnMenuItem` adds its click listener in the constructor. It is found today only because its name ends in `Item`.
+- The comment says a part counts "when it listens to a click itself", and the handoff says "a click listener of its own". Both read as if this case were caught.
+- Should: say "a click listener in its `host`" in both places. No change of the test is needed for this commit.
+
+## Checked and correct
+
+- Helper spec 3 of 3 and parts spec 89 of 89.
+- The stored server page of the dialog: the server spec, which compares the page with a new render, passes 2 of 2, and the hydration spec passes 5 of 5. The only difference in the page is `type="button"` on its four triggers. No other stored page in the 2.0 brain libraries contains a part that got the default.
+- The new reasons in `OTHERS` read as true (labels, link, holder of the items, region of the toasts, shared base of the pagination buttons).
+
+Not run: the ratchet, lint, build and full suites. The browser and server specs ran with a narrowed test `tsconfig`.
+
+**Verdict: ready.** No blocker and nothing to fix first. The one new note is a change of wording.
+
+---
+
+## Third review: `libs/cli` at `c243e9842`
+
+**Verdict: ready.** No new findings. The button-type specs pass (90 of 90).
+
+- **The order test holds (confirmed).** I moved `buttonType2Healthcheck` to stand directly after `tooltip2Healthcheck` in `libs/cli/src/generators/healthcheck/generator.ts`. Only the new test fails: "is written by the whole health check before the fix of the tooltip makes the button a trigger", 1 failed and 89 passed. In the right order both buttons have `type="submit"` and `hlmTooltipTrigger`, and the rewrite is recorded. This closes note A and the open part of finding 7.
+- **The comment in `generator.ts` is right (read).** It gives the real reason for the order: once a button is the trigger of a 2.0 tooltip, the check only reports it.
+- **The shorter text is right (read).** "it is the trigger of a 2.0 tooltip" no longer says anything about 1.x. This closes note B.
+- **The two names are right.**
+  - In 2.0, `[hlmAutocompleteItem]` and `[hlmComboboxItem]` are attribute selectors, in `libs/helm/autocomplete-next` and `libs/helm/combobox-next`. They use `BrnAutocompleteItem` and `BrnComboboxItem`, which now call `brnDefaultButtonType()` (read).
+  - In 1.x both exist only as elements, `hlm-autocomplete-item` and `hlm-combobox-item`. So on a button the attribute can only be 2.0 code (read).
+  - Without the two names the derived test "and those only 2.0 has" fails, 1 failed and 89 passed (confirmed).
+  - Leaving out `brnAutocompleteItem`, `brnComboboxItem` and `brnSelectItem` is right too. They are attributes in 1.x already and set no type there. `hlm-select-item` is only an element in both versions (read).
+
+I did not review the other changes since my last review: the calendar and date picker rows in `libs/cli/src/generators/healthcheck/migrations/`, and everything outside `libs/cli`.
