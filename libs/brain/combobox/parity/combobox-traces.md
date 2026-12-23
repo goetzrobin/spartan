@@ -2921,7 +2921,7 @@ Every 1.x test of the combobox, once, under its spec file, with its title word f
 
 ### libs/brain/combobox/src/lib/brn-combobox-chip-input.spec.ts
 
-1. `old-cbx-1` **sets only data-invalid while the error state matcher does not report the error** (browser)
+1. `old-cbx-1` **sets only data-invalid while the error state matcher does not report the error** (browser; breaking combobox-1x:data-invalid-shown)
 2. `old-cbx-2` **sets aria-invalid once the error state matcher reports the error** (browser)
 3. `old-cbx-3` **omits aria-invalid and data-invalid when the control is valid** (browser)
 4. `old-cbx-4` **sets data-matches-spartan-invalid when spartanInvalid is true** (browser)
@@ -2943,7 +2943,7 @@ Every 1.x test of the combobox, once, under its spec file, with its title word f
 3. `old-cbx-17` **displays the label of a boolean false value** (browser)
 4. `old-cbx-18` **does not display a label for null value** (browser)
 5. `old-cbx-19` **does not display a label for undefined value** (browser)
-6. `old-cbx-20` **sets only data-invalid while the error state matcher does not report the error** (browser)
+6. `old-cbx-20` **sets only data-invalid while the error state matcher does not report the error** (browser; breaking combobox-1x:data-invalid-shown)
 7. `old-cbx-21` **sets aria-invalid once the error state matcher reports the error** (browser)
 8. `old-cbx-22` **omits aria-invalid and data-invalid when the control is valid** (browser)
 9. `old-cbx-23` **sets data-matches-spartan-invalid when spartanInvalid is true** (browser)
@@ -2980,7 +2980,7 @@ Every 1.x test of the combobox, once, under its spec file, with its title word f
 <!-- prettier-ignore -->
 ### libs/helm/combobox/src/lib/__tests__/hlm-combobox-aria-invalid.spec.ts
 
-1. `old-cbx-46` **is not announced while the error state matcher does not report the error** (browser)
+1. `old-cbx-46` **is not announced while the error state matcher does not report the error** (browser; breaking combobox-1x:data-invalid-shown)
 2. `old-cbx-47` **is announced once the error state matcher reports the error** (browser)
 3. `old-cbx-48` **can be set by the consumer** (browser)
 4. `old-cbx-49` **keeps an explicit false from the consumer over the error state matcher** (browser)

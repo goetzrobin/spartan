@@ -45,9 +45,16 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
 - `87250c538` merges main `e94356ac9` (engine pull request 205). Both sides are kept: every `owner-open` names its
   trigger and its answer still goes to `brnComboboxHearAnswer`; `trigger-press` carries `release: 'consumed'`.
 - Queued, not in batch 3: the three open cases under cbx-297 (the canceled typed open after a popup that typing opened,
-  the ignored open that nobody typed, the highlight after a canceled typed open); a changed root `[id]` that the input
-  and trigger do not follow, and a plain root `id` that is on the page twice (built and tested, comes next); the two
-  Tab tests and the two-trigger case, both possible since 205.
+  the ignored open that nobody typed, the highlight after a canceled typed open); the
+  two-trigger case of a controlled combobox, possible since 205.
+- After batch 3 (reported at `ab3aa2a62`): a plain root `id` goes to the control only. Row
+  `root-id` in `combobox-1x.json`.
+- Waits for the engine (helper32's unit): a CHANGED `[id]` of the root, the input or the trigger is not followed. `e185c7682` built it with
+  `ngOnChanges` and `renamed()`; the next commit takes it out again, because input and trigger share one popover
+  handle and `_reportRenames` (`brn-popover-handle.ts:145`) reads two renames in one turn as a list that reuses its
+  elements: an open popup loses its trigger. The tests are in
+  `.agents/handoff/helper33-combobox-tests/brn-combobox-changed-id.spec.ts` (copy to `src/lib`); three were run red.
+- The two Tab tests in `brn-combobox-popup-tab.spec.ts` hold the trigger id of the ArrowDown open.
 
 ## Done in round 5 (since main's round 4)
 
@@ -166,14 +173,33 @@ controlled open state", ...); replace a note only when its trace closes. Known b
 - cbx-285, cbx-540, 541, 544, cbx-8, 14, 15, 16, 28: engine or core changes named under "Decisions given".
 - cbx-620, 483: need a Combobox.Value part. cbx-566..574: need `inline`. cbx-435: no mutation fails a port.
 
+## Invalid state
+
+`aria-invalid` is on the trigger and on an input beside it, as Base UI's `getValidationProps`; an input inside the popup
+has none. On a part it wins over the form, and a disabled part is not announced (select-next and autocomplete-next do
+announce a disabled one; Base UI does not). `data-matches-spartan-invalid`, which the theme's error border needs, is on the
+control that stands for the combobox (the input, or the trigger when the input is in the popup) and on the chips box. A
+trigger beside the input does not have it: with `hlmInputGroupButton` it would draw a second border inside the group.
+`forceInvalid` is an input of the root, as in select-next.
+
+Missing part, queued: helm combobox-next has no input group. autocomplete-next has `hlmAutocompleteInputGroup` on
+`BrnAutocompleteInputGroup`; the combobox needs the same on `BrnComboboxInputGroup`, with the focus ring and the error
+border of 1.x `hlm-combobox-input`. Then the row `helm-input` names it instead of `hlmInputGroup`.
+
+## Before reporting a round: compare the story images
+
+An attribute can switch on a theme rule: `data-placeholder` turned the trigger arrow grey in 12 CI images that nobody had
+announced (PR 217). Build main and the branch on the same machine, run the stories on both and give the second run the
+first one's images (`tools/verify/decision.mjs --save-screenshots`, then `--baseline-dir`). CI's own images do not
+work as the baseline here, because the fonts are drawn differently.
+
 ## Queue, in order
 
 1. A one-way `[value]`: the list marks the pick although the control keeps its value. Design note to helper31
    and the lead first, on helper31's `BrnFormControlOutcome`; then the row `value-controlled` in
    `combobox-1x.json` with a test. Same scenario in select: helper32.
-2. helper30's two-trigger case: `.agents/handoff/helper30-engine-tests/brn-combobox-two-triggers.spec.ts` on
-   `claude/helper30-engine`. A controlled combobox has to give its parent a trigger id. After that branch
-   lands, commit the two Tab tests for a popup opened with ArrowDown.
+2. helper30's two-trigger case: `.agents/handoff/helper30-engine-tests/brn-combobox-two-triggers.spec.ts`. helper30
+   fixes it in `pressWhileOpen` of the engine (its queue, not soon); nothing to do in combobox before that.
 3. The rest of the last review (`61f90dc56`, in the reviews file), recorded under cbx-297. All need an open that a
    listener cancels or the parent ignores, during the close animation: give `closed` the same `query` field as
    `open`; let `open-granted` release a `left` text whoever asked, the trigger click included; drop
@@ -191,12 +217,7 @@ input, the last registered `brnComboboxAnchor` (helm's chips box is one), the pr
 the popup, the last registered input group, the input. shadcn passes a ref by hand (`useComboboxAnchor`); Angular
 parts register with their root instead.
 
-Waiting for an engine change (popover-next): `owner-open` carries no trigger, so a popup opened with
-ArrowDown has no owner trigger and the engine uses the first registered cell. With the input inside the
-popup and a `brnComboboxClear` before the trigger in the template, Shift+Tab then focuses the clear button
-and Tab the first tabbable element of the page. Wanted: a trigger on `owner-open`, and `_focusBeside` that
-does not read a missing index as -1. The test: that template with `defaultValue`, focus the trigger, press
-ArrowDown, then Tab (expect the element after the trigger) or Shift+Tab (expect the trigger). The edge check
+The edge check
 in `BrnComboboxPopup.onKeyDown` is a copy of the one in `BrnPopoverPopup`; one exported helper would do.
 
 Engine wish: an announcement of a close REQUEST (cbx-452); helper30 has it queued.
