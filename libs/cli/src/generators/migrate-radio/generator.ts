@@ -1,11 +1,13 @@
 import { formatFiles, type Tree } from '@nx/devkit';
 import { visitFiles } from '../../utils/visit-files';
 import { toHelmElements } from '../healthcheck/utils/helm-attribute-elements';
+import { type BrainDirective, removeUnusedBrainImport } from '../healthcheck/utils/unused-brain-import';
 import type { MigrateRadioGeneratorSchema } from './schema';
 
 export async function migrateRadioGenerator(tree: Tree, { skipFormat }: MigrateRadioGeneratorSchema) {
-	updateImports(tree);
 	replaceSelector(tree);
+	removeUnusedBrainImport(tree, BRN_RADIO);
+	renameHelmDirective(tree);
 
 	if (!skipFormat) {
 		await formatFiles(tree);
@@ -31,23 +33,20 @@ function replaceSelector(tree: Tree) {
 	});
 }
 
-/**
- * Update imports remove BrnRadioComponent import and replace HlmRadioDirective with HlmRadioComponent
- */
-function updateImports(tree: Tree) {
+const BRN_RADIO: BrainDirective = {
+	name: 'BrnRadioComponent',
+	entry: /^@spartan-ng\/(?:brain\/radio-group|ui-radiogroup-brain)$/,
+	usage: /<brn-radio(?![\w-])/,
+};
+
+function renameHelmDirective(tree: Tree) {
 	visitFiles(tree, '/', (path) => {
-		const content = tree.read(path).toString('utf-8');
+		if (!path.endsWith('.ts')) return;
+		const content = tree.read(path, 'utf-8') ?? '';
 
 		if (content.includes('@spartan-ng/brain/radio-group') || content.includes('@spartan-ng/ui-radiogroup-helm')) {
-			const updatedContent = content
-				// Handle `import { BrnRadioComponent } from '@spartan-ng/brain/radio-group';`
-				.replace("import { BrnRadioComponent } from '@spartan-ng/brain/radio-group';", '')
-				// Remove `BrnRadioComponent` with optional comma and whitespace
-				.replace(/BrnRadioComponent,?\s?/, '')
-				// Replace all `HlmRadioDirective` with `HlmRadioComponent`
-				.replaceAll('HlmRadioDirective', 'HlmRadioComponent');
-
-			tree.write(path, updatedContent);
+			const updated = content.replaceAll('HlmRadioDirective', 'HlmRadioComponent');
+			if (updated !== content) tree.write(path, updated);
 		}
 	});
 }
