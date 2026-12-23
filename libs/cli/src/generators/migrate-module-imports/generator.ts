@@ -2,13 +2,14 @@ import { formatFiles, logger, type Tree, visitNotIgnoredFiles } from '@nx/devkit
 import { basename } from 'path';
 import { isBinaryPath } from '../migrate-brain-imports/utils/binary-extensions';
 import importMap from './import-map';
-import { isNameOf2 } from './names-in-2';
+import { hasNameOf1x } from './names-in-2';
 import type { MigrateModuleImportsGeneratorSchema } from './schema';
 
 export async function migrateModuleImportsGenerator(tree: Tree, options: MigrateModuleImportsGeneratorSchema) {
 	const changed = new Set<string>();
+	const isOf1x = hasNameOf1x(tree);
 	for (const [from, to] of Object.entries(importMap)) {
-		replaceUsages(tree, from, to, changed);
+		replaceUsages(tree, from, to, changed, isOf1x);
 	}
 
 	deduplicateImports(tree, changed);
@@ -19,7 +20,13 @@ export async function migrateModuleImportsGenerator(tree: Tree, options: Migrate
 }
 
 // based on https://github.com/nrwl/nx/blob/master/packages/devkit/src/utils/replace-package.ts
-function replaceUsages(tree: Tree, oldPackageName: string, newPackageName: string, changed: Set<string>) {
+function replaceUsages(
+	tree: Tree,
+	oldPackageName: string,
+	newPackageName: string,
+	changed: Set<string>,
+	isOf1x: ReturnType<typeof hasNameOf1x>,
+) {
 	visitNotIgnoredFiles(tree, '.', (path) => {
 		if (isBinaryPath(path)) {
 			return;
@@ -43,7 +50,7 @@ function replaceUsages(tree: Tree, oldPackageName: string, newPackageName: strin
 		try {
 			const contents = tree.read(path).toString();
 
-			if (!contents.includes(oldPackageName) || isNameOf2(contents, oldPackageName)) {
+			if (!contents.includes(oldPackageName) || !isOf1x(path, contents, oldPackageName)) {
 				return;
 			}
 
