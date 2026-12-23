@@ -46,4 +46,11 @@ Taking panels of accordion-next, collapsible-next and tabs-next away in a step o
 - Passed on the last code commit: typecheck of brain, ratchet, the tables, both new specs, the brain suite of tabs.
 - `review-37` is a pass for the first part, `review-38` a pass for the whole branch at `7e217c6b4`. After it came only: the
   order (removals before creations) with its test, the test of two contents that throw, a renamed function, these notes.
-- NOT RUN after the tabs part: the whole gate, the helm suites, the e2e specs.
+- Full gate at `f0f794a88`: all 17 checks, 6080 brain and 23 helm tests of tabs, accordion and collapsible, 55 e2e tests of
+  the three. NOT RUN: the whole brain and helm suites and the full `pnpm run build`. The commit after it changes this
+  file only.
+
+## Next
+
+1. Merge main, run the gate again if main touched these libraries, open the pull request with `review-37` and `review-38`.
+2. A removal that fails, reported by the runner as an event, so that the model drops the panel that is gone (see Open).
