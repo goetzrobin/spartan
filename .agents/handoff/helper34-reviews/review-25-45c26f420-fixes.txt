@@ -1,0 +1,98 @@
+explicit-state: changes needed
+
+There is no blocker. One narrow regression (finding 1) should be fixed. The other findings are notes. The inline-calendar fix, the skipped-day check, the README text and the tests otherwise hold up in source.
+
+I read `git diff f9aa38a7c 45c26f420` and the files around it, and ran nothing in the repo. `BP` = `libs/brain/date-picker-next/src/lib`, `BC` = `libs/brain/calendar-next/src/lib`.
+
+## Findings
+
+### 1. SHOULD FIX: a calendar in a shadow root inside the popup counts as outside the popup
+`BP/brn-date-picker-parts.ts:73`. Checklist items 1 and 2.
+
+**Case:** the popup holds a component with `encapsulation: ViewEncapsulation.ShadowDom`, and that component's template has the `brnDatePickerCalendar`. The picker has `closeOnSelect`. The user picks a day of the next month.
+
+**Verified in source:**
+- `Node.contains` does not cross a shadow boundary, so `content()?.contains(this._element)` is `false` and `takesFocus()` is `true` although the popup is closing. The old `isOpen()` rule returned `false` here.
+- The engine returns focus to the trigger in the `write` phase (`popover-next/src/lib/brn-popover-focus-mover.ts:147-154`). The calendar's `afterNextRender` callback has no phase, so it runs later (`BC/brn-calendar-root.ts:217-219`) and can take the focus back.
+- The runner supports shadow roots on purpose. It uses `getRootNode()`, and `brn-calendar-runner.spec.ts` has two shadow-root tests.
+
+**Suspected, not run:** the visible result. The focus should jump from the trigger to a day in the closing popup, and be lost when the popup goes. This is the bug that "keeps the focus on the trigger after a pick of a day of the next month" (`brn-date-picker-popup.spec.ts`) guards for the normal DOM.
+
+**Hidden state:** "this calendar is in the popup of its own picker". It is worked out from the DOM at the time of the call.
+
+**Fix:**
+- Smallest: walk up through shadow hosts when testing containment. `overlay-tree/brn-overlay-focus-out.ts:22` and `brn-overlay-press.ts:53` already step this way. Put one helper in a shared place, not a third copy.
+- More explicit: give the calendar a named place, `in-own-popup` or `outside`, and decide from that place and `isOpen()`.
+- Add a spec with a ShadowDom component in the popup.
+
+### 2. NOTE: the skipped-day check cannot see a day that the app's own zone skipped
+`BP/brn-date-picker-store.ts:236-245`. Existed before this diff.
+
+**Case:** the browser is in `Pacific/Apia` and the picker has `timeZone="UTC"` or none. The user types `30/12/2011`. A `parse` like the one in the specs returns `new Date(2011, 11, 30)`, which is already 31 December there (confirmed in Node). Both sides of `brnSameWallDate` then say 31, so the 31st is accepted.
+
+The same limit makes the README's "so `getDate()` is right" untrue for that one day: 30 December in UTC would show as the 31st.
+
+**Fix:** none in this function, because the typed day is lost inside `parse`. Record it as a limit in the handoff. The README does not need it.
+
+### 3. NOTE: the README calls `min` and `max` functions
+`libs/brain/date-picker-next/README.md`, "Time zone". The sentence "The functions you pass see two kinds of date" introduces a list that includes `min` and `max`, which are dates.
+
+**Fix:** "The functions and dates you pass use two kinds of date". It would also help to say that `min` and `max` are compared by day in the zone. For example, `new Date(2025, 5, 25)` made in a UTC browser is 24 June in Pago Pago.
+
+### 4. NOTE, suspected: the first row of the typed `min` test may pass without proving anything
+`BP/brn-date-picker-zone.spec.ts`, "refuses a typed day outside min and max in its zone".
+
+The submitted value is already `''` before `04/06/2025` is typed, and `waitFor` checks at once. If a wrongly accepted day reached the hidden input only at a later render, this row would still pass. With zone.js the render probably happens during `blur()`, so the row may be sound. The `26/06/2025` row does not have this problem, because the value must change from the 5th to `''`.
+
+**Fix:** also expect `data-rejected` on the field in the two refused rows, as the Apia test does.
+
+## Answers to your questions
+
+**`takesFocus`, by place of the calendar**
+
+| Place | Result |
+|---|---|
+| Inline, popup closed or never mounted | Right: `content()` is null or does not contain it, so it takes the focus |
+| Own popup open | Right |
+| Own popup closing, or closed with `keepMounted` | Right in the normal DOM: the popup stays registered until it is destroyed. Wrong across a shadow root (finding 1) |
+| Own popup destroyed | Right: the pending callback belongs to the calendar's injector and goes with it |
+| Picker inside another popover | Right: `BrnPopover` resolves to the picker's own popover, so the outer popup does not matter |
+| Popup rendered in another container | Right: the test uses the moved element, not the template position |
+| Server | Right: the rule is read only in `afterNextRender`, which does not run there |
+
+If another `brnPopover` sits between the picker and the calendar, `inject(BrnPopover)` finds that one instead. That existed before this diff.
+
+**Can the reported focus be untrue?** I found no case. The runner now always reads the active element of the calendar's own root, after the render. In a closing popup the trigger already has the focus by then, so it reports `elsewhere`. `on-day` leads to `active` or `resting` and sends no new `focus-day`, so it cannot loop.
+
+**Can the day comparison refuse a valid typed day?** I found no such case for a plain date:
+- **Midnight skipped by daylight saving:** the time moves to 01:00 on the same day, so it is accepted.
+- **Hijri, Hebrew, Ethiopic and Buddhist adapters:** both sides use the same calendar system, so the fields match. Adapters whose years differ by more than one still throw the existing error.
+- **Invalid dates:** a `NaN` before the conversion is refused earlier. A `NaN` after it now fails the comparison, which is right.
+- **No `timeZone`:** the value is compared with itself.
+- **Only exception:** a typed time inside a gap that crosses midnight, such as 23:45 on 30 March 1919 in Toronto. That time did not exist, so refusing it is defensible.
+
+**README:** apart from findings 2 and 3, each sentence matches the source. `{ dayOfWeek: [0] }` does read the day in the zone: it calls `dates.getDay(date)` with the zone's adapter (`BC/model/brn-calendar-matchers.ts`), both in the calendar and for typed text. 0 is Sunday in both.
+
+**Tests**
+- **Inline spec:** the old "limit" assertions are replaced by the opposite, stronger behaviour. Both rows fail on the old code. The row inside another popover also catches a fix that looks only at the nearest popup.
+- **Runner spec:** fails on the old code, which always reported `elsewhere`.
+- **Apia spec:** fails on the old code, which accepted 31 December.
+- **Error text:** the regular expression is stricter than before.
+- **Two animation frames instead of 50 or 100 ms:** I do not count this as weakened. The popup is already gone, or the render is due within those frames.
+- **Failing-form "limit", zone change and helm specs:** each can fail for the right reason. The first pins a known defect, and its name says so.
+- **Missing:** a calendar in a shadow root inside the popup (finding 1).
+
+## Checklist
+1. **Stored state outside the model:** no new stored state. DOM containment is read back as a mode (finding 1).
+2. **Re-derived modes:** `BP/brn-date-picker-parts.ts:73`, `isOpen() || !contained` (finding 1).
+3. **Untrue events:** none found. The untrue `elsewhere` is fixed.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No state kind or event type was added.
+6. **Coordination outside a model:** none new. `takesFocus` was already read in the runner; only its rule changed.
+7. **Ratchet:** none found. Nothing under `tools/` changed, and there is no new disable, cast or allowlist entry.
+
+## Not checked
+- I ran no tests, type check, lint, ratchet, build or browser, as asked. My only runs were small Node checks of `Date` and `Intl` for Apia and Toronto.
+- I did not reproduce finding 1 in a browser.
+- I did not check third-party or custom date adapters.
+- I read the added review file and handoff text as part of the diff, so I had seen the earlier review's conclusions. I did not check their claims about the throwing validator or the lost selection on `Tab`.

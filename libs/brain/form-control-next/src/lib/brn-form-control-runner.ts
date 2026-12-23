@@ -62,9 +62,14 @@ export function brnRunFormControlCommand<Value>(
 			return;
 		}
 		case 'govern-change': {
-			brnGovernChange(target.governor(), command.value, command.reason, command.cause, (outcome) => {
-				target.send({ type: 'change-governed', id: command.id, outcome });
-			});
+			try {
+				brnGovernChange(target.governor(), command.value, command.reason, command.cause, (outcome) => {
+					target.send({ type: 'change-governed', id: command.id, outcome });
+				});
+			} catch (error) {
+				target.send({ type: 'change-governed', id: command.id, outcome: 'refused' });
+				throw error;
+			}
 			return;
 		}
 		case 'settle-proposal': {
@@ -116,7 +121,25 @@ export function brnRunFormControlCommand<Value>(
 			return;
 		}
 		case 'report-change': {
-			command.listener(command.value);
+			try {
+				command.listener(command.value);
+			} catch (error) {
+				target.send({ type: 'change-reported', id: command.id, write: 'failed' });
+				throw error;
+			}
+			target.send({ type: 'change-reported', id: command.id, write: 'written' });
+			return;
+		}
+		case 'release-held-write': {
+			target.send({ type: 'held-write-released' });
+			return;
+		}
+		case 'resume-queue': {
+			target.send({ type: 'queue-resumed' });
+			return;
+		}
+		case 'answer-waiting-change': {
+			target.send({ type: 'waiting-change-due' });
 			return;
 		}
 		case 'emit-touched': {

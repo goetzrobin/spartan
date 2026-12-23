@@ -145,6 +145,7 @@ export class BrnTooltip implements OnChanges, BrnTooltipGroupMember, BrnPopoverA
 			ownerRemoved: () => 'close',
 			unlistedTriggerPress: () => 'ignored',
 			focusLeaveElsewhere: () => 'dismisses',
+			nestedHover: () => 'not-waited-for',
 			announces: () => true,
 			announced: (announcement) => {
 				this._announced(announcement);

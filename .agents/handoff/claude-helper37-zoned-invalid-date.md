@@ -1,5 +1,7 @@
 # Handoff: an invalid Date in the date adapter of a time zone
 
+Replaced later: the path of the scratch folder before `review-zoned` was removed, once. Nothing else was edited.
+
 Branch `claude/helper37-zoned-invalid-date`, one fix: `BrnZonedDateAdapter` returns NaN and invalid dates for an
 invalid Date, as `BrnNativeDateAdapter`, instead of throwing a RangeError. The tests are in
 `libs/brain/date-time/src/lib/zoned-date-adapter.invalid-date.spec.ts`.
@@ -51,7 +53,7 @@ It read commit 6c9f1d4e. After it only the commit message changed, which became 
 
 ## What I ran, read and could not check
 
-- **Ran**, on copies in `/tmp/claude-0/s/010983271493/scratchpad/review-zoned`, bundled with esbuild and `@angular/core` stubbed:
+- **Ran**, on copies in `review-zoned`, bundled with esbuild and `@angular/core` stubbed:
   - the comparisons above, and the new spec under a small stand-in for vitest (25/25 in UTC and New York)
   - broken variants of the adapter
   - the calendar-next model with native, old and new adapters, where I reproduced the Helm caption call separately

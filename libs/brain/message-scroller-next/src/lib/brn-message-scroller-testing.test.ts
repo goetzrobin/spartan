@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, type DebugElement, signal, viewChild } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { render } from '@testing-library/angular';
+import { expect, onTestFinished, vi } from 'vitest';
 import { BrnMessageScrollerButton } from './brn-message-scroller-button';
 import { BrnMessageScrollerContent } from './brn-message-scroller-content';
 import { BRN_MESSAGE_SCROLLER_ENGINE, type BrnMessageScrollerEngine } from './brn-message-scroller-engine';
@@ -102,6 +103,26 @@ export function frame(): Promise<void> {
 			resolve();
 		});
 	});
+}
+
+export function holdTimers(): void {
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+}
+
+export function endTheAutomaticScroll(view: {
+	readonly fixture: { detectChanges(): void };
+	getByTestId(id: string): HTMLElement;
+}): void {
+	vi.advanceTimersByTime(179);
+	view.fixture.detectChanges();
+	expect(view.getByTestId('root').hasAttribute('data-autoscrolling')).toBe(true);
+
+	vi.advanceTimersByTime(1);
+	view.fixture.detectChanges();
+	expect(view.getByTestId('root').hasAttribute('data-autoscrolling')).toBe(false);
 }
 
 export async function settle(view: { detectChanges(): void; fixture: { whenStable(): Promise<unknown> } }) {

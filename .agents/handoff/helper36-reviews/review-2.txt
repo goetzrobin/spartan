@@ -1,8 +1,9 @@
 explicit-state: changes needed
+Paths: the local prefix of one path was removed; nothing else was edited
 
 I judged the current files at HEAD (0549abd9), read only. The six earlier findings are fixed. There are no blockers, but two "should fix" items and two notes remain. **All four come from code that predates this unit, and I missed them in my first pass.** The first two sit on the paths you asked me to check. "Ours" results come from running the model in a node one-off; the Base UI side is from reading its source.
 
-All paths are under `/home/user/spartan/libs/brain/drawer-next/src/lib/`.
+All paths are under `libs/brain/drawer-next/src/lib/`.
 
 ## Remaining findings
 

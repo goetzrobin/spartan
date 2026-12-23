@@ -1,0 +1,145 @@
+import { ChangeDetectionStrategy, Component, viewChild, viewChildren } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { BrnToggle } from '@spartan-ng/brain/toggle-next';
+import { BrnToggleGroup, BrnToggleGroupImports } from '../index';
+
+interface Fruit {
+	readonly id: string;
+}
+
+type Fruits = readonly (Fruit | null)[];
+
+const apple: Fruit = { id: 'apple' };
+const pear: Fruit = { id: 'pear' };
+const unreadable: Fruits = [null];
+
+@Component({
+	selector: 'brn-test-fruits',
+	imports: [...BrnToggleGroupImports, ReactiveFormsModule],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnToggleGroup multiple [compareWith]="sameFruit" [formControl]="chosen">
+			<button brnToggle [value]="apple" [formControl]="applePressed">Apple</button>
+			<button brnToggle [value]="pear">Pear</button>
+		</div>
+	`,
+})
+class TestFruits {
+	public readonly apple = apple;
+	public readonly pear = pear;
+	public readonly chosen = new FormControl<Fruits>([], { nonNullable: true });
+	public readonly applePressed = new FormControl(false, { nonNullable: true });
+	public readonly group = viewChild.required<BrnToggleGroup<Fruit | null>>(BrnToggleGroup);
+	public readonly toggles = viewChildren(BrnToggle);
+
+	public sameFruit(a: Fruit | null, b: Fruit | null): boolean {
+		if (a === null || b === null) throw new Error('fruit is missing');
+		return a.id === b.id;
+	}
+}
+
+function attempt(action: () => void): void {
+	try {
+		action();
+	} catch (error) {
+		expect(String(error)).toContain('fruit is missing');
+	}
+}
+
+describe('known faults: a toggle whose group has a value that compareWith cannot compare for a moment', () => {
+	const swallow = (event: ErrorEvent): void => {
+		event.preventDefault();
+		event.stopImmediatePropagation();
+	};
+
+	beforeEach(() => {
+		window.addEventListener('error', swallow, { capture: true });
+	});
+
+	afterEach(() => {
+		window.removeEventListener('error', swallow, { capture: true });
+	});
+
+	async function setup() {
+		const fixture = TestBed.createComponent(TestFruits);
+		await fixture.whenStable();
+		const { chosen, applePressed, group, toggles } = fixture.componentInstance;
+		const [first, second] = toggles();
+		if (first === undefined || second === undefined) throw new Error('two toggles expected');
+		const [appleButton, pearButton] = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button'));
+		if (appleButton === undefined || pearButton === undefined) throw new Error('two buttons expected');
+		return { fixture, chosen, applePressed, group: group(), first, second, appleButton, pearButton };
+	}
+
+	it('control: takes two presses when the group stays readable', async () => {
+		const { fixture, first, appleButton } = await setup();
+		const emitted: boolean[] = [];
+		first.pressedChange.subscribe((value) => emitted.push(value));
+		appleButton.click();
+		await fixture.whenStable();
+		appleButton.click();
+		await fixture.whenStable();
+		expect(emitted).toEqual([true, false]);
+	});
+
+	it('control: every toggle is disabled with its group when the group stays readable', async () => {
+		const { fixture, chosen, appleButton, pearButton } = await setup();
+		chosen.disable({ emitEvent: false });
+		await fixture.whenStable();
+		expect([appleButton, pearButton].map((button) => button.hasAttribute('data-disabled'))).toEqual([true, true]);
+	});
+
+	it('1: takes a press after a pressedChangeDetails handler broke the group', async () => {
+		const { fixture, group, first, appleButton } = await setup();
+		const broken: string[] = [];
+		const emitted: boolean[] = [];
+		first.pressedChange.subscribe((value) => emitted.push(value));
+		first.pressedChangeDetails.subscribe(() => {
+			if (broken.length > 0) return;
+			broken.push('once');
+			group.setValue(unreadable);
+		});
+		appleButton.click();
+		expect(broken).toEqual(['once']);
+		group.setValue([]);
+		await fixture.whenStable();
+		emitted.length = 0;
+		appleButton.click();
+		await fixture.whenStable();
+		expect(emitted).toEqual([true]);
+	});
+
+	it('2: every toggle hears that the group is disabled while its value cannot be compared', async () => {
+		const { fixture, group, chosen, appleButton, pearButton } = await setup();
+		group.setValue(unreadable);
+		attempt(() => {
+			chosen.disable({ emitEvent: false });
+		});
+		group.setValue([]);
+		await fixture.whenStable();
+		expect(chosen.disabled).toBe(true);
+		expect([appleButton, pearButton].map((button) => button.hasAttribute('data-disabled'))).toEqual([true, true]);
+	});
+
+	it('3: takes a press after one that waited in the group while the value could not be compared', async () => {
+		const { fixture, group, second, appleButton, pearButton } = await setup();
+		const broken: string[] = [];
+		const emitted: boolean[] = [];
+		second.pressedChange.subscribe((value) => emitted.push(value));
+		group.valueChange.subscribe(() => {
+			if (broken.length > 0) return;
+			broken.push('once');
+			group.setValue(unreadable);
+			pearButton.click();
+		});
+		appleButton.click();
+		expect(broken).toEqual(['once']);
+		group.setValue([]);
+		await fixture.whenStable();
+		emitted.length = 0;
+		pearButton.click();
+		await fixture.whenStable();
+		expect(emitted).toEqual([true]);
+	});
+});

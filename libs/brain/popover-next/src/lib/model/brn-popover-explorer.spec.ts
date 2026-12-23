@@ -16,6 +16,7 @@ interface World {
 	readonly backdrop: boolean;
 	readonly hoverClose: boolean;
 	readonly patientClick: boolean;
+	readonly returnWatched: boolean;
 }
 
 interface Node {
@@ -90,6 +91,43 @@ const crossingAndFocus: readonly BrnPopoverEvent[] = [
 	{ type: 'popup-focus-lost', lastTabbable: null },
 ];
 
+const besidesHover: ReadonlySet<BrnPopoverEvent['type']> = new Set([
+	'area-press',
+	'press-released-outside',
+	'window-resize',
+	'scroll',
+	'suspended-input',
+	'enter-started',
+	'enter-finished',
+	'content-removed',
+	'content-replaced',
+	'created-open',
+	'parts-settled',
+]);
+
+const leaveWithNothingOpen: BrnPopoverEvent = {
+	type: 'hover-leave',
+	closeDelay: brnMs(0),
+	from: { kind: 'popup' },
+	via: 'hover',
+};
+
+const nestedOverlay: readonly BrnPopoverEvent[] = [
+	...events.filter((event) => !besidesHover.has(event.type)),
+	...crossingAndFocus,
+	{ type: 'hover-nested', from: { kind: 'page' } },
+	leaveWithNothingOpen,
+	{ type: 'nested-closed', nested: 'inner', by: 'pointer' },
+	{ type: 'nested-closed', nested: 'inner', by: 'other' },
+	{ type: 'nested-closed', nested: 'elsewhere', by: 'pointer' },
+	{
+		type: 'trigger-unhighlighted',
+		trigger: T1,
+		timing: { kind: 'after-delay', closeDelay: brnMs(0) },
+		cause: 'pointer-on-sibling',
+	},
+];
+
 const closedWorld: World = {
 	mounted: false,
 	shown: false,
@@ -100,6 +138,7 @@ const closedWorld: World = {
 	backdrop: false,
 	hoverClose: false,
 	patientClick: false,
+	returnWatched: false,
 };
 
 function apply(world: World, step: BrnPopoverStep): { world: World; problems: string[] } {
@@ -160,6 +199,13 @@ function apply(world: World, step: BrnPopoverStep): { world: World; problems: st
 				if (command.timer === 'patient-click') next = { ...next, patientClick: false };
 				break;
 			}
+			case 'track-hover-exit':
+			case 'track-nested-exit':
+			case 'track-nested-return':
+			case 'stop-nested-return': {
+				next = { ...next, returnWatched: command.type === 'track-nested-return' };
+				break;
+			}
 			case 'show-backdrop': {
 				if (next.backdrop) problems.push('shows the backdrop twice');
 				next = { ...next, backdrop: true };
@@ -191,6 +237,17 @@ function apply(world: World, step: BrnPopoverStep): { world: World; problems: st
 
 function pinned(state: BrnPopoverState): boolean {
 	return state.kind === 'open' && state.mode.kind === 'pinned';
+}
+
+function waitsForNested(state: BrnPopoverState): boolean {
+	return state.kind === 'open' && state.mode.kind === 'hovering' && state.mode.phase === 'away'
+		? state.mode.until.kind === 'nested-closed'
+		: false;
+}
+
+function mayReturn(state: BrnPopoverState): boolean {
+	if (state.kind !== 'open' || state.mode.kind === 'pinned') return false;
+	return waitsForNested(state) || (state.mode.phase === 'leaving' && state.mode.returnsTo === 'nested');
 }
 
 function modalityFollowsContext(state: BrnPopoverState, context: BrnPopoverContext): boolean {
@@ -242,6 +299,18 @@ function invariants(context: BrnPopoverContext): Invariant[] {
 				? 'leaves the patient-click timer running after the hover open ended'
 				: null,
 		(_before, _event, step, after) =>
+			after.hoverClose && waitsForNested(step.state)
+				? 'waits for the overlay inside while its own close timer runs'
+				: null,
+		(_before, _event, step, after) =>
+			after.returnWatched !== mayReturn(step.state)
+				? 'watches for the return of the pointer, or does not, against its phase'
+				: null,
+		(_before, event, step) =>
+			event.type === 'nested-closed' && event.nested === 'inner' && waitsForNested(step.state)
+				? 'waits though nothing inside is open any more'
+				: null,
+		(_before, _event, step, after) =>
 			after.outsideInert !== (brnModality(context, 'engine').focus === 'trapped' && pinned(step.state))
 				? 'leaves the page inert, or open without it, against the focus-trap rule'
 				: null,
@@ -278,6 +347,10 @@ function path(node: Node): string {
 	return steps.join(' → ');
 }
 
+function contextOf(context: BrnPopoverContext, event: BrnPopoverEvent): BrnPopoverContext {
+	return event === leaveWithNothingOpen ? { ...context, nestedOpen: [] } : context;
+}
+
 function explore(
 	context: BrnPopoverContext,
 	sent: readonly BrnPopoverEvent[] = events,
@@ -293,7 +366,7 @@ function explore(
 		const before = queue[index];
 		if (before === undefined) break;
 		for (const event of sent) {
-			const step = nextBrnPopoverState(before.state, event, context);
+			const step = nextBrnPopoverState(before.state, event, contextOf(context, event));
 			const { world, problems } = apply(before.world, step);
 			const after: Node = { state: step.state, world, parent: before, via: event };
 			const broken = [...problems, ...checks.map((check) => check(before, event, step, world))].filter(
@@ -378,6 +451,25 @@ describe('BrnPopover model with a behavior that places the popup, every event or
 		'keeps its invariants, the scroll lock among them, whoever places the popup: %s',
 		(_name, context) => {
 			const { states, violations } = explore(context, placementEvents);
+			expect(states).toBeGreaterThan(5);
+			expect(violations.slice(0, 5)).toEqual([]);
+		},
+	);
+});
+
+const nestedSetups = [false, true].flatMap((controlled) =>
+	(['owner-leave', 'any-leave'] as const).map((programPinReleasedBy): BrnPopoverContext => ({
+		...brnDefaultContext(controlled),
+		nestedOpen: ['inner'],
+		programPinReleasedBy,
+	})),
+);
+
+describe('BrnPopover model with an overlay open inside, every event order', () => {
+	it.each(nestedSetups.map((context) => [JSON.stringify({ ...context, disabledTriggers: [] }), context] as const))(
+		'keeps its invariants, waiting for the overlay inside among them: %s',
+		(_name, context) => {
+			const { states, violations } = explore(context, nestedOverlay);
 			expect(states).toBeGreaterThan(5);
 			expect(violations.slice(0, 5)).toEqual([]);
 		},

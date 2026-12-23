@@ -1,0 +1,122 @@
+explicit-state: changes needed
+
+I found two regressions against origin/main (72256a342) that need no throw, and one minor regression that needs a throwing governor. The core of the new waiting state (`resuming`) otherwise held in about 11.4 million sequences. It never got stuck with working comparisons and never told governor or field twice without a throw. The remaining violations exist on main too.
+
+## Findings
+
+### 1. Should fix. REGRESSION. Verified by simulation.
+**A change proposed from the touched handler is taken although the control was disabled or made read-only before its turn.** This breaks invariant 5.
+- **Where:** `model/brn-form-control-reporting.ts:152-155` (`waits`, then `pending: none`), together with `brn-form-control-changes.ts:112-114`. Checklist item 2.
+- **Setup:** control bound to a form, value `a`, and `b` is proposed.
+  1. The listener moves focus away (`blur`) and returns.
+  2. The touched handler proposes `d`.
+  3. A valueChange handler, or the asker, disables the control or makes it read-only.
+- **Now:** listener b, touched, propose d, emit b, disable, announce d, governor hears disabled, **listener d, emit d, d emitted**. The disabled control and the form both end at `d`.
+- **Main:** touched runs after the disable, so `d` is refused and the value stays `b`.
+- **Why:** `d` sits in the program queue behind `change-reported`. Nothing is held, untold or waiting, so the report ends in `none`. `d` is then announced at once, ahead of the disable. The two-step turn that protects waiting changes is skipped. If the listener also writes a value or proposes something itself, `d` is refused correctly, so the outcome depends on an unrelated fact.
+- **Hidden state:** "a change has just been reported and its handlers' events are still queued".
+- **Explicit form:** always end a report in `resuming`, so `waits` is always true.
+- **Tried on a copy:** this change, together with the one for finding 2, gives "d refused" here. No new kind of violation appeared in the three exhaustive sets (single, pairs, small) or a 2M fuzz. It changes the `change-reported` cells that now end in `none`.
+
+### 2. Should fix (small, rare). REGRESSION. Verified by simulation.
+**A value input equal to the current value does not replace a held form value.** This breaks invariant 1, taking the latest write from any source as final.
+- **Where:** `model/brn-form-control-settings-changed.ts:77`, with `brn-form-control-settings.ts:38`.
+- **Setup:** a control with both `[value]` and a form.
+  1. `b` is proposed.
+  2. The listener writes `x` (held) and blurs.
+  3. The touched handler causes `[value]="b"` to arrive, which needs a synchronous change detection there.
+- **Now:** ends at `x`. **Main:** ends at `b`, the last write.
+- **Why:** only `reporting` skips the comparison. In `resuming`, `b` is compared with the current `b` and counted as unchanged, so the older held `x` is released over it. `form-value-written` and `program-value-set` do clear the held value.
+- **Explicit form:** also skip the comparison while `resuming` has a held value. With this on the copy, every remaining value violation in the 2M fuzz belonged to finding 4.
+- **Table gap:** `ready/resuming/held` × `value-input-changed/same` shows the held value being cleared, but only for an owner that had no input before. There is no `ready/input-and-form/resuming/held` row, which would have exposed this.
+
+### 3. Note. Regression only with a throwing governor. Verified by simulation.
+**A throw in the governor's `disabledChanged` now also loses the read-only news.**
+- **Where:** `model/brn-form-control-relay.ts:67-71`.
+- **Sequence:** the listener sets read-only and disables, then `disabledChanged` throws. The governor never hears read-only.
+- **Main:** the two changes are separate steps there, so read-only is heard. The field missing the disable happens on main too.
+- **Cause:** both changes are now told in one command list.
+
+### 4. Note. On main too. Verified by simulation.
+**A form write sent before the listener is called, but stepped after it, wins over the reported value.**
+- **Shortest case:** with `equalProposal: 'reported'`, a valueChange handler for `b` proposes `b` again and then writes `n`. The form ends at `b`, the control at `n`.
+- **Also:** a write from the governor's `valueChanged` during the announcement.
+- **Where now:** the late write is held as if it were newer (`settings-changed.ts:61-65`).
+
+### 5. Note. On main too. Verified by simulation.
+**A change already being announced is still taken when the control is disabled.**
+- A valueChangeDetails handler disables the control, and the listener is still called.
+- A valueChange handler proposes `f` and then disables, and `f` is taken.
+- **Where:** `brnChangeAnnounced` does not look at the lock (`changes.ts:182-196`).
+
+### 6. Note. On main too. Verified by simulation.
+**Throws can still lose an outcome or a relay.**
+- If the control is destroyed with several askers open and the first asker throws, the others get no outcome (`settlement.ts:30-51`, one command list).
+- If the asker throws, the governor never hears the new value (`reporting.ts:157-163`, relay after settle). The field does hear it now, which is better than main.
+- If `emit-change` throws, the asker gets no outcome. Angular's output catches handler errors, so this needs an ErrorHandler that rethrows.
+
+### 7. Note. On main too. Verified by simulation.
+**A throwing `equal` can leave the control stuck.** With `equalProposal: 'announced'`, the step for `change-announced` throws at `changes.ts:160`. The control stays in `announcing`, and later changes only queue. This is the only stuck state I found.
+
+### 8. Note. By reading.
+**The type of `resuming` allows states that should not occur,** such as `answering` with an empty queue or with untold news. `resuming.ts:30,65` handles the empty queue at run time.
+
+## Invariants
+
+| Invariant | Result |
+|---|---|
+| 1. Final value | Broken by 2 (new) and 4 (main too) |
+| 2. Governor and field hear disabled/read-only once | Holds without throws. With a throwing governor: 3 |
+| 3. One outcome per asker | Never two. None only in the throwing cases of 6 and 7 |
+| 4. Nothing left waiting | Holds, also after throws, except 7 |
+| 5. Waiting change refused if disabled, else proposed once | Broken by 1 (new) and 5 (main too). Never proposed twice, never refused while open |
+
+This change also fixes a lot. On main, a form or handler that throws often left the control stuck in `announcing`, askers without an outcome and the field with an old value. Several write orders ended wrong there too.
+
+## Sequences played
+About 11.4 million, on the bundled models with the queue rule and runner copied by hand. About 9.4 million ran on both this commit and main, each with its own queue rule. The last 2 million ran on this commit only.
+- **Exhaustive, 266,112:** none or one action from each of listener, touched, asker, valueChange and valueChangeDetails.
+- **Exhaustive, 574,584:** up to two actions each for listener plus one other place, up to three in the listener, and mixes with touched.
+- **Exhaustive, 206,180:** smaller action set, handlers run once or twice.
+- **Random, about 10.4 million:** up to three actions per place, governor handlers, value inputs, field disable, sync and async governors, all three equal-proposal modes, touch-on-change on and off.
+
+**Not covered:**
+- real Angular, DOM and focus timing
+- real field, group, select or OTP governors
+- rebinding to another form in the middle of a change (only read)
+- popups and labels
+- `cancel` called late
+- several controls sharing one form
+- throwing `equal`: only six hand-made sequences
+
+## What I checked
+- **Transition table:** in order. I recomputed 3,315 own and 1,621 governed cells from the code, with 0 differences. Every event has a column and every row has every column. The `held`, `untold`, `queued` and `answering` cells I read are right. Two gaps: the missing row in finding 2, and no row for `resuming` with untold news and a queue. The `change-reported` cells that end in `none` are where finding 1 lives.
+- **Assertions:** I found none meaningfully weakened.
+  - Two `toBe(bound)` became `toEqual({ ...bound, proposals: 1 })`, because a report now takes an id.
+  - `await-field-render` now comes first, on purpose, so a throw cannot skip it.
+  - The helper `reportedAfter` drops the three internal commands and returns the last step's result, so tests using it do not see that order. The table does.
+- **New tests in `brn-form-control-listener.spec.ts`:** all six focus-away cases would fail on 7b984562a. In simulation it ends at `x` instead of `z`, or hears "disabled" twice, both when the form returns and when it throws. None of them covers finding 1 or 2.
+- **Migration row `change-listener`:**
+
+| Sentence | Basis | Result |
+|---|---|---|
+| Order differs per component in 1.x | checkbox emits first, switch tells the form first | true |
+| Form hears before valueChange | simulation | true |
+| Own value emitted, then the form's value taken | simulation | true |
+| Only the last of two written values is taken | simulation | true |
+| Waiting change refused on disable | simulation | true for the valueChanges handler the row describes, not for finding 1 |
+| Form throws: value kept, valueChange silent, error to the caller | simulation | true |
+| `updateOn: 'blur'` does not validate during the change | read in Angular's forms code | true |
+| brnInput and brnTextarea not built on BrnFormControl | no reference found in their sources | first half true. I did not check how they emit |
+| command emits searchChange first; "nothing is submitted" | not verified | open |
+
+## The seven checklist answers
+1. **Stored state outside the model:** none found.
+2. **Re-derived modes:** `reporting.ts:152` (finding 1) and `settings-changed.ts:77` (finding 2).
+3. **Untrue events:** none found. The new events are sent by the runner as answers to its own commands.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** no missing cell, `default:` or optional state field. The missing row is under finding 2.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** no baseline, allowlist or `eslint-disable` change. `shared-vocabulary.json` gains two outcome members and `BrnFormControlWrite`. I did not run `pnpm ratchet`, as instructed.
+
+I changed nothing in the checkout. The scripts are in `/tmp/claude-0/s/898061016637/scratchpad/sim-review-2`. To replay finding 1, run this from that folder: `node one.mjs '{"plan":{"listener":["blur"],"touched":["p:d"],"valueChange":["dis"]}}'`

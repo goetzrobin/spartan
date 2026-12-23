@@ -13,8 +13,8 @@ describe('a control that reports to its field', () => {
 	test('waits for the render after its own value changed, then reports the value it holds by then', () => {
 		const set = nextBrnFormControlState(ready, { type: 'program-value-set', value: true }, context);
 		expect(set.commands).toEqual([
-			{ type: 'relay-value', value: true, source: 'written' },
 			{ type: 'await-field-render' },
+			{ type: 'relay-value', value: true, source: 'written' },
 		]);
 		const again = nextBrnFormControlState(set.state, { type: 'program-value-set', value: false }, context);
 		expect(again.commands).toEqual([{ type: 'relay-value', value: false, source: 'written' }]);

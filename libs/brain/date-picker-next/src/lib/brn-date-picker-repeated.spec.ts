@@ -1,5 +1,5 @@
 import { By } from '@angular/platform-browser';
-import { BrnFormControl } from '@spartan-ng/brain/form-control-next';
+import { BrnFormControl, type BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import { render, screen } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
 import { BrnDatePickerCalendar } from '../index';
@@ -7,22 +7,25 @@ import { at, datePickerImports, dayOf, editFormat, field, parse } from './brn-da
 
 const may = at(2024, 5, 20);
 
-async function picker(attributes: string, value: Date | null = null) {
+async function picker(attributes: string, value: Date | null = null, cancels = false) {
 	const changed = vi.fn();
+	const asked = vi.fn((details: BrnFormControlChangeDetails<Date | null>) => {
+		if (cancels) details.cancel();
+	});
 	const view = await render(
-		`<div brnDatePicker [editFormat]="editFormat" [parse]="parse" [value]="value" (valueChange)="changed($event)" ${attributes}>
+		`<div brnDatePicker [editFormat]="editFormat" [parse]="parse" [value]="value" (valueChange)="changed($event)" (valueChangeDetails)="asked($event)" ${attributes}>
 			<input brnDatePickerInput aria-label="Date" />
 			<button brnDatePickerTrigger data-testid="trigger">Open</button>
 			<brn-date-picker-inputs />
 			<brn-test-date-popup />
 		</div>`,
-		{ imports: datePickerImports, componentProperties: { editFormat, parse, changed, value } },
+		{ imports: datePickerImports, componentProperties: { editFormat, parse, changed, asked, value } },
 	);
 	await view.fixture.whenStable();
 	const control = view.fixture.debugElement
 		.query(By.directive(BrnFormControl))
 		.injector.get<BrnFormControl<Date | null>>(BrnFormControl);
-	return { changed, control, view };
+	return { changed, asked, control, view };
 }
 
 function watchCalendar(view: Awaited<ReturnType<typeof picker>>['view']) {
@@ -36,14 +39,15 @@ function watchCalendar(view: Awaited<ReturnType<typeof picker>>['view']) {
 
 describe('the change the calendar in the popup reports', () => {
 	it.each([
-		{ pick: 'a taken pick once', attributes: '', reported: [[at(2024, 6, 15)]] },
-		{ pick: 'no canceled pick', attributes: '(valueChangeDetails)="$event.cancel()"', reported: [] },
-	])('is that of the picker: $pick', async ({ attributes, reported }) => {
-		const { changed, view } = await picker(attributes);
+		{ pick: 'a taken pick once', cancels: false, reported: [[at(2024, 6, 15)]] },
+		{ pick: 'no canceled pick', cancels: true, reported: [] },
+	])('is that of the picker: $pick', async ({ cancels, reported }) => {
+		const { changed, asked, view } = await picker('', null, cancels);
 		await userEvent.click(screen.getByTestId('trigger'));
 		await screen.findByTestId('popup');
 		const calendarChanged = watchCalendar(view);
 		await userEvent.click(dayOf(at(2024, 6, 15)));
+		expect(asked).toHaveBeenCalledOnce();
 		expect(calendarChanged.mock.calls).toEqual(reported);
 		expect(changed.mock.calls).toEqual(reported);
 	});

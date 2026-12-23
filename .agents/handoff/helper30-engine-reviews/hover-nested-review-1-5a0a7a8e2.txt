@@ -1,8 +1,10 @@
 explicit-state: pass
 
+Replaced later: 2 machine paths by paths relative to the repository. Nothing else was edited.
+
 The verdict line covers the skill's seven items only, and all are "none found". Outside the checklist I have two "should fix" findings and four notes. No blocker. I ran nothing; everything below comes from reading code and git.
 
-Paths: `model/` = /home/user/spartan/libs/brain/popover-next/src/lib/model/, `glue` = /home/user/spartan/libs/brain/popover-next/src/lib/brn-popover-hover.ts.
+Paths: `model/` = libs/brain/popover-next/src/lib/model/, `glue` = libs/brain/popover-next/src/lib/brn-popover-hover.ts.
 
 ## Findings
 
