@@ -257,7 +257,7 @@ function queues<R extends BrnAccordionRefs>(command: BrnAccordionCommand<R>): bo
 	return command.command.type === 'queue-mount' || command.command.type === 'queue-unmount';
 }
 
-export function brnAccordionCreationsQueued<R extends BrnAccordionRefs>(step: Step<R>): Step<R> {
+export function brnAccordionQueuedFirst<R extends BrnAccordionRefs>(step: Step<R>): Step<R> {
 	const state = step.state;
 	if (state.kind === 'destroyed') return step;
 	const lazies = state.entries.flatMap((entry) =>
