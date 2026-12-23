@@ -1083,7 +1083,7 @@ Onto neither: a React controlled-state hook.
 
 ## packages/react-day-picker/src/labels/labelDayButton.test.ts
 
-Onto components: hlm-calendar day buttons have an aria-label with the full date from Intl (dateStyle full, locale); it has no "Today" or "selected" wording.
+Onto components: hlm-calendar day buttons have an aria-label with the full date from Intl (dateStyle full, locale), with "Today" before it and "selected" after it (todayLabel, selectedLabel).
 
 ### when the day is selected
 

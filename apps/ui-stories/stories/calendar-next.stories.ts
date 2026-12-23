@@ -133,10 +133,14 @@ export const RightToLeft: Story<BrnCalendarRoot<Date>> = {
 			'The week runs from right to left; the left arrow moves to the next day and the right arrow to the previous one.',
 	},
 	render: () => ({
-		props: { today: new Date(2026, 5, 15), value: new Date(2026, 5, 18) },
+		props: {
+			today: new Date(2026, 5, 15),
+			value: new Date(2026, 5, 18),
+			labels: { todayLabel: 'اليوم', selectedLabel: 'محدد' },
+		},
 		template: `
     <div dir='rtl'>
-      <hlm-calendar id='rtl' class='rounded-lg border' locale='ar-EG' weekdayFormat='narrow' [weekStartsOn]='6' [today]='today' [defaultValue]='value' />
+      <hlm-calendar id='rtl' class='rounded-lg border' locale='ar-EG' [labels]='labels' weekdayFormat='narrow' [weekStartsOn]='6' [today]='today' [defaultValue]='value' />
     </div>
     `,
 	}),

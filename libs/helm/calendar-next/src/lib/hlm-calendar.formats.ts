@@ -103,7 +103,11 @@ export function hlmCalendarFormats(settings: HlmCalendarTextSettings): Signal<Hl
 }
 
 function markedDay(settings: HlmCalendarTextSettings, marks: BrnCalendarDayMarks, day: string): string {
-	return [marks.today ? settings.todayLabel() : '', day, marks.selected ? settings.selectedLabel() : '']
+	return [
+		marks.today ? settings.todayLabel() : '',
+		day,
+		marks.selected || marks.rangeMiddle ? settings.selectedLabel() : '',
+	]
 		.filter((part) => part !== '')
 		.join(', ');
 }

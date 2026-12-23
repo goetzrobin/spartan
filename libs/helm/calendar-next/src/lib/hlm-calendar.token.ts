@@ -22,7 +22,7 @@ export type HlmCalendarSystem = 'gregory' | 'buddhist' | 'ethiopic' | 'hebrew' |
 export interface HlmCalendarText {
 	/** A label, native selects for the month, the year or both, or a button that opens the year and month views. */
 	readonly captionLayout: HlmCalendarCaptionLayout;
-	/** The locale of the month, weekday and day names. */
+	/** The locale of the month, weekday and day names. The labels are texts of their own: set them too. */
 	readonly locale: string;
 	/** The calendar the months and years are named in. Provide the date adapter of the same calendar. */
 	readonly calendar: HlmCalendarSystem;

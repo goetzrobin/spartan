@@ -38,6 +38,22 @@ describe('the names of the days', () => {
 		]);
 	});
 
+	it('name every day of a range selected, also those in the middle', async () => {
+		await render(`<hlm-calendar mode="range" [today]="today" [defaultValue]="range" />`, {
+			imports: [...HlmCalendarImports],
+			componentProperties: {
+				today: new Date(2022, 10, 1),
+				range: { start: new Date(2022, 10, 20), end: new Date(2022, 10, 22) },
+			},
+		});
+		const selected = screen.getAllByRole('button', { name: /, selected$/ });
+		expect(selected.map((button) => button.getAttribute('aria-label'))).toEqual([
+			'Sunday, November 20, 2022, selected',
+			'Monday, November 21, 2022, selected',
+			'Tuesday, November 22, 2022, selected',
+		]);
+	});
+
 	it('take the two words from the configuration', async () => {
 		const german = provideHlmCalendarConfig({ locale: 'de', todayLabel: 'Heute', selectedLabel: 'ausgewählt' });
 		expect(await names('[today]="monday" [value]="monday"', [german])).toEqual([
