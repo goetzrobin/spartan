@@ -85,8 +85,8 @@ export interface BrnOwnerRename<Trigger> {
 /**
  * Who holds which id after a rename by the owner: the trigger of the popup, else one whose id changed,
  * else the holder. Of several whose id changed it is the last in the list, but one that held an id before
- * comes before one that did not. An id that the owner took from its holder goes to one that waited for
- * it, else to the first one that had lost it, but not if the popover remembers it.
+ * comes before one that did not. An id that is left goes to one that waited for the holder the owner has
+ * just renamed, else to the first one that had lost it, if the popover does not remember it.
  *
  * The others whose id changed wait for the holder to leave, and so does one that waited already, unless
  * the owner gave the id to another one now. Holders keep their places, and one that had lost its id
@@ -122,16 +122,24 @@ export function brnHoldersAfterOwner<Trigger>(rename: BrnOwnerRename<Trigger>): 
 	return [...decided.filter((each) => !regained.includes(each)), ...regained];
 }
 
-/** An id that nobody holds goes to the last trigger in the list that waits for it, which keeps its place. */
-export function brnWithFreeIds<Trigger>(registered: Registered<Trigger>): Registered<Trigger> {
-	const taken = brnTriggerHolders(registered);
-	const waiting = registered.filter(({ id, hold }) => hold === 'waits' && !taken.has(id));
+/** Of several that wait for one id, the last in the list gets it. Each keeps its place. */
+function withHeirs<Trigger>(registered: Registered<Trigger>, waiting: Registered<Trigger>): Registered<Trigger> {
 	if (waiting.length === 0) return registered;
 	const heirs = new Map(waiting.map(({ id, trigger }) => [id, trigger]));
 	return registered.map((each) => (heirs.get(each.id) === each.trigger ? { ...each, hold: 'holds' } : each));
 }
 
+/** Every id that nobody holds goes to a trigger that waits for it. */
+export function brnWithFreeIds<Trigger>(registered: Registered<Trigger>): Registered<Trigger> {
+	const taken = brnTriggerHolders(registered);
+	const waiting = registered.filter(({ id, hold }) => hold === 'waits' && !taken.has(id));
+	return withHeirs(registered, waiting);
+}
+
 /** If the trigger held its id and another one waits for it, that one holds it at once. */
 export function brnWithoutTrigger<Trigger>(registered: Registered<Trigger>, trigger: Trigger): Registered<Trigger> {
-	return brnWithFreeIds(registered.filter((each) => each.trigger !== trigger));
+	const others = registered.filter((each) => each.trigger !== trigger);
+	const left = registered.find((each) => each.trigger === trigger && holds(each));
+	const waiting = others.filter(({ id, hold }) => hold === 'waits' && id === left?.id);
+	return withHeirs(others, waiting);
 }

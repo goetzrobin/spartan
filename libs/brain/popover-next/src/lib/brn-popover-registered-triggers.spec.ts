@@ -214,7 +214,7 @@ describe('what every change makes of the hold of a trigger', () => {
 		'the owner gives it a new id': { holds: 'holds', waits: 'holds', 'waits, id free': 'holds', lost: 'holds' },
 		'it renames itself': { holds: 'holds', waits: 'holds', 'waits, id free': 'holds', lost: 'holds' },
 		'the other one renames itself': { holds: 'holds', waits: 'waits', 'waits, id free': 'waits', lost: 'lost' },
-		'the other one is removed': { holds: 'holds', waits: 'holds', 'waits, id free': 'holds', lost: 'lost' },
+		'the other one is removed': { holds: 'holds', waits: 'holds', 'waits, id free': 'waits', lost: 'lost' },
 		'the update ends': { holds: 'holds', waits: 'waits', 'waits, id free': 'holds', lost: 'lost' },
 	};
 
@@ -237,6 +237,11 @@ describe('the triggers that wait for an id', () => {
 
 	it('the last one holds it at once when the holder is removed', () => {
 		expect(holdsOf(brnWithoutTrigger(waiting, 'two'))).toEqual({ one: 'waits', three: 'holds' });
+	});
+
+	it('the removal of another trigger does not give away an id that is free until the end of the update', () => {
+		const free = brnWithRenamedTrigger([...waiting, entry('four', a, 'lost')], toBrnTriggerId('c'), 'two');
+		expect(holdsOf(brnWithoutTrigger(free, 'four'))).toEqual({ one: 'waits', two: 'holds', three: 'waits' });
 	});
 
 	it('none holds it while another one does, or when one that waits is removed', () => {

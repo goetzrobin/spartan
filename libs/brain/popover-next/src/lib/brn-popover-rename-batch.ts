@@ -20,7 +20,9 @@ export interface BrnEndOfUpdate<Trigger> {
 /**
  * What the popover hears at the end of an update. One element changing its own id is a rename. Many
  * changing at once is a list reusing elements: the popup then stays with its row's id, wherever that id
- * is now. A trigger that has the id again that it had before the owner renamed it has not changed.
+ * is now. If the popup's trigger has the id again that it had before the owner renamed it, the popup
+ * stays with it. A new trigger does not count as a change, so if the owner renamed the popup's trigger,
+ * a new one with that id does not turn its own rename into a list.
  */
 export function brnRenameReport<Trigger>(end: BrnEndOfUpdate<Trigger>): BrnPopoverEvent | null {
 	const { batch, renames, changes, holders, popup } = end;
@@ -30,6 +32,8 @@ export function brnRenameReport<Trigger>(end: BrnEndOfUpdate<Trigger>): BrnPopov
 	const renamed: BrnPopoverEvent = { type: 'trigger-renamed', from: popup.id, to };
 	if (batch.atStart.get(to) === trigger && holders.get(to) === trigger) return renamed;
 	if (!popup.owned) return null;
+	const byOwner = batch.atStart.get(popup.id) !== trigger;
+	if (changes === 1 && byOwner) return renamed;
 	if (holders.has(popup.id)) return { type: 'trigger-recycled', trigger: popup.id, kept: true };
 	return changes === 1 ? renamed : { type: 'trigger-recycled', trigger: popup.id, kept: false };
 }

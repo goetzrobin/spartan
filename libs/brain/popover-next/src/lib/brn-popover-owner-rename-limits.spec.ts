@@ -187,6 +187,44 @@ describe('known limits of two triggers with one id', () => {
 		expect(stateOf(list)).toMatchObject({ kind: 'closed', openRequested: null });
 	});
 
+	it('known limit, worse than main: the popup goes to a trigger that takes the new id between two calls that rename its own there and back', async () => {
+		const list = await named(true);
+		const rename = (from: string, to: string) => {
+			list.buttons[0]?.name(to);
+			list.handle.ownerRenamed((id) => (id === from ? toBrnTriggerId(to) : id));
+		};
+		rename('x-a', 'd');
+		list.buttons[1]?.take('d');
+		rename('d', 'x-a');
+		await settled();
+		expect(holder(list, anchor(list) ?? '')).toBe(list.buttons[1]?.element);
+	});
+
+	it('known limit, worse than main: a closing popup does not follow a trigger that takes back the id it had before an earlier update', async () => {
+		const list = await named(true);
+		list.handle.close();
+		list.buttons[0]?.name('d');
+		list.handle.ownerRenamed((id) => (id === 'x-a' ? toBrnTriggerId('d') : id));
+		await Promise.resolve();
+		await Promise.resolve();
+		list.buttons[0]?.take('x-a');
+		await Promise.resolve();
+		expect(stateOf(list).kind).toBe('closing');
+		expect(anchor(list)).toBe('d');
+	});
+
+	it('known limit, worse than main: with triggerRemoved close, the popup closes when a trigger that took the new id from its own is removed', async () => {
+		const list = await named(true);
+		list.host.removed.set('close');
+		await TestBed.tick();
+		list.buttons[0]?.name('d');
+		list.handle.ownerRenamed((id) => (id === 'x-a' ? toBrnTriggerId('d') : id));
+		list.buttons[1]?.take('d');
+		list.buttons[1]?.remove();
+		expect(list.handle.isOpen()).toBe(false);
+		expect(list.buttons[0]?.id()).toBe('d');
+	});
+
 	it('the popup sits at the trigger that gets the id after the other one was removed, without being its own', async () => {
 		const list = await named(false);
 		press(list, toBrnTriggerId('t'));

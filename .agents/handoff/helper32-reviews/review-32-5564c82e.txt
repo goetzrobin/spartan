@@ -1,0 +1,141 @@
+explicit-state: fail
+
+The verdict comes from one confirmed finding, **B1**: the open variant of review 31's B1. A second one, **B2**, is B only by the letter of your definition. There is no A finding. The hold logic itself is sound.
+
+**Reviewed:** `git diff e5f4a183b 5564c82e2 -- libs/brain/popover-next`, compared with main `a7ea5c2da`. Everything was read with `git show`. Files are in `libs/brain/popover-next/src/lib/`. Short names: "triggers.ts" is `brn-popover-registered-triggers.ts`, "handle.ts" is `brn-popover-handle.ts`, "batch.ts" is `brn-popover-rename-batch.ts`.
+
+**"Ran" means:** the real pure functions of triggers.ts and batch.ts and the real popover model, copied to the scratchpad. They were driven by my own stand-ins for the handle and for main's map. The real `BrnPopoverHandle` was only read. For main, an owner rename was modelled as select does it today: each trigger renames itself, in list order.
+
+**Names:** the owner's name goes from `x` to `y`. A is the trigger the popup was opened from.
+
+## Findings
+
+### B1. The popup jumps to a new trigger when its own trigger takes an id of its own after the owner's rename
+batch.ts:33 (before :34), handle.ts:169-172. Checklist 2. Should fix. Ran, and read the full path.
+
+There is one call, and all ids are unique before and after.
+
+1. The popup is open from A, which has the owner's id `x`.
+2. The owner renames to `y`. A becomes `y`, and the popover hears `trigger-renamed` x→y.
+3. In the same update A takes its own id `p`.
+4. A new trigger N without an id of its own registers as `y`. Steps 3 and 4 can also come the other way round.
+5. At the end, `popup.id` is `y`, `to` is `p`, and `changes` is 1, because a registration does not count. `atStart.get('p')` is not A, so line 31 does not apply. N holds `y`, so line 33 sends `trigger-recycled, kept: true`.
+
+- **Result:** the open popup sits at N and belongs to N.
+- **Main:** the popup id is still `x`, nobody holds `x`, and there is one change. It sends `trigger-renamed` x→p, and the popup stays at A.
+- **Reachable in select:** yes.
+- The root id changes, a trigger's `[id]` goes from unset to a value, and a second trigger without an id appears, all in one pass while the popup is open.
+- The order is the root's `ngOnChanges`, then `BrnSelectTrigger.ngOnChanges` (`brn-select-trigger.ts:128`), then N's `ngOnInit`.
+- **Reachable in combobox:** no. Its trigger does not react to a changed `id`.
+- **Likelihood:** very low.
+- **It contradicts the comment** at batch.ts:21, "One element changing its own id is a rename".
+- **It is pinned as intended.** `brn-popover-rename-batch.spec.ts:75` expects `kept: true` and does not say that main differs. The limits spec has a neighbour (`:200`) with an existing trigger, where main lets the popup go. That is a different case.
+- **Fix:** put this before line 33: `if (changes === 1 && batch.atStart.get(popup.id) !== trigger) return renamed;`. In my copy it removed every such jump where the owner's rename comes first. Two remained where the trigger changes its own id before the call. It added no new category of difference. The unit test at :75 has to be turned round.
+
+### B2. The popup loses its anchor when another trigger takes the owner's OLD id
+batch.ts:34, handle.ts:174. Ran. B only by the letter of your definition.
+
+| Variant | New | Main |
+|---|---|---|
+| Owner x→y, A takes `p` itself, trigger B takes `x` itself | `kept: false`. The popup is open without a trigger or anchor | The popup jumps to B, because B now has the old name |
+| Owner x→y, A is removed, B or a new trigger takes `x` | The same | The same jump |
+
+- **Main is right only by accident.** B is a different trigger that got the old name. Still, main shows the popup, and select's helm content hides it when it has no anchor.
+- **The second variant is already a decision.** `brn-popover-owner-rename.spec.ts:295` pins it ("does not land on the trigger that got the old id when its own is removed").
+- **The first variant has no test.**
+- **Combobox:** when the input is outside the popup, the popup is anchored to the input (`brn-combobox.ts:279-280`), so it should stay visible.
+- **Likelihood:** close to nil. Someone must give a trigger the root's old id explicitly, in the same pass.
+- **Suggestion:** record it as intended with a test for the first variant. I would not block on it alone.
+
+### C findings
+
+| # | Limit | Worse than main? | Likelihood | Confirmed | Test |
+|---|---|---|---|---|---|
+| C1 | **`brnWithoutTrigger` hands out every free id, not only that of the removed trigger** (triggers.ts:135-137). See below. | No, main also ends there. It breaks your rule "after the report if it was the only change". | Very rare, 4 triggers | Ran | No |
+| C2 | **A change that was undone still counts as a change** (handle.ts:250). See below. | No, main does the same. It breaks your last rule. | Very low | Ran | No |
+| C3 | Two calls in one update, and a trigger takes the name in between as its own id (x→y, B takes `y`, y→x). The popup jumps to B. | Yes, main stays at A | Close to nil | Ran | No |
+| C4 | The popup is closing, the owner renamed in an *earlier* update, and A now takes its old id `x` again. The closing popup keeps `y` and has no anchor. | Yes, main keeps A | Very low, only during the exit | Ran | Only the general case (`limits:73`) |
+| C5 | With rule "close": owner x→y, B takes `y` from A and is then removed. The popup closes although A is still there. | Yes, main stays open, but without an anchor | Close to nil | Ran | No |
+| C6 | Of several that wait, the last in the list gets the id, not the one named last (triggers.ts:125-131). | Yes | Very rare, 3 triggers with one id | Read | Order only, not listed as a limit |
+| C7 | If a send throws in `_giveFreeIds` before `_reportRenames` (handle.ts:227), `_batch` is never reset. No later microtask starts, and own renames are never reported again on this handle. Main clears first. | Yes, if it can happen | Very rare. It needs a waiting trigger and a throwing command | Suspected. I found no command that throws there | No |
+| C8 | After H's own rename and until the microtask, the id is not found, so `open(id)` throws. | Yes | Very low | Read | Yes, marked |
+| C9 | A trigger waits on after the close. Removing the holder also drops a pending hover and an unanswered request. | Yes | Rare, ids shared across updates | Read | Yes, all three marked |
+| C10 | An error thrown in a trigger's `ownerRenamed()` | Yes | Very rare | Read | Yes, now marked |
+
+**C1 in detail.** The popup is at H (`t`) and W waits for `t`. H takes `u`, then a trigger Z that had already *lost* its id is removed.
+- Z's removal gives W `t` at once and is not counted as a change.
+- The report then finds `t` held and sends `kept: true`, so the popup goes to W. Without Z, or with Z removed first, it follows H.
+- `trigger-mounted` for W is never sent in this path.
+- **Fix:** hand on only the id that the removed trigger held.
+
+**C2 in detail.** The owner renames T0 x→y and T0 takes `x` back. In the same update the popup's trigger takes a new id. That counts as 2 changes, so the popup loses its trigger, although only one trigger changed. batch.ts:23 applies the "has not changed" rule only to the popup's own trigger.
+
+**Intended, not a finding:** with rule "close", the popup closes when its trigger is removed after the owner's rename. Main leaves it open without an anchor.
+
+## Questions
+
+**1. Is `hold` state outside the model?** Yes.
+- `waits` and `lost` record history. Two lists with the same ids can have different holds, so `hold` cannot be computed. It decides who is found and whether the popover hears `trigger-replaced` or `trigger-removed`.
+- It lives in a writable signal of the handle, not in a model with events. The batch, `_renames` and `_removals` are further state beside it. `_batch` is a new form of main's mutable field.
+- It is not hidden: the type is explicit, the functions are pure, and the spec has a table of hold against change.
+- **Proposed form:** a registry model in a `brnProgram` with `registered`, `renamed`, `owner-renamed`, `removed` and `update-ended`. B1, C1, C2 and C7 all sit on the seam between the list and the batch, which such a model would remove. This is for the owner to decide. I would not block on it alone.
+
+**2. Earlier findings**
+
+| Finding | Status |
+|---|---|
+| 30 B1, second call makes `waits` lost | Fixed, tested (`trigger-hold.spec.ts`, "a second call of the owner") |
+| 30 A1, extra write at the end of an update | Fixed, tested |
+| 30 C1, waits outlives the popup | Later-call half fixed, rest pinned and marked |
+| 30 C2, not found until the microtask | Pinned, marked |
+| 30 C3 / 31 C3, last in the list | Open as a limit (C6) |
+| 30 C4 / 31 C4 | Pinned, marked |
+| 30 C5 / 31 C5, hover and request | Both pinned, marked |
+| 30 C6 / 31 C6 | Pinned, same as main |
+| 30 C7, away from `t` and back | Same as main, no named test |
+| 31 B1, A takes its old id back, others change | Fixed, tested |
+| 31 B1, the same while closing | Fixed within one update, tested. Across updates: C4 |
+| 31 B1, A takes another id and N registers | **Open: B1 above** |
+| 31 A1, removing a `lost` trigger | Fixed for readers of `triggers()`, tested |
+| 31 C1, the owner gives two triggers one id | The loss is fixed, tested. The rank is as documented |
+| 31 C7, error in the loop | Pinned, now marked |
+
+**3. The run.** I ran every sequence of up to 4 changes with 1 or 2 triggers at the start, also split over two updates, and up to 3 changes with 3 triggers. That gave about 2.4 million sequences with a call and unique ids. A further 600,000 random runs of 14 steps included opening and closing in between.
+- **Popup worse than main:** yes, in B1, B2, C3, C4 and C5. The rest of what the comparison flagged has a trigger that registers and then renames itself or is removed within one update, which I consider unrealistic, or comes from my own `newId` renaming explicit ids that begin with the owner's name.
+- **Two holders of one id:** never.
+- **Waiting although nobody holds the id after the end of an update:** never.
+- **A trigger found on main but not in the new code, ids unique:** never. Some triggers with a unique id are found in neither (`lost`, then the taker left).
+- The new code kept the popup at its trigger in tens of thousands of sequences where main did not.
+
+**4. Without `ownerRenamed()`:** no difference in behaviour. About 5.8 million enumerated sequences and 300,000 random ones gave the same events, order and list as main.
+- `atStart` equals `known` then, so batch.ts:31 cannot apply. Nobody waits, so `_giveFreeIds` returns the same array and writes nothing.
+- **`equal`:** it compares ids, triggers and order, so it only hides changes that are none. By reading, removing a `lost` trigger still writes `_registered`. Readers are marked for a check but do not run again. Main writes nothing there. I do not count this as A.
+
+**5. Limits spec**
+- By reading, each test shows what its title says. I did not verify the multi-line trigger and the enter animation in depth.
+- All those marked "worse than main" are worse, and `:200` "different from main" is right. I found no unmarked one that is worse.
+- **Limits without a test there:** B1 (only a unit test that calls it correct), B2 first variant, C1, C2, C3, C4 across updates, C5, C6. C7 as well, if it is real.
+
+**6. Comments that are not fully true**
+- **batch.ts:21**, "One element changing its own id is a rename": not in B1.
+- **batch.ts:23**, "has not changed": only for the popup's own trigger (C2).
+- **triggers.ts:134**, "If the trigger held its id...": other free ids are handed out too, also when the removed trigger held nothing (C1).
+- **triggers.ts:88-89**, "An id that the owner took from its holder goes to ... the first one that had lost it": one that had lost it gets any id nobody holds, also if the holder left by itself or was removed. "Not if the popover remembers it" applies only to those that lost it, not to those that waited.
+- **handle.ts:141-142**, "a new id does not move it to that trigger": not when old and new id are the same. The limits spec pins that (`:190`).
+- The other comments I checked in triggers.ts, batch.ts, handle.ts and `model/brn-popover-moves.ts` are true.
+
+## Checklist
+1. **State outside the model:** `hold` (triggers.ts:10, held at handle.ts:56) and `_batch`. `_renames` and `_removals` were on main.
+2. **Re-derived modes:** `alone` (handle.ts:226) and `changes === 1` (batch.ts:34) work out "one rename" or "a reused list" from two counters. B1, C1 and C2 come from that.
+3. **Untrue events:** in B1, `trigger-recycled` reports a reused list where one trigger renamed itself. `trigger-replaced` is true and is sent only at handle.ts:265.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found in the changed switches. The table spec has entries for `trigger-replaced` under keep, close and follow. I did not compare every row.
+6. **Coordination outside a model:** who holds an id is decided in the handle, as on main.
+7. **Ratchet:** no change in `tools/`. One expectation changed (`brn-popover-owner-rename-batch.spec.ts:442`, null to `t`), and it now matches main.
+
+## Not checked
+- No repo tests, type check, lint, ratchet or browser run.
+- The real handle and Angular's hook order were read, not run. That the popup really disappears in B2 comes from the code and review 31.
+- Four or more triggers, beyond the one sequence in C1.
+- The `suspended`, controlled and `triggerRenamed="close"` settings in my run. I only read those.
+- Real select or combobox behaviour, since nothing calls `ownerRenamed()` yet. B1 assumes the caller sits in the root's `ngOnChanges`, where the rename loop is today.

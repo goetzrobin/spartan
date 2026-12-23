@@ -209,6 +209,34 @@ describe('the trigger of the popup takes its old id back by itself after the own
 	});
 });
 
+it.each(['before', 'after'])(
+	'the popup stays at its trigger that takes an id of its own %s a new one takes the id of the owner',
+	async (when) => {
+		const list = await named('the first');
+		list.buttons[0]?.name('d');
+		list.handle.ownerRenamed((id) => (id === 'x-a' ? toBrnTriggerId('d') : id));
+		if (when === 'before') list.buttons[0]?.take('own');
+		const added = list.add('d');
+		if (when === 'after') list.buttons[0]?.take('own');
+		await settled();
+		expect(list.handle.triggerId()).toBe('own');
+		expect(holder(list, 'own')).toBe(list.buttons[0]?.element);
+		expect(holder(list, 'd')).toBe(added);
+	},
+);
+
+it('differs from main: the popup does not go to another trigger that takes the old id of the owner', async () => {
+	const list = await named('the first');
+	list.buttons[0]?.name('d');
+	list.handle.ownerRenamed((id) => (id === 'x-a' ? toBrnTriggerId('d') : id));
+	list.buttons[0]?.take('own');
+	list.buttons[2]?.take('x-a');
+	await settled();
+	expect(list.handle.triggerId()).toBeNull();
+	expect(holder(list, anchor(list) ?? '')).toBeUndefined();
+	expect(list.handle.isOpen()).toBe(true);
+});
+
 it('the owner gives two triggers one id: when one of them leaves, the other one is found', async () => {
 	const list = await named('neither');
 	const both = () => {

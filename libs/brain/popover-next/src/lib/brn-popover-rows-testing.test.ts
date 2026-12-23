@@ -77,8 +77,14 @@ export class Rows {
 		this.handle.ownerRenamed((id) => toBrnTriggerId(id.replace(new RegExp(`^${before}-`), `${owner}-`)));
 	}
 
-	private _button(first: string) {
-		const shown: { row: string; own: string | null } = { row: first, own: null };
+	/** A new trigger, behind the others. */
+	public add(id: string): HTMLElement {
+		const button = this._button(id, id);
+		return button.element;
+	}
+
+	private _button(first: string, own: string | null = null) {
+		const shown: { row: string; own: string | null } = { row: first, own };
 		const element = document.createElement(this._tag);
 		const id = () => toBrnTriggerId(shown.own ?? this._names.idOf?.(shown.row) ?? `${this._names.owner}-${shown.row}`);
 		const cell = new BrnPopoverTriggerCell({

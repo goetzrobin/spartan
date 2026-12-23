@@ -139,7 +139,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 	 * one whose id changed. Another one whose id changed waits until that one leaves it.
 	 *
 	 * If the trigger of an open popup is gone, the popup keeps the old id when a trigger has the new one,
-	 * so a new id does not move it to that trigger.
+	 * so another id does not move it to that trigger.
 	 *
 	 * The id that the trigger of the popup takes in this call wins over `newId`. If that trigger changed
 	 * its own id and has not registered it yet, the change counts as the owner's.
@@ -223,10 +223,15 @@ export class BrnPopoverHandle<Payload = unknown> {
 		if (this._batch !== null) return;
 		this._batch = { known: before, atStart: before };
 		queueMicrotask(() => {
-			const alone = this._renames.size + this._removals === 1;
-			if (!alone) this._giveFreeIds();
-			this._reportRenames();
-			if (alone) this._giveFreeIds();
+			const batch = this._batch ?? { known: before, atStart: before };
+			const renames = new Map(this._renames);
+			const changes = renames.size + this._removals;
+			this._batch = null;
+			this._renames.clear();
+			this._removals = 0;
+			if (changes !== 1) this._giveFreeIds();
+			this._reportRenames(batch, renames, changes);
+			if (changes === 1) this._giveFreeIds();
 		});
 	}
 
@@ -237,23 +242,16 @@ export class BrnPopoverHandle<Payload = unknown> {
 		this._tellNewHolders(before);
 	}
 
-	private _reportRenames(): void {
-		const batch = this._batch;
+	private _reportRenames(
+		batch: BrnRenameBatch<BrnHandleTrigger<Payload>>,
+		renames: ReadonlyMap<BrnHandleTrigger<Payload>, BrnTriggerId>,
+		changes: number,
+	): void {
 		const target = this.target();
 		const id = target === null ? null : brnPopoverAnchorTrigger(target.api.state());
-		const event =
-			batch === null || id === null
-				? null
-				: brnRenameReport({
-						batch,
-						renames: this._renames,
-						changes: this._renames.size + this._removals,
-						holders: this._triggers(),
-						popup: { id, owned: this._active() !== null },
-					});
-		this._batch = null;
-		this._renames.clear();
-		this._removals = 0;
+		if (id === null) return;
+		const popup = { id, owned: this._active() !== null };
+		const event = brnRenameReport({ batch, renames, changes, holders: this._triggers(), popup });
 		if (event !== null) target?.send(event, null);
 	}
 

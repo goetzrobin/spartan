@@ -3,6 +3,7 @@ import { type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
 
 const a = toBrnTriggerId('a');
 const b = toBrnTriggerId('b');
+const c = toBrnTriggerId('c');
 const d = toBrnTriggerId('d');
 const holding = (...entries: readonly (readonly [BrnTriggerId, string])[]) => new Map(entries);
 
@@ -72,15 +73,15 @@ describe('what the popover hears at the end of an update', () => {
 			{ type: 'trigger-recycled', trigger: a, kept: true },
 		],
 		[
-			'the same after the owner renamed it, if a new trigger has the id the owner gave: the only change is its own',
+			'a rename after the owner renamed it too, if that is the only change, although a new trigger has the id the owner gave',
 			{
 				batch: byOwner,
-				renames: new Map([['one', a]]),
+				renames: new Map([['one', c]]),
 				changes: 1,
-				holders: holding([d, 'three'], [b, 'two']),
+				holders: holding([c, 'one'], [d, 'three'], [b, 'two']),
 				popup: { id: d, owned: true },
 			},
-			{ type: 'trigger-recycled', trigger: d, kept: true },
+			{ type: 'trigger-renamed', from: d, to: c },
 		],
 		[
 			'a rename, if its trigger has the id again that it had before the owner renamed it, although others changed',
