@@ -24,8 +24,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmTraceCollapsibleTrigger {
 	constructor() {
 		classes(
-			() =>
-				'spartan-trace-collapsible-trigger group/trace-collapsible-trigger text-muted-foreground hover:text-foreground has-[[data-status=error]]:text-destructive flex w-fit max-w-full min-w-0 cursor-pointer items-center text-left transition-colors outline-none',
+			'spartan-trace-collapsible-trigger group/trace-collapsible-trigger text-muted-foreground hover:text-foreground has-[[data-status=error]]:text-destructive flex w-fit max-w-full min-w-0 cursor-pointer items-center text-left transition-colors outline-none',
 		);
 	}
 }

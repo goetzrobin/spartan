@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmInputGroupTextarea {
 	constructor() {
-		classes(() => 'spartan-input-group-textarea flex-1 resize-none');
+		classes('spartan-input-group-textarea flex-1 resize-none');
 	}
 }

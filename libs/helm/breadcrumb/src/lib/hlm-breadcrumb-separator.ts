@@ -23,6 +23,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmBreadcrumbSeparator {
 	constructor() {
-		classes(() => 'spartan-breadcrumb-separator [&>ng-icon]:flex');
+		classes('spartan-breadcrumb-separator [&>ng-icon]:flex');
 	}
 }

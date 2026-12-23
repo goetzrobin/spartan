@@ -29,6 +29,6 @@ export class HlmSidebarMenuSkeleton {
 	protected readonly _width = `${Math.floor(Math.random() * 40) + 50}%`;
 
 	constructor() {
-		classes(() => 'spartan-sidebar-menu-skeleton flex items-center');
+		classes('spartan-sidebar-menu-skeleton flex items-center');
 	}
 }

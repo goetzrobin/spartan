@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmEmptyTitle {
 	constructor() {
-		classes(() => 'spartan-empty-title');
+		classes('spartan-empty-title');
 	}
 }

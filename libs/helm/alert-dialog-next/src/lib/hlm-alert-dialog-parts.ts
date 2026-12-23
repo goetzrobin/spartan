@@ -15,7 +15,7 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmAlertDialogHeader {
 	constructor() {
-		classes(() => 'spartan-alert-dialog-header');
+		classes('spartan-alert-dialog-header');
 	}
 }
 
@@ -27,8 +27,7 @@ export class HlmAlertDialogHeader {
 export class HlmAlertDialogFooter {
 	constructor() {
 		classes(
-			() =>
-				'spartan-alert-dialog-footer flex flex-col-reverse gap-2 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end',
+			'spartan-alert-dialog-footer flex flex-col-reverse gap-2 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end',
 		);
 	}
 }
@@ -40,7 +39,7 @@ export class HlmAlertDialogFooter {
 })
 export class HlmAlertDialogMedia {
 	constructor() {
-		classes(() => 'spartan-alert-dialog-media');
+		classes('spartan-alert-dialog-media');
 	}
 }
 
@@ -52,7 +51,7 @@ export class HlmAlertDialogMedia {
 })
 export class HlmAlertDialogTitle {
 	constructor() {
-		classes(() => 'spartan-alert-dialog-title');
+		classes('spartan-alert-dialog-title');
 	}
 }
 
@@ -64,7 +63,7 @@ export class HlmAlertDialogTitle {
 })
 export class HlmAlertDialogDescription {
 	constructor() {
-		classes(() => 'spartan-alert-dialog-description');
+		classes('spartan-alert-dialog-description');
 	}
 }
 

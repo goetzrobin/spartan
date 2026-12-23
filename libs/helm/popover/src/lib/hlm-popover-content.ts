@@ -15,6 +15,6 @@ export class HlmPopoverContent {
 	public state = this._overlayRef.state;
 
 	constructor() {
-		classes(() => 'spartan-popover-content relative flex w-72 flex-col outline-none');
+		classes('spartan-popover-content relative flex w-72 flex-col outline-none');
 	}
 }

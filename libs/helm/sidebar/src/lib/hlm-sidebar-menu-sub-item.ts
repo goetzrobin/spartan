@@ -11,6 +11,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSidebarMenuSubItem {
 	constructor() {
-		classes(() => 'group/menu-sub-item relative');
+		classes('group/menu-sub-item relative');
 	}
 }

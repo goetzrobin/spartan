@@ -20,6 +20,6 @@ export class HlmPaginationEllipsis {
 	public readonly srOnlyText = input<string>('More pages');
 
 	constructor() {
-		classes(() => 'spartan-pagination-ellipsis flex items-center justify-center');
+		classes('spartan-pagination-ellipsis flex items-center justify-center');
 	}
 }

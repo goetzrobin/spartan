@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSelectLabel {
 	constructor() {
-		classes(() => 'spartan-select-label flex');
+		classes('spartan-select-label flex');
 	}
 }

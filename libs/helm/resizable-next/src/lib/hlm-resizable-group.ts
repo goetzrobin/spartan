@@ -29,6 +29,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmResizableGroup {
 	constructor() {
-		classes(() => 'flex h-full w-full data-[orientation=vertical]:flex-col');
+		classes('flex h-full w-full data-[orientation=vertical]:flex-col');
 	}
 }

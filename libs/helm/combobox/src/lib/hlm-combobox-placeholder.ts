@@ -11,8 +11,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmComboboxPlaceholder {
 	constructor() {
 		classes(
-			() =>
-				'spartan-combobox-placeholder flex items-center data-hidden:hidden [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
+			'spartan-combobox-placeholder flex items-center data-hidden:hidden [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
 		);
 	}
 }

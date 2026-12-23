@@ -15,6 +15,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmDropdownMenuItemSubIndicator {
 	constructor() {
-		classes(() => 'ms-auto flex items-center justify-center');
+		classes('ms-auto flex items-center justify-center');
 	}
 }

@@ -25,8 +25,7 @@ export class HlmInputOtpSlot {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-input-otp-slot relative flex items-center justify-center has-[brn-input-otp-slot[data-active="true"]]:z-10',
+			'spartan-input-otp-slot relative flex items-center justify-center has-[brn-input-otp-slot[data-active="true"]]:z-10',
 		);
 	}
 }

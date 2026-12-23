@@ -41,7 +41,7 @@ export class HlmCodeBlockCopyButton {
 	protected readonly _ariaLabel = computed(() => (this._copied() ? this.copiedText() : this.copyText()));
 
 	constructor() {
-		classes(() => 'spartan-code-block-copy-button');
+		classes('spartan-code-block-copy-button');
 
 		effect((onCleanup) => {
 			if (!this._copied()) return;

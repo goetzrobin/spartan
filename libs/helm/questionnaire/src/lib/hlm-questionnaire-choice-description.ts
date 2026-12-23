@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmQuestionnaireChoiceDescription {
 	constructor() {
-		classes(() => 'spartan-questionnaire-choice-description');
+		classes('spartan-questionnaire-choice-description');
 	}
 }

@@ -9,8 +9,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmMessageFooter {
 	constructor() {
 		classes(
-			() =>
-				'spartan-message-footer flex max-w-full min-w-0 items-center group-has-data-[variant=ghost]/message:px-0 group-data-[align=end]/message:justify-end',
+			'spartan-message-footer flex max-w-full min-w-0 items-center group-has-data-[variant=ghost]/message:px-0 group-data-[align=end]/message:justify-end',
 		);
 	}
 }

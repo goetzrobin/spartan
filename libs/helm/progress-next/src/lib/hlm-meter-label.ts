@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmMeterLabel {
 	constructor() {
-		classes(() => 'spartan-progress-label');
+		classes('spartan-progress-label');
 	}
 }

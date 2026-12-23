@@ -14,6 +14,6 @@ export class HlmAvatarImage {
 	public readonly canShow = inject(BrnAvatarImage).canShow;
 
 	constructor() {
-		classes(() => 'spartan-avatar-image aspect-square size-full object-cover');
+		classes('spartan-avatar-image aspect-square size-full object-cover');
 	}
 }

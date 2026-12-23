@@ -9,8 +9,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmAttachmentDescription {
 	constructor() {
 		classes(
-			() =>
-				'spartan-attachment-description group-data-[state=error]/attachment:text-destructive/80 block max-w-full min-w-0',
+			'spartan-attachment-description group-data-[state=error]/attachment:text-destructive/80 block max-w-full min-w-0',
 		);
 	}
 }

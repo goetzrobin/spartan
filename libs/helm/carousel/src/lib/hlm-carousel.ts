@@ -67,7 +67,7 @@ export class HlmCarousel {
 	public readonly slideCount = this._slideCount.asReadonly();
 
 	constructor() {
-		classes(() => 'relative');
+		classes('relative');
 	}
 
 	protected onEmblaEvent(event: EmblaEventType) {

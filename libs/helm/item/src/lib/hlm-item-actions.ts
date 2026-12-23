@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmItemActions {
 	constructor() {
-		classes(() => 'spartan-item-actions flex items-center');
+		classes('spartan-item-actions flex items-center');
 	}
 }

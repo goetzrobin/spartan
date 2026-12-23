@@ -42,9 +42,6 @@ export class HlmHoverCardPortal {}
 })
 export class HlmHoverCardContent {
 	constructor() {
-		classes(() => [
-			'spartan-hover-card-content spartan-hover-card-content-logical z-50 origin-(--transform-origin) outline-hidden',
-			'spartan-hover-card-content block',
-		]);
+		classes("spartan-hover-card-content spartan-hover-card-content-logical z-50 origin-(--transform-origin) outline-hidden spartan-hover-card-content block");
 	}
 }

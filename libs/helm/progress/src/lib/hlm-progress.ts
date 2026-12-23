@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmProgress {
 	constructor() {
-		classes(() => 'spartan-progress relative inline-flex w-full overflow-hidden');
+		classes('spartan-progress relative inline-flex w-full overflow-hidden');
 	}
 }

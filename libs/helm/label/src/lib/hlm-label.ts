@@ -11,8 +11,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmLabel {
 	constructor() {
 		classes(
-			() =>
-				'spartan-label flex items-center select-none group-data-[disabled=true]:pointer-events-none peer-disabled:cursor-not-allowed',
+			'spartan-label flex items-center select-none group-data-[disabled=true]:pointer-events-none peer-disabled:cursor-not-allowed',
 		);
 	}
 }

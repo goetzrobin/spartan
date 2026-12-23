@@ -11,8 +11,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmSelectPlaceholder {
 	constructor() {
 		classes(
-			() =>
-				'spartan-select-placeholder flex items-center data-hidden:hidden [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
+			'spartan-select-placeholder flex items-center data-hidden:hidden [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
 		);
 	}
 }

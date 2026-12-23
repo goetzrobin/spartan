@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmMeterIndicator {
 	constructor() {
-		classes(() => 'spartan-progress-indicator h-full transition-all');
+		classes('spartan-progress-indicator h-full transition-all');
 	}
 }

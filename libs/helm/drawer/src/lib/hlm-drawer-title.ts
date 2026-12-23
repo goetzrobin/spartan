@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmDrawerTitle {
 	constructor() {
-		classes(() => 'spartan-drawer-title');
+		classes('spartan-drawer-title');
 	}
 }

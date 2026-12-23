@@ -15,6 +15,6 @@ export class HlmCard {
 	public readonly size = input<HlmCardConfig['size']>(this._defaultConfig.size);
 
 	constructor() {
-		classes(() => 'spartan-card group/card flex flex-col');
+		classes('spartan-card group/card flex flex-col');
 	}
 }

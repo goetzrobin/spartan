@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmCommandShortcut {
 	constructor() {
-		classes(() => 'spartan-command-shortcut');
+		classes('spartan-command-shortcut');
 	}
 }

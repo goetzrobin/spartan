@@ -31,6 +31,6 @@ export class HlmAspectRatio {
 	});
 
 	constructor() {
-		classes(() => 'relative aspect-(--ratio)');
+		classes('relative aspect-(--ratio)');
 	}
 }

@@ -29,6 +29,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmAutocomplete {
 	constructor() {
-		classes(() => 'block');
+		classes('block');
 	}
 }

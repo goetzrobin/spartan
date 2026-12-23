@@ -9,6 +9,6 @@ export const hlmMuted = 'text-sm text-muted-foreground';
 })
 export class HlmMuted {
 	constructor() {
-		classes(() => hlmMuted);
+		classes(hlmMuted);
 	}
 }

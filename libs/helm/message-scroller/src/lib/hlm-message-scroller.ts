@@ -12,6 +12,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmMessageScroller {
 	constructor() {
-		classes(() => 'group/message-scroller relative flex size-full min-h-0 flex-col overflow-hidden');
+		classes('group/message-scroller relative flex size-full min-h-0 flex-col overflow-hidden');
 	}
 }

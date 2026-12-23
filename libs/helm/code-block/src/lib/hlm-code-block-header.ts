@@ -9,8 +9,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmCodeBlockHeader {
 	constructor() {
 		classes(
-			() =>
-				'spartan-code-block-header flex min-w-0 shrink-0 items-center *:has-[>[data-slot=code-block-title]]:min-w-0',
+			'spartan-code-block-header flex min-w-0 shrink-0 items-center *:has-[>[data-slot=code-block-title]]:min-w-0',
 		);
 	}
 }

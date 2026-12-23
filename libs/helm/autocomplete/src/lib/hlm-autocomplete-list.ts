@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmAutocompleteList {
 	constructor() {
-		classes(() => 'spartan-autocomplete-list overflow-y-auto overscroll-contain');
+		classes('spartan-autocomplete-list overflow-y-auto overscroll-contain');
 	}
 }

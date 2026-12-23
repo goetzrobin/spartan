@@ -9,7 +9,7 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSheetHeader {
 	constructor() {
-		classes(() => 'spartan-sheet-header flex flex-col');
+		classes('spartan-sheet-header flex flex-col');
 	}
 }
 
@@ -20,7 +20,7 @@ export class HlmSheetHeader {
 })
 export class HlmSheetFooter {
 	constructor() {
-		classes(() => 'spartan-sheet-footer mt-auto flex flex-col');
+		classes('spartan-sheet-footer mt-auto flex flex-col');
 	}
 }
 
@@ -32,7 +32,7 @@ export class HlmSheetFooter {
 })
 export class HlmSheetTitle {
 	constructor() {
-		classes(() => 'spartan-sheet-title');
+		classes('spartan-sheet-title');
 	}
 }
 
@@ -44,7 +44,7 @@ export class HlmSheetTitle {
 })
 export class HlmSheetDescription {
 	constructor() {
-		classes(() => 'spartan-sheet-description');
+		classes('spartan-sheet-description');
 	}
 }
 

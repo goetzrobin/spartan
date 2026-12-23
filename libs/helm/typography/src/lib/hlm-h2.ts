@@ -10,6 +10,6 @@ export const hlmH2 =
 })
 export class HlmH2 {
 	constructor() {
-		classes(() => hlmH2);
+		classes(hlmH2);
 	}
 }

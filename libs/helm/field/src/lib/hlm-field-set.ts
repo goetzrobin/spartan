@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmFieldSet {
 	constructor() {
-		classes(() => 'spartan-field-set flex flex-col');
+		classes('spartan-field-set flex flex-col');
 	}
 }

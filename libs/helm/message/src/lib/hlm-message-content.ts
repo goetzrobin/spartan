@@ -9,8 +9,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmMessageContent {
 	constructor() {
 		classes(
-			() =>
-				'spartan-message-content flex w-full min-w-0 flex-col wrap-break-word group-data-[align=end]/message:*:data-slot:self-end',
+			'spartan-message-content flex w-full min-w-0 flex-col wrap-break-word group-data-[align=end]/message:*:data-slot:self-end',
 		);
 	}
 }

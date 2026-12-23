@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmAlertDialogMedia {
 	constructor() {
-		classes(() => 'spartan-alert-dialog-media');
+		classes('spartan-alert-dialog-media');
 	}
 }

@@ -12,6 +12,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmMenubar {
 	constructor() {
-		classes(() => 'spartan-menubar flex items-center');
+		classes('spartan-menubar flex items-center');
 	}
 }

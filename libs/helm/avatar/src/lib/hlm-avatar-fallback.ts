@@ -13,8 +13,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmAvatarFallback {
 	constructor() {
 		classes(
-			() =>
-				'spartan-avatar-fallback flex size-full items-center justify-center text-sm group-data-[size=sm]/avatar:text-xs',
+			'spartan-avatar-fallback flex size-full items-center justify-center text-sm group-data-[size=sm]/avatar:text-xs',
 		);
 	}
 }

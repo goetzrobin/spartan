@@ -12,6 +12,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmCommandSeparator {
 	constructor() {
-		classes(() => 'spartan-command-separator block data-hidden:hidden');
+		classes('spartan-command-separator block data-hidden:hidden');
 	}
 }

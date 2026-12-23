@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmAlertAction {
 	constructor() {
-		classes(() => 'spartan-alert-action');
+		classes('spartan-alert-action');
 	}
 }

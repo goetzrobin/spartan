@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmFieldContent {
 	constructor() {
-		classes(() => 'spartan-field-content group/field-content flex flex-1 flex-col leading-snug');
+		classes('spartan-field-content group/field-content flex flex-1 flex-col leading-snug');
 	}
 }

@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmAttachmentContent {
 	constructor() {
-		classes(() => 'spartan-attachment-content max-w-full group-data-[orientation=vertical]/attachment:px-1');
+		classes('spartan-attachment-content max-w-full group-data-[orientation=vertical]/attachment:px-1');
 	}
 }

@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmItemHeader {
 	constructor() {
-		classes(() => 'spartan-item-header flex basis-full items-center justify-between');
+		classes('spartan-item-header flex basis-full items-center justify-between');
 	}
 }

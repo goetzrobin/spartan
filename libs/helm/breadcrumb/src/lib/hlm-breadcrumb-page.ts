@@ -13,6 +13,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmBreadcrumbPage {
 	constructor() {
-		classes(() => 'spartan-breadcrumb-page');
+		classes('spartan-breadcrumb-page');
 	}
 }

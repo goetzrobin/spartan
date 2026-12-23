@@ -17,6 +17,6 @@ export class HlmProgressIndicator {
 	protected readonly _indeterminate = computed(() => this._progress.status() === 'indeterminate');
 
 	constructor() {
-		classes(() => 'spartan-progress-indicator h-full transition-all');
+		classes('spartan-progress-indicator h-full transition-all');
 	}
 }

@@ -9,6 +9,6 @@ export const hlmLarge = 'text-lg font-semibold';
 })
 export class HlmLarge {
 	constructor() {
-		classes(() => hlmLarge);
+		classes(hlmLarge);
 	}
 }

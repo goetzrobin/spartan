@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSelectGroup {
 	constructor() {
-		classes(() => 'spartan-select-group');
+		classes('spartan-select-group');
 	}
 }

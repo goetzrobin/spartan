@@ -72,6 +72,6 @@ export class HlmInputOtp {
 	protected readonly _inputClass = computed(() => hlm('disabled:cursor-not-allowed', this.inputClass()));
 
 	constructor() {
-		classes(() => 'spartan-input-otp flex items-center has-disabled:opacity-50');
+		classes('spartan-input-otp flex items-center has-disabled:opacity-50');
 	}
 }

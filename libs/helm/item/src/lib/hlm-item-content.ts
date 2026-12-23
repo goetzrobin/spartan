@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmItemContent {
 	constructor() {
-		classes(() => 'spartan-item-content flex flex-1 flex-col [&+[data-slot=item-content]]:flex-none');
+		classes('spartan-item-content flex flex-1 flex-col [&+[data-slot=item-content]]:flex-none');
 	}
 }

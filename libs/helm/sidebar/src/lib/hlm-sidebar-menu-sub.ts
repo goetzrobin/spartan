@@ -11,6 +11,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSidebarMenuSub {
 	constructor() {
-		classes(() => 'spartan-sidebar-menu-sub flex min-w-0 flex-col');
+		classes('spartan-sidebar-menu-sub flex min-w-0 flex-col');
 	}
 }

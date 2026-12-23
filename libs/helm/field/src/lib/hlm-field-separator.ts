@@ -20,6 +20,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmFieldSeparator {
 	constructor() {
-		classes(() => 'spartan-field-separator relative');
+		classes('spartan-field-separator relative');
 	}
 }

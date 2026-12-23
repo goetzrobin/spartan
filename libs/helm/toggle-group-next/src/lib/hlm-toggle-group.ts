@@ -29,8 +29,7 @@ export class HlmToggleGroup {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-toggle-group group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] data-vertical:flex-col data-vertical:items-stretch',
+			'spartan-toggle-group group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] data-vertical:flex-col data-vertical:items-stretch',
 		);
 	}
 }

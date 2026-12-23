@@ -33,7 +33,7 @@ export class HlmNavigationMenu {
 
 	constructor() {
 		classes(
-			() => 'spartan-navigation-menu group/navigation-menu relative flex max-w-max flex-1 items-center justify-center',
+			'spartan-navigation-menu group/navigation-menu relative flex max-w-max flex-1 items-center justify-center',
 		);
 	}
 }
@@ -47,8 +47,7 @@ export class HlmNavigationMenu {
 export class HlmNavigationMenuList {
 	constructor() {
 		classes(
-			() =>
-				'spartan-navigation-menu-list group flex flex-1 list-none items-center justify-center data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch',
+			'spartan-navigation-menu-list group flex flex-1 list-none items-center justify-center data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch',
 		);
 	}
 }
@@ -61,7 +60,7 @@ export class HlmNavigationMenuList {
 })
 export class HlmNavigationMenuItem {
 	constructor() {
-		classes(() => 'relative');
+		classes('relative');
 	}
 }
 
@@ -74,8 +73,7 @@ export class HlmNavigationMenuItem {
 export class HlmNavigationMenuTrigger {
 	constructor() {
 		classes(
-			() =>
-				'spartan-navigation-menu-trigger group/navigation-menu-trigger data-popup-open:bg-muted/50 data-popup-open:hover:bg-muted inline-flex h-9 w-max items-center justify-center outline-none disabled:pointer-events-none',
+			'spartan-navigation-menu-trigger group/navigation-menu-trigger data-popup-open:bg-muted/50 data-popup-open:hover:bg-muted inline-flex h-9 w-max items-center justify-center outline-none disabled:pointer-events-none',
 		);
 	}
 }
@@ -88,7 +86,7 @@ export class HlmNavigationMenuTrigger {
 })
 export class HlmNavigationMenuTriggerIcon {
 	constructor() {
-		classes(() => 'spartan-navigation-menu-trigger-icon');
+		classes('spartan-navigation-menu-trigger-icon');
 	}
 }
 
@@ -154,8 +152,7 @@ export class HlmNavigationMenuPortal {}
 export class HlmNavigationMenuPopup {
 	constructor() {
 		classes(
-			() =>
-				'spartan-navigation-menu-popup relative isolate z-50 block h-(--popup-height) w-(--popup-width) origin-(--transform-origin) overflow-hidden transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-ending-style:duration-150 data-ending-style:ease-[ease]',
+			'spartan-navigation-menu-popup relative isolate z-50 block h-(--popup-height) w-(--popup-width) origin-(--transform-origin) overflow-hidden transition-[opacity,transform,width,height,scale,translate] duration-[0.35s] ease-[cubic-bezier(0.22,1,0.36,1)] data-ending-style:duration-150 data-ending-style:ease-[ease]',
 		);
 	}
 }
@@ -168,6 +165,6 @@ export class HlmNavigationMenuPopup {
 })
 export class HlmNavigationMenuLink {
 	constructor() {
-		classes(() => 'spartan-navigation-menu-link in-data-[slot=navigation-menu-content]:rounded-sm');
+		classes('spartan-navigation-menu-link in-data-[slot=navigation-menu-content]:rounded-sm');
 	}
 }

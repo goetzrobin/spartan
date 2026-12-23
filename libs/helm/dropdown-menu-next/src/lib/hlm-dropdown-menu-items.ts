@@ -34,8 +34,7 @@ export class HlmDropdownMenuItem {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-dropdown-menu-item group/dropdown-menu-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
+			'spartan-dropdown-menu-item group/dropdown-menu-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
 		);
 	}
 }
@@ -60,8 +59,7 @@ export class HlmDropdownMenuCheckboxItem {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-dropdown-menu-checkbox-item group/dropdown-menu-checkbox relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
+			'spartan-dropdown-menu-checkbox-item group/dropdown-menu-checkbox relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
 		);
 	}
 }
@@ -80,8 +78,7 @@ export class HlmDropdownMenuCheckboxItem {
 export class HlmDropdownMenuCheckboxItemIndicator {
 	constructor() {
 		classes(
-			() =>
-				'spartan-dropdown-menu-item-indicator pointer-events-none opacity-0 group-data-checked/dropdown-menu-checkbox:opacity-100',
+			'spartan-dropdown-menu-item-indicator pointer-events-none opacity-0 group-data-checked/dropdown-menu-checkbox:opacity-100',
 		);
 	}
 }
@@ -100,7 +97,7 @@ export class HlmDropdownMenuCheckboxItemIndicator {
 })
 export class HlmDropdownMenuRadioGroup {
 	constructor() {
-		classes(() => 'block');
+		classes('block');
 	}
 }
 
@@ -118,8 +115,7 @@ export class HlmDropdownMenuRadioItem {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-dropdown-menu-radio-item group/dropdown-menu-radio relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
+			'spartan-dropdown-menu-radio-item group/dropdown-menu-radio relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
 		);
 	}
 }
@@ -138,8 +134,7 @@ export class HlmDropdownMenuRadioItem {
 export class HlmDropdownMenuRadioItemIndicator {
 	constructor() {
 		classes(
-			() =>
-				'spartan-dropdown-menu-item-indicator pointer-events-none opacity-0 group-data-checked/dropdown-menu-radio:opacity-100',
+			'spartan-dropdown-menu-item-indicator pointer-events-none opacity-0 group-data-checked/dropdown-menu-radio:opacity-100',
 		);
 	}
 }
@@ -158,10 +153,9 @@ export class HlmDropdownMenuSubTrigger {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-dropdown-menu-item group/dropdown-menu-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
+			'spartan-dropdown-menu-item group/dropdown-menu-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
 		);
-		classes(() => 'data-popup-open:bg-accent data-popup-open:text-accent-foreground');
+		classes('data-popup-open:bg-accent data-popup-open:text-accent-foreground');
 	}
 }
 
@@ -178,6 +172,6 @@ export class HlmDropdownMenuSubTrigger {
 })
 export class HlmDropdownMenuSubTriggerIndicator {
 	constructor() {
-		classes(() => 'ms-auto flex items-center justify-center');
+		classes('ms-auto flex items-center justify-center');
 	}
 }

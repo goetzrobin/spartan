@@ -9,6 +9,6 @@ export const hlmH1 = 'scroll-m-20 text-4xl font-extrabold tracking-tight lg:text
 })
 export class HlmH1 {
 	constructor() {
-		classes(() => hlmH1);
+		classes(hlmH1);
 	}
 }

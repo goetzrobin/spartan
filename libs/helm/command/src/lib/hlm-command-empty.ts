@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmCommandEmpty {
 	constructor() {
-		classes(() => 'spartan-command-empty');
+		classes('spartan-command-empty');
 	}
 }

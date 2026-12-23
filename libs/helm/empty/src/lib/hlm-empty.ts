@@ -9,7 +9,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmEmpty {
 	constructor() {
 		classes(
-			() => 'spartan-empty flex w-full min-w-0 flex-1 flex-col items-center justify-center text-center text-balance',
+			'spartan-empty flex w-full min-w-0 flex-1 flex-col items-center justify-center text-center text-balance',
 		);
 	}
 }

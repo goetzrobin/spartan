@@ -16,6 +16,6 @@ export class HlmDropdownMenuLabel {
 	});
 
 	constructor() {
-		classes(() => 'spartan-dropdown-menu-label block');
+		classes('spartan-dropdown-menu-label block');
 	}
 }

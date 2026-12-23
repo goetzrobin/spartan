@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmComboboxGroup {
 	constructor() {
-		classes(() => 'data-hidden:hidden');
+		classes('data-hidden:hidden');
 	}
 }

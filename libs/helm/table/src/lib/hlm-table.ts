@@ -8,7 +8,7 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmTableContainer {
 	constructor() {
-		classes(() => 'spartan-table-container');
+		classes('spartan-table-container');
 	}
 }
 
@@ -22,7 +22,7 @@ export class HlmTableContainer {
 })
 export class HlmTable {
 	constructor() {
-		classes(() => 'spartan-table');
+		classes('spartan-table');
 	}
 }
 
@@ -37,7 +37,7 @@ export class HlmTable {
 })
 export class HlmTHead {
 	constructor() {
-		classes(() => 'spartan-table-header');
+		classes('spartan-table-header');
 	}
 }
 
@@ -52,7 +52,7 @@ export class HlmTHead {
 })
 export class HlmTBody {
 	constructor() {
-		classes(() => 'spartan-table-body');
+		classes('spartan-table-body');
 	}
 }
 
@@ -67,7 +67,7 @@ export class HlmTBody {
 })
 export class HlmTFoot {
 	constructor() {
-		classes(() => 'spartan-table-footer');
+		classes('spartan-table-footer');
 	}
 }
 
@@ -82,7 +82,7 @@ export class HlmTFoot {
 })
 export class HlmTr {
 	constructor() {
-		classes(() => 'spartan-table-row has-aria-expanded:bg-muted/50');
+		classes('spartan-table-row has-aria-expanded:bg-muted/50');
 	}
 }
 
@@ -97,7 +97,7 @@ export class HlmTr {
 })
 export class HlmTh {
 	constructor() {
-		classes(() => 'spartan-table-head');
+		classes('spartan-table-head');
 	}
 }
 
@@ -112,7 +112,7 @@ export class HlmTh {
 })
 export class HlmTd {
 	constructor() {
-		classes(() => 'spartan-table-cell');
+		classes('spartan-table-cell');
 	}
 }
 
@@ -127,6 +127,6 @@ export class HlmTd {
 })
 export class HlmCaption {
 	constructor() {
-		classes(() => 'spartan-table-caption');
+		classes('spartan-table-caption');
 	}
 }

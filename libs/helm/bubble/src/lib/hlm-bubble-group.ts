@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmBubbleGroup {
 	constructor() {
-		classes(() => 'spartan-bubble-group flex min-w-0 flex-col');
+		classes('spartan-bubble-group flex min-w-0 flex-col');
 	}
 }

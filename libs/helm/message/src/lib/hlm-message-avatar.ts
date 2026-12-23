@@ -9,8 +9,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmMessageAvatar {
 	constructor() {
 		classes(
-			() =>
-				'spartan-message-avatar flex w-fit shrink-0 items-center justify-center self-end overflow-hidden group-has-data-[slot=message-footer]/message:-translate-y-8',
+			'spartan-message-avatar flex w-fit shrink-0 items-center justify-center self-end overflow-hidden group-has-data-[slot=message-footer]/message:-translate-y-8',
 		);
 	}
 }

@@ -34,8 +34,7 @@ export class HlmMenubarItem {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-menubar-item group/menubar-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
+			'spartan-menubar-item group/menubar-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
 		);
 	}
 }
@@ -60,8 +59,7 @@ export class HlmMenubarCheckboxItem {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-menubar-checkbox-item group/menubar-checkbox relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
+			'spartan-menubar-checkbox-item group/menubar-checkbox relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
 		);
 	}
 }
@@ -80,8 +78,7 @@ export class HlmMenubarCheckboxItem {
 export class HlmMenubarCheckboxItemIndicator {
 	constructor() {
 		classes(
-			() =>
-				'spartan-menubar-checkbox-item-indicator pointer-events-none absolute flex items-center justify-center opacity-0 group-data-checked/menubar-checkbox:opacity-100',
+			'spartan-menubar-checkbox-item-indicator pointer-events-none absolute flex items-center justify-center opacity-0 group-data-checked/menubar-checkbox:opacity-100',
 		);
 	}
 }
@@ -100,7 +97,7 @@ export class HlmMenubarCheckboxItemIndicator {
 })
 export class HlmMenubarRadioGroup {
 	constructor() {
-		classes(() => 'block');
+		classes('block');
 	}
 }
 
@@ -118,8 +115,7 @@ export class HlmMenubarRadioItem {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-menubar-radio-item group/menubar-radio relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
+			'spartan-menubar-radio-item group/menubar-radio relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
 		);
 	}
 }
@@ -138,8 +134,7 @@ export class HlmMenubarRadioItem {
 export class HlmMenubarRadioItemIndicator {
 	constructor() {
 		classes(
-			() =>
-				'spartan-menubar-radio-item-indicator pointer-events-none absolute flex items-center justify-center opacity-0 group-data-checked/menubar-radio:opacity-100',
+			'spartan-menubar-radio-item-indicator pointer-events-none absolute flex items-center justify-center opacity-0 group-data-checked/menubar-radio:opacity-100',
 		);
 	}
 }
@@ -158,8 +153,7 @@ export class HlmMenubarSubTrigger {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-menubar-sub-trigger data-popup-open:bg-accent data-popup-open:text-accent-foreground flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
+			'spartan-menubar-sub-trigger data-popup-open:bg-accent data-popup-open:text-accent-foreground flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0',
 		);
 	}
 }
@@ -177,6 +171,6 @@ export class HlmMenubarSubTrigger {
 })
 export class HlmMenubarSubTriggerIndicator {
 	constructor() {
-		classes(() => 'ms-auto flex items-center justify-center');
+		classes('ms-auto flex items-center justify-center');
 	}
 }

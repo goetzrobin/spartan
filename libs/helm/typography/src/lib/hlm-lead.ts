@@ -9,6 +9,6 @@ export const hlmLead = 'text-xl text-muted-foreground';
 })
 export class HlmLead {
 	constructor() {
-		classes(() => hlmLead);
+		classes(hlmLead);
 	}
 }

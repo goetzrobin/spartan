@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmComboboxLabel {
 	constructor() {
-		classes(() => 'spartan-combobox-label');
+		classes('spartan-combobox-label');
 	}
 }

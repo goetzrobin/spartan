@@ -39,6 +39,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmComboboxMultiple {
 	constructor() {
-		classes(() => 'block');
+		classes('block');
 	}
 }

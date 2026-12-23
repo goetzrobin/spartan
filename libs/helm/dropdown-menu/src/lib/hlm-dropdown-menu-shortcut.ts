@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmDropdownMenuShortcut {
 	constructor() {
-		classes(() => 'spartan-dropdown-menu-shortcut');
+		classes('spartan-dropdown-menu-shortcut');
 	}
 }

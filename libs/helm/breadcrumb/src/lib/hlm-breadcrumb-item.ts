@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmBreadcrumbItem {
 	constructor() {
-		classes(() => 'spartan-breadcrumb-item inline-flex items-center');
+		classes('spartan-breadcrumb-item inline-flex items-center');
 	}
 }

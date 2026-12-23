@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmItemTitle {
 	constructor() {
-		classes(() => 'spartan-item-title line-clamp-1 flex w-fit items-center');
+		classes('spartan-item-title line-clamp-1 flex w-fit items-center');
 	}
 }

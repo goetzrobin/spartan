@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmCodeBlockFooter {
 	constructor() {
-		classes(() => 'spartan-code-block-footer flex min-w-0 shrink-0 items-center');
+		classes('spartan-code-block-footer flex min-w-0 shrink-0 items-center');
 	}
 }

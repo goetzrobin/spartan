@@ -12,6 +12,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmNavigationMenuLink {
 	constructor() {
-		classes(() => 'spartan-navigation-menu-link');
+		classes('spartan-navigation-menu-link');
 	}
 }

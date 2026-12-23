@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmCardContent {
 	constructor() {
-		classes(() => 'spartan-card-content');
+		classes('spartan-card-content');
 	}
 }

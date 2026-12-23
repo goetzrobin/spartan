@@ -29,6 +29,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSelectMultiple {
 	constructor() {
-		classes(() => 'block');
+		classes('block');
 	}
 }

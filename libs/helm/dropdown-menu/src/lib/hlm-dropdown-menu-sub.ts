@@ -31,7 +31,7 @@ export class HlmDropdownMenuSub {
 			this._state.set('closed');
 		});
 
-		classes(() => 'spartan-dropdown-menu-sub-content w-auto');
+		classes('spartan-dropdown-menu-sub-content w-auto');
 	}
 
 	private setSideFromTransformOrigin() {

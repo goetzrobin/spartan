@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmAutocompleteEmpty {
 	constructor() {
-		classes(() => 'spartan-autocomplete-empty');
+		classes('spartan-autocomplete-empty');
 	}
 }

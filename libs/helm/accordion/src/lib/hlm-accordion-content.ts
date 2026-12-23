@@ -21,8 +21,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmAccordionContent {
 	constructor() {
 		classes(
-			() =>
-				'spartan-accordion-content transition-all data-[state=closed]:h-0 data-[state=open]:h-(--brn-accordion-content-height)',
+			'spartan-accordion-content transition-all data-[state=closed]:h-0 data-[state=open]:h-(--brn-accordion-content-height)',
 		);
 	}
 }

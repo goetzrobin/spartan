@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSwitchThumb {
 	constructor() {
-		classes(() => 'spartan-switch-thumb pointer-events-none block ring-0 transition-transform');
+		classes('spartan-switch-thumb pointer-events-none block ring-0 transition-transform');
 	}
 }

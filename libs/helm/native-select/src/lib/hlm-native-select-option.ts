@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmNativeSelectOption {
 	constructor() {
-		classes(() => 'bg-[Canvas] text-[CanvasText]');
+		classes('bg-[Canvas] text-[CanvasText]');
 	}
 }

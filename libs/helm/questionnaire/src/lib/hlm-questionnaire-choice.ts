@@ -67,8 +67,7 @@ export class HlmQuestionnaireChoice {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-questionnaire-choice group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start text-start outline-none select-none',
+			'spartan-questionnaire-choice group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start text-start outline-none select-none',
 		);
 	}
 }

@@ -18,6 +18,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmAccordionItem {
 	constructor() {
-		classes(() => 'spartan-accordion-item flex flex-col');
+		classes('spartan-accordion-item flex flex-col');
 	}
 }

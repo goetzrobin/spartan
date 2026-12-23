@@ -12,6 +12,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmTabsContent {
 	constructor() {
-		classes(() => 'flex-1 text-sm outline-none');
+		classes('flex-1 text-sm outline-none');
 	}
 }

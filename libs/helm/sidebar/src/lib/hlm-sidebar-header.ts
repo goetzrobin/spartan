@@ -11,6 +11,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSidebarHeader {
 	constructor() {
-		classes(() => 'spartan-sidebar-header flex flex-col');
+		classes('spartan-sidebar-header flex flex-col');
 	}
 }

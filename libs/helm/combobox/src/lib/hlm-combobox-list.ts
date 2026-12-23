@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmComboboxList {
 	constructor() {
-		classes(() => 'spartan-combobox-list overflow-y-auto overscroll-contain');
+		classes('spartan-combobox-list overflow-y-auto overscroll-contain');
 	}
 }

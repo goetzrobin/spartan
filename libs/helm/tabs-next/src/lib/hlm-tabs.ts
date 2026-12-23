@@ -18,6 +18,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmTabs {
 	constructor() {
-		classes(() => 'group/tabs flex gap-2 data-[orientation=horizontal]:flex-col');
+		classes('group/tabs flex gap-2 data-[orientation=horizontal]:flex-col');
 	}
 }

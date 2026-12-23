@@ -17,6 +17,6 @@ import { provideScrollbarOptions } from 'ngx-scrollbar';
 })
 export class HlmScrollArea {
 	constructor() {
-		classes(() => 'spartan-scroll-area block');
+		classes('spartan-scroll-area block');
 	}
 }

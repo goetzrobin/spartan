@@ -10,8 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmComboboxContent {
 	constructor() {
-		classes(() => [
-			'spartan-combobox-content group/combobox-content relative flex w-(--brn-combobox-width) flex-col p-0',
-		]);
+		classes("spartan-combobox-content group/combobox-content relative flex w-(--brn-combobox-width) flex-col p-0");
 	}
 }

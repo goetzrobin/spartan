@@ -46,10 +46,7 @@ export class HlmDropdownMenuPortal {}
 })
 export class HlmDropdownMenuContent {
 	constructor() {
-		classes(() => [
-			'spartan-dropdown-menu-content spartan-dropdown-menu-content-logical z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden',
-			'spartan-dropdown-menu-content block',
-		]);
+		classes("spartan-dropdown-menu-content spartan-dropdown-menu-content-logical z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden spartan-dropdown-menu-content block");
 	}
 }
 
@@ -66,10 +63,7 @@ export class HlmDropdownMenuContent {
 })
 export class HlmDropdownMenuSubContent {
 	constructor() {
-		classes(() => [
-			'spartan-dropdown-menu-sub-content z-50 block w-auto origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
-			'spartan-dropdown-menu-content-logical',
-		]);
+		classes("spartan-dropdown-menu-sub-content z-50 block w-auto origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none spartan-dropdown-menu-content-logical");
 	}
 }
 
@@ -81,7 +75,7 @@ export class HlmDropdownMenuSubContent {
 })
 export class HlmDropdownMenuGroup {
 	constructor() {
-		classes(() => 'block');
+		classes('block');
 	}
 }
 
@@ -98,7 +92,7 @@ export class HlmDropdownMenuLabel {
 	public readonly inset = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	constructor() {
-		classes(() => 'spartan-dropdown-menu-label block');
+		classes('spartan-dropdown-menu-label block');
 	}
 }
 
@@ -110,7 +104,7 @@ export class HlmDropdownMenuLabel {
 })
 export class HlmDropdownMenuSeparator {
 	constructor() {
-		classes(() => 'spartan-dropdown-menu-separator block');
+		classes('spartan-dropdown-menu-separator block');
 	}
 }
 
@@ -122,6 +116,6 @@ export class HlmDropdownMenuSeparator {
 })
 export class HlmDropdownMenuShortcut {
 	constructor() {
-		classes(() => 'spartan-dropdown-menu-shortcut');
+		classes('spartan-dropdown-menu-shortcut');
 	}
 }

@@ -12,6 +12,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmNavigationMenuItem {
 	constructor() {
-		classes(() => 'relative has-[:focus]:z-10 data-active:z-10');
+		classes('relative has-[:focus]:z-10 data-active:z-10');
 	}
 }

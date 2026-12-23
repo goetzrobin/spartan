@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmKbd {
 	constructor() {
-		classes(() => 'spartan-kbd pointer-events-none inline-flex items-center justify-center select-none');
+		classes('spartan-kbd pointer-events-none inline-flex items-center justify-center select-none');
 	}
 }

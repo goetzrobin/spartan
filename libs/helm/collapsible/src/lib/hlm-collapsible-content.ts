@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmCollapsibleContent {
 	constructor() {
-		classes(() => 'data-[state=closed]:hidden');
+		classes('data-[state=closed]:hidden');
 	}
 }

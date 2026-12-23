@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmAlertDescription {
 	constructor() {
-		classes(() => 'spartan-alert-description [&_a]:hover:text-foreground [&_a]:underline [&_a]:underline-offset-3');
+		classes('spartan-alert-description [&_a]:hover:text-foreground [&_a]:underline [&_a]:underline-offset-3');
 	}
 }

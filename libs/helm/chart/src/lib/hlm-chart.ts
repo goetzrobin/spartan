@@ -23,6 +23,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmChart {
 	constructor() {
-		classes(() => 'spartan-chart text-foreground');
+		classes('spartan-chart text-foreground');
 	}
 }

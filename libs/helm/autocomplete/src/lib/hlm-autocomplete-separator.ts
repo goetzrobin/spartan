@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmAutocompleteSeparator {
 	constructor() {
-		classes(() => 'spartan-autocomplete-separator');
+		classes('spartan-autocomplete-separator');
 	}
 }

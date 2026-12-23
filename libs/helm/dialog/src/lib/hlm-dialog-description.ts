@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmDialogDescription {
 	constructor() {
-		classes(() => 'spartan-dialog-description');
+		classes('spartan-dialog-description');
 	}
 }

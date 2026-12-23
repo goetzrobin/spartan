@@ -15,6 +15,6 @@ export const hlmSeparatorClass =
 })
 export class HlmSeparator {
 	constructor() {
-		classes(() => hlmSeparatorClass);
+		classes(hlmSeparatorClass);
 	}
 }

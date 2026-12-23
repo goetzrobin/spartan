@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmAutocompleteLabel {
 	constructor() {
-		classes(() => 'spartan-autocomplete-label');
+		classes('spartan-autocomplete-label');
 	}
 }

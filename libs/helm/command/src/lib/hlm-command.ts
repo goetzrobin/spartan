@@ -18,6 +18,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmCommand {
 	constructor() {
-		classes(() => 'spartan-command flex size-full flex-col overflow-hidden');
+		classes('spartan-command flex size-full flex-col overflow-hidden');
 	}
 }

@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSkeleton {
 	constructor() {
-		classes(() => 'spartan-skeleton block motion-safe:animate-pulse');
+		classes('spartan-skeleton block motion-safe:animate-pulse');
 	}
 }

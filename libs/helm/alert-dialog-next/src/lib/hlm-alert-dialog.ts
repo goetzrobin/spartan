@@ -54,8 +54,7 @@ export class HlmAlertDialogContent {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-alert-dialog-content group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 outline-none',
+			'spartan-alert-dialog-content group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 outline-none',
 		);
 	}
 }

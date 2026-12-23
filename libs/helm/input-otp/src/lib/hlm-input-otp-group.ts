@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmInputOtpGroup {
 	constructor() {
-		classes(() => 'spartan-input-otp-group flex items-center');
+		classes('spartan-input-otp-group flex items-center');
 	}
 }

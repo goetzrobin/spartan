@@ -9,6 +9,6 @@ export const hlmP = 'leading-7 [&:not(:first-child)]:mt-6';
 })
 export class HlmP {
 	constructor() {
-		classes(() => hlmP);
+		classes(hlmP);
 	}
 }

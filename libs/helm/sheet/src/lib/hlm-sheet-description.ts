@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSheetDescription {
 	constructor() {
-		classes(() => 'spartan-sheet-description');
+		classes('spartan-sheet-description');
 	}
 }

@@ -70,6 +70,6 @@ export class HlmAutocompleteInput {
 	});
 
 	constructor() {
-		classes(() => 'w-auto');
+		classes('w-auto');
 	}
 }

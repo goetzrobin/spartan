@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmQuestionnaireActions {
 	constructor() {
-		classes(() => 'spartan-questionnaire-actions grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center');
+		classes('spartan-questionnaire-actions grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center');
 	}
 }

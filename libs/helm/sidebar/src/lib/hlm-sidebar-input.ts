@@ -13,6 +13,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSidebarInput {
 	constructor() {
-		classes(() => 'spartan-sidebar-input');
+		classes('spartan-sidebar-input');
 	}
 }

@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmPopoverTitle {
 	constructor() {
-		classes(() => 'spartan-popover-title');
+		classes('spartan-popover-title');
 	}
 }

@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmDropdownMenuSeparator {
 	constructor() {
-		classes(() => 'spartan-dropdown-menu-separator block');
+		classes('spartan-dropdown-menu-separator block');
 	}
 }

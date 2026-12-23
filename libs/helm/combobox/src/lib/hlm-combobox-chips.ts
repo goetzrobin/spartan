@@ -22,6 +22,6 @@ export class HlmComboboxChips {
 	);
 
 	constructor() {
-		classes(() => 'spartan-combobox-chips');
+		classes('spartan-combobox-chips');
 	}
 }

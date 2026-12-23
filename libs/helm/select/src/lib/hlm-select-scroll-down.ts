@@ -17,6 +17,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSelectScrollDown {
 	constructor() {
-		classes(() => 'spartan-select-scroll-down-button sticky bottom-0 w-full data-hidden:hidden');
+		classes('spartan-select-scroll-down-button sticky bottom-0 w-full data-hidden:hidden');
 	}
 }

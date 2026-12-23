@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmComboboxChipInput {
 	constructor() {
-		classes(() => 'spartan-combobox-chip-input min-w-16 flex-1 outline-none');
+		classes('spartan-combobox-chip-input min-w-16 flex-1 outline-none');
 	}
 }

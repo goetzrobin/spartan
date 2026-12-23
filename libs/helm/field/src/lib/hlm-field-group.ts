@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmFieldGroup {
 	constructor() {
-		classes(() => 'spartan-field-group group/field-group @container/field-group flex w-full flex-col');
+		classes('spartan-field-group group/field-group @container/field-group flex w-full flex-col');
 	}
 }

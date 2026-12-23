@@ -18,7 +18,7 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmContextMenuTrigger {
 	constructor() {
-		classes(() => 'spartan-context-menu-trigger select-none');
+		classes('spartan-context-menu-trigger select-none');
 	}
 }
 
@@ -50,10 +50,7 @@ export class HlmContextMenuPortal {}
 })
 export class HlmContextMenuContent {
 	constructor() {
-		classes(() => [
-			'spartan-context-menu-content spartan-context-menu-content-logical z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
-			'spartan-context-menu-content block',
-		]);
+		classes("spartan-context-menu-content spartan-context-menu-content-logical z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none spartan-context-menu-content block");
 	}
 }
 
@@ -70,10 +67,7 @@ export class HlmContextMenuContent {
 })
 export class HlmContextMenuSubContent {
 	constructor() {
-		classes(() => [
-			'spartan-context-menu-sub-content z-50 block origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
-			'spartan-context-menu-content-logical',
-		]);
+		classes("spartan-context-menu-sub-content z-50 block origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none spartan-context-menu-content-logical");
 	}
 }
 
@@ -85,7 +79,7 @@ export class HlmContextMenuSubContent {
 })
 export class HlmContextMenuGroup {
 	constructor() {
-		classes(() => 'block');
+		classes('block');
 	}
 }
 
@@ -102,7 +96,7 @@ export class HlmContextMenuLabel {
 	public readonly inset = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	constructor() {
-		classes(() => 'spartan-context-menu-label block');
+		classes('spartan-context-menu-label block');
 	}
 }
 
@@ -114,7 +108,7 @@ export class HlmContextMenuLabel {
 })
 export class HlmContextMenuSeparator {
 	constructor() {
-		classes(() => 'spartan-context-menu-separator block');
+		classes('spartan-context-menu-separator block');
 	}
 }
 
@@ -126,6 +120,6 @@ export class HlmContextMenuSeparator {
 })
 export class HlmContextMenuShortcut {
 	constructor() {
-		classes(() => 'spartan-context-menu-shortcut');
+		classes('spartan-context-menu-shortcut');
 	}
 }

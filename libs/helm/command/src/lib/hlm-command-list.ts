@@ -17,6 +17,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmCommandList {
 	constructor() {
-		classes(() => 'spartan-command-list overflow-x-hidden overflow-y-auto');
+		classes('spartan-command-list overflow-x-hidden overflow-y-auto');
 	}
 }

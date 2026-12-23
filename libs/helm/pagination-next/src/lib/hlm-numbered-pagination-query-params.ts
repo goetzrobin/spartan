@@ -175,7 +175,7 @@ export class HlmNumberedPaginationQueryParams implements OnChanges {
 	protected readonly _track = hlmPaginationTrack;
 
 	constructor() {
-		classes(() => 'flex items-center justify-between gap-2 px-4 py-2');
+		classes('flex items-center justify-between gap-2 px-4 py-2');
 	}
 
 	ngOnChanges(changes: SimpleChanges<HlmNumberedPaginationQueryParams>): void {

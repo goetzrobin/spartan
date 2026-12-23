@@ -13,6 +13,6 @@ export class HlmFieldLegend {
 	public readonly variant = input<'label' | 'legend'>('legend');
 
 	constructor() {
-		classes(() => 'spartan-field-legend');
+		classes('spartan-field-legend');
 	}
 }

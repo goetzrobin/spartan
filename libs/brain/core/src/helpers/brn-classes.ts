@@ -1,454 +1,409 @@
-import { isPlatformBrowser } from '@angular/common';
-import {
-	DestroyRef,
-	effect,
-	ElementRef,
-	ErrorHandler,
-	HostAttributeToken,
-	inject,
-	Injector,
-	NgZone,
-	PLATFORM_ID,
-	runInInjectionContext,
-} from '@angular/core';
+import { computed, DestroyRef, effect, ElementRef, ENVIRONMENT_INITIALIZER, ErrorHandler, HostAttributeToken, inject, Injector, NgZone, Renderer2, RendererFactory2, type Signal, runInInjectionContext } from '@angular/core';
 import type { BrnClassValue } from './brn-class-value';
-import { cssClassesToArray } from './css-classes-to-array';
-
-/** Merges class values into a single class string, resolving Tailwind conflicts (e.g. `hlm`). */
-export type BrnClassMerge = (...inputs: BrnClassValue[]) => string;
-
-export interface BrnClassesOptions {
-	/** The function used to merge the classes, typically `hlm` from `@spartan-ng/helm/utils`. */
-	merge: BrnClassMerge;
-	elementRef?: ElementRef<HTMLElement>;
-	injector?: Injector;
-}
-
-// Global map to track class managers per element
-const elementClassManagers = new WeakMap<HTMLElement, ElementClassManager>();
-// Global mutation observer for all elements
-let globalObserver: MutationObserver | null = null;
-const observedElements = new Set<HTMLElement>();
-// Managers whose suppressed transitions are restored in the next frame, all in one callback
-const pendingTransitionRestores = new Set<ElementClassManager>();
-let transitionRestoreRafId: number | null = null;
-
-interface ClassSource {
-	text: string;
-	order: number;
-}
-
-interface ElementClassManager {
-	element: HTMLElement;
-	/** The merge function of the first source registered on this element */
-	merge: BrnClassMerge;
-	sources: Map<number, ClassSource>;
-	/** The sources by registration order, reset when a source is added or removed */
-	sortedSources: ClassSource[] | null;
-	/** Classes wanted by everything except the sources, in write order; the latest write wins conflicts */
-	baseClasses: Set<string>;
-	/** A classList write is waiting for the batched merge */
-	updateQueued: boolean;
-	errorHandler: ErrorHandler | null;
-	zone: NgZone;
-	nextOrder: number;
-	/** The className as brnClasses last left it (null until the first source runs); a difference is an outside write */
-	writtenClassName: string | null;
-	/** Transitions are suppressed until the first effect writes correct classes */
-	transitionsSuppressed: boolean;
-	/** Original inline transition value to restore after suppression (empty string = none was set) */
-	previousTransition: string;
-	/** Original inline transition priority to preserve !important when restoring */
-	previousTransitionPriority: string;
-}
-
-let sourceCounter = 0;
-const hasClass = /\S/;
 
 /**
- * This function dynamically adds and removes classes for a given element without requiring
- * the a class binding (e.g. `[class]="..."`) which may interfere with other class bindings.
- *
- * 1. This will merge the existing classes on the element with the new classes.
- * 2. It will also remove any classes that were previously added by this function but are no longer present in the new classes.
- * 3. Multiple calls to this function on the same element will be merged efficiently.
- *
- * The classes are merged with `options.merge`, so a customized merge function (e.g. one created
- * with `createCn` from `cn/config`) is respected.
+ * PROTOTYPE "keep": `classes()` stays, the app provider installs the fast path.
+ *  - classes('rounded-xl p-6')  fixed: merged at once in the constructor, no effect
+ *  - classes(() => variants())  can change: always an effect, as today
+ *  - host: { class: 'p-6 ~hlm' } optional third form: merged in the renderer, no constructor work
+ * The provider wraps `RendererFactory2.createRenderer` (public API). Without it, the present code runs.
  */
-export function brnClasses(computed: () => BrnClassValue[] | string, options: BrnClassesOptions) {
-	runInInjectionContext(options.injector ?? inject(Injector), () => {
-		const elementRef = options.elementRef ?? inject(ElementRef);
-		const platformId = inject(PLATFORM_ID);
-		const destroyRef = inject(DestroyRef);
-		const baseClasses = inject(new HostAttributeToken('class'), { optional: true });
+export type BrnClassMerge = (...inputs: BrnClassValue[]) => string;
+type Merge = BrnClassMerge;
+export type Mode = 'patch' | 'wrap' | 'derive';
+export const MARK = ' ~hlm';
+export const flags = { injectRuntime: false, suppressFixed: false, share: true, raw: false, ownCache: true, restoreServer: false, suppressChanging: true };
+export interface BrnClassesOptions { merge: Merge; elementRef?: ElementRef<HTMLElement>; injector?: Injector }
 
-		const element = elementRef.nativeElement;
-
-		// Create unique identifier for this source
-		const sourceId = sourceCounter++;
-
-		// Get or create the class manager for this element
-		let manager = elementClassManagers.get(element);
-
-		if (!manager) {
-			// Initialize base classes from variation (host attribute 'class')
-			const initialBaseClasses = new Set<string>();
-
-			if (baseClasses) {
-				for (const cls of toClassList(baseClasses)) initialBaseClasses.add(cls);
-			}
-
-			manager = {
-				element,
-				merge: options.merge,
-				sources: new Map(),
-				sortedSources: null,
-				baseClasses: initialBaseClasses,
-				updateQueued: false,
-				errorHandler: inject(ErrorHandler, { optional: true }),
-				zone: inject(NgZone),
-				nextOrder: 0,
-				writtenClassName: null,
-				transitionsSuppressed: false,
-				previousTransition: '',
-				previousTransitionPriority: '',
-			};
-			elementClassManagers.set(element, manager);
-			trackClassList(manager);
-
-			// Setup global observer if needed and register this element. Created outside the zone so
-			// class mutations don't trigger app-wide change detection (and loop if CD writes a class).
-			manager.zone.runOutsideAngular(() => {
-				setupGlobalObserver(platformId);
-			});
-			observedElements.add(element);
-
-			// Suppress transitions until the first effect writes correct classes and
-			// the browser has painted them. This prevents CSS transition animations
-			// during hydration when classes change from SSR state to client state.
-			if (isPlatformBrowser(platformId)) {
-				manager.previousTransition = element.style.getPropertyValue('transition');
-				manager.previousTransitionPriority = element.style.getPropertyPriority('transition');
-				element.style.setProperty('transition', 'none', 'important');
-				manager.transitionsSuppressed = true;
-			}
-		}
-
-		// Assign order once at registration time
-		const sourceOrder = manager.nextOrder++;
-
-		const updateClasses = (): void => {
-			// Get the new classes from the computed function, the merge function resolves arrays and objects
-			const value = computed();
-			const text = typeof value === 'string' ? value : options.merge(value);
-
-			// Update this source's classes, keeping the original order
-			const source = manager.sources.get(sourceId);
-			if (source) {
-				source.text = text;
-			} else {
-				manager.sources.set(sourceId, { text, order: sourceOrder });
-				manager.sortedSources = null;
-			}
-
-			// Update the element
-			updateElement(manager);
-
-			// Re-enable transitions after the first effect writes correct classes.
-			// Deferred to next animation frame so the browser paints the class change
-			// with transitions disabled first, then re-enables them.
-			if (!manager.transitionsSuppressed) {
-				return;
-			}
-
-			manager.transitionsSuppressed = false;
-			scheduleTransitionRestore(manager);
-		};
-
-		// Register cleanup with DestroyRef
-		destroyRef.onDestroy(() => {
-			if (pendingTransitionRestores.delete(manager)) {
-				restoreTransitionSuppression(manager);
-			}
-
-			if (manager.transitionsSuppressed) {
-				manager.transitionsSuppressed = false;
-				restoreTransitionSuppression(manager);
-			}
-
-			// Remove this source from the manager
-			manager.sources.delete(sourceId);
-			manager.sortedSources = null;
-
-			// If no more sources, clean up the manager
-			if (manager.sources.size === 0) {
-				cleanupManager(element);
-			} else {
-				// Update element without this source's classes
-				updateElement(manager);
-			}
-		});
-
-		/**
-		 * We need this effect to track changes to the computed classes. Ideally, we would use
-		 * afterRenderEffect here, but that doesn't run in SSR contexts, so we use a standard
-		 * effect which works in both browser and SSR.
-		 */
-		effect(updateClasses);
+interface Rec {
+	el: Element | null; // null: shared by every element with the same fixed sources and static classes
+	merge: Merge;
+	sources: (string | null)[]; // null: the effect has not run yet
+	source: string;
+	base: string;
+	wanted: Set<string> | null;
+	written: string;
+	dirty: boolean;
+	adopted: boolean;
+	shared: Map<string, Rec> | null;
+	ids?: number[];
+}
+const REC = Symbol('spartanClasses');
+/** Classes Angular wrote on an element that has no record yet */
+const RAW = Symbol('angularClasses');
+type Managed = Element & { [REC]?: Rec; [RAW]?: string };
+/** Private use, not whitespace: Angular keeps the text as one class name, so it arrives in one call and in order */
+const SEP = '\uE000';
+let nextId = 0;
+export const fixed = (classes: string) => classes + MARK;
+/** For `host: { '[class]': 'cls()' }`. Ids rise in constructor order, which is the order of `classes()` calls today */
+export function changing(source: () => any): Signal<string> {
+	const id = SEP + ++nextId + SEP;
+	return computed(() => {
+		const value = source();
+		const text = typeof value === 'string' ? value : hostMerge?.(value) ?? value.filter(Boolean).join(' ');
+		// No provider: an ordinary [class], styled but not merged
+		return installed ? id + text.trim().split(/\s+/).join(SEP) : text;
 	});
 }
+function packedSource(el: Managed, name: string, add: boolean): void {
+	const at = name.indexOf(SEP, 1);
+	const id = +name.slice(1, at);
+	const text = name.slice(at + 1).replaceAll(SEP, ' ');
+	let rec = el[REC];
+	if (rec === undefined) {
+		const raw = el[RAW] ?? '';
+		rec = el[REC] = newRec(el, hostMerge, raw, raw);
+		adopt(rec); // only classes of the server or of other code can differ
+		rec.adopted = rec.wanted !== null;
+	} else rec = own(el, rec);
+	const ids = (rec.ids ??= rec.sources.map(() => 0));
+	while (ids.length < rec.sources.length) ids.push(Infinity);
+	let index = ids.indexOf(id);
+	// The new text can arrive before the old one is removed
+	if (!add && (index === -1 || rec.sources[index] !== text)) return;
+	if (index === -1) {
+		index = ids.findIndex((other) => other > id);
+		if (index === -1) index = ids.length;
+		ids.splice(index, 0, id);
+		rec.sources.splice(index, 0, '');
+	}
+	setSource(rec, index, add ? text : '');
+	if (add) write(rec);
+	else if (depth === 0) write(rec);
+	else if (!rec.dirty) {
+		rec.dirty = true;
+		dirty.push(rec);
+	}
+}
+const tokens = (text: string) => text.split(/\s+/).filter(Boolean);
+const CLASS = new HostAttributeToken('class');
+const OPTIONAL = { optional: true } as const;
 
-function scheduleTransitionRestore(manager: ElementClassManager): void {
-	pendingTransitionRestores.add(manager);
-	// Requested from the effect, inside the zone: the callback would trigger a change detection pass
-	transitionRestoreRafId ??= manager.zone.runOutsideAngular(() =>
-		requestAnimationFrame(() => {
-			transitionRestoreRafId = null;
-			for (const pending of pendingTransitionRestores) {
-				restoreTransitionSuppression(pending);
+let errors: ErrorHandler | null = null;
+let zone: NgZone | null = null;
+let installed = false;
+let hostMerge: Merge;
+let depth = 0;
+let dirty: Rec[] = [];
+let observer: MutationObserver | null = null;
+/** Angular's last static class write: the element whose directives are constructed next */
+let lastEl: Element | null = null;
+let lastStatic = '';
+let lastServer = '';
+
+// -- merge cache, dropped when it grows too big (values from a server's many requests)
+const MAX = 2000;
+let size = 0;
+let caches = new WeakMap<Merge, Map<string, Map<string, string>>>();
+const roots = new Map<string, Map<string, Rec>>();
+const statics = new Map<string, Rec | null>();
+function full(): void {
+	if (++size <= MAX) return;
+	size = 0;
+	caches = new WeakMap();
+	roots.clear();
+	statics.clear();
+}
+function merged(merge: Merge, source: string, base: string): string {
+	if (!flags.ownCache) return merge(source, base);
+	let bySource = caches.get(merge);
+	if (bySource === undefined) caches.set(merge, (bySource = new Map()));
+	let byBase = bySource.get(source);
+	if (byBase === undefined) bySource.set(source, (byBase = new Map()));
+	let value = byBase.get(base);
+	if (value === undefined) {
+		byBase.set(base, (value = merge(source, base)));
+		full();
+	}
+	return value;
+}
+const newRec = (el: Element | null, merge: Merge, base: string, written: string): Rec => ({ el, merge, sources: [], source: '', base, wanted: null, written, dirty: false, adopted: false, shared: null });
+function own(el: Managed, rec: Rec): Rec {
+	return rec.el !== null ? rec : (el[REC] = { ...rec, el, sources: rec.sources.slice(), ids: rec.ids?.slice(), shared: null });
+}
+
+// -- element writes
+function adopt(rec: Rec): void {
+	const current = rec.el!.getAttribute('class') ?? '';
+	if (current === rec.written) return;
+	const before = new Set(tokens(rec.written));
+	const now = tokens(current);
+	const wanted = (rec.wanted ??= new Set(tokens(rec.base)));
+	const added = now.filter((name) => !before.has(name));
+	if (before.size > 0 && added.length === now.length) wanted.clear();
+	else for (const name of before) if (!now.includes(name)) wanted.delete(name);
+	for (const name of added) wanted.add(name);
+	rec.written = current;
+}
+function write(rec: Rec): void {
+	rec.dirty = false;
+	adopt(rec);
+	if (rec.adopted) {
+		rec.adopted = false;
+		const base = tokens(rec.base);
+		for (const name of tokens(rec.source)) if (!base.includes(name)) rec.wanted?.delete(name);
+	}
+	let next: string;
+	try {
+		next = merged(rec.merge, rec.source, rec.wanted === null ? rec.base : [...rec.wanted].join(' '));
+	} catch (error) {
+		if (errors === null) throw error;
+		return errors.handleError(error);
+	}
+	if (next === rec.written) return;
+	rec.el!.setAttribute('class', next);
+	rec.written = next;
+}
+
+// -- renderer hook
+function beforeAttribute(el: Managed, name: string, value: string): string {
+	if (name !== 'class') return value;
+	let rec = statics.get(value);
+	if (rec === undefined) {
+		const at = value.lastIndexOf(MARK.trim());
+		rec = null;
+		if (at !== -1) {
+			const fixed = value.slice(0, at).replaceAll(MARK.trim(), '').trim();
+			rec = newRec(null, hostMerge, value.slice(at + MARK.length - 1).trim(), '');
+			rec.sources.push(fixed);
+			rec.source = fixed;
+			rec.written = merged(hostMerge, fixed, rec.base);
+		}
+		statics.set(value, rec);
+		full();
+	}
+	lastEl = el;
+	lastStatic = value;
+	lastServer = el.getAttribute('class') ?? '';
+	if (rec === null) {
+		if (flags.raw) el[RAW] = value;
+		return value;
+	}
+	el[REC] = rec;
+	return rec.written;
+}
+/** Before the native call: an outside write shows as a difference here. */
+function beforeClass(el: Managed): Rec {
+	const rec = own(el, el[REC]!);
+	adopt(rec);
+	return rec;
+}
+function afterClass(rec: Rec, name: string, add: boolean): void {
+	const wanted = (rec.wanted ??= new Set(tokens(rec.base)));
+	wanted.delete(name);
+	if (add) wanted.add(name);
+	rec.written = rec.el!.getAttribute('class') ?? '';
+	if (depth === 0) write(rec);
+	else if (!rec.dirty) {
+		rec.dirty = true;
+		dirty.push(rec);
+	}
+}
+class MergeRenderer extends Renderer2 {
+	override destroyNode: any;
+	constructor(private readonly r: any) {
+		super();
+		this.destroyNode = r.destroyNode;
+	}
+	get data() { return this.r.data; }
+	/** Private: BrowserAnimationBuilder tells animation renderers apart by these fields */
+	get ɵtype() { return this.r.ɵtype; }
+	get engine() { return this.r.engine; }
+	get delegate() { return this.r; }
+	destroy() { this.r.destroy(); }
+	createElement(name: string, ns?: string | null) { return this.r.createElement(name, ns); }
+	createComment(value: string) { return this.r.createComment(value); }
+	createText(value: string) { return this.r.createText(value); }
+	appendChild(p: any, c: any) { this.r.appendChild(p, c); }
+	insertBefore(p: any, c: any, ref: any, move?: boolean) { this.r.insertBefore(p, c, ref, move); }
+	removeChild(p: any, c: any, host?: boolean, animate?: boolean) { this.r.removeChild(p, c, host, animate); }
+	selectRootElement(s: any, keep?: boolean) { return this.r.selectRootElement(s, keep); }
+	parentNode(n: any) { return this.r.parentNode(n); }
+	nextSibling(n: any) { return this.r.nextSibling(n); }
+	setAttribute(el: any, name: string, value: string, ns?: string | null) { this.r.setAttribute(el, name, beforeAttribute(el, name, value), ns); }
+	removeAttribute(el: any, name: string, ns?: string | null) { this.r.removeAttribute(el, name, ns); }
+	addClass(el: any, name: string) {
+		if (name.startsWith(SEP)) return packedSource(el, name, true);
+		const rec = el[REC] === undefined ? null : beforeClass(el);
+		this.r.addClass(el, name);
+		if (rec !== null) afterClass(rec, name, true);
+		else if (flags.raw) el[RAW] = el[RAW] ? el[RAW] + ' ' + name : name;
+	}
+	removeClass(el: any, name: string) {
+		if (name.startsWith(SEP)) return packedSource(el, name, false);
+		const rec = el[REC] === undefined ? null : beforeClass(el);
+		this.r.removeClass(el, name);
+		if (rec !== null) afterClass(rec, name, false);
+		else if (el[RAW] !== undefined) el[RAW] = tokens(el[RAW]).filter((other) => other !== name).join(' ');
+	}
+	setStyle(el: any, s: string, v: any, f?: any) { this.r.setStyle(el, s, v, f); }
+	removeStyle(el: any, s: string, f?: any) { this.r.removeStyle(el, s, f); }
+	setProperty(el: any, n: string, v: any) { this.r.setProperty(el, n, v); }
+	setValue(n: any, v: string) { this.r.setValue(n, v); }
+	listen(t: any, e: string, cb: any, o?: any) { return this.r.listen(t, e, cb, o); }
+}
+const { setAttribute, addClass, removeClass } = MergeRenderer.prototype;
+const derive = (r: Renderer2): Renderer2 => Object.assign(Object.create(r), { r, setAttribute, addClass, removeClass });
+
+const hooked = new WeakSet<object>();
+function install(merge: Merge, factory: RendererFactory2, ngZone: NgZone, handler: ErrorHandler, mode: Mode): void {
+	hostMerge = merge;
+	zone = ngZone;
+	errors = handler;
+	installed = true;
+	if (!hooked.has(factory)) {
+		hooked.add(factory);
+		const { begin, end, createRenderer } = factory;
+		factory.begin = function () {
+			depth++;
+			begin?.call(factory);
+		};
+		factory.end = function () {
+			end?.call(factory);
+			if (depth > 0) depth--;
+			if (depth > 0 || dirty.length === 0) return;
+			const batch = dirty;
+			dirty = [];
+			for (const rec of batch) if (rec.dirty) write(rec);
+		};
+		if (mode === 'patch') {
+			let proto: any = factory.createRenderer(null, null);
+			while (proto.delegate?.addClass) proto = proto.delegate;
+			while (proto && !Object.hasOwn(proto, 'addClass')) proto = Object.getPrototypeOf(proto);
+			if (!hooked.has(proto)) {
+				hooked.add(proto);
+				const { addClass, removeClass, setAttribute } = proto;
+				proto.setAttribute = function (el: any, name: string, value: string, ns?: string) { setAttribute.call(this, el, name, beforeAttribute(el, name, value), ns); };
+				proto.addClass = function (el: any, name: string) { const rec = el[REC] === undefined ? null : beforeClass(el); addClass.call(this, el, name); if (rec !== null) afterClass(rec, name, true); };
+				proto.removeClass = function (el: any, name: string) { const rec = el[REC] === undefined ? null : beforeClass(el); removeClass.call(this, el, name); if (rec !== null) afterClass(rec, name, false); };
 			}
-			pendingTransitionRestores.clear();
+		} else {
+			const wrappers = new WeakMap<Renderer2, Renderer2>();
+			factory.createRenderer = (host: any, type: any) => {
+				const renderer = createRenderer.call(factory, host, type);
+				let wrapper = wrappers.get(renderer);
+				if (wrapper === undefined) wrappers.set(renderer, (wrapper = mode === 'wrap' ? new MergeRenderer(renderer) : derive(renderer)));
+				return wrapper;
+			};
+		}
+	}
+	if (observer === null && typeof MutationObserver !== 'undefined')
+		ngZone.runOutsideAngular(() => {
+			observer = new MutationObserver((records) => {
+				for (const { target } of records) {
+					const rec = (target as Managed)[REC];
+					if (rec !== undefined && (target as Element).getAttribute('class') !== rec.written) write(own(target as Managed, rec));
+				}
+			});
+			observer.observe(document, { attributes: true, attributeFilter: ['class'], subtree: true });
+		});
+}
+export function provideClassMerge(merge: Merge, mode: Mode = 'wrap') {
+	return { provide: ENVIRONMENT_INITIALIZER, multi: true, useValue: () => install(merge, inject(RendererFactory2), inject(NgZone), inject(ErrorHandler), mode) };
+}
+
+// -- transition suppression for changing sources, as in the present code
+const suppressed = new Map<HTMLElement, [string, string]>();
+let scheduled = false;
+function suppress(el: HTMLElement): void {
+	if (!el.style || typeof requestAnimationFrame === 'undefined' || suppressed.has(el)) return;
+	suppressed.set(el, [el.style.getPropertyValue('transition'), el.style.getPropertyPriority('transition')]);
+	el.style.setProperty('transition', 'none', 'important');
+}
+function restore(el: HTMLElement): void {
+	const previous = suppressed.get(el);
+	if (previous === undefined) return;
+	suppressed.delete(el);
+	if (previous[0]) el.style.setProperty('transition', previous[0], previous[1]);
+	else el.style.removeProperty('transition');
+}
+function scheduleRestore(): void {
+	if (scheduled) return;
+	scheduled = true; // before the call: a mocked requestAnimationFrame can call back at once
+	zone!.runOutsideAngular(() =>
+		requestAnimationFrame(() => {
+			scheduled = false;
+			for (const el of [...suppressed.keys()]) {
+				// Its effect has not run yet: that run asks for the next frame. Destroyed before it ran: let go
+				if (el.isConnected && (el as unknown as Managed)[REC]?.sources.includes(null)) continue;
+				restore(el);
+			}
 		}),
 	);
 }
 
-function restoreTransitionSuppression(manager: ElementClassManager): void {
-	const prev = manager.previousTransition;
-	if (prev) {
-		manager.element.style.setProperty('transition', prev, manager.previousTransitionPriority || undefined);
-	} else {
-		manager.element.style.removeProperty('transition');
-	}
+// -- registration
+function setSource(rec: Rec, index: number, text: string): void {
+	rec.sources[index] = text;
+	rec.source = rec.sources.length === 1 ? text : rec.sources.filter(Boolean).join(' ');
 }
 
-// eslint-disable-next-line @typescript-eslint/no-wrapper-object-types
-function setupGlobalObserver(platformId: Object): void {
-	if (!isPlatformBrowser(platformId) || globalObserver) {
-		return;
+export function brnClasses(source: string | (() => any), options: BrnClassesOptions): void {
+	if (options.injector) {
+		const { injector, ...rest } = options;
+		return runInInjectionContext(injector, () => brnClasses(source, rest));
 	}
+	const { merge, elementRef } = options;
+	// LAB ONLY: installs itself, so that the specs need no provider
+	const factory = inject(RendererFactory2);
+	if (!hooked.has(factory)) install(merge, factory, inject(NgZone), inject(ErrorHandler), 'patch');
+	const el = (elementRef ?? inject(ElementRef)).nativeElement as Managed;
+	if (flags.injectRuntime) inject(RendererFactory2);
+	const fixed = typeof source === 'string';
+	let rec = el[REC];
 
-	// Create single global observer that watches the entire document
-	globalObserver = new MutationObserver((mutations) => {
-		for (const mutation of mutations) {
-			if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
-				const element = mutation.target as HTMLElement;
-				const manager = elementClassManagers.get(element);
-
-				// Only process elements we're managing
-				if (manager && observedElements.has(element)) {
-					// Wait for the first source (it adopts the live classes), and skip our own writes:
-					// the callback runs after they're done, so only the written value tells them apart
-					if (manager.writtenClassName === null || element.className === manager.writtenClassName) continue;
-
-					scheduleUpdate(manager);
-				}
+	if (rec === undefined) {
+		const seen = lastEl === el;
+		const base = seen ? lastStatic : ((elementRef ? null : inject(CLASS, OPTIONAL)) ?? '');
+		// Fixed and nothing on the element that we do not know: one record for all equal elements
+		if (flags.share && fixed && !elementRef && (seen || (el.getAttribute('class') ?? '') === base)) {
+			let byBase = roots.get(source);
+			if (byBase === undefined) roots.set(source, (byBase = new Map()));
+			let shared = byBase.get(base);
+			if (shared === undefined || shared.merge !== merge) {
+				shared = newRec(null, merge, base, merged(merge, source, base));
+				shared.sources.push(source);
+				shared.source = source;
+				byBase.set(base, shared);
 			}
+			el[REC] = shared;
+			if (shared.written !== base) el.setAttribute('class', shared.written);
+			if (flags.suppressFixed) suppress(el as any);
+			return;
 		}
-	});
+		rec = el[REC] = newRec(el, merge, base, base);
+		if (!seen) adopt(rec);
+		rec.adopted = rec.wanted !== null;
+		if (flags.restoreServer && !fixed && seen && lastServer !== '') {
+			// Hydration: keep the server's classes until the inputs are known
+			el.setAttribute('class', lastServer);
+			rec.written = lastServer;
+		}
+	} else rec = own(el, rec);
 
-	// Start observing the entire document for class attribute changes
-	globalObserver.observe(document, {
-		attributes: true,
-		attributeFilter: ['class'],
-		subtree: true, // Watch all descendants
-	});
-}
-
-function updateElement(manager: ElementClassManager): void {
-	adoptOutsideWrite(manager);
-	// After adopting: this merge is the one adopting queued
-	manager.updateQueued = false;
-
-	// Get classes from all sources, sorted by registration order (later takes precedence)
-	manager.sortedSources ??= Array.from(manager.sources.values()).sort((a, b) => a.order - b.order);
-
-	// Sources first, then the base classes: the merge lets a later class win, so base classes take precedence
-	const toMerge: string[] = [];
-	for (const source of manager.sortedSources) {
-		if (hasClass.test(source.text)) toMerge.push(source.text);
-	}
-	for (const className of manager.baseClasses) {
-		toMerge.push(className);
-	}
-
-	const classesToApply = toMerge.length > 0 ? manager.merge(toMerge) : '';
-
-	// Apply the classes to the element
-	if (manager.element.className !== classesToApply) {
-		manager.element.className = classesToApply;
-	}
-	manager.writtenClassName = manager.element.className;
-}
-
-/**
- * writtenClassName is the class list as brnClasses last left it, so any difference is a className or
- * class attribute write from outside. Those replace the whole list: the wanted classes become the live
- * ones (minus what the sources put there), and a class the merge had dropped is forgotten.
- * Before the first source runs, writtenClassName is null and the live classes (including SSR) are adopted.
- */
-function adoptOutsideWrite(manager: ElementClassManager): void {
-	if (manager.sources.size === 0) return;
-	const current = manager.element.className;
-	if (current === manager.writtenClassName) return;
-
-	// What the sources put on the element; a class that is also wanted (static or tracked) stays wanted
-	const sourceOutput =
-		manager.writtenClassName === null
-			? [...manager.sources.values()].flatMap((source) => toClassList(source.text))
-			: toClassList(manager.writtenClassName);
-	const fromSources = new Set(sourceOutput.filter((className) => !manager.baseClasses.has(className)));
-
-	manager.baseClasses.clear();
-	for (const className of toClassList(current)) {
-		if (!fromSources.has(className)) manager.baseClasses.add(className);
-	}
-	manager.writtenClassName = current;
-	// The observer now sees nothing new, so merge from here even if the write that got us here throws
-	scheduleUpdate(manager);
-}
-
-const trackedMethods = ['add', 'remove', 'toggle', 'replace'] as const;
-
-/**
- * Angular applies `[class]` and `[class.x]` through `classList`. Recording those writes keeps every wanted
- * class, including one the merge currently drops, so it comes back once the class it lost to is removed.
- * The DOM can't tell us that: removing a class that isn't on the element changes nothing there.
- */
-function trackClassList(manager: ElementClassManager): void {
-	const list = manager.element.classList;
-	if (!list) return;
-	const native = { add: list.add, remove: list.remove, replace: list.replace };
-	const wanted = manager.baseClasses;
-
-	// Write to the DOM right away so the classList answers like the native one; only the merge is batched
-	const write = (apply: () => void, nativeWrite: () => void) => {
-		adoptOutsideWrite(manager);
-		// Native first: it rejects invalid tokens ('', 'a b') before anything lands in the wanted set
-		nativeWrite();
-		apply();
-		// Before the first source runs the wanted set is still kept: it decides which source classes stay wanted
-		if (manager.writtenClassName === null) return;
-		manager.writtenClassName = manager.element.className;
-		scheduleUpdate(manager);
-	};
-
-	const add = (...tokens: string[]) => {
-		write(
-			() => {
-				for (const token of tokens) (wanted.delete(token), wanted.add(token));
-			},
-			() => {
-				native.add.apply(list, tokens);
-			},
-		);
-	};
-	const remove = (...tokens: string[]) => {
-		write(
-			() => {
-				for (const token of tokens) wanted.delete(token);
-			},
-			() => {
-				native.remove.apply(list, tokens);
-			},
-		);
-	};
-	const toggle = (token: string, force?: boolean) => {
-		const on = force ?? !list.contains(token);
-		if (on) add(token);
-		else remove(token);
-		return on;
-	};
-	// One native call, so both tokens are validated before anything changes
-	const replace = (oldToken: string, newToken: string) => {
-		let replaced = false;
-		write(
-			() => {
-				if (!replaced) return;
-				wanted.delete(oldToken);
-				wanted.delete(newToken);
-				wanted.add(newToken);
-			},
-			() => (replaced = native.replace.call(list, oldToken, newToken)),
-		);
-		return replaced;
-	};
-
-	// Domino (SSR) declares these read-only on the prototype, so assigning them would throw
-	const overrides = { add, remove, toggle, replace };
-	for (const method of trackedMethods) {
-		Object.defineProperty(list, method, { value: overrides[method], configurable: true, writable: true });
-	}
-}
-
-/**
- * Angular writes each class binding separately, so merging per write would run the merge once per binding.
- * One merge per element per tick still lands before paint, and keeps a throwing merge out of Angular's renderer.
- */
-function scheduleUpdate(manager: ElementClassManager): void {
-	if (manager.updateQueued) return;
-	manager.updateQueued = true;
-
-	// Tracked writes come from the renderer inside the zone; a microtask queued there would make zone.js
-	// fire onMicrotaskEmpty again and run a second change detection pass for every class binding change
-	manager.zone.runOutsideAngular(() => {
-		queueMicrotask(() => {
-			// A source update or cleanup in between already handled it
-			if (!manager.updateQueued || elementClassManagers.get(manager.element) !== manager) return;
-
-			updateElementOutsideAngular(manager);
+	const index = rec.sources.length;
+	if (fixed) {
+		rec.sources.push(source);
+		setSource(rec, index, source);
+		if (!rec.sources.includes(null)) write(rec);
+	} else {
+		rec.sources.push(null);
+		if (flags.suppressChanging) suppress(el as any);
+		const mine = rec;
+		effect(() => {
+			const value = source();
+			setSource(mine, index, typeof value === 'string' ? value : merge(value));
+			write(mine);
+			if (suppressed.has(el as any)) scheduleRestore();
 		});
-	});
-}
-
-/** For batched updates (tracked writes and the observer), where nothing in Angular would catch a throwing merge */
-function updateElementOutsideAngular(manager: ElementClassManager): void {
-	try {
-		updateElement(manager);
-	} catch (error) {
-		if (!manager.errorHandler) throw error;
-		manager.errorHandler.handleError(error);
 	}
+	if (elementRef)
+		inject(DestroyRef).onDestroy(() => {
+			restore(el as any);
+			setSource(rec, index, '');
+			write(rec);
+			if (rec.sources.every((other) => other === '')) delete el[REC];
+		});
 }
 
-function untrackClassList(element: HTMLElement): void {
-	// The overrides are own properties, deleting them restores the native DOMTokenList methods
-	for (const method of trackedMethods) delete (element.classList as Partial<DOMTokenList>)[method];
-}
-
-function cleanupManager(element: HTMLElement): void {
-	// Remove from global tracking
-	observedElements.delete(element);
-	elementClassManagers.delete(element);
-	untrackClassList(element);
-
-	// If no more elements being tracked, cleanup global observer
-	if (observedElements.size !== 0 || !globalObserver) {
-		return;
-	}
-
-	globalObserver.disconnect();
-	globalObserver = null;
-}
-
-// Cache for parsed class lists to avoid repeated string operations
-const classListCache = new Map<string, string[]>();
-
-function toClassList(className: string): string[] {
-	// Use the cache to avoid repeated parsing
-	const cached = classListCache.get(className);
-	if (cached) {
-		return cached;
-	}
-
-	const result = cssClassesToArray(className);
-
-	// Cache results, but limit cache size to prevent memory growth: start over once it is full, so the
-	// class strings in use now are cached rather than the first ones ever seen
-	if (classListCache.size >= 1000) {
-		classListCache.clear();
-	}
-	classListCache.set(className, result);
-
-	return result;
-}

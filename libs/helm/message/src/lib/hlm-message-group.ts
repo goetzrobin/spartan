@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmMessageGroup {
 	constructor() {
-		classes(() => 'spartan-message-group flex min-w-0 flex-col');
+		classes('spartan-message-group flex min-w-0 flex-col');
 	}
 }

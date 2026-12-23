@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSidebarInset {
 	constructor() {
-		classes(() => 'spartan-sidebar-inset relative flex w-full flex-1 flex-col');
+		classes('spartan-sidebar-inset relative flex w-full flex-1 flex-col');
 	}
 }

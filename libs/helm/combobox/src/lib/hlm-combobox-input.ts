@@ -83,6 +83,6 @@ export class HlmComboboxInput {
 	});
 
 	constructor() {
-		classes(() => 'w-auto');
+		classes('w-auto');
 	}
 }

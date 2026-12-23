@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmTraceTitle {
 	constructor() {
-		classes(() => 'spartan-trace-title motion-reduce:shimmer-none min-w-0 truncate');
+		classes('spartan-trace-title motion-reduce:shimmer-none min-w-0 truncate');
 	}
 }

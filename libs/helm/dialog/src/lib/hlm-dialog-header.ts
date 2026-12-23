@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmDialogHeader {
 	constructor() {
-		classes(() => 'spartan-dialog-header flex flex-col');
+		classes('spartan-dialog-header flex flex-col');
 	}
 }

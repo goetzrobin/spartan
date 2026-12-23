@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmDropdownMenuGroup {
 	constructor() {
-		classes(() => 'block');
+		classes('block');
 	}
 }

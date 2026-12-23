@@ -12,8 +12,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmSidebarMenuBadge {
 	constructor() {
 		classes(
-			() =>
-				'spartan-sidebar-menu-badge flex items-center justify-center tabular-nums select-none group-data-[collapsible=icon]:hidden',
+			'spartan-sidebar-menu-badge flex items-center justify-center tabular-nums select-none group-data-[collapsible=icon]:hidden',
 		);
 	}
 }

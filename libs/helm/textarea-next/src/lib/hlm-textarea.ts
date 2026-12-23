@@ -18,8 +18,7 @@ export class HlmTextarea {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-textarea placeholder:text-muted-foreground flex field-sizing-content min-h-16 w-full outline-none disabled:cursor-not-allowed disabled:opacity-50',
+			'spartan-textarea placeholder:text-muted-foreground flex field-sizing-content min-h-16 w-full outline-none disabled:cursor-not-allowed disabled:opacity-50',
 		);
 	}
 }

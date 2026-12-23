@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmCardFooter {
 	constructor() {
-		classes(() => 'spartan-card-footer flex items-center');
+		classes('spartan-card-footer flex items-center');
 	}
 }

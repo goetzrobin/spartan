@@ -22,8 +22,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmAccordionContent {
 	constructor() {
 		classes(
-			() =>
-				'spartan-accordion-content data-open:animate-accordion-down data-closed:animate-accordion-up overflow-hidden',
+			'spartan-accordion-content data-open:animate-accordion-down data-closed:animate-accordion-up overflow-hidden',
 		);
 	}
 }

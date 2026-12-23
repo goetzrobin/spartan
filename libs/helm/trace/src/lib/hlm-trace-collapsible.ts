@@ -16,6 +16,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmTraceCollapsible {
 	constructor() {
-		classes(() => 'spartan-trace-collapsible flex w-full min-w-0 flex-col');
+		classes('spartan-trace-collapsible flex w-full min-w-0 flex-col');
 	}
 }

@@ -23,6 +23,6 @@ export class HlmBreadcrumbEllipsis {
 	public readonly srOnlyText = input<string>('More');
 
 	constructor() {
-		classes(() => 'spartan-breadcrumb-ellipsis flex items-center justify-center');
+		classes('spartan-breadcrumb-ellipsis flex items-center justify-center');
 	}
 }

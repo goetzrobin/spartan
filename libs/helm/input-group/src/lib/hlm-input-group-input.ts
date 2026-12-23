@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmInputGroupInput {
 	constructor() {
-		classes(() => `spartan-input-group-input flex-1`);
+		classes(`spartan-input-group-input flex-1`);
 	}
 }

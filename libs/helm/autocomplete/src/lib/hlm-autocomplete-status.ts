@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmAutocompleteStatus {
 	constructor() {
-		classes(() => 'spartan-autocomplete-status flex w-full items-center justify-center text-center');
+		classes('spartan-autocomplete-status flex w-full items-center justify-center text-center');
 	}
 }

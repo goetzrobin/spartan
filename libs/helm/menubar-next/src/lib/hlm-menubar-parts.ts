@@ -19,8 +19,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmMenubarTrigger {
 	constructor() {
 		classes(
-			() =>
-				'spartan-menubar-trigger focus-visible:bg-muted flex items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50',
+			'spartan-menubar-trigger focus-visible:bg-muted flex items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50',
 		);
 	}
 }
@@ -53,10 +52,7 @@ export class HlmMenubarPortal {}
 })
 export class HlmMenubarContent {
 	constructor() {
-		classes(() => [
-			'spartan-menubar-content z-50 block max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden',
-			'spartan-menubar-content-logical',
-		]);
+		classes("spartan-menubar-content z-50 block max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden spartan-menubar-content-logical");
 	}
 }
 
@@ -73,10 +69,7 @@ export class HlmMenubarContent {
 })
 export class HlmMenubarSubContent {
 	constructor() {
-		classes(() => [
-			'spartan-menubar-sub-content z-50 block w-auto origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
-			'spartan-menubar-content-logical',
-		]);
+		classes("spartan-menubar-sub-content z-50 block w-auto origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none spartan-menubar-content-logical");
 	}
 }
 
@@ -88,7 +81,7 @@ export class HlmMenubarSubContent {
 })
 export class HlmMenubarGroup {
 	constructor() {
-		classes(() => 'block');
+		classes('block');
 	}
 }
 
@@ -105,7 +98,7 @@ export class HlmMenubarLabel {
 	public readonly inset = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	constructor() {
-		classes(() => 'spartan-menubar-label block');
+		classes('spartan-menubar-label block');
 	}
 }
 
@@ -117,7 +110,7 @@ export class HlmMenubarLabel {
 })
 export class HlmMenubarSeparator {
 	constructor() {
-		classes(() => 'spartan-menubar-separator -mx-1 my-1 block h-px');
+		classes('spartan-menubar-separator -mx-1 my-1 block h-px');
 	}
 }
 
@@ -129,6 +122,6 @@ export class HlmMenubarSeparator {
 })
 export class HlmMenubarShortcut {
 	constructor() {
-		classes(() => 'spartan-menubar-shortcut ms-auto');
+		classes('spartan-menubar-shortcut ms-auto');
 	}
 }

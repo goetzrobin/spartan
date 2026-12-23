@@ -11,6 +11,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmSidebarGroup {
 	constructor() {
-		classes(() => 'spartan-sidebar-group relative flex w-full min-w-0 flex-col');
+		classes('spartan-sidebar-group relative flex w-full min-w-0 flex-col');
 	}
 }

@@ -12,6 +12,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmQuestionnaireChoices {
 	constructor() {
-		classes(() => 'spartan-questionnaire-choices group/questionnaire-choices grid min-w-0');
+		classes('spartan-questionnaire-choices group/questionnaire-choices grid min-w-0');
 	}
 }

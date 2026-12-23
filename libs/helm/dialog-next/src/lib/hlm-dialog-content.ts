@@ -31,7 +31,7 @@ export class HlmDialogContent {
 
 	constructor() {
 		classes(
-			() => 'spartan-dialog-content fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 outline-none',
+			'spartan-dialog-content fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 outline-none',
 		);
 	}
 }

@@ -32,6 +32,6 @@ export class HlmBreadcrumbLink {
 	public readonly link = input<RouterLink['routerLink']>();
 
 	constructor() {
-		classes(() => 'spartan-breadcrumb-link');
+		classes('spartan-breadcrumb-link');
 	}
 }

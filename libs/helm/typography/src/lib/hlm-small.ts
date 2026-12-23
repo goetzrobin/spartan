@@ -9,6 +9,6 @@ export const hlmSmall = 'text-sm font-medium leading-none';
 })
 export class HlmSmall {
 	constructor() {
-		classes(() => hlmSmall);
+		classes(hlmSmall);
 	}
 }

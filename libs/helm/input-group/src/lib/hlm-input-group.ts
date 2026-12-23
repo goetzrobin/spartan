@@ -12,8 +12,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmInputGroup {
 	constructor() {
 		classes(
-			() =>
-				'group/input-group spartan-input-group relative flex w-full min-w-0 items-center outline-none has-[>textarea]:h-auto',
+			'group/input-group spartan-input-group relative flex w-full min-w-0 items-center outline-none has-[>textarea]:h-auto',
 		);
 	}
 }

@@ -26,6 +26,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmProgress {
 	constructor() {
-		classes(() => 'spartan-progress-root flex flex-wrap gap-3');
+		classes('spartan-progress-root flex flex-wrap gap-3');
 	}
 }

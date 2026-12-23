@@ -169,8 +169,7 @@ export class HlmCalendar<T> {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-calendar group/calendar bg-background block in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent',
+			'spartan-calendar group/calendar bg-background block in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent',
 		);
 	}
 }

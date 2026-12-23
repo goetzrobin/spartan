@@ -10,6 +10,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmProgressTrack {
 	constructor() {
-		classes(() => 'spartan-progress-track relative flex w-full items-center overflow-x-hidden');
+		classes('spartan-progress-track relative flex w-full items-center overflow-x-hidden');
 	}
 }

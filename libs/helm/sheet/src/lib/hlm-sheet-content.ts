@@ -41,13 +41,6 @@ export class HlmSheetContent {
 	public readonly closeLabel = input<string>('Close');
 
 	constructor() {
-		classes(() => [
-			'spartan-sheet-content',
-			'data-open:animate-in data-closed:animate-out',
-			'data-[side=top]:data-closed:slide-out-to-top data-[side=top]:data-open:slide-in-from-top',
-			'data-[side=bottom]:data-closed:slide-out-to-bottom data-[side=bottom]:data-open:slide-in-from-bottom',
-			'data-[side=left]:data-closed:slide-out-to-left data-[side=left]:data-open:slide-in-from-left',
-			'data-[side=right]:data-closed:slide-out-to-right data-[side=right]:data-open:slide-in-from-right',
-		]);
+		classes("spartan-sheet-content data-open:animate-in data-closed:animate-out data-[side=top]:data-closed:slide-out-to-top data-[side=top]:data-open:slide-in-from-top data-[side=bottom]:data-closed:slide-out-to-bottom data-[side=bottom]:data-open:slide-in-from-bottom data-[side=left]:data-closed:slide-out-to-left data-[side=left]:data-open:slide-in-from-left data-[side=right]:data-closed:slide-out-to-right data-[side=right]:data-open:slide-in-from-right");
 	}
 }

@@ -17,6 +17,6 @@ export class HlmMessage {
 	public readonly align = input<MessageAlign>('start');
 
 	constructor() {
-		classes(() => 'spartan-message group/message relative flex w-full min-w-0 data-[align=end]:flex-row-reverse');
+		classes('spartan-message group/message relative flex w-full min-w-0 data-[align=end]:flex-row-reverse');
 	}
 }

@@ -35,6 +35,6 @@ export class HlmCommandInput {
 	public readonly placeholder = input<string>('');
 
 	constructor() {
-		classes(() => 'spartan-command-input-wrapper');
+		classes('spartan-command-input-wrapper');
 	}
 }

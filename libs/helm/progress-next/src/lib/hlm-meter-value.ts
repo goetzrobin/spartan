@@ -14,6 +14,6 @@ export class HlmMeterValue {
 	public readonly text = inject(BrnMeterValueHost).text;
 
 	constructor() {
-		classes(() => 'spartan-progress-value');
+		classes('spartan-progress-value');
 	}
 }

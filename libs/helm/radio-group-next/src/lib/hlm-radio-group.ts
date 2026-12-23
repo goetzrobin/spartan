@@ -17,6 +17,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmRadioGroup {
 	constructor() {
-		classes(() => 'spartan-radio-group w-full');
+		classes('spartan-radio-group w-full');
 	}
 }

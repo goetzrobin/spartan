@@ -121,7 +121,7 @@ export class HlmNativeSelect implements ControlValueAccessor {
 	protected readonly _spartanInvalid = computed(() => this.forceInvalid() || this._fieldControl?.spartanInvalid());
 
 	constructor() {
-		classes(() => 'spartan-native-select-wrapper group/native-select relative w-fit has-[select:disabled]:opacity-50');
+		classes('spartan-native-select-wrapper group/native-select relative w-fit has-[select:disabled]:opacity-50');
 	}
 
 	protected _valueChanged(event: Event): void {

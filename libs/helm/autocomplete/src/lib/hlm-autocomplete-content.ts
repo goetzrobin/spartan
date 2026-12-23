@@ -10,7 +10,7 @@ import { classes } from '@spartan-ng/helm/utils';
 export class HlmAutocompleteContent {
 	constructor() {
 		classes(
-			() => 'group/autocomplete-content spartan-autocomplete-content flex w-(--brn-autocomplete-width) flex-col p-0',
+			'group/autocomplete-content spartan-autocomplete-content flex w-(--brn-autocomplete-width) flex-col p-0',
 		);
 	}
 }

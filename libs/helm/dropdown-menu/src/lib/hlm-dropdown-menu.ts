@@ -29,8 +29,7 @@ export class HlmDropdownMenu {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-dropdown-menu-content my-[--spacing(var(--side-offset))] overflow-x-hidden overflow-y-auto outline-none',
+			'spartan-dropdown-menu-content my-[--spacing(var(--side-offset))] overflow-x-hidden overflow-y-auto outline-none',
 		);
 
 		this.setSideFromTransformOrigin();

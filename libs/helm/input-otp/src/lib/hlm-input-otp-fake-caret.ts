@@ -11,6 +11,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmInputOtpFakeCaret {
 	constructor() {
-		classes(() => 'spartan-input-otp-caret pointer-events-none absolute inset-0 flex items-center justify-center');
+		classes('spartan-input-otp-caret pointer-events-none absolute inset-0 flex items-center justify-center');
 	}
 }

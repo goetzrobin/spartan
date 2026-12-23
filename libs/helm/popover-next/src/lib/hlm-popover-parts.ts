@@ -9,7 +9,7 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmPopoverHeader {
 	constructor() {
-		classes(() => 'spartan-popover-header');
+		classes('spartan-popover-header');
 	}
 }
 
@@ -21,7 +21,7 @@ export class HlmPopoverHeader {
 })
 export class HlmPopoverTitle {
 	constructor() {
-		classes(() => 'spartan-popover-title');
+		classes('spartan-popover-title');
 	}
 }
 
@@ -33,7 +33,7 @@ export class HlmPopoverTitle {
 })
 export class HlmPopoverDescription {
 	constructor() {
-		classes(() => 'spartan-popover-description');
+		classes('spartan-popover-description');
 	}
 }
 

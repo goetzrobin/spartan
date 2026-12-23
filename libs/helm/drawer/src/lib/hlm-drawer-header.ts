@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmDrawerHeader {
 	constructor() {
-		classes(() => 'spartan-drawer-header flex flex-col');
+		classes('spartan-drawer-header flex flex-col');
 	}
 }

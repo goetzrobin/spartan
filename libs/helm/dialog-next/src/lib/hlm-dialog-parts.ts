@@ -9,7 +9,7 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmDialogHeader {
 	constructor() {
-		classes(() => 'spartan-dialog-header flex flex-col');
+		classes('spartan-dialog-header flex flex-col');
 	}
 }
 
@@ -20,7 +20,7 @@ export class HlmDialogHeader {
 })
 export class HlmDialogFooter {
 	constructor() {
-		classes(() => 'spartan-dialog-footer flex flex-col-reverse gap-2 sm:flex-row sm:justify-end');
+		classes('spartan-dialog-footer flex flex-col-reverse gap-2 sm:flex-row sm:justify-end');
 	}
 }
 
@@ -32,7 +32,7 @@ export class HlmDialogFooter {
 })
 export class HlmDialogTitle {
 	constructor() {
-		classes(() => 'spartan-dialog-title');
+		classes('spartan-dialog-title');
 	}
 }
 
@@ -44,7 +44,7 @@ export class HlmDialogTitle {
 })
 export class HlmDialogDescription {
 	constructor() {
-		classes(() => 'spartan-dialog-description');
+		classes('spartan-dialog-description');
 	}
 }
 

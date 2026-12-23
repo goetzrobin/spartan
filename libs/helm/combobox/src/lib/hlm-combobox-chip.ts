@@ -29,8 +29,7 @@ export class HlmComboboxChip {
 
 	constructor() {
 		classes(
-			() =>
-				'spartan-combobox-chip has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50',
+			'spartan-combobox-chip has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50',
 		);
 	}
 }
