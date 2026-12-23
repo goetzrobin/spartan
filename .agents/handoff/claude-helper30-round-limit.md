@@ -63,3 +63,6 @@ After the limit a component can stay in the middle of a change, because the even
 form control and the checkbox group. The error says so. A real recovery needs an event "loop stopped" in each model.
 
 ## Checks
+
+Green on the final code (a9e7fbade and later): 48 tests, `brn-program.spec.ts` and the two tests with long lists;
+typecheck of all projects; eslint. The ratchet ran before the event limit. NOT RUN: the full gate.
