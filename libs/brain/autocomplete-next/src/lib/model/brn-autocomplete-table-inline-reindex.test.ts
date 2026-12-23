@@ -54,6 +54,8 @@ export const INLINE_REINDEX_ROWS: Record<
 		'key-pressed/read-only-home': 'same | - | -',
 		'key-pressed/skip-disabled': 'inline "ap" [a] keyboard | handled | report none@-1 keyboard',
 		'key-pressed/jump-home': 'inline "ap" [a*@0/keyboard] keyboard | handled | -',
+		'key-pressed/jump-shift-home': 'same | - | -',
+		'key-pressed/jump-composing-home': 'same | consumed | caret start',
 		'key-pressed/jump-end': 'inline "ap" [a*@0/keyboard] keyboard | handled | -',
 		'key-pressed/jump-page-up': 'inline "ap" [a*@0/keyboard] keyboard | handled | -',
 		'key-pressed/jump-page-down': 'inline "ap" [a*@0/keyboard] keyboard | handled | -',
@@ -168,6 +170,8 @@ export const INLINE_REINDEX_ROWS: Record<
 			'inline "an" [b*@0/keyboard] queried keyboard unfocused left=0/none | handled | report b@0 keyboard, scroll b',
 		'key-pressed/jump-home':
 			'inline "an" [b*@0/keyboard] queried keyboard unfocused left=0/none | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-shift-home': 'same | - | -',
+		'key-pressed/jump-composing-home': 'same | consumed | caret start',
 		'key-pressed/jump-end':
 			'inline "an" [b*@0/keyboard] queried keyboard unfocused left=0/none | handled | report b@0 keyboard, scroll b',
 		'key-pressed/jump-page-up':

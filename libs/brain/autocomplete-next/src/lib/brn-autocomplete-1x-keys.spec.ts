@@ -73,12 +73,23 @@ describe('the two inputs that bring the list keys of 1.x back', () => {
 		expect(highlighted()).toBe('item 0');
 	});
 
-	it('moves the caret with Home and End, and nothing with the page keys, without jumpKeys', async () => {
+	it('leaves the highlight where it is with End and the page keys, without jumpKeys', async () => {
 		await open();
 		await press('PageDown');
 		expect(highlighted()).toBe('item 0');
 		await press('End');
 		expect(highlighted()).toBe('item 0');
+	});
+
+	it('moves the caret with Home and End in an open list without jumpKeys', async () => {
+		await open();
+		await userEvent.keyboard('item');
+		await settle(fixture);
+		expect(visibleOptions()).toHaveLength(ITEMS.length);
+		await press('Home');
+		expect(input().selectionStart).toBe(0);
+		await press('End');
+		expect(input().selectionStart).toBe(4);
 	});
 
 	it('moves the highlight with Home, End and the page keys with jumpKeys', async () => {
@@ -95,24 +106,30 @@ describe('the two inputs that bring the list keys of 1.x back', () => {
 		await open((host) => {
 			host.jump.set(true);
 			host.skip.set(true);
-			host.disabled.set(['item 0', 'item 10', 'item 24']);
+			host.disabled.set(['item 0', 'item 11', 'item 24']);
 		});
 		await press('End');
 		expect(highlighted()).toBe('item 23');
 		await press('Home');
 		expect(highlighted()).toBe('item 1');
-		await press('ArrowUp', 'ArrowUp', 'Home', 'PageDown', 'PageUp');
+		await press('PageDown');
+		expect(highlighted()).toBe('item 10');
+		await press('PageUp');
 		expect(highlighted()).toBe('item 1');
 	});
 
 	it('leaves Home and End to the caret while the popup is closed', async () => {
 		await open((host) => host.jump.set(true));
 		await press('Escape');
-		await userEvent.keyboard('abc');
+		await userEvent.keyboard('item');
 		await press('Escape');
+		expect(visibleOptions()).toHaveLength(0);
+		expect(input().value).toBe('item');
 		input().setSelectionRange(2, 2);
 		await press('Home');
 		expect(input().selectionStart).toBe(0);
+		await press('End');
+		expect(input().selectionStart).toBe(4);
 	});
 
 	it('jumps in a read-only autocomplete, as the arrow keys move there', async () => {

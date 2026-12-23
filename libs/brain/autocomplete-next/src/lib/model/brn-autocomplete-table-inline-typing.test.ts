@@ -48,8 +48,10 @@ export const INLINE_TYPING_ROWS: Record<'inline/typing' | 'inline/popup-open', R
 		'key-pressed/read-only-enter': 'same | - | -',
 		'key-pressed/read-only-home': 'same | - | -',
 		'key-pressed/skip-disabled':
-			'inline "a" [a*@0/keyboard b d] typing keyboard | handled | report a@0 keyboard, scroll a',
+			'inline "a" [a b*@1/keyboard d] typing keyboard | handled | report b@1 keyboard, scroll b',
 		'key-pressed/jump-home': 'inline "a" [a*@0/keyboard b d] typing keyboard | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-shift-home': 'same | - | -',
+		'key-pressed/jump-composing-home': 'same | consumed | caret start',
 		'key-pressed/jump-end': 'inline "a" [a b*@1/keyboard d] typing keyboard | handled | report b@1 keyboard, scroll b',
 		'key-pressed/jump-page-up':
 			'inline "a" [a*@0/keyboard b d] typing keyboard | handled | report a@0 keyboard, scroll a',
@@ -156,9 +158,11 @@ export const INLINE_TYPING_ROWS: Record<'inline/typing' | 'inline/popup-open', R
 		'key-pressed/read-only-enter': 'same | - | -',
 		'key-pressed/read-only-home': 'same | - | -',
 		'key-pressed/skip-disabled':
-			'inline "a" [a*@0/keyboard b d] keyboard popup=keyboard | handled | report a@0 keyboard, scroll a',
+			'inline "a" [a b*@1/keyboard d] keyboard popup=keyboard | handled | report b@1 keyboard, scroll b',
 		'key-pressed/jump-home':
 			'inline "a" [a*@0/keyboard b d] keyboard popup=keyboard | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-shift-home': 'same | - | -',
+		'key-pressed/jump-composing-home': 'same | consumed | caret start',
 		'key-pressed/jump-end':
 			'inline "a" [a b*@1/keyboard d] keyboard popup=keyboard | handled | report b@1 keyboard, scroll b',
 		'key-pressed/jump-page-up':
