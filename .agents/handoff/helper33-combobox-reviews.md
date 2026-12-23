@@ -1904,3 +1904,61 @@ Suggested text:
 - I did not confirm that Base UI also closes on focus-out for a focusable added element.
 - I did not verify the handoff's reason for `cbx-874` (making the input the trigger would turn a button click into an open).
 - I did not test the 1.x behaviour in the row's "from". From the code, CDK's outside pointer events do close it, except below an overlay with a backdrop.
+
+## Autocomplete, element added while open, `7ee350c15`
+
+explicit-state: pass
+
+All seven checklist items are "none found". The findings below are outside the checklist. None is a blocker. Everything here comes from reading the code; I ran nothing.
+
+## Findings
+
+**1. should fix: "unless the press moves focus to that element" is not always true**
+`libs/cli/src/generators/healthcheck/migrations/autocomplete-1x.json:219`, `migrating-to-2.data.ts:346`. The combobox row has the same text.
+
+- The focus close needs focus to leave the input or popup. `brnFocusLeft` (`popover-next/src/lib/overlay-tree/brn-overlay-focus-out.ts:43-55`) checks `relatedTarget` against the overlay's elements.
+- **Failure:** a chat widget adds its container to `<body>` while the popup is open.
+  - The user clicks the widget's plain text. The input blurs, focus goes to the body, and the popup stays open.
+  - The user then clicks a button in the widget. The button takes focus, but `relatedTarget` is null, so no `focus-out` is sent. The press counts as `added`, so the popup stays open, although the row says it closes.
+- Base UI also listens for `focusout` on the input and popup, so the behaviour probably matches and only the text is wrong.
+- **Suggested text:** "…leaves the popup open, unless the press moves focus from the autocomplete to that element". The commit message has the same imprecision.
+
+**2. note: the way out is hard to follow for helm users**
+Same rows, `note`. The row is `lib: both` and says to call `close()` on "the `api` of the autocomplete".
+
+- `api` is public on `BrnAutocomplete` (`brn-autocomplete.ts:176`), but `HlmAutocomplete` has no such member.
+- **Failure:** a helm user writes `#a="hlmAutocomplete"` and `a.api.close()`, which does not compile.
+- Name the `BrnAutocomplete` instance, for example `viewChild(BrnAutocomplete)`.
+
+**3. note: the result depends on when a container was created**
+`brn-autocomplete-store.ts:143`. The engine compares against the children of `<body>` at the moment of opening.
+
+- **Example:** `toast-next` adds its portal content to `<body>` when it first renders. If that happens while the popup is open, a press there that does not move focus leaves the popup open. If it was there before, the same press closes it.
+- The row's note covers this ("a container that `<body>` already had"), and it follows Base UI's marker approach. The commit message says "Only a new child of the body counts" but not this consequence.
+
+## What I checked and found right
+
+- **The row's "from":** by default, 1.x autocomplete closes on any outside click. It uses the 1.x popover, where `closeOnOutsidePointerEvents` is `true`, and `brn-dialog.service.ts:107-112` dismisses on CDK `outsidePointerEvents()` with no exception for added elements. An app that set that input to `false` never had this behaviour; the row does not say so.
+- **The row stands alone,** and the JSON and docs copies have the same text.
+- **Base UI claim:** v1.10.0 `AutocompleteRoot` renders `AriaCombobox`. Its `useDismiss` ignores a press whose top-level ancestor holds none of the markers set at opening (`useDismiss.js:269-278`).
+- **The three tests can fail.**
+  - Without `ignoresAdded`, the first gets `outside-press` instead of nothing, and the second should get `outside-press` instead of `focus-out`.
+  - The third fails if every added element is ignored.
+  - Cleanup is in `finally`. No test covers the two-press case of finding 1.
+
+## Checklist
+
+1. Stored state outside the model: none found. `ignoresAdded: () => true` is a constant setting, and the spec's `changes` array only records.
+2. Re-derived modes: none found.
+3. Untrue events: none found. The engine still sends `outside-press` with `target: 'added'`, and the model decides (`brn-popover-transition.ts:95`).
+4. Intercepted outputs: none found. The spec only listens to `openChangeDetails`.
+5. Undecided pairs: none found. There is no new state or event, and the engine's transition table already has a case with `ignoresAdded: true` (`brn-popover-transition-table.spec.ts:392-395`).
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The commit touches no baseline, allowlist, lint rule or existing test.
+
+## Not checked
+
+- I did not run tests, lint, types, the format check, commitlint or `pnpm ratchet --only explicitState --report`, which the skill lists. You ruled out heavy commands.
+- I did not read all of `autocomplete-next` in full, as the skill asks. I read most of the changed store file, all of the new spec, and the engine code involved.
+- I did not work through touch presses, shadow roots, an input inside the popup, or an autocomplete nested in another overlay. The new tests do not cover them either.
+- The Base UI package has no test sources, so I could not check whether its autocomplete tests cover this case.

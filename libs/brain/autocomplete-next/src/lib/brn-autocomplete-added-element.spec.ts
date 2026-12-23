@@ -61,4 +61,24 @@ describe('a press on an element added to the page while an autocomplete is open'
 			added.remove();
 		}
 	});
+
+	it('stays open when its input has lost focus before a button in the new child takes it', async () => {
+		const added = document.createElement('div');
+		const text = added.appendChild(document.createElement('p'));
+		const button = added.appendChild(document.createElement('button'));
+		text.textContent = 'text';
+		button.textContent = 'button';
+		document.body.append(added);
+		try {
+			await userEvent.click(text);
+			await settle(fixture);
+			expect(document.activeElement).toBe(document.body);
+			await userEvent.click(button);
+			await settle(fixture);
+			expect(document.activeElement).toBe(button);
+			expect(host.changes).toEqual([]);
+		} finally {
+			added.remove();
+		}
+	});
 });
