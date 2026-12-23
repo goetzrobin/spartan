@@ -1,0 +1,100 @@
+explicit-state: changes needed
+
+No blocker, and nothing worse than origin/main beyond what is decided or recorded. The skill allows "pass" only with zero findings. There is one should-fix (origin/main has the same fault) and four notes.
+
+I reviewed by reading only, at `6d642eee4`. When I started, HEAD was `c6dd0e2ca` and `'lost-in-family'` was only staged. It was committed (`70a733a5b`) and merged with main during the review, and the tree is now clean. Check that your test gate ran on `6d642eee4`, because `c6dd0e2ca` still changed plain `'lost'` for every sender.
+
+`P/` = `libs/brain/popover-next/src/lib/`.
+
+## Findings
+
+**1. Should fix: a late close still pulls the focus out of a popup that does not close with the popover.** (checklist 2 and 6; not worse than main)
+- **Where:** `P/brn-popover-focus-mover.ts:108-122`, `P/brn-popover-runner.ts:68-71`, `P/overlay-tree/brn-overlay-branch.ts:14-34`.
+- **Hidden state:** whether the popup that holds the focus closes too.
+- **Cause:**
+  - "Family" means any later overlay with one of its elements in the popup, and a trigger counts as such an element (`P/brn-popover.ts:174`).
+  - A dialog or popover bound by `handle` to a trigger inside the popup is therefore family. It is not a DI child, so it is not released.
+  - `triggerRemoved` defaults to `'keep'` (`libs/brain/dialog-next/src/lib/brn-dialog-config.ts:42`), so it stays open and its focus would not be lost.
+- **User action:**
+  1. In a popover with `[open]` kept true, Tab out. The move is now owed.
+  2. Click back into the popup and press a button that opens a separate popover or dialog through a `handle`.
+  3. Type there. The app's save finishes and sets `open` to false.
+  - Non-modal target: the focus jumps to the element after the first trigger, and the second popover gets a real focus-out and closes.
+  - Modal dialog: the page is inert, so the focus should jump to the dialog's first control.
+- **Compared with main:** the same jump, because main stored `'always'`. But the stated rule "only if the focus would be lost" is not true here.
+- **Test gap:** the "panel that the app opened" test (`libs/brain/menu-next/src/lib/brn-menu-tab-refused.spec.ts`) uses a plain button with no trigger in the popup.
+- **Explicit form:** in the write hook, do not move if the focused element is in another overlay that is still registered. Released children have left the tree by then. Otherwise record it as a known limit.
+
+**2. Note: the context menu test can pass without the second press doing anything.** (test strength)
+- **Where:** `libs/brain/context-menu-next/src/lib/brn-context-menu-press-again.spec.ts`, after `openAt(40)`.
+- It asserts only that the submenu is still there and focused. If the second press were ignored, it would still pass.
+- It does fail today if `'lost'` reads the family again. Also assert that the menu moved to the new point.
+
+**3. Note: which commands run before `leave-tree` is worked out by exclusion.** (checklist 2)
+- **Where:** `P/model/brn-popover-close-focus.ts:52-54`, used in `P/model/brn-popover-steps.ts:261-270`.
+- `brnFocusReadsTree` means "an object that is not `pressed-control`". A new object form of `BrnCloseFocus` would silently move before `leave-tree`. Test `when === 'lost-in-family'` instead.
+
+**4. Note: `tabbingOut` stays `'yes'` while the popover's view is detached from change detection.** (checklist 1, by reading)
+- **Where:** `P/brn-popover-focus-mover.ts:110`, `P/model/brn-popover-release.ts:20`.
+- **User action:** Tab in a popover whose component called `cdr.detach()`, with the close refused. The render hook waits for that view, so the focus does not move and later focus-outs are ignored until the view renders. Main also does not move the focus, but it still asks on the next focus-out.
+- Very rare. A sentence in the handoff is enough.
+
+**5. Note: no browser test for Tab from an open submenu in a non-trapped menu whose close is refused.**
+- By reading it is right: the Tab bubbles, the root is asked once and moves the focus, and the submenu closes on its own focus-out. Only the trapped variant and the model table cover it.
+
+## The six questions
+
+**1. Worse than origin/main?** Nothing beyond the decided and recorded points, apart from the detached-view case in finding 4. An accepted uncontrolled close issues the same commands in the same order as before.
+- The Base UI claim is right. The guard after the popup prefers `nextFocusableElement` (`FloatingFocusManager.tsx:1067-1074`), and `closeAndFocus` asks in `flushSync` and then focuses without a check, in both directions (`useTriggerFocusGuards.ts:41-55, 62-69`).
+- The parked nested fault can now also show when the inner close is refused, because the focus used to stay put. It is the same target choice as recorded.
+
+**2. Is every event true?** Yes.
+- `focus-beside-finished` is sent only after the mover ran its own beside command, and only to its own popover (`P/brn-popover-focus-mover.ts`, `after-trigger`/`before-trigger` case; `P/brn-popover-runner.ts:72-74`).
+- It says "finished", not "landed", so it stays true with no trigger, no neighbour, `closeOnFocusOut` off, or after a close. An owed move that decides not to run sends nothing.
+
+**3. Can `tabbingOut` stick, or swallow a real focus-out?**
+- **Stick:** only as in finding 4. `cancel-focus-frame` does not touch render hooks, a missing target still reports, and each open starts at `'no'`.
+- **Swallow:** only between the Tab and the next render. The app has already been asked for that Tab, and the outer popover is still asked.
+
+**4. Twice, pulled back or lost?**
+- **Twice:** not when the app closes in its handler. The `'always'` hook runs first, then the owed one finds the focus elsewhere. If the user came back into the popup, a later close moves it again; a test pins that.
+- **Pulled back:** finding 1 only.
+- **Lost:** only the recorded trapped Shift+Tab case.
+
+**5. Do the other senders of `'lost'` behave as on main?** Yes.
+- The `'lost'` branch is the same as on main, and the family is read only for `'lost-in-family'`.
+- The two senders are `P/model/brn-popover-moves.ts:190` and `libs/brain/navigation-menu-next/src/lib/model/brn-navigation-menu-final-focus.ts:35`. The navigation menu's `'final'` focus still comes after `leave-tree`, and `pressed-control` is unchanged.
+
+**6. Would the tests fail, and is anything weakened?**
+
+| Test | Fails when |
+|---|---|
+| Popover, menu and combobox kept open or cancelled | the move is missing; popover and menu also when the app is asked twice |
+| "also when the app put the focus elsewhere" | the move spares the app's focus |
+| "closes later leaves it where it is", field passed on, panel | the owed move is `'always'` |
+| "moves once when the app closes in its handler" (owed spec) | the second move is `'always'`; it counts focus events |
+| Popover inside, trapped submenu | the family check goes, or `leave-tree` comes first |
+| "came back", trapped menu and select | nothing is owed |
+| New trigger id | the trigger is stored at Tab time |
+| "asks again…", "found nothing to go to" | `tabbingOut` sticks |
+| Transition table | target, `when`, order or count changes |
+
+- These should also pass on main, so they only guard old behaviour: menu and select rows with modal `false` and `true`, the cancelled Shift+Tab in the menu, and "moves the focus to … when the popover closes".
+- No assertion was removed or weakened. Ten table cells changed (`focus-guard` and `popup-tab` in five `held` rows), and each gained the new `focus`.
+
+## Checklist
+
+1. Stored state outside the model: none added. `nested` in the mover lives for one command. See finding 4 for the timing.
+2. Re-derived modes: findings 1 and 3.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. Every row has the new event, and there is no new `default:` or optional field.
+6. Coordination outside a model: finding 1. The mover decides from the overlay tree whether a nested popup loses the focus.
+7. Ratchet: none found in the diff. Nothing under `tools/` changed, and I saw no new `eslint-disable`.
+
+## Not verified
+
+- Nothing was run: no tests, build, lint, type check or ratchet report. No finding was reproduced in a browser.
+- The "would it fail" answers and the render-hook order come from reading, without mutations.
+- I did not check `libs/helm`, screen readers, Firefox or WebKit.
+- I read the handoff's open points and parts of reviews 22 to 24 before finishing, so this is not a fully blind review.
