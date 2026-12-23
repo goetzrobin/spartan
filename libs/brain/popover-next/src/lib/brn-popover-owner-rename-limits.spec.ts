@@ -138,6 +138,52 @@ describe('known limits of two triggers with one id', () => {
 		expect(holder(list, 't')).toBeUndefined();
 	});
 
+	it('known limit, worse than main: it is not found before the end of the pass in which the trigger of the open popup renames itself', async () => {
+		const list = await named(false);
+		press(list, toBrnTriggerId('t'));
+		share(list);
+		list.buttons[1]?.take('u');
+		expect(() => list.handle.open('t')).toThrow('no trigger uses the id "t"');
+		await settled();
+		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
+	});
+
+	it('known limit, worse than main: it waits on after the popup has closed, and a press on it opens the popup at the other one, whose removal closes it', async () => {
+		const list = await named(false);
+		list.host.removed.set('close');
+		await TestBed.tick();
+		press(list, toBrnTriggerId('t'));
+		share(list);
+		await closed(list);
+		const pressed = list.buttons[0]?.id();
+		if (pressed === undefined || pressed === null) throw new Error('the first button has no id');
+		press(list, pressed);
+		expect(holder(list, anchor(list) ?? '')).toBe(list.buttons[1]?.element);
+		list.buttons[1]?.remove();
+		expect(list.handle.isOpen()).toBe(false);
+	});
+
+	it('known limit, worse than main: a hover on it that waits to open is dropped when the other one is removed', async () => {
+		const list = await named(false);
+		press(list, toBrnTriggerId('t'));
+		share(list);
+		await closed(list);
+		popoverOf(list).hover.triggerEntered(toBrnTriggerId('t'), 10_000, 'hover', false);
+		expect(stateOf(list)).toMatchObject({ kind: 'closed', pendingOpen: { trigger: 't' } });
+		list.buttons[1]?.remove();
+		expect(stateOf(list)).toMatchObject({ kind: 'closed', pendingOpen: null });
+	});
+
+	it('the popup sits at the trigger that gets the id after the other one was removed, without being its own', async () => {
+		const list = await named(false);
+		press(list, toBrnTriggerId('t'));
+		list.buttons[1]?.remove();
+		share(list);
+		await settled();
+		expect(holder(list, anchor(list) ?? '')).toBe(list.buttons[0]?.element);
+		expect(list.handle.triggerId()).toBeNull();
+	});
+
 	it('a trigger that takes the new id by itself in the pass gets the popup, when the trigger of the popup leaves it', async () => {
 		const list = await opened(['a', 'b'], 'a');
 		list.buttons[0]?.name('t');

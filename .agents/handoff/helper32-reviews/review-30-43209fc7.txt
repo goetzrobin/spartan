@@ -1,0 +1,107 @@
+explicit-state: fail
+
+The verdict comes from two small confirmed findings:
+- **B1**: needs two calls of `ownerRenamed()` in one update.
+- **A1**: costs extra work only. A user sees nothing.
+
+The main path is right: one call per update, unique ids before and after. The event, the model handling and the table are sound.
+
+**Reviewed:** `origin/claude/helper32-trigger-hold`, last commit `43209fc71`. For popover-next, `origin/main` equals `a7ea5c2da`, and neither has `ownerRenamed`. Short names below are in `libs/brain/popover-next/src/lib/`; "triggers.ts" is `brn-popover-registered-triggers.ts`, "handle.ts" is `brn-popover-handle.ts`. W is the trigger the owner names, H is the trigger with id `t`, u is H's new id.
+
+I read everything with `git show`. I also ran a copy of the pure functions of triggers.ts in the scratchpad, outside the checkout, to confirm the list results marked "ran". No repo test, build or lint was run.
+
+## Findings
+
+**B1. A second `ownerRenamed()` turns `waits` into `lost` for good.** `triggers.ts:86,95`, `handle.ts:149-159`. Checklist 1. Should fix. Confirmed (read and ran).
+
+1. The popup is open from H (`t`). Call 1 gives W `t`, so W `waits`.
+2. H renames itself to u. The popover does not know yet and still remembers `t`.
+3. Call 2 leaves W's id as it is. `known` is `t`, `open` is undefined (nobody holds `t`) and `inUse` is true (W has `t`), so `remembered` is `t`.
+4. W is unchanged and not a holder, and its id is the remembered one, so line 86 leaves it out. `opened` is undefined, so line 95 makes it `lost`.
+5. At the end of the update, `brnWithFreeIds` only looks at `waits`. Nobody ever holds `t`.
+
+- **Result:** W is not found, so a popup opened by pressing W has no anchor. If there were other changes too, the popup lets go of its trigger, where main moves it to W. On main, W renames itself and holds `t`.
+- **Same outcome:** if the popup closes or moves to another trigger between the two calls, call 2 makes W `lost` while H still holds. When H then leaves, nobody holds `t`.
+- **Likelihood:** very low. It needs two calls in one update, H's own rename (or the popup leaving H) between them, and W's id unchanged by call 2. Select would call once, from the root's `ngOnChanges`. Combobox has a second reason to rename (`rename-triggers` when the input's place changes), but that normally changes W's id too.
+- **Fix:** an unchanged `waits` stays `waits` while its id is free or still has the same holder, whether or not the popup is there. Add a test.
+
+**A1. Every self-rename or removal of a holder now causes one extra signal change.** `handle.ts:227-231`, `triggers.ts:103-109`. Note. Confirmed by reading.
+
+- **Path:** `_startBatch` → microtask → `_giveFreeIds` → `_registered.update(brnWithFreeIds)`. The function always returns a new array, so `_triggers` is a new Map even when nothing changed.
+- **Effect:** everything that reads `triggers()` recomputes. An open popup's `afterRenderEffect` (`brn-popover-positioning.ts:101-128`) stops and restarts following its anchor. Main writes nothing there.
+- **Likelihood:** certain, on each such update (for example a list with popover triggers that reuses its rows), but I found no visible effect. Events, their order and the list are unchanged.
+- **Fix:** return `registered` itself when no `waits` gets an id.
+
+**C findings.** All confirmed by reading; C1 and C3 also ran.
+
+| # | Limit | Worse than main? | Likelihood |
+|---|---|---|---|
+| C1 | `waits` outlives the popup. H keeps `t` after the popup closed, and a later call makes W `lost` (`triggers.ts:95`). | Yes. On main W holds `t` from the start. | Rare: two triggers must share an id across updates. |
+| C2 | After H's own rename and until the microtask, nobody holds `t`. `handle.open('t')` throws (`handle.ts:91`), also from a change handler during the report. | Yes. On main W already holds it. | Very low. Not reachable through select or combobox today, as neither exposes `handle`. It becomes B if they do. |
+| C3 | Of several that wait, the last in the *list* gets the id, not the one named last (`triggers.ts:105`). | Yes, against "whoever gets it last". | Very rare: three triggers with one id. |
+| C4 | The popover only knows ids. If W is pressed while it waits and the popup is closed, the popup sits at H. Removing H then closes it under rule "close". | Yes. | Rare: ids shared across updates. |
+| C5 | `trigger-replaced` also drops a pending hover that is really over W, and an unanswered controlled request to open at `t` (`model/brn-popover-closed.ts:203-207`). | Yes, slightly. Main sends nothing. | Very rare. |
+| C6 | H is removed *before* the call that gives W `t`. The popup's trigger is null, but it sits at W and shows W's payload. | No, same as main. | Low. |
+| C7 | H renames away from `t` and back in one update: W is `lost` (`triggers.ts:28`). | No. H took it last. | Very rare. |
+
+The spec also labels one older limit "worse than main": `triggerRenamed` close while the app asked for another trigger. It is not from this unit. Select and combobox expose neither input, so it is C for them.
+
+## Questions
+
+**1. Is `hold` state outside the model?** Yes.
+- `waits` records where the popup was when the owner renamed. It cannot be computed again later, and it decides who is found. It is a three-state machine in a writable signal of the handle, changed by five operations.
+- It is not hidden: the type is explicit, the functions are pure and only the handle writes it. Main also kept the holder in a signal there, so the place is not new, but the third state is.
+- B1 and C1 are what goes wrong when such state has no table of state against event.
+- Proposed form: a small registry model (`registered`, `renamed`, `owner-renamed`, `removed`, `update-ended`) in a `brnProgram`, with a table. The owner should decide; I would not block on this alone.
+
+**2. Does the code follow the rule?** Yes, except where noted.
+
+| Case | Result |
+|---|---|
+| Open from W | W takes `t` at once, H is `lost`. H leaving changes nothing. Right. |
+| Open from H, H removed | W holds at once, `trigger-replaced` is sent. Right, same or later update. |
+| Open from H, H renames alone | `trigger-renamed`, then W holds. The popup follows H. Right. |
+| Open from H, H renames, with others | W holds, then `trigger-recycled` (kept). The popup stays at `t`, now W. Same as main. |
+| Open from neither, or without a trigger | W takes `t` at once. List places are kept. Right. |
+| Closing from H | Treated like open: H keeps, W waits. Wider than the rule's "open". When H renames, the closing popup resolves to W, as on main. |
+| Popup closed after W began to wait | H keeps the id until it leaves. See C1. |
+| Two calls | Right if H still holds and the popup is still at H. Otherwise B1 or C1. |
+| Several wait | One gets it. See C3. |
+| W is removed, renames itself or gets another id | Right. H is not touched. |
+| Another trigger registers under `t` | It takes `t`, also from the open popup's trigger, and all who waited are `lost`. Same as main, but the written rule does not mention this exception. |
+
+**3. Any difference without `ownerRenamed()`?** None in events, their order or the list. `waits` can only come from `brnHoldersAfterOwner`, so `trigger-replaced` is never sent. The batch start and rename order match main, and a spec compares the list with main's map over all sequences of five changes. The only difference is A1.
+
+**4. `trigger-replaced`**
+- **True and only from the handle:** yes. It is sent only at `handle.ts:260`, when the removed trigger held the id and another one holds it now. It is not in `BrnPopoverOutsideEvent`.
+- **Table:** I compared all 90 rows with `trigger-removed` by script. "Close" is the same in every row. "Keep" and "follow" differ only in the open rows with a trigger, where the owner stays. That is sensible.
+- **Closed and closing:** forgets the pending hover and request on that id. Right, apart from C5.
+- **Suspended:** no change. Right.
+- **Close cause:** `owner-removed` is right. Only tooltip reads it (`member-orphaned`), and it fits there. The other listeners ignore the cause.
+- **Hover card:** its own `owner-gone` is correctly not sent, because the id still has a holder.
+
+**5. Limits spec.** By reading, each listed limit still holds. I checked three less fully: the second call from the change handler, the multi-line trigger and the enter animation. Limits without a test: B1, C1 (after a later call), C2, C3 (across two calls), C4, C5, C6 and C7.
+
+**6. Comments that are not true**
+- `triggers.ts:9`, "waits only while the trigger of an open popup keeps the id": it also waits while closing and after the popup closed. The commit message says the same.
+- `triggers.ts:75-76` and `handle.ts:134-135`, "the last one whose id changed": a changed trigger that *held* its id beats a later one that had lost it. The unit's own test shows this (`brn-popover-registered-triggers.spec.ts:112`). "Last" also means list order, not time.
+- `handle.ts:134`, "the trigger of the open popup": also of a closing one.
+- `handle.ts:137-138`, "does not move to that trigger": not true when old and new id are the same (C6).
+- The other comments I checked in the changed files are true.
+
+## Checklist
+
+1. Stored state outside the model: `hold` (`triggers.ts:10`, `handle.ts:56`), see question 1. `_renames`, `_beforeRenames` and `_removals` were already on main.
+2. Re-derived modes: `alone` (`handle.ts:219`) works out "one rename" or "a reused list" from two counters. Main has the same count, but it now also decides the order. Note.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found in the popover model. The `hold` states have no table.
+6. Coordination outside a model: who holds an id is decided in the handle, as on main. Note.
+7. Ratchet: this commit changes nothing in `tools/`. One expectation changed (`brn-popover-owner-rename-batch.spec.ts:442`, null to `t`), and it now matches main.
+
+## Not checked
+
+- No tests, type check, lint, ratchet or browser run.
+- The older `ownerRenamed` code only where this unit touches it.
+- The merge from main, and the new table entries beyond the comparison with `trigger-removed`.
+- Real select or combobox behaviour, since nothing calls `ownerRenamed()` yet.

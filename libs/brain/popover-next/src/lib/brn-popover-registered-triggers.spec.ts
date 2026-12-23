@@ -148,6 +148,90 @@ describe('who holds an id after a rename by the owner', () => {
 	});
 });
 
+describe('what every change makes of the hold of a trigger', () => {
+	const t = toBrnTriggerId('t');
+	const u = toBrnTriggerId('u');
+	const v = toBrnTriggerId('v');
+	const w = toBrnTriggerId('w');
+	type Before = BrnTriggerHold | 'waits, id free';
+	/** `one` has the id `t` in every row. */
+	const starts: Readonly<Record<Before, readonly BrnRegisteredTrigger<string>[]>> = {
+		holds: [entry('one', t, 'holds'), entry('two', u, 'holds'), entry('three', v, 'holds')],
+		waits: [entry('one', t, 'waits'), entry('two', t, 'holds'), entry('three', v, 'holds')],
+		'waits, id free': [entry('one', t, 'waits'), entry('two', u, 'holds'), entry('three', v, 'holds')],
+		lost: [entry('one', t, 'lost'), entry('two', t, 'holds'), entry('three', v, 'holds')],
+	};
+	type Change = (before: readonly BrnRegisteredTrigger<string>[]) => readonly BrnRegisteredTrigger<string>[];
+	const byOwner =
+		(ids: Readonly<Record<string, BrnTriggerId>>, open: string | undefined): Change =>
+		(before) => {
+			const renamed = before.map((each) => ({ ...each, id: ids[each.trigger] ?? each.id }));
+			return brnHoldersAfterOwner({ before, renamed, open, remembered: null });
+		};
+	const changes = {
+		'another one registers with the id': (before) => brnWithTrigger(before, t, 'four'),
+		'another one renames itself to the id': (before) => brnWithRenamedTrigger(before, t, 'three'),
+		'the owner gives another one the id': byOwner({ three: t }, undefined),
+		'the owner gives the trigger of the popup the id': byOwner({ three: t }, 'three'),
+		'the owner changes nothing, popup at the other one': byOwner({}, 'two'),
+		'the owner changes nothing, popup elsewhere': byOwner({}, undefined),
+		'the owner gives the other one a new id': byOwner({ two: w }, undefined),
+		'the owner gives it a new id': byOwner({ one: w }, undefined),
+		'it renames itself': (before) => brnWithRenamedTrigger(before, w, 'one'),
+		'the other one renames itself': (before) => brnWithRenamedTrigger(before, w, 'two'),
+		'the other one is removed': (before) => brnWithoutTrigger(before, 'two'),
+		'the update ends': (before) => brnWithFreeIds(before),
+	} satisfies Readonly<Record<string, Change>>;
+
+	const table: Readonly<Record<keyof typeof changes, Readonly<Record<Before, BrnTriggerHold>>>> = {
+		'another one registers with the id': { holds: 'lost', waits: 'lost', 'waits, id free': 'lost', lost: 'lost' },
+		'another one renames itself to the id': { holds: 'lost', waits: 'lost', 'waits, id free': 'lost', lost: 'lost' },
+		'the owner gives another one the id': { holds: 'lost', waits: 'lost', 'waits, id free': 'lost', lost: 'lost' },
+		'the owner gives the trigger of the popup the id': {
+			holds: 'lost',
+			waits: 'lost',
+			'waits, id free': 'lost',
+			lost: 'lost',
+		},
+		'the owner changes nothing, popup at the other one': {
+			holds: 'holds',
+			waits: 'waits',
+			'waits, id free': 'waits',
+			lost: 'lost',
+		},
+		'the owner changes nothing, popup elsewhere': {
+			holds: 'holds',
+			waits: 'holds',
+			'waits, id free': 'waits',
+			lost: 'lost',
+		},
+		'the owner gives the other one a new id': {
+			holds: 'holds',
+			waits: 'holds',
+			'waits, id free': 'waits',
+			lost: 'holds',
+		},
+		'the owner gives it a new id': { holds: 'holds', waits: 'holds', 'waits, id free': 'holds', lost: 'holds' },
+		'it renames itself': { holds: 'holds', waits: 'holds', 'waits, id free': 'holds', lost: 'holds' },
+		'the other one renames itself': { holds: 'holds', waits: 'waits', 'waits, id free': 'waits', lost: 'lost' },
+		'the other one is removed': { holds: 'holds', waits: 'holds', 'waits, id free': 'holds', lost: 'lost' },
+		'the update ends': { holds: 'holds', waits: 'waits', 'waits, id free': 'holds', lost: 'lost' },
+	};
+
+	describe.each(Object.keys(changes) as (keyof typeof changes)[])('%s', (change) => {
+		it.each(Object.keys(starts) as Before[])('before: %s', (before) => {
+			const after = changes[change](starts[before]);
+			expect(after.find(({ trigger }) => trigger === 'one')?.hold).toBe(table[change][before]);
+			const holders = after.filter(({ hold }) => hold === 'holds').map(({ id }) => id);
+			expect(new Set(holders).size).toBe(holders.length);
+		});
+	});
+
+	it('the end of an update in which nobody waits leaves the list as it is', () => {
+		expect(brnWithFreeIds(starts.holds)).toBe(starts.holds);
+	});
+});
+
 describe('the triggers that wait for an id', () => {
 	const waiting = [entry('one', b, 'waits'), entry('two', b, 'holds'), entry('three', b, 'waits')];
 

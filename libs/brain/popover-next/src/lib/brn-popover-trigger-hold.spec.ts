@@ -153,3 +153,33 @@ describe('the trigger of the open popup is removed while another one waits for i
 		expect(list.handle.payload()).toBe('row a');
 	});
 });
+
+describe('a second call of the owner in the same update, while a trigger waits', () => {
+	const again = (list: Rows) => list.handle.ownerRenamed((id) => id);
+
+	it('after the other one has renamed itself: the popup follows that one, and the first gets the id', async () => {
+		const list = await named('the second');
+		share(list);
+		list.buttons[1]?.take('u');
+		again(list);
+		await settled();
+		expect(list.handle.triggerId()).toBe('u');
+		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
+	});
+
+	it('after the popup has gone to a third one: it holds the id at once', async () => {
+		const list = await named('the second');
+		share(list);
+		list.handle.open('x-c');
+		again(list);
+		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
+	});
+});
+
+it('writes nothing to the list at the end of an update in which nobody waits', async () => {
+	const list = await named('neither');
+	list.buttons[2]?.show('d');
+	const after = list.handle.triggers();
+	await settled();
+	expect(list.handle.triggers()).toBe(after);
+});
