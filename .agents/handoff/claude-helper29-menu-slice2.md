@@ -10,6 +10,8 @@ State on 23 December 2026, 12:15 UTC. The branch holds slice 1 (`claude/helper29
    a submenu and back.
 3. `9359dff3f`: `aria-selected` for VoiceOver in Safari, tried in Chromium with a faked `CSS.supports` only.
 
+4. The review of `3b3367fb6` and its fixes (the commit "keep a submenu open and its focus in place").
+
 Ran green: all specs of menu, context-menu, menubar and navigation-menu (203 files) on `3b2bf74c8`; after it the new specs and
 `brn-menu-virtual-transition-table.spec.ts` as each was written. On each commit: tsc of the brain specs, eslint, prettier, `pnpm ratchet`.
 
@@ -51,8 +53,24 @@ browser tests, the explicit-state review.
 
 ## Reviews
 
-None for this branch. Those of slice 1 are in `helper29-menu-reviews/`; finding 6 of `filterable-menu-2765d9984.txt` is what this
-slice answers.
+`helper29-menu-reviews/submenus-3b3367fb6.txt`: changes needed. Handled after it:
+
+- 1: `inSubmenu` in the virtual focus (`model/brn-menu-submenu-focus.ts`); nothing is highlighted automatically until the focus is back.
+  Test: `brn-submenu-filter-auto-highlight.spec.ts`.
+- 2, 3, 7: `brnMenuPopupFocused` and `brnMenuFocusedElement` in `brn-menu-dom.ts`. Test: `brn-menu-shadow-focus.spec.ts`. The popover
+  engine still cannot tell that a popup in a shadow root has the focus (`brnActiveFocus`, `brn-popover-active-focus.ts:13`), so
+  `brn-submenu-announced.ts` returns the focus itself there. With the engine fixed, that branch can go. The engine's
+  `brnDeepActiveElement` is not exported; ours is a second copy.
+- 4: five events that say what was seen (`submenu-activated`, `submenu-entered`, `submenu-left`, `focused-submenu-closed`,
+  `focused-submenu-trigger-pointed`).
+- 5: the focus of the popup goes on to the input.
+- 8: the four tests assert more. `menu-384` then found a bug, which is fixed: the focus stayed on the trigger.
+
+Left: 6 (`_closeSubmenu` in `brn-menu-popup.ts` focuses the trigger and then moves the parent on; one event to the parent would be
+clearer), 9 (the close key on another control of a filterable submenu has no test) and 10 (no wrapping for any `key-moved` of a virtual
+menu). The fixes themselves have no review yet.
+
+Changed assertion of slice 1: a touch opening focuses the list, not the popup (`brn-menu-filter-focus.spec.ts`, `menu-156`), as in Base UI.
 
 ## Open decisions
 
