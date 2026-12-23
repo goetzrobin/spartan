@@ -48216,7 +48216,7 @@ describe('an open popover while a Tab moves the focus out of it, against every e
 				expect([column, state.tabbingOut]).toEqual([column, target === undefined ? 'no' : 'yes']);
 				if (target === undefined) continue;
 				expect(commands.flatMap((command) => (command.type === 'focus' ? [command.target] : []))).toEqual([target]);
-				expect(state.closeRequested?.focus ?? null).toBeNull();
+				if (state.closeRequested !== null) expect(state.closeRequested.focus).toMatchObject({ target, when: 'lost' });
 			}
 		}
 	});

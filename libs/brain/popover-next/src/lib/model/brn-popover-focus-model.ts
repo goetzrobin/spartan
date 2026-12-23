@@ -8,7 +8,7 @@ export type BrnPopupFocus = 'popup' | 'popup-initial' | 'popup-first' | 'popup-l
 
 export type BrnReturnFocus = 'trigger' | 'before-open';
 
-type BrnBesideFocus = 'after-trigger' | 'before-trigger';
+export type BrnBesideFocus = 'after-trigger' | 'before-trigger';
 
 export type BrnFocusTarget = BrnPopupFocus | BrnReturnFocus | BrnBesideFocus;
 
@@ -54,6 +54,10 @@ export interface BrnPressedControlFocus {
 	control: BrnFocusable;
 }
 
+export interface BrnBesideTriggerFocus extends BrnFocusMove {
+	target: BrnBesideFocus;
+}
+
 export interface BrnRecoveredFocus {
 	target: 'recovered';
 	lastTabbable: BrnFocusable | null;
@@ -63,4 +67,4 @@ export interface BrnPopupFocusNow {
 	target: 'popup-now';
 }
 
-export type BrnCloseFocus = BrnFocusTarget | BrnPressedControlFocus | 'final' | null;
+export type BrnCloseFocus = BrnFocusTarget | BrnPressedControlFocus | BrnBesideTriggerFocus | 'final' | null;

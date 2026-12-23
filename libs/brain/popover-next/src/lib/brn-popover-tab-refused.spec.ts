@@ -117,6 +117,19 @@ describe.each(brnChangeDetectionModes)('Tab out of a popover that stays open (%s
 		},
 	);
 
+	it('takes the focus along when the user came back before the app closes', async () => {
+		const host = fixture.componentInstance;
+		host.open.set(true);
+		await settle(fixture);
+		await tabFrom('inside', '{Tab}');
+		get('inside').focus();
+		await settle(fixture);
+		host.open.set(false);
+		await settle(fixture);
+		expect(find('popup')).toBeNull();
+		expect(document.activeElement?.getAttribute('data-testid')).toBe('after');
+	});
+
 	it('asks again when the focus came back and leaves a second time', async () => {
 		const host = fixture.componentInstance;
 		host.cancels = true;
@@ -137,14 +150,13 @@ describe.each(brnChangeDetectionModes)('Tab out of a popover that stays open (%s
 		const host = fixture.componentInstance;
 		host.cancels = true;
 		await settle(fixture);
-		const after = get('after');
-		after.tabIndex = -1;
 		await userEvent.click(get('trigger'));
 		await settle(fixture);
+		for (const id of ['before', 'trigger', 'after']) get(id).tabIndex = -1;
 		await tabFrom('inside', '{Tab}');
 		expect(host.reasons).toEqual(['focus-out']);
-		get('inside').focus();
-		after.focus();
+		expect(document.activeElement?.getAttribute('data-testid')).toBe('inside');
+		get('after').focus();
 		await settle(fixture);
 		expect(host.reasons).toEqual(['focus-out', 'focus-out']);
 	});
