@@ -1,4 +1,5 @@
 import {
+	type AfterViewChecked,
 	DestroyRef,
 	Directive,
 	ElementRef,
@@ -9,7 +10,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { brnKeepAttributes, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -27,7 +28,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 	exportAs: 'brnComboboxTrigger',
 	host: {
 		type: 'button',
-		'[attr.tabindex]': '_store.inputInsidePopup() ? 0 : -1',
+		'[attr.tabindex]': '_tabindex()',
 		'[attr.role]': '_store.inputInsidePopup() ? "combobox" : null',
 		'[attr.aria-haspopup]': '_store.inputInsidePopup() ? "dialog" : "listbox"',
 		'[id]': 'triggerId()',
@@ -57,7 +58,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'(keydown)': 'onKeyDown($event)',
 	},
 })
-export class BrnComboboxTrigger implements OnInit, OnDestroy {
+export class BrnComboboxTrigger implements OnInit, AfterViewChecked, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
@@ -78,6 +79,7 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	});
 
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
+	protected readonly _tabindex = computed(() => (this._store.inputInsidePopup() ? '0' : '-1'));
 	protected readonly _invalid = computed(
 		() => this.ariaInvalid() ?? (this._store.control.invalid() && !this._disabled()),
 	);
@@ -97,6 +99,11 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 
 	public renamed(): void {
 		this._cell.rename(toBrnTriggerId(this._ownId()));
+	}
+
+	ngAfterViewChecked(): void {
+		const disabled = this._disabled() ? '' : null;
+		brnKeepAttributes(this.element, { disabled, 'data-disabled': disabled, tabindex: this._tabindex() });
 	}
 
 	ngOnDestroy(): void {

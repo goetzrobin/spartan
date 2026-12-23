@@ -1,6 +1,8 @@
 import {
+	type AfterViewChecked,
 	Directive,
 	ElementRef,
+	HostAttributeToken,
 	type OnDestroy,
 	type OnInit,
 	booleanAttribute,
@@ -8,6 +10,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
+import { brnKeepAttributes } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverIds,
@@ -30,7 +33,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'(click)': 'onClick($event)',
 	},
 })
-export class BrnComboboxClear implements OnInit, OnDestroy {
+export class BrnComboboxClear implements OnInit, AfterViewChecked, OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _store = inject(BrnComboboxStore);
@@ -38,8 +41,10 @@ export class BrnComboboxClear implements OnInit, OnDestroy {
 	protected readonly _shown = computed(() => this._store.filled() || this._store.inputValue() !== '');
 	private readonly _popover = inject(BrnPopover);
 	private readonly _cellId = inject(BrnPopoverIds).next('combobox-clear');
+	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _ownTabindex = inject(new HostAttributeToken('tabindex'), { optional: true });
 	private readonly _cell = new BrnPopoverTriggerCell({
-		element: inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
+		element: this._element,
 		disabled: () => this._disabled(),
 		payload: () => undefined,
 		closeDelay: () => 0,
@@ -48,6 +53,12 @@ export class BrnComboboxClear implements OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(this._cellId));
+	}
+
+	ngAfterViewChecked(): void {
+		const disabled = this._disabled() ? '' : null;
+		const tabindex = this._element.getAttribute('tabindex') ?? this._ownTabindex ?? '-1';
+		brnKeepAttributes(this._element, { disabled, 'data-disabled': disabled, tabindex });
 	}
 
 	ngOnDestroy(): void {
