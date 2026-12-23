@@ -1,5 +1,6 @@
 import type { BrnCloseReaction } from '@spartan-ng/brain/core';
 import type { BrnPopupPress } from './brn-popover-interacted';
+import type { BrnNestedId } from './brn-popover-leaving-model';
 import type {
 	BrnBehaviorPlacement,
 	BrnFocusLeaveElsewhere,
@@ -64,6 +65,7 @@ export interface BrnPopoverContext {
 	programPinReleasedBy: BrnProgramPinRelease;
 	popupPress: BrnPopupPress;
 	hasChildren: boolean;
+	nestedOpen: readonly BrnNestedId[];
 	bubbles: BrnPopoverBubbles;
 }
 

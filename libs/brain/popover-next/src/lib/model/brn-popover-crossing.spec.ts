@@ -41,6 +41,7 @@ const context: BrnPopoverContext = {
 	popupPress: 'pins',
 	triggerRenamed: 'follow',
 	hasChildren: false,
+	nestedOpen: [],
 	bubbles: { escapeKey: false, itemPress: false, popupTab: false },
 };
 
