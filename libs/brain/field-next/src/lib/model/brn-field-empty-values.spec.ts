@@ -53,11 +53,12 @@ describe('a value that turns from null into an empty list', () => {
 		expect(nextBrnFieldState(listed, changed([]), context).result.decision).toBe('ignored');
 	});
 
-	it('is validated after a blur that saw null, unless the field started with nothing chosen', () => {
+	it('is validated after a blur that saw null, unless it is the very value the field started with', () => {
 		const settling: TestLive = { ...starts['idle/settling'], blur: { kind: 'settling', value: null } };
 		const passed: TestEvent = { type: 'render-passed', value: LIST };
 		const from = (value: unknown) => outcome({ ...settling, initialValue: { kind: 'captured', value } }, passed);
 		expect(from(['a']).commands).toContain('read-validity');
-		expect(from(null).commands).toEqual([]);
+		expect(from(null).commands).toContain('read-validity');
+		expect(from([]).commands).toEqual([]);
 	});
 });

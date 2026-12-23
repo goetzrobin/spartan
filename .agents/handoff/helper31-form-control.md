@@ -36,8 +36,8 @@ Autocomplete stays in `typing: 'typed'` after a typed change that the parent doe
   (`brnStartValue`), before the field hears of the control. `brnMultipleStart(multiple)` is the helper for a mode.
 - It counts only when nobody gave a value. A `[value]` and a value that a form or `ngModel` writes stay as they are, `null`
   included. A `[defaultValue]` of `null` counts as no value, as in Base UI.
-- `null` and `[]` both mean that nothing is chosen. The field knows that itself, for one question only, "is this what
-  it started with?": `brnFieldIsInitial` in field-next calls them equal, and nothing else (`undefined`, `''`, `0` and an
+- `null` and `[]` both mean that nothing is chosen. The field knows that itself, for one question only, "is it
+  dirty?": `brnFieldIsInitial` in field-next calls them equal, and nothing else (`undefined`, `''`, `0` and an
   empty object differ; see its README). "Did the value change?" stays `brnFieldValuesEqual`, where they differ, so a
   validator runs again when `null` turns into `[]`. The form control gives
   the field the value as it is, so a validator of the field gets what `value()` says, as in Base UI. An earlier version
@@ -55,6 +55,11 @@ Autocomplete stays in `typing: 'typed'` after a typed change that the parent doe
 - Limit, as on main: a list that the user picked and emptied is not an unused start. When the control turns into a single
   one after it, the value stays `[]`, and a single select shows and submits it as `[]`. New is only that the field is clean
   then, while the control is dirty.
+- Limit: a mode change that turns an unused `null` into `[]`, or back, is not told to the field. If the field already shows
+  a verdict for the old empty value, it stays until the next blur, submit, `validate()` or value. Telling it would make an
+  untouched field validate in `onChange` mode.
+- A bound value that turns from `undefined` into `null` is a change from `[]` to `null`, so a field in `onChange` mode
+  validates, as in Base UI. On main nothing changed there. Has a test.
 - Limit: `setValue(null)` on an untouched control counts as "nobody gave a value". When the mode changes twice after it,
   the value is `[]`.
 - Different from 1.x: `value()` of an untouched multiple select or combobox was `null` there, checked by a run. The date
@@ -1497,4 +1502,69 @@ Explicit fix: carry in the model whether the value is a choice or "nothing chose
 5. Undecided pairs: `start-changed` has table cells; no `default:` and no optional state field. The field's `null` ↔ `[]` pairs are missing (finding 1).
 6. Coordination outside a model: none found.
 7. Ratchet: nothing under `tools/` changed. No new `eslint-disable` or weakened test seen in the parts I read; I did not read every spec hunk in full.
+```
+
+### Review of the value a multiple control starts with, seventh version, at `5bf984fda`
+
+1 is fixed with red tests first, in the model and in the DOM. 2 is named as a limit above. 3 is named above and has a test.
+
+```text
+explicit-state: changes needed
+
+I traced everything by reading. I ran no tests and no ratchet. I read the handoff section and the earlier review texts only after I had my findings. `FN` = `libs/brain/field-next/src/lib/model`, `FC` = `libs/brain/form-control-next/src/lib`.
+
+## Findings
+
+**1. should fix (item 5): the check after a blur uses the wrong comparison, so an old error stays.**
+- **Where:** `FN/brn-field-control-steps.ts:224`. The last line of `FN/brn-field-empty-values.spec.ts:61` fixes the result in place.
+- **Steps:**
+  1. Put a calendar with `mode="multiple"` and `[value]="v()"`, `v` null, in a `brnField` with `validationMode="onBlur"` and `[validate]="v => v === null ? 'Choose' : null"`.
+  2. The app's `(touched)` handler sets `v` to `[]`.
+  3. Focus a day, then leave the calendar.
+- **Wrong result:** blur validates `null` and gives "Choose". `render-passed` then brings `[]`. That differs from the blurred value, but `brnFieldIsInitial([], null)` is true, so it is skipped. The later `control-value-changed` only revalidates, and that is ignored without a native input (`FN/brn-field-commit.ts`, phase `revalidate`). The error for `null` stays while the value is `[]`.
+- **Reach:** the same holds for any control whose input does not take part in native validation, such as a read-only one. A normal select recovers, because the revalidation clears the error.
+- **origin/main:** no, it validates `[]` in `render-passed`.
+- **Base UI:** has this check only for text controls, and strictly (`useFieldControl.ts`, `nextValue !== initialValue`).
+- **Hidden state:** "the value went back to the initial one" is mixed up with "it was never away from it".
+- **Fix:** use `brnFieldValuesEqual` on line 224, so `brnFieldIsInitial` serves only dirty, as the README and handoff say. Correct the spec, and add a DOM test with a calendar.
+
+**2. should fix (item 5): a mode change turns `null` into `[]` without telling the field, so the verdict belongs to the old value.**
+- **Where:** `FC/model/brn-form-control-start.ts` (`brnStartChanged` returns no commands) and `FC/model/brn-form-control-steps.ts:253` (`brnValueKept`).
+- **Steps:**
+  1. Put a single select without a value in a `brnField` with `onBlur` and the same validator.
+  2. Focus and leave it. "Choose" shows.
+  3. Set `multiple` to true.
+- **Wrong result:** `control.value()` is `[]`, but the field keeps `seen: null`, `value: null` and the error for `null`. This lasts until the next blur, submit, `validate()` or value change. With a debounce, a choice that is made, cleared and followed by the mode change still validates the awaited `null`.
+- **origin/main:** no, the value stays `null`, so the verdict fits.
+- **Documentation:** `libs/brain/field-next/README.md` says `null` to `[]` "is a change for it, so it runs again". The handoff names no exception.
+- **Fix:** when `start-changed` changes the value under own governance, report it to the field. Reusing `control-value-changed` would also validate an untouched field in `onChange` mode. A separate field event can decide that: always store `seen`, and validate only when a verdict exists or a wait or validator is running. Add table rows. Otherwise, name it as a limit.
+
+**3. note: an untouched field now validates when `[value]` goes from `undefined` to `null`.**
+- **Steps:** multiple select, `onChange` mode, value first `undefined`, then `null`.
+- **Result:** `[]` to `null` is reported, so the validator runs and can show an error before any choice.
+- **origin/main:** no report. Base UI validates too, by reading.
+- **Fix:** keep it, but name it in the handoff and test the validator call. The present test checks only dirty.
+
+## Traced and found sound
+
+- **Dirty:** `FN/brn-field-steps.ts:80` is right in both directions, also after a mode change. An enforced `required` is kept.
+- **Value changes:** the `seen` comparisons at lines 64, 75, 79, 152 and 158 are rightly strict.
+- **Debounce:** a reported `[]` replaces the awaited `null` and restarts the timer.
+- **Running validator:** a reported change raises `commits`, so a late answer for `null` is dropped.
+- **Reset:** takes the live value as the new initial one.
+- **Submit, `validate()` and the submit wait:** read the live value.
+- **Stacked controls:** each keeps its own strict `seen`, and falling back restores it. Dirty is not recomputed there, as on main.
+- **Angular forms:** the form owns dirty and validation. A written `null` stays.
+- **Start value:** it is set at `initialised`, before the field registers. A bound `null` survives mode changes. A queued `start-changed` still returns the new mode's value.
+- **Moving the program to `FC/brn-form-control-program.ts`:** same wiring.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: finding 1.
+3. Untrue events: none found. `start-changed` comes from the directive that saw the mode change, and is in `BrnFormControlOutsideEvent`.
+4. Intercepted outputs: none found.
+5. Undecided pairs: findings 1 to 3. No new `default:` and no optional state field.
+6. Coordination outside a model: none found.
+7. Ratchet: no baseline, allowlist or `tools/` file changed, and no new disable. The assertion in finding 1 expects the wrong result.
 ```

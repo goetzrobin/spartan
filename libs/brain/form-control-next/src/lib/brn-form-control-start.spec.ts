@@ -39,7 +39,7 @@ function same(a: Choice, b: Choice): boolean {
 		},
 	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	hostDirectives: [{ directive: BrnFormControl, inputs: ['value', 'defaultValue'] }],
+	hostDirectives: [{ directive: BrnFormControl, inputs: ['value', 'defaultValue'], outputs: ['touched'] }],
 	template: '',
 })
 class TestChoices {
@@ -205,6 +205,41 @@ describe('the value a multiple control starts with', () => {
 		expect(screen.getByTestId('field')).toHaveAttribute('data-invalid');
 		await bind([]);
 		expect(validate).toHaveBeenLastCalledWith([], expect.anything());
+		expect(screen.getByTestId('field')).not.toHaveAttribute('data-invalid');
+	});
+
+	it('validates in onChange mode when a bound value turns from undefined into null, as Base UI does', async () => {
+		const validate = vi.fn((value: unknown) => (value === null ? 'Choose' : null));
+		const view = await render<{ value: Choice | undefined; validate: typeof validate }>(
+			`<div brnField data-testid="field" validationMode="onChange" [validate]="validate">
+				<brn-test-choices [multiple]="true" [value]="value" />
+			</div>`,
+			{ imports: [TestChoices, ...BrnFieldImports], componentProperties: { value: undefined, validate } },
+		);
+		await view.fixture.whenStable();
+		expect(validate).not.toHaveBeenCalled();
+		view.fixture.componentInstance.value = null;
+		view.fixture.changeDetectorRef.markForCheck();
+		await view.fixture.whenStable();
+		expect(validate).toHaveBeenLastCalledWith(null, expect.anything());
+		expect(screen.getByTestId('field')).not.toHaveAttribute('data-dirty');
+	});
+
+	it('validates again when a touched handler turns the null that was blurred into an empty list', async () => {
+		const view = await render<{ value: Choice; validate: (value: unknown) => string | null }>(
+			`<div brnField data-testid="field" validationMode="onBlur" [validate]="validate">
+				<brn-test-choices tabindex="0" data-testid="choices" [multiple]="true" [value]="value" (touched)="value = []" />
+			</div>`,
+			{
+				imports: [TestChoices, ...BrnFieldImports],
+				componentProperties: { value: null, validate: (value) => (value === null ? 'Choose' : null) },
+			},
+		);
+		await view.fixture.whenStable();
+		screen.getByTestId('choices').focus();
+		screen.getByTestId('choices').blur();
+		await view.fixture.whenStable();
+		expect(screen.getByTestId('field')).toHaveAttribute('data-touched');
 		expect(screen.getByTestId('field')).not.toHaveAttribute('data-invalid');
 	});
 

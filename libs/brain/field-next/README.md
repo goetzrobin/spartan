@@ -13,5 +13,6 @@ and an empty object each differ from `null` and from `[]`.
 
 A `[validate]` function gets the value as the control has it, `null` or `[]`. A value that turns from `null` into `[]` is a
 change for it, so it runs again where the validation mode says so.
+One case is left out: a control that changes between one choice and several while nothing is chosen.
 
 With an Angular form, the form says what is dirty.
