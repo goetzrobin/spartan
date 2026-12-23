@@ -39,6 +39,7 @@ function optionalId(value: string | null | undefined): string | undefined {
 		'[attr.data-closed]': '_collapsible.isOpen() ? null : ""',
 		'[attr.data-disabled]': '_collapsible.disabled() ? "" : null',
 		'[attr.data-orientation]': '_collapsible.orientation()',
+		'data-starting-style': '',
 		'[attr.data-starting-style]': '_startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_endingStyle() ? "" : null',
 		'[attr.data-enter]': '_entering() ? "" : null',

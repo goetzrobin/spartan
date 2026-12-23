@@ -763,7 +763,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'presence-detached': 'opening | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'opening+queued | {} | []',
 		'mount-due':
-			'opening | {"presence":{"kind":"attached","presence":"r","keepMounted":false,"view":"created"}} | [{"type":"mount-panel","presence":"r"},{"type":"render-panel","presence":"r"}]',
+			'opening | {"presence":{"kind":"attached","presence":"r","keepMounted":false,"view":"created"}} | [{"type":"mount-panel","presence":"r"}]',
 		'mount-due/other': 'opening+queued | {} | []',
 		'panel-measured':
 			'entering+queued | {"natural":{"kind":"measured","size":{"width":100,"height":40}},"kind":"entering","extent":{"kind":"measured","size":{"width":100,"height":40}},"held":[]} | [{"type":"await-frame","wait":{"kind":"opening-frame","change":3}}]',
@@ -2074,10 +2074,7 @@ describe('collapsible model', () => {
 		expect(opened.commands[0]).toEqual({ type: 'queue-mount', presence: PRESENCE });
 		const due: TestEvent = { type: 'mount-due', presence: PRESENCE };
 		const mounted = nextBrnCollapsibleState(opened.state, due, context);
-		expect(mounted.commands).toEqual([
-			{ type: 'mount-panel', presence: PRESENCE },
-			{ type: 'render-panel', presence: PRESENCE },
-		]);
+		expect(mounted.commands).toEqual([{ type: 'mount-panel', presence: PRESENCE }]);
 		expect(nextBrnCollapsibleState(mounted.state, due, context).commands).toEqual([]);
 		const reopened = nextBrnCollapsibleState(starts.leaving, press, context);
 		expect(reopened.commands.map((command) => command.type)).toEqual(['measure-panel']);
@@ -2102,22 +2099,15 @@ describe('collapsible model', () => {
 	});
 
 	test('a mount that is due is made in every phase, and a due mount is never asked for again', () => {
-		const rendered = new Set<string>();
 		for (const state of Object.values<TestState>(starts)) {
 			if (state.kind === 'destroyed' || state.presence.kind !== 'attached') continue;
 			const waiting: TestState = { ...state, presence: { ...state.presence, keepMounted: true, view: 'queued' } };
 			const step = nextBrnCollapsibleState(waiting, { type: 'mount-due', presence: PRESENCE }, context);
-			expect(step.commands[0]).toEqual({ type: 'mount-panel', presence: PRESENCE });
-			const others = step.commands.slice(1);
-			if (others.length > 0) {
-				expect(others).toEqual([{ type: 'render-panel', presence: PRESENCE }]);
-				rendered.add(rowOf(step.state));
-			}
+			expect(step.commands).toEqual([{ type: 'mount-panel', presence: PRESENCE }]);
 			expect(rowOf(step.state)).toBe(rowOf(waiting).replace('+queued', ''));
 			const asked = nextBrnCollapsibleState(waiting, { type: 'content-changed', panel: 'q' }, context);
 			expect(asked).toEqual({ state: waiting, commands: [] });
 		}
-		expect([...rendered]).toEqual(['opening', 'entering']);
 	});
 
 	test('a mount that is no longer wanted when it is due creates nothing, and leaves nothing to remove', () => {

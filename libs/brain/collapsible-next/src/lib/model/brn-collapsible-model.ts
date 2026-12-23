@@ -206,7 +206,6 @@ export type BrnCollapsibleCommand<Panel, Presence, Source> =
 	  }
 	| { readonly type: 'queue-mount'; readonly presence: Presence }
 	| { readonly type: 'mount-panel'; readonly presence: Presence }
-	| { readonly type: 'render-panel'; readonly presence: Presence }
 	| { readonly type: 'unmount-panel'; readonly presence: Presence }
 	| { readonly type: 'measure-panel'; readonly change: number; readonly purpose: BrnCollapsibleMeasurePurpose }
 	| { readonly type: 'measure-natural'; readonly panel: Panel }

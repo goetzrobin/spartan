@@ -66,13 +66,7 @@ export function brnCollapsibleMountDue<P, R, S>(state: Live<P, R, S>, presence: 
 		case 'queued': {
 			return {
 				state: { ...state, presence: { ...slot, view: 'created' } },
-				commands:
-					brnCollapsibleStatus(state) === 'starting'
-						? [
-								{ type: 'mount-panel', presence },
-								{ type: 'render-panel', presence },
-							]
-						: [{ type: 'mount-panel', presence }],
+				commands: [{ type: 'mount-panel', presence }],
 			};
 		}
 	}

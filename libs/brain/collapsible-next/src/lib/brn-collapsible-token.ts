@@ -14,7 +14,6 @@ export interface BrnCollapsiblePanelRef {
 
 export interface BrnCollapsiblePresenceRef {
 	mount(): void;
-	render(): void;
 	unmount(): void;
 }
 
