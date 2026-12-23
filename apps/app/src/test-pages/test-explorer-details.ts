@@ -548,7 +548,8 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		description: 'A multiple combobox: picks toggle and keep the list open.',
 		notes: {
 			try: 'Pick two fruits, then press Backspace in the empty input.',
-			expect: 'Each pick marks its item selected and keeps the list open. Backspace drops the last picked fruit.',
+			expect:
+				'Each pick adds a chip, shows a check mark on its item and keeps the list open. Backspace drops the last picked fruit.',
 		},
 		args: [],
 	},
