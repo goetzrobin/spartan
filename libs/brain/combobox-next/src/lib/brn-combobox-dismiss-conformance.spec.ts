@@ -32,7 +32,7 @@ import { find, get, settle, until } from './brn-combobox-testing.test';
 })
 class DismissHost {
 	public readonly open = signal(true);
-	public readonly answers = signal<'follow' | 'cancel' | 'ignore'>('follow');
+	public readonly answers = signal<'follow' | 'cancel'>('follow');
 	public readonly changes: BrnPopoverChangeDetails[] = [];
 
 	protected changed(details: BrnPopoverChangeDetails): void {
@@ -46,6 +46,12 @@ const CLOSED_BY_PRESS = [{ open: false, reason: 'outside-press' }];
 const CLOSED_BY_ESCAPE = [{ open: false, reason: 'escape-key' }];
 const VERTICAL = { clientWidth: 90, clientHeight: 100, scrollWidth: 90, scrollHeight: 300 };
 const HORIZONTAL = { clientWidth: 100, clientHeight: 90, scrollWidth: 300, scrollHeight: 90 };
+
+function addTo(parent: Element, tag: 'button' | 'div'): HTMLElement {
+	const added = parent.appendChild(document.createElement(tag));
+	added.textContent = 'added';
+	return added;
+}
 
 function shown(): boolean {
 	return find('popup')?.hasAttribute('data-open') ?? false;
@@ -217,11 +223,39 @@ describe('ComboboxRoot.test.tsx › popupDismissConformanceTests on the rewrite'
 		});
 
 		it('stays open on a click on an element added to the page while open [cbx-877]', async () => {
-			const added = document.body.appendChild(document.createElement('div'));
-			added.textContent = 'added';
+			const added = addTo(document.body, 'div');
+			try {
+				await userEvent.click(added);
+				expect(host.changes).toEqual([]);
+			} finally {
+				added.remove();
+			}
+		});
+
+		it('closes on a click on an element added inside the app while open', async () => {
+			const added = addTo(get('outside'), 'div');
 			await userEvent.click(added);
-			added.remove();
-			expect(host.changes).toEqual([]);
+			expect(reasons(host.changes)).toEqual(CLOSED_BY_PRESS);
+		});
+
+		it('closes when the click on an added element moves focus to it', async () => {
+			host.open.set(false);
+			await until(fixture, () => {
+				expect(shown()).toBe(false);
+			});
+			await userEvent.click(get('trigger'));
+			await until(fixture, () => {
+				expect(shown()).toBe(true);
+			});
+			await settle(fixture);
+			host.changes.splice(0);
+			const added = addTo(document.body, 'button');
+			try {
+				await userEvent.click(added);
+				expect(reasons(host.changes)).toEqual([{ open: false, reason: 'focus-out' }]);
+			} finally {
+				added.remove();
+			}
 		});
 
 		it('closes on the click after an outside tap, not on its touch or compatibility mouse events [cbx-891]', () => {

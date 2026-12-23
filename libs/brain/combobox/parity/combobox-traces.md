@@ -2302,18 +2302,18 @@ ng-primitives' combobox can work without an input, can hold a list part beside o
 
 ## Shared suite: popupDismissConformanceTests
 
-Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', touch: 'intentional' }` and `ignoresElementsAddedWhileOpen`; only the tests those options run are listed.
+Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', touch: 'intentional' }` and `ignoresElementsAddedWhileOpen`; cbx-880 to cbx-890 are listed although upstream runs them only when `mouse` is not `sloppy` (popupDismissConformanceTests.tsx:602-613), so never for the combobox; they stay open until the owner decides.
 
 ### Escape key
 
 1. `cbx-864` **prevents the default action of the Escape key that closes it** (browser; covered)
    `brn-combobox-dismiss-conformance.spec.ts`. Fails when the Escape listener of the overlay tree never matches the key.
 2. `cbx-865` **passes the Escape keydown to onOpenChange** (browser; covered)
-   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the Escape listener of the overlay tree never matches the key.
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the overlay tree passes on another event than the one it heard.
 3. `cbx-866` **keeps the default action of an Escape key whose close is canceled** (browser; covered)
-   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the Escape listener of the overlay tree never matches the key.
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the overlay tree prevents the default of every Escape, also of a canceled close.
 4. `cbx-867` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; covered)
-   `brn-combobox-dismiss-conformance-layers.spec.ts`. Fails when the Escape listener of the overlay tree never matches the key.
+   `brn-combobox-dismiss-conformance-layers.spec.ts`. Fails when the overlay tree sends the Escape to every open overlay.
 
 ### IME composition
 
@@ -2334,7 +2334,7 @@ Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', to
 2. `cbx-871` **stays open on a click inside the popup** (browser; covered)
    `brn-combobox-dismiss-conformance.spec.ts`. Fails when the tree reads every press as outside, forgets presses that began inside, and `ignoresAdded` is off. Without all three it stays green, because each guard keeps the popup open.
 3. `cbx-872` **closes on an outside press that a listener on its target stops** (browser; covered)
-   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the overlay tree finds no overlay outside of a press.
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the press listeners of the document run in the bubble phase.
 4. `cbx-873` **$name on a press on $on of a scrolling outside element** (browser; covered)
    `brn-combobox-dismiss-conformance.spec.ts`. The staying cases fail when no press is read as one on a scrollbar, the closing cases when the overlay tree finds no overlay outside of a press.
 5. `cbx-874` **closes on a press on $name when rendered in a shadow root** (browser; gap)
@@ -2343,7 +2343,7 @@ Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', to
 7. `cbx-876` **does not cancel the default action of an outside touchmove** (browser; covered)
    `brn-combobox-dismiss-conformance.spec.ts`. Fails when the `touchmove` listener is not passive and prevents the default.
 8. `cbx-877` **stays open on a click on an element added to the page while open** (browser; covered)
-   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the store does not set `ignoresAdded`.
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the store does not set `ignoresAdded`. Only a new child of `<body>` counts, and a press that moves focus to it still closes with `focus-out`; the two tests after it hold both limits, which Base UI 1.10.0 has too (run in Chromium).
 9. `cbx-878` **$name on a press inside the $pressed of two instances opened in $order** (browser; covered)
    `brn-combobox-dismiss-conformance-layers.spec.ts`. Fails when the tree reads every press as outside and `ignoresAdded` is off.
 10. `cbx-879` **closes on the outside $pointerType press, before its click** (browser; gap)

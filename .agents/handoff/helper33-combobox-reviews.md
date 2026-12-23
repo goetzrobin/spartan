@@ -1802,3 +1802,105 @@ spartan-review: nothing blocks the merge (4 LOW). By reading only; nothing was r
 ## Answer (helper33)
 
 1, 2 and 3 stay open and are in the handoff note. 4: the step names `NgIcon` and `provideIcons`.
+
+## Dismissal unit, `fc7cb4c35`
+
+explicit-state: pass
+
+All seven checklist items are "none found". The findings below fall outside the checklist (migration text, tests, notes). Fix finding 1 before the pull request, because the row is wrong for most real apps.
+
+## Findings
+
+**1. should fix: the migration row promises more than the code does**
+`libs/cli/src/generators/healthcheck/migrations/combobox-1x.json:649-655`, copied to `migrating-to-2.data.ts:1330-1336`.
+
+The row says a press on "an element that was added to the page while the popup was open" leaves the popup open. Two things make that untrue.
+
+a) Only new direct children of `<body>` count.
+
+- `BrnOverlayTree.register` snapshots `document.body.children`. `brnOutsidePlace` (`popover-next/.../overlay-tree/brn-overlay-press.ts:62-73`) returns `'added'` only when the target's top-level ancestor is not in that snapshot.
+- Anything rendered later inside `<app-root>` is `'page'`, so the press still closes the popup.
+- Scenario: a combobox is open and an `@if` in the app renders a banner. Pressing the banner closes the popup, although the row says it stays open.
+- The row's own example, "a toast", fails with both spartan toasters:
+  - `toast-next` appends its viewport to body once, when the toaster first renders (`brn-toast-portal.ts:24-40`). Later toasts go inside that existing viewport.
+  - I found no body append in the 1.x sonner toaster, so it appears to render in place inside the app.
+- A CDK overlay is inconsistent by the same logic. It is ignored if its container is created while the popup is open, and closes the popup if the container already existed.
+- "A press on an element that was there before still closes the popup" therefore also misleads. A new element inside an old container closes it too.
+
+b) Focusable elements still close the popup, through focus-out.
+
+- The combobox does not set `closeOnFocusOut`, and the default is `true` (`brn-popover-behavior.ts:90`).
+- `brnFocusLeft` and `focusOutWhileOpen` (`brn-popover-release.ts:19-28`) then request a close with reason `focus-out`.
+- Scenario: focus is in the combobox input and a third-party widget appends a `<button>` to body. A real click moves focus to the button, and the popup closes with `focus-out` instead of `outside-press`.
+- This comes from reading the code; I did not run it.
+
+Suggested text:
+
+- From: "A press on an element added directly to `<body>` while the popup was open closes the popup".
+- To: "…leaves the popup open, unless the press moves focus to that element".
+- Replace the toast example with a third-party widget that appends its own container to `<body>`. Say that elements added inside the app still close the popup.
+
+**2. should fix: `cbx-877` covers only the narrowest case, and nothing records the limits**
+`brn-combobox-dismiss-conformance.spec.ts:219-225` (diff 520-526), `combobox-traces.md:2345`.
+
+- The test is a faithful port: a non-focusable `div` appended to body, with the same assertion as upstream. The trace may stay `covered`.
+- No test pins the two cases that decide finding 1: an element added inside an existing top-level container, and a focusable added element. The wrong row therefore passes every check.
+- Add both as own tests, or state the limits in the trace note.
+- `added.remove()` is not in a `finally` (upstream's is, and so is the menu's port). If the click throws, the div leaks into later tests.
+
+**3. should fix: the handoff note contradicts the trace file about `cbx-880` to `cbx-890`**
+`.agents/handoff/helper33-combobox.md:57-58` against `combobox-traces.md:2305`.
+
+- The handoff is right. Upstream runs these only in the `else` of `mouse === 'sloppy'` (`popupDismissConformanceTests.tsx:602-613`), and the combobox passes `sloppy`.
+- The trace section header still says "only the tests those options run are listed", and the eleven traces stay plain `gap` with no note.
+- Scenario: the next agent reads only the trace file, ports eleven tests upstream never runs for the combobox, and fixes the `intentional` mouse policy in place. That conflicts with `cbx-879`.
+- Correct the header or add a note to these traces. Do not reclassify them without the owner's decision.
+
+**4. note: several "Fails when" notes use a mutation that does not prove the trace's own claim**
+`combobox-traces.md`, Escape and outside press sections. "The Escape listener never matches the key" breaks any Escape test. The assertions themselves match upstream, so this is weak evidence, not a weak test. Better mutations:
+
+| Trace     | Mutation that would show the claim                         |
+| --------- | ---------------------------------------------------------- |
+| `cbx-865` | the event is not passed on                                 |
+| `cbx-866` | `preventDefault` is called although the close was canceled |
+| `cbx-867` | Escape goes to every open overlay, not only the top one    |
+| `cbx-872` | the press listeners run in the bubble phase                |
+
+**5. note: autocomplete now differs from combobox**
+
+- `brn-autocomplete-store.ts:142` sets `outsidePress` but not `ignoresAdded`. As far as I know, Base UI's Autocomplete is built on the same `AriaCombobox`; I did not check its source or tests.
+- After this change, the same press on a body-level widget keeps a combobox open and closes an autocomplete. The diff does not mention it.
+- Select has the same open gap, already recorded as `sel-596`. `ignoresAdded` now looks like a way to close that trace, whose note still calls it an engine question.
+
+**6. note: unused test code**
+
+- `cancelTouch` and the `'pen'` argument of `pressMouse` in `brn-combobox-press-testing.test.ts:26,62` have no caller in `combobox-next`. They look meant for `cbx-879` and `cbx-892`.
+- The `'ignore'` answer of `DismissHost` in `brn-combobox-dismiss-conformance.spec.ts` is never set there. Only the parked composition spec uses it.
+
+## Checklist
+
+1. Stored state outside the model: none found. `ignoresAdded: () => true` (`brn-combobox-store.ts:148`) is a constant setting. The snapshot of body children already lives in the overlay press model.
+2. Re-derived modes: none found.
+3. Untrue events: none found. No new send.
+4. Intercepted outputs: none found. The hosts use `openChangeDetails` and `cancel()` only as an app would, in specs.
+5. Undecided pairs: none found. No new state or event. `outside-press/added/ignored` is already in the popover transition table (`brn-popover-transition-table.spec.ts:377`).
+6. Coordination outside a model: none found.
+7. Ratchet: none found. `tools/ratchet` is untouched, with no new disables or allowlist entries. The parity `done` count goes from 523 to 539, which matches the 16 traces marked covered.
+
+## Compared with upstream
+
+- I read all 16 ported tests against `popupDismissConformanceTests.tsx`. None asserts less than upstream in a way that matters.
+- Harmless differences:
+  - The host is controlled where upstream is mostly uncontrolled.
+  - The test id sits on the popup, not the list.
+  - `cbx-868` waits a few animation frames instead of 10 ms.
+- `cbx-869` and `cbx-874` are honestly left as `gap`, with their specs parked in the handoff folder.
+- The menu already sets `ignoresAdded`. The engine itself is unchanged, so no other component changes behaviour.
+
+## Not checked
+
+- I ran nothing: no tests, build, lint, typecheck, `pnpm ratchet --report` or `pnpm migration-docs --check`. The "Fails when" mutations and the claim that the parked specs are red are unverified.
+- I read the changed store in the parts around the change, not every line.
+- I did not confirm that Base UI also closes on focus-out for a focusable added element.
+- I did not verify the handoff's reason for `cbx-874` (making the input the trigger would turn a button click into an open).
+- I did not test the 1.x behaviour in the row's "from". From the code, CDK's outside pointer events do close it, except below an overlay with a backdrop.
