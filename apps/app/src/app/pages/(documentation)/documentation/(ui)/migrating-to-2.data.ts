@@ -1314,7 +1314,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'value() of an untouched multiple combobox is null',
 				to: 'the value of its form control, inject(BRN_FORM_CONTROL).value(), is []',
 				by: 'agent',
-				note: 'As in Base UI. A [value] and a value that a form or ngModel writes stay as they are, null included. A [validate] of brnField gets [] for all of them when nothing is chosen, unless an Angular form is used.',
+				note: 'As in Base UI. A [value] and a value that a form or ngModel writes stay as they are, null included.',
 				step: 'Where code asks whether nothing is chosen, test for an empty list as well as null, for example value === null || (Array.isArray(value) && value.length === 0). BRN_FORM_CONTROL gives its value as unknown, so narrow it first.',
 			},
 			{
@@ -6611,7 +6611,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'value() of an untouched multiple select is null',
 				to: 'the value of its form control, inject(BRN_FORM_CONTROL).value(), is []',
 				by: 'agent',
-				note: 'As in Base UI. A [value] and a value that a form or ngModel writes stay as they are, null included. A [validate] of brnField gets [] for all of them when nothing is chosen, unless an Angular form is used. With a placeholder and a label for null in [items], the placeholder shows now.',
+				note: 'As in Base UI. A [value] and a value that a form or ngModel writes stay as they are, null included. With a placeholder and a label for null in [items], the placeholder shows now.',
 				step: 'Where code asks whether nothing is chosen, test for an empty list as well as null, for example value === null || (Array.isArray(value) && value.length === 0). BRN_FORM_CONTROL gives its value as unknown, so narrow it first.',
 			},
 			{

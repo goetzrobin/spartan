@@ -85,14 +85,19 @@ class ModelHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<form data-testid="form">
-			<div brnSelect name="choice" [multiple]="multiple()">
-				<button brnSelectTrigger data-testid="trigger"><brn-select-value placeholder="Pick one" /></button>
-				<brn-select-inputs />
+			<div brnField data-testid="field">
+				<div brnSelect name="choice" [multiple]="multiple()">
+					<button brnSelectTrigger data-testid="trigger"><brn-select-value placeholder="Pick one" /></button>
+					<brn-select-inputs />
+				</div>
 			</div>
 		</form>
 	`,
 })
 class ModeHost {
+	public readonly control = viewChild.required<BrnSelect, BrnFormControlRef<unknown>>(BrnSelect, {
+		read: BRN_FORM_CONTROL,
+	});
 	public readonly multiple = signal(true);
 }
 
@@ -114,11 +119,13 @@ class NoPlaceholderHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<form data-testid="form">
-			<div brnSelect name="choice">
-				<button brnSelectTrigger data-testid="trigger">open</button>
-				<brn-select-inputs />
-				<div brnSelectPopup *brnSelectPortal>
-					<div brnSelectList><div brnSelectItem [value]="empty">a</div></div>
+			<div brnField data-testid="field">
+				<div brnSelect name="choice">
+					<button brnSelectTrigger data-testid="trigger">open</button>
+					<brn-select-inputs />
+					<div brnSelectPopup *brnSelectPortal>
+						<div brnSelectList><div brnSelectItem [value]="empty">a</div></div>
+					</div>
 				</div>
 			</div>
 		</form>
@@ -204,8 +211,20 @@ describe('an untouched multiple select', () => {
 		const { host, rendered } = await create(ModeHost);
 		host.multiple.set(false);
 		await rendered();
+		expect(host.control().value()).toBeNull();
+		expect(marks()).toEqual([]);
 		expect(screen.getByTestId('trigger')).toHaveTextContent('Pick one');
 		expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).getAll('choice')).toEqual(['']);
+	});
+
+	it('starts with an empty list when a single one turns into it', async () => {
+		const { host, rendered } = await create(ModeHost);
+		host.multiple.set(false);
+		await rendered();
+		host.multiple.set(true);
+		await rendered();
+		expect(host.control().value()).toEqual([]);
+		expect(marks()).toEqual([]);
 	});
 
 	it('has no value when a handler refuses the first choice and turns it into a single one', async () => {
@@ -227,5 +246,11 @@ describe('an untouched multiple select', () => {
 		const { pick } = await create(ListItemHost);
 		await pick('a');
 		expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).getAll('choice')).toEqual(['[]']);
+	});
+
+	it('leaves the field clean when an item that stands for an empty list is picked, different from Base UI', async () => {
+		const { pick } = await create(ListItemHost);
+		await pick('a');
+		expect(marks()).toEqual([]);
 	});
 });

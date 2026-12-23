@@ -88,14 +88,19 @@ class ModelHost {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<form data-testid="form">
-			<div brnCombobox name="choice" [multiple]="multiple()">
-				<input brnComboboxInput data-testid="input" />
-				<brn-combobox-inputs />
+			<div brnField data-testid="field">
+				<div brnCombobox name="choice" [multiple]="multiple()">
+					<input brnComboboxInput data-testid="input" />
+					<brn-combobox-inputs />
+				</div>
 			</div>
 		</form>
 	`,
 })
 class ModeHost {
+	public readonly control = viewChild.required<BrnCombobox, BrnFormControlRef<unknown>>(BrnCombobox, {
+		read: BRN_FORM_CONTROL,
+	});
 	public readonly multiple = signal(true);
 }
 
@@ -176,8 +181,20 @@ describe('an untouched multiple combobox', () => {
 		const { host, rendered } = await create(ModeHost);
 		host.multiple.set(false);
 		await rendered();
+		expect(host.control().value()).toBeNull();
+		expect(marks()).toEqual([]);
 		expect(screen.getByTestId('input')).toHaveValue('');
 		expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).getAll('choice')).toEqual(['']);
+	});
+
+	it('starts with an empty list when a single one turns into it', async () => {
+		const { host, rendered } = await create(ModeHost);
+		host.multiple.set(false);
+		await rendered();
+		host.multiple.set(true);
+		await rendered();
+		expect(host.control().value()).toEqual([]);
+		expect(marks()).toEqual([]);
 	});
 
 	it('has no value when a handler refuses the first choice and turns it into a single one', async () => {
