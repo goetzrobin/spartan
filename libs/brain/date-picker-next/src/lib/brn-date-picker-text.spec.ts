@@ -391,6 +391,22 @@ describe('the keys and buttons of the field', () => {
 	});
 });
 
+describe('the caret of the field', () => {
+	it('stays where the user puts it between an edit and the render of that edit', async () => {
+		await picker('');
+		field().focus();
+		field().value = '15/06/2024';
+		field().dispatchEvent(new InputEvent('input', { bubbles: true }));
+		field().setSelectionRange(0, 0);
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		expect(field().selectionStart).toBe(0);
+		await userEvent.keyboard('9');
+		expect(field()).toHaveValue('915/06/2024');
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		expect(field().selectionStart).toBe(1);
+	});
+});
+
 describe('the answer to a proposal of the field', () => {
 	it.each([
 		{ owner: 'itself', attributes: '', outcome: 'emitted' },

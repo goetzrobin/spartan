@@ -1,0 +1,33 @@
+import { render, screen } from '@testing-library/angular';
+import { HlmCalendarImports } from '../index';
+
+const bad = new Date(Number.NaN);
+const ok = new Date(2025, 5, 15);
+const month = (date: Date): string => new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(date);
+
+async function shown(attributes: string, zone: string): Promise<void> {
+	const view = await render(`<hlm-calendar [today]="ok" ${attributes} ${zone} />`, {
+		imports: [...HlmCalendarImports],
+		componentProperties: { bad, ok, list: [ok, bad], range: { start: ok, end: bad } },
+	});
+	await view.fixture.whenStable();
+}
+
+describe('a calendar with an invalid date', () => {
+	it.each([
+		['value', '[value]="bad"', 0],
+		['a list with one', 'mode="multiple" [value]="list"', 1],
+		['the end of a range', 'mode="range" [value]="range"', 1],
+		['month', '[month]="bad"', 0],
+		['defaultFocusedDate', '[defaultFocusedDate]="bad"', 0],
+		['min', '[min]="bad"', 0],
+		['max', '[max]="bad"', 0],
+		['startMonth', '[startMonth]="bad"', 0],
+		['endMonth', '[endMonth]="bad"', 0],
+	] as const)('shows the month of today as if it was not given: %s', async (_name, attributes, selected) => {
+		await shown(attributes, '');
+		expect(screen.getByRole('grid', { name: month(ok) })).toBeInTheDocument();
+		expect(document.querySelectorAll('button[data-selected]')).toHaveLength(selected);
+		expect(document.querySelectorAll('[data-brn-calendar-day]:not([data-outside]):not(:disabled)')).toHaveLength(30);
+	});
+});
