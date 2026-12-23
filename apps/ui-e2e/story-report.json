@@ -366,6 +366,8 @@
 				"date-picker-next--date-of-birth",
 				"date-picker-next--multiple",
 				"date-picker-next--multiple-input",
+				"date-picker-next--range",
+				"date-picker-next--range-input",
 				"date-picker-next--input-closing",
 				"date-picker-next--in-field"
 			],
@@ -1149,5 +1151,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 110, "pages": 532, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 110, "pages": 534, "skippedStories": 0, "skippedFiles": 0 }
 }
