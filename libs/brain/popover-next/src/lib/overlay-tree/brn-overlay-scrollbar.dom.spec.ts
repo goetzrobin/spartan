@@ -221,6 +221,7 @@ describe('an overlay beside a scrolling element', () => {
 			kind: () => 'popup',
 			roots: () => [],
 			takesOutsidePress: () => true,
+			takesEscape: () => true,
 			pressPolicy: () => policy,
 			watchesCloseRequests: () => false,
 			onOutsidePress: (_press, cause) => {

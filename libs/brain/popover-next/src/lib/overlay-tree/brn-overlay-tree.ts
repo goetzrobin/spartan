@@ -119,7 +119,9 @@ export class BrnOverlayTree {
 		if (this._handledInRoot(event) || event.key !== 'Escape' || event.isComposing || event.keyCode === IME_KEY_CODE) {
 			return;
 		}
-		const top = this._open().at(-1)?.overlay;
+		const top = this._overlays()
+			.filter((overlay) => overlay.takesEscape())
+			.at(-1);
 		if (!top) {
 			return;
 		}

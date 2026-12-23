@@ -31,6 +31,7 @@ function overlay(
 	openedIn: Element = document.body,
 	kind: BrnOverlayKind = 'popup',
 	backdrop: Element | null = null,
+	takesEscape = true,
 ): TestOverlay {
 	const popup = element();
 	const trigger = element('button', openedIn);
@@ -54,6 +55,7 @@ function overlay(
 		holdsFocus: () => false,
 		kind: () => kind,
 		takesOutsidePress: () => true,
+		takesEscape: () => takesEscape,
 		pressPolicy: () => brnDragPressPolicy('none'),
 		watchesCloseRequests: () => false,
 		onOutsidePress: (press) => {
@@ -252,6 +254,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				takesOutsidePress: () => true,
+				takesEscape: () => true,
 				pressPolicy: () => brnDragPressPolicy('none'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: (pressed) => outside.push(pressed),
@@ -280,6 +283,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				kind: () => 'dialog',
 				roots: () => [],
 				takesOutsidePress: () => true,
+				takesEscape: () => true,
 				pressPolicy: () => brnDragPressPolicy('backdrop'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: (outside) => pressed.push(outside.target),
@@ -354,6 +358,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				takesOutsidePress: () => true,
+				takesEscape: () => true,
 				pressPolicy: () => brnDragPressPolicy('backdrop'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: () => log.push('child outside'),
@@ -394,6 +399,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				takesOutsidePress: () => true,
+				takesEscape: () => true,
 				pressPolicy: () => brnDragPressPolicy('none'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: (p) => outside.push(p),
@@ -440,6 +446,25 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			later.unregister();
 			escape();
 			expect(log).toEqual(['later escape', 'first escape']);
+		});
+
+		it('passes an overlay that does not take it, and goes to the next one below', () => {
+			const log: string[] = [];
+			overlay(tree, log, 'first');
+			const second = overlay(tree, log, 'second');
+			overlay(tree, log, 'inline', document.body, 'popup', null, false);
+			escape();
+			second.unregister();
+			escape();
+			expect(log).toEqual(['second escape', 'first escape']);
+		});
+
+		it('stays with an overlay that takes it and does not close', () => {
+			const log: string[] = [];
+			overlay(tree, log, 'first');
+			overlay(tree, log, 'second').escapeOutcome = KEPT;
+			expect(escape().defaultPrevented).toBe(false);
+			expect(log).toEqual(['second escape']);
 		});
 
 		it('an IME Escape is ignored [conformance-2-3]', () => {
@@ -594,6 +619,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => false,
 				kind: () => 'popup',
 				takesOutsidePress: () => true,
+				takesEscape: () => true,
 				pressPolicy: () => brnDragPressPolicy('none'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: () => outside.push('outside'),
@@ -697,6 +723,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 				holdsFocus: () => holds,
 				kind: () => 'popup',
 				takesOutsidePress: () => true,
+				takesEscape: () => true,
 				pressPolicy: () => brnDragPressPolicy('none'),
 				watchesCloseRequests: () => false,
 				onOutsidePress: none,

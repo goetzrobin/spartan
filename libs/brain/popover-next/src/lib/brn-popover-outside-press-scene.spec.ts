@@ -80,6 +80,7 @@ describe('an overlay in the tree that has no policy, because it is not open', ()
 			kind: () => 'popup',
 			roots: () => [],
 			takesOutsidePress: () => true,
+			takesEscape: () => true,
 			pressPolicy: () => policy,
 			watchesCloseRequests: () => false,
 			onOutsidePress: () => {

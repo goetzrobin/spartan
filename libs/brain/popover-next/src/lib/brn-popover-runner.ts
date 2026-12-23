@@ -39,6 +39,7 @@ export class BrnPopoverRunner {
 		kind: () => this._host.kind(),
 		roots: () => brnShadowRoots(this._host.content()),
 		takesOutsidePress: () => this._host.behavior.closeOnOutsidePress(),
+		takesEscape: () => !this._host.behavior.refusesClose().includes('escape-key'),
 		pressPolicy: () => brnOpenPressPolicy(this._host, this._page.backdrop === null ? 'none' : 'backdrop'),
 		watchesCloseRequests: () => this._closeWatch.armed(),
 		onOutsidePress: (press, cause, moment) => {

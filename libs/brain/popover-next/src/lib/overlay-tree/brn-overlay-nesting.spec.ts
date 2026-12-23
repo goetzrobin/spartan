@@ -58,6 +58,7 @@ describe('BrnOverlayTree, overlays opened inside another one', () => {
 			holdsFocus: () => false,
 			kind: () => 'popup',
 			takesOutsidePress: () => true,
+			takesEscape: () => true,
 			pressPolicy: () => brnDragPressPolicy('none'),
 			watchesCloseRequests: () => false,
 			onOutsidePress: () => undefined,
