@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { type BrnProgram, brnProgram } from './brn-program';
-import { provideBrnProgramConfig } from './brn-program-config';
+import { type BrnProgramConfig, provideBrnProgramConfig } from './brn-program-config';
 
 type Event = { readonly type: 'add'; readonly amount: number };
 type Command = { readonly type: 'log'; readonly total: number };
@@ -390,8 +390,8 @@ describe('brnProgram, events that keep causing events', () => {
 		return { program, stepped };
 	}
 
-	function answeringWithLimit(roundLimit: number, answer: Answer): Answering {
-		TestBed.configureTestingModule({ providers: [provideBrnProgramConfig({ roundLimit })] });
+	function answeringWithLimits(limits: Partial<BrnProgramConfig>, answer: Answer): Answering {
+		TestBed.configureTestingModule({ providers: [provideBrnProgramConfig(limits)] });
 		return TestBed.runInInjectionContext(() => answering(answer));
 	}
 
@@ -418,7 +418,7 @@ describe('brnProgram, events that keep causing events', () => {
 	});
 
 	it('stops after the rounds the app set, with an error that names the setting', () => {
-		const { program, stepped } = answeringWithLimit(5, (event) => [event + 1]);
+		const { program, stepped } = answeringWithLimits({ roundLimit: 5 }, (event) => [event + 1]);
 		const error = thrownBy(() => program.send(0));
 		expect(error).toBeInstanceOf(Error);
 		expect(String(error)).toMatch(
@@ -428,13 +428,13 @@ describe('brnProgram, events that keep causing events', () => {
 	});
 
 	it('steps an event that needs every round it may have', () => {
-		const { program, stepped } = answeringWithLimit(5, (event) => (event < 5 ? [event + 1] : []));
+		const { program, stepped } = answeringWithLimits({ roundLimit: 5 }, (event) => (event < 5 ? [event + 1] : []));
 		expect(program.send(0)).toEqual({ kind: 'stepped', result: null });
 		expect(stepped).toEqual([0, 1, 2, 3, 4, 5]);
 	});
 
 	it('counts many events sent in one step as one round', () => {
-		const { program, stepped } = answeringWithLimit(1, (event) =>
+		const { program, stepped } = answeringWithLimits({ roundLimit: 1 }, (event) =>
 			event === 0 ? Array.from({ length: 500 }, () => 1) : [],
 		);
 		expect(program.send(0)).toEqual({ kind: 'stepped', result: null });
@@ -442,7 +442,9 @@ describe('brnProgram, events that keep causing events', () => {
 	});
 
 	it('counts the rounds of the next event from the start after a loop', () => {
-		const { program, stepped } = answeringWithLimit(5, (event) => (event < 0 ? [event] : event < 4 ? [event + 1] : []));
+		const { program, stepped } = answeringWithLimits({ roundLimit: 5 }, (event) =>
+			event < 0 ? [event] : event < 4 ? [event + 1] : [],
+		);
 		expect(thrownBy(() => program.send(-1))).toMatchObject({ name: 'BrnProgramLoopError' });
 		stepped.length = 0;
 		expect(program.send(0)).toEqual({ kind: 'stepped', result: null });
@@ -451,7 +453,7 @@ describe('brnProgram, events that keep causing events', () => {
 
 	it('throws the loop together with the errors of the commands, those first', () => {
 		const failure = new Error('first of all');
-		const { program } = answeringWithLimit(5, (event) => {
+		const { program } = answeringWithLimits({ roundLimit: 5 }, (event) => {
 			program.send(event + 1);
 			if (event === 0) throw failure;
 			return [];
@@ -461,19 +463,33 @@ describe('brnProgram, events that keep causing events', () => {
 		expect(error.errors).toEqual([failure, expect.objectContaining({ name: 'BrnProgramLoopError' })]);
 	});
 
-	it('known limit: a loop that sends two events per event doubles its work in every round before it stops', () => {
-		const work = [4, 8, 10].map((rounds) => {
-			TestBed.resetTestingModule();
-			const { program, stepped } = answeringWithLimit(rounds, () => [0, 0]);
-			expect(thrownBy(() => program.send(0))).toMatchObject({ name: 'BrnProgramLoopError' });
-			return stepped.length;
-		});
-		expect(work).toEqual([2 ** 5 - 1, 2 ** 9 - 1, 2 ** 11 - 1]);
+	it('stops a loop in which every event sends two after 100,000 events, long before its rounds are used up', () => {
+		const { program, stepped } = answering(() => [0, 0]);
+		const error = thrownBy(() => program.send(0));
+		expect(String(error)).toMatch(
+			/^BrnProgramLoopError: .* after 100000 events .* Fix: .*`eventLimit`.*`provideBrnProgramConfig`/,
+		);
+		expect(stepped).toHaveLength(100_000);
 	});
 
-	it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])('refuses a round limit of %s', (roundLimit) => {
-		const error = thrownBy(() => provideBrnProgramConfig({ roundLimit }));
+	it('handles as many events as the app set, over all rounds, the first one included', () => {
+		const answer: Answer = (event) => (event < 2 ? [event + 1, event + 1] : []);
+		const enough = answeringWithLimits({ eventLimit: 7 }, answer);
+		expect(enough.program.send(0)).toEqual({ kind: 'stepped', result: null });
+		expect(enough.stepped).toEqual([0, 1, 1, 2, 2, 2, 2]);
+		TestBed.resetTestingModule();
+		const short = answeringWithLimits({ eventLimit: 6 }, answer);
+		expect(String(thrownBy(() => short.program.send(0)))).toMatch(/ after 6 events /);
+		expect(short.stepped).toEqual([0, 1, 1, 2, 2, 2]);
+	});
+
+	it.each(
+		(['roundLimit', 'eventLimit'] as const).flatMap((limit) =>
+			[0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY].map((value) => ({ limit, value })),
+		),
+	)('refuses $value as $limit', ({ limit, value }) => {
+		const error = thrownBy(() => provideBrnProgramConfig({ [limit]: value }));
 		expect(error).toBeInstanceOf(RangeError);
-		expect(String(error)).toMatch(/roundLimit must be a whole number.*Fix: /);
+		expect(String(error)).toMatch(new RegExp(`${limit} must be a whole number.*Fix: `));
 	});
 });
