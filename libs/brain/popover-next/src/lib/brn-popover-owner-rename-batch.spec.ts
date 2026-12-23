@@ -309,7 +309,7 @@ describe('two buttons that shared an id, after a rename by the owner', () => {
 		]);
 	});
 
-	it('it does not take the place of the open row that is gone, and the popover does not hear of it', async () => {
+	it('it gets the id of the open row that is gone, and the popup does not move to it', async () => {
 		const list = await opened(['a', 'b', 'c'], 'a');
 		list.buttons[1]?.show('a');
 		await settled();
@@ -318,11 +318,17 @@ describe('two buttons that shared an id, after a rename by the owner', () => {
 		expect(anchor(list)).toBe('x-a');
 		const events = sent(list);
 		list.ownerRenamed('y');
-		expect(ids(list)).toEqual([['y-c', list.buttons[2]?.element]]);
-		expect(events()).toEqual([
-			{ type: 'trigger-renamed', from: 'x-a', to: 'y-a' },
-			{ type: 'trigger-mounted', trigger: 'y-c' },
+		await settled();
+		expect(ids(list)).toEqual([
+			['y-c', list.buttons[2]?.element],
+			['y-a', list.buttons[0]?.element],
 		]);
+		expect(events()).toEqual([
+			{ type: 'trigger-mounted', trigger: 'y-c' },
+			{ type: 'trigger-mounted', trigger: 'y-a' },
+		]);
+		expect(anchor(list)).toBe('x-a');
+		expect(list.handle.payload()).toBe('row a');
 	});
 
 	it('a popover that waits for the id goes to the trigger that holds it again, and stays there', async () => {
@@ -372,7 +378,7 @@ it('closes with triggerRenamed close, also when the popover already waits for th
 	expect(list.handle.isOpen()).toBe(false);
 });
 
-it('a trigger that lost its id is found again after the row it lost it to has left', async () => {
+it('a trigger that lost its id long before the pass is found again after the row it lost it to has left', async () => {
 	const list = await opened(['a', 'b', 'c'], 'a');
 	list.buttons[1]?.show('a');
 	await settled();
@@ -423,8 +429,72 @@ describe('the owner gives a trigger an id that another one gives up in the same 
 		expect(list.handle.triggerId()).toBe(open === 'first' ? 't' : null);
 	});
 
-	it('the first trigger stays the first', async () => {
+	it('the other one is removed, open from it: the popup sits at the trigger that takes its id', async () => {
+		const list = await named('second');
+		ownerTakesT(list);
+		list.buttons[1]?.remove();
+		await settled();
+		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
+		expect(anchor(list)).toBe('t');
+		expect(list.handle.triggerId()).toBeNull();
+	});
+
+	it('the trigger of the popup is removed: the popup does not move to the one that had the id all along', async () => {
+		const list = await named('first');
+		ownerTakesT(list);
+		list.buttons[0]?.remove();
+		await settled();
+		expect(holder(list, anchor(list) ?? '')).toBeUndefined();
+		expect(list.handle.triggerId()).toBeNull();
+	});
+
+	it('the trigger of the popup takes an id of its own while a third one leaves: the same', async () => {
+		const list = await opened(['a', 'b', 'c'], 'a');
+		list.buttons[1]?.take('t');
+		await settled();
+		ownerTakesT(list);
+		list.buttons[0]?.take('u');
+		list.buttons[2]?.remove();
+		await settled();
+		expect(holder(list, anchor(list) ?? '')).toBeUndefined();
+	});
+
+	it('the trigger of the popup had left before: the same, and the other one is still found', async () => {
+		const list = await named('first');
+		list.buttons[0]?.remove();
+		await settled();
+		ownerTakesT(list);
+		await settled();
+		expect(anchor(list)).toBe('x-a');
+		expect(list.handle.payload()).toBe('row a');
+		expect(holder(list, 't')).toBe(list.buttons[1]?.element);
+	});
+
+	it('the popup does not move in a second call either', async () => {
+		const list = await named('first');
+		ownerTakesT(list);
+		list.buttons[0]?.remove();
+		await settled();
+		list.handle.ownerRenamed((id) => id);
+		await settled();
+		expect(holder(list, anchor(list) ?? '')).toBeUndefined();
+	});
+
+	it('two calls in one pass', async () => {
+		const list = await named('first');
+		list.buttons[0]?.name('s');
+		list.handle.ownerRenamed((id) => (id === 'x-a' ? toBrnTriggerId('s') : id));
+		list.buttons[0]?.name('t');
+		list.handle.ownerRenamed((id) => (id === 's' ? toBrnTriggerId('t') : id));
+		list.buttons[1]?.take('u');
+		await settled();
+		expect([...list.handle.triggers().keys()]).toEqual(['t', 'u']);
+		expect(list.handle.triggerId()).toBe('t');
+	});
+
+	it('the first trigger stays the first, also of an open popup without a trigger', async () => {
 		const list = await named('none');
+		list.handle.open(null);
 		ownerTakesT(list);
 		list.buttons[1]?.take('u');
 		await settled();

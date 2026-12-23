@@ -110,6 +110,47 @@ describe('known limits of two triggers with one id', () => {
 		expect(list.handle.isOpen()).toBe(true);
 		expect(holder(list, anchor(list) ?? '')).toBe(list.buttons[1]?.element);
 	});
+
+	async function named(open: boolean): Promise<Rows> {
+		const list = await opened(['a', 'b'], 'a');
+		list.buttons[1]?.take('t');
+		await settled();
+		if (!open) await closed(list);
+		return list;
+	}
+
+	/** Button 0 gets the id of button 1 from the owner, and button 1 keeps it. */
+	const share = (list: Rows) => {
+		list.buttons[0]?.name('t');
+		list.handle.ownerRenamed((id) => (id === 'x-a' ? toBrnTriggerId('t') : id));
+	};
+
+	it('the trigger the owner renamed is not found when the other one leaves in a later pass', async () => {
+		const list = await named(false);
+		share(list);
+		await settled();
+		expect(holder(list, 't')).toBe(list.buttons[1]?.element);
+		list.buttons[1]?.remove();
+		await settled();
+		expect(holder(list, 't')).toBeUndefined();
+	});
+
+	it('nor before the end of the pass in which the other one leaves', async () => {
+		const list = await named(false);
+		share(list);
+		list.buttons[1]?.take('u');
+		expect(() => list.handle.open('t')).toThrow('no trigger uses the id "t"');
+		await settled();
+		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
+	});
+
+	it('the trigger that kept its id is not found when that of the open popup took it and left', async () => {
+		const list = await named(true);
+		share(list);
+		list.buttons[0]?.remove();
+		await settled();
+		expect(holder(list, 't')).toBeUndefined();
+	});
 });
 
 describe('known limits of the call itself', () => {
@@ -212,11 +253,20 @@ describe('known limits of a list that reuses its triggers, as before the rename 
 	it('a popup without a trigger jumps when the first trigger renames itself', async () => {
 		const list = await opened(['a', 'b'], 'a');
 		await closed(list);
+		for (const [index, { element }] of list.buttons.entries()) {
+			element.style.cssText = `position: fixed; top: 0; left: ${100 + index * 200}px; width: 40px;`;
+			document.body.append(element);
+			onTestFinished(() => element.remove());
+		}
 		list.handle.open(null);
-		const first = () => [...list.handle.triggers().values()][0]?.element;
-		expect(first()).toBe(list.buttons[0]?.element);
+		const left = () => {
+			expect(stateOf(list)).toMatchObject({ kind: 'open', owner: { trigger: null } });
+			const popup = [...document.querySelectorAll('[data-brn-popover-positioner]')].at(-1);
+			return popup === undefined ? Number.NaN : popup.getBoundingClientRect().left;
+		};
+		await vi.waitFor(() => expect(left()).toBeGreaterThan(20));
+		await vi.waitFor(() => expect(left()).toBeLessThan(200));
 		list.buttons[0]?.show('c');
-		await settled();
-		expect(first()).toBe(list.buttons[1]?.element);
+		await vi.waitFor(() => expect(left()).toBeGreaterThan(200));
 	});
 });

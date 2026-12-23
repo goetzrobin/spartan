@@ -60,7 +60,7 @@ export interface BrnOwnerRename<Trigger> {
 	readonly renamed: Registered<Trigger>;
 	/** The trigger of the open popup. */
 	readonly open: Trigger | undefined;
-	/** The new id that the popover remembers for a row whose trigger is gone. */
+	/** The id that the popover remembers after the rename, if no trigger held the one before it. */
 	readonly remembered: BrnTriggerId | null;
 }
 
@@ -83,23 +83,32 @@ export function brnHoldersAfterOwner<Trigger>(rename: BrnOwnerRename<Trigger>): 
 	return [...decided.filter((each) => !regained.includes(each)), ...regained];
 }
 
+export interface BrnEndOfOwnerRename<Trigger> {
+	readonly registered: Registered<Trigger>;
+	/** The triggers as they were before the rename. */
+	readonly before: Registered<Trigger>;
+	/** The id where the open popup is now. */
+	readonly remembered: BrnTriggerId | null;
+}
+
 /**
- * The end of a pass in which the owner renamed: every trigger whose id nobody holds gets it. It may have
- * stepped back for one that has moved on since. One that held an id before the rename keeps its place.
+ * The end of a pass in which the owner renamed: an id that nobody holds goes to the first trigger in the
+ * list that has it. That one may have stepped back for one that has moved on since. A trigger does not
+ * get back the id it had before the rename if the open popup remembers it: the popup would move to it.
+ * One that held an id before the rename keeps its place.
  */
-export function brnWithFreeIds<Trigger>(
-	registered: Registered<Trigger>,
-	holdersBefore: ReadonlyMap<BrnTriggerId, Trigger>,
-): Registered<Trigger> {
+export function brnWithFreeIds<Trigger>(end: BrnEndOfOwnerRename<Trigger>): Registered<Trigger> {
+	const { registered, before, remembered } = end;
 	const taken = brnTriggerHolders(registered);
+	const kept = new Set(before.filter(({ id }) => id === remembered).map(({ trigger }) => trigger));
 	const free = new Map(
 		registered
-			.filter(({ id }) => !taken.has(id))
+			.filter(({ id, trigger }) => !taken.has(id) && !(id === remembered && kept.has(trigger)))
 			.map(({ id, trigger }) => [id, trigger] as const)
 			.reverse(),
 	);
 	const decided = registered.map((each) => (free.get(each.id) === each.trigger ? { ...each, holdsId: true } : each));
-	const heldBefore = new Set(holdersBefore.values());
+	const heldBefore = new Set(before.filter(({ holdsId }) => holdsId).map(({ trigger }) => trigger));
 	const last = decided.filter(({ id, trigger }) => free.get(id) === trigger && !heldBefore.has(trigger));
 	return [...decided.filter((each) => !last.includes(each)), ...last];
 }

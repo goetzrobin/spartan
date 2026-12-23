@@ -2,6 +2,7 @@ import {
 	type BrnRegisteredTrigger,
 	brnHoldersAfterOwner,
 	brnTriggerHolders,
+	brnWithFreeIds,
 	brnWithRenamedTrigger,
 	brnWithTrigger,
 } from './brn-popover-registered-triggers';
@@ -91,6 +92,21 @@ describe('who holds an id after a rename by the owner', () => {
 		const holder = (open: string | undefined) =>
 			brnTriggerHolders(brnHoldersAfterOwner({ renamed, open, remembered: null })).get(a);
 		expect([holder('one'), holder('two'), holder(undefined)]).toEqual(['one', 'two', 'two']);
+	});
+});
+
+describe('the free ids at the end of the pass', () => {
+	const entry = (trigger: string, id: BrnTriggerId, holdsId: boolean) => ({ trigger, id, holdsId });
+	const waiting = [entry('one', b, false), entry('two', b, false)];
+
+	it('of two that wait for one id, the first gets it', () => {
+		expect(brnTriggerHolders(brnWithFreeIds({ registered: waiting, before: [], remembered: null })).get(b)).toBe('one');
+	});
+
+	it('the id that the popover remembers goes to one that took it in this pass, not to one that had it before', () => {
+		const before = [entry('one', b, true), entry('two', a, true)];
+		expect(brnTriggerHolders(brnWithFreeIds({ registered: waiting, before, remembered: b })).get(b)).toBe('two');
+		expect(brnTriggerHolders(brnWithFreeIds({ registered: waiting, before, remembered: a })).get(b)).toBe('one');
 	});
 });
 

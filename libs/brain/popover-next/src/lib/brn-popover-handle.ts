@@ -133,6 +133,9 @@ export class BrnPopoverHandle<Payload = unknown> {
 	 * If two triggers have one id after the call, the trigger of the open popup holds it, else the last in
 	 * the list of those that held an id before. The other one gets it at the end of the pass if it is free.
 	 *
+	 * An open popup whose trigger is gone does not move to a trigger that had the new id before: it keeps
+	 * the old id if a trigger has the new one, and an id that it remembers is not given back in the pass.
+	 *
 	 * The id that the trigger of the popup takes in this call wins over `newId`. If that trigger changed
 	 * its own id and has not registered it yet, the change counts as the owner's.
 	 */
@@ -147,12 +150,15 @@ export class BrnPopoverHandle<Payload = unknown> {
 		const batch = this._beforeRenames === null ? null : brnRenamedKeys(this._beforeRenames, newId);
 		const removed = this._loose().removed;
 		const loose = removed === null ? null : { ...removed, id: newId(removed.id) };
-		const remembered = open === undefined ? expected : null;
 
 		for (const each of before) each.trigger.ownerRenamed();
+		const inUse = open === undefined && this._registered().some(({ id }) => id === expected);
+		const to = open?.registeredAs() ?? (inUse ? known : expected);
+		const remembered = open === undefined ? to : null;
 		this._registered.update((renamed) => brnHoldersAfterOwner({ renamed, open, remembered }));
-		this._loose.update((now) => (now.removed === removed ? { ...now, removed: loose } : now));
-		const to = open?.registeredAs() ?? expected;
+		if (!inUse || removed?.id !== known) {
+			this._loose.update((now) => (now.removed === removed ? { ...now, removed: loose } : now));
+		}
 		if (batch !== null) {
 			this._beforeRenames = to === null || pending === undefined ? batch : new Map(batch).set(to, pending);
 		}
@@ -163,7 +169,9 @@ export class BrnPopoverHandle<Payload = unknown> {
 		queueMicrotask(() => {
 			this._reportRenames();
 			const holders = this._triggers();
-			this._registered.update((registered) => brnWithFreeIds(registered, holdersBefore));
+			const now = this.target();
+			const kept = now === null ? null : brnPopoverAnchorTrigger(now.api.state());
+			this._registered.update((registered) => brnWithFreeIds({ registered, before, remembered: kept }));
 			this._tellNewHolders(holders);
 		});
 	}
