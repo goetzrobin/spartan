@@ -289,12 +289,16 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
 - After a tap on the trigger the popup itself has the focus (`trigger-pressed` carries the press input). Otherwise the popup and
   our own list hand their focus on to the input (`popup-focused`), as Base UI's `ComboboxPopup` does. Both have `tabindex="-1"`;
   without it a list that scrolls is a tab stop and Tab never leaves the popup.
-- The popup is a focus region of the form control: the field is touched when the focus leaves all parts together. Recorded
-  difference: Base UI's input also counts as touched when the focus goes from it into the popup (`ComboboxInput.tsx` `onBlur`).
+- With the input inside the popup, the popup is a focus region of the form control: going from the trigger into the popup does
+  not mark the field as touched, as in Base UI. With the input beside the popup it is none, so the input counts as touched when
+  the focus goes from it into the popup, as in Base UI (`ComboboxInput.tsx` `onBlur`).
+- Recorded difference: Base UI's input marks the field at every blur, so there also when the focus goes from an input inside the
+  popup back to the trigger or to a button in the popup. Here, as on main before, that waits until the focus leaves the trigger
+  and the popup. Marking it needs a way to tell the form control about a blur of one part (`form-control-next`).
 - Known limit, as in Base UI: a button or a link inside our own list hands its focus back to the input, so Tab cannot pass it.
   Put it beside the list, in the popup.
 - Open, for `form-control-next`: a focus region that is removed while it holds the focus gives no command in the `host` scope, so
-  with the input beside the popup the field can stay focused in browsers that fire no `focusout` then. And a region inside the
+  the field can stay focused in browsers that fire no `focusout` then. And a region inside the
   host is heard twice, so an `onBlur` validator runs twice when the portal container is inside the autocomplete.
 - Open, tests: `validationMode="onBlur"` with the focus in the popup, and a read-only popup that closes.
 - Recorded difference: with the input inside the popup the default of `mousedown` on the trigger is always prevented. Base UI
