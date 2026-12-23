@@ -1,6 +1,7 @@
 import { formatFiles, type Tree } from '@nx/devkit';
 import { loadOrInitConfig } from '../../utils/config';
 import { visitFiles } from '../../utils/visit-files';
+import { codeOf2 } from '../healthcheck/utils/code-of-1x';
 import { migrateHelmLibrariesGenerator } from '../migrate-helm-libraries/generator';
 import type { MigrateDatePickerMinMaxGeneratorSchema } from './schema';
 
@@ -17,7 +18,8 @@ export async function migrateDatePickerMinMaxGenerator(
 	tree: Tree,
 	{ skipFormat, angularCli }: MigrateDatePickerMinMaxGeneratorSchema,
 ) {
-	replaceLegacyMinMaxInputs(tree);
+	// the new names need the helm library that has them; without a new name there is nothing to do
+	if (!replaceLegacyMinMaxInputs(tree)) return;
 
 	const config = await loadOrInitConfig(tree, { angularCli: angularCli ?? false });
 
@@ -35,23 +37,29 @@ export async function migrateDatePickerMinMaxGenerator(
 	}
 }
 
-function replaceLegacyMinMaxInputs(tree: Tree) {
+/** 2.0 has `min` and `max` again. Returns whether it renamed one. */
+function replaceLegacyMinMaxInputs(tree: Tree): boolean {
+	const isCodeOf2 = codeOf2(tree);
+	let isRenamed = false;
 	visitFiles(tree, '.', (path) => {
-		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
+		if ((!path.endsWith('.html') && !path.endsWith('.ts')) || isCodeOf2(path, 'date-picker')) {
 			return;
 		}
 
-		let content = tree.read(path, 'utf-8');
+		const content = tree.read(path, 'utf-8');
 
 		if (!content) {
 			return;
 		}
 
 		datePickerTagPattern.lastIndex = 0;
-		content = content.replace(datePickerTagPattern, (tag) => renameLegacyMinMaxInputs(tag));
+		const renamed = content.replace(datePickerTagPattern, (tag) => renameLegacyMinMaxInputs(tag));
 
-		tree.write(path, content);
+		if (renamed === content) return;
+		tree.write(path, renamed);
+		isRenamed = true;
 	});
+	return isRenamed;
 }
 
 function renameLegacyMinMaxInputs(tag: string) {

@@ -1,6 +1,7 @@
 import { visitNotIgnoredFiles } from '@nx/devkit';
 import migrateDatePickerMinMaxGenerator from '../../migrate-date-picker-min-max/generator';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
+import { codeOf2 } from '../utils/code-of-1x';
 
 const datePickerSelectors = [
 	'hlm-date-picker-multi',
@@ -16,8 +17,9 @@ const legacyMinMaxPattern = new RegExp(
 export const datePickerMinMaxHealthcheck: Healthcheck = {
 	name: 'Helm DatePicker min/max rename',
 	async detect(tree, failure) {
+		const isCodeOf2 = codeOf2(tree);
 		visitNotIgnoredFiles(tree, '/', (file) => {
-			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
+			if ((!file.endsWith('.ts') && !file.endsWith('.html')) || isCodeOf2(file, 'date-picker')) {
 				return;
 			}
 

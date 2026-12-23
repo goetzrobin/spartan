@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { Healthcheck } from '../healthchecks';
 import { runHealthcheck } from '../utils/runner';
 import { fixable } from './fixable.test';
+import { datePickerMinMaxHealthcheck } from './hlm-date-picker-min-max';
 import { hlmInputIdHealthcheck } from './hlm-input-id';
 
 const ALIAS = '@spartan-ng/helm';
@@ -27,6 +28,11 @@ const CODE_OF_2: Record<string, Code> = {
 		},
 		template:
 			'<hlm-checkbox id="a" /><hlm-switch [id]="name" /><hlm-radio-group><hlm-radio id="c" value="c" /></hlm-radio-group>',
+	},
+	'the range of a date picker': {
+		check: datePickerMinMaxHealthcheck,
+		imports: { 'helm/date-picker': 'HlmDatePickerImports' },
+		template: '<hlm-date-picker [min]="day" [max]="day"><button hlmDatePickerTrigger>Pick</button></hlm-date-picker>',
 	},
 };
 const cases = Object.entries(CODE_OF_2).map(([name, code]) => ({ name, ...code }));
