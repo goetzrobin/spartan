@@ -1,19 +1,30 @@
 import { brnProgram } from '@spartan-ng/brain/core';
-import { type BrnHoverAreasState, brnRegisteredAreas, nextBrnHoverAreas } from './model/brn-popover-hover-areas';
+import {
+	type BrnInside,
+	type BrnInsideDuring,
+	type BrnInsidesState,
+	brnInsidesDuring,
+	nextBrnInsides,
+} from './model/brn-popover-insides';
 
-const BRN_NO_INSIDES: BrnHoverAreasState<HTMLElement> = { kind: 'none' };
+const BRN_NO_INSIDES: BrnInsidesState<HTMLElement> = { kind: 'none' };
 
 export class BrnPopoverInsides {
-	private readonly _program = brnProgram({ initial: BRN_NO_INSIDES, update: nextBrnHoverAreas, run: () => undefined });
+	private readonly _program = brnProgram({ initial: BRN_NO_INSIDES, update: nextBrnInsides, run: () => undefined });
 
-	public register(element: HTMLElement): () => void {
-		this._program.send({ type: 'area-added', element });
+	public register(element: HTMLElement, during: BrnInsideDuring): () => void {
+		const inside: BrnInside<HTMLElement> = { element, during };
+		this._program.send({ type: 'inside-added', inside });
 		return () => {
-			this._program.send({ type: 'area-removed', element });
+			this._program.send({ type: 'inside-removed', inside });
 		};
 	}
 
 	public with(elements: readonly HTMLElement[]): readonly HTMLElement[] {
-		return [...elements, ...brnRegisteredAreas(this._program.state())];
+		return [...elements, ...brnInsidesDuring(this._program.state(), 'press-and-focus')];
+	}
+
+	public pressOnly(): readonly HTMLElement[] {
+		return brnInsidesDuring(this._program.state(), 'press');
 	}
 }

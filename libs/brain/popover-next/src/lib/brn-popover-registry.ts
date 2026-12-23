@@ -17,6 +17,7 @@ import {
 } from './brn-popover-surface';
 import type { BrnAnchor } from './brn-popover-virtual-anchor';
 import { type BrnHoverAreasState, brnLatestHoverArea, nextBrnHoverAreas } from './model/brn-popover-hover-areas';
+import type { BrnInsideDuring } from './model/brn-popover-insides';
 import type {
 	BrnPopoverContext,
 	BrnPopoverEvent,
@@ -167,8 +168,8 @@ export class BrnPopoverRegistry {
 		};
 	}
 
-	public registerInside(element: HTMLElement): () => void {
-		return this.insides.register(element);
+	public registerInside(element: HTMLElement, during: BrnInsideDuring): () => void {
+		return this.insides.register(element, during);
 	}
 
 	public registerPositioner(positioner: HTMLElement): () => void {

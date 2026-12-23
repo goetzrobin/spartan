@@ -19,6 +19,7 @@ function open(tree: BrnOverlayTree, log: string[], name: string, openedIn: Eleme
 	const trigger = element('button', openedIn);
 	tree.register({
 		elements: () => [popup, trigger],
+		pressOnly: () => [],
 		popup: () => popup,
 		opener: () => trigger,
 		roots: () => [],
@@ -115,6 +116,7 @@ describe('BrnOverlayTree focus leaving an overlay', () => {
 		const popup = element('div', document.body);
 		tree.register({
 			elements: () => [popup, trigger],
+			pressOnly: () => [],
 			popup: () => popup,
 			opener: () => trigger,
 			roots: () => [],

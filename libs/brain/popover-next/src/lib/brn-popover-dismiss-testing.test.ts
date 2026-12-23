@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
+import { cdp } from 'vitest/browser';
 import { BrnPopoverImports } from '../index';
 import type { BrnPopoverChangeDetails } from './brn-popover-api';
 
@@ -150,4 +151,14 @@ export function tapWithTouch(target: Element): void {
 	fire(target, 'mousedown');
 	fire(target, 'mouseup');
 	fire(target, 'click', { detail: 1 });
+}
+
+type TouchType = 'touchStart' | 'touchMove' | 'touchEnd';
+
+export async function realTouch(type: TouchType, element: Element, moved = 0): Promise<void> {
+	const frame = window.frameElement?.getBoundingClientRect() ?? new DOMRect();
+	const scale = frame.width / window.innerWidth || 1;
+	const box = element.getBoundingClientRect();
+	const point = { x: frame.left + (box.left + 5 + moved) * scale, y: frame.top + (box.top + 5) * scale };
+	await cdp().send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [point] });
 }

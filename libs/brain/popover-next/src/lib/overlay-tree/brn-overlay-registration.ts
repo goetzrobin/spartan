@@ -20,6 +20,7 @@ export interface BrnOverlayNesting {
 
 export interface BrnOverlayRegistration {
 	elements: () => readonly Element[];
+	pressOnly: () => readonly Element[];
 	backdrop?: () => Element | null;
 	popup?: () => Element | null;
 	nesting?: () => BrnOverlayNesting;

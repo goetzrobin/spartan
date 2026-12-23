@@ -27,6 +27,7 @@ export class BrnPopoverRunner {
 			const placed = this._host.placed();
 			return placed === null ? this._host.insideElements() : [placed, ...this._host.insideElements()];
 		},
+		pressOnly: () => this._host.pressOnlyElements(),
 		backdrop: () => this._page.backdrop,
 		popup: () => this._host.content(),
 		nesting: () => this._host.overlayNesting,

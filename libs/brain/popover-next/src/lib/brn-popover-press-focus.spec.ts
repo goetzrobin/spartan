@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, Directive, inject, input, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
-import { cdp, userEvent } from 'vitest/browser';
+import { userEvent } from 'vitest/browser';
 import { type BrnFinalFocus, BrnPopover, BrnPopoverImports } from '../index';
-import { find, get, settle, until } from './brn-popover-dismiss-testing.test';
+import { find, get, realTouch, settle, until } from './brn-popover-dismiss-testing.test';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
 import { toBrnTriggerId } from './model/brn-popover-model';
 
@@ -94,16 +94,6 @@ class PressHost {
 	public readonly finalFocus = signal<BrnFinalFocus>(true);
 }
 
-type TouchType = 'touchStart' | 'touchMove' | 'touchEnd';
-
-async function touch(type: TouchType, element: Element, moved = 0): Promise<void> {
-	const frame = window.frameElement?.getBoundingClientRect() ?? new DOMRect();
-	const scale = frame.width / window.innerWidth || 1;
-	const box = element.getBoundingClientRect();
-	const point = { x: frame.left + (box.left + 5 + moved) * scale, y: frame.top + (box.top + 5) * scale };
-	await cdp().send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [point] });
-}
-
 type Press = 'left' | 'right' | 'tap' | 'touch that moves a little';
 
 async function pressOn(element: Element, press: Press): Promise<void> {
@@ -114,14 +104,14 @@ async function pressOn(element: Element, press: Press): Promise<void> {
 			return;
 		}
 		case 'tap': {
-			await touch('touchStart', element);
-			await touch('touchEnd', element);
+			await realTouch('touchStart', element);
+			await realTouch('touchEnd', element);
 			return;
 		}
 		case 'touch that moves a little': {
-			await touch('touchStart', element);
-			await touch('touchMove', element, 7);
-			await touch('touchEnd', element);
+			await realTouch('touchStart', element);
+			await realTouch('touchMove', element, 7);
+			await realTouch('touchEnd', element);
 			return;
 		}
 	}

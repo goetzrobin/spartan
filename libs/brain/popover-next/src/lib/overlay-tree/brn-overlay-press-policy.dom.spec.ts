@@ -4,6 +4,7 @@ import {
 	type BrnOverlayPressPolicy,
 	brnDragPressPolicy,
 } from '../model/brn-overlay-press-policy';
+import { brnReleasedWithin } from './brn-overlay-press';
 import type { BrnOverlayMembership, BrnOverlayRegistration } from './brn-overlay-registration';
 import { BrnOverlayTree } from './brn-overlay-tree';
 
@@ -38,6 +39,7 @@ describe('an overlay with a press policy', () => {
 	function register(policy: BrnOverlayPressPolicy, cover: Element | null = null): void {
 		registration = {
 			elements: () => [popup],
+			pressOnly: () => [],
 			popup: () => popup,
 			backdrop: () => cover,
 			opener: () => null,
@@ -57,6 +59,13 @@ describe('an overlay with a press policy', () => {
 		};
 		member = tree.register(registration);
 	}
+
+	it('counts a release on an element that is inside for the press only as a release within', () => {
+		register(INTENTIONAL);
+		const withChips = { ...registration, pressOnly: () => [outside] };
+		expect(brnReleasedWithin([registration], [outside])).toEqual([]);
+		expect(brnReleasedWithin([withChips], [outside])).toEqual([withChips]);
+	});
 
 	const closedBy = () => causes.map(({ type }) => type);
 
@@ -230,6 +239,7 @@ describe('an overlay with a press policy', () => {
 	it('sloppy: a touch that began before the overlay reopened closes nothing', () => {
 		const other = tree.register({
 			elements: () => [backdrop],
+			pressOnly: () => [],
 			opener: () => null,
 			origin: () => null,
 			holdsFocus: () => false,
@@ -285,6 +295,7 @@ describe('an overlay with a press policy', () => {
 			inner = tree.register({
 				...registration,
 				elements: () => [innerPopup],
+				pressOnly: () => [],
 				popup: () => innerPopup,
 				backdrop: () => innerBackdrop,
 				pressPolicy: () => policy,

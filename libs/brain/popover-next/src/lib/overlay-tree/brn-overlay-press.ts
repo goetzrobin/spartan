@@ -44,6 +44,11 @@ export function brnOverlayContains(overlay: BrnOverlayRegistration, path: readon
 	return path.some((node) => elements.includes(node));
 }
 
+function takesPressAsInside(overlay: BrnOverlayRegistration, path: readonly Element[]): boolean {
+	const pressOnly = overlay.pressOnly();
+	return brnOverlayContains(overlay, path) || path.some((node) => pressOnly.includes(node));
+}
+
 export function brnClickPress(path: readonly Element[]): BrnOutsidePress {
 	return { target: path[0] ?? null, control: pressedControl(path), place: 'page' };
 }
@@ -86,7 +91,7 @@ export function brnClickedOutside(
 		if (index < owner || !sawPress(overlay)) return false;
 		if (!pressReachesDialog(overlay, hit)) return false;
 		const family = overlays.slice(index);
-		const inFamily = (nodes: readonly Element[]) => family.some((member) => brnOverlayContains(member, nodes));
+		const inFamily = (nodes: readonly Element[]) => family.some((member) => takesPressAsInside(member, nodes));
 		return !inFamily(path) && !(start && inFamily(start));
 	});
 }
@@ -142,7 +147,7 @@ export function brnReleasedWithin(
 	overlays: readonly BrnOverlayRegistration[],
 	path: readonly Element[],
 ): BrnOverlayRegistration[] {
-	return overlays.filter((_overlay, index) => overlays.slice(index).some((member) => brnOverlayContains(member, path)));
+	return overlays.filter((_overlay, index) => overlays.slice(index).some((member) => takesPressAsInside(member, path)));
 }
 
 export function brnPointerDown(

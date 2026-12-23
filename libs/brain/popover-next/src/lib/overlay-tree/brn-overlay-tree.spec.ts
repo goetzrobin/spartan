@@ -46,6 +46,7 @@ function overlay(
 	};
 	const membership = tree.register({
 		elements: () => [popup, trigger],
+		pressOnly: () => [],
 		popup: () => popup,
 		backdrop: () => backdrop,
 		opener: () => trigger,
@@ -246,6 +247,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const outside: BrnOutsidePress[] = [];
 			const { leave } = tree.register({
 				elements: () => elements,
+				pressOnly: () => [],
 				opener: () => null,
 				roots: () => [],
 				origin: () => null,
@@ -272,6 +274,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const pressed: (EventTarget | null)[] = [];
 			const { leave } = tree.register({
 				elements: () => [popup],
+				pressOnly: () => [],
 				backdrop: () => backdrop,
 				popup: () => popup,
 				opener: () => null,
@@ -347,6 +350,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			overlay(tree, log, 'parent');
 			tree.register({
 				elements: () => [],
+				pressOnly: () => [],
 				backdrop: () => backdrop,
 				opener: () => null,
 				roots: () => [],
@@ -388,6 +392,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const outside: BrnOutsidePress[] = [];
 			tree.register({
 				elements: () => [popup],
+				pressOnly: () => [],
 				opener: () => null,
 				roots: () => [],
 				origin: () => null,
@@ -587,6 +592,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const none = () => undefined;
 			tree.register({
 				elements: () => popups.slice(-1),
+				pressOnly: () => [],
 				popup: () => popups.at(-1) ?? null,
 				opener: () => null,
 				roots: () => [],
@@ -690,6 +696,7 @@ describe.each(brnChangeDetectionModes)('BrnOverlayTree (%s)', (_mode, providers)
 			const none = () => undefined;
 			const { leave } = tree.register({
 				elements: () => [popup],
+				pressOnly: () => [],
 				popup: () => popup,
 				opener: () => null,
 				roots: () => [],

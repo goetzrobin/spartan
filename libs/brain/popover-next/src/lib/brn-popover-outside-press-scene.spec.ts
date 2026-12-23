@@ -72,6 +72,7 @@ describe('an overlay in the tree that has no policy, because it is not open', ()
 		let presses = 0;
 		const member = TestBed.inject(BrnOverlayTree).register({
 			elements: () => [popup],
+			pressOnly: () => [],
 			popup: () => popup,
 			backdrop: () => null,
 			opener: () => null,

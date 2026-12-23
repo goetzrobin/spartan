@@ -28,7 +28,7 @@ export class BrnComboboxInputGroup {
 
 	constructor() {
 		const destroyRef = inject(DestroyRef);
-		destroyRef.onDestroy(this._popover.parts.registerInside(this.element));
+		destroyRef.onDestroy(this._popover.parts.registerInside(this.element, 'press-and-focus'));
 		destroyRef.onDestroy(inject(BrnComboboxAnchorRegistry).register(this.element, 'input-group'));
 	}
 

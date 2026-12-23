@@ -22,6 +22,7 @@ export interface BrnPopoverRunnerHost {
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	activeTrigger(): BrnTriggerId | null;
 	insideElements(): readonly HTMLElement[];
+	pressOnlyElements(): readonly HTMLElement[];
 	cutout(): HTMLElement | null;
 	finalFocus(): BrnFinalFocus;
 	initialFocus(): BrnInitialFocus;
