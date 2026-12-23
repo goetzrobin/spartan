@@ -15,6 +15,8 @@ import { get, input, settle, until, visibleOptions } from './brn-combobox-testin
 			loopFocus: false,
 			openOnInputClick: false,
 			hiddenInputFocusable: true,
+			skipDisabledItems: true,
+			jumpKeys: true,
 		}),
 	],
 })
@@ -35,6 +37,8 @@ class ReadSettings {
 			options.loopFocus(),
 			options.openOnInputClick(),
 			options.hiddenInputFocusable(),
+			options.skipDisabledItems(),
+			options.jumpKeys(),
 		].join(' ');
 	}
 }
@@ -56,6 +60,8 @@ class ReadSettings {
 				[loopFocus]="unset()"
 				[openOnInputClick]="unset()"
 				[hiddenInputFocusable]="unset()"
+				[skipDisabledItems]="unset()"
+				[jumpKeys]="unset()"
 			></div>
 			<div
 				brnCombobox
@@ -67,6 +73,8 @@ class ReadSettings {
 				[autoHighlight]="false"
 				[keepHighlight]="false"
 				[hiddenInputFocusable]="false"
+				[skipDisabledItems]="false"
+				[jumpKeys]="false"
 			></div>
 			<div brnTestInner><div brnCombobox brnTestRead data-testid="inner"></div></div>
 		</div>
@@ -117,7 +125,7 @@ class FunctionHost {
 	public readonly nameOf = (person: Person): string => person.name;
 }
 
-const CONFIGURED = 'always false true false false true';
+const CONFIGURED = 'always false true false false true true true';
 
 describe('BrnCombobox config', () => {
 	let fixture: ComponentFixture<unknown>;
@@ -127,12 +135,16 @@ describe('BrnCombobox config', () => {
 	});
 
 	it.each([
-		{ id: 'default', settings: 'off true false true true false', rule: 'uses the brain defaults without a config' },
+		{
+			id: 'default',
+			settings: 'off true false true true false false false',
+			rule: 'uses the brain defaults without a config',
+		},
 		{ id: 'config', settings: CONFIGURED, rule: 'puts the config over the defaults' },
-		{ id: 'input', settings: 'off true false true true false', rule: 'puts an input over the config' },
+		{ id: 'input', settings: 'off true false true true false false false', rule: 'puts an input over the config' },
 		{
 			id: 'inner',
-			settings: 'always false true true false true',
+			settings: 'always false true true false true true true',
 			rule: 'inherits each key a nested config leaves out',
 		},
 	])('$rule', async ({ id, settings }) => {

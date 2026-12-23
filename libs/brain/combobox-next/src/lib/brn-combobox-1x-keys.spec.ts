@@ -12,7 +12,7 @@ const ITEMS = Array.from({ length: 25 }, (_, index) => `item ${index}`);
 	imports: [BrnComboboxImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnCombobox [skipDisabledItems]="skip()" [jumpKeys]="jump()" [readOnly]="readOnly()">
+		<div brnCombobox [skipDisabledItems]="skip()" [jumpKeys]="jump()" [readOnly]="readOnly()" [defaultValue]="value()">
 			<input brnComboboxInput data-testid="input" />
 			<div brnComboboxPopup *brnComboboxPortal>
 				<div brnComboboxList>
@@ -29,6 +29,7 @@ class KeysHost {
 	public readonly skip = signal<boolean | undefined>(undefined);
 	public readonly jump = signal<boolean | undefined>(undefined);
 	public readonly readOnly = signal(false);
+	public readonly value = signal<string | null>(null);
 	public readonly disabled = signal<readonly string[]>([]);
 }
 
@@ -71,12 +72,14 @@ describe('the two inputs that bring the list keys of 1.x back', () => {
 		expect(highlighted()).toBe('item 0');
 	});
 
-	it('moves the caret with Home and End, and nothing with the page keys, without jumpKeys', async () => {
-		await open();
-		await press('PageDown');
-		expect(highlighted()).toBe('item 0');
-		await press('End');
-		expect(highlighted()).toBe('item 0');
+	it('moves the caret and not the highlight without jumpKeys', async () => {
+		await open((host) => host.value.set('item 12'));
+		const seen: (string | number | null)[] = [];
+		for (const key of ['Home', 'End', 'PageUp', 'PageDown']) {
+			await press(key);
+			seen.push(input().selectionStart, highlighted());
+		}
+		expect(seen).toEqual([0, 'item 12', 7, 'item 12', 7, 'item 12', 7, 'item 12']);
 	});
 
 	it('moves the highlight with Home, End and the page keys with jumpKeys', async () => {
@@ -93,24 +96,41 @@ describe('the two inputs that bring the list keys of 1.x back', () => {
 		await open((host) => {
 			host.jump.set(true);
 			host.skip.set(true);
-			host.disabled.set(['item 0', 'item 10', 'item 24']);
+			host.disabled.set(['item 0', 'item 11', 'item 24']);
 		});
-		await press('End');
-		expect(highlighted()).toBe('item 23');
-		await press('Home');
-		expect(highlighted()).toBe('item 1');
-		await press('ArrowUp', 'ArrowUp', 'Home', 'PageDown', 'PageUp');
-		expect(highlighted()).toBe('item 1');
+		const seen: (string | null)[] = [];
+		for (const key of ['End', 'Home', 'PageDown', 'PageUp']) {
+			await press(key);
+			seen.push(highlighted());
+		}
+		expect(seen).toEqual(['item 23', 'item 1', 'item 10', 'item 1']);
 	});
 
 	it('leaves Home and End to the caret while the popup is closed', async () => {
-		await open((host) => host.jump.set(true));
+		await open((host) => {
+			host.jump.set(true);
+			host.value.set('item 12');
+		});
 		await press('Escape');
-		await userEvent.keyboard('abc');
-		await press('Escape');
+		expect(visibleOptions()).toEqual([]);
 		input().setSelectionRange(2, 2);
+		await press('End');
+		expect(input().selectionStart).toBe(7);
 		await press('Home');
 		expect(input().selectionStart).toBe(0);
+		expect(visibleOptions()).toEqual([]);
+	});
+
+	it('leaves Shift with End to the text while the popup is open', async () => {
+		await open((host) => {
+			host.jump.set(true);
+			host.value.set('item 12');
+		});
+		input().setSelectionRange(2, 2);
+		await userEvent.keyboard('{Shift>}{End}{/Shift}');
+		await settle(fixture);
+		expect([input().selectionStart, input().selectionEnd]).toEqual([2, 7]);
+		expect(highlighted()).toBe('item 12');
 	});
 
 	it('jumps in a read-only combobox, as the arrow keys move there', async () => {

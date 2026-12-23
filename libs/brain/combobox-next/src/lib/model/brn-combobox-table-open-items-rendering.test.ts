@@ -73,7 +73,7 @@ export const OPEN_ITEMS_RENDERING_ROWS: Record<'open/items-rendering', Record<Co
 		'key-pressed/end': 'same | consumed | caret end',
 		'key-pressed/page-down': 'same | - | -',
 		'key-pressed/skip-disabled':
-			'open "Banana" value=Banana [a b c*@2/keyboard d] forced list-rendering autofill="elderberry" keyboard | handled | report c@2 keyboard, scroll c',
+			'open "Banana" value=Banana [a*@0/keyboard b c d] forced list-rendering autofill="elderberry" keyboard | handled | report a@0 keyboard, scroll a',
 		'key-pressed/jump-home':
 			'open "Banana" value=Banana [a*@0/keyboard b c d] forced list-rendering autofill="elderberry" keyboard | handled | report a@0 keyboard, scroll a',
 		'key-pressed/jump-end':
@@ -81,6 +81,12 @@ export const OPEN_ITEMS_RENDERING_ROWS: Record<'open/items-rendering', Record<Co
 		'key-pressed/jump-page-up':
 			'open "Banana" value=Banana [a*@0/keyboard b c d] forced list-rendering autofill="elderberry" keyboard | handled | report a@0 keyboard, scroll a',
 		'key-pressed/jump-page-down':
+			'open "Banana" value=Banana [a b c d*@3/keyboard] forced list-rendering autofill="elderberry" keyboard | handled | report d@3 keyboard, scroll d',
+		'key-pressed/page-up': 'same | - | -',
+		'key-pressed/jump-shift-end': 'same | - | -',
+		'key-pressed/jump-composing': 'same | - | -',
+		'key-pressed/jump-disabled': 'same | - | -',
+		'key-pressed/jump-read-only':
 			'open "Banana" value=Banana [a b c d*@3/keyboard] forced list-rendering autofill="elderberry" keyboard | handled | report d@3 keyboard, scroll d',
 		'key-pressed/character': 'same | - | -',
 		'key-pressed/shift-arrow': 'same | - | -',
