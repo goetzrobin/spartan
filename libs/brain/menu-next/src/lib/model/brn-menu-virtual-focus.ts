@@ -106,6 +106,12 @@ function filterEventOf<Item, Input>(
 		case 'input-key-pressed': {
 			return { type: 'key-pressed', press: event.press };
 		}
+		case 'input-rendered': {
+			return focus.input === null || focus.input === event.input ? null : { type: 'input-blurred' };
+		}
+		case 'input-removed': {
+			return focus.input === event.input ? { type: 'input-blurred' } : null;
+		}
 		case 'input-focused': {
 			return { type: 'input-focused', from: event.from, refocus: focus.inputFocus === 'returning' };
 		}
@@ -159,8 +165,6 @@ function filterEventOf<Item, Input>(
 		case 'submenu-pointer-entered':
 		case 'popup-unmounted':
 		case 'idle-elapsed':
-		case 'input-rendered':
-		case 'input-removed':
 		case 'input-focus-asked':
 		case 'input-focus-returned':
 		case 'items-changed':

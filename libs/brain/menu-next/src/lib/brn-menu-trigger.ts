@@ -11,8 +11,14 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnMs, type BrnNativeButtonType, brnMs, brnPx, brnTextDirectionOf } from '@spartan-ng/brain/core';
-import { brnModifiersOf } from '@spartan-ng/brain/core/pure';
+import {
+	type BrnMs,
+	type BrnNativeButtonType,
+	brnModifiersOf,
+	brnMs,
+	brnPx,
+	brnTextDirectionOf,
+} from '@spartan-ng/brain/core';
 import {
 	BrnOverlayTree,
 	BrnPopoverIds,

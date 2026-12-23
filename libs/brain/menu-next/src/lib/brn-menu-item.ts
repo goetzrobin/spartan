@@ -47,6 +47,7 @@ function staticAttribute(name: string): string | null {
 		'[hidden]': '_hidden()',
 		'[attr.tabindex]': '_tabbable() ? "0" : "-1"',
 		'[attr.disabled]': '_focusability() === "native-disabled" ? "" : null',
+		'[attr.aria-selected]': 'menu.filter?.marksSelected(ref) ? "true" : null',
 		'[attr.aria-disabled]': '_focusability() === "enabled" ? null : "true"',
 		'[attr.data-disabled]': '_focusability() === "enabled" ? null : ""',
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
