@@ -181,3 +181,77 @@ The calendar tests compare with a calendar without the bad date. A fix that only
 Every bold cell has at least one red test. By my model, 58 calendar and 14 picker tests per zone are red, and the total is 206; both match T:135. I did not run the specs.
 
 **Verdict: no "Today" cell is wrong on its own terms, but six rows (T:65, 67, 71, 74, 75, 100) leave out a condition that matters; every parked test asserts what its row says, except that the typed-date test (P:64) is too weak to prove the right date is taken.**
+
+## Review of the change itself, of 957e3ec93 and 16566e761
+
+Findings 1 to 4 are fixed in the commits after it, each with a test that was red first. Finding 5 is left: a time zone that
+changes while `month` or `defaultFocusedDate` is invalid is not applied to the stored day. Replaced: the path of the scratch
+folder before `review-invalid`, 1 time. Nothing else was edited.
+
+explicit-state: pass
+
+This verdict covers only the seven explicit-state checklist items. As a correctness review, **changes are needed**: two HIGH findings.
+
+"Ran" means an esbuild bundle of the real source files, run in node. Nothing was rendered in a browser.
+
+### HIGH 1. Luxon: an invalid `value` locks the calendar (`calendar-next/src/lib/brn-calendar-control.ts:25`), confirmed by running
+
+- `getTime` is right for Luxon: it gives NaN, and `filled` is false.
+- `equal` still gets the raw value. It uses `brnCalendarSameDay`, then `compare`, and Luxon's `compare` returns 0 when a side is invalid. So `equal(invalid, 20 June)` is **true**, also for `[invalid]` against `[20 June]`.
+- In the form-control model, picking a day is then ignored as equal. A corrected `[value]` input is ignored too, so the calendar stays stuck. By the same check, valid to invalid keeps the old day (by reading).
+- The calendar inside a picker compares picks the same way (by reading). The picker's own control uses `isEqual`, which is not affected.
+- `equal` is older than these commits, but it breaks the decided rule.
+- **Fix:** clean both sides with `brnCalendarValidValue` in `equal`, and add a Luxon test.
+
+### HIGH 2. Regression without any invalid date: `[modifiers]="{ booked: undefined }"` now throws (`model/brn-calendar-valid.ts:88`), confirmed by running
+
+- Before, `context.modifiers[name] ?? false` (`brn-calendar-views.ts:148`) made it match nothing.
+- Now undefined is wrapped as `[undefined]`, which gets past `?? false`. The result is `TypeError: Cannot read properties of undefined (reading 'getFullYear')`. `null` fails the same way.
+- The declared type does not allow this, but data that has not loaded yet can produce it at runtime.
+- **Fix:** `brnCalendarValidMatchers(dates, matchers ?? false)`, plus a test.
+
+### MEDIUM 3. The picker still counts an ignored date when a day is kept (`date-picker-next/src/lib/brn-date-picker-parts.ts:78`), confirmed by running `completes`
+
+- `selectionKept` passes the raw `control.value()` to `values.completes`, which cleans only the "before" side.
+- With `[ok, bad]` and `maxSelected=2`, it returns true; `[ok]` gives false.
+- With range `{ start: ok, end: bad }`, it returns true; `{ start: ok, end: null }` gives false.
+- With `closeOnSelect` and a required or minimum rule, pressing the kept day closes the popup too early (effect by reading).
+- **Fix:** clean the value inside `completes`.
+
+### MEDIUM 4. Native dates: an invalid initial value makes the control dirty at once, `equal` run, rest by reading
+
+- `equal(bad, bad)` is false, so `brnFormControlDirty` is true before the user does anything. The picker's input and trigger get `data-dirty`, unless Angular forms supplies the dirty state.
+- Each new invalid Date object is also reported to the field as a change.
+- Cleaning both sides in `equal`, in the picker too, fixes this together with finding 1.
+
+### LOW 5. A time zone change is lost while `month` or `defaultFocusedDate` is invalid (`brn-calendar-root.ts:260-265`), confirmed by reading
+
+- Reading the context throws before `time-zone-input` is stepped, so the event is dropped and never sent again.
+- After the app corrects the input, the stored focused day and month still belong to the old zone.
+- Without a zone change I see no lasting lock: the computed runs again when its input changes, and a corrected `month` sends a new `month-input`.
+
+### Test gaps
+
+- No test corrects an invalid `month` or `defaultFocusedDate` after the error.
+- No test uses Luxon, the kept-day path, or an undefined modifier.
+- `filled` is asserted only through the picker's `data-filled`. No test covers a required rule or the standalone calendar's `filled`.
+- I found no new test that passes for a wrong reason.
+
+### Checked, no finding
+
+- **Input paths:** typed text, submission inputs, format functions, limits passed from the picker, parts with their own `month`, and helm code.
+- **Identity:** a valid value keeps its identity. New matcher arrays appear only when the context recomputes, and I found no loop.
+- **Cost:** 10,000 disabled dates take about 1.6 ms per context. Matching one 42-day grid against that list takes about 120 ms and already did.
+- **Rules:** `{ from, to }`, `{ before, after }` and `today` follow the decision.
+
+### Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; the new `switch` lists every kind and has no `default:`.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; `tools/` is unchanged and the explicitState report says "ok, no count is above its baseline".
+
+I changed nothing in the checkout. The script is `review-invalid/a.ts`.

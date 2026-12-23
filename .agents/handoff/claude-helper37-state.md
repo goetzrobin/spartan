@@ -20,7 +20,10 @@ Question 8 and the drawer test are settled (`state-2026-12-23.md`, old numbers 8
   is the end alone, as before for `start: null`.
 - **Next:** the drawer test (old number 15), then the migration row of old number 10.
 
-Gate and review: not finished at this commit.
+Review: a fresh agent found two serious faults, one with the Luxon adapter and one with an undefined modifier, and two
+smaller ones. All four are fixed, each with a red test first. The text is at the end of
+`claude-helper37-invalid-dates-review.md`. Its fifth finding is left as a known limit: a time zone that changes while
+`month` or `defaultFocusedDate` is invalid is lost. Full gate: not finished at this commit.
 
 ## Done, on main
 

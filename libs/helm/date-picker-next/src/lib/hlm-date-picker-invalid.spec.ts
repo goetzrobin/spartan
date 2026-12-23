@@ -95,7 +95,9 @@ describe.each(zones)('a date picker with an invalid date, %s', (_zone, providers
 
 	it.each([
 		['a list', 'mode="multiple" [maxSelected]="2"', [ok, bad]],
-		['a range', 'mode="range"', { start: ok, end: bad }],
+		['a list without the invalid date', 'mode="multiple" [maxSelected]="2"', [ok]],
+		['a range', 'mode="range" [minSelected]="2"', { start: ok, end: bad }],
+		['a range without the invalid date', 'mode="range" [minSelected]="2"', { start: ok, end: null }],
 	] as const)('stays open after a press that keeps %s which is not complete', async (_name, mode, given) => {
 		await shown(`${mode} [value]="given" required closeOnSelect`, given, trigger(), providers);
 		await userEvent.click(screen.getByTestId('trigger'));
