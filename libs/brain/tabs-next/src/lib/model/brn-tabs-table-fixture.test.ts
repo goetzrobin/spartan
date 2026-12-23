@@ -61,7 +61,7 @@ const RESTING: Extract<State, { kind: 'resting' }> = {
 		{ panel: 'panel-a', value: 'a', id: 'pid-a', link: { kind: 'own', slot: BRN_TABS_OPEN_SLOT } },
 		{ panel: 'panel-b', value: 'b', id: 'pid-b', link: { kind: 'own', slot: CLOSED } },
 	],
-	presences: [{ policy: 'while-selected', presence: 'presence-c', value: 'c', slot: CLOSED, rendered: 'no' }],
+	presences: [{ policy: 'while-selected', presence: 'presence-c', value: 'c', slot: CLOSED, view: 'absent' }],
 	indicators: 1,
 	box: BOX,
 };
@@ -127,9 +127,9 @@ const LINKED: Extract<State, { kind: 'resting' }> = {
 		{ panel: 'panel-c', value: 'c', id: 'pid-c', link: { kind: 'presence', presence: 'presence-c' } },
 	],
 	presences: [
-		{ policy: 'always', presence: 'presence-c', value: 'c', slot: CLOSED, rendered: 'yes' },
-		{ policy: 'once-selected', presence: 'lazy-c', panel: 'panel-c', rendered: 'no' },
-		{ policy: 'once-selected', presence: 'lazy-b', panel: 'panel-b', rendered: 'no' },
+		{ policy: 'always', presence: 'presence-c', value: 'c', slot: CLOSED, view: 'created' },
+		{ policy: 'once-selected', presence: 'lazy-c', panel: 'panel-c', view: 'absent' },
+		{ policy: 'once-selected', presence: 'lazy-b', panel: 'panel-b', view: 'absent' },
 	],
 };
 
@@ -152,7 +152,7 @@ export const rows = {
 			{ panel: 'panel-a', value: 'a', id: 'pid-a', link: { kind: 'own', slot: CLOSED } },
 			{ panel: 'panel-b', value: 'b', id: 'pid-b', link: { kind: 'own', slot: CLOSED } },
 		],
-		presences: [{ policy: 'while-selected', presence: 'presence-a', value: 'a', slot: CLOSED, rendered: 'no' }],
+		presences: [{ policy: 'while-selected', presence: 'presence-a', value: 'a', slot: CLOSED, view: 'absent' }],
 		box: null,
 	},
 	'resting/explicit-held': {

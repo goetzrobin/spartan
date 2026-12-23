@@ -1,80 +1,71 @@
+import type { BrnViewCreation } from '@spartan-ng/brain/core';
 import type { BrnTabsDraft } from './brn-tabs-lookup';
-import type {
-	BrnTabsCommand,
-	BrnTabsParts,
-	BrnTabsPresenceEntry,
-	BrnTabsRendered,
-	BrnTabsShared,
-	BrnTabsStep,
-} from './brn-tabs-model';
+import type { BrnTabsCommand, BrnTabsParts, BrnTabsPresenceEntry, BrnTabsShared, BrnTabsStep } from './brn-tabs-model';
 
 export interface BrnTabsRendering<P extends BrnTabsParts> {
-	readonly rendered: BrnTabsRendered;
+	readonly view: BrnViewCreation;
 	readonly commands: readonly BrnTabsCommand<P>[];
 }
 
-function wantedRendering<P extends BrnTabsParts>(
-	presence: P['presence'],
-	rendered: BrnTabsRendered,
-): BrnTabsRendering<P> {
-	switch (rendered) {
-		case 'no': {
-			return { rendered: 'due', commands: [{ type: 'queue-mount', presence }] };
+function wantedRendering<P extends BrnTabsParts>(presence: P['presence'], view: BrnViewCreation): BrnTabsRendering<P> {
+	switch (view) {
+		case 'absent': {
+			return { view: 'queued', commands: [{ type: 'queue-mount', presence }] };
 		}
-		case 'due':
-		case 'yes': {
-			return { rendered, commands: [] };
+		case 'queued':
+		case 'created': {
+			return { view, commands: [] };
 		}
 	}
 }
 
 function unwantedRendering<P extends BrnTabsParts>(
 	presence: P['presence'],
-	rendered: BrnTabsRendered,
+	view: BrnViewCreation,
 ): BrnTabsRendering<P> {
-	switch (rendered) {
-		case 'no':
-		case 'due': {
-			return { rendered: 'no', commands: [] };
+	switch (view) {
+		case 'absent':
+		case 'queued': {
+			return { view: 'absent', commands: [] };
 		}
-		case 'yes': {
-			return { rendered: 'no', commands: [{ type: 'unmount-presence', presence }] };
+		case 'created': {
+			return { view: 'absent', commands: [{ type: 'unmount-presence', presence }] };
 		}
 	}
 }
 
 export function brnTabsRenderingOf<P extends BrnTabsParts>(
 	presence: P['presence'],
-	rendered: BrnTabsRendered,
+	view: BrnViewCreation,
 	wanted: boolean,
 ): BrnTabsRendering<P> {
-	return wanted ? wantedRendering(presence, rendered) : unwantedRendering(presence, rendered);
+	return wanted ? wantedRendering(presence, view) : unwantedRendering(presence, view);
 }
 
 export function brnTabsLazyRendering<P extends BrnTabsParts>(
 	presence: P['presence'],
-	rendered: BrnTabsRendered,
+	view: BrnViewCreation,
 	wanted: boolean,
 ): BrnTabsRendering<P> {
-	if (wanted) return wantedRendering(presence, rendered);
-	switch (rendered) {
-		case 'no':
-		case 'due': {
-			return { rendered: 'no', commands: [] };
+	if (wanted) return wantedRendering(presence, view);
+	switch (view) {
+		case 'absent':
+		case 'queued': {
+			return { view: 'absent', commands: [] };
 		}
-		case 'yes': {
-			return { rendered, commands: [] };
+		case 'created': {
+			return { view, commands: [] };
 		}
 	}
 }
 
 function isDue<P extends BrnTabsParts>(entry: BrnTabsPresenceEntry<P>): boolean {
-	switch (entry.rendered) {
-		case 'due': {
+	switch (entry.view) {
+		case 'queued': {
 			return true;
 		}
-		case 'no':
-		case 'yes': {
+		case 'absent':
+		case 'created': {
 			return false;
 		}
 	}
@@ -89,7 +80,7 @@ export function brnTabsMountDue<P extends BrnTabsParts>(
 	return {
 		shared: {
 			...shared,
-			presences: shared.presences.map((entry) => (entry === due ? { ...entry, rendered: 'yes' } : entry)),
+			presences: shared.presences.map((entry) => (entry === due ? { ...entry, view: 'created' } : entry)),
 		},
 		commands: [{ type: 'mount-presence', presence }],
 	};

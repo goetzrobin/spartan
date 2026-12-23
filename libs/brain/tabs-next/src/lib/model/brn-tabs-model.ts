@@ -1,4 +1,10 @@
-import type { BrnActivationDirection, BrnOrientation, BrnPx, BrnTransitionPhase } from '@spartan-ng/brain/core';
+import type {
+	BrnActivationDirection,
+	BrnOrientation,
+	BrnPx,
+	BrnTransitionPhase,
+	BrnViewCreation,
+} from '@spartan-ng/brain/core';
 
 export type BrnTabsOrientation = BrnOrientation;
 export type BrnTabsActivationDirection = BrnActivationDirection | 'none';
@@ -50,28 +56,26 @@ export interface BrnTabsPanelEntry<P extends BrnTabsParts> {
 	readonly link: BrnTabsPanelLink<P>;
 }
 
-export type BrnTabsRendered = 'no' | 'due' | 'yes';
-
 export type BrnTabsPresenceEntry<P extends BrnTabsParts> =
 	| {
 			readonly policy: 'once-selected';
 			readonly presence: P['presence'];
 			readonly panel: P['panel'];
-			readonly rendered: BrnTabsRendered;
+			readonly view: BrnViewCreation;
 	  }
 	| {
 			readonly policy: 'while-selected';
 			readonly presence: P['presence'];
 			readonly value: P['value'];
 			readonly slot: BrnTabsSlot;
-			readonly rendered: BrnTabsRendered;
+			readonly view: BrnViewCreation;
 	  }
 	| {
 			readonly policy: 'always';
 			readonly presence: P['presence'];
 			readonly value: P['value'];
 			readonly slot: BrnTabsSlot;
-			readonly rendered: BrnTabsRendered;
+			readonly view: BrnViewCreation;
 	  };
 
 export type BrnTabsSlotPresenceEntry<P extends BrnTabsParts> = Exclude<

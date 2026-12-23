@@ -1,3 +1,4 @@
+import type { BrnViewCreation } from '@spartan-ng/brain/core';
 import type { BrnTabsDraft } from './brn-tabs-lookup';
 import {
 	BRN_TABS_CLOSED_SLOT,
@@ -6,7 +7,6 @@ import {
 	type BrnTabsPanelEntry,
 	type BrnTabsParts,
 	type BrnTabsPresenceEntry,
-	type BrnTabsRendered,
 	type BrnTabsShared,
 	type BrnTabsSlot,
 	type BrnTabsSlotOwner,
@@ -100,12 +100,12 @@ export function brnTabsLazyShown<P extends BrnTabsParts>(
 	shared: BrnTabsShared<P>,
 ): Placed<P, BrnTabsPresenceEntry<P>> {
 	const panel = shared.panels.find((candidate) => candidate.panel === entry.panel);
-	const { rendered, commands } = brnTabsLazyRendering<P>(
+	const { view, commands } = brnTabsLazyRendering<P>(
 		entry.presence,
-		entry.rendered,
+		entry.view,
 		panel !== undefined && panel.value === shared.value,
 	);
-	return { entry: rendered === entry.rendered ? entry : { ...entry, rendered }, commands };
+	return { entry: view === entry.view ? entry : { ...entry, view }, commands };
 }
 
 function presenceSelected<P extends BrnTabsParts>(
@@ -119,8 +119,8 @@ function presenceSelected<P extends BrnTabsParts>(
 		case 'while-selected': {
 			const owner: BrnTabsSlotOwner<P> = { kind: 'presence', presence: entry.presence };
 			const next = moved(entry.slot, entry.value === shared.value, owner, shared);
-			const { rendered, commands } = brnTabsRenderingOf<P>(entry.presence, entry.rendered, next.slot.kind !== 'closed');
-			return { entry: { ...entry, slot: next.slot, rendered }, commands: [...commands, ...next.commands] };
+			const { view, commands } = brnTabsRenderingOf<P>(entry.presence, entry.view, next.slot.kind !== 'closed');
+			return { entry: { ...entry, slot: next.slot, view }, commands: [...commands, ...next.commands] };
 		}
 		case 'always': {
 			const owner: BrnTabsSlotOwner<P> = { kind: 'presence', presence: entry.presence };
@@ -190,8 +190,8 @@ function presenceWaited<P extends BrnTabsParts>(
 		}
 		case 'while-selected': {
 			const next = waited(entry.slot, wait);
-			const { rendered, commands } = brnTabsRenderingOf<P>(entry.presence, entry.rendered, next.slot.kind !== 'closed');
-			return { entry: { ...entry, slot: next.slot, rendered }, commands: [...next.commands, ...commands] };
+			const { view, commands } = brnTabsRenderingOf<P>(entry.presence, entry.view, next.slot.kind !== 'closed');
+			return { entry: { ...entry, slot: next.slot, view }, commands: [...next.commands, ...commands] };
 		}
 		case 'always': {
 			const next = waited(entry.slot, wait);
@@ -246,10 +246,10 @@ export function brnTabsPresencePlaced<P extends BrnTabsParts>(
 	presence: P['presence'],
 	value: P['value'],
 	policy: BrnTabsSlotPolicy,
-	before: BrnTabsRendered,
+	before: BrnViewCreation,
 	shared: BrnTabsShared<P>,
 ): Placed<P, BrnTabsSlotPresenceEntry<P>> {
 	const open = value === shared.value;
-	const { rendered, commands } = brnTabsRenderingOf<P>(presence, before, open || policy === 'always');
-	return { entry: { policy, presence, value, slot: brnTabsRestingSlot(open), rendered }, commands };
+	const { view, commands } = brnTabsRenderingOf<P>(presence, before, open || policy === 'always');
+	return { entry: { policy, presence, value, slot: brnTabsRestingSlot(open), view }, commands };
 }

@@ -20,7 +20,7 @@ function presenceRested<P extends BrnTabsParts>(entry: BrnTabsPresenceEntry<P>, 
 		}
 		case 'while-selected':
 		case 'always': {
-			return brnTabsPresencePlaced(entry.presence, entry.value, entry.policy, entry.rendered, shared);
+			return brnTabsPresencePlaced(entry.presence, entry.value, entry.policy, entry.view, shared);
 		}
 	}
 }

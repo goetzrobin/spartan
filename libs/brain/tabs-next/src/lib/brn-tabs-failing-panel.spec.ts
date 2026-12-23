@@ -115,6 +115,18 @@ describe.each([{ throws: false }, { throws: true }])(
 			expect(find('panel-a')).toBeNull();
 		});
 
+		it('has its panel after another tab was selected and it is selected again', async () => {
+			const fixture = await pressed();
+			expect(document.querySelectorAll('brn-test-content')).toHaveLength(throws ? 0 : 1);
+			broken.now = false;
+			for (const tab of ['tab-a', 'tab-b']) {
+				get(tab).click();
+				await settle(fixture);
+				await settle(fixture);
+			}
+			expect(document.querySelectorAll('brn-test-content')).toHaveLength(1);
+		});
+
 		it('goes back to the first tab', async () => {
 			const fixture = await pressed();
 			get('tab-a').click();
