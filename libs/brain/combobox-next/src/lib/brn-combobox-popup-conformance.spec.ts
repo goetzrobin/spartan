@@ -99,11 +99,11 @@ describe('ComboboxRoot.test.tsx › popupConformanceTests on the rewrite', () =>
 	it('follows a changed id of the list, and names its own again without one', async () => {
 		await setOpen(true);
 		const generated = get('popup').id;
-		for (const id of ['first', 'second', undefined]) {
+		for (const id of ['first', 'second', '', undefined]) {
 			host.listId.set(id);
 			await settle(fixture);
-			expect(get('popup').id).toBe(id ?? generated);
-			expect(get('trigger').getAttribute('aria-controls')).toBe(id ?? generated);
+			expect(get('popup').id).toBe(id || generated);
+			expect(get('trigger').getAttribute('aria-controls')).toBe(id || generated);
 		}
 	});
 

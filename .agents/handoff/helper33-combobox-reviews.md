@@ -2031,3 +2031,90 @@ Paths: `S` = libs/brain/combobox-next/src/lib, `T` = libs/brain/combobox/parity/
 - I did not apply any of the mutations the traces name. "Fails when ..." is judged from the code only, and Chromium's behaviour in cbx-793 is taken from upstream's comment and the listener code.
 - I did not trace the Escape, outside-press and modal mutations (cbx-823, 826, 827, 829) through the whole overlay engine.
 - I did not check flakiness or timing, or whether other specs already cover the same behaviour.
+
+## Popup, positioner, focus and portal suites, `f70da6cfe`
+
+explicit-state: changes needed
+
+Reviewed f70da6cfe by reading only. The list-id half and the ported tests hold up. The problem is the Shift+Tab half of the trigger change.
+
+## Findings
+
+**1. should fix: Shift+Tab on the trigger becomes a keyboard trap when the close is refused**
+`libs/brain/combobox-next/src/lib/brn-combobox-trigger.ts:145-149` (checklist 2/3)
+
+- `_tab` calls `preventDefault()` before it knows what the engine will do. For `before-trigger` the engine only calls `requestClose(state, 'focus-out', 'before-trigger', ...)` (`popover-next/src/lib/model/brn-popover-guard.ts:36`). When the popover is controlled, that step has no commands (`brn-popover-close-request.ts:66`), so focus moves only once the app answers.
+- **Scenario:** `<div brnCombobox [open]="true">` with the input in the popup (the `InsideHost` shape in `brn-combobox-controlled-open.spec.ts`). Focus the trigger and press Shift+Tab: nothing moves, on every press. The same happens if the app cancels the close. Before this commit the browser moved focus.
+- Base UI's `ComboboxTrigger` has no Tab handling and does not use `useTriggerFocusGuards`, so Shift+Tab is native there.
+- **Fix:** handle only forward Tab and leave Shift+Tab to the browser. The engine already sees that move (`overlay-tree/brn-overlay-tree.ts:131-141` emits `focus-out`) and closes. Otherwise: engine change needed, so that a refused `before-trigger` still moves focus.
+- The extra test "closes and moves focus from the trigger to the element before it on Shift+Tab" probably passes without the Shift branch, for the same reason. It does not prove the branch is needed. Not run.
+
+**2. should fix: a trigger that did not open the popup can send `before-trigger`**
+Same lines (checklist 3)
+
+- **Hidden state:** which trigger owns the open popup. The event carries no trigger id, and the engine moves focus relative to `state.owner`. `BrnPopoverTrigger` checks `_active()` and `brnPopoverTakesTab(...)` first (`brn-popover-trigger.ts:197`). The combobox trigger checks only `isOpen()`.
+- **Scenario:** page order x, trigger A, y, trigger B. A opened the popup and focus is on B. Shift+Tab goes to x instead of y.
+- Dropping the Shift branch (finding 1) fixes this too. Forward Tab into the popup is correct from either trigger.
+- `focus-guard` itself is a legitimate event here: it is in `BrnPopoverOutsideEvent` and goes to the trigger's own popover.
+
+**3. should fix: the commit does not mention the Shift+Tab change**
+
+- The message describes only Tab into the popup. The commit also takes Shift+Tab over from the browser.
+
+**4. note: Tab no longer reaches the combobox model**
+`brn-combobox-trigger.ts:121-124`
+
+- The early return also covers a closed popup and an input beside the trigger. `trigger-key-pressed` used to end `awaiting-clear` and reset `opening` (`model/brn-combobox-opening.ts:64-127`). The table row `trigger-key-pressed/other` under awaiting-clear changes state, and Tab can no longer cause that.
+- I found no visible failure. To keep the old behaviour, send the model event first, then the guard.
+
+**5. note: with several lists, `aria-controls` names the oldest one**
+`brn-combobox-parts-registry.ts:30`, `brn-combobox-input.ts:147`
+
+- `first()` is registration order, not page order. 1.x and Base UI keep the last list registered.
+- **Scenario:** two lists shown together with ids `a` and `b`: the input names `a`, 1.x named `b`. Without ids, both lists still get the same generated id, as before.
+
+**6. note: `id=""` is accepted**
+`brn-combobox-popup.ts:92`
+
+- `??` lets an empty string through, so the list has no usable id and `aria-controls` is `""`.
+
+**7. note: the handoff text is inaccurate**
+`.agents/handoff/helper33-combobox.md:51-52`
+
+- It says cbx-894 to cbx-906 still need `finalFocus`, but this commit closes 896, 902 and 903.
+- It lists cbx-861 as an owner candidate. Upstream skips that test for the combobox (`it.skipIf(combobox)`).
+
+**8. note: the autocomplete has the same gap (older than this commit)**
+
+- `autocomplete-next/src/lib/brn-autocomplete-popup.ts:77` still ignores a list `id`, which 1.x autocomplete took. A search for `list-id` found no migration row for it.
+
+## List registration
+
+- **Destroyed and created again:** it unregisters through `DestroyRef`, and `first()` falls back to the generated id. Fine.
+- **Nested comboboxes:** the registry is provided per root. Fine.
+- **Change detection:** the list registers after an outside input may already have rendered. The signal marks the input dirty for another pass, and existing parts use the same pattern. No problem found.
+- **Server:** the only server spec renders a closed combobox. A `defaultOpen` list with an `id` on the server is untested.
+
+## Tests against upstream
+
+- I compared all 23 ids: cbx-750, 769-773, 781, 835, 839, 860, 863, 896, 902, 903, 907-915.
+- None asserts less than its upstream test, and I found none that cannot fail. The baseline change (578 to 601) matches 23.
+- The focus tests poll where upstream asserts at once after Tab. That is reasonable, because the engine moves focus after render.
+- cbx-896 never checks that focus had left the trigger first. Upstream does not either.
+- No trace note claims more than the code supports, but I did not reproduce any "Fails when ..." claim.
+
+## Checklist
+
+1. Stored state outside the model: none found. The list registry uses `brnProgram`.
+2. Re-derived modes: `inputInsidePopup() && isOpen()` in `_tab` leaves out the owner (findings 1, 2).
+3. Untrue events: `before-trigger` from a trigger that is not the owner (finding 2).
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kinds or event types.
+6. Coordination outside a model: none found. `first()` picks one list by registration order (finding 5).
+7. Ratchet: none found. No ratchet file, allowlist or disable comment changed; only the parity count went up.
+
+## Not checked
+
+- I ran nothing: no tests, type check, lint, ratchet or mutations. The scenarios come from reading the code.
+- I did not check the generated docs snapshot or migration JSON against their generators, helm styling, or real screen readers.
+- The checkout is one merge ahead of the commit. `combobox-next`, helm `combobox-next` and the guard file are identical in both; some other `popover-next` model files differ.

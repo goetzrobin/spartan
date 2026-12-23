@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
@@ -10,7 +10,7 @@ import { find, get, settle, until } from './brn-combobox-testing.test';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<input data-testid="outside-before" />
-		<div brnCombobox>
+		<div brnCombobox [open]="open()">
 			<button brnComboboxTrigger data-testid="trigger">Open</button>
 			<div brnComboboxPopup *brnComboboxPortal data-testid="popup">
 				<input data-testid="inside-1" />
@@ -22,7 +22,9 @@ import { find, get, settle, until } from './brn-combobox-testing.test';
 		<input data-testid="outside-target" style="display: block; margin-top: 300px" />
 	`,
 })
-class FocusHost {}
+class FocusHost {
+	public readonly open = signal<boolean | undefined>(undefined);
+}
 
 function shown(id: string): boolean {
 	return find(id)?.checkVisibility() ?? false;
@@ -105,6 +107,18 @@ describe('ComboboxPopup.test.tsx › popupFocusConformanceTests with the input i
 		await until(fixture, () => {
 			expect(shown('close')).toBe(false);
 		});
+	});
+
+	it.each([
+		{ keys: '{Shift>}{Tab}{/Shift}', to: 'outside-before' },
+		{ keys: '{Tab}', to: 'inside-1' },
+	])('moves focus from the trigger to $to on Tab while the app keeps the popup open', async ({ keys, to }) => {
+		fixture.componentInstance.open.set(true);
+		await settle(fixture);
+		get('trigger').focus();
+		await userEvent.keyboard(keys);
+		await expectFocused(to);
+		expect(shown('close')).toBe(true);
 	});
 
 	it('leaves Tab on the trigger to the browser while the popup is closed', async () => {

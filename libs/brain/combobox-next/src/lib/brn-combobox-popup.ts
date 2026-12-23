@@ -90,7 +90,10 @@ export class BrnComboboxList implements BrnComboboxListPart {
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _store = inject(BrnComboboxStore);
 	private readonly _popover = inject(BrnPopover);
-	public readonly listId = computed(() => this.id() ?? brnComboboxListId(this._popover.contentId()));
+	public readonly listId = computed(() => {
+		const own = this.id() ?? '';
+		return own === '' ? brnComboboxListId(this._popover.contentId()) : own;
+	});
 
 	constructor() {
 		inject(DestroyRef).onDestroy(inject(BrnComboboxPartsRegistry).lists.register(this));

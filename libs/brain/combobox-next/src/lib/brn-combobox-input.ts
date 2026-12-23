@@ -145,7 +145,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 	public readonly inputId = computed(() => this._cell.id() ?? this._ownId());
 	private readonly _lists = inject(BrnComboboxPartsRegistry).lists;
 	protected readonly _listId = computed(
-		() => this._lists.first()?.listId() ?? brnComboboxListId(this._popover.contentId()),
+		() => this._lists.latest()?.listId() ?? brnComboboxListId(this._popover.contentId()),
 	);
 	protected readonly _activeDescendant = computed(() => {
 		if (!this._popover.isOpen()) return null;

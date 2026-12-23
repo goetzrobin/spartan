@@ -27,7 +27,7 @@ function partList<Part extends BrnComboboxPart>() {
 				program.send({ type: 'part-unregistered', part });
 			};
 		},
-		first: (): Part | null => program.state()[0] ?? null,
+		latest: (): Part | null => program.state().at(-1) ?? null,
 		inPageOrder: (): readonly Part[] => [...untracked(program.state)].sort(byPageOrder),
 	};
 }
