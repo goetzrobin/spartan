@@ -1,7 +1,7 @@
 # Handoff: submenus in a filterable menu, slice 2 (branch `claude/helper29-menu-slice2`)
 
 State on 23 December 2026, 14:00 UTC. The branch holds slice 1 (`claude/helper29-menu` at `7edbf5848`) and main `482e2bdd0`.
-**It was never fully gated.** Two reviews said changes needed; the fixes after the second have no review. The last fully gated sha below it is `4e9ece345` of slice 1.
+**It was never fully gated.** Three reviews said changes needed; the fixes after the third have no review. The last fully gated sha below it is `4e9ece345` of slice 1.
 
 ## The commits
 
@@ -15,14 +15,19 @@ State on 23 December 2026, 14:00 UTC. The branch holds slice 1 (`claude/helper29
 5. `c55ff9185`: `aria-expanded` and VoiceOver on submenu triggers; tests for the container of a portal.
 6. The fixes after the second review (the commit "know when the focus is in a submenu").
 7. Arrow keys of a menu inside a toolbar stay in the menu (`menu-798`).
+8. The fixes after the third review (the commit "know which submenu is open").
 
 Ran green: all specs of menu, context-menu, menubar and navigation-menu (214 files) on `68a2d06dd`; after it the specs each commit
 touched. On each commit: tsc of the brain specs, eslint, prettier, `pnpm ratchet`, `pnpm parity menu --check`.
 
 ## How it works
 
-- Two new events go to the parent menu: `submenu-entered` (the parent drops its highlight) and `submenu-left` (its input takes the
-  focus back, and highlights the trigger when the reason is `keyboard`). A menu without a filter ignores both.
+- Events a submenu sends its parent menu: `submenu-activated` (a key or press on the trigger: the parent drops its highlight),
+  `submenu-entered` (the focus went into a plain submenu), `submenu-left` (it came back to the trigger, so on to the input),
+  `submenu-opened` and `submenu-closed` (from the engine, with the reason and whether the focus was in it) and
+  `focused-submenu-trigger-pointed`. A menu without a filter ignores them.
+- The virtual focus records `openSubmenu`. While it is set, a changed list highlights nothing by itself; a new query still does
+  (`model/brn-menu-open-submenu.ts`).
 - Each new highlight in a filterable menu sends `items-unhighlighted` for the other items. That closes a submenu one of them opened.
 - `brn-submenu-announced.ts`: a submenu that opens or hides tells the parent `items-changed`. The filter keeps the trigger of an open
   or closing submenu shown (`retained`), even when it does not match.
@@ -61,8 +66,7 @@ browser tests, the explicit-state review.
 
 `helper29-menu-reviews/submenus-3b3367fb6.txt`: changes needed. Handled after it:
 
-- 1: `submenuFocus` in the virtual focus (`model/brn-menu-submenu-focus.ts`); nothing is highlighted automatically until the focus is
-  back. Test: `brn-submenu-filter-auto-highlight.spec.ts`.
+- 1: fixed twice, see the third review. Test: `brn-submenu-filter-auto-highlight.spec.ts`.
 - 2, 3, 7: `brnMenuPopupFocused` and `brnMenuFocusedElement` in `brn-menu-dom.ts`. Test: `brn-menu-shadow-focus.spec.ts`. The popover
   engine still cannot tell that a popup in a shadow root has the focus (`brnActiveFocus`, `brn-popover-active-focus.ts:13`), so
   `brn-submenu-announced.ts` returns the focus itself there. With the engine fixed, that branch can go. The engine's
@@ -74,11 +78,21 @@ browser tests, the explicit-state review.
 
 `helper29-menu-reviews/submenus-109440be3.txt`: changes needed. Handled after it:
 
-- 1, 2, 3: `submenuFocus` is `awaited` after the key and `inside` once the focus is seen there. A key or an edit in the input, and every
-  close of that submenu, end it. Filterable submenus report the focus too.
+- 1, 2, 3: replaced after the third review.
 - 4: every reason that returns the focus in the light DOM returns it in a shadow root. **It is a workaround**: the fix belongs in
   `brnActiveFocus` of popover-next, which should ask the root of the popup.
 - 5: the two notes name the right file. 6: how the menu was opened decides, not the list. 7: more columns and a row.
+
+`helper29-menu-reviews/submenus-7ef7a8aca.txt`: changes needed. Handled after it:
+
+- 2, 5, 7, 8, 9: the menu records which submenu is open, which the engine announces, and not where the focus is.
+- 1: `submenu-closed` carries the reason and the focus as facts. In a plain menu a submenu that has the focus is never closed by a
+  highlight, so there `none` means the app closed it, and a shadow root returns the focus.
+- 3: the focus in a submenu of the submenu counts. 4: a long press counts as a finger; `brn-context-menu-filter.spec.ts`.
+- 6 stays: the engine change of `brnActiveFocus`, see above.
+- 10 stays: the keys of a menu in a shadow root inside a toolbar still reach the toolbar (`brnCompositeRootReads` in composite-next).
+- 11: spies are restored, and the note of `menu-798` names the difference. `brnMenuApple` is one more platform check beside
+  `brnIsMacPlatform` in context-menu-next: a duplicate to report with the Android one.
 
 Left from the first: 6 (`_closeSubmenu` in `brn-menu-popup.ts` focuses the trigger and then moves the parent on; one event to the parent
 would be clearer), 9 (the close key on another control of a filterable submenu has no test) and 10 (no wrapping for any `key-moved` of a
