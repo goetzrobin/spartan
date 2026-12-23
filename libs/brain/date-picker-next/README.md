@@ -13,8 +13,10 @@ got, also when the first one is removed. Set `id` on a trigger that a `<label fo
 ## Limits
 
 Set `min`, `max`, `dateDisabled`, `minSelected`, `maxSelected` and `excludeDisabled` on the date picker, not on its
-calendar. They hold for presses and for typed text. On the calendar each one is an error in dev mode, because typed text
-could not follow it. In production the calendar ignores its own and follows the date picker.
+calendar. They hold for presses, and for typed text with `outOfRange: 'refuse'`, the default.
+
+On the calendar each one is an error in dev mode, also when it is `false`, because typed text could not follow it. In
+production the calendar ignores its own and follows the date picker.
 
 ## Several dates
 
@@ -46,7 +48,7 @@ values.
 - A value of your own is shown and submitted as you give it: two swapped ends stay swapped. Only a range with an end and
   no start counts as the range of that day. Typed ends are put in order.
 - With `excludeDisabled` a range may not have disabled days between its ends. A press that would make one starts a new
-  range, and a typed one is refused. Without it only the ends are checked.
+  range, and a typed one is refused with `outOfRange: 'refuse'`, the default. Without it only the ends are checked.
 
 ## Time zone
 

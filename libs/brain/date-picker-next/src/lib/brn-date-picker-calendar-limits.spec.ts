@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { BrnCalendarImports } from '@spartan-ng/brain/calendar-next';
 import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
@@ -33,7 +34,7 @@ async function picker(attributes: string, calendar: string, limit: unknown, chan
 		</div>`,
 		{
 			imports: [...BrnDatePickerImports, ...BrnCalendarImports, ...BrnPopoverImports],
-			componentProperties: { changed, editFormat, parse, limit, start: june(12) },
+			componentProperties: { changed, editFormat, parse, limit, max: june(20), start: june(12) },
 		},
 	);
 	await view.fixture.whenStable();
@@ -91,7 +92,6 @@ describe('a limit on the calendar inside a date picker', () => {
 		window.addEventListener('error', caught, { capture: true });
 	});
 	afterEach(() => {
-		vi.unstubAllGlobals();
 		window.removeEventListener('error', caught, { capture: true });
 	});
 
@@ -101,13 +101,35 @@ describe('a limit on the calendar inside a date picker', () => {
 		expect(() => fixture.detectChanges()).toThrow(new Error(message));
 	});
 
-	it('is no error when it is bound to undefined', async () => {
-		await picker('', '[min]="limit"', undefined);
-		await userEvent.click(screen.getByTestId('trigger'));
-		expect(await screen.findByTestId('popup')).toBeInTheDocument();
+	it('is an error also when it is false', async () => {
+		const { fixture } = await picker('mode="range"', '[excludeDisabled]="limit"', false);
+		screen.getByTestId('trigger').click();
+		expect(() => fixture.detectChanges()).toThrow(/has its own excludeDisabled/);
 	});
 
-	it('is ignored in production, where the limit of the date picker holds for presses and typed dates', async () => {
+	it('is an error when it arrives while the popup is open', async () => {
+		const limit = signal<Date | undefined>(undefined);
+		const { fixture } = await picker('', '[min]="limit()"', limit);
+		await userEvent.click(screen.getByTestId('trigger'));
+		expect(await screen.findByRole('button', { name: june(18).toDateString() })).toBeEnabled();
+		limit.set(june(10));
+		expect(() => fixture.detectChanges()).toThrow(/has its own min/);
+	});
+});
+
+describe('a calendar inside a date picker that keeps to the limits of the picker', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	it.each([undefined, null])('takes a limit of its own that is %s for no limit', async (limit) => {
+		await picker('[max]="max"', '[min]="limit" [max]="limit" [dateDisabled]="limit"', limit);
+		await userEvent.click(screen.getByTestId('trigger'));
+		expect(await screen.findByRole('button', { name: june(18).toDateString() })).toBeEnabled();
+		expect(screen.getByRole('button', { name: june(21).toDateString() })).toBeDisabled();
+	});
+
+	it('ignores a limit of its own in production, where the limit of the date picker holds for presses and typed dates', async () => {
 		const { changed } = await picker('[max]="limit"', '[min]="limit"', june(20));
 		vi.stubGlobal('ngDevMode', false);
 		await userEvent.click(screen.getByTestId('trigger'));
