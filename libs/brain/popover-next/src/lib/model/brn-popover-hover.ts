@@ -2,7 +2,8 @@ import type { BrnHoverTimerElapsed } from './brn-popover-area-release';
 import { requestHoverClose } from './brn-popover-close-request';
 import { brnKeepHoverPress, brnLeaveKeepsInteracted } from './brn-popover-interacted';
 import type { BrnHoverEnd } from './brn-popover-leave';
-import { brnPointerLeaves, leaveHovering } from './brn-popover-leaving';
+import { brnGoAway, brnPointerLeaves, leaveHovering } from './brn-popover-leaving';
+import type { BrnAwayMode, BrnAwayUntil } from './brn-popover-leaving-model';
 import type {
 	BrnInputSource,
 	BrnPendingOpen,
@@ -94,7 +95,7 @@ function enterAnotherTrigger(state: OpenState, event: EnterEvent, context: BrnPo
 	}
 }
 
-function comeBackWhileLeaving(state: OpenState, mode: LeavingMode): BrnPopoverStep {
+function comeBack(state: OpenState, mode: LeavingMode | BrnAwayMode): BrnPopoverStep {
 	switch (mode.returnsTo) {
 		case 'pinned-by-program':
 		case 'pinned-by-trigger-press':
@@ -116,8 +117,9 @@ function enterOwnTrigger(state: OpenState): BrnPopoverStep {
 		}
 		case 'hovering': {
 			switch (state.mode.phase) {
+				case 'away':
 				case 'leaving': {
-					return comeBackWhileLeaving(state, state.mode);
+					return comeBack(state, state.mode);
 				}
 				case 'crossing':
 				case 'nested': {
@@ -143,7 +145,7 @@ function leavePinned(state: OpenState, mode: PinnedMode, end: BrnHoverEnd, conte
 			return stay;
 		}
 		case 'program': {
-			return releasesProgramPin(state, end, context) ? leaveProgramPin(state, mode, end) : stay;
+			return releasesProgramPin(state, end, context) ? releaseProgramPin(state, mode, end, context) : stay;
 		}
 	}
 }
@@ -168,6 +170,19 @@ function ownerLeft(state: OpenState, end: BrnHoverEnd): boolean {
 			return end.from.trigger === ownerTrigger(state.owner);
 		}
 	}
+}
+
+function releaseProgramPin(
+	state: OpenState,
+	mode: PinnedMode,
+	end: BrnHoverEnd,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	if (end.awaits === 'nothing' || context.nestedOpen.length === 0) return leaveProgramPin(state, mode, end);
+	const { exit, source } = mode;
+	const until: BrnAwayUntil = { kind: 'nested-closed', nested: context.nestedOpen };
+	const away: BrnAwayMode = { kind: 'hovering', phase: 'away', until, returnsTo: 'pinned-by-program', exit, source };
+	return brnGoAway(state, away, ...unpinCommands(state.modality));
 }
 
 function leaveProgramPin(state: OpenState, mode: PinnedMode, end: BrnHoverEnd): BrnPopoverStep {
@@ -199,7 +214,7 @@ export function brnHoverEnded(state: OpenState, end: BrnHoverEnd, context: BrnPo
 			if (brnLeaveKeepsInteracted(mode, end.endReason)) return unchanged(state);
 			switch (end.awaits) {
 				case 'nested': {
-					return brnPointerLeaves(state, mode, end.closeDelay);
+					return brnPointerLeaves(state, mode, end.closeDelay, context);
 				}
 				case 'nothing': {
 					return leaveHovering(state, mode, end.closeDelay, end.endReason);
@@ -243,7 +258,7 @@ function timerWhileOpen(state: OpenState, event: TimerEvent, context: BrnPopover
 		}
 		case 'hover-intent': {
 			return mode.kind === 'hovering' && mode.phase === 'crossing' && mode.aim === 'triangle'
-				? brnPointerLeaves(state, mode, mode.closeDelay)
+				? brnPointerLeaves(state, mode, mode.closeDelay, context)
 				: unchanged(state);
 		}
 	}

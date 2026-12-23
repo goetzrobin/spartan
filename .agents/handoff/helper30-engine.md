@@ -264,13 +264,10 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
     (`leaving` with `returnsTo: 'nested'`, commands `track-nested-return` and `stop-nested-return`, derived in
     `brnReturnSettled`). Focus, a release by the parent and an abandoned trigger do not wait. Three reviews:
     `hover-nested-review-1..3`. The first two versions (5a0a7a8e2, 732e4bc9d) were wrong or too narrow.
+    Merged as pull request 224. Gated at 6d8070363, report in `helper30-engine-reviews/hover-nested-report-6d8070363.md`.
     Left open, all older than the unit:
-    - The rule of Base UI is stronger (`useHoverPopupInteraction.mjs:61-80`): no close starts while a child is
-      open. So with a close delay of 0, the default of popover, menu and tooltip, a gap to the nested overlay
-      still closes both, and an inner delay longer than the outer one closes with the outer. One unit could
-      close both: start the close delay only when the child has closed.
-    - A popover opened by code whose pin the pointer released does not wait (F1 of review 3).
-    - An inline navigation menu does not see an overlay opened inside it as nested (F6): item 34.
+    - Done since: a gap with no close delay, a longer inner delay, the pin made by code, and the inline navigation
+      menu (F6). See "The outer close starts only when the nested overlay has closed".
     - A controlled popover asked to move while it leaves keeps its close timer (F7, suspected).
     - The return in menu and navigation menu has no component test; those libraries are not ours to edit.
 
@@ -299,10 +296,96 @@ keeps }` remembers a hovered trigger although the pointer left or the trigger is
 
     The field validator that throws and lets the browser submit the page (O4) is fixed in pull request 209.
 
+## The outer close starts only when the nested overlay has closed (built)
+
+The rule of Base UI 1.10.0 (`utils/popups/interactions/useHoverPopupInteraction.mjs:53-80`, `safePolygon.mjs`):
+
+- The pointer leaves the outer popup while a nested one is open: no close starts, whatever the close delay.
+- The nested one closes because the pointer left it: the outer one closes right after it, one 0 ms timer later,
+  also when its own close delay is longer.
+- The nested one closes for another reason, Escape for example: the outer one stays until the pointer moves on
+  the page.
+
+In the model: phase `away`. Its `until` says what ends it:
+
+- `nested-closed` with the ids of the inner overlays that were open, and held by hover, when the pointer left. No
+  timer runs, and the page is watched for the return of the pointer. The overlay tree sends the event
+  `nested-closed` with the id of the overlay and `by: 'pointer' | 'other'` only to a popup that names this id.
+- `pointer-moved`: the last one has closed for another reason than the pointer. The next move on the page counts as
+  the leave and starts the close delay.
+
+A popup opened by code goes through the same phase. It is pinned again, and locks the page again if it is modal, only
+when the pointer has come back. `brnOuterWaits` in `model/brn-popover-away.ts` decides who is waited for:
+
+- Only an overlay that hover opened, from a trigger inside the outer popup, and that the pointer has left: phase
+  `crossing`, `nested`, `leaving` or `away`. Those close by themselves. One that is open without the pointer (the app
+  opened it again with `[open]`, or the open delay ran out after the pointer had gone) gets no leave, so nobody
+  waits for it. A select, or a popover opened by a press,
+  a key, focus or code, is not (root-102, the owner's decision). One that has a trigger inside but was opened from
+  another place on the page is not either.
+- A submenu is not waited for (`child`: it has a parent popover, and so has every popover of an app that uses
+  `provideBrnPopoverParent()`), so a hover menu closes as on main while its submenu is open. The owner has
+  the question whether it should stay open as in Base UI. A hover menu does wait for a hover card or a popover that
+  hover opened inside it, which is new, and Base UI's behaviour (`MenuRoot.mjs:158-163` registers a node).
+  Both sides of this border are pinned in `brn-menu-nested-overlay.spec.ts`.
+- A tooltip is not waited for (`nestedHover: 'not-waited-for'`), as in Base UI, where it registers no node of its own.
+  So a card with a tooltip inside keeps its own close delay. A tooltip does wait for a popover inside its popup. Base
+  UI goes further: a tooltip popup uses the node it is nested in (`useHoverPopupInteraction.mjs:28-31`), so it also
+  stays while another popover of the same card is open. Ours does not.
+- An inline navigation menu is not waited for: it has no popup of its own, and Base UI finds an open node only through
+  a positioner (`useFloating.mjs:63-69`). An overlay opened inside it counts, for it and for the ones around it.
+
+Still different from Base UI, and the same as on main: the pointer leaves the inner overlay without a move on the
+document (straight into an iframe, or the popup scrolls away under a resting pointer). The outer popup is still in the
+phase `nested` then, hears nothing of the close, and starts its own delay with the next move. Base UI closes it with
+the inner one (`useHoverPopupInteraction.mjs:53-80`). Found by a simulation in review 7.
+
+A popup hears the close one microtask later, so an app that closes the inner overlay from the `openChangeDetails`
+handler of the outer one does not lose it: `send` stores its own step after that handler and would overwrite an event
+that comes in between. Every other event sent from such a handler is still lost that way, on main too. A queue in
+`BrnPopover.send`, like the one of `brnProgram`, is the general answer (item 37, open).
+
+Different from main, each with Base UI's behaviour:
+
+- The outer popup closes with the inner one also when its own close delay is longer: with 300 ms outside and 0 inside
+  it is gone at once, where main kept it for 300 ms. This is the change users notice most.
+- The app refuses to close the inner one: the outer one stays with it, also on every later leave.
+- A press, a key, focus on another trigger or code takes the inner one over after the pointer has left both: the
+  outer one stays until that one has closed. Pinned before the pointer leaves, it is not waited for (root-102).
+- The inner one closes for another reason than the pointer (Escape, removed, suspended, focus left): the outer one
+  has no timer. With a pointer that rests or is over an iframe it stays open.
+
+A popup that code opened from a trigger stays pinned once the pointer has come back to the inner overlay. That is the
+rule main has for a pointer that comes back to the popup itself (`owner-leave`). A tooltip opened by code still
+closes when the pointer slips from an inner tooltip to the page and comes back in time, as on main.
+
+The branch lookup now finds an inline navigation menu by its hover area (F6).
+
+Type changes that can stop an app from compiling: `BrnPopoverBehavior` has the new member `nestedHover()` (only a
+class that implements the whole interface breaks), the hover phase `away` in `BrnPopoverState`, and the event
+`nested-closed` that a transition observer sees.
+
+## Item 36: a tooltip or hover card opened by code moves the focus into its popup
+
+`brnTooltipPopup` and `brnHoverCardPopup` register `initialFocus: null`, and `brn-popover-behavior.ts:165` turns a
+missing value into `true`. A tooltip opened with `[(open)]` that holds a button focuses that button, on main too.
+Base UI has no focus manager in the tooltip and the preview card (`tooltip/popup/TooltipPopup.mjs`), so nothing
+moves. Seen in a browser for the tooltip (the inner trigger was `document.activeElement`), by reading for the card.
+
+## Item 35: renames that nobody reports
+
+`_active` of `brn-popover-handle.ts` is null unless the popover is open, so a trigger renamed while the popover
+is closing, closed or suspended sends no `trigger-renamed`, although the model has cells for it
+(`model/brn-popover-rename.ts`). By reading, not run: opened by a trigger, closed, the id changes, opened again by
+the api: the owner falls back to the old id, and the focus return (`model/brn-popover-close-focus.ts:43`) looks
+for that. Also `switchedFrom` and a pending hover of a trigger that is not the active one. Several renames sent
+one by one are not safe (`a` to `b` with `b` to `a`), so it needs one event with all pairs. A unit of its own,
+after helper32's rename unit (`claude/helper32-select`, d1124349, e396a73d), which I reviewed.
+
 ## Item 34: open bugs of an inline navigation menu
 
 An inline menu shows its content in `brn-navigation-menu-viewport` without a popup. Both bugs are confirmed on
-main e94356ac9 and are not fixed in the hover unit.
+main e94356ac9. The second one is fixed now.
 
 Red test: `.agents/handoff/helper30-inline-navigation-menu.spec.txt`. Copy it to
 `libs/brain/navigation-menu-next/src/lib/<name>.spec.ts`. Its three inline cases fail, the same three in a menu
@@ -314,8 +397,8 @@ with a popup pass.
   gate.
 - **The pointer on a popover opened inside the content closes both**, with `trigger-hover`. Reading:
   `brnWithinBranch` looks for an overlay whose popup is the hover area, and an inline menu registers only the
-  hover area (`brn-navigation-menu-popup.ts:120`, `overlay-tree/brn-overlay-branch.ts:5`). Ours, in the hover
-  follow-up unit.
+  hover area (`brn-navigation-menu-popup.ts:120`). Fixed with the nested wait: `areaOf` in
+  `overlay-tree/brn-overlay-branch.ts` takes the hover area too.
 
 ## Gotchas
 
@@ -333,3 +416,39 @@ with a popup pass.
   6,000, the page is lost at file 86, last sample 5,592 two seconds before. The refused open itself was not
   captured. Not seen in CI. Do not call such a run passed: run the group again in parts
   (`--shard=1/2`, then `--shard=2/2`), which starts a new browser for each part.
+
+## Item 38: a hover open that nobody holds
+
+By reading and in a simulation, on main too: Escape closes an overlay with an exit animation, the pointer crosses its
+trigger during the animation and goes on, and the open delay still runs out. `brn-popover-hover.ts:41` sends
+`hover-cross` because the closing popup still has a box, and `model/brn-popover-closing.ts:191` ignores it, so the
+waiting open is not dropped. Base UI clears the open timer when the pointer leaves the trigger of a closed popup.
+
+## Item 39: a submenu can be one frame behind its trigger while the menu around it still opens
+
+`apps/ui-e2e/src/dropdown-menu-next/dropdown-menu-next.spec.ts:208` ("a submenu is beside its trigger on the right from
+the first frame it shows") fails now and then by one pixel. Measured on 22 Dec with 20 runs each: main 987b72e4d
+2 of 20, the `away` unit f36d1a267 1 of 20. A probe that logs the exact edges caught it once on main: 33 ms after the
+key the submenu stood at 691 and the right edge of its trigger at 690.819, while the opening animation of the menu
+still ran. In every other frame of 40 runs both edges were equal. The test waits until `data-starting-style` is gone,
+which is the start of that animation and not its end, and it rounds both edges, so a fraction can read as one pixel.
+Two answers, not decided: the test waits for the animations of the menu, or the submenu follows a trigger that moves in
+the same frame.
+
+## Queue of design work, 22 December
+
+1. A queue in `BrnPopover.send` (item 37). An event sent from an `openChangeDetails` handler is lost, and a popover
+   that its own content closes in ngOnInit stays covered: backdrop, scroll lock and its place in the overlay tree
+   remain (red tests of helper35: `claude/helper35-engine-users`, b2f9e1d1e,
+   `.agents/handoff/helper35-close-on-init.spec.ts.txt`). Base UI has the tests: `menu-699`, `sel-169`, `sel-170`,
+   `cbx-272`, `cbx-273` ("closes it on mount"). Readers of the result of `send`: the menu, submenu, menubar and
+   context menu triggers, five places of the combobox, the drawer swipe, Escape and the close watcher. To measure
+   first: which events arrive today while a command runs or an answer is awaited.
+2. Two triggers on one element, each with its own generated `[id]`. Red test:
+   `claude/helper29-trigger-id-red-test`, `.agents/handoff/helper29-trigger-id.spec.ts.txt`.
+3. Round limit in `brnProgram` (the owner decides). Read on main: three runners send an event after an app callback
+   throws, `brn-form-control-runner.ts:55`, `brn-slider-runner.ts:75` and `brn-field-control.ts:227`. Each answers one
+   numbered change and cannot start it again. helper31 found no retry on `failed` on its branch. To do: measure how
+   many rounds normal use needs, propose the number and the error text.
+4. Renames, on top of `ownerRenamed(newId)` of helper32. Every known limit is a test there, in
+   `brn-popover-owner-rename-limits.spec.ts` and `brn-popover-rename.spec.ts`.

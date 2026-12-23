@@ -204,3 +204,31 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
 - **Parity after a merge:** run `pnpm parity --all --update` and `pnpm parity --map`, then commit `PARITY.md`. Taking either side of a `PARITY.md` conflict can bring back a stale autocomplete row, and `pnpm parity --map --check` then fails.
 - **CLI templates from the commit hook:** when helm files change, the commit hook regenerates the CLI templates. Keep that regeneration out of autocomplete commits.
 - **Table cell format:** cells are `state | result | commands`. The fixture prints the reindex as `reordering@N` or `requeried@N`, and an automatic highlight origin as `~auto`.
+
+## The `id` of the root
+
+- `id` on `brnAutocomplete` names the text input. The input alone has it in the page, so `<label for>` reaches the input;
+  the root element has no `id`. Before, a plain `id` was in the page twice.
+- With the input inside the popup, the trigger has it, as in Base UI (`ComboboxTrigger.tsx:90`), and the input is
+  `<id>-input`. Otherwise the trigger is `<id>-trigger`.
+- All of them follow an `id` that changes. An `id` of the input or the trigger itself wins.
+- A query that looked for the root by that `id` now finds the input or the trigger.
+- The parts keep the key they registered with in the popover; only the `id` in the page changes. So `triggerId` in
+  `openChangeDetails` is that key, and can differ from the `id` in the page: after a change, and for the trigger when the
+  input is inside the popup. Two ways that do not work, each with a test:
+  - a rename in the popover: it took several parts of one owner for a reused list. An open popup lost its anchor, and
+    typing opened it at the clear button;
+  - the `id` in the page as the key of the trigger: a trigger that stands before the input registered under the key of
+    the input and did nothing when pressed.
+- Two parts can still share a key when an app gives one part the id that another part registered with, for example the
+  root `city` and an input inside the popup with the id `city-trigger`, or two triggers without an id. The last one
+  takes the key. Main has it too. A generated key would prevent it, but `triggerId` in `openChangeDetails` is that key,
+  and apps read it as the id of the trigger.
+- Open, on main too, found by reading: with the trigger before the input, typing opens the popup at the trigger. An
+  open that names no trigger takes the first part that registered. Combobox has a registry of anchors for this.
+- Known limits, found by reading. When a page input is removed, no element has the root's `id`. With a page input and a
+  popup input at once, the input and the trigger both have it, as Base UI's rules give too. With the input inside the
+  popup, the trigger has no `aria-labelledby`, unlike Base UI (`ComboboxTrigger.tsx:167`), and `brnFieldLabel` renders no
+  `for`; main has that too.
+- Select and combobox do rename. Whether an open one loses its anchor there too was not checked.
+- Specs: `brn-autocomplete-root-id.spec.ts`, `hlm-autocomplete-root-id.spec.ts`.
