@@ -1,5 +1,7 @@
 explicit-state: changes needed
 
+Replaced later: the path of the scratch folder before `sim-review-2` was removed, once. Nothing else was edited.
+
 I found two regressions against origin/main (72256a342) that need no throw, and one minor regression that needs a throwing governor. The core of the new waiting state (`resuming`) otherwise held in about 11.4 million sequences. It never got stuck with working comparisons and never told governor or field twice without a throw. The remaining violations exist on main too.
 
 ## Findings
@@ -119,4 +121,4 @@ About 11.4 million, on the bundled models with the queue rule and runner copied 
 6. **Coordination outside a model:** none found.
 7. **Ratchet:** no baseline, allowlist or `eslint-disable` change. `shared-vocabulary.json` gains two outcome members and `BrnFormControlWrite`. I did not run `pnpm ratchet`, as instructed.
 
-I changed nothing in the checkout. The scripts are in `/tmp/claude-0/s/898061016637/scratchpad/sim-review-2`. To replay finding 1, run this from that folder: `node one.mjs '{"plan":{"listener":["blur"],"touched":["p:d"],"valueChange":["dis"]}}'`
+I changed nothing in the checkout. The scripts are in `sim-review-2`. To replay finding 1, run this from that folder: `node one.mjs '{"plan":{"listener":["blur"],"touched":["p:d"],"valueChange":["dis"]}}'`
