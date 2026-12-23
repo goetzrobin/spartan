@@ -1797,7 +1797,7 @@ function declared(modelSource: string, union: string, discriminant: string): str
 
 function literals(modelSource: string, alias: string): string[] {
 	const line = modelSource.split('\n').find((candidate) => candidate.startsWith(`export type ${alias} =`));
-	if (line === undefined) throw new Error(`${alias} is not declared in brn-collapsible-model.ts`);
+	if (line === undefined) throw new Error(`${alias} is not declared in the file that was read`);
 	return [...line.matchAll(/'([a-z-]+)'/g)].map((match) => match[1] ?? '').sort();
 }
 
@@ -1841,7 +1841,7 @@ describe('collapsible transition table', () => {
 			revealKinds = declared(source, 'BrnCollapsibleReveal', 'kind');
 			proposalKinds = declared(source, 'BrnCollapsibleProposal', 'kind');
 			endingSteps = literals(source, 'BrnCollapsibleEndingStep');
-			creations = literals(source, 'BrnViewCreation');
+			creations = literals(await commands.readFile('core/pure/src/view-creation.ts'), 'BrnViewCreation');
 			eventTypes = declared(source, 'BrnCollapsibleEvent', 'type');
 			waitKinds = ['BrnCollapsibleFrameWait', 'BrnCollapsibleAnimationsWait', 'BrnCollapsibleDelayWait']
 				.flatMap((name) => literals(source, name))

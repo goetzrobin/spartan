@@ -109,7 +109,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'lazy-attached/again': 'settled | {} | []',
 		'lazy-attached/unknown': 'settled | {} | []',
 		'lazy-due': 'settled | {} | []',
-		'lazy-due/rendered': 'settled | {} | []',
+		'lazy-due/created': 'settled | {} | []',
 		'lazy-due/other': 'settled | {} | []',
 		'lazy-due/unknown': 'settled | {} | []',
 		'lazy-detached': 'settled | {} | []',
@@ -132,7 +132,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-event/change-cancelled': 'settled | {} | []',
 		'panel-event/change-announced-second': 'settled | {} | []',
 		'panel-event/mount-due': 'settled | {} | []',
-		'panel-event/mount-due-mounted': 'settled | {} | []',
+		'panel-event/mount-due-created': 'settled | {} | []',
 		'panel-event/match-found': 'settled | {} | []',
 		'panel-event/match-found-disabled': 'settled | {} | []',
 		'panel-event/content-changed': 'settled | {} | []',
@@ -268,7 +268,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'lazy-attached/again': 'settled | {} | []',
 		'lazy-attached/unknown': 'settled | {} | []',
 		'lazy-due': 'settled | {} | []',
-		'lazy-due/rendered': 'settled | {} | []',
+		'lazy-due/created': 'settled | {} | []',
 		'lazy-due/other': 'settled | {} | []',
 		'lazy-due/unknown': 'settled | {} | []',
 		'lazy-detached': 'settled | {"entries":{"a":{"lazies":[]}}} | []',
@@ -297,7 +297,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-event/change-announced-second':
 			'proposing | {"kind":"proposing","announced":1,"proposal":{"id":0,"value":[],"reason":"trigger-press","source":"click","changes":[{"item":"b","expanded":false}]},"entries":{"b":{"panel":{"proposal":{"kind":"none"}}}}} | [{"type":"announce-value-change","proposal":0,"value":[],"reason":"trigger-press","source":"click"}]',
 		'panel-event/mount-due': 'settled | {} | []',
-		'panel-event/mount-due-mounted': 'settled | {} | []',
+		'panel-event/mount-due-created': 'settled | {} | []',
 		'panel-event/match-found':
 			'settled | {"entries":{"a":{"panel":{"announced":1,"proposal":{"kind":"pending","id":0,"expanded":true,"reason":"none","origin":"match","source":"beforematch"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"announce-change","proposal":0,"expanded":true,"reason":"none","source":"beforematch"}}]',
 		'panel-event/match-found-disabled':
@@ -324,7 +324,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'value-change-announced/stale': 'settled | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
-	'settled/due': {
+	'settled/queued': {
 		initialized: 'settled | {} | []',
 		'initialized/keep-mounted-ignored':
 			'settled | {"value":[],"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"lazies":[{"lazy":"la","view":"absent"}],"panel":{"change":2,"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"},"kind":"closing","extent":{"kind":"auto"},"starting":true}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"}}}}} | [{"type":"warn-root-kept-mounted"},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":2,"purpose":"closing"}}]',
@@ -437,7 +437,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'lazy-attached/unknown': 'settled | {} | []',
 		'lazy-due':
 			'settled | {"entries":{"a":{"lazies":[{"lazy":"la","view":"created"}]}}} | [{"type":"render-lazy","lazy":"la"}]',
-		'lazy-due/rendered': 'settled | {} | []',
+		'lazy-due/created': 'settled | {} | []',
 		'lazy-due/other': 'settled | {} | []',
 		'lazy-due/unknown': 'settled | {} | []',
 		'lazy-detached': 'settled | {"entries":{"a":{"lazies":[]}}} | []',
@@ -468,7 +468,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'proposing | {"kind":"proposing","announced":1,"proposal":{"id":0,"value":["b"],"reason":"trigger-press","source":"click","changes":[{"item":"b","expanded":true}]},"entries":{"b":{"panel":{"proposal":{"kind":"none"}}}}} | [{"type":"announce-value-change","proposal":0,"value":["b"],"reason":"trigger-press","source":"click"}]',
 		'panel-event/mount-due':
 			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"created"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}}]',
-		'panel-event/mount-due-mounted': 'settled | {} | []',
+		'panel-event/mount-due-created': 'settled | {} | []',
 		'panel-event/match-found': 'settled | {} | []',
 		'panel-event/match-found-disabled': 'settled | {} | []',
 		'panel-event/content-changed': 'settled | {} | []',
@@ -607,7 +607,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'lazy-attached/again': 'settled | {} | []',
 		'lazy-attached/unknown': 'settled | {} | []',
 		'lazy-due': 'settled | {} | []',
-		'lazy-due/rendered': 'settled | {} | []',
+		'lazy-due/created': 'settled | {} | []',
 		'lazy-due/other': 'settled | {} | []',
 		'lazy-due/unknown': 'settled | {} | []',
 		'lazy-detached': 'settled | {"entries":{"a":{"lazies":[]}}} | []',
@@ -638,7 +638,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-event/change-announced-second':
 			'proposing | {"kind":"proposing","announced":1,"proposal":{"id":0,"value":[],"reason":"trigger-press","source":"click","changes":[{"item":"b","expanded":false}]},"entries":{"b":{"panel":{"proposal":{"kind":"none"}}}}} | [{"type":"announce-value-change","proposal":0,"value":[],"reason":"trigger-press","source":"click"}]',
 		'panel-event/mount-due': 'settled | {} | []',
-		'panel-event/mount-due-mounted': 'settled | {} | []',
+		'panel-event/mount-due-created': 'settled | {} | []',
 		'panel-event/match-found': 'settled | {} | []',
 		'panel-event/match-found-disabled': 'settled | {} | []',
 		'panel-event/content-changed':
@@ -778,7 +778,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'lazy-attached/again': 'proposing | {} | []',
 		'lazy-attached/unknown': 'proposing | {} | []',
 		'lazy-due': 'proposing | {} | []',
-		'lazy-due/rendered': 'proposing | {} | []',
+		'lazy-due/created': 'proposing | {} | []',
 		'lazy-due/other': 'proposing | {} | []',
 		'lazy-due/unknown': 'proposing | {} | []',
 		'lazy-detached': 'proposing | {"entries":{"a":{"lazies":[]}}} | []',
@@ -806,7 +806,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-event/change-cancelled': 'proposing | {} | []',
 		'panel-event/change-announced-second': 'proposing | {"entries":{"b":{"panel":{"proposal":{"kind":"none"}}}}} | []',
 		'panel-event/mount-due': 'proposing | {} | []',
-		'panel-event/mount-due-mounted': 'proposing | {} | []',
+		'panel-event/mount-due-created': 'proposing | {} | []',
 		'panel-event/match-found':
 			'proposing | {"entries":{"a":{"panel":{"announced":2,"proposal":{"kind":"pending","id":1,"expanded":true,"reason":"none","origin":"match","source":"beforematch"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"announce-change","proposal":1,"expanded":true,"reason":"none","source":"beforematch"}}]',
 		'panel-event/match-found-disabled':
@@ -907,7 +907,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'lazy-attached/again': 'destroyed | {} | []',
 		'lazy-attached/unknown': 'destroyed | {} | []',
 		'lazy-due': 'destroyed | {} | []',
-		'lazy-due/rendered': 'destroyed | {} | []',
+		'lazy-due/created': 'destroyed | {} | []',
 		'lazy-due/other': 'destroyed | {} | []',
 		'lazy-due/unknown': 'destroyed | {} | []',
 		'lazy-detached': 'destroyed | {} | []',
@@ -930,7 +930,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-event/change-cancelled': 'destroyed | {} | []',
 		'panel-event/change-announced-second': 'destroyed | {} | []',
 		'panel-event/mount-due': 'destroyed | {} | []',
-		'panel-event/mount-due-mounted': 'destroyed | {} | []',
+		'panel-event/mount-due-created': 'destroyed | {} | []',
 		'panel-event/match-found': 'destroyed | {} | []',
 		'panel-event/match-found-disabled': 'destroyed | {} | []',
 		'panel-event/content-changed': 'destroyed | {} | []',

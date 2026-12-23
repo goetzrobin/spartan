@@ -88,7 +88,7 @@ const due = nextBrnAccordionState(items, opened, context, panels).state;
 export const starts = {
 	settled: empty,
 	'settled/items': items,
-	'settled/due': due,
+	'settled/queued': due,
 	'settled/asking': asking,
 	proposing,
 	destroyed: { kind: 'destroyed' },
@@ -284,7 +284,7 @@ export const columns = {
 	'lazy-attached/again': { event: { type: 'lazy-attached', item: 'a', lazy: 'la' } },
 	'lazy-attached/unknown': { event: { type: 'lazy-attached', item: 'z', lazy: 'm' } },
 	'lazy-due': { event: { type: 'lazy-due', item: 'a', lazy: 'la' } },
-	'lazy-due/rendered': { event: { type: 'lazy-due', item: 'b', lazy: 'lb' } },
+	'lazy-due/created': { event: { type: 'lazy-due', item: 'b', lazy: 'lb' } },
 	'lazy-due/other': { event: { type: 'lazy-due', item: 'a', lazy: 'm' } },
 	'lazy-due/unknown': { event: { type: 'lazy-due', item: 'z', lazy: 'm' } },
 	'lazy-detached': { event: { type: 'lazy-detached', item: 'a', lazy: 'la' } },
@@ -351,7 +351,7 @@ export const columns = {
 	'panel-event/mount-due': {
 		event: { type: 'panel-event', item: 'a', event: { type: 'mount-due', presence: 'ra' } },
 	},
-	'panel-event/mount-due-mounted': {
+	'panel-event/mount-due-created': {
 		event: { type: 'panel-event', item: 'b', event: { type: 'mount-due', presence: 'rb' } },
 	},
 	'panel-event/match-found': {

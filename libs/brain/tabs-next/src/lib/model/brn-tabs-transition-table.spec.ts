@@ -2340,7 +2340,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'indicator-measured/other-list': 'resting | {} | []',
 		destroyed: 'destroyed | {} | []',
 	},
-	'resting/linked-due': {
+	'resting/linked-queued': {
 		'inputs-bound': 'resting | {} | []',
 		'value-input-changed/c': 'resting | {} | []',
 		'value-input-changed/unknown':
@@ -2467,7 +2467,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'indicator-measured/other-list': 'resting | {} | []',
 		destroyed: 'destroyed | {} | []',
 	},
-	'resting/due': {
+	'resting/queued': {
 		'inputs-bound': 'resting | {} | []',
 		'value-input-changed/c': 'resting | {} | []',
 		'value-input-changed/unknown':
@@ -3928,7 +3928,7 @@ describe('a panel that is due', () => {
 	});
 
 	it('is dropped without an unmount when its presence moves to a tab that is not selected', () => {
-		const moved = nextBrnTabsState<Parts>(rows['resting/due'], {
+		const moved = nextBrnTabsState<Parts>(rows['resting/queued'], {
 			type: 'presence-input-changed',
 			presence: 'presence-c',
 			value: 'b',
@@ -3942,7 +3942,7 @@ describe('a panel that is due', () => {
 
 describe('lazy content that is no longer wanted when it is due', () => {
 	it('is not created, and is asked for again when its tab is selected again', () => {
-		const left = nextBrnTabsState<Parts>(rows['resting/linked-due'], columns['value-input-changed/origin']);
+		const left = nextBrnTabsState<Parts>(rows['resting/linked-queued'], columns['value-input-changed/origin']);
 		const due = nextBrnTabsState<Parts>(left.state, columns['mount-due/lazy']);
 		expect(due.commands).toEqual([]);
 		expect(due.state).toEqual(left.state);

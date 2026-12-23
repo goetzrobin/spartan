@@ -59,7 +59,7 @@ export function brnTabsLazyRendering<P extends BrnTabsParts>(
 	}
 }
 
-function isDue<P extends BrnTabsParts>(entry: BrnTabsPresenceEntry<P>): boolean {
+function isQueued<P extends BrnTabsParts>(entry: BrnTabsPresenceEntry<P>): boolean {
 	switch (entry.view) {
 		case 'queued': {
 			return true;
@@ -75,7 +75,7 @@ export function brnTabsMountDue<P extends BrnTabsParts>(
 	shared: BrnTabsShared<P>,
 	presence: P['presence'],
 ): BrnTabsDraft<P> {
-	const due = shared.presences.find((entry) => entry.presence === presence && isDue(entry));
+	const due = shared.presences.find((entry) => entry.presence === presence && isQueued(entry));
 	if (due === undefined) return { shared, commands: [] };
 	return {
 		shared: {
