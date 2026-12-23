@@ -1,0 +1,51 @@
+import { ChangeDetectionStrategy, Component, viewChild } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
+import type { BrnPopoverChangeDetails } from "@spartan-ng/brain/popover-next";
+import { userEvent } from "vitest/browser";
+import { BrnMenu, BrnMenuImports } from "../index";
+
+@Component({
+  imports: [BrnMenuImports],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <button data-testid="before">Before</button>
+    <div brnMenu [modal]="false" (openChangeDetails)="changed($event)">
+      <button brnMenuTrigger data-testid="trigger">Menu</button>
+      <div brnMenuPopup *brnMenuPortal data-testid="popup">
+        <button brnMenuItem data-testid="item">Item</button>
+      </div>
+    </div>
+    <button data-testid="after">After</button>
+  `,
+})
+class MenuHost {
+  public readonly menu = viewChild.required(BrnMenu);
+  public readonly reasons: string[] = [];
+
+  protected changed(details: BrnPopoverChangeDetails): void {
+    if (details.open) return;
+    this.reasons.push(details.reason);
+    details.cancel();
+  }
+}
+
+describe("Tab in a menu that code opened, whose close the app cancels", () => {
+  it("moves on to the element after the trigger, as in a menu that its trigger opened", async () => {
+    const fixture = TestBed.createComponent(MenuHost);
+    const settle = async (): Promise<void> => {
+      for (let pass = 0; pass < 3; pass++) {
+        fixture.detectChanges();
+        await fixture.whenStable();
+      }
+    };
+    await settle();
+    fixture.componentInstance.menu().api.open();
+    await settle();
+    document.querySelector<HTMLElement>('[data-testid="item"]')?.focus();
+    await userEvent.keyboard("{Tab}");
+    await settle();
+    expect(fixture.componentInstance.reasons).toEqual(["focus-out"]);
+    expect(document.activeElement?.getAttribute("data-testid")).toBe("after");
+    fixture.destroy();
+  });
+});

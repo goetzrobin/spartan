@@ -44,6 +44,7 @@ const events: readonly BrnPopoverEvent[] = [
 	{ type: 'focus-out' },
 	{ type: 'focus-guard', guard: 'after-popup' },
 	{ type: 'focus-guard', guard: 'before-trigger' },
+	{ type: 'focus-beside-finished' },
 	{ type: 'scroll' },
 	{ type: 'window-resize' },
 	{ type: 'trigger-focus' },

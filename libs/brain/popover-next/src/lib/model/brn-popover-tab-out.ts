@@ -14,15 +14,13 @@ export function brnFocusBeside(state: OpenState, target: BrnBesideTrigger): BrnP
 export function brnTabOut(state: OpenState, target: BrnBesideTrigger, context: BrnPopoverContext): BrnPopoverStep {
 	const leaving: OpenState = { ...state, tabbingOut: 'yes' };
 	const move = brnFocusBeside(state, target);
-	const step = requestCloseFor(
-		leaving,
-		{ reason: 'focus-out', focus: target, cause: 'dismissed', by: BRN_BY_REQUEST },
-		context,
-		{ state: leaving, commands: [move] },
-	);
-	return context.controlled ? { ...step, commands: [...step.commands, move] } : step;
+	const stay = { state: leaving, commands: [move] };
+	const asked = { reason: 'focus-out', cause: 'dismissed', by: BRN_BY_REQUEST } as const;
+	if (!context.controlled) return requestCloseFor(leaving, { ...asked, focus: target }, context, stay);
+	const step = requestCloseFor(leaving, { ...asked, focus: null }, context, stay);
+	return { ...step, commands: [...step.commands, move] };
 }
 
-export function brnTabOutFinished(state: OpenState): BrnPopoverStep {
+export function brnFocusBesideFinished(state: OpenState): BrnPopoverStep {
 	return state.tabbingOut === 'no' ? unchanged(state) : unchanged({ ...state, tabbingOut: 'no' });
 }

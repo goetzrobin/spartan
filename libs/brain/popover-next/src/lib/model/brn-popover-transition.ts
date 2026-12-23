@@ -40,7 +40,7 @@ import { brnSuspensionWhileClosing, brnSuspensionWhileSuspended } from './brn-po
 import { brnSettled } from './brn-popover-settle';
 import { unchanged, type BrnStateEvent } from './brn-popover-steps';
 import { brnClosingRefuses, brnSuspendedWhileOpen, fromSuspended } from './brn-popover-suspended';
-import { brnTabOutFinished } from './brn-popover-tab-out';
+import { brnFocusBesideFinished } from './brn-popover-tab-out';
 import { brnUntracked, brnUntrackedByPointer } from './brn-popover-tracking';
 
 export { brnPopoverEntering } from './brn-popover-derived';
@@ -129,8 +129,8 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		case 'focus-guard': {
 			return brnGuardWhileOpen(state, event.guard, context);
 		}
-		case 'tab-out-finished': {
-			return brnTabOutFinished(state);
+		case 'focus-beside-finished': {
+			return brnFocusBesideFinished(state);
 		}
 		case 'scroll':
 		case 'window-resize':

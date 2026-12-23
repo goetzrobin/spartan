@@ -97,6 +97,26 @@ describe.each(brnChangeDetectionModes)('Tab out of a popover that stays open (%s
 		});
 	});
 
+	it.each([
+		{ keys: '{Shift>}{Tab}{/Shift}', name: 'Shift+Tab', from: 'trigger', to: 'before', on: 'after' },
+		{ keys: '{Tab}', name: 'Tab', from: 'inside', to: 'after', on: 'before' },
+	])(
+		'$name moves the focus once, and an app that closes later leaves it where it is',
+		async ({ keys, from, to, on }) => {
+			const host = fixture.componentInstance;
+			host.open.set(true);
+			await settle(fixture);
+			await tabFrom(from, keys);
+			expect(document.activeElement?.getAttribute('data-testid')).toBe(to);
+			get(on).focus();
+			await settle(fixture);
+			host.open.set(false);
+			await settle(fixture);
+			expect(host.popover().isOpen()).toBe(false);
+			expect(document.activeElement?.getAttribute('data-testid')).toBe(on);
+		},
+	);
+
 	it('asks again when the focus came back and leaves a second time', async () => {
 		const host = fixture.componentInstance;
 		host.cancels = true;

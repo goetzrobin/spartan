@@ -1,0 +1,88 @@
+explicit-state: changes needed
+
+I reviewed commit 3544b76d6 by reading only: nothing was run and nothing was edited. Short paths are under `libs/brain/popover-next/src/lib/`.
+
+## Findings, most severe first
+
+**1. A controlled popover moves the focus twice, and the second move can come much later. Disproves claim (2).**
+- **Where:** `model/brn-popover-tab-out.ts:18-24`. Checklist item 2. This is new in this commit.
+- **Severity:** should fix. I would fix it before merging, because it steals the user's focus.
+- **Hidden state:** whether the move owed to this Tab has already been done.
+- **Cause:**
+  - With `controlled`, `brnTabOut` queues the move at once. It also stores `focus: 'after-trigger' | 'before-trigger'` in `closeRequested` (`model/brn-popover-close-request.ts:58-59`).
+  - Nothing clears that request while the popover stays open. `closeRequested: null` is only written at `model/brn-popover-steps.ts:152`, when the popover opens.
+  - Any later `open = false` goes through `brnCloseAnswered` (`model/brn-popover-close-answer.ts:27-31`) and `brnCloseFocusCommands` (`model/brn-popover-close-focus.ts:67-68`). It issues the same focus command again with `when: 'always'`.
+  - Before this commit the focus stayed in the popup until the close. A focus that left another way sent a request that replaced the stored target. Now the leaving `focus-out` is ignored, so the old target survives.
+- **User action A (nobody refuses the close):** `[open]="open()"`, and the app sets it to false after an awaited save. Press Tab in the popup and the focus goes to "After". Press Tab again to the next field and type. When the save ends, the focus jumps back to "After".
+- **User action B (the app ignores `focus-out`):** Tab out, then Tab on to a page button that runs `open.set(false)`, and press Enter. The focus jumps from that button to the element after the trigger.
+- **When it does not show:** if the app answers inside the handler, both moves run in the same render on the same target.
+- **Explicit form:** when controlled, ask with `focus: null` and let the queued command be the only move. Backward `popup-tab` already does this (`model/brn-popover-nested.ts:58-64`). Alternatively, clear `closeRequested.focus` on `tab-out-finished`.
+- **Missing test:** "the owner answers after the focus has moved on". `brn-popover-tab-refused.spec.ts` only covers cancel and `open` kept at true.
+
+**2. A forward Tab is still stuck in a menu that no trigger owns. Limits claim (3).**
+- **Where:** `model/brn-popover-nested.ts:49-63`. No checklist item; it is a gap in the fix, and the behaviour is older than this commit.
+- **Severity:** should fix, or record it as a known difference.
+- **Cause:** `brnTabOut` runs only when `ownerTrigger(state.owner) !== null`. `api.open()` sends `program-open` with `trigger: null` (`brn-popover.ts:217`), so the owner has no trigger (`model/brn-popover-closed.ts:215-219`). The other branch then refuses with `staying(state)`, which has no commands.
+- **User action:** open an uncontrolled menu with `api.open()`, cancel the close in `openChangeDetails`, and press Tab. The focus stays in the menu, and every Tab asks again.
+- **Contrast:** the popover's own path does work without an owner, because `triggerElement(null)` falls back to the first trigger (`brn-popover-registry.ts:117-122`).
+- **Test gap:** every `program` row of the table opens with `trigger: T1`, so no cell shows this.
+- **Explicit form:** use `brnTabOut` for a program owner with a null trigger too. A context menu (`area` owner) should keep the focus, as Base UI's modal context menu does.
+
+**3. The table does not show the new state being entered, and does not cover all the states that can hold it.**
+- **Where:** `model/brn-popover-transition-table.spec.ts:176` (`rowOf`) and `:48190-48211`. Checklist item 5. Severity: should fix.
+- `rowOf` leaves out `tabbingOut`. Cells such as `'focus-guard': ['open/hovering/held', 'focus']` and the refusal rows therefore pass whether or not the state becomes `'yes'`. Only the browser tests catch that.
+- The `tabbingOut: 'yes'` comparison covers only `open/pinned/*/free/*` rows, all uncontrolled. These states can also hold `'yes'` but are not covered:
+  - controlled popovers;
+  - trapped ones, through `popup-tab`;
+  - hovering ones.
+- `focus` is listed without its target, so before and after the trigger look the same.
+- `model/brn-popover-explorer.spec.ts:34-82` sends `focus-guard` but never `tab-out-finished`. Its controlled runs enter `'yes'` and cannot leave it except by closing.
+- **Explicit form:** put `tabbingOut` in the outcome label, add controlled, trapped and hovering starts, and add the event to the explorer.
+
+**4. `tab-out-finished` is also sent when no Tab-out is recorded.**
+- **Where:** `brn-popover-focus-mover.ts:190-194`. Checklist item 3. Severity: note.
+- It is sent after every ordinary Tab close (state `closing` or `closed`) and in the `closeOnFocusOut: false` case (`model/brn-popover-guard.ts:62`). The model ignores it there.
+- The only visible effect is one more transition for an app that uses `provideBrnPopoverObserver`.
+- The event is still true if it is read as "the focus command has run".
+
+## The six claims
+
+1. **`tabbingOut` stuck at 'yes': not disproved.**
+   - The command uses `when: 'always'`, so it runs in `afterNextRender`. `cancel-focus-frame` only cancels `next-frame-if-dropped` frames (`brn-popover-focus-mover.ts:77-79, 101-124`).
+   - A null or removed trigger returns from `_focusBeside`, and the mover still reports.
+   - The render hook uses the popover's own injector, so it is lost only when the popover is destroyed.
+   - Close and suspend leave the `open` state, and every reopen starts at `'no'` (`model/brn-popover-steps.ts:160`).
+   - An owner change keeps `'yes'` until the report arrives.
+   - A second Tab before the first finishes queues a second move to the same target and a second report.
+   - `focusin` is handled synchronously, so `focus-out` always comes before the report.
+2. **Nothing changes when nobody refuses:** true when uncontrolled (apart from the note in finding 4) and when a controlled owner answers in the handler. False when it answers later (finding 1).
+3. **Menus as in Base UI:** Shift+Tab after a cancel keeps the focus in the menu, because the refusal has no commands. When a controlled owner ignores the close, Shift+Tab goes to the trigger, as in `MenuRoot.test.tsx:116-167`. A forward Tab moves on, as in `closeAndFocus`, except in finding 2.
+4. **Engine's own event:** true. It is not in `BrnPopoverOutsideEvent` (`model/brn-popover-model.ts:251-283`) or in the lint fallback list. The only sender is `brn-popover-runner.ts:68-70`.
+5. **Other libraries that reach this code:** see the list below. When the close is accepted at once, all of them behave as before.
+6. **Changed cells:** all correct for what they show.
+   - The ten changed cells (`focus-guard` and `popup-tab` in the five `held` rows) are the controlled starts, so the extra `focus` is right.
+   - `focus-guard/before-trigger` rightly does not change there, because a hover-opened popover does not hold the focus.
+   - The three new `refusalCommands` entries are right for owners with a trigger.
+   - The limits are in finding 3.
+
+**Libraries for claim 5.** I found no refused-Tab test for any of these except the root menu with `[modal]="false"`:
+
+| Library | Path | What is new when the close is refused |
+|---|---|---|
+| Combobox popup | `after-popup` (`libs/brain/combobox-next/src/lib/brn-combobox-popup.ts:71`) | Tab moves on |
+| Select popup | forward `popup-tab` (`libs/brain/select-next/src/lib/brn-select-popup.ts:66`) | Tab moves on |
+| Date picker trigger | `before-trigger` (`libs/brain/date-picker-next/src/lib/brn-date-picker-trigger.ts:165`) | Shift+Tab moves to the element before it |
+| Navigation menu trigger | `before-trigger` (`libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-trigger.ts:154`) | Shift+Tab moves back; Tab inside its panel uses its own code and is unchanged |
+| Submenu | a forward Tab bubbles to the root menu | If the root refuses, the focus leaves both, and the submenu then gets its own `focus-out` and closes |
+
+Finding 1 applies to each of these that is controlled through `open`. The navigation menu's `value` input does not make its popover controlled.
+
+## Checklist
+
+1. Stored state outside the model: none found in the diff.
+2. Re-derived modes: finding 1 (a finished move is still stored as owed in `closeRequested.focus`).
+3. Untrue events: none that misleads the model; see the note in finding 4.
+4. Intercepted outputs: none found.
+5. Undecided pairs: `tab-out-finished` has a cell in every row, there is no `default:`, and no optional field. Coverage of `tabbingOut: 'yes'` is incomplete (finding 3).
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The commit touches no baseline, allowlist or lint configuration, and it removes or weakens no test. I did not run the ratchet.

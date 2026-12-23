@@ -193,7 +193,7 @@ export type BrnPopoverEvent =
 	| { type: 'swipe-open'; trigger: BrnTriggerId; input: BrnPressInput }
 	| { type: 'focus-out' }
 	| { type: 'focus-guard'; guard: BrnFocusGuard }
-	| { type: 'tab-out-finished' }
+	| { type: 'focus-beside-finished' }
 	| { type: 'scroll' }
 	| { type: 'window-resize' }
 	| { type: 'trigger-focus' }

@@ -88,7 +88,7 @@ function brnAsksToOpen(event: BrnStateEvent): boolean {
 		case 'swipe-dismiss':
 		case 'focus-out':
 		case 'focus-guard':
-		case 'tab-out-finished':
+		case 'focus-beside-finished':
 		case 'scroll':
 		case 'window-resize':
 		case 'trigger-focus':
@@ -190,7 +190,7 @@ export function fromSuspended(state: SuspendedState, event: BrnStateEvent, conte
 		case 'swipe-open':
 		case 'focus-out':
 		case 'focus-guard':
-		case 'tab-out-finished':
+		case 'focus-beside-finished':
 		case 'scroll':
 		case 'window-resize':
 		case 'trigger-focus':

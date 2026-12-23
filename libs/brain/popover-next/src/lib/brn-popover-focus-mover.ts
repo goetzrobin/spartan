@@ -29,7 +29,7 @@ export interface BrnFocusHost {
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	finalFocus(): BrnFinalFocus;
 	initialFocus?(): BrnInitialFocus;
-	tabbedOut(): void;
+	focusedBeside(): void;
 }
 
 type BrnTargetFocusCommand = Extract<BrnPopoverCommand, { type: 'focus'; target: BrnFocusTarget }>;
@@ -190,7 +190,7 @@ export class BrnFocusMover {
 			case 'after-trigger':
 			case 'before-trigger': {
 				this._focusBeside(triggerElement, command.target === 'after-trigger' ? 1 : -1);
-				this._host.tabbedOut();
+				this._host.focusedBeside();
 				return;
 			}
 		}
