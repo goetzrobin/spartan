@@ -186,7 +186,7 @@ export function brnAccordionLazyAttached<R extends BrnAccordionRefs>(
 ): Step<R> {
 	const entry = state.entries.find((candidate) => candidate.item === item);
 	if (entry === undefined || entry.lazies.some((known) => known.lazy === lazy)) return brnAccordionKept(state);
-	return brnAccordionKept(replaced(state, entry, { ...entry, lazies: [...entry.lazies, { lazy, rendered: 'no' }] }));
+	return brnAccordionKept(replaced(state, entry, { ...entry, lazies: [...entry.lazies, { lazy, view: 'absent' }] }));
 }
 
 export function brnAccordionLazyDetached<R extends BrnAccordionRefs>(
@@ -201,25 +201,25 @@ export function brnAccordionLazyDetached<R extends BrnAccordionRefs>(
 	);
 }
 
-function lazyWaits<R extends BrnAccordionRefs>({ rendered }: BrnAccordionLazy<R>): boolean {
-	switch (rendered) {
-		case 'no': {
+function lazyWaits<R extends BrnAccordionRefs>({ view }: BrnAccordionLazy<R>): boolean {
+	switch (view) {
+		case 'absent': {
 			return true;
 		}
-		case 'due':
-		case 'yes': {
+		case 'queued':
+		case 'created': {
 			return false;
 		}
 	}
 }
 
-function lazyIsDue<R extends BrnAccordionRefs>({ rendered }: BrnAccordionLazy<R>): boolean {
-	switch (rendered) {
-		case 'due': {
+function lazyIsDue<R extends BrnAccordionRefs>({ view }: BrnAccordionLazy<R>): boolean {
+	switch (view) {
+		case 'queued': {
 			return true;
 		}
-		case 'no':
-		case 'yes': {
+		case 'absent':
+		case 'created': {
 			return false;
 		}
 	}
@@ -228,9 +228,9 @@ function lazyIsDue<R extends BrnAccordionRefs>({ rendered }: BrnAccordionLazy<R>
 function lazyMarked<R extends BrnAccordionRefs>(
 	entry: Entry<R>,
 	matches: (known: BrnAccordionLazy<R>) => boolean,
-	rendered: BrnAccordionLazy<R>['rendered'],
+	view: BrnAccordionLazy<R>['view'],
 ): Entry<R> {
-	return { ...entry, lazies: entry.lazies.map((known) => (matches(known) ? { lazy: known.lazy, rendered } : known)) };
+	return { ...entry, lazies: entry.lazies.map((known) => (matches(known) ? { lazy: known.lazy, view } : known)) };
 }
 
 export function brnAccordionLazyDue<R extends BrnAccordionRefs>(
@@ -241,12 +241,15 @@ export function brnAccordionLazyDue<R extends BrnAccordionRefs>(
 	const entry = state.entries.find((candidate) => candidate.item === item);
 	const due = (known: BrnAccordionLazy<R>) => known.lazy === lazy && lazyIsDue(known);
 	if (!entry?.lazies.some(due)) return brnAccordionKept(state);
-	return { state: replaced(state, entry, lazyMarked(entry, due, 'yes')), commands: [{ type: 'render-lazy', lazy }] };
+	return {
+		state: replaced(state, entry, lazyMarked(entry, due, 'created')),
+		commands: [{ type: 'render-lazy', lazy }],
+	};
 }
 
 function lazyFollowed<R extends BrnAccordionRefs>(entry: Entry<R>, open: boolean): Entry<R> {
-	if (open) return entry.lazies.some(lazyWaits) ? lazyMarked(entry, lazyWaits, 'due') : entry;
-	return entry.lazies.some(lazyIsDue) ? lazyMarked(entry, lazyIsDue, 'no') : entry;
+	if (open) return entry.lazies.some(lazyWaits) ? lazyMarked(entry, lazyWaits, 'queued') : entry;
+	return entry.lazies.some(lazyIsDue) ? lazyMarked(entry, lazyIsDue, 'absent') : entry;
 }
 
 function queues<R extends BrnAccordionRefs>(command: BrnAccordionCommand<R>): boolean {

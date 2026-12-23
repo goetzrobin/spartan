@@ -120,6 +120,22 @@ describe.each([{ throws: false }, { throws: true }])(
 			expect(screen.queryByTestId('later')).toBeNull();
 		});
 
+		it('has its panel after it was closed and is opened again', async () => {
+			const fixture = TestBed.createComponent(Panels);
+			await settle(fixture);
+			broken.now = throws;
+			const first = screen.getByRole('button', { name: 'First' });
+			first.click();
+			await settle(fixture, 6);
+			expect(document.querySelectorAll('brn-test-content')).toHaveLength(throws ? 0 : 1);
+			broken.now = false;
+			first.click();
+			await settle(fixture, 6);
+			first.click();
+			await settle(fixture, 6);
+			expect(document.querySelectorAll('brn-test-content')).toHaveLength(1);
+		});
+
 		it('opens the item after it when both open together', async () => {
 			const fixture = TestBed.createComponent(Panels);
 			fixture.componentInstance.multiple.set(true);

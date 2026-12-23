@@ -155,20 +155,20 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'settled/items': {
 		initialized:
-			'settled | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","rendered":"due"}],"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":"due"},"kind":"open","mountAnimation":"suppressed","held":[]}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"queue-lazy","item":"a","lazy":"la"},{"type":"panel-command","item":"a","command":{"type":"suppress-animation","panel":"pa"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
+			'settled | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","view":"queued"}],"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"queued"},"kind":"open","mountAnimation":"suppressed","held":[]}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"queue-lazy","item":"a","lazy":"la"},{"type":"panel-command","item":"a","command":{"type":"suppress-animation","panel":"pa"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'initialized/keep-mounted-ignored':
-			'settled | {"value":[],"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}},"b":{"panel":{"change":1,"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"},"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"warn-root-kept-mounted"},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
+			'settled | {"value":[],"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}},"b":{"panel":{"change":1,"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"},"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"warn-root-kept-mounted"},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'value-input-changed':
-			'settled | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","rendered":"due"}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":"due"},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"queue-lazy","item":"a","lazy":"la"},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
+			'settled | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","view":"queued"}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"queued"},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"queue-lazy","item":"a","lazy":"la"},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'value-input-changed/empty':
 			'settled | {"value":[],"entries":{"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'value-input-changed/unbound': 'settled | {} | []',
 		'defaults-input-changed':
-			'settled | {"hiddenUntilFound":true,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
+			'settled | {"hiddenUntilFound":true,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
 		'defaults-input-changed/keep-mounted':
-			'settled | {"keepMounted":true,"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}},"b":{"panel":{"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
+			'settled | {"keepMounted":true,"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}},"b":{"panel":{"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
 		'defaults-input-changed/keep-mounted-ignored':
-			'settled | {"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"warn-root-kept-mounted"}]',
+			'settled | {"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"warn-root-kept-mounted"}]',
 		'item-attached':
 			'settled | {"entries":{"order":"a,b,c","c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"closed"}}} | []',
 		'item-attached/again': 'settled | {} | []',
@@ -231,40 +231,40 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-attached':
 			'settled | {"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]}}}}} | []',
 		'panel-attached/hidden-until-found':
-			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
+			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
 		'panel-attached/hidden-until-found-unmounting':
-			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"panel-command","item":"a","command":{"type":"warn-kept-mounted"}}]',
+			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"panel-command","item":"a","command":{"type":"warn-kept-mounted"}}]',
 		'panel-attached/visible-under-root-hidden-until-found':
-			'settled | {"entries":{"a":{"hiddenUntilFound":false,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":"no"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"unmount-panel","presence":"ra"}}]',
+			'settled | {"entries":{"a":{"hiddenUntilFound":false,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"absent"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"unmount-panel","presence":"ra"}}]',
 		'panel-attached/second':
 			'settled | {"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":false,"others":[{"panel":"q","id":null,"hiddenUntilFound":true}]}}}}} | [{"type":"panel-command","item":"a","command":{"type":"report-second-panel","attached":"pa","rejected":"q"}}]',
 		'panel-attached/unknown': 'settled | {} | []',
 		'panel-input-changed':
 			'settled | {"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":"renamed","hiddenUntilFound":false,"others":[]}}}}} | []',
 		'panel-input-changed/hidden-until-found':
-			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
+			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
 		'panel-input-changed/other': 'settled | {} | []',
 		'panel-detached': 'settled | {"entries":{"a":{"panel":{"panel":{"kind":"detached"}}}}} | []',
 		'panel-detached/visible-under-root-hidden-until-found':
 			'settled | {"entries":{"a":{"panel":{"panel":{"kind":"detached"}}}}} | []',
 		'panel-detached/other': 'settled | {} | []',
 		'presence-attached':
-			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"no"}}}}} | []',
+			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"view":"absent"}}}}} | []',
 		'presence-attached/root-hidden-until-found':
-			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
+			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
 		'presence-attached/root-unmounting-panel-hidden-until-found':
-			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
+			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
 		'presence-attached/keep-mounted':
-			'settled | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
+			'settled | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
 		'presence-input-changed':
-			'settled | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
+			'settled | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
 		'presence-input-changed/other': 'settled | {} | []',
 		'presence-detached': 'settled | {"entries":{"a":{"panel":{"presence":{"kind":"none"}}}}} | []',
 		'presence-detached/other': 'settled | {} | []',
 		'lazy-attached':
-			'settled | {"entries":{"a":{"lazies":[{"lazy":"la","rendered":"no"},{"lazy":"m","rendered":"no"}]}}} | []',
+			'settled | {"entries":{"a":{"lazies":[{"lazy":"la","view":"absent"},{"lazy":"m","view":"absent"}]}}} | []',
 		'lazy-attached/open':
-			'settled | {"entries":{"b":{"lazies":[{"lazy":"lb","rendered":"yes"},{"lazy":"m","rendered":"due"}]}}} | [{"type":"queue-lazy","item":"b","lazy":"m"}]',
+			'settled | {"entries":{"b":{"lazies":[{"lazy":"lb","view":"created"},{"lazy":"m","view":"queued"}]}}} | [{"type":"queue-lazy","item":"b","lazy":"m"}]',
 		'lazy-attached/again': 'settled | {} | []',
 		'lazy-attached/unknown': 'settled | {} | []',
 		'lazy-due': 'settled | {} | []',
@@ -327,17 +327,17 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	'settled/due': {
 		initialized: 'settled | {} | []',
 		'initialized/keep-mounted-ignored':
-			'settled | {"value":[],"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"lazies":[{"lazy":"la","rendered":"no"}],"panel":{"change":2,"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"},"kind":"closing","extent":{"kind":"auto"},"starting":true}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"}}}}} | [{"type":"warn-root-kept-mounted"},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":2,"purpose":"closing"}}]',
+			'settled | {"value":[],"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"lazies":[{"lazy":"la","view":"absent"}],"panel":{"change":2,"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"},"kind":"closing","extent":{"kind":"auto"},"starting":true}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"}}}}} | [{"type":"warn-root-kept-mounted"},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":2,"purpose":"closing"}}]',
 		'value-input-changed': 'settled | {} | []',
 		'value-input-changed/empty':
-			'settled | {"value":[],"entries":{"a":{"lazies":[{"lazy":"la","rendered":"no"}],"panel":{"change":2,"kind":"closing","extent":{"kind":"auto"},"starting":true}}}} | [{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":2,"purpose":"closing"}}]',
+			'settled | {"value":[],"entries":{"a":{"lazies":[{"lazy":"la","view":"absent"}],"panel":{"change":2,"kind":"closing","extent":{"kind":"auto"},"starting":true}}}} | [{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":2,"purpose":"closing"}}]',
 		'value-input-changed/unbound': 'settled | {} | []',
 		'defaults-input-changed':
-			'settled | {"hiddenUntilFound":true,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"}}}}} | []',
+			'settled | {"hiddenUntilFound":true,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"}}}}} | []',
 		'defaults-input-changed/keep-mounted':
-			'settled | {"keepMounted":true,"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}},"b":{"panel":{"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"}}}}} | []',
+			'settled | {"keepMounted":true,"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}},"b":{"panel":{"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"}}}}} | []',
 		'defaults-input-changed/keep-mounted-ignored':
-			'settled | {"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"}}}}} | [{"type":"warn-root-kept-mounted"}]',
+			'settled | {"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"}}}}} | [{"type":"warn-root-kept-mounted"}]',
 		'item-attached':
 			'settled | {"entries":{"order":"a,b,c","c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"closed"}}} | []',
 		'item-attached/again': 'settled | {} | []',
@@ -399,44 +399,44 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-attached':
 			'settled | {"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]}}}}} | []',
 		'panel-attached/hidden-until-found':
-			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}}}} | []',
+			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}}}} | []',
 		'panel-attached/hidden-until-found-unmounting':
 			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]}}}}} | [{"type":"panel-command","item":"a","command":{"type":"warn-kept-mounted"}}]',
 		'panel-attached/visible-under-root-hidden-until-found':
-			'settled | {"entries":{"a":{"hiddenUntilFound":false,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":"due"}}}}} | []',
+			'settled | {"entries":{"a":{"hiddenUntilFound":false,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"queued"}}}}} | []',
 		'panel-attached/second':
 			'settled | {"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":false,"others":[{"panel":"q","id":null,"hiddenUntilFound":true}]}}}}} | [{"type":"panel-command","item":"a","command":{"type":"report-second-panel","attached":"pa","rejected":"q"}}]',
 		'panel-attached/unknown': 'settled | {} | []',
 		'panel-input-changed':
 			'settled | {"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":"renamed","hiddenUntilFound":false,"others":[]}}}}} | []',
 		'panel-input-changed/hidden-until-found':
-			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}}}} | []',
+			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}}}} | []',
 		'panel-input-changed/other': 'settled | {} | []',
 		'panel-detached': 'settled | {"entries":{"a":{"panel":{"panel":{"kind":"detached"}}}}} | []',
 		'panel-detached/visible-under-root-hidden-until-found':
 			'settled | {"entries":{"a":{"panel":{"panel":{"kind":"detached"}}}}} | []',
 		'panel-detached/other': 'settled | {} | []',
 		'presence-attached':
-			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
+			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
 		'presence-attached/root-hidden-until-found':
-			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
+			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
 		'presence-attached/root-unmounting-panel-hidden-until-found':
-			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
+			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
 		'presence-attached/keep-mounted':
-			'settled | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
+			'settled | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
 		'presence-input-changed':
-			'settled | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}}}} | []',
+			'settled | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}}}} | []',
 		'presence-input-changed/other': 'settled | {} | []',
 		'presence-detached': 'settled | {"entries":{"a":{"panel":{"presence":{"kind":"none"}}}}} | []',
 		'presence-detached/other': 'settled | {} | []',
 		'lazy-attached':
-			'settled | {"entries":{"a":{"lazies":[{"lazy":"la","rendered":"due"},{"lazy":"m","rendered":"due"}]}}} | [{"type":"queue-lazy","item":"a","lazy":"m"}]',
+			'settled | {"entries":{"a":{"lazies":[{"lazy":"la","view":"queued"},{"lazy":"m","view":"queued"}]}}} | [{"type":"queue-lazy","item":"a","lazy":"m"}]',
 		'lazy-attached/open':
-			'settled | {"entries":{"b":{"lazies":[{"lazy":"lb","rendered":"yes"},{"lazy":"m","rendered":"no"}]}}} | []',
+			'settled | {"entries":{"b":{"lazies":[{"lazy":"lb","view":"created"},{"lazy":"m","view":"absent"}]}}} | []',
 		'lazy-attached/again': 'settled | {} | []',
 		'lazy-attached/unknown': 'settled | {} | []',
 		'lazy-due':
-			'settled | {"entries":{"a":{"lazies":[{"lazy":"la","rendered":"yes"}]}}} | [{"type":"render-lazy","lazy":"la"}]',
+			'settled | {"entries":{"a":{"lazies":[{"lazy":"la","view":"created"}]}}} | [{"type":"render-lazy","lazy":"la"}]',
 		'lazy-due/rendered': 'settled | {} | []',
 		'lazy-due/other': 'settled | {} | []',
 		'lazy-due/unknown': 'settled | {} | []',
@@ -467,7 +467,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-event/change-announced-second':
 			'proposing | {"kind":"proposing","announced":1,"proposal":{"id":0,"value":["b"],"reason":"trigger-press","source":"click","changes":[{"item":"b","expanded":true}]},"entries":{"b":{"panel":{"proposal":{"kind":"none"}}}}} | [{"type":"announce-value-change","proposal":0,"value":["b"],"reason":"trigger-press","source":"click"}]',
 		'panel-event/mount-due':
-			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":"yes"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}}]',
+			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"created"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}}]',
 		'panel-event/mount-due-mounted': 'settled | {} | []',
 		'panel-event/match-found': 'settled | {} | []',
 		'panel-event/match-found-disabled': 'settled | {} | []',
@@ -494,20 +494,20 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'settled/asking': {
 		initialized:
-			'settled | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","rendered":"due"}],"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":"due"},"kind":"open","mountAnimation":"suppressed","held":[]}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"queue-lazy","item":"a","lazy":"la"},{"type":"panel-command","item":"a","command":{"type":"suppress-animation","panel":"pa"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
+			'settled | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","view":"queued"}],"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"queued"},"kind":"open","mountAnimation":"suppressed","held":[]}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"queue-lazy","item":"a","lazy":"la"},{"type":"panel-command","item":"a","command":{"type":"suppress-animation","panel":"pa"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'initialized/keep-mounted-ignored':
-			'settled | {"value":[],"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}},"b":{"panel":{"change":1,"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"},"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"warn-root-kept-mounted"},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
+			'settled | {"value":[],"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}},"b":{"panel":{"change":1,"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"},"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"warn-root-kept-mounted"},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'value-input-changed':
-			'settled | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","rendered":"due"}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":"due"},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"queue-lazy","item":"a","lazy":"la"},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
+			'settled | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","view":"queued"}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"queued"},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"queue-lazy","item":"a","lazy":"la"},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'value-input-changed/empty':
 			'settled | {"value":[],"entries":{"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'value-input-changed/unbound': 'settled | {} | []',
 		'defaults-input-changed':
-			'settled | {"hiddenUntilFound":true,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
+			'settled | {"hiddenUntilFound":true,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
 		'defaults-input-changed/keep-mounted':
-			'settled | {"keepMounted":true,"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}},"b":{"panel":{"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
+			'settled | {"keepMounted":true,"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}},"b":{"panel":{"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
 		'defaults-input-changed/keep-mounted-ignored':
-			'settled | {"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"warn-root-kept-mounted"}]',
+			'settled | {"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"warn-root-kept-mounted"}]',
 		'item-attached':
 			'settled | {"entries":{"order":"a,b,c","c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"closed"}}} | []',
 		'item-attached/again': 'settled | {} | []',
@@ -570,40 +570,40 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-attached':
 			'settled | {"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]}}}}} | []',
 		'panel-attached/hidden-until-found':
-			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
+			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
 		'panel-attached/hidden-until-found-unmounting':
-			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"panel-command","item":"a","command":{"type":"warn-kept-mounted"}}]',
+			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"panel-command","item":"a","command":{"type":"warn-kept-mounted"}}]',
 		'panel-attached/visible-under-root-hidden-until-found':
-			'settled | {"entries":{"a":{"hiddenUntilFound":false,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":"no"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"unmount-panel","presence":"ra"}}]',
+			'settled | {"entries":{"a":{"hiddenUntilFound":false,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"absent"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"unmount-panel","presence":"ra"}}]',
 		'panel-attached/second':
 			'settled | {"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":false,"others":[{"panel":"q","id":null,"hiddenUntilFound":true}]}}}}} | [{"type":"panel-command","item":"a","command":{"type":"report-second-panel","attached":"pa","rejected":"q"}}]',
 		'panel-attached/unknown': 'settled | {} | []',
 		'panel-input-changed':
 			'settled | {"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":"renamed","hiddenUntilFound":false,"others":[]}}}}} | []',
 		'panel-input-changed/hidden-until-found':
-			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
+			'settled | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
 		'panel-input-changed/other': 'settled | {} | []',
 		'panel-detached': 'settled | {"entries":{"a":{"panel":{"panel":{"kind":"detached"}}}}} | []',
 		'panel-detached/visible-under-root-hidden-until-found':
 			'settled | {"entries":{"a":{"panel":{"panel":{"kind":"detached"}}}}} | []',
 		'panel-detached/other': 'settled | {} | []',
 		'presence-attached':
-			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"no"}}}}} | []',
+			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"view":"absent"}}}}} | []',
 		'presence-attached/root-hidden-until-found':
-			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
+			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
 		'presence-attached/root-unmounting-panel-hidden-until-found':
-			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
+			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
 		'presence-attached/keep-mounted':
-			'settled | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
+			'settled | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
 		'presence-input-changed':
-			'settled | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
+			'settled | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
 		'presence-input-changed/other': 'settled | {} | []',
 		'presence-detached': 'settled | {"entries":{"a":{"panel":{"presence":{"kind":"none"}}}}} | []',
 		'presence-detached/other': 'settled | {} | []',
 		'lazy-attached':
-			'settled | {"entries":{"a":{"lazies":[{"lazy":"la","rendered":"no"},{"lazy":"m","rendered":"no"}]}}} | []',
+			'settled | {"entries":{"a":{"lazies":[{"lazy":"la","view":"absent"},{"lazy":"m","view":"absent"}]}}} | []',
 		'lazy-attached/open':
-			'settled | {"entries":{"b":{"lazies":[{"lazy":"lb","rendered":"yes"},{"lazy":"m","rendered":"due"}]}}} | [{"type":"queue-lazy","item":"b","lazy":"m"}]',
+			'settled | {"entries":{"b":{"lazies":[{"lazy":"lb","view":"created"},{"lazy":"m","view":"queued"}]}}} | [{"type":"queue-lazy","item":"b","lazy":"m"}]',
 		'lazy-attached/again': 'settled | {} | []',
 		'lazy-attached/unknown': 'settled | {} | []',
 		'lazy-due': 'settled | {} | []',
@@ -665,20 +665,20 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	proposing: {
 		initialized:
-			'proposing | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","rendered":"due"}],"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":"due"},"kind":"open","mountAnimation":"suppressed","held":[]}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"queue-lazy","item":"a","lazy":"la"},{"type":"panel-command","item":"a","command":{"type":"suppress-animation","panel":"pa"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
+			'proposing | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","view":"queued"}],"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"queued"},"kind":"open","mountAnimation":"suppressed","held":[]}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"queue-lazy","item":"a","lazy":"la"},{"type":"panel-command","item":"a","command":{"type":"suppress-animation","panel":"pa"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'initialized/keep-mounted-ignored':
-			'proposing | {"value":[],"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}},"b":{"panel":{"change":1,"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"},"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"warn-root-kept-mounted"},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
+			'proposing | {"value":[],"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}},"b":{"panel":{"change":1,"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"},"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"warn-root-kept-mounted"},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'value-input-changed':
-			'proposing | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","rendered":"due"}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":"due"},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"queue-lazy","item":"a","lazy":"la"},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
+			'proposing | {"value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","view":"queued"}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"queued"},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"queue-lazy","item":"a","lazy":"la"},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'value-input-changed/empty':
 			'proposing | {"value":[],"entries":{"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'value-input-changed/unbound': 'proposing | {} | []',
 		'defaults-input-changed':
-			'proposing | {"hiddenUntilFound":true,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
+			'proposing | {"hiddenUntilFound":true,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
 		'defaults-input-changed/keep-mounted':
-			'proposing | {"keepMounted":true,"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}},"b":{"panel":{"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
+			'proposing | {"keepMounted":true,"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}},"b":{"panel":{"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
 		'defaults-input-changed/keep-mounted-ignored':
-			'proposing | {"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"mounted":"yes"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"warn-root-kept-mounted"}]',
+			'proposing | {"hiddenUntilFound":true,"keepMounted":false,"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}},"b":{"panel":{"panel":{"kind":"attached","panel":"pb","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"rb","keepMounted":true,"view":"created"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"warn-root-kept-mounted"}]',
 		'item-attached':
 			'proposing | {"entries":{"order":"a,b,c","c":{"item":"c","value":"c","disabled":false,"trigger":{"kind":"unregistered"},"hiddenUntilFound":null,"keepMounted":null,"lazies":[],"panel":"closed"}}} | []',
 		'item-attached/again': 'proposing | {} | []',
@@ -741,40 +741,40 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-attached':
 			'proposing | {"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]}}}}} | []',
 		'panel-attached/hidden-until-found':
-			'proposing | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
+			'proposing | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
 		'panel-attached/hidden-until-found-unmounting':
-			'proposing | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"panel-command","item":"a","command":{"type":"warn-kept-mounted"}}]',
+			'proposing | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"panel-command","item":"a","command":{"type":"warn-kept-mounted"}}]',
 		'panel-attached/visible-under-root-hidden-until-found':
-			'proposing | {"entries":{"a":{"hiddenUntilFound":false,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":"no"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"unmount-panel","presence":"ra"}}]',
+			'proposing | {"entries":{"a":{"hiddenUntilFound":false,"panel":{"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"absent"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"unmount-panel","presence":"ra"}}]',
 		'panel-attached/second':
 			'proposing | {"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":false,"others":[{"panel":"q","id":null,"hiddenUntilFound":true}]}}}}} | [{"type":"panel-command","item":"a","command":{"type":"report-second-panel","attached":"pa","rejected":"q"}}]',
 		'panel-attached/unknown': 'proposing | {} | []',
 		'panel-input-changed':
 			'proposing | {"entries":{"a":{"panel":{"panel":{"kind":"attached","panel":"pa","id":"renamed","hiddenUntilFound":false,"others":[]}}}}} | []',
 		'panel-input-changed/hidden-until-found':
-			'proposing | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
+			'proposing | {"entries":{"a":{"hiddenUntilFound":true,"panel":{"panel":{"kind":"attached","panel":"pa","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
 		'panel-input-changed/other': 'proposing | {} | []',
 		'panel-detached': 'proposing | {"entries":{"a":{"panel":{"panel":{"kind":"detached"}}}}} | []',
 		'panel-detached/visible-under-root-hidden-until-found':
 			'proposing | {"entries":{"a":{"panel":{"panel":{"kind":"detached"}}}}} | []',
 		'panel-detached/other': 'proposing | {} | []',
 		'presence-attached':
-			'proposing | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"no"}}}}} | []',
+			'proposing | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"view":"absent"}}}}} | []',
 		'presence-attached/root-hidden-until-found':
-			'proposing | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
+			'proposing | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
 		'presence-attached/root-unmounting-panel-hidden-until-found':
-			'proposing | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
+			'proposing | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":false,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
 		'presence-attached/keep-mounted':
-			'proposing | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
+			'proposing | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"s","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"s"}}]',
 		'presence-input-changed':
-			'proposing | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"mounted":"due"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
+			'proposing | {"entries":{"a":{"keepMounted":true,"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":true,"view":"queued"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}}]',
 		'presence-input-changed/other': 'proposing | {} | []',
 		'presence-detached': 'proposing | {"entries":{"a":{"panel":{"presence":{"kind":"none"}}}}} | []',
 		'presence-detached/other': 'proposing | {} | []',
 		'lazy-attached':
-			'proposing | {"entries":{"a":{"lazies":[{"lazy":"la","rendered":"no"},{"lazy":"m","rendered":"no"}]}}} | []',
+			'proposing | {"entries":{"a":{"lazies":[{"lazy":"la","view":"absent"},{"lazy":"m","view":"absent"}]}}} | []',
 		'lazy-attached/open':
-			'proposing | {"entries":{"b":{"lazies":[{"lazy":"lb","rendered":"yes"},{"lazy":"m","rendered":"due"}]}}} | [{"type":"queue-lazy","item":"b","lazy":"m"}]',
+			'proposing | {"entries":{"b":{"lazies":[{"lazy":"lb","view":"created"},{"lazy":"m","view":"queued"}]}}} | [{"type":"queue-lazy","item":"b","lazy":"m"}]',
 		'lazy-attached/again': 'proposing | {} | []',
 		'lazy-attached/unknown': 'proposing | {} | []',
 		'lazy-due': 'proposing | {} | []',
@@ -826,7 +826,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'value-change-cancelled': 'settled | {"kind":"settled"} | []',
 		'value-change-cancelled/stale': 'proposing | {} | []',
 		'value-change-announced':
-			'settled | {"kind":"settled","value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","rendered":"due"}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"mounted":"due"},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"queue-lazy","item":"a","lazy":"la"},{"type":"emit-value-change","value":["a"]},{"type":"panel-command","item":"a","command":{"type":"emit-change","expanded":true,"reason":"trigger-press","source":"click"}},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
+			'settled | {"kind":"settled","value":["a"],"entries":{"a":{"lazies":[{"lazy":"la","view":"queued"}],"panel":{"change":1,"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"queued"},"kind":"opening","instant":false}},"b":{"panel":{"change":1,"kind":"closing","extent":{"kind":"auto"},"starting":false}}}} | [{"type":"panel-command","item":"a","command":{"type":"queue-mount","presence":"ra"}},{"type":"queue-lazy","item":"a","lazy":"la"},{"type":"emit-value-change","value":["a"]},{"type":"panel-command","item":"a","command":{"type":"emit-change","expanded":true,"reason":"trigger-press","source":"click"}},{"type":"panel-command","item":"a","command":{"type":"measure-panel","change":1,"purpose":"opening"}},{"type":"panel-command","item":"b","command":{"type":"measure-panel","change":1,"purpose":"closing"}}]',
 		'value-change-announced/controlled':
 			'settled | {"kind":"settled"} | [{"type":"emit-value-change","value":["a"]},{"type":"panel-command","item":"a","command":{"type":"emit-change","expanded":true,"reason":"trigger-press","source":"click"}}]',
 		'value-change-announced/item-gone':
@@ -1262,27 +1262,25 @@ describe('accordion model', () => {
 	test('a presence follows the accordion keepMounted until it sets its own, and stays rendered while a root hiddenUntilFound panel could still appear', () => {
 		const mounted = (state: ReturnType<typeof run>, item: string) => {
 			const panel = brnAccordionPanelOf(state, item);
-			return (
-				panel !== null && panel.kind !== 'destroyed' && panel.presence.kind === 'attached' && panel.presence.mounted
-			);
+			return panel !== null && panel.kind !== 'destroyed' && panel.presence.kind === 'attached' && panel.presence.view;
 		};
-		expect(mounted(starts['settled/items'], 'a')).toBe('no');
+		expect(mounted(starts['settled/items'], 'a')).toBe('absent');
 		const kept = run(starts['settled/items'], [
 			{ type: 'defaults-input-changed', hiddenUntilFound: false, keepMounted: true },
 		]);
-		expect(mounted(kept, 'a')).toBe('yes');
+		expect(mounted(kept, 'a')).toBe('created');
 		const own = run(kept, [{ type: 'presence-input-changed', item: 'a', presence: 'ra', keepMounted: false }]);
-		expect(mounted(own, 'a')).toBe('no');
+		expect(mounted(own, 'a')).toBe('absent');
 		const searching = run(initial, [
 			{ type: 'initialized', value: [], hiddenUntilFound: true, keepMounted: null },
 			{ type: 'item-attached', item: 'a', value: 'a', disabled: false },
 			{ type: 'presence-attached', item: 'a', presence: 'ra', keepMounted: null },
 		]);
-		expect(mounted(searching, 'a')).toBe('yes');
+		expect(mounted(searching, 'a')).toBe('created');
 		const visible = run(searching, [
 			{ type: 'panel-attached', item: 'a', panel: 'pa', id: null, hiddenUntilFound: false },
 		]);
-		expect(mounted(visible, 'a')).toBe('no');
+		expect(mounted(visible, 'a')).toBe('absent');
 	});
 
 	test('the value input of the accordion opens and closes an item without asking or emitting', () => {

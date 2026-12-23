@@ -3,11 +3,10 @@ import type {
 	BrnCollapsibleCommand,
 	BrnCollapsibleContext,
 	BrnCollapsibleEvent,
-	BrnCollapsibleMounted,
 	BrnCollapsibleState,
 	BrnCollapsibleStep,
 } from '@spartan-ng/brain/collapsible-next';
-import type { BrnMs, BrnOrientation, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnMs, BrnOrientation, BrnTextDirection, BrnViewCreation } from '@spartan-ng/brain/core';
 
 export interface BrnAccordionRefs {
 	readonly item: unknown;
@@ -81,7 +80,7 @@ export type BrnAccordionTriggerSlot<R extends BrnAccordionRefs> =
 
 export interface BrnAccordionLazy<R extends BrnAccordionRefs> {
 	readonly lazy: R['lazy'];
-	readonly rendered: BrnCollapsibleMounted;
+	readonly view: BrnViewCreation;
 }
 
 export interface BrnAccordionEntry<R extends BrnAccordionRefs> {
