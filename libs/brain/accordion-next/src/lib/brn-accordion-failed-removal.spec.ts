@@ -68,7 +68,7 @@ describe.each([{ throws: false }, { throws: true }])(
 			vi.restoreAllMocks();
 		});
 
-		it('enters and leaves with its transitions, and nothing is reported', async () => {
+		it('enters and leaves with its transitions, and only the error of the content is reported', async () => {
 			const fixture = TestBed.createComponent(Host);
 			fixture.autoDetectChanges();
 			await settle(fixture);

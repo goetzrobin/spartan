@@ -1,6 +1,16 @@
-import { ChangeDetectionStrategy, Component, type OnDestroy, viewChild } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	inject,
+	InjectionToken,
+	type OnDestroy,
+	type Signal,
+	type Type,
+	viewChild,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnCollapsible, BrnCollapsibleImports, brnCollapsiblePanels } from '../index';
+import { BRN_COLLAPSIBLE_SECOND_PANEL } from './brn-collapsible-dom';
 import { settle } from './brn-collapsible-testing.test';
 
 const STYLE = `
@@ -8,6 +18,7 @@ const STYLE = `
 	.moves[data-starting-style], .moves[data-ending-style] { opacity: 0 }
 `;
 const broken = { now: false };
+const LIVING_FIRST = new InjectionToken<boolean>('LIVING_FIRST');
 
 @Component({ selector: 'brn-test-content', changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
 class Content implements OnDestroy {
@@ -66,7 +77,7 @@ describe.each([{ throws: false }, { throws: true }])(
 			vi.restoreAllMocks();
 		});
 
-		it('enters and leaves with its transitions, and nothing is reported', async () => {
+		it('enters and leaves with its transitions, and only the error of the content is reported', async () => {
 			const fixture = TestBed.createComponent(Host);
 			fixture.autoDetectChanges();
 			await settle(fixture);
@@ -112,17 +123,59 @@ class TwoPanels {
 	public readonly root = viewChild.required(BrnCollapsible);
 }
 
-it('forgets every panel of a presence whose removal throws', async () => {
-	vi.spyOn(console, 'error').mockImplementation(() => undefined);
-	const fixture = TestBed.createComponent(TwoPanels);
-	await settle(fixture);
-	const root = fixture.componentInstance.root();
-	expect(brnCollapsiblePanels(root.machine())).toHaveLength(2);
-	broken.now = true;
-	pressed('data-away');
-	await settle(fixture);
-	await expect.poll(panels).toBe(0);
-	broken.now = false;
-	vi.restoreAllMocks();
-	expect(brnCollapsiblePanels(root.machine())).toEqual([]);
+@Component({
+	imports: [BrnCollapsibleImports, Content],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnCollapsible #root="brnCollapsible" defaultOpen>
+			<button brnCollapsibleTrigger data-press data-away>T</button>
+			@if (livingFirst) {
+				<div brnCollapsiblePanel data-living>Living</div>
+			}
+			<div *brnCollapsiblePresence brnCollapsiblePanel class="moves"><brn-test-content /></div>
+			@if (!livingFirst) {
+				<div brnCollapsiblePanel data-living>Living</div>
+			}
+		</div>
+	`,
+})
+class WithLivingPanel {
+	public readonly root = viewChild.required(BrnCollapsible);
+	public readonly livingFirst = inject(LIVING_FIRST);
+}
+
+describe('the panels that a collapsible holds after a removal throws', () => {
+	afterEach(() => {
+		broken.now = false;
+		vi.restoreAllMocks();
+	});
+
+	async function removed(component: Type<{ readonly root: Signal<BrnCollapsible> }>): Promise<readonly HTMLElement[]> {
+		const reported = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		const fixture = TestBed.createComponent(component);
+		await settle(fixture);
+		const root = fixture.componentInstance.root();
+		expect(brnCollapsiblePanels(root.machine())).toHaveLength(2);
+		expect(reported.mock.calls.map(([message]) => message)).toEqual([BRN_COLLAPSIBLE_SECOND_PANEL]);
+		reported.mockClear();
+		broken.now = true;
+		pressed('data-away');
+		await settle(fixture);
+		await expect.poll(panels).toBe(0);
+		await expect.poll(() => reported.mock.calls.map((call) => String(call.at(-1)))).toEqual(['Error: content failed']);
+		return brnCollapsiblePanels(root.machine()).map((panel) => panel.element);
+	}
+
+	it('are none of those that were in the presence', async () => {
+		expect(await removed(TwoPanels)).toEqual([]);
+	});
+
+	it.each([{ livingFirst: true }, { livingFirst: false }])(
+		'are those outside the presence, the living one first: $livingFirst',
+		async ({ livingFirst }) => {
+			TestBed.configureTestingModule({ providers: [{ provide: LIVING_FIRST, useValue: livingFirst }] });
+			const held = await removed(WithLivingPanel);
+			expect(held).toEqual([document.querySelector('[data-living]')]);
+		},
+	);
 });

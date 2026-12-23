@@ -69,7 +69,7 @@ describe.each([{ throws: false }, { throws: true }])(
 			vi.restoreAllMocks();
 		});
 
-		it('enters and leaves with its transitions, and nothing is reported', async () => {
+		it('enters and leaves with its transitions, and only the error of the content is reported', async () => {
 			const fixture = TestBed.createComponent(Host);
 			fixture.autoDetectChanges();
 			await settle(fixture);
@@ -130,6 +130,11 @@ class WithLivingPanel {
 	public readonly value = signal<unknown>('b');
 	public readonly shown = signal(false);
 }
+
+afterEach(() => {
+	broken.now = false;
+	vi.restoreAllMocks();
+});
 
 it('leaves a panel that is not in the page but alive alone when the removal of another one throws', async () => {
 	const fixture = TestBed.createComponent(WithLivingPanel);

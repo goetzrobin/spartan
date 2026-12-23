@@ -108,7 +108,6 @@ export class BrnCollapsible implements OnChanges, OnInit {
 			return state.kind !== 'destroyed' && state.panel.kind === 'attached' ? state.panel.panel : null;
 		},
 		panels: () => brnCollapsiblePanels(untracked(() => this.machine())),
-
 		send: (event) => {
 			this._program.send(event);
 		},
