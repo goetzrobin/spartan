@@ -47,7 +47,7 @@ import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRelations } from './brn-popover-relations';
 import { BrnPopoverReports } from './brn-popover-report';
 import { BrnPopoverRunner } from './brn-popover-runner';
-import { type BrnPopoverJob, BrnPopoverWork } from './brn-popover-work';
+import { BrnPopoverWork } from './brn-popover-work';
 import { brnDefaultContext } from './model/brn-popover-context';
 import { type BrnPopoverDecision, brnDecisionBubbles, brnTakeDecision } from './model/brn-popover-decision';
 import {
@@ -59,6 +59,7 @@ import {
 import type { BrnOwnerRemoved, BrnPopoverContext, BrnPopoverEvent, BrnPopoverState } from './model/brn-popover-model';
 import { brnPopoverReason } from './model/brn-popover-reason';
 import { brnPopoverEntering, initialBrnPopoverState, nextBrnPopoverState } from './model/brn-popover-transition';
+import type { BrnPopoverJob } from './model/brn-popover-work';
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 import { brnSettingSignals } from './settings/brn-popover-setting-signals';
 import {

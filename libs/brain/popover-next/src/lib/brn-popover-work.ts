@@ -2,15 +2,7 @@ import { brnProgram } from '@spartan-ng/brain/core';
 import type { BrnPopoverAnimations } from './brn-popover-animations';
 import type { BrnPopoverNesting } from './brn-popover-nesting';
 import type { BrnPopoverRunner } from './brn-popover-runner';
-import type { BrnBubbleCommand } from './model/brn-popover-decision';
-import type { BrnPopoverCommand, BrnPopoverState } from './model/brn-popover-model';
-
-export type BrnPopoverJob =
-	| { readonly type: 'run-command'; readonly command: BrnPopoverCommand }
-	| { readonly type: 'emit-open-change'; readonly open: boolean }
-	| { readonly type: 'watch-animations'; readonly before: BrnPopoverState; readonly after: BrnPopoverState }
-	| { readonly type: 'bubble'; readonly bubble: BrnBubbleCommand }
-	| { readonly type: 'tear-down' };
+import { type BrnPopoverJob, type BrnPopoverWorkEvent, nextBrnPopoverWork } from './model/brn-popover-work';
 
 export interface BrnPopoverWorkers {
 	readonly runner: Pick<BrnPopoverRunner, 'run' | 'destroy'>;
@@ -49,9 +41,9 @@ function runJob({ runner, animations, popover }: BrnPopoverWorkers, job: BrnPopo
 }
 
 export class BrnPopoverWork {
-	private readonly _program = brnProgram<null, readonly BrnPopoverJob[], BrnPopoverJob, null>({
+	private readonly _program = brnProgram<null, BrnPopoverWorkEvent, BrnPopoverJob, null>({
 		initial: null,
-		update: (state, jobs) => ({ state, commands: jobs, result: null }),
+		update: nextBrnPopoverWork,
 		run: (job) => {
 			runJob(this._workers, job);
 		},
@@ -60,6 +52,6 @@ export class BrnPopoverWork {
 	constructor(private readonly _workers: BrnPopoverWorkers) {}
 
 	public do(jobs: readonly BrnPopoverJob[]): void {
-		this._program.send(jobs);
+		this._program.send({ type: 'work-decided', jobs });
 	}
 }
