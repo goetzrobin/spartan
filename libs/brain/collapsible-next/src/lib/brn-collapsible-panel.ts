@@ -7,6 +7,7 @@ import {
 	ElementRef,
 	inject,
 	input,
+	untracked,
 	type OnChanges,
 	type OnInit,
 	type SimpleChanges,
@@ -39,7 +40,6 @@ function optionalId(value: string | null | undefined): string | undefined {
 		'[attr.data-closed]': '_collapsible.isOpen() ? null : ""',
 		'[attr.data-disabled]': '_collapsible.disabled() ? "" : null',
 		'[attr.data-orientation]': '_collapsible.orientation()',
-		'data-starting-style': '',
 		'[attr.data-starting-style]': '_startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_endingStyle() ? "" : null',
 		'[attr.data-enter]': '_entering() ? "" : null',
@@ -70,6 +70,7 @@ export class BrnCollapsiblePanel implements BrnCollapsiblePanelRef, OnChanges, O
 	protected readonly _naturalWidth = computed(() => brnCollapsibleNaturalWidth(this._collapsible.machine()));
 
 	constructor() {
+		if (untracked(this._startingStyle)) this.element.setAttribute('data-starting-style', '');
 		this._destroyRef.onDestroy(() => {
 			this._collapsible.send({ type: 'panel-detached', panel: this });
 		});
