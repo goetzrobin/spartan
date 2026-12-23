@@ -2508,3 +2508,93 @@ There are no blockers. The filter code is close to Base UI 1.10.0, and no state 
 - I did not check collation in Firefox or WebKit, only two quick comparisons in Node.
 - I did not check the helm wrappers or the docs pages, beyond a search for "punctuation" and `Intl.Collator`.
 - I read the changed library files and the combobox model's query, list and store code, but not every transition table.
+
+---
+
+# Review of the auto-highlight request (`669321b2c`), 23 December
+
+explicit-state: changes needed
+
+I read commit 669321b2c only and ran nothing. The scenarios below come from tracing `update` and the Base UI source. "Model" means `libs/brain/combobox-next/src/lib/model/`. There is no stored state outside the model, no untrue event and no missing table pair. The problems are wrong decisions inside the model and claims that are too broad.
+
+## Findings, most severe first
+
+**1. Should fix (regression): clearing the text drops the highlight with `autoHighlight="always"`.**
+
+- **Where:** `model/brn-combobox-highlight.ts:75` (item 5, wrongly decided pair). `if (!brnComboboxValueIsEmpty(state.value)) return BRN_LIST_NO_HIGHLIGHT;` does not look at the mode.
+- **Scenario:** `multiple`, `autoHighlight="always"`, a selected value that is not in the current list (async results). Type, then clear the text. Nothing is highlighted, until any `item-added` or `matching-changed` makes the first item jump in. Before this commit the held or first item stayed highlighted.
+- **Base UI:** the microtask sets `activeIndex` to null, `syncHighlight` runs again because `activeIndex` is a dependency, and its `always` branch sets it to 0 (AriaCombobox.tsx, `if (storeActiveIndex == null) { if (autoHighlightMode === 'always' …`).
+- **Also:** this makes the new migration note ("With `always` the first option is active in every open list, also without a search text") and the commit message untrue.
+- **Fix:** return `first` here. With an empty query it is already "none" for `when-filtered`. Add a model test for `always`.
+
+**2. Should fix: typing while `autoHighlight` is off still records a request.**
+
+- **Where:** `model/brn-combobox-typing.ts:35-43` (item 5). `input-edited`, `composition-ended` and `input-value-changed` set `asks-highlight` without checking `context.autoHighlight`.
+- **Scenario:** `[autoHighlight]="false"`, type "an", the list opens with no highlight, then the app sets it to true. Ours highlights the first item, and Enter picks it.
+- **Base UI:** `syncHighlight` discards the request at once when `!autoHighlightMode`, so nothing is highlighted. This is the mirror of cbx-520.
+- **The table locks the wrong answer in:** `brn-combobox-table-open-typed.test.ts:13`. `open/typed` was typed under `off`, and `auto-highlight-changed/when-filtered` expects `b*@0`.
+- **Fix:** typed text gives `none` when the mode is `off`.
+
+**3. Should fix: the rule "an arrow key highlights nothing for a typed text" (cbx-516) fails with a controlled `inputValue`.**
+
+- **Where:** `model/brn-combobox-popup.ts:103` (item 2, re-derived mode). `typed = inputMode === 'user-query' && text !== ''` guesses "the user typed this text" from another field.
+- **Why it fails:** with `[(inputValue)]`, the parent's echo arrives as `input-value-input-changed` with reason `none`. `brnComboboxInputModeAfter` then returns `seeded`, not `user-query`.
+- **Scenario:** `[(inputValue)]`, `autoHighlight`, typed opens cancelled. Type "32", press ArrowDown. `typed` is false, so the first item is highlighted. Base UI sets `queryChangedAfterOpen` whoever owns the text, so it highlights nothing.
+- **Same gap in the `closing` path:** `reopening()` (popup.ts:38-56) never applies the rule. With the input beside the trigger: type, Escape, then ArrowDown during the exit animation highlights the first item. That part predates the commit, but the commit fixed only `closed`.
+- **Explicit form:** keep "the current text was typed" as its own model fact, separate from "a highlight request is open" (which the arrow key has just ended), and use it in both paths.
+- **Test gap:** cbx-516 is only tested with an uncontrolled input.
+
+**4. Should fix: the request is never consumed, although the change describes it as a request "as in Base UI".**
+
+- **Where:** `model/brn-combobox-typing.ts`, and `highlight.ts:78-83`. Base UI sets the request to null as soon as the first item is highlighted. Ours stays `asks-highlight` until close, clear and so on.
+- **Scenario A:** type "a" (first item highlighted), hover the second item, move the pointer out of the list. `brnComboboxPointerLeft` settles with cause `list`, so the first item is highlighted again. In Base UI (`resetOnPointerLeave`, request already consumed) nothing is highlighted, and Enter picks nothing.
+- **Scenario B:** results go to empty and are then refilled without typing. Ours highlights the first item again, Base UI does not.
+- **Status:** both behaved this way before the commit, but no trace or migration row records the difference. The table's `items-left` columns run only with `autoHighlight: 'off'`, so they cannot show it.
+- **Fix:** end the request when an item gets highlighted, or record the difference.
+
+**5. Should fix: a typed text that the parent rejects leaves a request behind.**
+
+- **Where:** `model/brn-combobox-typing.ts:35-37`, asserted in `brn-combobox-input-value.spec.ts:19-31`.
+- **Scenario:** controlled `inputValue` stays `''` (the parent filters out the character) while the popup is open. Later the app sets "ban". Cause `rewritten` with `asks-highlight` highlights the first item.
+- **Base UI:** drops the request when the popup opens with an empty `inputValue`.
+- **Also:** this contradicts the commit's "A text that the app sets no longer highlights an item".
+
+**6. Should fix: migration row text (`migrating-to-2.data.ts` and `combobox-1x.json`, `auto-highlight-typing`).**
+
+- The `to` text says the first option is active when typing opened the list. That is untrue when the selected item still matches. `opened` returns the selected item first (`highlight.ts:60-62`).
+- Example: input beside the trigger, value "cherry", edit the text to "c" while closed. "cherry" is highlighted, not the first match. Base UI highlights index 0 for a typed request. The behaviour predates the commit; the sentence is new.
+- The sentence about `always` is untrue for the same reason (a selected item wins), and because of finding 1.
+- The row does not say that an arrow key opening a list for a typed text now highlights nothing. The handoff calls that a behaviour change.
+
+**7. Should fix: the cbx-339 test is weaker than its trace.**
+
+- **Where:** `brn-combobox-root-scenes.spec.ts:218-235`.
+- Upstream controls the input and has the app unmount and remount items around the clear. The port uses the internal filter, so items never remount.
+- `not.toContain('banana')` cannot fail, because banana is not registered at that point. The "no `data-highlighted`" assertion is real.
+- **The remount case is wrong in the code:** the app renders its own filtered `@for`, value "banana", type "ap", clear. `cleared` settles before banana mounts and returns none. `item-added` then stays none, so the selected item is never restored. Base UI defers with `queueMicrotask` for exactly this. Before the commit "apple" stayed highlighted, which was also wrong.
+
+**8. Note: composition.** `typing.ts:36` counts `composing` edits as a request. Open list, app-set text "an", start an IME composition: the first item is highlighted before the composition commits. Base UI makes the request only at `compositionend`.
+
+**9. Note: one concept, two vocabularies.** `BrnComboboxTyping` (`none | asks-highlight`) and `BrnAutocompleteTyping` (`idle | typed | queried`) describe overlapping facts. The duplicate-hunter should look at them.
+
+**10. Note: import order.** `brn-combobox-removal.ts:16-18` has the new import after a blank line and glued to the type aliases.
+
+## Checklist
+
+1. Stored state outside the model: none found. `typing` is a model field, and `settingChanged` only sends.
+2. Re-derived modes: `popup.ts:103` (finding 3).
+3. Untrue events: none found. `auto-highlight-changed` is sent only on a real input change, and `popup-opened.by` comes from the engine's announcement.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none missing. The new event and the `closed/typed` row are in the table, the switches have no `default:`, and there is no optional field. Wrongly decided pairs: findings 1, 2, 4 and 5.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The commit has no change under `tools/`, no new disable and no allowlist change. The parity `done` count went up from 630 to 636, matching the six traces it closes. `brn-combobox-reopening.spec.ts:154` changed an expected value from `b` to `null` for `when-filtered`; that follows from the new rule.
+
+The ports of cbx-512, 515, 516, 518 and 520 follow the upstream steps and can fail.
+
+## Not checked
+
+- No tests, lint, types, `pnpm ratchet` or `pnpm parity` were run, and none of the scenarios was reproduced in a browser.
+- The mutation "Proof" lines in the traces were not repeated.
+- Table rows: I read the new event columns, the `popup-opened` and refusal cells, and parts of the typed rows, not every changed cell.
+- The Base UI side is from `AriaCombobox.tsx`, `ComboboxInput.tsx` and the root tests. `useListNavigation` was not in the folder, so its pointer-leave behaviour (finding 4A) is inferred from the options passed to it.
+- helm, the stories, and the autocomplete library beyond its highlight function.

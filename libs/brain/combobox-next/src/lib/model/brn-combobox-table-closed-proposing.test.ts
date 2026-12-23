@@ -25,24 +25,23 @@ export const CLOSED_PROPOSING_ROWS: Record<'closed/proposing', Record<ColumnName
 		'mode-changed/single': 'closed "Cherry" value=Cherry [a b c d] | - | input "Cherry" none',
 		'value-settled': 'closed "" value=null [a b c d] | - | -',
 		'value-settled/refused': 'closed "Banana" value=Banana [a b c d] | - | input "Banana" none',
-		'input-value-changed': 'closed "ch" value=Banana [c] pending=clear-press user-query asks-highlight | - | -',
+		'input-value-changed': 'closed "ch" value=Banana [c] pending=clear-press user-query typed | - | -',
 		'input-value-changed/auto': 'closed "ch" value=Banana [c] pending=clear-press user-query asks-highlight | - | -',
 		'input-value-changed/cleared': 'closed "" value=Banana [a b c d] pending=clear-press | - | -',
 		'input-value-seeded': 'closed "an" value=Banana [b] pending=clear-press | - | -',
 		'input-value-input-changed': 'closed "Ch" value=Banana [c] pending=clear-press | - | -',
 		'input-value-input-changed/same': 'closed "Banana" value=Banana [a b c d] pending=clear-press | - | -',
 		'input-edited':
-			'closed "ch" value=Banana [c] pending=clear-press user-query asks-highlight | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=Banana [c] pending=clear-press user-query typed | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill': 'closed "ch" value=Banana [c] pending=clear-press | - | input "ch" input-change',
 		'input-edited/empty':
 			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
 			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, reset scroll, propose null input-clear by input',
-		'input-edited/composing':
-			'closed "" value=Banana [a b c d] pending=clear-press asks-highlight | - | open input-change',
+		'input-edited/composing': 'same | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closed "ch" value=Banana [c] pending=clear-press user-query asks-highlight | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=Banana [c] pending=clear-press user-query typed | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closed "" value=Banana [a b c d] pending=clear-press opening=first | handled | open list-navigation',
 		'key-pressed/up':

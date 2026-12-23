@@ -32,7 +32,7 @@ function autoHighlights<Key, Value, Cause>(
 	state: BrnComboboxOpen<Key, Value, Cause>,
 	context: BrnComboboxContext<Key, Value>,
 ) {
-	const query = state.typing === 'none' ? '' : brnComboboxFilterQuery(state, context);
+	const query = state.typing === 'asks-highlight' ? brnComboboxFilterQuery(state, context) : '';
 	return brnListAutoHighlights(context.autoHighlight, query);
 }
 
@@ -58,6 +58,7 @@ export function brnComboboxSettledHighlight<Key, Value, Cause>(
 	const first = auto ? brnListOpenHighlight(rendered, 'first', 'none') : BRN_LIST_NO_HIGHLIGHT;
 	switch (cause) {
 		case 'opened': {
+			if (opening === 'none' && auto && state.typing === 'asks-highlight') return first;
 			const selected = selectedHighlight(state, rendered, context);
 			if (selected.kind === 'item') return selected;
 			return opening === 'none' ? first : brnListOpenHighlight(rendered, opening, 'keyboard');
@@ -72,7 +73,7 @@ export function brnComboboxSettledHighlight<Key, Value, Cause>(
 			}
 			const selected = selectedHighlight(state, rendered, context);
 			if (selected.kind === 'item') return selected;
-			if (!brnComboboxValueIsEmpty(state.value)) return BRN_LIST_NO_HIGHLIGHT;
+			if (!brnComboboxValueIsEmpty(state.value)) return first;
 			return context.autoHighlight !== 'off' && held.kind === 'item' ? held : first;
 		}
 		case 'list':

@@ -42,7 +42,10 @@ function reopening<Key, Value, Cause>(
 	const at = held.opening;
 	const arrowed: BrnComboboxSettle = { cause: 'opened', opening: at, clearedBy: 'none' };
 	const settled = { opening: BRN_COMBOBOX_OPENING_SETTLED, settle: at === 'none' ? BRN_COMBOBOX_LIST_SETTLE : arrowed };
-	if (!brnComboboxLeftover(held, context)) return { text: 'kept', ...settled };
+	if (!brnComboboxLeftover(held, context)) {
+		const typed = { opening: BRN_COMBOBOX_OPENING_SETTLED, settle: BRN_COMBOBOX_LIST_SETTLE };
+		return { text: 'kept', ...(held.typing === 'none' ? settled : typed) };
+	}
 	switch (context.inputValue.kind) {
 		case 'own': {
 			const settle: BrnComboboxSettle = at === 'none' ? { cause: 'cleared', opening: at, clearedBy: 'none' } : arrowed;
@@ -71,7 +74,7 @@ function reopened<Key, Value, Cause>(
 			value: state.value,
 			inputValue: cleared ? '' : held.inputValue,
 			inputMode: cleared ? brnComboboxRestingInputMode(state.inputPlacement, state.value, context) : held.inputMode,
-			typing: state.typing,
+			typing: cleared ? 'none' : state.typing,
 			pending: state.pending,
 			inputPlacement: state.inputPlacement,
 			mount: state.mount,
@@ -100,7 +103,6 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 		}
 		case 'closed': {
 			const held = brnComboboxInputHeld(state, context);
-			const typed = held.inputMode === 'user-query' && context.normalizeQuery(held.inputValue) !== '';
 			return brnComboboxSettled(
 				state,
 				{
@@ -122,7 +124,7 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 					pick: BRN_COMBOBOX_NOT_PICKING,
 				},
 				context,
-				{ cause: 'opened', opening: typed ? 'none' : state.opening, clearedBy: 'none' },
+				{ cause: 'opened', opening: state.typing === 'none' ? state.opening : 'none', clearedBy: 'none' },
 			);
 		}
 		case 'closing': {

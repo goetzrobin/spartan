@@ -10,4 +10,4 @@ export type BrnComboboxClosingText =
 	| { readonly kind: 'asking'; readonly left: BrnComboboxLeftText }
 	| { readonly kind: 'released'; readonly query: BrnComboboxQueryEdit };
 export type BrnComboboxGivenInput = { readonly kind: 'own' } | { readonly kind: 'given'; readonly value: string };
-export type BrnComboboxTyping = 'none' | 'asks-highlight';
+export type BrnComboboxTyping = 'none' | 'typed' | 'asks-highlight';

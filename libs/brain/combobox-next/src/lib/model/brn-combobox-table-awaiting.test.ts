@@ -21,27 +21,27 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'value-changed/answer-to-clear': 'open "" value=null [] pointer | - | input "" none',
 		'value-changed/answer-to-pick': 'same | - | -',
 		'value-changed/multiple': 'same | - | -',
-		'mode-changed': 'open "" value=[Banana] [] user-query pointer | - | input "" none',
+		'mode-changed': 'open "" value=[Banana] [] user-query pointer awaiting-items=none | - | input "" none',
 		'mode-changed/single': 'open "Cherry" value=Cherry [] pointer | - | input "Cherry" none',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
-		'input-value-changed': 'open "ch" value=Banana [] user-query asks-highlight pointer query-changed | - | -',
+		'input-value-changed': 'open "ch" value=Banana [] user-query typed pointer query-changed | - | -',
 		'input-value-changed/auto': 'open "ch" value=Banana [] user-query asks-highlight pointer query-changed | - | -',
-		'input-value-changed/cleared': 'open "" value=Banana [] pointer | - | -',
+		'input-value-changed/cleared': 'open "" value=Banana [] pointer awaiting-items=none | - | -',
 		'input-value-seeded': 'open "an" value=Banana [] pointer | - | -',
 		'input-value-input-changed': 'open "Ch" value=Banana [] pointer query-changed | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'open "ch" value=Banana [] user-query asks-highlight pointer query-changed | - | input "ch" input-change, reset scroll',
+			'open "ch" value=Banana [] user-query typed pointer query-changed | - | input "ch" input-change, reset scroll',
 		'input-edited/autofill': 'open "ch" value=Banana [] pointer query-changed | - | input "ch" input-change',
 		'input-edited/empty':
-			'open "" value=Banana [] pending=input-clear pointer | - | input "" input-change, reset scroll, propose null input-clear by input',
+			'open "" value=Banana [] pending=input-clear pointer awaiting-items=none | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'open "" value=Banana [] pending=input-clear pointer | - | input "" input-change, reset scroll, propose null input-clear by input, close input-clear',
-		'input-edited/composing': 'open "Banana" value=Banana [] asks-highlight pointer | - | -',
+			'open "" value=Banana [] pending=input-clear pointer awaiting-items=none | - | input "" input-change, reset scroll, propose null input-clear by input, close input-clear',
+		'input-edited/composing': 'open "Banana" value=Banana [] pointer | - | -',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'open "ch" value=Banana [] user-query asks-highlight pointer query-changed | - | input "ch" input-change, reset scroll',
+			'open "ch" value=Banana [] user-query typed pointer query-changed | - | input "ch" input-change, reset scroll',
 		'key-pressed': 'open "Banana" value=Banana [] keyboard | handled | -',
 		'key-pressed/up': 'open "Banana" value=Banana [] keyboard | handled | -',
 		'key-pressed/enter': 'same | - | close none',
@@ -69,7 +69,8 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 		'key-pressed/read-only-enter': 'same | - | -',
 		'key-pressed/read-only-arrow': 'open "Banana" value=Banana [] keyboard | handled | -',
 		'key-pressed/toward-chips': 'same | - | -',
-		'input-registered': 'open "" value=Banana [] hidden-in-popup in-popup pointer | - | input "" none, rename triggers',
+		'input-registered':
+			'open "" value=Banana [] hidden-in-popup in-popup pointer awaiting-items=none | - | input "" none, rename triggers',
 		'input-registered/given':
 			'open "Banana" value=Banana [] seeded in-popup pointer awaiting-items=none | - | rename triggers',
 		'input-registered/seeded':
@@ -110,7 +111,7 @@ export const AWAITING_ROWS: Record<'open/awaiting-items', Record<ColumnName, str
 			'open "Banana" value=Banana [] pending=none pointer awaiting-items=none | - | propose Elderberry none by input',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
-			'open "" value=Banana [] pending=clear-press pointer | - | input "" clear-press, propose null clear-press by click, focus input',
+			'open "" value=Banana [] pending=clear-press pointer awaiting-items=none | - | input "" clear-press, propose null clear-press by click, focus input',
 		'clear-pressed/disabled': 'same | - | -',
 		'chip-remove-pressed': 'same | - | -',
 		'chip-remove-pressed/missing': 'same | - | -',

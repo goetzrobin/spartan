@@ -28,8 +28,7 @@ export const CLOSED_AUTOFILL_UNLISTED_ROWS: Record<'closed/autofill-unlisted', R
 			'closed "Cherry" value=Cherry [a b c d] forced autofill="elderberry" | - | input "Cherry" none',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
-		'input-value-changed':
-			'closed "ch" value=Banana [c] user-query asks-highlight forced autofill="elderberry" | - | -',
+		'input-value-changed': 'closed "ch" value=Banana [c] user-query typed forced autofill="elderberry" | - | -',
 		'input-value-changed/auto':
 			'closed "ch" value=Banana [c] user-query asks-highlight forced autofill="elderberry" | - | -',
 		'input-value-changed/cleared': 'closed "" value=Banana [a b c d] forced autofill="elderberry" | - | -',
@@ -37,17 +36,16 @@ export const CLOSED_AUTOFILL_UNLISTED_ROWS: Record<'closed/autofill-unlisted', R
 		'input-value-input-changed': 'closed "Ch" value=Banana [c] forced autofill="elderberry" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closed "ch" value=Banana [c] user-query asks-highlight forced autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=Banana [c] user-query typed forced autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill': 'closed "ch" value=Banana [c] forced autofill="elderberry" | - | input "ch" input-change',
 		'input-edited/empty':
 			'closed "" value=Banana [a b c d] pending=input-clear forced autofill="elderberry" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
 			'closed "" value=Banana [a b c d] pending=input-clear forced autofill="elderberry" | - | input "" input-change, reset scroll, propose null input-clear by input',
-		'input-edited/composing':
-			'closed "Banana" value=Banana [a b c d] asks-highlight forced autofill="elderberry" | - | open input-change',
+		'input-edited/composing': 'same | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closed "ch" value=Banana [c] user-query asks-highlight forced autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=Banana [c] user-query typed forced autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closed "Banana" value=Banana [a b c d] forced autofill="elderberry" opening=first | handled | open list-navigation',
 		'key-pressed/up':

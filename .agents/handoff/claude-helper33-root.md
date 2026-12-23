@@ -6,23 +6,31 @@ Stacked on `claude/helper33-filters`. More upstream tests of `ComboboxRoot.test.
 
 - `claude/helper33-filters` at `f27633dd4`: full gate green (all combobox, autocomplete and helm suites, build, tools, 51 stories, 0
   images changed against main).
-- This branch: every combobox suite (4,982 tests), the drawer's combobox spec and helm combobox green, lint, types, format, light and
+- This branch: every combobox suite (4,996 tests), the drawer's combobox spec and helm combobox green, lint, types, format, light and
   ratchet stages green. Each new test is proven to fail by a mutation, named in the traces.
 - NOT RUN here: autocomplete (no change in it), build, tools and cli tests, stories.
 
 ## BEHAVIOUR CHANGED (name it in the pull request)
 
-`autoHighlight` is now a request that typing makes, as in Base UI. The model keeps it in `typing: 'none' | 'asks-highlight'`; one
-function, `brn-combobox-typing.ts`, decides it for every event. It ends when the typed open is refused, when the popup opens by a press
-or an arrow key, when the popup closes, when the text is emptied and when `autoHighlight` is turned off (new event
-`auto-highlight-changed`). So a text that the app sets highlights nothing. Row `auto-highlight-typing`; `autoHighlight="always"` is the
-nearest to 1.x, and there is no option for exactly the old behaviour.
+`autoHighlight` is now a request that typing makes, as in Base UI. The model keeps `typing: 'none' | 'typed' | 'asks-highlight'`: the text
+was typed, and typing still asks for a highlight. `brn-combobox-typing.ts` decides it for every event. The request ends when the typed
+open is refused, when the popup opens by a press or an arrow key, when it closes, when the pointer takes the highlight, when the text is
+emptied and when `autoHighlight` is turned off (new event `auto-highlight-changed`). A composition asks only when it ends. Row
+`auto-highlight-typing`; `autoHighlight="always"` is the nearest to 1.x, and there is no option for exactly the old behaviour.
 
+- A typed text that opens the list highlights the first item, also when the selected item is listed.
+- The selected item is highlighted again when the app renders it only after the text is cleared.
 - An arrow key that opens a list for a typed text highlights nothing, as in Base UI (cbx-516).
 - Clearing the text while the selected value is not in the list leaves no highlight (cbx-339).
-- Two old assertions changed: in `brn-combobox-reopening.spec.ts` the highlight between an arrow key and the answer of the parent is now
+- Three old assertions changed (the third: an arrow key that reopens a typed text highlights nothing, `brn-combobox-reopening.spec.ts`): in `brn-combobox-reopening.spec.ts` the highlight between an arrow key and the answer of the parent is now
   none with `when-filtered`; in `brn-combobox-input-value.spec.ts` the state now also says that the user typed.
 - Table: a new row `closed/typed`, five new columns. In the old cells only the new state was added, or removed by the events above.
+
+- Known differences, both small: a typed text that the parent refuses leaves the request open until the next close, so a text that the
+  app sets later in the same open list highlights the first item. A list that becomes empty and is filled again without typing highlights
+  the first item again.
+- Review of `669321b2c`: changes needed, all findings fixed except the two differences above and the note that autocomplete has a
+  similar type `BrnAutocompleteTyping` (for the duplicate-hunter).
 
 ## Field with the input in the popup
 

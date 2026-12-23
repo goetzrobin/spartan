@@ -12,6 +12,7 @@ import {
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
 import { brnComboboxRenderedOf } from './brn-combobox-query';
+import { brnComboboxTypingSettled } from './brn-combobox-typing';
 
 type Open<Key, Value, Cause> = BrnComboboxOpen<Key, Value, Cause>;
 type Step<Key, Value, Cause> = BrnComboboxStep<Key, Value, Cause>;
@@ -26,7 +27,12 @@ export function brnComboboxHovered<Key, Value, Cause>(
 	if (!context.highlightItemOnHover) return brnComboboxStepped(pointed);
 	const highlight = brnListHighlightOf(brnComboboxRenderedOf(state, context), event.key, 'pointer');
 	if (highlight.kind === 'none') return brnComboboxStepped(pointed);
-	const taken: Open<Key, Value, Cause> = { ...pointed, highlight, opening: BRN_COMBOBOX_OPENING_SETTLED };
+	const taken: Open<Key, Value, Cause> = {
+		...pointed,
+		highlight,
+		opening: BRN_COMBOBOX_OPENING_SETTLED,
+		typing: brnComboboxTypingSettled(state.typing),
+	};
 	return brnComboboxSettled(state, taken, context, BRN_COMBOBOX_LIST_SETTLE);
 }
 

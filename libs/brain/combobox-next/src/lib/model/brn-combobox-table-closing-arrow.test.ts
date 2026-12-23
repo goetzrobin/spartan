@@ -29,7 +29,7 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'mode-changed/single': 'closing "Cherry" value=Cherry [a b*@1/none c d] untouched="" | - | input "Cherry" none',
 		'value-settled': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'value-settled/refused': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
-		'input-value-changed': 'closing "ch" value=Banana [a b*@1/none c d] user-query asks-highlight untouched="" | - | -',
+		'input-value-changed': 'closing "ch" value=Banana [a b*@1/none c d] user-query typed untouched="" | - | -',
 		'input-value-changed/auto':
 			'closing "ch" value=Banana [a b*@1/none c d] user-query asks-highlight untouched="" | - | -',
 		'input-value-changed/cleared': 'closing "" value=Banana [a b*@1/none c d] untouched="" | - | -',
@@ -37,17 +37,16 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'input-value-input-changed': 'closing "Ch" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'input-value-input-changed/same': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [c] user-query asks-highlight released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query typed released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'input-edited/autofill': 'closing "ch" value=Banana [a b*@1/none c d] untouched="" | - | input "ch" input-change',
 		'input-edited/empty':
 			'closing "" value=Banana [a b*@1/none c d] pending=input-clear untouched="" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
 			'closing "" value=Banana [a b*@1/none c d] pending=input-clear untouched="" | - | input "" input-change, reset scroll, propose null input-clear by input',
-		'input-edited/composing':
-			'closing "Banana" value=Banana [a b*@1/none c d] asks-highlight untouched="" | - | open input-change',
+		'input-edited/composing': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | open input-change',
 		'input-edited/read-only': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [c] user-query asks-highlight released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query typed released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] untouched="" opening=first | handled | open list-navigation',
 		'key-pressed/up':

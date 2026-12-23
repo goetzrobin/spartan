@@ -658,9 +658,9 @@
 			"kind": "behaviour",
 			"lib": "both",
 			"from": "With `autoHighlight`, the first option is active in every open list with a search text",
-			"to": "With `autoHighlight`, the first option is active when the user typed the text and the typing opened the list or the list was open",
+			"to": "With `autoHighlight`, typing makes the first option active, in a list that is open or that the typing opens",
 			"by": "notice",
-			"note": "As Base UI. A text that the app sets, and a list that the trigger opens after a typed open was refused, start without an active option. With `autoHighlight=\"always\"` the first option is active in every open list, also without a search text."
+			"note": "As Base UI. A list opens without an active option when the app set the text, when a press opens it after a typed open was refused, and when an arrow key opens it for a typed text. With `autoHighlight=\"always\"` every open list has an active option, also without a search text: the selected one if it is listed, otherwise the first one."
 		},
 		{
 			"id": "arrows-past-the-ends",

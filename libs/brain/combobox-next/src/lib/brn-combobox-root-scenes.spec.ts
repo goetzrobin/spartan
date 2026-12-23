@@ -81,6 +81,8 @@ class ObjectHost {
 			[multiple]="multiple()"
 			[autoHighlight]="autoHighlight()"
 			[defaultValue]="initial()"
+			[filter]="ownFilter() ? null : undefined"
+			(inputValueChange)="text.set($event)"
 			(itemHighlighted)="highlights.push($event)"
 		>
 			<button brnComboboxTrigger data-testid="trigger">Open</button>
@@ -107,9 +109,13 @@ class InsideHost {
 	public readonly autoHighlight = signal(false);
 	public readonly initial = signal<unknown>(undefined);
 	public readonly withSelected = signal(true);
-	public readonly rendered = computed(() =>
-		this.withSelected() ? this.items() : this.items().filter((item) => item !== 'banana'),
-	);
+	public readonly ownFilter = signal(false);
+	public readonly text = signal('');
+	public readonly rendered = computed(() => {
+		if (!this.ownFilter()) return this.items();
+		if (this.text() !== '') return ['apple'];
+		return this.withSelected() ? ['apple', 'banana', 'cherry'] : ['apple', 'cherry'];
+	});
 	public readonly highlights: BrnComboboxHighlightDetails[] = [];
 }
 
@@ -215,23 +221,36 @@ describe('ComboboxRoot.test.tsx scenes on the rewrite', () => {
 		});
 	});
 
-	it('consumes a query-clear restore when the selected item is absent [cbx-339]', async () => {
+	async function clearedWithSelected(listed: boolean): Promise<InsideHost> {
 		const host = await inside((setup) => {
 			setup.initial.set('banana');
 			setup.autoHighlight.set(true);
+			setup.ownFilter.set(true);
 		});
-		await userEvent.type(input(), 'ap');
+		await userEvent.type(input(), 'a');
 		await until(fixture, () => {
 			expect(option('apple').hasAttribute('data-highlighted')).toBe(true);
 		});
-		host.withSelected.set(false);
+		host.withSelected.set(listed);
 		await settle(fixture);
 		host.highlights.length = 0;
 		await userEvent.clear(input());
 		await settle(fixture);
+		return host;
+	}
+
+	it('consumes a query-clear restore when the selected item is absent [cbx-339]', async () => {
+		const host = await clearedWithSelected(false);
 		expect(visibleOptions()).toHaveLength(2);
 		expect(visibleOptions().some((element) => element.hasAttribute('data-highlighted'))).toBe(false);
 		expect(host.highlights.map(({ value }) => value)).not.toContain('banana');
+	});
+
+	it('highlights the selected item that the app renders again after the text is cleared', async () => {
+		const host = await clearedWithSelected(true);
+		expect(visibleOptions()).toHaveLength(3);
+		expect(option('banana').hasAttribute('data-highlighted')).toBe(true);
+		expect(host.highlights.at(-1)).toMatchObject({ value: 'banana', index: 1 });
 	});
 
 	it('shows all options on reopen after selecting an object item whose label has surrounding spaces [cbx-852]', async () => {

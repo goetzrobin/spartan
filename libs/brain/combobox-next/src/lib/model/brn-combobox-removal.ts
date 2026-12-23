@@ -13,9 +13,9 @@ import {
 	brnComboboxStepped,
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
+import { brnComboboxValueIsEmpty } from './brn-combobox-query';
 import { brnComboboxEmptyValue, brnComboboxProposed } from './brn-combobox-selection';
 
-import { brnComboboxValueIsEmpty } from './brn-combobox-query';
 type Live<Key, Value, Cause> = BrnComboboxLive<Key, Value, Cause>;
 type Commands<Key, Value, Cause> = readonly BrnComboboxCommand<Key, Value, Cause>[];
 

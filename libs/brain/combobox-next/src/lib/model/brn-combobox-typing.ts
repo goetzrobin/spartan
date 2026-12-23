@@ -2,7 +2,12 @@ import type { BrnComboboxContext, BrnComboboxEvent, BrnComboboxLive, BrnCombobox
 import { brnComboboxKeyOf } from './brn-combobox-query';
 
 function typed<Key, Value>(text: string, context: BrnComboboxContext<Key, Value>): BrnComboboxTyping {
-	return context.normalizeQuery(text) === '' ? 'none' : 'asks-highlight';
+	if (context.normalizeQuery(text) === '') return 'none';
+	return context.autoHighlight === 'off' ? 'typed' : 'asks-highlight';
+}
+
+export function brnComboboxTypingSettled(typing: BrnComboboxTyping): BrnComboboxTyping {
+	return typing === 'none' ? 'none' : 'typed';
 }
 
 function opensWithArrow(key: string): boolean {
@@ -31,10 +36,11 @@ function typingAfter<Key, Value, Cause>(
 	context: BrnComboboxContext<Key, Value>,
 ): BrnComboboxTyping {
 	const blocked = context.disabled || context.readOnly;
-	const otherOpening = blocked || state.kind === 'open' ? state.typing : 'none';
+	const settled = brnComboboxTypingSettled(state.typing);
+	const otherOpening = blocked || state.kind === 'open' ? state.typing : settled;
 	switch (event.type) {
 		case 'input-edited': {
-			return !blocked && (event.typed || event.composing) ? typed(event.value, context) : state.typing;
+			return !blocked && event.typed && !event.composing ? typed(event.value, context) : state.typing;
 		}
 		case 'composition-ended': {
 			return blocked ? state.typing : typed(event.value, context);
@@ -43,10 +49,10 @@ function typingAfter<Key, Value, Cause>(
 			return event.typed && event.reason === 'input-change' ? typed(event.value, context) : state.typing;
 		}
 		case 'auto-highlight-changed': {
-			return context.autoHighlight === 'off' ? 'none' : state.typing;
+			return context.autoHighlight === 'off' ? settled : state.typing;
 		}
 		case 'popup-opened': {
-			return event.by === 'press' ? 'none' : state.typing;
+			return event.by === 'press' ? settled : state.typing;
 		}
 		case 'trigger-pressed': {
 			return otherOpening;
@@ -63,9 +69,11 @@ function typingAfter<Key, Value, Cause>(
 			return !event.triggerDisabled && opensWithArrow(event.key) ? otherOpening : state.typing;
 		}
 		case 'open-refused': {
-			return state.kind === 'open' ? state.typing : 'none';
+			return state.kind === 'open' ? state.typing : settled;
 		}
-		case 'popup-closed':
+		case 'popup-closed': {
+			return settled;
+		}
 		case 'popup-hidden': {
 			return 'none';
 		}

@@ -13,7 +13,7 @@ describe('combobox input value ownership', () => {
 			typed: true,
 			cause: 'input',
 		});
-		expect(describeState(result.state)).toMatch(/^open "an" value=null \[b\] user-query asks-highlight pointer/);
+		expect(describeState(result.state)).toMatch(/^open "an" value=null \[b\] user-query typed pointer/);
 	});
 
 	it('only proposes the typed text when inputValue is given, and remembers that the user typed', () => {
@@ -27,7 +27,7 @@ describe('combobox input value ownership', () => {
 			cause: 'input',
 		});
 		expect(describeState(start)).toBe('open "" value=null [a b c d] pointer awaiting-items=none');
-		expect(describeState(result.state)).toBe('open "" value=null [a b c d] asks-highlight pointer awaiting-items=none');
+		expect(describeState(result.state)).toBe('open "" value=null [a b c d] typed pointer awaiting-items=none');
 	});
 
 	it('applies the selected label in the step that commits a value when inputValue is not given', () => {

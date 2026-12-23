@@ -2,59 +2,55 @@ import type { ColumnName } from './brn-combobox-table-columns.test';
 
 export const OPEN_TYPED_ROWS: Record<'open/typed', Record<ColumnName, string>> = {
 	'open/typed': {
-		'item-added': 'open "an" value=Banana [b] user-query asks-highlight pointer query-changed | - | -',
-		'item-added/first': 'open "an" value=Banana [b] user-query asks-highlight pointer query-changed | - | -',
-		'item-changed': 'open "an" value=Banana [b] user-query asks-highlight pointer query-changed | - | -',
+		'item-added': 'open "an" value=Banana [b] user-query typed pointer query-changed | - | -',
+		'item-added/first': 'open "an" value=Banana [b] user-query typed pointer query-changed | - | -',
+		'item-changed': 'open "an" value=Banana [b] user-query typed pointer query-changed | - | -',
 		'item-changed/unknown': 'same | - | -',
-		'item-removed': 'open "an" value=Banana [] user-query asks-highlight pointer query-changed | - | -',
+		'item-removed': 'open "an" value=Banana [] user-query typed pointer query-changed | - | -',
 		'item-removed/unknown': 'same | - | -',
-		'matching-changed': 'open "an" value=Banana [b] user-query asks-highlight pointer query-changed | - | -',
-		'auto-highlight-changed': 'open "an" value=Banana [b] user-query pointer query-changed | - | -',
-		'auto-highlight-changed/when-filtered':
-			'open "an" value=Banana [b*@0/none] user-query asks-highlight pointer query-changed | - | report b@0 none, scroll b',
+		'matching-changed': 'open "an" value=Banana [b] user-query typed pointer query-changed | - | -',
+		'auto-highlight-changed': 'open "an" value=Banana [b] user-query typed pointer query-changed | - | -',
+		'auto-highlight-changed/when-filtered': 'open "an" value=Banana [b] user-query typed pointer query-changed | - | -',
 		'auto-highlight-changed/always':
-			'open "an" value=Banana [b*@0/none] user-query asks-highlight pointer query-changed | - | report b@0 none, scroll b',
-		'labels-changed': 'open "an" value=Banana [] user-query asks-highlight pointer query-changed | - | -',
-		'collection-changed': 'open "an" value=Banana [] user-query asks-highlight pointer query-changed | - | -',
-		'value-changed':
-			'open "Cherry" value=Cherry [a b c d] asks-highlight pointer query-changed | - | input "Cherry" none',
+			'open "an" value=Banana [b*@0/none] user-query typed pointer query-changed | - | report b@0 none, scroll b',
+		'labels-changed': 'open "an" value=Banana [] user-query typed pointer query-changed | - | -',
+		'collection-changed': 'open "an" value=Banana [] user-query typed pointer query-changed | - | -',
+		'value-changed': 'open "Cherry" value=Cherry [a b c d] typed pointer query-changed | - | input "Cherry" none',
 		'value-changed/echo': 'same | - | -',
-		'value-changed/given': 'open "an" value=Cherry [b] user-query asks-highlight pointer query-changed | - | -',
+		'value-changed/given': 'open "an" value=Cherry [b] user-query typed pointer query-changed | - | -',
 		'value-changed/other-mode': 'same | - | -',
 		'value-changed/answer-to-clear': 'open "" value=null [a b c d] pointer query-changed | - | input "" none',
 		'value-changed/answer-to-pick': 'same | - | -',
 		'value-changed/multiple': 'same | - | -',
 		'mode-changed':
 			'open "" value=[Banana] [a b*@1/none c d] user-query pointer query-changed | - | input "" none, report b@1 none, scroll b',
-		'mode-changed/single':
-			'open "Cherry" value=Cherry [a b c d] asks-highlight pointer query-changed | - | input "Cherry" none',
+		'mode-changed/single': 'open "Cherry" value=Cherry [a b c d] typed pointer query-changed | - | input "Cherry" none',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
-		'input-value-changed': 'open "ch" value=Banana [c] user-query asks-highlight pointer query-changed | - | -',
+		'input-value-changed': 'open "ch" value=Banana [c] user-query typed pointer query-changed | - | -',
 		'input-value-changed/auto':
 			'open "ch" value=Banana [c*@0/none] user-query asks-highlight pointer query-changed | - | report c@0 none, scroll c',
 		'input-value-changed/cleared':
 			'open "" value=Banana [a b*@1/none c d] pointer query-changed | - | report b@1 none, scroll b',
-		'input-value-seeded': 'open "an" value=Banana [b] user-query asks-highlight pointer | - | -',
-		'input-value-input-changed': 'open "Ch" value=Banana [c] asks-highlight pointer query-changed | - | -',
-		'input-value-input-changed/same':
-			'open "Banana" value=Banana [a b c d] asks-highlight pointer query-changed | - | -',
+		'input-value-seeded': 'open "an" value=Banana [b] user-query typed pointer | - | -',
+		'input-value-input-changed': 'open "Ch" value=Banana [c] typed pointer query-changed | - | -',
+		'input-value-input-changed/same': 'open "Banana" value=Banana [a b c d] typed pointer query-changed | - | -',
 		'input-edited':
-			'open "ch" value=Banana [c] user-query asks-highlight pointer query-changed | - | input "ch" input-change, reset scroll',
+			'open "ch" value=Banana [c] user-query typed pointer query-changed | - | input "ch" input-change, reset scroll',
 		'input-edited/autofill':
-			'open "ch" value=Banana [c] user-query asks-highlight pointer query-changed | - | input "ch" input-change',
+			'open "ch" value=Banana [c] user-query typed pointer query-changed | - | input "ch" input-change',
 		'input-edited/empty':
 			'open "" value=Banana [a b*@1/none c d] pending=input-clear user-query pointer query-changed | - | input "" input-change, reset scroll, propose null input-clear by input, report b@1 none, scroll b',
 		'input-edited/empty-no-click-open':
 			'open "" value=Banana [a b*@1/none c d] pending=input-clear user-query pointer query-changed | - | input "" input-change, reset scroll, propose null input-clear by input, report b@1 none, scroll b, close input-clear',
-		'input-edited/composing': 'open "an" value=Banana [b] user-query asks-highlight pointer query-changed | - | -',
+		'input-edited/composing': 'open "an" value=Banana [b] user-query typed pointer query-changed | - | -',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'open "ch" value=Banana [c] user-query asks-highlight pointer query-changed | - | input "ch" input-change, reset scroll',
+			'open "ch" value=Banana [c] user-query typed pointer query-changed | - | input "ch" input-change, reset scroll',
 		'key-pressed':
-			'open "an" value=Banana [b*@0/keyboard] user-query asks-highlight keyboard query-changed | handled | report b@0 keyboard, scroll b',
+			'open "an" value=Banana [b*@0/keyboard] user-query typed keyboard query-changed | handled | report b@0 keyboard, scroll b',
 		'key-pressed/up':
-			'open "an" value=Banana [b*@0/keyboard] user-query asks-highlight keyboard query-changed | handled | report b@0 keyboard, scroll b',
+			'open "an" value=Banana [b*@0/keyboard] user-query typed keyboard query-changed | handled | report b@0 keyboard, scroll b',
 		'key-pressed/enter': 'same | - | close none',
 		'key-pressed/space': 'same | - | -',
 		'key-pressed/escape': 'same | - | -',
@@ -65,37 +61,37 @@ export const OPEN_TYPED_ROWS: Record<'open/typed', Record<ColumnName, string>> =
 		'key-pressed/end': 'same | consumed | caret end',
 		'key-pressed/page-down': 'same | - | -',
 		'key-pressed/skip-disabled':
-			'open "an" value=Banana [b*@0/keyboard] user-query asks-highlight keyboard query-changed | handled | report b@0 keyboard, scroll b',
+			'open "an" value=Banana [b*@0/keyboard] user-query typed keyboard query-changed | handled | report b@0 keyboard, scroll b',
 		'key-pressed/jump-home':
-			'open "an" value=Banana [b*@0/keyboard] user-query asks-highlight keyboard query-changed | handled | report b@0 keyboard, scroll b',
+			'open "an" value=Banana [b*@0/keyboard] user-query typed keyboard query-changed | handled | report b@0 keyboard, scroll b',
 		'key-pressed/jump-end':
-			'open "an" value=Banana [b*@0/keyboard] user-query asks-highlight keyboard query-changed | handled | report b@0 keyboard, scroll b',
+			'open "an" value=Banana [b*@0/keyboard] user-query typed keyboard query-changed | handled | report b@0 keyboard, scroll b',
 		'key-pressed/jump-page-up':
-			'open "an" value=Banana [b*@0/keyboard] user-query asks-highlight keyboard query-changed | handled | report b@0 keyboard, scroll b',
+			'open "an" value=Banana [b*@0/keyboard] user-query typed keyboard query-changed | handled | report b@0 keyboard, scroll b',
 		'key-pressed/jump-page-down':
-			'open "an" value=Banana [b*@0/keyboard] user-query asks-highlight keyboard query-changed | handled | report b@0 keyboard, scroll b',
+			'open "an" value=Banana [b*@0/keyboard] user-query typed keyboard query-changed | handled | report b@0 keyboard, scroll b',
 		'key-pressed/page-up': 'same | - | -',
 		'key-pressed/jump-shift-end': 'same | - | -',
 		'key-pressed/jump-composing': 'same | - | -',
 		'key-pressed/jump-disabled': 'same | - | -',
 		'key-pressed/jump-read-only':
-			'open "an" value=Banana [b*@0/keyboard] user-query asks-highlight keyboard query-changed | handled | report b@0 keyboard, scroll b',
+			'open "an" value=Banana [b*@0/keyboard] user-query typed keyboard query-changed | handled | report b@0 keyboard, scroll b',
 		'key-pressed/character': 'same | - | -',
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',
 		'key-pressed/read-only-enter': 'same | - | -',
 		'key-pressed/read-only-arrow':
-			'open "an" value=Banana [b*@0/keyboard] user-query asks-highlight keyboard query-changed | handled | report b@0 keyboard, scroll b',
+			'open "an" value=Banana [b*@0/keyboard] user-query typed keyboard query-changed | handled | report b@0 keyboard, scroll b',
 		'key-pressed/toward-chips': 'same | - | -',
 		'input-registered':
 			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup pointer query-changed | - | input "" none, rename triggers, report b@1 none, scroll b',
 		'input-registered/given':
-			'open "an" value=Banana [b] user-query in-popup asks-highlight pointer query-changed | - | rename triggers',
+			'open "an" value=Banana [b] user-query in-popup typed pointer query-changed | - | rename triggers',
 		'input-registered/seeded':
-			'open "an" value=Banana [b] user-query in-popup asks-highlight pointer query-changed | - | rename triggers',
+			'open "an" value=Banana [b] user-query in-popup typed pointer query-changed | - | rename triggers',
 		'input-registered/beside': 'same | - | -',
-		'input-pressed': 'open "an" value=Banana [b] user-query asks-highlight pointer query-changed | - | -',
-		'input-pressed/no-click-open': 'open "an" value=Banana [b] user-query asks-highlight pointer query-changed | - | -',
+		'input-pressed': 'open "an" value=Banana [b] user-query typed pointer query-changed | - | -',
+		'input-pressed/no-click-open': 'open "an" value=Banana [b] user-query typed pointer query-changed | - | -',
 		'input-pressed/disabled': 'same | - | -',
 		'trigger-pressed': 'same | - | focus input',
 		'trigger-pressed/read-only': 'same | - | -',
@@ -107,19 +103,19 @@ export const OPEN_TYPED_ROWS: Record<'open/typed', Record<ColumnName, string>> =
 		'trigger-key-pressed/disabled': 'same | - | -',
 		'trigger-key-pressed/trigger-disabled': 'same | - | -',
 		'trigger-approached':
-			'open "an" value=Banana [b] user-query asks-highlight forced pointer query-changed | - | keep mounted true',
+			'open "an" value=Banana [b] user-query typed forced pointer query-changed | - | keep mounted true',
 		'trigger-approached/mousedown':
-			'open "an" value=Banana [b] user-query asks-highlight forced pointer query-changed | - | keep mounted true',
+			'open "an" value=Banana [b] user-query typed forced pointer query-changed | - | keep mounted true',
 		'trigger-approached/disabled': 'same | - | -',
-		'item-hovered': 'open "an" value=Banana [b] user-query asks-highlight pointer query-changed | - | -',
+		'item-hovered': 'open "an" value=Banana [b] user-query typed pointer query-changed | - | -',
 		'item-hovered/still': 'same | - | -',
-		'item-hovered/off': 'open "an" value=Banana [b] user-query asks-highlight pointer query-changed | - | -',
+		'item-hovered/off': 'open "an" value=Banana [b] user-query typed pointer query-changed | - | -',
 		'items-left': 'same | - | -',
 		'items-left/touch': 'same | - | -',
 		'item-pressed':
-			'open "an" value=Banana [b] pending=item-press(close) user-query asks-highlight pointer query-changed | - | propose Cherry item-press by click, item-press-close click',
+			'open "an" value=Banana [b] pending=item-press(close) user-query typed pointer query-changed | - | propose Cherry item-press by click, item-press-close click',
 		'item-pressed/highlighted':
-			'open "an" value=Banana [b] pending=item-press(close) user-query asks-highlight pointer query-changed | - | propose Banana item-press by click, item-press-close click',
+			'open "an" value=Banana [b] pending=item-press(close) user-query typed pointer query-changed | - | propose Banana item-press by click, item-press-close click',
 		'item-pressed/disabled-item': 'same | consumed | -',
 		'item-pressed/read-only': 'same | - | -',
 		'item-link-pressed': 'same | - | item-press-close click',
@@ -127,9 +123,9 @@ export const OPEN_TYPED_ROWS: Record<'open/typed', Record<ColumnName, string>> =
 		'item-link-pressed/skips-item-pressed': 'same | - | item-press-close click',
 		'list-enter-pressed': 'same | - | -',
 		'hidden-input-autofilled':
-			'open "an" value=Banana [b] pending=none user-query asks-highlight forced pointer query-changed | - | keep mounted true, propose Cherry none by input',
+			'open "an" value=Banana [b] pending=none user-query typed forced pointer query-changed | - | keep mounted true, propose Cherry none by input',
 		'hidden-input-autofilled/in-collection':
-			'open "an" value=Banana [b] pending=none user-query asks-highlight pointer query-changed | - | propose Elderberry none by input',
+			'open "an" value=Banana [b] pending=none user-query typed pointer query-changed | - | propose Elderberry none by input',
 		'hidden-input-focused': 'same | - | forward focus input-or-trigger',
 		'clear-pressed':
 			'open "" value=Banana [a b*@1/none c d] pending=clear-press pointer query-changed | - | input "" clear-press, propose null clear-press by click, focus input, report b@1 none, scroll b',
@@ -145,7 +141,7 @@ export const OPEN_TYPED_ROWS: Record<'open/typed', Record<ColumnName, string>> =
 		'chip-key-pressed/open': 'same | consumed | focus input',
 		'chip-key-pressed/character': 'same | - | focus input',
 		'chip-key-pressed/read-only': 'same | - | -',
-		'list-rendered': 'open "an" value=Banana [b] user-query asks-highlight list-rendered pointer query-changed | - | -',
+		'list-rendered': 'open "an" value=Banana [b] user-query typed list-rendered pointer query-changed | - | -',
 		'list-removed': 'same | - | -',
 		'list-changes-rendered': 'same | - | -',
 		'list-changes-rendered/label-match': 'same | - | -',
@@ -154,10 +150,10 @@ export const OPEN_TYPED_ROWS: Record<'open/typed', Record<ColumnName, string>> =
 		'popup-opened/given': 'same | - | -',
 		'popup-opened/given-left': 'same | - | -',
 		'popup-opened/auto': 'same | - | -',
-		'popup-opened/auto-pressed': 'open "an" value=Banana [b] user-query pointer query-changed | - | -',
+		'popup-opened/auto-pressed': 'same | - | -',
 		'open-granted': 'same | - | -',
 		'open-refused': 'same | - | -',
-		'popup-closed': 'closing "an" value=Banana [b] user-query left="an"/"an" | - | -',
+		'popup-closed': 'closing "an" value=Banana [b] user-query typed left="an"/"an" | - | -',
 		'popup-hidden': 'open "an" value=Banana [b] user-query pointer query-changed | - | -',
 		destroyed: 'destroyed | - | -',
 	},

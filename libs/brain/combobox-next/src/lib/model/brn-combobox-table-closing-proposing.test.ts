@@ -37,7 +37,7 @@ export const CLOSING_PROPOSING_ROWS: Record<'closing/proposing', Record<ColumnNa
 		'value-settled': 'closing "Cherry" value=Cherry [a b*@1/none c d] untouched="" | - | input "Cherry" item-press',
 		'value-settled/refused': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'input-value-changed':
-			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) user-query asks-highlight untouched="" | - | -',
+			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) user-query typed untouched="" | - | -',
 		'input-value-changed/auto':
 			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) user-query asks-highlight untouched="" | - | -',
 		'input-value-changed/cleared':
@@ -47,7 +47,7 @@ export const CLOSING_PROPOSING_ROWS: Record<'closing/proposing', Record<ColumnNa
 			'closing "Ch" value=Banana [a b*@1/none c d] pending=item-press(close) untouched="" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [c] pending=item-press(close) user-query asks-highlight released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] pending=item-press(close) user-query typed released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [a b*@1/none c d] pending=item-press(close) untouched="" | - | input "ch" input-change',
 		'input-edited/empty':
@@ -55,10 +55,10 @@ export const CLOSING_PROPOSING_ROWS: Record<'closing/proposing', Record<ColumnNa
 		'input-edited/empty-no-click-open':
 			'closing "" value=Banana [a b*@1/none c d] pending=input-clear untouched="" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/composing':
-			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) asks-highlight untouched="" | - | open input-change',
+			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) untouched="" | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [c] pending=item-press(close) user-query asks-highlight released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] pending=item-press(close) user-query typed released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] pending=item-press(close) untouched="" opening=first | handled | open list-navigation',
 		'key-pressed/up':

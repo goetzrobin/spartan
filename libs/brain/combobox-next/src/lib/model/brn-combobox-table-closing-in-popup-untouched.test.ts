@@ -29,8 +29,7 @@ export const CLOSING_IN_POPUP_UNTOUCHED_ROWS: Record<'closing/in-popup-untouched
 		'mode-changed/single': 'closing "an" value=Cherry [b*@0/none] hidden-in-popup in-popup untouched="an" | - | -',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
-		'input-value-changed':
-			'closing "ch" value=Banana [b*@0/none] user-query in-popup asks-highlight untouched="an" | - | -',
+		'input-value-changed': 'closing "ch" value=Banana [b*@0/none] user-query in-popup typed untouched="an" | - | -',
 		'input-value-changed/auto':
 			'closing "ch" value=Banana [b*@0/none] user-query in-popup asks-highlight untouched="an" | - | -',
 		'input-value-changed/cleared':
@@ -41,7 +40,7 @@ export const CLOSING_IN_POPUP_UNTOUCHED_ROWS: Record<'closing/in-popup-untouched
 		'input-value-input-changed/same':
 			'closing "Banana" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [c] user-query in-popup asks-highlight released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query in-popup typed released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | input "ch" input-change',
 		'input-edited/empty':
@@ -49,10 +48,10 @@ export const CLOSING_IN_POPUP_UNTOUCHED_ROWS: Record<'closing/in-popup-untouched
 		'input-edited/empty-no-click-open':
 			'closing "" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | input "" input-change, reset scroll',
 		'input-edited/composing':
-			'closing "an" value=Banana [b*@0/none] hidden-in-popup in-popup asks-highlight untouched="an" | - | open input-change',
+			'closing "an" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [c] user-query in-popup asks-highlight released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query in-popup typed released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "an" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" opening=first | handled | open list-navigation',
 		'key-pressed/up':

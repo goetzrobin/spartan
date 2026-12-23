@@ -26,24 +26,23 @@ export const LISTED_ROWS: Record<'closed/list-rendered', Record<ColumnName, stri
 		'mode-changed/single': 'closed "Cherry" value=Cherry [a b c d] list-rendered | - | input "Cherry" none',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
-		'input-value-changed': 'closed "ch" value=Banana [c] user-query asks-highlight list-rendered | - | -',
+		'input-value-changed': 'closed "ch" value=Banana [c] user-query typed list-rendered | - | -',
 		'input-value-changed/auto': 'closed "ch" value=Banana [c] user-query asks-highlight list-rendered | - | -',
 		'input-value-changed/cleared': 'closed "" value=Banana [a b c d] list-rendered | - | -',
 		'input-value-seeded': 'closed "an" value=Banana [b] list-rendered | - | -',
 		'input-value-input-changed': 'closed "Ch" value=Banana [c] list-rendered | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closed "ch" value=Banana [c] user-query asks-highlight list-rendered | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=Banana [c] user-query typed list-rendered | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill': 'closed "ch" value=Banana [c] list-rendered | - | input "ch" input-change',
 		'input-edited/empty':
 			'closed "" value=Banana [a b c d] pending=input-clear list-rendered | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
 			'closed "" value=Banana [a b c d] pending=input-clear list-rendered | - | input "" input-change, reset scroll, propose null input-clear by input',
-		'input-edited/composing':
-			'closed "Banana" value=Banana [a b c d] asks-highlight list-rendered | - | open input-change',
+		'input-edited/composing': 'same | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closed "ch" value=Banana [c] user-query asks-highlight list-rendered | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=Banana [c] user-query typed list-rendered | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closed "Banana" value=Banana [a b c d] list-rendered opening=first | handled | open list-navigation',
 		'key-pressed/up':

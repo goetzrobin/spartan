@@ -32,7 +32,7 @@ export const ITEMS_RENDERING_ROWS: Record<'closed/items-rendering', Record<Colum
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
 		'input-value-changed':
-			'closed "ch" value=Banana [c] user-query asks-highlight forced list-rendering autofill="elderberry" | - | -',
+			'closed "ch" value=Banana [c] user-query typed forced list-rendering autofill="elderberry" | - | -',
 		'input-value-changed/auto':
 			'closed "ch" value=Banana [c] user-query asks-highlight forced list-rendering autofill="elderberry" | - | -',
 		'input-value-changed/cleared':
@@ -41,18 +41,17 @@ export const ITEMS_RENDERING_ROWS: Record<'closed/items-rendering', Record<Colum
 		'input-value-input-changed': 'closed "Ch" value=Banana [c] forced list-rendering autofill="elderberry" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closed "ch" value=Banana [c] user-query asks-highlight forced list-rendering autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=Banana [c] user-query typed forced list-rendering autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill':
 			'closed "ch" value=Banana [c] forced list-rendering autofill="elderberry" | - | input "ch" input-change',
 		'input-edited/empty':
 			'closed "" value=Banana [a b c d] pending=input-clear forced list-rendering autofill="elderberry" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
 			'closed "" value=Banana [a b c d] pending=input-clear forced list-rendering autofill="elderberry" | - | input "" input-change, reset scroll, propose null input-clear by input',
-		'input-edited/composing':
-			'closed "Banana" value=Banana [a b c d] asks-highlight forced list-rendering autofill="elderberry" | - | open input-change',
+		'input-edited/composing': 'same | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closed "ch" value=Banana [c] user-query asks-highlight forced list-rendering autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=Banana [c] user-query typed forced list-rendering autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closed "Banana" value=Banana [a b c d] forced list-rendering autofill="elderberry" opening=first | handled | open list-navigation',
 		'key-pressed/up':

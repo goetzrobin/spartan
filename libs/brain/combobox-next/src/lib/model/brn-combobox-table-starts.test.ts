@@ -86,7 +86,7 @@ export const starts: Record<Row, State> = {
 		{ type: 'item-pressed', key: 'a', cause: 'click' },
 	]),
 	'closed/arrow-opening': after(listed(single(null)), [ARROW_DOWN]),
-	'closed/typed': after(listed(single(null)), [TYPED]),
+	'closed/typed': after(listed(single(null)), [TYPED], { autoHighlight: 'when-filtered' }),
 	'closed/multiple': listed(multiple('Banana', 'Cherry')),
 	'closed/in-popup': after(
 		brnInitialComboboxState<Key, Value, Cause>(single('Banana'), null, CONTEXT),

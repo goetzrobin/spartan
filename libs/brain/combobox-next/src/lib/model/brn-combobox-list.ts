@@ -12,6 +12,7 @@ import {
 	type BrnComboboxEntry,
 	type BrnComboboxEvent,
 	type BrnComboboxLive,
+	type BrnComboboxOpen,
 	type BrnComboboxOpening,
 	type BrnComboboxState,
 	type BrnComboboxStep,
@@ -19,7 +20,7 @@ import {
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
 import { brnComboboxPicking } from './brn-combobox-pick';
-import { brnComboboxLabelOf, brnComboboxRenderedOf } from './brn-combobox-query';
+import { brnComboboxLabelOf, brnComboboxRenderedOf, brnComboboxValueIsEmpty } from './brn-combobox-query';
 
 export function brnComboboxHighlightOf<Key, Value, Cause>(
 	state: BrnComboboxState<Key, Value, Cause>,
@@ -79,8 +80,8 @@ function awaitedOpening<Key>(
 	}
 }
 
-function openingAfter<Key>(
-	opening: BrnComboboxOpening,
+function openingAfter<Key, Value, Cause>(
+	{ opening, value }: BrnComboboxOpen<Key, Value, Cause>,
 	highlight: BrnListHighlight<Key>,
 	cause: BrnComboboxSettleCause,
 	at: BrnOpenHighlight,
@@ -90,11 +91,15 @@ function openingAfter<Key>(
 		case 'opened': {
 			return highlight.kind === 'none' ? { kind: 'awaiting-items', at } : BRN_COMBOBOX_OPENING_SETTLED;
 		}
+		case 'cleared': {
+			return highlight.kind === 'none' && !brnComboboxValueIsEmpty(value)
+				? { kind: 'awaiting-items', at: 'none' }
+				: BRN_COMBOBOX_OPENING_SETTLED;
+		}
 		case 'listed':
 		case 'list':
 		case 'rewritten':
-		case 'typed':
-		case 'cleared': {
+		case 'typed': {
 			return BRN_COMBOBOX_OPENING_SETTLED;
 		}
 	}
@@ -118,7 +123,7 @@ export function brnComboboxSettled<Key, Value, Cause>(
 				const cause = awaited === null ? settle.cause : 'opened';
 				const at = awaited ?? settle.opening;
 				const highlight = brnComboboxSettledHighlight(changed, rendered, cause, at, context);
-				const opening = openingAfter(changed.opening, highlight, cause, at);
+				const opening = openingAfter(changed, highlight, cause, at);
 				return { ...changed, opening, highlight };
 			}
 			case 'closing': {

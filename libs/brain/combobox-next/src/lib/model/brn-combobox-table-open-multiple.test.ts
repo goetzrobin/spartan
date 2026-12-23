@@ -30,7 +30,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple', Record<ColumnName, stri
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
 		'input-value-changed':
-			'open "ch" value=[Banana Cherry] [c] user-query asks-highlight pointer query-changed | - | report none@-1 none',
+			'open "ch" value=[Banana Cherry] [c] user-query typed pointer query-changed | - | report none@-1 none',
 		'input-value-changed/auto':
 			'open "ch" value=[Banana Cherry] [c*@0/none] user-query asks-highlight pointer query-changed | - | report c@0 none, scroll c',
 		'input-value-changed/cleared': 'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer | - | -',
@@ -41,18 +41,17 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple', Record<ColumnName, stri
 		'input-value-input-changed/same':
 			'open "Banana" value=[Banana Cherry] [b*@0/none] user-query pointer query-changed | - | report b@0 none, scroll b',
 		'input-edited':
-			'open "ch" value=[Banana Cherry] [c] user-query asks-highlight pointer query-changed | - | input "ch" input-change, reset scroll, report none@-1 none',
+			'open "ch" value=[Banana Cherry] [c] user-query typed pointer query-changed | - | input "ch" input-change, reset scroll, report none@-1 none',
 		'input-edited/autofill':
 			'open "ch" value=[Banana Cherry] [c] user-query pointer query-changed | - | input "ch" input-change, report none@-1 none',
 		'input-edited/empty':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer | - | input "" input-change, reset scroll',
 		'input-edited/empty-no-click-open':
 			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer | - | input "" input-change, reset scroll, close input-clear',
-		'input-edited/composing':
-			'open "" value=[Banana Cherry] [a b c d] user-query asks-highlight pointer | - | report none@-1 none',
+		'input-edited/composing': 'open "" value=[Banana Cherry] [a b c d] user-query pointer | - | report none@-1 none',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'open "ch" value=[Banana Cherry] [c] user-query asks-highlight pointer query-changed | - | input "ch" input-change, reset scroll, report none@-1 none',
+			'open "ch" value=[Banana Cherry] [c] user-query typed pointer query-changed | - | input "ch" input-change, reset scroll, report none@-1 none',
 		'key-pressed':
 			'open "" value=[Banana Cherry] [a b c*@2/keyboard d] user-query keyboard | handled | report c@2 keyboard, scroll c',
 		'key-pressed/up':

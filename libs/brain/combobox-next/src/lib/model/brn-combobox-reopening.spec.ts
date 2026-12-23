@@ -225,10 +225,10 @@ describe('combobox reopening before the popup has hidden', () => {
 		expect(step(state, reopen, given('Banana')).commands).not.toContainEqual(clear);
 	});
 
-	it('highlights the first match when an arrow key reopens after typing released the left text', () => {
+	it('highlights nothing when an arrow key reopens after typing released the left text', () => {
 		const typed = { type: 'input-edited', value: 'ch', typed: true, composing: false, cause: 'input' } as const;
 		const { state, commands } = step(after(closing(null, 'an'), [typed, arrowDown]), reopen);
-		expect(brnComboboxHighlighted(state)).toBe('c');
+		expect(brnComboboxHighlighted(state)).toBeNull();
 		expect(commands).not.toContainEqual(clear);
 	});
 

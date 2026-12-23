@@ -25,23 +25,23 @@ export const CLOSED_ROWS: Record<'closed', Record<ColumnName, string>> = {
 		'mode-changed/single': 'closed "Cherry" value=Cherry [a b c d] | - | input "Cherry" none',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
-		'input-value-changed': 'closed "ch" value=Banana [c] user-query asks-highlight | - | -',
+		'input-value-changed': 'closed "ch" value=Banana [c] user-query typed | - | -',
 		'input-value-changed/auto': 'closed "ch" value=Banana [c] user-query asks-highlight | - | -',
 		'input-value-changed/cleared': 'closed "" value=Banana [a b c d] | - | -',
 		'input-value-seeded': 'closed "an" value=Banana [b] | - | -',
 		'input-value-input-changed': 'closed "Ch" value=Banana [c] | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closed "ch" value=Banana [c] user-query asks-highlight | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=Banana [c] user-query typed | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill': 'closed "ch" value=Banana [c] | - | input "ch" input-change',
 		'input-edited/empty':
 			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
 			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, reset scroll, propose null input-clear by input',
-		'input-edited/composing': 'closed "Banana" value=Banana [a b c d] asks-highlight | - | open input-change',
+		'input-edited/composing': 'same | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closed "ch" value=Banana [c] user-query asks-highlight | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=Banana [c] user-query typed | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed': 'closed "Banana" value=Banana [a b c d] opening=first | handled | open list-navigation',
 		'key-pressed/up': 'closed "Banana" value=Banana [a b c d] opening=last | handled | open list-navigation',
 		'key-pressed/enter': 'same | - | -',
