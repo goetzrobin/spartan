@@ -1,5 +1,7 @@
 # Review of `claude/helper37-calendars`
 
+Replaced later: the path of the scratch folder before `rev-calfinal2` was removed, once. Nothing else was edited.
+
 By a fresh agent, unedited. It read commit 37570d77f. Both wording findings were fixed after it.
 
 ```text
@@ -71,7 +73,7 @@ Reviewed: `claude/helper37-calendars` at 37570d77f against `origin/main` f4b0cf2
 
 ## What I ran, read and could not check
 
-- **Ran:** esbuild copies of the old and new models and adapters (in `/tmp/claude-0/s/010983271493/scratchpad/rev-calfinal2`), the mutations on that copy, commitlint on the branch (clean), and `prettier --check` on the changed files (clean).
+- **Ran:** esbuild copies of the old and new models and adapters (in `rev-calfinal2`), the mutations on that copy, commitlint on the branch (clean), and `prettier --check` on the changed files (clean).
 - **Only read:** the Angular directives, the helm templates and specs, the upstream Hijri package, the traces and the handoff files. In your `gate.txt` I saw exit 0 for parity, typecheck, format, commitlint, migration docs and migration tests, among others.
 - **Could not check:** the browser specs (including the rdp-833 to 838 file), and lint, ratchet and build on this commit. The lint, ratchet and build logs in the scratchpad were from before 15:00, earlier than this gate run, so wait for the gate's own results. I changed nothing in the repository.
 ```

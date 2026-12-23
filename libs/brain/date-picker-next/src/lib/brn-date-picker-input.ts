@@ -21,6 +21,7 @@ import {
 	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
+import { brnReplaceSelectedText } from './brn-date-picker-field-text';
 import { BrnDatePickerStore } from './brn-date-picker-store';
 import type { BrnDatePickerRequest } from './model/brn-date-picker-text-model';
 
@@ -123,6 +124,7 @@ export class BrnDatePickerInput implements OnChanges, OnInit, DoCheck, OnDestroy
 	ngDoCheck(): void {
 		this._cell.rename(this._ownId());
 		this._labelled();
+		if (!this._disabled()) brnReplaceSelectedText(this._element, this._store.text());
 	}
 
 	ngOnDestroy(): void {

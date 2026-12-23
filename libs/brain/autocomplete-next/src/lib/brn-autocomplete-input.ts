@@ -112,11 +112,10 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 	);
 	protected readonly _marked = computed(() => this._placement === 'beside-trigger' && this._store.control.invalid());
 	protected readonly _invalid = computed(() => this.ariaInvalid() ?? (this._marked() && !this._disabled()));
-	private readonly _ownId = computed(() => {
+	public readonly inputId = computed(() => {
 		const controlId = this._store.control.controlId();
 		return this.id() ?? (this._placement === 'in-popup' ? `${controlId}-input` : controlId);
 	});
-	public readonly inputId = computed(() => this._cell.id() ?? this._ownId());
 	protected readonly _listId = computed(() => brnComboboxListId(this._popover.contentId()));
 	protected readonly _expanded = computed(() => brnAutocompleteExpanded(this._store.state(), this._popover.isOpen()));
 	protected readonly _focusedEarly = afterNextRender({
@@ -136,7 +135,7 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		this._store.send({ type: 'input-registered', placement: this._placement });
-		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));
+		this._cell.register(this._popover.owner(), toBrnTriggerId(this.inputId()));
 	}
 
 	ngOnDestroy(): void {

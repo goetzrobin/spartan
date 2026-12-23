@@ -1,8 +1,9 @@
 explicit-state: changes needed
+Paths: the local prefix of one path was removed; nothing else was edited
 
 I judged from the diff and the changed files, compared with Base UI's `useSwipeDismiss.ts` and `DrawerViewport.tsx`. I ran no tests. I confirmed findings 1 and 2 on our side by running the model functions in a node one-off; the Base UI side is from reading its source. The ratchet report shows no drawer-next findings and no count above its baseline.
 
-No blockers. There are two "should fix" behaviour differences from Base UI, one "should fix" duplicate constant, and three notes. All paths below are under `/home/user/spartan/libs/brain/drawer-next/src/lib/`.
+No blockers. There are two "should fix" behaviour differences from Base UI, one "should fix" duplicate constant, and three notes. All paths below are under `libs/brain/drawer-next/src/lib/`.
 
 ## Findings
 
