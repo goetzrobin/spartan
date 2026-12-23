@@ -53,12 +53,12 @@ Changed existing tests: the view spec above; the titles of `ng-btn-8` and `ng-tg
 
 ## The CLI
 
-Rows: `trigger-type-input` (collapsible), `button-type-input` (toggle), `item-type-input` (toggle group), `alert-action-type-input` (dialog). `Names 2.0 does not have` reports the input in a `hostDirectives` entry and in an `inputBinding`. It does not report `setInput('type', ...)`, because the call does not say which directive it reaches, nor a list in a constant, a spread, `as const`, `forwardRef` or an import with another name. Angular rejects such an entry itself (NG0311, NG0315).
+Rows: `trigger-type-input` (collapsible), `button-type-input` (toggle), `item-type-input` (toggle group), `alert-action-type-input` (dialog), and `trigger-type-input` for the triggers of dialog and alert dialog (in the dialog map), sheet and drawer, which had the input in 1.x too. `Names 2.0 does not have` reports the input in a `hostDirectives` entry and in an `inputBinding`. It does not report `setInput('type', ...)`, because the call does not say which directive it reaches, nor a list in a constant, a spread, `as const`, `forwardRef` or an import with another name. Angular rejects such an entry itself (NG0311, NG0315).
 
 ## Open
 
-1. The 1.x triggers of dialog, sheet, drawer and alert dialog had a `type` input too, which 2.0 does not have. Only `popover-1x.json` has a row for it, and the new finding does not cover them.
-2. `hlm-trace-collapsible-trigger.ts` passes `inputs: ['type']` to the 1.x trigger. That is right today and fails once trace moves to 2.0, with its other 1.x names.
+1. The popover trigger had the input too. `popover-1x.json` has the row `trigger-type`, which speaks of the template only. The code finding does not cover `BrnPopoverTrigger` and `HlmPopoverTrigger`.
+2. **Step for the move of trace to 2.0:** take `type` out of the inputs in `libs/helm/trace/src/lib/hlm-trace-collapsible-trigger.ts:14`. It is right today, with the 1.x trigger, and Angular rejects it on the 2.0 one (NG0311).
 3. The parts with a static host type move to the same function in a later unit, see `claude-helper38-part-type.md`.
 4. In one mixed run of the reviewer, "should not set data-focus-visible when focused by a pointer" of `brn-button-ng-primitives.spec.ts` failed once, with no focus after the click. There is no recording, so the cause is not known. It passed in ten more runs, five with and five without this change.
 
