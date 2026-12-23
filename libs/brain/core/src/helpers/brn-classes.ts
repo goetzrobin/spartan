@@ -1,4 +1,4 @@
-import { computed, DestroyRef, effect, ElementRef, ENVIRONMENT_INITIALIZER, ErrorHandler, HostAttributeToken, inject, Injector, NgZone, Renderer2, RendererFactory2, type Signal, runInInjectionContext } from '@angular/core';
+import { computed, DestroyRef, effect, ElementRef, ENVIRONMENT_INITIALIZER, ErrorHandler, HostAttributeToken, inject, type Injector, NgZone, Renderer2, RendererFactory2, type Signal, runInInjectionContext } from '@angular/core';
 import type { BrnClassValue } from './brn-class-value';
 
 /**
@@ -124,8 +124,12 @@ function own(el: Managed, rec: Rec): Rec {
 }
 
 // -- element writes
+function elementOf(rec: Rec): Element {
+	if (rec.el === null) throw new Error('Class record has no element. A shared record was written before an element took its own copy. Fix: call `own(el, rec)` before the write.');
+	return rec.el;
+}
 function adopt(rec: Rec): void {
-	const current = rec.el!.getAttribute('class') ?? '';
+	const current = elementOf(rec).getAttribute('class') ?? '';
 	if (current === rec.written) return;
 	const before = new Set(tokens(rec.written));
 	const now = tokens(current);
@@ -149,10 +153,11 @@ function write(rec: Rec): void {
 		next = merged(rec.merge, rec.source, rec.wanted === null ? rec.base : [...rec.wanted].join(' '));
 	} catch (error) {
 		if (errors === null) throw error;
-		return errors.handleError(error);
+		errors.handleError(error);
+		return;
 	}
 	if (next === rec.written) return;
-	rec.el!.setAttribute('class', next);
+	elementOf(rec).setAttribute('class', next);
 	rec.written = next;
 }
 
@@ -184,8 +189,8 @@ function beforeAttribute(el: Managed, name: string, value: string): string {
 	return rec.written;
 }
 /** Before the native call: an outside write shows as a difference here. */
-function beforeClass(el: Managed): Rec {
-	const rec = own(el, el[REC]!);
+function beforeClass(el: Managed, current: Rec): Rec {
+	const rec = own(el, current);
 	adopt(rec);
 	return rec;
 }
@@ -193,7 +198,7 @@ function afterClass(rec: Rec, name: string, add: boolean): void {
 	const wanted = (rec.wanted ??= new Set(tokens(rec.base)));
 	wanted.delete(name);
 	if (add) wanted.add(name);
-	rec.written = rec.el!.getAttribute('class') ?? '';
+	rec.written = elementOf(rec).getAttribute('class') ?? '';
 	if (depth === 0) write(rec);
 	else if (!rec.dirty) {
 		rec.dirty = true;
@@ -201,16 +206,16 @@ function afterClass(rec: Rec, name: string, add: boolean): void {
 	}
 }
 class MergeRenderer extends Renderer2 {
-	override destroyNode: any;
+	public override destroyNode: any;
 	constructor(private readonly r: any) {
 		super();
 		this.destroyNode = r.destroyNode;
 	}
-	get data() { return this.r.data; }
+	public get data() { return this.r.data; }
 	/** Private: BrowserAnimationBuilder tells animation renderers apart by these fields */
-	get ɵtype() { return this.r.ɵtype; }
-	get engine() { return this.r.engine; }
-	get delegate() { return this.r; }
+	public get ɵtype() { return this.r.ɵtype; }
+	public get engine() { return this.r.engine; }
+	public get delegate() { return this.r; }
 	destroy() { this.r.destroy(); }
 	createElement(name: string, ns?: string | null) { return this.r.createElement(name, ns); }
 	createComment(value: string) { return this.r.createComment(value); }
@@ -224,15 +229,21 @@ class MergeRenderer extends Renderer2 {
 	setAttribute(el: any, name: string, value: string, ns?: string | null) { this.r.setAttribute(el, name, beforeAttribute(el, name, value), ns); }
 	removeAttribute(el: any, name: string, ns?: string | null) { this.r.removeAttribute(el, name, ns); }
 	addClass(el: any, name: string) {
-		if (name.startsWith(SEP)) return packedSource(el, name, true);
-		const rec = el[REC] === undefined ? null : beforeClass(el);
+		if (name.startsWith(SEP)) {
+			packedSource(el, name, true);
+			return;
+		}
+		const rec = el[REC] === undefined ? null : beforeClass(el, el[REC]);
 		this.r.addClass(el, name);
 		if (rec !== null) afterClass(rec, name, true);
 		else if (flags.raw) el[RAW] = el[RAW] ? el[RAW] + ' ' + name : name;
 	}
 	removeClass(el: any, name: string) {
-		if (name.startsWith(SEP)) return packedSource(el, name, false);
-		const rec = el[REC] === undefined ? null : beforeClass(el);
+		if (name.startsWith(SEP)) {
+			packedSource(el, name, false);
+			return;
+		}
+		const rec = el[REC] === undefined ? null : beforeClass(el, el[REC]);
 		this.r.removeClass(el, name);
 		if (rec !== null) afterClass(rec, name, false);
 		else if (el[RAW] !== undefined) el[RAW] = tokens(el[RAW]).filter((other) => other !== name).join(' ');
@@ -246,7 +257,7 @@ class MergeRenderer extends Renderer2 {
 const { setAttribute, addClass, removeClass } = MergeRenderer.prototype;
 const derive = (r: Renderer2): Renderer2 => Object.assign(Object.create(r), { r, setAttribute, addClass, removeClass });
 
-const hooked = new WeakSet<object>();
+const hooked = new WeakSet();
 function install(merge: Merge, factory: RendererFactory2, ngZone: NgZone, handler: ErrorHandler, mode: Mode): void {
 	hostMerge = merge;
 	zone = ngZone;
@@ -275,8 +286,8 @@ function install(merge: Merge, factory: RendererFactory2, ngZone: NgZone, handle
 				hooked.add(proto);
 				const { addClass, removeClass, setAttribute } = proto;
 				proto.setAttribute = function (el: any, name: string, value: string, ns?: string) { setAttribute.call(this, el, name, beforeAttribute(el, name, value), ns); };
-				proto.addClass = function (el: any, name: string) { const rec = el[REC] === undefined ? null : beforeClass(el); addClass.call(this, el, name); if (rec !== null) afterClass(rec, name, true); };
-				proto.removeClass = function (el: any, name: string) { const rec = el[REC] === undefined ? null : beforeClass(el); removeClass.call(this, el, name); if (rec !== null) afterClass(rec, name, false); };
+				proto.addClass = function (el: any, name: string) { const rec = el[REC] === undefined ? null : beforeClass(el, el[REC]); addClass.call(this, el, name); if (rec !== null) afterClass(rec, name, true); };
+				proto.removeClass = function (el: any, name: string) { const rec = el[REC] === undefined ? null : beforeClass(el, el[REC]); removeClass.call(this, el, name); if (rec !== null) afterClass(rec, name, false); };
 			}
 		} else {
 			const wrappers = new WeakMap<Renderer2, Renderer2>();
@@ -300,7 +311,7 @@ function install(merge: Merge, factory: RendererFactory2, ngZone: NgZone, handle
 		});
 }
 export function provideClassMerge(merge: Merge, mode: Mode = 'wrap') {
-	return { provide: ENVIRONMENT_INITIALIZER, multi: true, useValue: () => install(merge, inject(RendererFactory2), inject(NgZone), inject(ErrorHandler), mode) };
+	return { provide: ENVIRONMENT_INITIALIZER, multi: true, useValue: () => { install(merge, inject(RendererFactory2), inject(NgZone), inject(ErrorHandler), mode); } };
 }
 
 // -- transition suppression for changing sources, as in the present code
@@ -320,8 +331,9 @@ function restore(el: HTMLElement): void {
 }
 function scheduleRestore(): void {
 	if (scheduled) return;
+	if (zone === null) throw new Error('Class merge has no zone. `scheduleRestore` ran before `install`. Fix: add `provideClassMerge(merge)` to the app providers.');
 	scheduled = true; // before the call: a mocked requestAnimationFrame can call back at once
-	zone!.runOutsideAngular(() =>
+	zone.runOutsideAngular(() =>
 		requestAnimationFrame(() => {
 			scheduled = false;
 			for (const el of [...suppressed.keys()]) {
@@ -342,7 +354,10 @@ function setSource(rec: Rec, index: number, text: string): void {
 export function brnClasses(source: string | (() => any), options: BrnClassesOptions): void {
 	if (options.injector) {
 		const { injector, ...rest } = options;
-		return runInInjectionContext(injector, () => brnClasses(source, rest));
+		runInInjectionContext(injector, () => {
+			brnClasses(source, rest);
+		});
+		return;
 	}
 	const { merge, elementRef } = options;
 	// LAB ONLY: installs itself, so that the specs need no provider
@@ -361,7 +376,7 @@ export function brnClasses(source: string | (() => any), options: BrnClassesOpti
 			let byBase = roots.get(source);
 			if (byBase === undefined) roots.set(source, (byBase = new Map()));
 			let shared = byBase.get(base);
-			if (shared === undefined || shared.merge !== merge) {
+			if (shared?.merge !== merge) {
 				shared = newRec(null, merge, base, merged(merge, source, base));
 				shared.sources.push(source);
 				shared.source = source;
