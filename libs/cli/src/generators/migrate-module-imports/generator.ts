@@ -2,14 +2,16 @@ import { formatFiles, logger, type Tree, visitNotIgnoredFiles } from '@nx/devkit
 import { basename } from 'path';
 import { isBinaryPath } from '../migrate-brain-imports/utils/binary-extensions';
 import importMap from './import-map';
+import { isNameOf2 } from './names-in-2';
 import type { MigrateModuleImportsGeneratorSchema } from './schema';
 
 export async function migrateModuleImportsGenerator(tree: Tree, options: MigrateModuleImportsGeneratorSchema) {
+	const changed = new Set<string>();
 	for (const [from, to] of Object.entries(importMap)) {
-		replaceUsages(tree, from, to);
+		replaceUsages(tree, from, to, changed);
 	}
 
-	deduplicateImports(tree);
+	deduplicateImports(tree, changed);
 
 	if (!options.skipFormat) {
 		await formatFiles(tree);
@@ -17,7 +19,7 @@ export async function migrateModuleImportsGenerator(tree: Tree, options: Migrate
 }
 
 // based on https://github.com/nrwl/nx/blob/master/packages/devkit/src/utils/replace-package.ts
-function replaceUsages(tree: Tree, oldPackageName: string, newPackageName: string) {
+function replaceUsages(tree: Tree, oldPackageName: string, newPackageName: string, changed: Set<string>) {
 	visitNotIgnoredFiles(tree, '.', (path) => {
 		if (isBinaryPath(path)) {
 			return;
@@ -41,13 +43,14 @@ function replaceUsages(tree: Tree, oldPackageName: string, newPackageName: strin
 		try {
 			const contents = tree.read(path).toString();
 
-			if (!contents.includes(oldPackageName)) {
+			if (!contents.includes(oldPackageName) || isNameOf2(contents, oldPackageName)) {
 				return;
 			}
 
 			const regex = new RegExp(`(?<!export\\s+class\\s+)\\b${oldPackageName}\\b`, 'g');
 
 			tree.write(path, contents.replace(new RegExp(regex, 'g'), newPackageName));
+			changed.add(path);
 		} catch {
 			logger.warn(
 				`${path}: could not replace ${oldPackageName} with ${newPackageName}. The file could not be rewritten automatically. Fix: replace \`${oldPackageName}\` with \`${newPackageName}\` in it by hand.`,
@@ -56,14 +59,8 @@ function replaceUsages(tree: Tree, oldPackageName: string, newPackageName: strin
 	});
 }
 
-function deduplicateImports(tree: Tree) {
-	const changedFiles = tree
-		.listChanges()
-		// 'CREATE' is needed for testing
-		.filter((change) => change.type === 'CREATE' || change.type === 'UPDATE')
-		.map((change) => change.path);
-
-	changedFiles.forEach((path) => {
+function deduplicateImports(tree: Tree, changed: ReadonlySet<string>) {
+	changed.forEach((path) => {
 		if (isBinaryPath(path)) return;
 
 		try {

@@ -1,7 +1,9 @@
 import { type Tree, workspaceRoot, writeJson } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import importMap from '../../migrate-module-imports/import-map';
+import { NAMES_IN_2 } from '../../migrate-module-imports/names-in-2';
 import type { Healthcheck } from '../healthchecks';
 import { runHealthcheck } from '../utils/runner';
 import { brainRadioHealthcheck } from './brn-radio';
@@ -10,6 +12,7 @@ import { fixable } from './fixable.test';
 import { datePickerMinMaxHealthcheck } from './hlm-date-picker-min-max';
 import { hlmInputIdHealthcheck } from './hlm-input-id';
 import { scrollAreaHealthcheck } from './hlm-scroll-area';
+import { moduleImportsHealthcheck } from './module-imports';
 
 const ALIAS = '@spartan-ng/helm';
 
@@ -51,6 +54,11 @@ const CODE_OF_2: Record<string, Code> = {
 		check: scrollAreaHealthcheck,
 		imports: { 'helm/scroll-area': 'HlmScrollAreaImports' },
 		template: '<hlm-scroll-area class="h-10">Long</hlm-scroll-area>',
+	},
+	'the imports of the brain context menu': {
+		check: moduleImportsHealthcheck,
+		imports: { 'brain/context-menu': 'BrnContextMenuImports' },
+		template: '<div brnContextMenu><div brnContextMenuTrigger>File</div></div>',
 	},
 };
 const cases = Object.entries(CODE_OF_2).map(([name, code]) => ({ name, ...code }));
@@ -168,6 +176,13 @@ describe('the fixes of early 1.x releases', () => {
 				'<hlm-command-input inputId="a" />',
 			);
 		});
+
+		it('rename the imports of a context menu that come from the menu', async () => {
+			const code =
+				"import { BrnContextMenuImports } from '@spartan-ng/brain/menu';\n@Component({ imports: [BrnContextMenuImports] }) class A {}\n";
+
+			expect(await fixed(moduleImportsHealthcheck, code)).not.toContain('BrnContextMenuImports');
+		});
 	});
 
 	it('still replace the helm scroll area of an early release on brain 1.x', async () => {
@@ -176,6 +191,22 @@ describe('the fixes of early 1.x releases', () => {
 		expect(await fixed(scrollAreaHealthcheck, '<hlm-scroll-area class="a">A</hlm-scroll-area>', 'app/page.html')).toBe(
 			'<ng-scrollbar hlm class="a">A</ng-scrollbar>',
 		);
+	});
+
+	it('know each name of the import map that 2.0 exports', () => {
+		const exported = ['brain', 'helm'].flatMap((kind) =>
+			readdirSync(join(workspaceRoot, 'libs', kind))
+				.filter((entry) => entry.endsWith('-next'))
+				.map((entry) => {
+					const index = readFileSync(join(workspaceRoot, 'libs', kind, entry, 'src/index.ts'), 'utf-8');
+					return { entry: `@spartan-ng/${kind}/${entry.replace(/-next$/, '')}`, index };
+				}),
+		);
+		const clashes = Object.keys(importMap).flatMap((name) =>
+			exported.filter(({ index }) => new RegExp(`\\b${name}\\b`).test(index)).map(({ entry }) => [name, entry]),
+		);
+
+		expect(Object.fromEntries(clashes)).toEqual(NAMES_IN_2);
 	});
 
 	it('are tested here with code that compiles with strict templates against 2.0', async () => {
