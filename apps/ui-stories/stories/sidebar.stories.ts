@@ -54,7 +54,7 @@ export default defineStories({
 							<ng-icon name="lucideEllipsis" />
 						</button>
 
-						<div hlmSidebarGroupContent>
+						<div hlmSidebarGroupContent class="flex flex-col">
 							<ul hlmSidebarMenu>
 								<li hlmSidebarMenuItem>
 									<button hlmSidebarMenuButton aria-describedby="Home" [isActive]="true">
@@ -103,8 +103,9 @@ export default defineStories({
 										<span>Calendar</span>
 									</button>
 								</li>
-								<hlm-sidebar-separator />
-
+							</ul>
+							<div hlmSidebarSeparator></div>
+							<ul hlmSidebarMenu>
 								<!-- Search -->
 								<li hlmSidebarMenuItem>
 									<button hlmSidebarMenuButton tooltip="Search" aria-describedby="Search">
@@ -242,7 +243,7 @@ export const Default: Story = {
 							<ng-icon name="lucideEllipsis" />
 						</button>
 
-						<div hlmSidebarGroupContent>
+						<div hlmSidebarGroupContent class="flex flex-col">
 							<ul hlmSidebarMenu>
 								<li hlmSidebarMenuItem>
 									<button hlmSidebarMenuButton aria-describedby="Home" [isActive]="true">
@@ -291,8 +292,9 @@ export const Default: Story = {
 										<span>Calendar</span>
 									</button>
 								</li>
-								<hlm-sidebar-separator />
-
+							</ul>
+							<div hlmSidebarSeparator></div>
+							<ul hlmSidebarMenu>
 								<!-- Search -->
 								<li hlmSidebarMenuItem>
 									<button hlmSidebarMenuButton tooltip="Search" aria-describedby="Search">
