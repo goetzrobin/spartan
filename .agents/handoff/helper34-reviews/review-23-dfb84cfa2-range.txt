@@ -1,0 +1,93 @@
+explicit-state: pass
+
+The explicit-state rules hold. **I would still not merge yet**: findings 1 to 3 are range behaviour and migration rows that mislead an app. No finding is a state-model fault. All findings come from reading source; I ran nothing.
+
+## Findings
+
+**1. HIGH, verified: a cleared range passes `Validators.required`, and no row says so**
+- **Where:** `libs/brain/date-picker-next/src/lib/brn-date-picker-store.ts:98` (`value ?? brnDatePickerEmptyValue(mode)`) and `date-picker-1x.json`, row `range-component`.
+- **What goes wrong:**
+  - A clear, an emptied field and a refused text all give the form control `{ start: null, end: null }`. `brn-form-control-changes.ts:235-239` passes that on as it is.
+  - Angular's `isEmptyInputValue` treats only `null`, an empty string, array or `Set` as empty. This object therefore counts as filled.
+- **Case:** `new FormControl(range, Validators.required)`. Press Clear, or type `nope` over the range and blur. The control is valid with no dates.
+- **Compared with:** 1.x sent `null` (`hlm-date-range-picker.ts:170-177`), so the control became invalid. `mode="multiple"` is safe because `[]` counts as empty. The 1.x story `WithHintAndError` is exactly this setup.
+- **Related:** a value with only a start also satisfies `Validators.required` and the native `required` (`brnCalendarValueFilled` accepts either end).
+- **Fix:** decide which value a form gets for an empty range.
+  - `null` keeps 1.x validators working.
+  - If the object stays, add a row that tells apps to replace `Validators.required`, with the validator written out.
+  - Either way, add a range test with a required `FormControl`: pick, clear, refused text, reset.
+
+**2. HIGH, verified: `range-first-press` leaves out the press changes that break 1.x habits**
+- **Where:** `date-picker-1x.json`, rows `range-first-press` and `range-auto-close`. The 1.x behaviour is `selectDate` in `libs/brain/calendar/src/lib/mode/brn-calendar-range.ts`; the 2.x behaviour is `brnCalendarRangePressOf`.
+- **Missing cases:**
+  - **Same day twice.** In 1.x this made a one-day range, and `autoCloseOnEndSelection` closed the popup. In 2.x the second press clears the range and the popup stays open (unless `required`).
+  - **Press on a complete range.** In 1.x it started a new range. In 2.x it moves one end. With `closeOnSelect` and 15–20 set, one press on 17 gives 15–17 and closes at once. A press on 15 gives 15–15 and closes.
+  - **Leaving halfway.** In 1.x, closing after the first press put the old range back and emitted nothing. In 2.x the value has already changed.
+- `calendar-1x.json` has the first two (`calendar-range-one-day-clear`, `calendar-range-reset-on-select`). An app that only used `hlm-date-range-picker` has no reason to read them, and nothing here points there.
+- **The step is also risky.** "Compare the two ends" drops real one-day ranges, which 1.x did report.
+- **Fix:**
+  - Add the three cases to the row and name `resetOnSelect` on `hlm-calendar`.
+  - Say its limits: the first press then emits `{ start, end: null }`, and a second press on a one-day range still clears after `resetOnSelect` only once that range is complete.
+  - In `range-auto-close`, say that one press can close the popup when a range is already set.
+
+**3. SHOULD FIX, verified: `range-component` contradicts `date-change-to-value-change`**
+- **Where:** `date-picker-1x.json`, note of `range-component`: "The rows for hlm-date-picker hold for it too, with one exception".
+- **What is wrong:** `date-change-to-value-change` says `valueChange` "Emits null for no date, as 1.x did". For a range it emits `{ start: null, end: null }`, and 1.x emitted `null`. A migrated `if (value === null)` never runs after a clear. The multiple row lists this exception; the range row does not.
+- **Also inaccurate there:**
+  - "Null until a date is given or picked" leaves out a form that writes `null` or is reset.
+  - `required-day` says the press on its own day cleared the date in 1.x. That is not true of the 1.x range picker.
+- **Fix:** name the exceptions, and advise `p.picker.dates().length === 0` or a check of both ends in place of `=== null`.
+
+**4. SHOULD FIX, verified: a typed range ignores `excludeDisabled`**
+- **Where:** `brn-date-picker-values.ts:104` fixes `excludeDisabled: false`, and the range branch of `brnDatePickerAllowed` (`brn-date-picker-selection.ts`) checks only the two ends. The code is older, but this diff makes it reachable.
+- **Case:** `<hlm-calendar hlmDatePickerCalendar excludeDisabled />` with the 17th disabled. Pressing 15 then 20 starts over at the 20th. Typing `15/06/2024 - 20/06/2024` is accepted.
+- Without `excludeDisabled`, typing and pressing agree: both allow disabled days inside the range.
+- **Fix:** make `excludeDisabled` a setting of the picker that the calendar and the typed check both read. Otherwise document the limit and pin it with a test.
+
+**5. SHOULD FIX, verified: range paths with no component test**
+- **Form control:** no range test for a written value, a reset, disabled, or the value after a clear. `brn-date-picker-multiple.spec.ts:93` has this for lists.
+- **Clear:** `clears both ends` (`brn-date-picker-range.spec.ts:87`) never checks the emitted value, although `range-component` documents its shape.
+- **App value with one end null, or swapped ends:** only the joined text of a lone start is tested, in the selection spec. `{ start: null, end: d }` shows and submits `d` twice while the value stays half empty. Swapped ends from the app show in the wrong order; typed ones are turned. Neither is pinned.
+- **Second press on the same day, and `closeOnSelect` with a range already set:** not tested through the picker. The unit test covers `completes` only.
+- **Native `required`, `brnForm`, and `min`, `max` or `dateDisabled`:** not tested on a range picker. The limits are covered in the selection unit test.
+
+**6. NOTE, verified: an empty range submits two empty fields**
+- **Where:** `brn-date-picker-inputs.ts` renders one hidden input per entry, and `brnCalendarSubmission` returns `['', '']` for an empty range.
+- **Effect:** a native form sends `stay=&stay=`. A `brnForm` gets `['', '']`, where a list gives `[]`.
+- The new tests hide it: `submitted().filter((day) => day !== '')` in `brn-date-picker-range.spec.ts:83,92`.
+- **Fix:** assert `['', '']` if it is meant; otherwise submit nothing.
+
+**7. NOTE, verified: the parity status text is out of date**
+- `PARITY.md:39` and `tools/parity/roadmap.json:116` still say "date-picker-next with one date; several dates, a range and the month-year picker are open". The diff changed the numbers on that same `PARITY.md` line.
+- **Fix:** correct `roadmap.json` and regenerate.
+
+**8. NOTE, the regex result is checked, the effect is only suspected: `WORD_END` misses words that end in a combining mark**
+- **Where:** `brn-date-picker-selection.ts:77`, `/[\p{L}\p{N}]$/u`. For the Hindi separator " से " it does not match, so the trailing space is still dropped and the split can fall inside a word. I have no real date text that breaks.
+- **Fix:** add `\p{M}`.
+
+## Ported tests
+- `old-dp-27`, `28`, `29`, `30`, `31` and `39` keep every assertion of the 1.x originals.
+- `27` is stricter, because it checks both dates in the trigger. `28` runs, while its 1.x original is now skipped.
+- No existing assertion was changed or removed. The only edited test line is the `STORIES` list, which grew by two.
+- I found no new test that cannot fail. The word-separator test fails with the old `splitAt`, because " a" also splits inside "abril".
+
+## Migration rows checked against source
+- **True as far as they go:** `range-input-component`, `range-number-of-months` (1.x default 2, 2.x default 1), `range-format-dates`, `range-parse-date` (including the 1.x wrong-end behaviour), `range-transform-dates`, `range-config`.
+- **The `$event.start` example** in `range-transform-dates` should compile. `$event` should be `any` there, because Angular gives a type parameter it cannot infer the default `any`. This is from the compiler source, not from a build.
+- **JSON and docs page:** the `to`, `step` and `note` texts of the `range-*`, `multi-*`, `picker-members` and `month-year-config` rows match in both files.
+
+## Checklist
+1. **Stored state outside the model:** none found. The only library code change is a type, a constant regex and `splitAt`.
+2. **Re-derived modes:** none found.
+3. **Untrue events:** none found.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No new state or event, every `switch` over the mode lists `range`, and there is no `default:` and no optional state field.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. The two new stories start at 0, no baseline was raised to allow more, and parity `done` went from 930 to 936 for six ported traces.
+
+## Not checked
+- I ran no test, build, type check, lint, ratchet or browser, as asked.
+- I did not re-run the generators for the test pages, `PARITY.md` or the story report.
+- I did not check a range in a non-Gregorian adapter, screen reader output, or how the two-month popup looks.
+- For time zones I read the new test and the conversion code only.
+- I did not review the wording of the `multi-*` and `picker-members` rows.
