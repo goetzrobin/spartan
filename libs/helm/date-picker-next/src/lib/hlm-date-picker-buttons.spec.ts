@@ -106,6 +106,18 @@ describe('the buttons of a date field in an input group', () => {
 			group: '<input hlmDatePickerInput />',
 			tabindex: '0',
 		},
+		{
+			name: 'beside a disabled field, whose text can not be deleted',
+			attributes: '',
+			group: '<input hlmDatePickerInput disabled />',
+			tabindex: null,
+		},
+		{
+			name: 'with a bound tabindex of its own',
+			attributes: '[tabindex]="0"',
+			group: '<input hlmDatePickerInput />',
+			tabindex: '0',
+		},
 	])('keep the clear button in the tab order: $name', async ({ attributes, group, tabindex }) => {
 		await render(
 			`<hlm-date-picker [defaultValue]="june">
