@@ -35,7 +35,7 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 		'[attr.data-list-empty]': '_store.empty() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.data-readonly]': '_store.control.readonly() ? "" : null',
-		'[attr.data-invalid]': '_marked() ? "" : null',
+		'[attr.data-invalid]': '_store.control.invalid() ? "" : null',
 		'[attr.data-matches-spartan-invalid]': '_marked() ? "true" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
 		'(pointerdown)': 'onPointerDown($event)',
@@ -70,13 +70,12 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 		() => this.disabled() || this._store.control.disabled() || this._store.control.readonly(),
 	);
 	protected readonly _describedBy = computed(() =>
-		brnMergeDescribedBy(
-			this.ariaDescribedby() ?? null,
-			this._store.inputInsidePopup() ? this._store.control.fieldDescribedBy() : null,
-		),
+		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._store.control.fieldDescribedBy()),
 	);
 	protected readonly _marked = computed(() => this._store.inputInsidePopup() && this._store.control.invalid());
-	protected readonly _invalid = computed(() => this.ariaInvalid() ?? this._marked());
+	protected readonly _invalid = computed(
+		() => this.ariaInvalid() ?? (this._store.control.invalid() && !this._disabled()),
+	);
 	private readonly _ownId = computed(() => this.id() ?? `${this._store.control.controlId()}-trigger`);
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
 

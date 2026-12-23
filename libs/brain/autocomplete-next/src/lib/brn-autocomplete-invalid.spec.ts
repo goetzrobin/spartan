@@ -12,14 +12,15 @@ import { get, settle } from './brn-autocomplete-testing.test';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnAutocomplete [formControl]="control">
-			<input brnAutocompleteInput data-testid="input" [aria-invalid]="override()" />
-			<button brnAutocompleteTrigger data-testid="trigger">open</button>
+			<input brnAutocompleteInput data-testid="input" [aria-invalid]="override()" [disabled]="partDisabled()" />
+			<button brnAutocompleteTrigger data-testid="trigger" [disabled]="partDisabled()">open</button>
 		</div>
 	`,
 })
 class BesideHost {
 	public readonly control = new FormControl('', { nonNullable: true, validators: [Validators.required] });
 	public readonly override = signal<boolean | undefined>(undefined);
+	public readonly partDisabled = signal(false);
 }
 
 @Component({
@@ -77,6 +78,21 @@ class DescribedHost {}
 	imports: [BrnAutocompleteImports, BrnFieldImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
+		<div brnField>
+			<div brnAutocomplete>
+				<input brnAutocompleteInput data-testid="input" />
+				<button brnAutocompleteTrigger data-testid="trigger">open</button>
+			</div>
+			<p brnFieldDescription id="hint">Pick one.</p>
+		</div>
+	`,
+})
+class BesideDescribedHost {}
+
+@Component({
+	imports: [BrnAutocompleteImports, BrnFieldImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
 		<div brnAutocomplete>
 			<input brnAutocompleteInput data-testid="input" aria-describedby="own-input" />
 			<button brnAutocompleteTrigger data-testid="trigger" aria-describedby="own-trigger">open</button>
@@ -119,13 +135,13 @@ describe('an invalid autocomplete', () => {
 		return created.componentInstance;
 	}
 
-	it('marks the input alone once the form shows the error, so that its box has one red border', async () => {
+	it('announces the input and the trigger beside it, and marks the input alone for one red border', async () => {
 		const host = await beside();
 		expect(marks('input')).toEqual(NONE);
 		host.control.markAsTouched();
 		await settle(fixture);
 		expect(marks('input')).toEqual(INVALID);
-		expect(marks('trigger')).toEqual(NONE);
+		expect(marks('trigger')).toEqual(['true', '', null]);
 	});
 
 	it('has no mark again when the control becomes valid', async () => {
@@ -202,5 +218,21 @@ describe('an invalid autocomplete', () => {
 		expect(described('trigger')).toEqual(['own-trigger']);
 		expect(described('field-input')).toEqual(['hint', 'own']);
 		expect(described('field-trigger')).toEqual(['hint-2', 'own']);
+	});
+
+	it('does not announce a disabled input or trigger as invalid', async () => {
+		const host = await beside();
+		host.control.markAsTouched();
+		host.partDisabled.set(true);
+		await settle(fixture);
+		expect(get('input').hasAttribute('aria-invalid')).toBe(false);
+		expect(get('trigger').hasAttribute('aria-invalid')).toBe(false);
+	});
+
+	it('describes the input and the trigger beside it with the field', async () => {
+		fixture = TestBed.createComponent(BesideDescribedHost);
+		await settle(fixture);
+		expect(get('input').getAttribute('aria-describedby')).toBe('hint');
+		expect(get('trigger').getAttribute('aria-describedby')).toBe('hint');
 	});
 });

@@ -103,6 +103,7 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 		press: (): BrnTriggerPress => 'ignored',
 	});
 
+	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
 	protected readonly _describedBy = computed(() =>
 		brnMergeDescribedBy(
 			this.ariaDescribedby() ?? null,
@@ -110,8 +111,7 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 		),
 	);
 	protected readonly _marked = computed(() => this._placement === 'beside-trigger' && this._store.control.invalid());
-	protected readonly _invalid = computed(() => this.ariaInvalid() ?? this._marked());
-	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
+	protected readonly _invalid = computed(() => this.ariaInvalid() ?? (this._marked() && !this._disabled()));
 	private readonly _ownId = computed(() => {
 		const controlId = this._store.control.controlId();
 		return this.id() ?? (this._placement === 'in-popup' ? `${controlId}-input` : controlId);

@@ -218,9 +218,10 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
 - The red look of an invalid box comes from `data-matches-spartan-invalid`, on one element per box: the input, or the
   trigger when the input is inside the popup. A trigger beside the input has no mark, or button styles would draw a
   second red border. Combobox gets the same rule in pull request 231.
-- Changed with it, as in Base UI: with the input inside the popup, the trigger is the combobox. It has `aria-invalid`,
-  `data-invalid` and the `aria-describedby` of the field, and the input has none of them by itself. `aria-invalid` set by
-  the app wins on both, but does not turn the box red, as in select. An `aria-describedby` of the app stays, and the
+- Changed with it, as in Base UI (`ComboboxTrigger.tsx:259`, `ComboboxInput.tsx:131-133`): the trigger always has
+  `aria-invalid`, `data-invalid` and the `aria-describedby` of the field. The input has them too, except inside the
+  popup, where the trigger is the combobox. A disabled input or trigger is not announced as invalid. `aria-invalid` set
+  by the app wins on both, but does not turn the box red, as in select. An `aria-describedby` of the app stays, and the
   description of the field is added to it. Before, the input lost it.
 - An autocomplete inside the popup of another one belongs to itself: its root resets `BRN_AUTOCOMPLETE_IN_POPUP`.
 - Known limits, found by reading:
