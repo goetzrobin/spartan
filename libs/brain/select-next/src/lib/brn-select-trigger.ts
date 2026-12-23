@@ -25,7 +25,7 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
-import { BrnSelectStore } from './brn-select-store';
+import { injectBrnSelectStore } from './brn-select-parent';
 
 const SOURCE_PREFIX = 'brn-select-trigger';
 
@@ -89,7 +89,7 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
 	});
 
-	protected readonly _select = inject(BrnSelectStore);
+	protected readonly _select = injectBrnSelectStore('brnSelectTrigger');
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });

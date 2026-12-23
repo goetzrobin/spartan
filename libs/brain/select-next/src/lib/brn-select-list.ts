@@ -10,7 +10,7 @@ import {
 	input,
 } from '@angular/core';
 import { BrnIds, type BrnUnset, brnOptional } from '@spartan-ng/brain/core';
-import { BrnSelectStore } from './brn-select-store';
+import { injectBrnSelectStore } from './brn-select-parent';
 
 @Directive({
 	selector: '[brnSelectList]',
@@ -29,7 +29,7 @@ import { BrnSelectStore } from './brn-select-store';
 export class BrnSelectList implements OnInit, OnChanges, OnDestroy {
 	public readonly id = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 
-	protected readonly _select = inject(BrnSelectStore);
+	protected readonly _select = injectBrnSelectStore('brnSelectList');
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnIds).next('brn-select-list-');
 

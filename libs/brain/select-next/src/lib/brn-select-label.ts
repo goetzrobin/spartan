@@ -1,6 +1,6 @@
 import { Directive, type OnDestroy, type OnInit, computed, inject } from '@angular/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
-import { BrnSelectStore } from './brn-select-store';
+import { injectBrnSelectStore } from './brn-select-parent';
 
 const NOT_A_LABEL_TARGET = 'button,input,select,textarea';
 
@@ -20,7 +20,7 @@ const VISIBLE_FOCUS: BrnSelectLabelFocus = { focusVisible: true };
 	},
 })
 export class BrnSelectLabel implements OnInit, OnDestroy {
-	private readonly _select = inject(BrnSelectStore);
+	private readonly _select = injectBrnSelectStore('brnSelectLabel');
 	private readonly _popover = inject(BrnPopover);
 
 	public readonly id = this._select.labelId;

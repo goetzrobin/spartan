@@ -360,7 +360,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 1. `sel-124` **throws a descriptive error when rendered outside <Select.Positioner>** (browser; not applicable)
    Not applicable: there is no Positioner part; the CDK overlay places the content.
    Changed upstream in v1.10.0: the expected error message lost its `Base UI: ` prefix. The behaviour is the same.
-2. `sel-125` **keeps arrow keys inside the popup when the trigger lives in a toolbar** (browser; gap)
+2. `sel-125` **keeps arrow keys inside the popup when the trigger lives in a toolbar** (browser; covered)
+   rewrite brn-select-toolbar.spec.ts: "keeps arrow keys inside the popup when the trigger lives in a toolbar". The toolbar is a `composite-next` root. Fails when the popup does not stop the key.
 3. `sel-126` **moves focus into the items when the boundary item is already highlighted** (browser; not applicable)
    Not applicable: the select keeps DOM focus on the trigger and marks the active option with `aria-activedescendant`; items never take focus.
 4. `sel-127` **has aria attributes when no Select.List is present** (browser; covered)
@@ -932,10 +933,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### item-aligned popup interaction
 
-1. `sel-349` **does not move the popup or its list when hovering items at its edges** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-2. `sel-350` **keeps the highlighted item visible while keyboard navigation grows the popup** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+1. `sel-349` **does not move the popup or its list when hovering items at its edges** (browser; covered)
+   rewrite brn-select-align-edges.spec.ts: "does not move the popup or its list when hovering items at its edges". Fails when a hovered item is scrolled into view.
+2. `sel-350` **keeps the highlighted item visible while keyboard navigation grows the popup** (browser; covered)
+   rewrite brn-select-align-edges.spec.ts: "keeps the highlighted item visible while keyboard navigation grows the popup". Fails when the aligned popup never grows.
 
 ### opening
 
@@ -1000,8 +1001,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ## SelectTrigger.test.tsx
 
-1. `sel-369` **throws a descriptive error when rendered outside <Select.Root>** (browser; missing feature)
-   No descriptive error: a part used outside its parent fails with Angular's own injector error, or renders without one.
+1. `sel-369` **throws a descriptive error when rendered outside <Select.Root>** (browser; covered)
+   rewrite brn-select-outside-root.spec.ts: "throws a descriptive error when rendered outside <Select.Root>". Checked for the trigger and six more parts. Our text names the part and the fix. Fails when the missing root is not checked.
    Changed upstream in v1.10.0: the expected error message lost its `Base UI: ` prefix. The behaviour is the same.
 2. `sel-370` **closes an aligned popup when focus lands on the trigger so it is not obscured** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-align-close.spec.ts`: "closes an aligned popup when focus lands on the trigger so it is not obscured". The close reason is `none`. The focus the opening press gives the trigger arrives while the popup is still entering and does not close it; Base UI gets the same from its not yet rendered `open`.

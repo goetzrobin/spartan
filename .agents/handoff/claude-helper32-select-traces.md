@@ -25,6 +25,14 @@ Last fully gated sha: none. No fresh review yet. No deliberate breaks beyond the
 - sel-354, 554, 559, selng-1, nglb-16, ngsel-26, 27, 159. Tests only.
 - The whole select suite passed after the outside press change, except sel-256, whose helper was then fixed and passes.
 
+- sel-125: arrow keys, Home and End pressed in a popup inside a toolbar (a `composite-next` root) no longer reach the
+  toolbar. It was a bug; the fix is the check the dialog and drawer popups already use (`brnCompositeRootReads`).
+- sel-369: a part outside `brnSelect` throws an error that names the part and the fix (`injectBrnSelectStore`). Before, it was
+  Angular's injector error.
+- sel-349, 350 (popup aligned with the trigger). Tests only.
+- Breaks run for these four: key not stopped, hover scrolls, popup never grows, missing root not checked. Each fails its test.
+- All `brn-*` specs of select pass in one run after this (101 files, 771 tests).
+
 ## Open questions for the lead
 
 - Engine: the event `item-press` of the popover does not say how the item was pressed. sel-157, 161, 521 and 581 wait for it.
@@ -33,4 +41,4 @@ Last fully gated sha: none. No fresh review yet. No deliberate breaks beyond the
 
 ## Not run
 
-Full gate, Playwright, ratchet, build, the select suite as a whole.
+Full gate, Playwright, ratchet, build. The transition table did not change with sel-125 to 369 and was not run again.

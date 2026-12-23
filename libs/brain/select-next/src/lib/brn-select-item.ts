@@ -16,8 +16,8 @@ import { type BrnPointerType, brnPointerTypeOf, brnPx } from '@spartan-ng/brain/
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnSelectMeasuredPart } from './brn-select-align-dom';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
+import { injectBrnSelectStore } from './brn-select-parent';
 import type { BrnSelectItemRef } from './brn-select-runner';
-import { BrnSelectStore } from './brn-select-store';
 import type { BrnSelectClick } from './model/brn-select-model';
 
 function pointerTypeOf(event: MouseEvent): BrnPointerType {
@@ -51,7 +51,7 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
 
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	private readonly _select = inject(BrnSelectStore);
+	private readonly _select = injectBrnSelectStore('brnSelectItem');
 	private readonly _popover = inject(BrnPopover);
 
 	protected readonly _disabled = computed(() => this._select.itemDisabled(this));
@@ -159,7 +159,7 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 })
 export class BrnSelectItemText implements OnInit, OnDestroy {
 	public readonly item = brnRequiredSelectItem();
-	private readonly _select = inject(BrnSelectStore);
+	private readonly _select = injectBrnSelectStore('brnSelectItemText');
 	private readonly _part = brnSelectMeasuredPart(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement);
 
 	ngOnInit(): void {

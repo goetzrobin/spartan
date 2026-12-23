@@ -2,7 +2,7 @@ import { Directive, ElementRef, type OnDestroy, type OnInit, computed, inject, i
 import { brnSelectMeasuredPart } from './brn-select-align-dom';
 import { brnSelectValueLabel, brnSelectValueLabels } from './brn-select-labels';
 import { BRN_SELECT_OPTIONS } from './brn-select-options';
-import { BrnSelectStore } from './brn-select-store';
+import { injectBrnSelectStore } from './brn-select-parent';
 
 @Directive({
 	selector: '[brnSelectValueBase]',
@@ -13,7 +13,7 @@ import { BrnSelectStore } from './brn-select-store';
 export class BrnSelectValueBase implements OnInit, OnDestroy {
 	public readonly placeholder = input<string | undefined>(undefined);
 
-	protected readonly _select = inject(BrnSelectStore);
+	protected readonly _select = injectBrnSelectStore('brnSelectValue');
 	private readonly _part = brnSelectMeasuredPart(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement);
 	private readonly _options = inject(BRN_SELECT_OPTIONS);
 
