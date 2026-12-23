@@ -1,4 +1,4 @@
-import type { BrnOrientation, BrnSequenceMove } from '@spartan-ng/brain/core';
+import type { BrnModifierKey, BrnOrientation, BrnSequenceMove } from '@spartan-ng/brain/core';
 import { brnNextIndex } from '@spartan-ng/brain/core/pure';
 import type { BrnSide } from '@spartan-ng/brain/popover-next';
 
@@ -144,6 +144,20 @@ export function brnMenuClosesFrom(
 	rtl: boolean,
 ): boolean {
 	return brnMenuCloses(key, submenu, rtl) && brnMenuMoveAfterClose(key, parent, rtl) === null;
+}
+
+/**
+ * Where a key on the trigger of an open filterable menu goes, as its input should have the focus: a key along the list acts
+ * in the input, typing only moves the focus there, and a key across the list does nothing.
+ */
+export function brnMenuRelayedKey(
+	key: string,
+	modifiers: readonly BrnModifierKey[],
+): 'to-input' | 'typed-there' | 'nowhere' | null {
+	if (key === 'ArrowUp' || key === 'ArrowDown') return 'to-input';
+	if (key === 'ArrowLeft' || key === 'ArrowRight') return 'nowhere';
+	const types = key.length === 1 && key !== ' ' && modifiers.every((modifier) => modifier === 'Shift');
+	return types ? 'typed-there' : null;
 }
 
 export function brnMenuTriggerOpenEdge(key: string, context: BrnMenuTriggerKeyContext): BrnMenuEdge | null {

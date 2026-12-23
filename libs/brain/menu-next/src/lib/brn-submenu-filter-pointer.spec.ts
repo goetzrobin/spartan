@@ -1,8 +1,51 @@
-import type { ComponentFixture } from '@angular/core/testing';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
+import { BrnMenuImports } from '../index';
 import { press } from './brn-menu-filter-testing.test';
-import { find, focused, get, settle, until } from './brn-menu-testing.test';
+import { find, focused, get, pointer, settle, until } from './brn-menu-testing.test';
 import { pointedAt, renderFilterParent, renderPlainParent } from './brn-submenu-filter-testing.test';
+
+/** A filterable menu with another control beside its input, and two filterable submenus. */
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu brnMenuFilterProvider [defaultOpen]="true" [modal]="false">
+			<button brnMenuTrigger>Actions</button>
+			<div brnMenuPopup *brnMenuPortal data-testid="popup">
+				<input brnMenuInput aria-label="Filter actions" size="4" data-testid="input" />
+				<button data-testid="extra">More</button>
+				<div brnMenuList>
+					@for (name of ['first', 'second']; track name) {
+						<div brnSubmenu brnMenuFilterProvider>
+							<div
+								brnSubmenuTrigger
+								[delay]="name === 'first' ? 0 : 50"
+								[closeDelay]="10"
+								[attr.data-testid]="name + '-trigger'"
+							>
+								{{ name }}
+							</div>
+							<div brnMenuPopup *brnMenuPortal [attr.data-testid]="name + '-popup'">
+								<input brnMenuInput aria-label="Filter options" size="4" [attr.data-testid]="name + '-input'" />
+								<div brnMenuList><div brnMenuItem>Option</div></div>
+							</div>
+						</div>
+					}
+				</div>
+			</div>
+		</div>
+	`,
+})
+class SiblingsHost {}
+
+async function renderSiblings(): Promise<ComponentFixture<SiblingsHost>> {
+	const fixture = TestBed.createComponent(SiblingsHost);
+	await settle(fixture);
+	await until(fixture, () => expect(focused()).toBe('input'));
+	return fixture;
+}
 
 async function hoverOver(fixture: ComponentFixture<unknown>, id: string): Promise<void> {
 	await userEvent.hover(get(id));
@@ -97,6 +140,89 @@ describe('the pointer in a filterable menu with submenus', () => {
 			expect(get('share-popup').hasAttribute('data-ending-style')).toBe(true);
 			expect(focused()).toBe('input');
 		});
+	});
+
+	it('moves the focus into the input of a submenu once it is over its popup [menu-326]', async () => {
+		const fixture = await renderFilterParent();
+		await openByHover(fixture, 'folder');
+		await settle(fixture, 50);
+		expect(focused()).toBe('input');
+		pointer('pointermove', get('folder-popup'));
+		await until(fixture, () => expect(focused()).toBe('folder-input'));
+		expect(get('folder-input').hasAttribute('data-highlighted')).toBe(true);
+	});
+
+	it('gives the focus back when it returns from the clicked input to the trigger [menu-322]', async () => {
+		const fixture = await renderFilterParent();
+		await openByHover(fixture, 'folder');
+		await userEvent.click(get('folder-input'));
+		await until(fixture, () => expect(focused()).toBe('folder-input'));
+		await hoverOver(fixture, 'folder-trigger');
+		expect(focused()).toBe('input');
+		expect(get('input').hasAttribute('data-highlighted')).toBe(true);
+		expect(get('folder-input').hasAttribute('data-highlighted')).toBe(false);
+		expect(get('folder-popup').checkVisibility()).toBe(true);
+	});
+
+	it('gives the focus back when a mouse enters the trigger after a tap in the submenu [menu-323]', async () => {
+		const fixture = await renderFilterParent();
+		await openByHover(fixture, 'folder');
+		pointer('pointerdown', get('folder-input'), undefined, null, 'touch');
+		get('folder-input').focus();
+		expect(focused()).toBe('folder-input');
+		pointer('pointerenter', get('folder-trigger'));
+		expect(focused()).toBe('input');
+	});
+
+	it('leaves the focus in the submenu while a finger is on the trigger', async () => {
+		const fixture = await renderFilterParent();
+		await openByHover(fixture, 'folder');
+		get('folder-input').focus();
+		pointer('pointerenter', get('folder-trigger'), undefined, null, 'touch');
+		expect(focused()).toBe('folder-input');
+	});
+
+	it('gives the focus and the highlight back when it returns from a plain submenu [menu-324]', async () => {
+		const fixture = await renderFilterParent();
+		await openByHover(fixture, 'share');
+		await hoverOver(fixture, 'email');
+		await until(fixture, () => expect(focused()).toBe('email'));
+		expect(get('input').hasAttribute('data-highlighted')).toBe(false);
+		await hoverOver(fixture, 'share-trigger');
+		expect(focused()).toBe('input');
+		expect(get('input').hasAttribute('data-highlighted')).toBe(true);
+	});
+
+	it('leaves the focus in the input once a submenu it opened is gone [menu-325]', async () => {
+		const fixture = await renderFilterParent();
+		await openByHover(fixture, 'folder');
+		await hoverOver(fixture, 'folder-input');
+		await until(fixture, () => expect(focused()).toBe('folder-input'));
+		await hoverOver(fixture, 'rename');
+		await until(fixture, () => expect(find('folder-popup')).toBeNull());
+		expect(focused()).toBe('input');
+		expect(get('input').hasAttribute('data-highlighted')).toBe(true);
+	});
+
+	it('takes the focus along between two filterable submenus [menu-327]', async () => {
+		const fixture = await renderSiblings();
+		await openByHover(fixture, 'first');
+		pointer('pointermove', get('first-popup'));
+		await until(fixture, () => expect(focused()).toBe('first-input'));
+		await hoverOver(fixture, 'second-trigger');
+		await until(fixture, () => expect(focused()).toBe('input'));
+		await until(fixture, () => expect(find('second-popup')).not.toBeNull());
+		await settle(fixture, 50);
+		expect(focused()).toBe('input');
+		pointer('pointermove', get('second-popup'));
+		expect(focused()).toBe('second-input');
+	});
+
+	it('leaves the focus on another control in the popup [menu-321]', async () => {
+		await renderSiblings();
+		get('extra').focus();
+		pointer('pointermove', get('popup'));
+		expect(focused()).toBe('extra');
 	});
 
 	it('closes a submenu it opened when a key moves the highlight on', async () => {

@@ -14,6 +14,7 @@ import { brnFocusStaysInside } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_PORTAL_OWNER,
 	type BrnInitialFocus,
+	BrnOverlayTree,
 	BrnPopover,
 	BrnPopoverArrow,
 	BrnPopoverPopupBase,
@@ -24,6 +25,7 @@ import {
 	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
+import { brnMenuPressFocuses } from './brn-menu-dom';
 import { brnMenuComposing, brnMenuControlIn } from './brn-menu-item-dom';
 import { injectBrnMenuLabelledBy } from './brn-menu-label';
 import { BRN_MENU_KEY_RELAY, BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
@@ -53,6 +55,7 @@ const BRN_MENU_FILTER_WITHOUT_INPUT =
 		'[attr.data-instant]': '_instant()',
 		'(keydown)': 'onKeyDown($event)',
 		'(focusin)': 'onFocusIn($event)',
+		'(mousedown)': 'onMouseDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointermove)': 'onPointerMove($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
@@ -66,6 +69,7 @@ export class BrnMenuPopup implements OnDestroy {
 	protected readonly _menu = inject(BrnMenuStore);
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _relay = inject(BRN_MENU_KEY_RELAY, { optional: true });
+	private readonly _tree = inject(BrnOverlayTree);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _rule = injectBrnPopoverInstantRule();
 	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state(), this._rule));
@@ -124,6 +128,12 @@ export class BrnMenuPopup implements OnDestroy {
 		this._menu.send({ type: 'popup-unmounted' });
 	}
 
+	protected onMouseDown(event: MouseEvent): void {
+		if (this._menu.filter === null) return;
+		const takesFocus = brnMenuPressFocuses(event.target);
+		if (takesFocus === this._element || takesFocus === this._list()?.element) event.preventDefault();
+	}
+
 	protected onFocusIn(event: FocusEvent): void {
 		const parent = this._menu.parent;
 		if (parent === null || this._menu.filter !== null || brnFocusStaysInside(this._element, event)) return;
@@ -142,6 +152,8 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
+		if (event.pointerType === 'mouse' && this._focusIsElsewhere())
+			this._menu.send({ type: 'input-focus-asked' }, event);
 		if (event.pointerType === 'touch' || !this._menu.graceActive()) return;
 		if (this._menu.itemAt(event.target) !== null) return;
 		this._menu.send({
@@ -149,6 +161,12 @@ export class BrnMenuPopup implements OnDestroy {
 			point: { x: event.clientX, y: event.clientY },
 			rows: this._menu.items().map((item) => item.element.getBoundingClientRect()),
 		});
+	}
+
+	private _focusIsElsewhere(): boolean {
+		if (this._menu.filter === null || !this._popover.isOpen() || this._menu.disabled()) return false;
+		const focused = this._element.ownerDocument.activeElement;
+		return focused === null || !this._tree.within(this._element, focused);
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {

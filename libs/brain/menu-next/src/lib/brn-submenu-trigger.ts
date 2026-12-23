@@ -31,6 +31,7 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { injectBrnMenuSettings } from './brn-menu-config';
+import { brnMenuPopupHolds } from './brn-menu-dom';
 import { BrnMenuItem } from './brn-menu-item';
 import {
 	BRN_MENU_ITEM_KIND,
@@ -162,10 +163,6 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		this._popover.send({ type: 'trigger-abandoned', trigger, closeDelay: this.closeDelay() });
 	}
 
-	private _inSubmenu(node: EventTarget | null): boolean {
-		return node instanceof Node && this._submenu.content()?.contains(node) === true;
-	}
-
 	public pointerRested(): void {
 		const trigger = this._cell.id();
 		if (trigger === null || !this.openOnHover() || this._item.isDisabled()) return;
@@ -194,6 +191,9 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			},
 			event,
 		);
+		if (this._parent.filter === null || event.pointerType !== 'mouse') return;
+		if (!brnMenuPopupHolds(this._submenu.content(), this._element.ownerDocument.activeElement)) return;
+		this._parent.send({ type: 'submenu-left', item: this._item.ref, reason: 'none' }, event);
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
@@ -214,7 +214,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			{
 				type: 'trigger-pointer-left',
 				item: this._item.ref,
-				toSubmenu: this._inSubmenu(event.relatedTarget),
+				toSubmenu: brnMenuPopupHolds(this._submenu.content(), event.relatedTarget),
 				exit: { x: event.clientX, y: event.clientY },
 				from: this._element.getBoundingClientRect(),
 				to: this._submenu.content()?.getBoundingClientRect() ?? null,

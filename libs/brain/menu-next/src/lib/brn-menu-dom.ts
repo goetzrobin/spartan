@@ -48,6 +48,13 @@ export function brnMenuItemHolding<Item extends BrnMenuEntrySource>(
 	return items.find((item) => item.element.contains(node)) ?? null;
 }
 
+/** The element that would take the focus from a press on this target. */
+export function brnMenuPressFocuses(target: EventTarget | null): Element | null {
+	if (!(target instanceof Element)) return null;
+	const focusable = target instanceof HTMLElement && (target.tabIndex >= 0 || target.hasAttribute('tabindex'));
+	return focusable ? target : brnMenuPressFocuses(target.parentElement);
+}
+
 /** Whether the focus is, or was, in a popup. Outside a shadow root only its host shows where the focus is. */
 export function brnMenuPopupHolds(popup: HTMLElement | null, focus: EventTarget | null): boolean {
 	if (popup === null || !(focus instanceof Node)) return false;

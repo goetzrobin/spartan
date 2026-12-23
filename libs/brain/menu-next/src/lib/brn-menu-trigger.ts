@@ -12,6 +12,7 @@ import {
 	input,
 } from '@angular/core';
 import { type BrnMs, type BrnNativeButtonType, brnMs, brnPx, brnTextDirectionOf } from '@spartan-ng/brain/core';
+import { brnModifiersOf } from '@spartan-ng/brain/core/pure';
 import {
 	BrnOverlayTree,
 	BrnPopoverIds,
@@ -29,7 +30,7 @@ import {
 import type { BrnMenuHandle } from './brn-menu-handle';
 import { BrnMenuStore } from './brn-menu-store';
 import type { BrnMenuPending } from './model/brn-menu-model';
-import { brnMenuTriggerOpenEdge, brnMenuVirtualPress } from './model/brn-menu-navigation';
+import { brnMenuRelayedKey, brnMenuTriggerOpenEdge, brnMenuVirtualPress } from './model/brn-menu-navigation';
 import { brnPointNearBox } from './model/brn-menu-safe-polygon';
 
 const ORPHAN_TRIGGER =
@@ -174,7 +175,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		const menu = this._menu();
-		if (this._disabled() || menu === null) return;
+		if (this._disabled() || menu === null || this._relayed(menu, event)) return;
 		const rtl = brnTextDirectionOf(this._element) === 'rtl';
 		const edge = brnMenuTriggerOpenEdge(event.key, {
 			orientation: menu.filter === null || menu.popover.isOpen() ? menu.orientation() : 'vertical',
@@ -190,6 +191,17 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		if (this._native || (event.key !== 'Enter' && event.key !== ' ')) return;
 		event.preventDefault();
 		this._press('keyboard', 'first', 'activate', event);
+	}
+
+	private _relayed(menu: BrnMenuStore, event: KeyboardEvent): boolean {
+		const input = menu.input();
+		if (input === null || !menu.popover.isOpen()) return false;
+		const relayed = brnMenuRelayedKey(event.key, brnModifiersOf(event));
+		if (relayed === null || event.defaultPrevented) return event.defaultPrevented;
+		if (relayed === 'nowhere') return true;
+		menu.send({ type: 'input-focus-asked' }, event);
+		if (relayed === 'to-input') input.press(event);
+		return true;
 	}
 
 	private _press(input: BrnPressInput, highlight: BrnMenuPending, action: BrnPressAction, cause: Event): void {
