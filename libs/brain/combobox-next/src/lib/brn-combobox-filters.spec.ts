@@ -45,6 +45,7 @@ const users = [
 			<div brnComboboxPopup *brnComboboxPortal>
 				<div brnComboboxList>
 					<div *brnComboboxCollection="let user of users" brnComboboxItem [value]="user.id">{{ user.name }}</div>
+					<div brnComboboxItem value="other">Other</div>
 				</div>
 			</div>
 		</div>
@@ -67,6 +68,9 @@ describe('createItems.test.tsx', () => {
 		await userEvent.type(get('input'), 'ali');
 		await settle(fixture);
 		expect(visibleOptions().map((option) => option.textContent.trim())).toEqual(['Alice']);
+		await userEvent.fill(get('input'), 'bob');
+		await settle(fixture);
+		expect(visibleOptions().map((option) => option.textContent.trim())).toEqual(['Alice', 'Bob', 'Other']);
 		fixture.destroy();
 	});
 });

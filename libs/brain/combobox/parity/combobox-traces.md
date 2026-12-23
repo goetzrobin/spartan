@@ -577,7 +577,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 21. `cbx-189` **passes source items to a custom root filter** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-collection-filter.spec.ts`: "passes source items to a custom root filter [cbx-189]".
 22. `cbx-190` **labels a derived selection when useFilter receives its value** (browser; covered)
-    `libs/brain/combobox-next/src/lib/brn-combobox-filters.spec.ts`: "labels a derived selection when useFilter receives its value [cbx-190]". `selected` is a function here, so the filter reads the value again for every item.
+    `libs/brain/combobox-next/src/lib/brn-combobox-filters.spec.ts`: "labels a derived selection when useFilter receives its value [cbx-190]". `selected` is a function here, which the filter calls whenever it runs.
 23. `cbx-191` **lets a custom root filter match source fields that are neither the value nor the label** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-collection-filter.spec.ts`: "lets a custom root filter match source fields that are neither the value nor the label [cbx-191]".
 24. `cbx-192` **labels a selected value that is not in the collection as itself** (browser; covered)
@@ -1341,7 +1341,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
    Upstream filters with useFilter; ours passes the same startsWith predicate. Proof: fails when the root drops a given `filter` and matches nothing out (matching 'off').
 2. `cbx-492` **resets filtered results after selecting when using a custom search stringifier** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-filter-prop.spec.ts`: "resets filtered results after selecting when using a custom search stringifier [cbx-492]".
-   Ours writes the multilingual `contains` inline: there is no `useFilter` helper yet. Proof: fails when the filter query is the raw input value, so a selected label keeps filtering on reopen.
+   The multilingual `contains` is written inline, as `brnComboboxFilters` came later. Proof: fails when the filter query is the raw input value, so a selected label keeps filtering on reopen.
 3. `cbx-856` **$name** (browser; gap)
 4. `cbx-857` **highlights a newly registered $name option for a controlled selection** (browser; gap)
 

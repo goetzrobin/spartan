@@ -129,17 +129,17 @@
 			"to": "provideBrnComboboxConfig({ filter })",
 			"by": "agent",
 			"note": "The filter gets no collator: its arguments are the item value, the search text and a function that turns an item into its label. With `brnComboboxItems(data, { getValue, getLabel })` the first argument is the source item instead of its value. It is not called for an empty search text. `null` turns filtering off.",
-			"step": "Change `(item, search, collator, itemToString)` to `(item, search, itemToString)`. Create your own `Intl.Collator` where the filter compares with one."
+			"step": "Change `(item, search, collator, itemToString)` to `(item, search, itemToString)`. Where the filter compares with the collator, call a function of `brnComboboxFilters()` instead."
 		},
 		{
 			"id": "config-filter-options",
 			"kind": "property",
 			"lib": "brain",
 			"from": "provideBrnComboboxConfig({ filterOptions })",
-			"to": null,
+			"to": "provideBrnComboboxConfig({ filter })",
 			"by": "agent",
-			"note": "2.0 has no collator options. The built-in filter ignores case and accents and uses the locale of the browser. Unlike 1.x it does not ignore punctuation.",
-			"step": "Remove the key. To ignore punctuation, or for another locale or sensitivity, set `filter` to a function that uses your own `Intl.Collator`."
+			"note": "The options are now arguments of `brnComboboxFilters`, which makes the filter. Without a filter the combobox ignores case, accents and punctuation and uses the locale of the browser, as before.",
+			"step": "Remove the key. Set `filter` to `brnComboboxFilters(options).contains` with the same options, which can have a `locale`."
 		},
 		{
 			"id": "config-item-to-string",
@@ -293,17 +293,17 @@
 			"to": "filter",
 			"by": "agent",
 			"note": "Same input. The filter gets no collator: its arguments are the item value, the search text and a function that turns an item into its label. It is not called for an empty search text. `null` turns filtering off.",
-			"step": "Change `(item, search, collator, itemToString)` to `(item, search, itemToString)`. Create your own `Intl.Collator` where the filter compares with one."
+			"step": "Change `(item, search, collator, itemToString)` to `(item, search, itemToString)`. Where the filter compares with the collator, call a function of `brnComboboxFilters()` instead."
 		},
 		{
 			"id": "input-filter-options",
 			"kind": "input",
 			"lib": "both",
 			"from": "filterOptions",
-			"to": null,
+			"to": "filter",
 			"by": "agent",
-			"note": "2.0 has no collator options. The built-in filter ignores case and accents and uses the locale of the browser. Unlike 1.x it does not ignore punctuation.",
-			"step": "Remove the input. To ignore punctuation, or for another locale or sensitivity, set `[filter]` to a function that uses your own `Intl.Collator`."
+			"note": "The options are now arguments of `brnComboboxFilters`, which makes the filter. Without a filter the combobox ignores case, accents and punctuation and uses the locale of the browser, as before.",
+			"step": "Remove the input. Add a field `readonly filter = brnComboboxFilters(options).contains` with the same options, which can have a `locale`, and bind it with `[filter]=\"filter\"`."
 		},
 		{
 			"id": "input-close-on-select",
@@ -564,7 +564,7 @@
 			"from": "comboboxContainsFilter, comboboxStartsWithFilter, comboboxEndsWithFilter",
 			"to": "brnComboboxFilters",
 			"by": "agent",
-			"note": "`brnComboboxFilters()` makes the three filters `contains`, `startsWith` and `endsWith`. A combobox without a `filter` still finds the text anywhere in the label and ignores case, accents and punctuation. The options of `Intl.Collator` and a `locale` are now arguments of `brnComboboxFilters`, because a filter no longer receives the collator of the combobox.",
+			"note": "`brnComboboxFilters()` makes the three filters `contains`, `startsWith` and `endsWith`. A combobox without a `filter` still finds the text anywhere in the label and ignores case, accents and punctuation. The options of `Intl.Collator` and a `locale` are now arguments of `brnComboboxFilters`, because a filter no longer receives the collator of the combobox. With its option `selected`, `contains` shows every item while the text is the label of the selected value; pass a function that returns the value of this combobox.",
 			"step": "Remove `comboboxContainsFilter` where it was the filter itself. For the other two, add a field `readonly filter = brnComboboxFilters().startsWith` or `.endsWith` and bind it with `[filter]=\"filter\"`. In a function of your own, call `contains(item, search, itemToString)` in place of `comboboxContainsFilter(item, search, collator, itemToString)`. To compare punctuation too, pass `{ ignorePunctuation: false }`."
 		},
 		{

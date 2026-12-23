@@ -21,7 +21,19 @@ Stacked on `claude/helper33-traces`. Read that branch's handoff first; the long 
 - Green: combobox and autocomplete suites, both helm suites, lint and types of brain, helm, cli and app, format, light and ratchet stages.
 - NOT RUN: build, tools and cli tests, stories, the drawer's combobox spec.
 
+## Review
+
+`5ac0ce477`: changes needed, no blocker (full text in `helper33-combobox-reviews.md`). Fixed in the commit after the merge:
+
+- The rows `config-filter-options` and `input-filter-options` name `brnComboboxFilters` and no longer say that punctuation counts.
+- A value outside the collection gets the same label function for the selected value, as in Base UI. The test of cbx-190 now checks the
+  selected label and fails without this.
+- The type of the filter shows `selected` on `itemToString`.
+
+Kept as in Base UI: `selected` is given by the app, next to the value of the model. It has to be the value of that combobox; the row
+`sym-filters` says so. Open, small: autocomplete-next does not export the types of its options again, an app imports them from
+combobox-next.
+
 ## Next
 
-1. Fresh explicit-state review of this branch's own commits.
-2. Merge the traces branch again when it moves (review findings about the tests of the two key options are fixed there).
+1. Run what the gates above name as not run.

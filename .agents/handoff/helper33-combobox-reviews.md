@@ -2415,3 +2415,96 @@ Paths: `M` = `libs/brain/combobox-next/src/lib/model`, `L` = `libs/brain/combobo
 - Real browser or screen-reader behaviour, performance on long lists, and Base UI's source.
 - The test counts claimed in the handoff file.
 - Autocomplete: its two matching migration rows still offer no option. The handoff says so; the commit message does not.
+
+---
+
+# Review of the filter helpers (`5ac0ce477`), 23 December
+
+explicit-state: changes needed
+
+There are no blockers. The filter code is close to Base UI 1.10.0, and no state cell, event or engine wrapper was added. The changes needed are untrue migration text, one label path that differs from Base UI, and one test that does not check its title. All line numbers are at `5ac0ce477`. I ran no tests; the scenarios come from reading the code.
+
+## Findings
+
+**1. should fix: two migration rows now contradict the new default and the new row** (outside the checklist, untrue text)
+
+- **Where:**
+  - `libs/cli/src/generators/healthcheck/migrations/combobox-1x.json:141-142` (`config-filter-options`) and `:305-306` (`filterOptions` input).
+  - The same two rows in `apps/app/src/app/pages/(documentation)/documentation/(ui)/migrating-to-2.data.ts:1459-1460` and `:1623-1624`.
+- **Untrue text:** both rows still say "Unlike 1.x it does not ignore punctuation". Their step says to write your own `Intl.Collator` function "To ignore punctuation, or for another locale or sensitivity". The diff makes the first claim false and the second needless.
+- **Scenario:** an agent migrating `[filterOptions]="{ sensitivity: 'accent' }"` follows this row and hand-writes a collator loop. The `sym-filters` row in the same file says punctuation is ignored and that `brnComboboxFilters` takes these options.
+- **Fix:** name `brnComboboxFilters({ ...filterOptions })` in both rows, with `to` set as in `sym-filters`. The step "Create your own `Intl.Collator`" at json `:132` and `:296` is still valid, but should point to the helper too.
+
+**2. should fix: the selected label is wrong for an item that is not in the collection** (differs from Base UI)
+
+- **Where:** `libs/brain/combobox-next/src/lib/brn-combobox.ts:121` (`test(value, query, ownLabel)`).
+- **Cause:** `ownLabel` has no `.selected`, so `brnComboboxFilters` falls back to `ownLabel(selected())`. That labels the raw value and never looks in the collection. Base UI passes one `filterItemToString` that always carries `.selected` (`AriaCombobox.mjs`, `filterItemToString`).
+- **Scenario:**
+  - The items are `brnComboboxItems(users, { getValue: id, getLabel: name })`, the filter is `brnComboboxFilters({ selected: () => 2 }).contains`, and one extra rendered item has a value that is not in `users`.
+  - The user types "Bob", the selected label. Every collection item shows, but the extra item is hidden, because its selected label resolves to "2".
+  - If `itemToStringLabel` expects an object, it can throw on the id.
+- **Fix:** give both label functions the same `selected`, and add a test with an uncollected item.
+
+**3. should fix: the cbx-190 test does not check the selected label**
+
+- **Where:** `libs/brain/combobox-next/src/lib/brn-combobox-filters.spec.ts:63-71`.
+- **Problem:** the title is "labels a derived selection when useFilter receives its value", but the test types `ali` and expects only Alice.
+- **What passes wrongly:** a `selected` that returns `''` or `'2'` still passes. The test fails only when `.selected` is missing, because `getLabel(2)` then throws on `undefined.trim()`. No other test covers the result of `selected` in `brn-combobox.ts:112-115`, yet the trace is counted as covered.
+- **Fix:** also type `bob` and expect both Alice and Bob.
+
+**4. should fix: stale parity text**
+
+- **Where:** `libs/brain/combobox/parity/combobox-traces.md:1344` (cbx-492).
+- **Problem:** it still says "Ours writes the multilingual `contains` inline: there is no `useFilter` helper yet". This diff adds that helper.
+
+**5. note: `selected` is a second copy of model state, held by the app** (checklist item 1)
+
+- **Where:** `libs/brain/combobox-next/src/lib/brn-combobox-filters.ts:22` and `:49`.
+- **Hidden state:** "which value the filter thinks is selected". The model already has `state.value`. Base UI has the same duplication in `useFilter({ value })`, so this is parity, not a regression.
+- **Scenario:**
+  - `selected` reads a signal that is not the combobox's own value, and it changes while the popup is open.
+  - `BrnComboboxItem.visible` is a `computed`, so the list re-filters. `matching-changed` is sent only when the `filter` or `limit` input changes (`brn-combobox.ts:280-281`), so the highlight is not settled again and can stay on a hidden item.
+  - If `selected` reads a plain field, the `computed` does not notice the change at all.
+- **Trace text:** `combobox-traces.md:580` says the filter "reads the value again for every item". That holds only when the filter runs again.
+- **Explicit form:** pass the model's selected value to the filter through the context. Otherwise document that `selected` must be the combobox's own value.
+
+**6. note: the `itemToString` type hides an unsafe call**
+
+- **Where:** `brn-combobox-filters.ts:4-9` and `:49`.
+- **Problem:** `itemToString` is typed for `Item`, but it is also called with `selected()`, which is `unknown`. `stringifyAsLabel` takes `any`, so the compiler does not object.
+- **Scenario:** `brnComboboxFilters({ selected: () => 2 }).contains(user, 'a', (u) => u.name.trim())` compiles and throws at run time. The same happens when an app wraps the function it was given, `(item) => itemToString(item)`, with `brnComboboxItems`. `BrnComboboxFilter` (`brn-combobox-matching.ts:7`) does not show that `.selected` exists.
+- **Fix:** add the optional `selected` to the filter's parameter type, or document it.
+
+**7. note: public names**
+
+- `brnItemFilters` is exported from combobox-next only so that autocomplete can import it, which gives apps a second name for almost the same helper.
+- `brnAutocompleteFilters` takes `BrnItemFilterOptions` and returns `BrnItemFilters`, but autocomplete-next does not re-export those types. An app that names them must import from combobox-next.
+
+## Checklist
+
+1. Stored state outside the model: no mutable field, container, timer or cache added. `selected` mirrors model state (finding 5).
+2. Re-derived modes: none found.
+3. Untrue events: none found. The diff sends no event.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kind, event type or `default:`. The optional `selected` is on a function type, not a state type.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. `tools/` is unchanged in this commit, with no new `eslint-disable`. `parity/baseline.json` rises from 610 to 614, which is a count of done traces; one of the four, cbx-190, rests on the weak test in finding 3.
+
+## Compared with Base UI and found equal
+
+- The collator defaults and the override order of the options.
+- `contains`, `startsWith` and `endsWith`, including empty and too-long queries.
+- `null` items in the combobox `contains`.
+- The trimmed, same-length comparison with the selected label, also in `brnComboboxTextEquals`.
+- `.selected` for items that are in the collection.
+- The autocomplete using the plain filter without a selection.
+- The missing `multiple` option is recorded in cbx-656. That test matches the upstream one, except that it leaves `selected` out instead of passing `multiple`.
+- The rename to `brnAutocompleteIsFiltering` has no leftover uses.
+
+## Not checked
+
+- I did not run tests, lint, type check, build, `pnpm ratchet` or `pnpm parity`. The handoff file in the commit says that build, tools and cli tests, stories and the drawer's combobox spec were not run either.
+- I did not find the upstream `createItems.test.tsx`, so I judged cbx-190 by its title and the built Base UI code. I did read the upstream `useFilter.test.tsx`.
+- I did not check collation in Firefox or WebKit, only two quick comparisons in Node.
+- I did not check the helm wrappers or the docs pages, beyond a search for "punctuation" and `Intl.Collator`.
+- I read the changed library files and the combobox model's query, list and store code, but not every transition table.

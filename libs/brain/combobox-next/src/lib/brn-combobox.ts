@@ -108,17 +108,17 @@ function matchingOf(
 		};
 	}
 	const ownLabel = (item: unknown) => brnSelectStringLabel(item, itemToStringLabel);
-	const itemLabel = Object.assign((item: unknown) => accessors.getLabel(item), {
-		selected: (value: unknown) => {
-			const source = brnComboboxSourceOf(items, value, equal);
-			return source.found ? accessors.getLabel(source.item) : ownLabel(value);
-		},
-	});
+	const selected = (value: unknown) => {
+		const source = brnComboboxSourceOf(items, value, equal);
+		return source.found ? accessors.getLabel(source.item) : ownLabel(value);
+	};
+	const itemLabel = Object.assign((item: unknown) => accessors.getLabel(item), { selected });
+	const valueLabel = Object.assign((value: unknown) => ownLabel(value), { selected });
 	return {
 		kind: 'value',
 		test: (value, query) => {
 			const source = brnComboboxSourceOf(items, value, equal);
-			return source.found ? test(source.item, query, itemLabel) : test(value, query, ownLabel);
+			return source.found ? test(source.item, query, itemLabel) : test(value, query, valueLabel);
 		},
 	};
 }

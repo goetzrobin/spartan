@@ -1,8 +1,9 @@
 import { BRN_FILTER_COLLATION, brnFilterContains } from '@spartan-ng/brain/core/pure';
 import { type BrnFilterMatching, type BrnFilterResult, brnFilterMatches } from '@spartan-ng/brain/filter-next';
+import type { BrnItemToString } from './brn-combobox-filters';
 import type { BrnComboboxEntry } from './model/brn-combobox-model';
 
-export type BrnComboboxFilter = (itemValue: never, query: string, itemToString: (value: unknown) => string) => boolean;
+export type BrnComboboxFilter = (itemValue: never, query: string, itemToString: BrnItemToString<unknown>) => boolean;
 
 export type BrnComboboxMatching =
 	BrnFilterMatching | { readonly kind: 'value'; readonly test: (value: unknown, query: string) => boolean };
