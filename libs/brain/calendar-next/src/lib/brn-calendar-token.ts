@@ -49,6 +49,7 @@ export interface BrnCalendarOwner<D> {
 	watchTimeZone(changed: (previous: string | undefined) => void): () => void;
 	minSelected(): number | undefined;
 	maxSelected(): number | undefined;
+	excludeDisabled(): boolean;
 	min(): D | undefined;
 	max(): D | undefined;
 	dateDisabled(): BrnCalendarDateDisabled<D> | undefined;

@@ -9,6 +9,7 @@ export interface BrnDatePickerOptions<D> {
 	mode(): BrnDatePickerMode;
 	minSelected(): number | undefined;
 	maxSelected(): number | undefined;
+	excludeDisabled(): boolean;
 	displaySeparator(): string;
 	editSeparator(): string;
 	closeOnSelect(): boolean;

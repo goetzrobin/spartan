@@ -9,6 +9,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
+import { brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -32,6 +33,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
 		'[attr.aria-controls]': '_store.inputInsidePopup() && _popover.isOpen() ? _popover.contentId() : null',
+		'[attr.aria-invalid]': '_invalid() ? "true" : null',
 		'[attr.aria-required]': '_store.inputInsidePopup() && _store.control.required() ? "true" : null',
 		'[attr.aria-readonly]': '_store.inputInsidePopup() && _store.control.readonly() ? "true" : null',
 		'[attr.data-popup-side]': '_store.popupSide()',
@@ -44,6 +46,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'[attr.data-dirty]': '_store.control.dirty() ? "" : null',
 		'[attr.data-valid]': '_store.control.valid() === true ? "" : null',
 		'[attr.data-invalid]': '_store.control.invalid() ? "" : null',
+		'[attr.data-matches-spartan-invalid]': '_store.inputInsidePopup() && _store.control.invalid() ? "true" : null',
 		'[attr.data-filled]': '_store.filled() ? "" : null',
 		'[attr.data-focused]': '_store.control.focused() ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
@@ -58,6 +61,11 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
+	public readonly ariaInvalid = input<boolean | undefined, unknown>(undefined, {
+		alias: 'aria-invalid',
+		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
+	});
+
 	protected readonly _store = inject(BrnComboboxStore);
 	protected readonly _popover = inject(BrnPopover);
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -70,6 +78,9 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	});
 
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
+	protected readonly _invalid = computed(
+		() => this.ariaInvalid() ?? (this._store.control.invalid() && !this._disabled()),
+	);
 	private readonly _ownId = computed(() => {
 		const controlId = this._store.control.controlId();
 		return this.id() ?? (this._store.inputInsidePopup() ? controlId : `${controlId}-trigger`);

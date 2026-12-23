@@ -22,6 +22,7 @@ export class BrnCollapsiblePresence implements BrnCollapsiblePresenceRef, OnChan
 	private readonly _template = inject<TemplateRef<unknown>>(TemplateRef);
 	private readonly _viewContainer = inject(ViewContainerRef);
 	private readonly _changes = inject(ChangeDetectorRef);
+	private readonly _destroyRef = inject(DestroyRef);
 
 	public readonly keepMounted = input<boolean, unknown>(false, {
 		alias: 'brnCollapsiblePresenceKeepMounted',
@@ -29,7 +30,7 @@ export class BrnCollapsiblePresence implements BrnCollapsiblePresenceRef, OnChan
 	});
 
 	constructor() {
-		inject(DestroyRef).onDestroy(() => {
+		this._destroyRef.onDestroy(() => {
 			this._collapsible.send({ type: 'presence-detached', presence: this });
 		});
 	}
@@ -44,6 +45,7 @@ export class BrnCollapsiblePresence implements BrnCollapsiblePresenceRef, OnChan
 	}
 
 	public mount(): void {
+		if (this._destroyRef.destroyed) return;
 		this._viewContainer.createEmbeddedView(this._template);
 		this._changes.markForCheck();
 	}
