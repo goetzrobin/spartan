@@ -1,6 +1,7 @@
 import { visitNotIgnoredFiles } from '@nx/devkit';
 import { migrateSeparatorGenerator } from '../../migrate-separator/generator';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
+import { elementsStyledBy } from '../utils/helm-attribute-elements';
 
 export const brainSeparatorHealthcheck: Healthcheck = {
 	name: 'Brain Separator',
@@ -20,9 +21,9 @@ export const brainSeparatorHealthcheck: Healthcheck = {
 				return;
 			}
 
-			if (contents.includes('<brn-separator')) {
+			if (elementsStyledBy(contents, 'brn-separator', 'hlmSeparator').length > 0) {
 				failure(
-					`${file}: the <brn-separator> component is deprecated. It was replaced by <hlm-separator>. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
+					`${file}: <brn-separator hlmSeparator> is deprecated. It was replaced by <hlm-separator>. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

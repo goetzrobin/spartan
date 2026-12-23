@@ -1,6 +1,12 @@
 import { fireEvent } from '@testing-library/angular';
 import { describe, expect, it } from 'vitest';
-import { type FixtureMessage, settle, setup } from './brn-message-scroller-testing.test';
+import {
+	endTheAutomaticScroll,
+	type FixtureMessage,
+	holdTimers,
+	settle,
+	setup,
+} from './brn-message-scroller-testing.test';
 import { brnMessageScrollerReleasedRoom } from './brn-message-scroller-token';
 
 const THREE: readonly FixtureMessage[] = [
@@ -18,7 +24,8 @@ function spacerOf(view: View): HTMLElement {
 	return spacer;
 }
 
-async function anchoredTurn(): Promise<View> {
+async function openAtTheEnd(): Promise<View> {
+	holdTimers();
 	const view = await setup({
 		autoScroll: true,
 		defaultScrollPosition: 'end',
@@ -26,12 +33,22 @@ async function anchoredTurn(): Promise<View> {
 		messages: THREE,
 	});
 	expect(view.viewport.scrollTop).toBe(140);
+	expect(view.getByTestId('root').hasAttribute('data-autoscrolling')).toBe(true);
+	return view;
+}
 
+async function addTurn(view: View): Promise<void> {
 	view.host.messages.set([...THREE, TURN]);
 	await settle(view);
 	expect(view.viewport.scrollTop).toBe(176);
 	const top = view.getByTestId('item-message-4').getBoundingClientRect().top;
 	expect(top - view.viewport.getBoundingClientRect().top).toBe(64);
+}
+
+async function anchoredTurn(): Promise<View> {
+	const view = await openAtTheEnd();
+	endTheAutomaticScroll(view);
+	await addTurn(view);
 	return view;
 }
 
@@ -81,6 +98,27 @@ describe('BrnMessageScroller released room against the shadcn message scroller',
 		await scrollAway(view, 150);
 
 		await scrollAway(view, 165);
+		expect(spacerOf(view).hidden).toBe(true);
+		expect(view.viewport.scrollTop).toBe(160);
+	});
+
+	it('keeps the room while the opening scroll still counts as automatic, and uses it up on the next scroll after that', async () => {
+		const view = await openAtTheEnd();
+		await addTurn(view);
+		await scrollAway(view, 150);
+		const room = spacerOf(view).offsetHeight;
+		expect(room).toBe(16);
+
+		await scrollAway(view, 165);
+		expect(spacerOf(view).offsetHeight).toBe(room);
+		expect(view.viewport.scrollTop).toBe(165);
+
+		endTheAutomaticScroll(view);
+		await settle(view);
+		expect(spacerOf(view).offsetHeight).toBe(room);
+		expect(view.viewport.scrollTop).toBe(165);
+
+		await scrollAway(view, 168);
 		expect(spacerOf(view).hidden).toBe(true);
 		expect(view.viewport.scrollTop).toBe(160);
 	});

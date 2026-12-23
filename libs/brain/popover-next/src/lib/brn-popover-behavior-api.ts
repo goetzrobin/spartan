@@ -3,6 +3,7 @@ import type { BrnInitialFocus } from './brn-popover-api';
 import type { BrnPopoverInstant, BrnPopoverPositionerInstant } from './model/brn-popover-derived';
 import type { BrnInitialEntry } from './model/brn-popover-entering';
 import type { BrnPopupPress } from './model/brn-popover-interacted';
+import type { BrnNestedHover } from './model/brn-popover-leaving-model';
 import type {
 	BrnBehaviorPlacement,
 	BrnFocusLeaveElsewhere,
@@ -62,6 +63,7 @@ export interface BrnPopoverBehavior {
 	ownerRemoved(): BrnOwnerRemoved;
 	unlistedTriggerPress(): BrnTriggerPress;
 	focusLeaveElsewhere(): BrnFocusLeaveElsewhere;
+	nestedHover(): BrnNestedHover;
 	focusRecovery(): BrnFocusRecovery;
 	hoverOpenFocus(): BrnHoverOpenFocus;
 	pointerReversal(): BrnCloseReaction;

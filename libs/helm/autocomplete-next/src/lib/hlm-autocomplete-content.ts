@@ -2,11 +2,13 @@ import { Directive } from '@angular/core';
 import { BrnAutocompletePopup } from '@spartan-ng/brain/autocomplete-next';
 import { provideBrnPopoverPositionerClass } from '@spartan-ng/brain/popover-next';
 import { classes } from '@spartan-ng/helm/utils';
+import { provideHlmAutocompleteBox } from './hlm-autocomplete-box';
 
 @Directive({
 	selector: '[hlmAutocompleteContent],hlm-autocomplete-content',
 	exportAs: 'hlmAutocompleteContent',
 	providers: [
+		provideHlmAutocompleteBox('popup'),
 		provideBrnPopoverPositionerClass(
 			'z-50 data-anchor-hidden:invisible data-anchor-hidden:transition-none data-anchor-hidden:**:transition-none',
 		),

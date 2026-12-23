@@ -1,0 +1,72 @@
+explicit-state: pass
+
+The seven explicit-state items have no findings. The commit still needs changes before merge: finding 1 fails CI, and finding 2 is a false sentence in the trace note.
+
+Head commit reviewed: `4b163d82c87f93bb56c0bc4fb37349396d4f9799`, diff against `d10362805`. It is one commit with two files: one test and one trace note. The branch still pointed at `d10362805` when I began, so I read the staged change first. The commit's tree is identical to that staged tree.
+
+## Findings
+
+1. **`libs/brain/slider-next/parity/baseline.json:2` (not in the diff): blocker, CI fails. Outside the seven checklist items.**
+   - The new `[sld-48]` tag raises the score from 450 to 451, but the baseline still says 450.
+   - I ran `node tools/parity/parity.mjs slider-next --check` on this content. It reports "slider-next went up from 450 to 451 traces done" and asks for the baseline to be committed.
+   - CI runs `pnpm parity --all --check` (`.github/workflows/ci.yml:90`), which makes the same comparison.
+   - Fix: run `pnpm parity slider-next --update` and commit the file.
+
+2. **`libs/brain/slider-next/parity/slider-next-traces.md:193`: should fix, false statement.**
+   - The note says "Upstream runs it only in WebKit." It does not.
+   - The guard at `packages/react/src/slider/root/SliderRoot.test.tsx:511` is `!/WebKit/.test(window.navigator.userAgent)`, a plain user agent match. Chromium's user agent contains `AppleWebKit/537.36`, and I confirmed that the regex matches in Chromium 159.
+   - The test is therefore not skipped in Chromium. Upstream's CI runs its suite there (`pnpm test:chromium` in `.circleci/config.yml`). The guard skips jsdom and Firefox.
+   - The file's other tests use a separate constant, `isWebKit = platform.engine.webkit` (line 24), which is probably where the confusion came from.
+   - The correct fact makes a stronger case for "covered": the port runs in an engine where upstream runs the same test.
+   - Suggested text: "root. Upstream's guard matches `WebKit` in the user agent, so it runs in Chromium too. Chromium accepts `slider-vertical`, so the assertion can fail there; the test checks that the browser still accepts the value."
+
+3. **`tools/parity/roadmap.json:188` (not in the diff): should fix, stale after this commit.**
+   - The slider entry still says "Open: the WebKit-only appearance trace and the field focus trace that needs a focus scope in the form control."
+   - The parity tool now reports 451 of 451 done, with 0 open, so neither trace is open. The first became stale with this commit. The second was already stale.
+
+4. **`libs/brain/slider-next/src/lib/brn-slider-root.base-ui.spec.ts:245`: note, no change needed.**
+   - `CSS.supports('-webkit-appearance', 'slider-vertical')` is sound. It stops the negative assertion from becoming vacuous if Chromium drops the value.
+   - The cost is that the test will then fail with no defect in the library. That is the right signal, and the trace note explains it.
+   - It proves only that the value parses. In today's Chromium the value also reaches the computed style (see below).
+
+## The questions asked
+
+- **Does the port carry every upstream assertion?** Yes. It has `tagName` `INPUT`, `type` `range`, and computed `webkitAppearance` not `slider-vertical`, all on a vertical slider. It adds the `CSS.supports` check. The title drops "for WebKit browsers", which is accurate for this port.
+- **Can it fail in Chromium, or is it vacuous?** It can fail. I checked in Chromium 159.0.8154.112 with a bare `input type="range"`:
+
+  | Input style | Computed `webkitAppearance` |
+  | --- | --- |
+  | no style | `auto` |
+  | `writing-mode: vertical-lr` | `auto` |
+  | `-webkit-appearance: slider-vertical` | `slider-vertical` |
+  | `appearance: slider-vertical` | `slider-vertical` |
+  | the same value combined with a vertical `writing-mode`, clipping and full size, close to the library's style | `slider-vertical` |
+
+  `CSS.supports` returned `true` for `slider-vertical` with both property names, and `false` for a made-up value.
+- **Is "covered" honest?** Yes, once the baseline is updated. No non-spec source file in the library reads the user agent, the platform or an engine. The input style depends only on orientation and direction (`libs/brain/slider-next/src/lib/brn-slider-thumb-dom.ts:10-25`), and no source file sets `appearance`. The same style is sent to every browser.
+- **Are the trace note's sentences true?** "Upstream runs it only in WebKit" is false (finding 2). These are true: no branch for an engine, Chromium accepts `slider-vertical`, the assertion can fail there, and the test checks that the value is still accepted.
+- **Is the commit message misleading?** No.
+  - The old note did say that a port could not fail, and that was wrong.
+  - The described failure matches what I measured.
+  - "Last open Base UI test" is true for the slider: Base UI is now 227 of 227, with 20 react-only traces outside the total.
+  - The message does not mention the score change, which finding 1 covers.
+
+## Checklist
+
+1. Stored state outside the model: none found. No library source changed.
+2. Re-derived modes: none found.
+3. Untrue events: none found. The test sends no events.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kind or event type.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. No ratchet or a11y baseline, allowlist, lint rule or existing test changed, and no `eslint-disable` was added. The parity baseline in finding 1 is a separate file that was left unchanged, not raised by hand.
+
+## Not checked
+
+- I did not run the new spec, or any vitest, Playwright suite, nx, lint, typecheck, format or build, because a gate was running. The Chromium results come from a bare input, not from the rendered slider component.
+- I did not run `pnpm ratchet --only explicitState --report`. The diff touches no library source.
+- I ran parity for `slider-next` only, not `--all` or the map check.
+- The browser I used is the preinstalled Chromium 159. The repo's Playwright version looks for a newer build that is not installed here, and I did not compare with the version CI uses.
+- I did not test real WebKit or Firefox, so I do not know whether current WebKit still accepts `slider-vertical`. That matters only if a WebKit instance is added to the browser project.
+- I read upstream's CI configuration but did not look at an upstream CI run.
+- I did not run commitlint on the message.

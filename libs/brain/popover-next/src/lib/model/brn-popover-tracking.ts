@@ -54,7 +54,8 @@ function untrackedHovering(mode: HoveringMode): BrnPopoverMode {
 		case 'impatient':
 		case 'held':
 		case 'patient':
-		case 'interacted': {
+		case 'interacted':
+		case 'away': {
 			return mode;
 		}
 	}
@@ -116,6 +117,9 @@ function hoveringTracked(mode: HoveringMode): boolean {
 		case 'interacted': {
 			return false;
 		}
+		case 'away': {
+			return mode.until.kind === 'pointer-moved';
+		}
 	}
 }
 
@@ -136,8 +140,9 @@ export function brnCrossingSettled<M extends Move>(before: BrnPopoverState, move
 }
 
 function awaitsReturn(state: BrnPopoverState): boolean {
-	if (state.kind !== 'open' || state.mode.kind === 'pinned' || state.mode.phase !== 'leaving') return false;
-	return state.mode.returnsTo === 'nested';
+	if (state.kind !== 'open' || state.mode.kind === 'pinned') return false;
+	if (state.mode.phase === 'away') return state.mode.until.kind === 'nested-closed';
+	return state.mode.phase === 'leaving' && state.mode.returnsTo === 'nested';
 }
 
 export function brnReturnSettled<M extends Move>(before: BrnPopoverState, move: M): M {

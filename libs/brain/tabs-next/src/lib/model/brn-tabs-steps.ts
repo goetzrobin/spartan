@@ -40,6 +40,7 @@ import {
 	brnTabsTabChanged,
 	brnTabsTabRemoved,
 } from './brn-tabs-registry';
+import { brnTabsMountDue, brnTabsMountsQueuedFirst } from './brn-tabs-rendering';
 import {
 	brnTabsChosen,
 	brnTabsFirstValue,
@@ -214,6 +215,9 @@ function live<P extends BrnTabsParts>(state: Live<P>, event: BrnTabsEvent<P>): B
 		case 'presence-removed': {
 			return sharedStep(state, brnTabsPresenceRemoved(shared, event.presence));
 		}
+		case 'mount-due': {
+			return draftStep(state, brnTabsMountDue(shared, event.presence));
+		}
 		case 'wait-ended': {
 			return draftStep(state, brnTabsWaitEnded(shared, event.wait));
 		}
@@ -248,7 +252,7 @@ export function nextBrnTabsState<P extends BrnTabsParts>(
 		case 'unbound':
 		case 'resting':
 		case 'asking': {
-			return live(state, event);
+			return brnTabsMountsQueuedFirst(live(state, event));
 		}
 	}
 }

@@ -237,6 +237,15 @@ describe('BrnSliderRoot (Base UI)', () => {
 			expect(byTestId('value')).toHaveAttribute('data-orientation', 'horizontal');
 		});
 
+		it('does not set the orientation via appearance [sld-48]', async () => {
+			await renderSlider((h) => h.orientation.set('vertical'));
+			const slider = thumbInput();
+			expect(slider).toHaveProperty('tagName', 'INPUT');
+			expect(slider).toHaveProperty('type', 'range');
+			expect(CSS.supports('-webkit-appearance', 'slider-vertical')).toBe(true);
+			expect(getComputedStyle(slider).webkitAppearance).not.toBe('slider-vertical');
+		});
+
 		it('should report the right position [sld-49]', async () => {
 			const { host } = await renderSlider((h) => {
 				h.orientation.set('vertical');

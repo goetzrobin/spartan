@@ -33,7 +33,7 @@ export interface BrnDrawerKeyboardRunTarget {
 function brnRunDrawerKeyboardMeasure(
 	command: Extract<
 		BrnDrawerKeyboardCommand<HTMLElement>,
-		{ type: 'read-session' | 'measure-page' | 'measure-alignment' | 'measure-scroll' }
+		{ type: 'read-session' | 'measure-page' | 'measure-viewport' | 'measure-scroller' | 'measure-scroll' }
 	>,
 	target: BrnDrawerKeyboardRunTarget,
 ): void {
@@ -57,10 +57,14 @@ function brnRunDrawerKeyboardMeasure(
 			});
 			return;
 		}
-		case 'measure-alignment': {
+		case 'measure-viewport': {
+			target.send({ type: 'viewport-measured', viewport: brnDrawerKeyboardViewport(view) });
+			return;
+		}
+		case 'measure-scroller': {
 			target.send({
-				type: 'alignment-measured',
-				viewport: brnDrawerKeyboardViewport(view),
+				type: 'scroller-measured',
+				viewport: command.viewport,
 				scroller: brnDrawerKeyboardScroller(command.field, command.root),
 			});
 			return;
@@ -151,7 +155,8 @@ export function brnRunDrawerKeyboardCommand(
 		}
 		case 'read-session':
 		case 'measure-page':
-		case 'measure-alignment':
+		case 'measure-viewport':
+		case 'measure-scroller':
 		case 'measure-scroll': {
 			brnRunDrawerKeyboardMeasure(command, target);
 			return;

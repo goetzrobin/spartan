@@ -36,7 +36,7 @@ export const shared: BrnCollapsibleShared<Panel, Presence, Source> = {
 	announced: PROPOSAL,
 	proposal: { kind: 'none' },
 	panel: { kind: 'attached', panel: PANEL, id: null, hiddenUntilFound: false, others: [] },
-	presence: { kind: 'attached', presence: PRESENCE, keepMounted: false, mounted: true },
+	presence: { kind: 'attached', presence: PRESENCE, keepMounted: false, view: 'created' },
 	natural: { kind: 'unmeasured' },
 };
 
@@ -59,7 +59,8 @@ function proposing(expanded: boolean, origin: 'press' | 'match'): BrnCollapsible
 	};
 }
 
-const UNMOUNTED = { presence: { kind: 'attached', presence: PRESENCE, keepMounted: false, mounted: false } } as const;
+const UNMOUNTED = { presence: { kind: 'attached', presence: PRESENCE, keepMounted: false, view: 'absent' } } as const;
+const QUEUED = { presence: { kind: 'attached', presence: PRESENCE, keepMounted: false, view: 'queued' } } as const;
 
 export const starts = {
 	closed: { ...shared, ...UNMOUNTED, kind: 'closed', motion: 'unknown', reveal: { kind: 'none' } },
@@ -89,12 +90,15 @@ export const starts = {
 		motion: 'transition',
 		reveal: { kind: 'reverting', startingStyle: 'dropped' },
 	},
+	'closed~found+queued': { ...found, ...QUEUED, kind: 'closed', motion: 'unknown', reveal: { kind: 'none' } },
 	opening: { ...shared, kind: 'opening', instant: false },
+	'opening+queued': { ...shared, ...QUEUED, kind: 'opening', instant: false },
 	'opening/instant': { ...shared, kind: 'opening', instant: true },
 	entering: { ...shared, kind: 'entering', extent: MEASURED, held: [HELD] },
 	settling: { ...shared, kind: 'settling', extent: MEASURED, held: [OVERRIDE] },
 	open: { ...shared, kind: 'open', mountAnimation: 'allowed', held: [] },
 	'open/suppressed': { ...shared, kind: 'open', mountAnimation: 'suppressed', held: [] },
+	'open+queued': { ...shared, ...QUEUED, kind: 'open', mountAnimation: 'allowed', held: [] },
 	'open+proposal': { ...proposing(false, 'press'), kind: 'open', mountAnimation: 'allowed', held: [OVERRIDE] },
 	closing: { ...shared, kind: 'closing', extent: { kind: 'auto' }, starting: false },
 	leaving: { ...shared, kind: 'leaving', extent: MEASURED, motion: 'transition', starting: false },
@@ -184,6 +188,8 @@ export const columns = {
 	'presence-input-changed/other': { event: { type: 'presence-input-changed', presence: 's', keepMounted: true } },
 	'presence-detached': { event: { type: 'presence-detached', presence: PRESENCE } },
 	'presence-detached/other': { event: { type: 'presence-detached', presence: 's' } },
+	'mount-due': { event: { type: 'mount-due', presence: PRESENCE } },
+	'mount-due/other': { event: { type: 'mount-due', presence: 's' } },
 	'panel-measured': { event: { type: 'panel-measured', panel: PANEL, change: CHANGE, measurement: measurement({}) } },
 	'panel-measured/animation': {
 		event: { type: 'panel-measured', panel: PANEL, change: CHANGE, measurement: measurement({ motion: 'animation' }) },
@@ -263,7 +269,8 @@ export function rowOf(state: TestState): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const found = state.panel.kind === 'attached' && state.panel.hiddenUntilFound ? '~found' : '';
 	const proposal = state.proposal.kind === 'pending' ? '+proposal' : '';
-	return `${state.kind}${detail(state)}${found}${proposal}`;
+	const queued = state.presence.kind === 'attached' && state.presence.view === 'queued' ? '+queued' : '';
+	return `${state.kind}${detail(state)}${found}${proposal}${queued}`;
 }
 
 function changes(before: TestState, after: TestState): Record<string, unknown> {
