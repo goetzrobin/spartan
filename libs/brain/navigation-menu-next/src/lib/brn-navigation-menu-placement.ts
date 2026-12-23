@@ -1,3 +1,4 @@
+import { brnTabbables } from '@spartan-ng/brain/popover-next';
 import type { BrnNavigationMenuOrientation } from './brn-navigation-menu-config';
 import type { BrnNavigationMenuDirection } from './brn-navigation-menu-refs';
 
@@ -15,6 +16,10 @@ export function brnNavigationMenuLandmark(
 ): BrnNavigationMenuLandmark {
 	if (level === 'nested') return 'none';
 	return element.localName === 'nav' ? 'host-nav' : 'own';
+}
+
+export function brnNavigationMenuTabbables(root: ParentNode): HTMLElement[] {
+	return brnTabbables(root).filter((element) => element.checkVisibility({ visibilityProperty: true }));
 }
 
 export function brnNavigationMenuTowards(

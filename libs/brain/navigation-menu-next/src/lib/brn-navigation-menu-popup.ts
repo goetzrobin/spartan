@@ -16,14 +16,13 @@ import {
 	BrnPopoverArrow,
 	BrnPopoverPopup,
 	BrnPopoverPortal,
-	brnTabbableBeside,
-	brnTabbables,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { brnNavigationMenuContentChanges } from './brn-navigation-menu-content-changes';
 import { injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { BrnNavigationMenuKeptPanel } from './brn-navigation-menu-panel-view';
+import { brnNavigationMenuTabbables } from './brn-navigation-menu-placement';
 import { brnNavigationMenuContentKey, brnNavigationMenuTarget } from './model/brn-navigation-menu-keys';
 
 @Directive({
@@ -163,33 +162,30 @@ export class BrnNavigationMenuViewport {
 	}
 
 	private _tab(event: KeyboardEvent): void {
-		const target = this._menu.tabTarget(this._tabFrom(event), event.shiftKey);
-		if (target === null) {
-			if (this._inline && !event.shiftKey) this._leaveInline(event);
-			return;
-		}
+		if (event.defaultPrevented) return;
+		const target = this._menu.tabTarget(this._tabFrom(event), event.shiftKey) ?? this._triggerAfter(event);
+		if (target === null) return;
 		event.preventDefault();
 		event.stopPropagation();
 		target.focus();
 	}
 
-	private _leaveInline(event: KeyboardEvent): void {
-		const last = brnTabbables(this._element).at(-1);
-		if (this._menu.level !== 'root' || last === undefined || last !== event.target) return;
-		const next = brnTabbableBeside(last, 1, this._element);
-		if (next === null || this._menu.element.contains(next)) return;
-		event.preventDefault();
-		next.focus();
-		this._menu.popover.owner().close();
+	private _triggerAfter(event: KeyboardEvent): HTMLElement | null {
+		if (!this._inline || event.shiftKey || this._menu.panelStops(this._menu.shown()).length > 0) return null;
+		if (brnNavigationMenuTabbables(this._element).at(-1) !== event.target) return null;
+		const list = this._menu.listStops();
+		const owner = list.findIndex((stop) => stop.item === this._menu.active());
+		return owner === -1 ? null : (list.slice(owner + 1).find((stop) => !stop.disabled())?.element ?? null);
 	}
 
 	private _tabFrom(event: KeyboardEvent): EventTarget | null {
 		const last = this._menu.panelStops(this._menu.shown()).at(-1)?.element;
 		if (event.shiftKey || last === undefined || !(event.target instanceof Element)) return event.target;
-		const after = brnTabbables(this._element).filter(
+		const after = brnNavigationMenuTabbables(this._element).filter(
 			(element) => last.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
 		);
-		return after.at(-1) === event.target ? last : event.target;
+		if (after.length === 0) return event.target;
+		return after.at(-1) === event.target ? last : null;
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {

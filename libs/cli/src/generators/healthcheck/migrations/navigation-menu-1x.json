@@ -57,6 +57,15 @@
 			"note": "As in Base UI, where the arrow keys only change which item is open and do not move focus into the content. Tab moves into the panel."
 		},
 		{
+			"id": "inline-stays-open",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "in a menu that shows its content without a popup, a press on the open trigger, Escape, a press elsewhere, the pointer leaving or the focus leaving closes the content",
+			"to": "an open menu without a popup stays open for all of these; it closes through its value or a link",
+			"by": "notice",
+			"note": "As in Base UI, which dismisses only a menu with a popup. To close it on a second press, bind value and set it to null in a click handler of the open trigger."
+		},
+		{
 			"id": "tab-out-keeps-open",
 			"kind": "behaviour",
 			"lib": "both",

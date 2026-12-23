@@ -10,15 +10,10 @@ import {
 	input,
 } from '@angular/core';
 import { type BrnPointerType, type BrnPressInput, brnPointerTypeOf } from '@spartan-ng/brain/core';
-import {
-	BrnPopoverIds,
-	type BrnTriggerId,
-	type BrnTriggerPress,
-	brnTabbables,
-	toBrnTriggerId,
-} from '@spartan-ng/brain/popover-next';
+import { BrnPopoverIds, type BrnTriggerId, type BrnTriggerPress, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { BrnNavigationMenuItem, injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
+import { brnNavigationMenuTabbables } from './brn-navigation-menu-placement';
 import { brnNavigationMenuOpenKey } from './model/brn-navigation-menu-keys';
 
 @Directive({
@@ -149,7 +144,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 			return;
 		}
 		if (state.kind !== 'open') return;
-		if (state.mode.kind === 'hovering') return;
+		if (state.mode.kind === 'hovering' && !this._inline()) return;
 		if (!event.shiftKey) {
 			this._focusOn(this._panelEntry(), event);
 			return;
@@ -160,13 +155,27 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 
 	private _nestedTab(event: KeyboardEvent): void {
 		const into = this._active() && !event.shiftKey;
-		this._focusOn(into ? this._panelEntry() : this._menu.tabTarget(this._element, event.shiftKey), event);
+		const target = into ? this._panelEntry() : this._menu.tabTarget(this._element, event.shiftKey);
+		this._focusOn(target, event);
+		if (target === null && !into && !event.shiftKey) this._passInlinePanel();
+	}
+
+	private _inline(): boolean {
+		return this._menu.popover.parts.positioner() === null;
+	}
+
+	private _passInlinePanel(): void {
+		const area = this._menu.popover.parts.hoverArea();
+		if (area === null || !this._inline() || !this._menu.isOpen()) return;
+		const inside = brnNavigationMenuTabbables(this._menu.element);
+		const next = inside[inside.indexOf(this._element) + 1];
+		if (next !== undefined && area.contains(next)) brnNavigationMenuTabbables(area).at(-1)?.focus();
 	}
 
 	private _panelEntry(): HTMLElement | null {
 		const parts = this._menu.popover.parts;
 		const area = parts.hoverArea();
-		const first = area === null ? null : (brnTabbables(area)[0] ?? parts.content());
+		const first = area === null ? null : (brnNavigationMenuTabbables(area)[0] ?? parts.content());
 		return this._menu.tabTarget(this._element, false) ?? first;
 	}
 
