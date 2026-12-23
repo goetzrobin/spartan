@@ -121,10 +121,11 @@ export class BrnFocusMover {
 			this._owe(command, 'lost');
 			return;
 		}
+		const when = command.when;
 		afterNextRender(
 			{
 				write: () => {
-					switch (command.when) {
+					switch (when) {
 						case 'lost': {
 							if (brnFocusFree(this._activeFocus())) this._focusNow(command);
 							return;
@@ -182,8 +183,10 @@ export class BrnFocusMover {
 	private _owe(command: BrnReturnMove, when: BrnFinalFocusWhen): void {
 		const now = () => this._host.triggerElement(command.trigger);
 		const [trigger, before] = [now(), this._returnTarget()];
-		const beforeOpen = this._focusedBeforeOpen();
-		const elements = command.target === 'trigger' ? () => [now(), trigger, before] : () => [beforeOpen, now(), trigger];
+		const elements =
+			command.target === 'trigger'
+				? () => [now(), trigger, this._returnTarget(), before]
+				: () => [this._focusedBeforeOpen(), now(), trigger];
 		this._oweTo({ kind: 'first-connected', elements }, when, command.ring);
 	}
 

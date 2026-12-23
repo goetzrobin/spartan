@@ -8,6 +8,7 @@ import {
 	type BrnOwedFocusCommand,
 	type BrnOwedFocusEvent,
 	type BrnOwedFocusState,
+	brnOwedFocusFrameEnded,
 	nextBrnOwedFocus,
 } from './model/brn-popover-owed-focus';
 
@@ -26,8 +27,8 @@ export class BrnPopoverOwedFocus {
 	private readonly _time = new BrnTimeExecutor<Extract<BrnTimeCommand<object>, { type: 'after-frame' }>>({
 		destroyRef: inject(DestroyRef),
 		zone: inject(NgZone),
-		finished: ({ token }) => {
-			this._program.send({ type: 'frame-ended', by: token });
+		finished: ({ token, outcome }) => {
+			this._program.send(brnOwedFocusFrameEnded(token, outcome));
 		},
 	});
 	private readonly _program = brnProgram<

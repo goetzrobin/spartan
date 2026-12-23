@@ -1,3 +1,5 @@
+import type { BrnTimeOutcomes } from '@spartan-ng/brain/core';
+
 export interface BrnOwedFocus<Owner, Focus> {
 	readonly by: Owner;
 	readonly focus: Focus;
@@ -10,7 +12,8 @@ export interface BrnOwedFocusState<Owner, Focus> {
 export type BrnOwedFocusEvent<Owner, Focus> =
 	| { readonly type: 'focus-owed'; readonly by: Owner; readonly focus: Focus }
 	| { readonly type: 'focus-withdrawn'; readonly by: Owner }
-	| { readonly type: 'frame-ended'; readonly by: Owner };
+	| { readonly type: 'frame-ended'; readonly by: Owner }
+	| { readonly type: 'frame-refused'; readonly by: Owner };
 
 export type BrnOwedFocusOutsideEvent = never;
 
@@ -23,6 +26,20 @@ export interface BrnOwedFocusStep<Owner, Focus> {
 	readonly state: BrnOwedFocusState<Owner, Focus>;
 	readonly commands: readonly BrnOwedFocusCommand<Owner, Focus>[];
 	readonly result: null;
+}
+
+export function brnOwedFocusFrameEnded<Owner>(
+	by: Owner,
+	outcome: BrnTimeOutcomes['after-frame'],
+): BrnOwedFocusEvent<Owner, never> {
+	switch (outcome) {
+		case 'completed': {
+			return { type: 'frame-ended', by };
+		}
+		case 'refused': {
+			return { type: 'frame-refused', by };
+		}
+	}
 }
 
 export function nextBrnOwedFocus<Owner, Focus>(
@@ -41,7 +58,8 @@ export function nextBrnOwedFocus<Owner, Focus>(
 		case 'focus-withdrawn': {
 			return { state: mine.length === 0 ? state : { owed: others }, commands: cancelled, result: null };
 		}
-		case 'frame-ended': {
+		case 'frame-ended':
+		case 'frame-refused': {
 			const commands = mine.map(({ focus }) => ({ type: 'move-focus', focus }) as const);
 			return { state: mine.length === 0 ? state : { owed: others }, commands, result: null };
 		}
