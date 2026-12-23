@@ -15,6 +15,19 @@ Last fully gated sha: none. No fresh review yet. No deliberate breaks beyond the
   Six tests were red before the change. The select table (3 new columns), the text field specs and the
   questionnaire suite pass.
 
+- Outside press as Base UI: the select closes on the press (`brnSloppyOutsidePress`, new in popover-next) and stays open for
+  elements added while it is open. sel-424, 425, 503, 592 to 594, 596 to 602. Two migration rows. One listing changed:
+  `brn-popover-library-policies.server.spec.ts` names the new policy for the select. The helper `press` of
+  `brn-select-root-value.spec.ts` sends a whole press now, as upstream does; its assertions are the same. In a modal select
+  the page gets the `mouseup` after the press that closed it, but not the click.
+  sel-588 is half done: the engine does not keep a composition pending for 5 ms after its end.
+- openChangeComplete and unmounting by action: sel-172 to 175, 177 to 182, 442, 451 to 456, 458. Tests only, no code change.
+- The whole select suite passed after the outside press change, except sel-256, whose helper was then fixed and passes.
+
+## Open questions for the lead
+
+- sel-176 (React transitions) and sel-450 (React commits): menu, dialog and combobox list them as react-only.
+
 ## Not run
 
 Full gate, Playwright, ratchet, build, the select suite as a whole.

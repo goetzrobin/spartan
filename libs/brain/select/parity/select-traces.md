@@ -492,28 +492,28 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### manual unmount lifecycle
 
-1. `sel-172` **automatically unmounts with an actions ref and completes closing once** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-2. `sel-173` **keeps the popup mounted until the unmount action completes closing** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-3. `sel-174` **clears the opt-out when a controlled reopen interrupts a pending unmount** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-4. `sel-175` **ignores an opt-out on a canceled close** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
+1. `sel-172` **automatically unmounts with an actions ref and completes closing once** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "automatically unmounts with an actions ref and completes closing once". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+2. `sel-173` **keeps the popup mounted until the unmount action completes closing** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "keeps the popup mounted until the unmount action completes closing". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+3. `sel-174` **clears the opt-out when a controlled reopen interrupts a pending unmount** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "clears the opt-out when a controlled reopen interrupts a pending unmount". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+4. `sel-175` **ignores an opt-out on a canceled close** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "ignores an opt-out on a canceled close". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
 5. `sel-176` **keeps the opt-out when a controlled close is applied in a transition** (browser; missing feature)
    No `actionsRef` and no manual unmount.
-6. `sel-177` **closes through the `close` action so `onOpenChange` can opt out** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-7. `sel-178` **ignores `unmount` while the popup is open** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-8. `sel-179` **unmounts when `close` and `unmount` are called in one batch** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-9. `sel-180` **still unmounts on a later close after `unmount` was called while open** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-10. `sel-181` **still unmounts on a later close after `unmount` and a reopen in one batch** (browser; missing feature)
-    No `actionsRef` and no manual unmount.
-11. `sel-182` **completes closing once when `unmount` is called twice in one batch** (browser; missing feature)
-    No `actionsRef` and no manual unmount.
+6. `sel-177` **closes through the `close` action so `onOpenChange` can opt out** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "closes through the `close` action so `openChangeDetails` can opt out". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+7. `sel-178` **ignores `unmount` while the popup is open** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "ignores `unmount` while the popup is open". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+8. `sel-179` **unmounts when `close` and `unmount` are called in one batch** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "unmounts when `close` and `unmount` are called in one batch". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+9. `sel-180` **still unmounts on a later close after `unmount` was called while open** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "still unmounts on a later close after `unmount` was called while open". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+10. `sel-181` **still unmounts on a later close after `unmount` and a reopen in one batch** (browser; covered)
+    rewrite brn-select-unmount.spec.ts: "still unmounts on a later close after `unmount` and a reopen in one batch". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+11. `sel-182` **completes closing once when `unmount` is called twice in one batch** (browser; covered)
+    rewrite brn-select-unmount.spec.ts: "completes closing once when `unmount` is called twice in one batch". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
 
 ### server-side rendering
 
@@ -1202,8 +1202,8 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
     Not applicable: the suite runs this only for a hover trigger; the select opens on a click.
 11. `sel-441` **closes normally after a canceled close that asked to keep the popup mounted** (browser; covered)
     rewrite brn-select-open-change.spec.ts: "closes normally after a canceled close that asked to keep the popup mounted". Fails with `cancel()` made a no-op.
-12. `sel-442` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; missing feature)
-    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+12. `sel-442` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; covered)
+    rewrite brn-select-open-complete.spec.ts: "keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name".
 
 ### trigger DOM node
 
@@ -1230,25 +1230,25 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 
 ### prop: onOpenChangeComplete
 
-1. `sel-451` **is not called on mount when closed** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-2. `sel-452` **is called on open when there is no enter animation** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-3. `sel-453` **is called on close when there is no exit animation** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-4. `sel-454` **is not called on close when onOpenChange prevents unmounting after an await** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-5. `sel-455` **is called on open once the enter animation finishes** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-6. `sel-456` **is called on close once the exit animation finishes** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+1. `sel-451` **is not called on mount when closed** (browser; covered)
+   rewrite brn-select-open-complete.spec.ts: "is not called on mount when closed".
+2. `sel-452` **is called on open when there is no enter animation** (browser; covered)
+   rewrite brn-select-open-complete.spec.ts: "is called on open when there is no enter animation".
+3. `sel-453` **is called on close when there is no exit animation** (browser; covered)
+   rewrite brn-select-open-complete.spec.ts: "is called on close when there is no exit animation". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+4. `sel-454` **is not called on close when onOpenChange prevents unmounting after an await** (browser; covered)
+   rewrite brn-select-open-complete.spec.ts: "is not called on close when openChangeDetails prevents unmounting after an await".
+5. `sel-455` **is called on open once the enter animation finishes** (browser; covered)
+   rewrite brn-select-open-complete.spec.ts: "is called on open once the enter animation finishes".
+6. `sel-456` **is called on close once the exit animation finishes** (browser; covered)
+   rewrite brn-select-open-complete.spec.ts: "is called on close once the exit animation finishes". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
 
 ### animations
 
 1. `sel-457` **removes the popup when there is no exit animation defined** (browser; covered)
    rewrite brn-select-touch-tap.spec.ts: "removes the popup when there is no exit animation defined". Fails with the positioner always shown (`display: grid`).
-2. `sel-458` **hides the kept-mounted popup once the exit animation finishes** (browser; missing feature)
-   No `keepMounted`: the content is destroyed when it closes.
+2. `sel-458` **hides the kept-mounted popup once the exit animation finishes** (browser; covered)
+   rewrite brn-select-open-complete.spec.ts: "hides the kept-mounted popup once the exit animation finishes".
 
 ### touch
 
@@ -1560,7 +1560,7 @@ Called from SelectRoot.test.tsx since v1.10.0 (#6488), with the popupConformance
 4. `sel-592` **$name on a press on $on of a scrolling outside element** (browser; covered)
    rewrite brn-select-dismiss-press.spec.ts: "closes $closes on a press on $on of a scrolling outside element". Fails when the scrollbar counts as outside content.
 5. `sel-593` **closes on a press on $name when rendered in a shadow root** (browser; covered)
-   rewrite brn-select-dismiss-press.spec.ts: "closes on a press on %s when rendered in a shadow root". Fails when the tree does not listen across the shadow root.
+   rewrite brn-select-dismiss-press.spec.ts: "closes on a press on %s when rendered in a shadow root". Fails when outside presses do not close. It does not need the listeners on the shadow root: the document hears a composed press.
 6. `sel-594` **registers its document touch listeners as passive** (browser; covered)
    rewrite brn-select-dismiss-press.spec.ts: "registers its document touch listeners as passive". Fails with the touch listeners registered non-passive.
 7. `sel-595` **does not cancel the default action of an outside touchmove** (browser; covered)
