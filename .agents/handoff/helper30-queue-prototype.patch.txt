@@ -1,0 +1,279 @@
+diff --git a/libs/brain/core/src/helpers/brn-program.ts b/libs/brain/core/src/helpers/brn-program.ts
+index a3e5cc3b9..ecaac563f 100644
+--- a/libs/brain/core/src/helpers/brn-program.ts
++++ b/libs/brain/core/src/helpers/brn-program.ts
+@@ -60,11 +60,13 @@ export function brnProgram<State, Event, Command, Result>(
+ 		}
+ 	};
+ 	const stepQueued = (errors: unknown[]): void => {
++		let rounds = 0; const g: any = globalThis;
+ 		for (let queued = queue[0]; queued !== undefined && !untracked(cell).disposed; queued = queue[0]) {
+-			const next = attempt(queued, errors);
++			const next = attempt(queued, errors); rounds++;
+ 			if (next.kind === 'failed') errors.push(next.error);
+ 			queue.shift();
+ 		}
++		if (rounds > 0 && rounds > (g.__rmax ?? 0)) { g.__rmax = rounds; console.info('RR|' + rounds + '|' + (g.expect?.getState?.().currentTestName ?? '')); }
+ 	};
+ 	return {
+ 		state: computed(() => cell().state),
+diff --git a/libs/brain/popover-next/src/lib/brn-popover-close-on-init.spec.ts b/libs/brain/popover-next/src/lib/brn-popover-close-on-init.spec.ts
+new file mode 100644
+index 000000000..25671a517
+--- /dev/null
++++ b/libs/brain/popover-next/src/lib/brn-popover-close-on-init.spec.ts
+@@ -0,0 +1,122 @@
++import { ChangeDetectionStrategy, Component, Directive, type OnInit, inject, input, signal, viewChild } from '@angular/core';
++import { type ComponentFixture, TestBed } from '@angular/core/testing';
++import { BrnPopover, BrnPopoverImports } from '../index';
++import { clickMouse, find, get, pressEscape, settle, until } from './brn-popover-dismiss-testing.test';
++import { brnChangeDetectionModes } from './brn-popover-test-modes';
++
++@Directive({ selector: '[closesOnInit]' })
++class ClosesOnInit implements OnInit {
++	private readonly _popover = inject(BrnPopover);
++	public ngOnInit(): void {
++		this._popover.api.close();
++	}
++}
++
++@Directive({ selector: '[opensOnInit]' })
++class OpensOnInit implements OnInit {
++	public readonly opensOnInit = input.required<BrnPopover>();
++	public ngOnInit(): void {
++		this.opensOnInit().api.open();
++	}
++}
++
++@Component({
++	imports: [BrnPopoverImports, ClosesOnInit],
++	changeDetection: ChangeDetectionStrategy.OnPush,
++	template: `
++		<div brnPopover #outer="brnPopover">
++			<div brnPopoverPopup *brnPopoverPortal data-testid="outer">
++				Outer
++				<div brnPopover #inner="brnPopover" [modal]="modal()">
++					<div brnPopoverPopup *brnPopoverPortal data-testid="inner"><span closesOnInit>Inner</span></div>
++				</div>
++			</div>
++		</div>
++		<div data-testid="outside">Outside</div>
++	`,
++})
++class ClosingHost {
++	public readonly modal = signal(false);
++	public readonly outer = viewChild.required<BrnPopover>('outer');
++	public readonly inner = viewChild<BrnPopover>('inner');
++}
++
++@Component({
++	imports: [BrnPopoverImports, OpensOnInit],
++	changeDetection: ChangeDetectionStrategy.OnPush,
++	template: `
++		<div brnPopover #second="brnPopover">
++			<div brnPopoverPopup *brnPopoverPortal data-testid="second">Second</div>
++		</div>
++		<div brnPopover #first="brnPopover">
++			<div brnPopoverPopup *brnPopoverPortal data-testid="first"><span [opensOnInit]="second">First</span></div>
++		</div>
++	`,
++})
++class OpeningHost {
++	public readonly first = viewChild.required<BrnPopover>('first');
++	public readonly second = viewChild.required<BrnPopover>('second');
++}
++
++describe.each(brnChangeDetectionModes)('events sent while a popover opens (%s)', (_mode, providers) => {
++	beforeEach(() => {
++		TestBed.configureTestingModule({ providers });
++	});
++
++	async function openOuterThenInner(modal: boolean): Promise<ComponentFixture<ClosingHost>> {
++		const fixture = TestBed.createComponent(ClosingHost);
++		fixture.componentInstance.modal.set(modal);
++		await settle(fixture);
++		fixture.componentInstance.outer().api.open();
++		await until(fixture, () => find('outer') !== null && fixture.componentInstance.inner()?.modal() === modal);
++		fixture.componentInstance.inner()?.api.open();
++		await settle(fixture);
++		expect(fixture.componentInstance.inner()?.isOpen()).toBe(false);
++		expect(fixture.componentInstance.outer().isOpen()).toBe(true);
++		return fixture;
++	}
++
++	it('gives Escape to the popover below a modal one whose content closed it in ngOnInit', async () => {
++		const fixture = await openOuterThenInner(true);
++		pressEscape();
++		expect(fixture.componentInstance.outer().isOpen()).toBe(false);
++		fixture.destroy();
++	});
++
++	it('leaves the page free after the content of a modal popover closed it in ngOnInit', async () => {
++		const overflow = () => [document.documentElement, document.body].map((node) => node.style.overflowY);
++		const before = overflow();
++		const fixture = await openOuterThenInner(true);
++		expect({
++			inert: document.querySelectorAll('[inert]').length,
++			backdrops: document.querySelectorAll('[data-brn-popover-backdrop]').length,
++			overflow: overflow(),
++		}).toEqual({ inert: 0, backdrops: 0, overflow: before });
++		fixture.destroy();
++	});
++
++	it('gives Escape to the popover below one that is not modal and closed in ngOnInit', async () => {
++		const fixture = await openOuterThenInner(false);
++		pressEscape();
++		expect(fixture.componentInstance.outer().isOpen()).toBe(false);
++		fixture.destroy();
++	});
++
++	it('gives an outside press to the popover below one that is not modal and closed in ngOnInit', async () => {
++		const fixture = await openOuterThenInner(false);
++		clickMouse(get('outside'));
++		expect(fixture.componentInstance.outer().isOpen()).toBe(false);
++		fixture.destroy();
++	});
++
++	it('records which popover Escape closes first when the content of one opens another in ngOnInit', async () => {
++		const fixture = TestBed.createComponent(OpeningHost);
++		await settle(fixture);
++		const { first, second } = fixture.componentInstance;
++		first().api.open();
++		await until(fixture, () => find('first') !== null && find('second') !== null);
++		pressEscape();
++		expect([first().isOpen(), second().isOpen()]).toEqual([true, false]);
++		fixture.destroy();
++	});
++});
+diff --git a/libs/brain/popover-next/src/lib/brn-popover-focus-mover.ts b/libs/brain/popover-next/src/lib/brn-popover-focus-mover.ts
+index b3d179fcf..6eb0a4559 100644
+--- a/libs/brain/popover-next/src/lib/brn-popover-focus-mover.ts
++++ b/libs/brain/popover-next/src/lib/brn-popover-focus-mover.ts
+@@ -1,4 +1,4 @@
+-import { afterNextRender, DestroyRef, type Injector, NgZone, untracked } from '@angular/core';
++import { afterNextRender, type AfterRenderRef, DestroyRef, type Injector, NgZone, untracked } from '@angular/core';
+ import { brnProgram, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
+ import { type BrnActiveFocus, brnActiveFocus, brnDeepActiveElement, brnFocusFree } from './brn-popover-active-focus';
+ import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
+@@ -41,6 +41,7 @@ export class BrnFocusMover {
+ 	);
+ 
+ 	private readonly _frames: BrnTimeExecutor<BrnFocusFrame>;
++	private readonly _renders = new Set<AfterRenderRef>();
+ 
+ 	constructor(private readonly _host: BrnFocusHost) {
+ 		this._frames = new BrnTimeExecutor<BrnFocusFrame>({
+@@ -75,6 +76,8 @@ export class BrnFocusMover {
+ 
+ 	public cancelFrames(): void {
+ 		this._frames.cancelAll();
++		for (const render of this._renders) render.destroy();
++		this._renders.clear();
+ 	}
+ 
+ 	public beforeOpen(): HTMLElement | null {
+@@ -103,9 +106,10 @@ export class BrnFocusMover {
+ 			this._frames.run({ type: 'after-frame', token: command });
+ 			return;
+ 		}
+-		afterNextRender(
++		const render = afterNextRender(
+ 			{
+ 				write: () => {
++					this._renders.delete(render);
+ 					switch (when) {
+ 						case 'lost': {
+ 							if (brnFocusFree(this._activeFocus())) this._focusNow(command);
+@@ -120,6 +124,7 @@ export class BrnFocusMover {
+ 			},
+ 			{ injector: this._host.injector },
+ 		);
++		this._renders.add(render);
+ 	}
+ 
+ 	moveToControl(control: BrnFocusable): void {
+diff --git a/libs/brain/popover-next/src/lib/brn-popover-work.ts b/libs/brain/popover-next/src/lib/brn-popover-work.ts
+new file mode 100644
+index 000000000..8a499ae28
+--- /dev/null
++++ b/libs/brain/popover-next/src/lib/brn-popover-work.ts
+@@ -0,0 +1,19 @@
++import { Injectable } from '@angular/core';
++import { brnProgram } from '@spartan-ng/brain/core';
++
++export type BrnPopoverJob = () => void;
++
++@Injectable({ providedIn: 'root' })
++export class BrnPopoverWork {
++	private readonly _program = brnProgram<null, readonly BrnPopoverJob[], BrnPopoverJob, null>({
++		initial: null,
++		update: (state, jobs) => ({ state, commands: jobs, result: null }),
++		run: (job) => {
++			job();
++		},
++	});
++
++	public run(jobs: readonly BrnPopoverJob[]): void {
++		this._program.send(jobs);
++	}
++}
+diff --git a/libs/brain/popover-next/src/lib/brn-popover.ts b/libs/brain/popover-next/src/lib/brn-popover.ts
+index d811765a7..fad83965a 100644
+--- a/libs/brain/popover-next/src/lib/brn-popover.ts
++++ b/libs/brain/popover-next/src/lib/brn-popover.ts
+@@ -48,6 +48,7 @@ import { BrnPopoverRegistry } from './brn-popover-registry';
+ import { BrnPopoverRelations } from './brn-popover-relations';
+ import { BrnPopoverReports } from './brn-popover-report';
+ import { BrnPopoverRunner } from './brn-popover-runner';
++import { type BrnPopoverJob, BrnPopoverWork } from './brn-popover-work';
+ import { brnDefaultContext } from './model/brn-popover-context';
+ import { type BrnPopoverDecision, brnDecisionBubbles, brnTakeDecision } from './model/brn-popover-decision';
+ import {
+@@ -118,6 +119,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
+ 
+ 	private readonly _injector = inject(Injector);
+ 	private readonly _zone = inject(NgZone);
++	private readonly _work = new BrnPopoverWork();
+ 	private readonly _config = injectBrnPopoverConfig();
+ 	private readonly _reporter = injectBrnPopoverReporter();
+ 	private readonly _overrides = signal<readonly BrnPopoverOverride[]>([]);
+@@ -242,8 +244,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
+ 	ngOnDestroy(): void {
+ 		this._relations.unlink();
+ 		this.send({ type: 'destroyed' });
+-		this._runner.destroy();
+-		this.hover.stop();
++		this._work.run([() => this._runner.destroy(), () => this.hover.stop()]);
+ 	}
+ 
+ 	send(event: BrnPopoverEvent, cause: Event | null = null): BrnPopoverDecision {
+@@ -253,23 +254,25 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
+ 		const decision = brnStepDecided(this.openChangeDetails, step, cause, (close) => {
+ 			this.send({ type: 'hold', close });
+ 		});
++		const jobs: BrnPopoverJob[] = [];
+ 		brnTakeDecision(decision, {
+ 			take: (state, commands) => {
+ 				this._state.set(state);
+ 				this._reporter.report(this.element, event, before, state, decision);
+-				this._runner.run(commands);
++				jobs.push(...commands.map((command) => () => this._runner.run([command])));
+ 			},
+ 			keep: () => {
+ 				this._reporter.report(this.element, event, before, before, decision);
+ 			},
+ 			emit: (open) => {
+-				this.openChange.emit(open);
++				jobs.push(() => this.openChange.emit(open));
+ 			},
+ 			settle: (state) => {
+-				this._animations.watch(before, state);
++				jobs.push(() => this._animations.watch(before, state));
+ 			},
+ 		});
+-		for (const bubble of brnDecisionBubbles(decision)) this.nesting.run(bubble);
++		jobs.push(...brnDecisionBubbles(decision).map((bubble) => () => this.nesting.run(bubble)));
++		this._work.run(jobs);
+ 		return decision;
+ 	}
+ 
