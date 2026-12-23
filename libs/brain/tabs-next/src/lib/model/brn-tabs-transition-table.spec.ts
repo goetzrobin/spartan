@@ -107,6 +107,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'unbound | {} | []',
 		'mount-due/lazy': 'unbound | {} | []',
 		'mount-due/unknown': 'unbound | {} | []',
+		'unmount-due': 'unbound | {} | []',
+		'unmount-due/lazy': 'unbound | {} | []',
+		'unmount-due/unknown': 'unbound | {} | []',
 		'wait-ended/frame': 'unbound | {} | []',
 		'wait-ended/paint': 'unbound | {} | []',
 		'wait-ended/animations': 'unbound | {} | []',
@@ -210,6 +213,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'unbound | {} | []',
 		'mount-due/lazy': 'unbound | {} | []',
 		'mount-due/unknown': 'unbound | {} | []',
+		'unmount-due': 'unbound | {} | []',
+		'unmount-due/lazy': 'unbound | {} | []',
+		'unmount-due/unknown': 'unbound | {} | []',
 		'wait-ended/frame': 'unbound | {} | []',
 		'wait-ended/paint': 'unbound | {} | []',
 		'wait-ended/animations': 'unbound | {} | []',
@@ -315,6 +321,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'unbound | {} | []',
 		'mount-due/lazy': 'unbound | {} | []',
 		'mount-due/unknown': 'unbound | {} | []',
+		'unmount-due': 'unbound | {} | []',
+		'unmount-due/lazy': 'unbound | {} | []',
+		'unmount-due/unknown': 'unbound | {} | []',
 		'wait-ended/frame': 'unbound | {} | []',
 		'wait-ended/paint': 'unbound | {} | []',
 		'wait-ended/animations': 'unbound | {} | []',
@@ -440,6 +449,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -566,6 +578,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -692,6 +707,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -817,6 +835,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -940,6 +961,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -1066,6 +1090,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -1191,6 +1218,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -1321,6 +1351,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -1446,6 +1479,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -1570,6 +1606,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -1695,6 +1734,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -1818,6 +1860,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -1943,6 +1988,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -2066,6 +2114,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -2196,6 +2247,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -2322,6 +2376,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -2448,6 +2505,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due/lazy':
 			'resting | {"presences":[{"policy":"always","presence":"presence-c","value":"c","slot":{"kind":"starting","since":1,"painted":false},"view":"created"},{"policy":"once-selected","presence":"lazy-c","panel":"panel-c","view":"created"},{"policy":"once-selected","presence":"lazy-b","panel":"panel-b","view":"absent"}]} | [{"type":"mount-presence","presence":"lazy-c"}]',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -2574,6 +2634,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"starting","since":1,"painted":false},"view":"created"}]} | [{"type":"mount-presence","presence":"presence-c"}]',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -2589,6 +2652,135 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'indicator-measured': 'resting | {} | []',
 		'indicator-measured/same': 'resting | {} | []',
 		'indicator-measured/none': 'resting | {} | []',
+		'indicator-measured/stale': 'resting | {} | []',
+		'indicator-measured/other-list': 'resting | {} | []',
+		destroyed: 'destroyed | {} | []',
+	},
+	'resting/removing': {
+		'inputs-bound': 'resting | {} | []',
+		'value-input-changed/c':
+			'resting | {"value":"c","control":"controlled","direction":"right","panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"ending","since":1}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}}],"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"starting","since":1,"painted":false},"view":"created"}],"change":1} | [{"type":"mark-active","tab":"tab-a","active":false},{"type":"mark-active","tab":"tab-c","active":true},{"type":"reveal-tab","tab":"tab-c","list":"list"},{"type":"await-frame","wait":{"kind":"starting-paint","change":1,"owner":{"kind":"presence","presence":"presence-c"}}},{"type":"await-animations","wait":{"kind":"ending-animations","change":1,"owner":{"kind":"panel","panel":"panel-a"}},"panel":"panel-a"},{"type":"measure-indicator","tab":"tab-c","list":"list"}]',
+		'value-input-changed/unknown':
+			'resting | {"value":"z","control":"controlled","direction":"right","basis":{"kind":"awaiting-tab","from":"a"},"panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"ending","since":1}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}}],"box":null,"change":1} | [{"type":"mark-active","tab":"tab-a","active":false},{"type":"await-animations","wait":{"kind":"ending-animations","change":1,"owner":{"kind":"panel","panel":"panel-a"}},"panel":"panel-a"}]',
+		'value-input-changed/origin': 'resting | {"control":"controlled"} | []',
+		'value-input-changed/null':
+			'resting | {"value":null,"control":"controlled","panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"ending","since":1}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}}],"box":null,"change":1} | [{"type":"mark-active","tab":"tab-a","active":false},{"type":"await-animations","wait":{"kind":"ending-animations","change":1,"owner":{"kind":"panel","panel":"panel-a"}},"panel":"panel-a"}]',
+		'value-input-unbound': 'resting | {} | []',
+		'default-value-input-changed/c': 'resting | {} | [{"type":"warn-default-value-changed"}]',
+		'default-value-input-changed/null': 'resting | {} | [{"type":"warn-default-value-changed"}]',
+		'default-value-input-unbound': 'resting | {} | [{"type":"warn-default-value-changed"}]',
+		'orientation-input-changed': 'resting | {"orientation":"vertical"} | []',
+		'activate-on-focus-input-changed/true': 'resting | {} | []',
+		'activate-on-focus-input-changed/false': 'resting | {"activateOnFocus":false} | []',
+		'list-added':
+			'resting | {"activateOnFocus":false,"list":"other-list"} | [{"type":"measure-indicator","tab":"tab-a","list":"other-list"}]',
+		'list-removed': 'resting | {"activateOnFocus":false,"list":null,"box":null} | []',
+		'list-removed/other': 'resting | {} | []',
+		'tab-added':
+			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-d","value":"d","disabled":false,"id":"id-d"}],"settled":false} | [{"type":"settle-after-render"}]',
+		'tab-added/awaited':
+			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-z","value":"z","disabled":false,"id":"id-z"}],"settled":false} | [{"type":"settle-after-render"}]',
+		'tab-added/selected':
+			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-a2","value":"a","disabled":false,"id":"id-a2"}],"settled":false} | [{"type":"mark-active","tab":"tab-a2","active":true},{"type":"reveal-tab","tab":"tab-a2","list":"list"},{"type":"settle-after-render"}]',
+		'tab-input-changed/disabled':
+			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":true,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"}],"settled":false} | [{"type":"mark-active","tab":"tab-a","active":false},{"type":"settle-after-render"}]',
+		'tab-input-changed/enabled':
+			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":false,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"}],"settled":false} | [{"type":"settle-after-render"}]',
+		'tab-added/selected-disabled':
+			'resting | {"tabs":[{"tab":"tab-a","value":"a","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"},{"tab":"tab-a2","value":"a","disabled":true,"id":"id-a2"}],"settled":false} | [{"type":"settle-after-render"}]',
+		'tab-input-changed/value':
+			'resting | {"tabs":[{"tab":"tab-a","value":"x","disabled":false,"id":"id-a"},{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"}],"settled":false} | [{"type":"mark-active","tab":"tab-a","active":false},{"type":"settle-after-render"}]',
+		'tab-removed':
+			'resting | {"tabs":[{"tab":"tab-b","value":"b","disabled":true,"id":"id-b"},{"tab":"tab-c","value":"c","disabled":false,"id":"id-c"}],"settled":false} | [{"type":"settle-after-render"}]',
+		'tab-removed/unknown': 'resting | {} | []',
+		'parts-moved': 'resting | {"settled":false} | [{"type":"settle-after-render"}]',
+		'parts-settled':
+			'resting | {"panels":[{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}},{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"open"}}}]} | [{"type":"measure-indicator","tab":"tab-a","list":"list"}]',
+		'tab-pointer-down':
+			'resting | {"press":{"kind":"primary-down","tab":"tab-c"},"presses":1} | [{"type":"watch-pointer-end","press":1}]',
+		'tab-pointer-down/other':
+			'resting | {"press":{"kind":"primary-down","tab":"tab-a"},"presses":1} | [{"type":"watch-pointer-end","press":1}]',
+		'tab-pointer-down/secondary':
+			'resting | {"press":{"kind":"secondary-down","tab":"tab-c"},"presses":1} | [{"type":"watch-pointer-end","press":1}]',
+		'pointer-ended': 'resting | {} | []',
+		'pointer-ended/stale': 'resting | {} | []',
+		'tab-focused':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"focus"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"focus"}]',
+		'tab-focused/disabled': 'resting | {} | []',
+		'tab-focused/selected': 'resting | {} | []',
+		'tab-pressed':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
+		'tab-pressed/key':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"announce-key-activation","list":"list","index":2},{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/key-modified':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"key"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"key"}]',
+		'tab-pressed/key-disabled': 'resting | {} | []',
+		'tab-pressed/key-selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
+		'tab-pressed/script':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":"tab-c","direction":"right","source":"click"}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":"click"}]',
+		'tab-pressed/disabled': 'resting | {} | []',
+		'tab-pressed/selected': 'resting | {} | [{"type":"emit-activated","value":"a"}]',
+		'program-select':
+			'asking | {"asks":1,"proposal":{"value":"c","tab":null,"direction":"right","source":null}} | [{"type":"ask-change","ask":1,"value":"c","direction":"right","source":null}]',
+		'program-select/disabled': 'resting | {} | []',
+		'program-select/unknown': 'resting | {} | []',
+		'program-select/same': 'resting | {} | []',
+		'change-cancelled': 'resting | {} | []',
+		'change-cancelled/stale': 'resting | {} | []',
+		'change-answered': 'resting | {} | []',
+		'change-answered/stale': 'resting | {} | []',
+		'panel-added':
+			'resting | {"settled":false,"panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"open"}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}},{"panel":"panel-c2","value":"c","id":"pid-c2","link":{"kind":"presence","presence":"presence-c"}}]} | [{"type":"settle-after-render"}]',
+		'panel-added/own-differs':
+			'resting | {"settled":false,"panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"open"}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}},{"panel":"panel-c4","value":"c","id":"pid-c4","link":{"kind":"presence","presence":"presence-c"}}]} | [{"type":"settle-after-render"}]',
+		'panel-added/inherited':
+			'resting | {"settled":false,"panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"open"}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}},{"panel":"panel-c3","value":"c","id":"pid-c3","link":{"kind":"presence","presence":"presence-c"}}]} | [{"type":"settle-after-render"}]',
+		'panel-added/inherited-unknown': 'resting | {} | []',
+		'panel-added/bare-selected':
+			'resting | {"settled":false,"panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"open"}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}},{"panel":"panel-a2","value":"a","id":"pid-a2","link":{"kind":"own","slot":{"kind":"open"}}}]} | [{"type":"settle-after-render"}]',
+		'panel-input-changed':
+			'resting | {"panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"open"}}},{"panel":"panel-b","value":"a","id":"pid-b2","link":{"kind":"own","slot":{"kind":"open"}}}]} | []',
+		'panel-input-changed/inherited': 'resting | {} | []',
+		'panel-input-changed/own-in-presence': 'resting | {} | []',
+		'panel-input-changed/unknown': 'resting | {} | []',
+		'panel-removed':
+			'resting | {"panels":[{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}}]} | []',
+		'presence-added':
+			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"closed"},"view":"removing"},{"policy":"while-selected","presence":"presence-a","value":"a","slot":{"kind":"open"},"view":"queued"}]} | [{"type":"queue-mount","presence":"presence-a"}]',
+		'presence-added/always':
+			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"closed"},"view":"removing"},{"policy":"always","presence":"presence-b","value":"b","slot":{"kind":"closed"},"view":"queued"}]} | [{"type":"queue-mount","presence":"presence-b"}]',
+		'lazy-added':
+			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"closed"},"view":"removing"},{"policy":"once-selected","presence":"lazy-b2","panel":"panel-b","view":"absent"}]} | []',
+		'lazy-added/selected':
+			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"closed"},"view":"removing"},{"policy":"once-selected","presence":"lazy-a","panel":"panel-a","view":"queued"}]} | [{"type":"queue-mount","presence":"lazy-a"}]',
+		'lazy-added/unknown-panel': 'resting | {} | []',
+		'presence-input-changed':
+			'resting | {"presences":[{"policy":"always","presence":"presence-c","value":"c","slot":{"kind":"closed"},"view":"created"}]} | []',
+		'presence-input-changed/value':
+			'resting | {"presences":[{"policy":"always","presence":"presence-c","value":"a","slot":{"kind":"open"},"view":"created"}]} | []',
+		'presence-input-changed/lazy': 'resting | {} | []',
+		'presence-removed': 'resting | {"presences":[]} | []',
+		'mount-due': 'resting | {} | []',
+		'mount-due/lazy': 'resting | {} | []',
+		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due':
+			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"closed"},"view":"absent"}]} | [{"type":"unmount-presence","presence":"presence-c"}]',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
+		'wait-ended/frame': 'resting | {} | []',
+		'wait-ended/paint': 'resting | {} | []',
+		'wait-ended/animations': 'resting | {} | []',
+		'wait-ended/animations-stale': 'resting | {} | []',
+		'wait-ended/animations-panel': 'resting | {} | []',
+		'wait-ended/frame-presence': 'resting | {} | []',
+		'wait-ended/lazy': 'resting | {} | []',
+		'wait-ended/frame-stale': 'resting | {} | []',
+		'indicator-added': 'resting | {"indicators":2} | [{"type":"measure-indicator","tab":"tab-a","list":"list"}]',
+		'indicator-removed': 'resting | {"indicators":0,"box":null} | []',
+		'layout-changed': 'resting | {} | [{"type":"measure-indicator","tab":"tab-a","list":"list"}]',
+		'indicator-measured': 'resting | {"box":{"left":100,"right":100,"top":0,"bottom":0,"width":100,"height":40}} | []',
+		'indicator-measured/same': 'resting | {} | []',
+		'indicator-measured/none': 'resting | {"box":null} | []',
 		'indicator-measured/stale': 'resting | {} | []',
 		'indicator-measured/other-list': 'resting | {} | []',
 		destroyed: 'destroyed | {} | []',
@@ -2699,6 +2891,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -2827,11 +3022,14 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint':
 			'resting | {"panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"starting","since":2,"painted":true}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}}]} | [{"type":"await-frame","wait":{"kind":"starting-frame","change":2,"owner":{"kind":"panel","panel":"panel-a"}}}]',
 		'wait-ended/animations':
-			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"closed"},"view":"absent"}]} | [{"type":"unmount-presence","presence":"presence-c"}]',
+			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"closed"},"view":"removing"}]} | [{"type":"queue-unmount","presence":"presence-c"}]',
 		'wait-ended/animations-stale': 'resting | {} | []',
 		'wait-ended/animations-panel': 'resting | {} | []',
 		'wait-ended/frame-presence': 'resting | {} | []',
@@ -2955,11 +3153,14 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame':
 			'resting | {"panels":[{"panel":"panel-a","value":"a","id":"pid-a","link":{"kind":"own","slot":{"kind":"open"}}},{"panel":"panel-b","value":"b","id":"pid-b","link":{"kind":"own","slot":{"kind":"closed"}}}]} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations':
-			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"closed"},"view":"absent"}]} | [{"type":"unmount-presence","presence":"presence-c"}]',
+			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"closed"},"view":"removing"}]} | [{"type":"queue-unmount","presence":"presence-c"}]',
 		'wait-ended/animations-stale': 'resting | {} | []',
 		'wait-ended/animations-panel': 'resting | {} | []',
 		'wait-ended/frame-presence': 'resting | {} | []',
@@ -3064,6 +3265,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'resting | {} | []',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
+		'unmount-due': 'resting | {} | []',
+		'unmount-due/lazy': 'resting | {} | []',
+		'unmount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
 		'wait-ended/paint': 'resting | {} | []',
 		'wait-ended/animations': 'resting | {} | []',
@@ -3184,6 +3388,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'asking | {} | []',
 		'mount-due/lazy': 'asking | {} | []',
 		'mount-due/unknown': 'asking | {} | []',
+		'unmount-due': 'asking | {} | []',
+		'unmount-due/lazy': 'asking | {} | []',
+		'unmount-due/unknown': 'asking | {} | []',
 		'wait-ended/frame': 'asking | {} | []',
 		'wait-ended/paint': 'asking | {} | []',
 		'wait-ended/animations': 'asking | {} | []',
@@ -3304,6 +3511,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'asking | {} | []',
 		'mount-due/lazy': 'asking | {} | []',
 		'mount-due/unknown': 'asking | {} | []',
+		'unmount-due': 'asking | {} | []',
+		'unmount-due/lazy': 'asking | {} | []',
+		'unmount-due/unknown': 'asking | {} | []',
 		'wait-ended/frame': 'asking | {} | []',
 		'wait-ended/paint': 'asking | {} | []',
 		'wait-ended/animations': 'asking | {} | []',
@@ -3424,6 +3634,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'asking | {} | []',
 		'mount-due/lazy': 'asking | {} | []',
 		'mount-due/unknown': 'asking | {} | []',
+		'unmount-due': 'asking | {} | []',
+		'unmount-due/lazy': 'asking | {} | []',
+		'unmount-due/unknown': 'asking | {} | []',
 		'wait-ended/frame': 'asking | {} | []',
 		'wait-ended/paint': 'asking | {} | []',
 		'wait-ended/animations': 'asking | {} | []',
@@ -3515,6 +3728,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'mount-due': 'destroyed | {} | []',
 		'mount-due/lazy': 'destroyed | {} | []',
 		'mount-due/unknown': 'destroyed | {} | []',
+		'unmount-due': 'destroyed | {} | []',
+		'unmount-due/lazy': 'destroyed | {} | []',
+		'unmount-due/unknown': 'destroyed | {} | []',
 		'wait-ended/frame': 'destroyed | {} | []',
 		'wait-ended/paint': 'destroyed | {} | []',
 		'wait-ended/animations': 'destroyed | {} | []',
@@ -3572,6 +3788,7 @@ const EVENT_TYPES: Record<BrnTabsEvent<Parts>['type'], true> = {
 	'presence-input-changed': true,
 	'presence-removed': true,
 	'mount-due': true,
+	'unmount-due': true,
 	'wait-ended': true,
 	'indicator-added': true,
 	'indicator-removed': true,
@@ -3616,11 +3833,11 @@ describe('the tabs transition table', () => {
 		}
 	});
 
-	it('has a presence that is not rendered, one that is due and one that is rendered', () => {
+	it('has a presence that is not rendered, one that is due, one that is rendered and one that is to be removed', () => {
 		const views = Object.values<BrnTabsState<Parts>>(rows).flatMap((state) =>
 			state.presences.map((entry) => entry.view),
 		);
-		expect(new Set(views)).toEqual(new Set(['absent', 'queued', 'created']));
+		expect(new Set(views)).toEqual(new Set(['absent', 'queued', 'created', 'removing']));
 	});
 
 	it('never changes the state it is given', () => {
@@ -3647,6 +3864,29 @@ describe('the automatic selection', () => {
 		expect(settled.state.direction).toBe('none');
 		expect(settled.commands).toContainEqual({ type: 'announce-change', value: 'b', reason: 'initial' });
 		expect(nextBrnTabsState<Parts>(settled.state, settle).commands).toEqual([]);
+	});
+
+	it('removes the panel of the old value before it creates the new one and before the app hears of it', () => {
+		const present = (state: BrnTabsState<Parts>, presence: string, value: Parts['value']): BrnTabsState<Parts> => {
+			const step = nextBrnTabsState<Parts>(state, {
+				type: 'presence-added',
+				presence,
+				value,
+				policy: 'while-selected',
+			});
+			return step.commands.some((command) => command.type === 'queue-mount')
+				? nextBrnTabsState<Parts>(step.state, { type: 'mount-due', presence }).state
+				: step.state;
+		};
+		const bound = nextBrnTabsState<Parts>(rows.unbound, { type: 'inputs-bound' }).state;
+		const empty = present({ ...bound, presences: [] }, 'presence-b', 'b');
+		const shown = present(empty, 'presence-0', 0);
+		const settled = nextBrnTabsState<Parts>(added(added(shown, 'tab-0', '0', true), 'tab-b', 'b', false), settle);
+		expect(settled.commands.slice(0, 2)).toEqual([
+			{ type: 'queue-unmount', presence: 'presence-0' },
+			{ type: 'queue-mount', presence: 'presence-b' },
+		]);
+		expect(types(settled.commands)).toContain('announce-change');
 	});
 
 	it('honours an explicit default on a disabled tab until that tab has been enabled once', () => {
@@ -4096,5 +4336,21 @@ describe('a change that is asked about', () => {
 		const answered = nextBrnTabsState<Parts>(rows['asking/controlled'], columns['change-answered']);
 		expect(answered.state.value).toBe('a');
 		expect(types(answered.commands)).toEqual(['emit-value-change', 'emit-activated']);
+	});
+});
+
+describe('a panel that is waiting to be removed', () => {
+	it('stays when it is wanted again, and nothing is created', () => {
+		const wanted = nextBrnTabsState<Parts>(rows['resting/removing'], columns['value-input-changed/c']);
+		expect(wanted.commands.map((command) => command.type)).not.toContain('queue-mount');
+		const due = nextBrnTabsState<Parts>(wanted.state, columns['unmount-due']);
+		expect(due.state).toEqual(wanted.state);
+		expect(due.commands).toEqual([]);
+	});
+
+	it('is asked to be removed one time', () => {
+		const first = nextBrnTabsState<Parts>(rows['resting/removing'], columns['unmount-due']);
+		expect(first.commands).toEqual([{ type: 'unmount-presence', presence: 'presence-c' }]);
+		expect(nextBrnTabsState<Parts>(first.state, columns['unmount-due']).commands).toEqual([]);
 	});
 });

@@ -76,9 +76,11 @@ const ASKING: Extract<State, { kind: 'asking' }> = {
 function run(state: State, ...events: Event[]): State {
 	return events.reduce<State>((current, event) => {
 		const step = nextBrnTabsState<Parts>(current, event);
-		const due = step.commands.flatMap((command): Event[] =>
-			command.type === 'queue-mount' ? [{ type: 'mount-due', presence: command.presence }] : [],
-		);
+		const due = step.commands.flatMap((command): Event[] => {
+			if (command.type === 'queue-mount') return [{ type: 'mount-due', presence: command.presence }];
+			if (command.type === 'queue-unmount') return [{ type: 'unmount-due', presence: command.presence }];
+			return [];
+		});
 		return run(step.state, ...due);
 	}, state);
 }
@@ -189,6 +191,10 @@ export const rows = {
 	'resting/linked': LINKED,
 	'resting/linked-queued': nextBrnTabsState<Parts>(LINKED, TO_C).state,
 	'resting/queued': nextBrnTabsState<Parts>(CONTROLLED, TO_C).state,
+	'resting/removing': {
+		...RESTING,
+		presences: [{ policy: 'while-selected', presence: 'presence-c', value: 'c', slot: CLOSED, view: 'removing' }],
+	},
 	'resting/switched': SWITCHED,
 	'resting/starting': STARTING,
 	'resting/painted': PAINTED,
@@ -405,6 +411,9 @@ export const columns = {
 	'mount-due': { type: 'mount-due', presence: 'presence-c' },
 	'mount-due/lazy': { type: 'mount-due', presence: 'lazy-c' },
 	'mount-due/unknown': { type: 'mount-due', presence: 'presence-y' },
+	'unmount-due': { type: 'unmount-due', presence: 'presence-c' },
+	'unmount-due/lazy': { type: 'unmount-due', presence: 'lazy-c' },
+	'unmount-due/unknown': { type: 'unmount-due', presence: 'presence-y' },
 	'wait-ended/frame': {
 		type: 'wait-ended',
 		wait: { kind: 'starting-frame', change: 2, owner: { kind: 'panel', panel: 'panel-a' } },

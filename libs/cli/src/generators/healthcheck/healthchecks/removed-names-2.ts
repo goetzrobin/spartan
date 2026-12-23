@@ -2,11 +2,13 @@ import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import collapsibleMap from '../migrations/collapsible-1x.json';
 import comboboxMap from '../migrations/combobox-1x.json';
 import dialogMap from '../migrations/dialog-1x.json';
+import drawerMap from '../migrations/drawer-1x.json';
 import sheetMap from '../migrations/sheet-1x.json';
 import tabsMap from '../migrations/tabs-1x.json';
 import toggleMap from '../migrations/toggle-1x.json';
 import toggleGroupMap from '../migrations/toggle-group-1x.json';
 import { callsOf } from '../utils/function-calls';
+import { hostedInputs } from '../utils/hosted-inputs';
 import {
 	describeFinding,
 	type MigrationFinding,
@@ -21,6 +23,7 @@ export const REMOVED_NAMES_MAPS = {
 	collapsible: rowsById(collapsibleMap),
 	combobox: rowsById(comboboxMap),
 	dialog: rowsById(dialogMap),
+	drawer: rowsById(drawerMap),
 	sheet: rowsById(sheetMap),
 	tabs: rowsById(tabsMap),
 	toggle: rowsById(toggleMap),
@@ -110,6 +113,25 @@ const COMBOBOX_TYPED = {
 	injectBrnComboboxConfig: { map: 'combobox', row: 'sym-inject-config' },
 	BrnComboboxConfig: { map: 'combobox', row: 'sym-config-type' },
 } as const;
+/** The directives whose `type` input 2.0 does not have. In a template the type of the button takes its place. */
+const TYPED = {
+	BrnCollapsibleTrigger: { map: 'collapsible', row: 'trigger-type-input' },
+	HlmCollapsibleTrigger: { map: 'collapsible', row: 'trigger-type-input' },
+	BrnToggle: { map: 'toggle', row: 'button-type-input' },
+	HlmToggle: { map: 'toggle', row: 'button-type-input' },
+	BrnToggleGroupItem: { map: 'toggle-group', row: 'item-type-input' },
+	HlmToggleGroupItem: { map: 'toggle-group', row: 'item-type-input' },
+	BrnDialogTrigger: { map: 'dialog', row: 'trigger-type-input' },
+	HlmDialogTrigger: { map: 'dialog', row: 'trigger-type-input' },
+	BrnAlertDialogTrigger: { map: 'dialog', row: 'trigger-type-input' },
+	HlmAlertDialogTrigger: { map: 'dialog', row: 'trigger-type-input' },
+	BrnSheetTrigger: { map: 'sheet', row: 'trigger-type-input' },
+	HlmSheetTrigger: { map: 'sheet', row: 'trigger-type-input' },
+	BrnDrawerTrigger: { map: 'drawer', row: 'trigger-type-input' },
+	HlmDrawerTrigger: { map: 'drawer', row: 'trigger-type-input' },
+	HlmAlertDialogAction: { map: 'dialog', row: 'alert-action-type-input' },
+	HlmAlertDialogCancel: { map: 'dialog', row: 'alert-action-type-input' },
+} as const;
 const TRIGGER_FOR = /^(?:hlm|brn)(Sheet|Dialog|AlertDialog)TriggerFor$/;
 const MULTIPLE = /^(hlm|brn)(?:-select-multiple|SelectMultiple)$/;
 const MENTIONS = /sheet|dialog|drawer|tabs|collapsible|toggle|select-?multiple|combobox/i;
@@ -122,7 +144,7 @@ const OTHER_ROWS = [
 	{ map: 'tabs', row: 'value-controlled' },
 ] as const;
 
-const NAMED = { ...PARTS, ...COMBOBOX_CONFIG, ...COMBOBOX_TYPED };
+const NAMED = { ...PARTS, ...COMBOBOX_CONFIG, ...COMBOBOX_TYPED, ...TYPED };
 
 type RemovedRow = (typeof INPUTS)[number]['is'] | (typeof OTHER_ROWS)[number] | (typeof NAMED)[keyof typeof NAMED];
 type RemovedName = MigrationFinding & RemovedRow;
@@ -164,6 +186,10 @@ export function findRemovedNames(text: string): RemovedName[] {
 			if (name === 'search' && kind === 'output') continue;
 			for (const { input, is } of inputs) if (input === name) add(is, start, raw);
 		}
+	}
+	for (const { directive, written, start } of hostedInputs(text, 'type')) {
+		const row = rowOf(TYPED, directive);
+		if (row !== undefined) add(row, start, `${written} of ${directive}`);
 	}
 	for (const { start } of callsOf(text, ['injectBrnDialogContext'])) {
 		add({ map: 'dialog', row: 'context-options' }, start, 'injectBrnDialogContext(options)');
