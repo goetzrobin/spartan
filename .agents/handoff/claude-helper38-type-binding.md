@@ -64,7 +64,7 @@ Rows: `trigger-type-input` (collapsible), `button-type-input` (toggle), `item-ty
 
 ## Review
 
-A fresh agent reviewed the patch before it was committed. Its text follows unedited, without one last line it marked as private: it was about its working files. After it, findings 1 to 3 and 5 were done, the sentence of 4 is in the rows, and `[type]` on the cancel button has a test (9). It has not seen these changes.
+A fresh agent reviewed the patch before it was committed. Its text follows unedited, without one last line it marked as private: it was about its working files. After it, findings 1 to 3 and 5 were done, the sentence of 4 is in the rows, and `[type]` on the cancel button has a test (9). Its second look at these changes and at the rows for dialog, sheet and drawer is at the end. The gap it still names, a bound type that changes later, is tested for the function itself in `brn-default-button-type.spec.ts` (`submit`, then `reset`), not for each part.
 
 ---
 
@@ -168,3 +168,59 @@ Reviewed: the type-binding patch on `e30962d90`, in a detached worktree. I ran t
 7. Ratchet: none found. The patch touches nothing under `tools/ratchet`. The explicit-state rules on the changed brain files give four errors, all in the navigation menu trigger, and the same four on base.
 
 **Final verdict: ready**, once findings 1 to 3 are fixed. None of them changes behaviour.
+
+---
+
+## Second look
+
+The same agent, after the fixes. Its text follows unedited, again without one last line it marked as private: it was about its working files.
+
+---
+
+explicit-state: pass
+
+Second look at `claude/helper38-type-binding` up to `780e68a9e`. The three code commits hold the same changes as the patch I reviewed.
+
+## Earlier findings
+
+| Finding                                         | State        | Seen                                                                                                                                                        |
+| ----------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Unused `brnTabsNativeButton`                 | Fixed        | No mention is left under `libs`.                                                                                                                            |
+| 2. Text and test titles about the removed input | Fixed        | `ng-btn-8` and `ng-tgl-3` have the new title in the trace and in the spec. Only the quotes of 1.x titles still say "type input".                            |
+| 3. `[attr.type]` in the four rows               | Fixed        | The rows now say that 1.x overwrote it at first and that it works now, which matches what I measured. The migration docs check says "up to date".           |
+| 4. `[type]` taken by another directive          | Fixed        | The rows say it does not reach the button.                                                                                                                  |
+| 5. `nativeButton=false` on a real button        | Fixed        | The new test expects `button`, or `submit` when the app writes it. It passes.                                                                               |
+| 9. Test gaps                                    | Partly fixed | `nativeButton=false` and `[type]` on `hlmAlertDialogCancel` are tested now. A bound type that changes later still has no test. It worked in my first probe. |
+
+**Base UI for note 5** (read in 1.10.0, not run): `internals/useRenderElement.mjs:143` writes `type: "button"` before the props, on each `button` it creates itself. So a Base UI button with `nativeButton={false}` and no `render` prop also gets `type="button"`, and a type the app gives wins. The patch matches that. An element passed through `render` is cloned and does not go through that line.
+
+## New rows: `trigger-type-input` in the dialog, sheet and drawer maps
+
+True for 1.x and 2.0. I rendered the brain and helm triggers of dialog, alert dialog, sheet and drawer:
+
+| Version        | No type  | `type="submit"` | `[type]="'submit'"` | `[attr.type]="'submit'"` |
+| -------------- | -------- | --------------- | ------------------- | ------------------------ |
+| 1.x, all eight | `button` | `submit`        | `submit`            | `button`                 |
+| 2.0, all eight | `button` | `submit`        | `submit`            | `submit`                 |
+
+All eight have the `type` input in 1.x. In 2.0, `inputs: ['type']` on each of the four helm triggers throws NG0311, so the step in the rows is needed.
+
+## The finding
+
+- I ran the health check on a workspace with one file per trigger. With brain 2.0 it reports all eight, each once and on the right line. With brain 1.11 it is skipped.
+- Nothing wrong was reported for a trigger with only `inputs: ['id']`, for a user's own directive with `type` beside it, or for `type` and `[type]` in a template.
+- The popover triggers are not reported, as you wrote down.
+
+## Tests run
+
+| Check                                                 | Result     |
+| ----------------------------------------------------- | ---------- |
+| Brain `button-next` and `toggle-next`                 | 282 passed |
+| Helm `button-next`                                    | 15 passed  |
+| CLI removed names, button type and applied migrations | 182 passed |
+
+I did not run lint, builds, the full suites or the docs snapshot test. The one-time focus failure from my first review did not come back.
+
+**New findings:** none.
+
+**Verdict: ready.**
