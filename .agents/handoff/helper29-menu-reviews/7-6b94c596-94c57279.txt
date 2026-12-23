@@ -1,8 +1,10 @@
 explicit-state: changes needed
 
+Replaced later: 1 machine path by a path relative to the repository. Nothing else was edited.
+
 No blockers. The model change itself is sound. The verdict is "changes needed" only because item 7 is not "none found": two test checks became looser.
 
-Paths are relative to `/home/user/spartan/libs/brain/menu-next/src/lib/` on `claude/helper29-menu`. I read the code only. No tests, typecheck, build or `pnpm ratchet --report` were run.
+Paths are relative to `libs/brain/menu-next/src/lib/` on `claude/helper29-menu`. I read the code only. No tests, typecheck, build or `pnpm ratchet --report` were run.
 
 ## Findings
 

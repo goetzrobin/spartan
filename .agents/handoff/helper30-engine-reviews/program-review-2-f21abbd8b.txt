@@ -1,8 +1,10 @@
 explicit-state: changes needed
 
+Replaced later: 1 machine path by a path relative to the repository. Nothing else was edited.
+
 By reading only; I ran no tests and changed nothing. The loop in `brn-program.ts` does what the commits say. I found one further consumer that must change first (B1), and one condition on the form-control fix that is already planned (B2).
 
-Paths are relative to `/tmp/claude-0/s/898061016637/scratchpad/prog/libs/brain` unless noted. "Base" is 863e71dfb.
+Paths are relative to `libs/brain` unless noted. "Base" is 863e71dfb.
 
 ## Blockers
 

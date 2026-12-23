@@ -1,12 +1,14 @@
 # Reviews of the autocomplete branch
 
+Paths: an absolute checkout prefix was removed from the review texts; nothing else was edited.
+
 The explicit-state reviews of `claude/helper31-autocomplete`, word for word. Each came from a fresh agent that saw only the diff from `4563d276`.
 
 ## Review 1, on `963358ed`
 
 explicit-state: changes needed
 
-Reviewed 4563d276..963358ed by reading only. No tests and no `pnpm ratchet` were run. Paths are relative to `/home/user/spartan/libs/brain/autocomplete-next/src/lib/` unless a full repo path is given.
+Reviewed 4563d276..963358ed by reading only. No tests and no `pnpm ratchet` were run. Paths are relative to `libs/brain/autocomplete-next/src/lib/` unless a full repo path is given.
 
 **Findings**
 
@@ -249,7 +251,7 @@ Reviewed 4563d276..f81dc948 by reading only. I ran no tests, no ratchet and no b
 
 explicit-state: changes needed
 
-I reviewed by reading only: `git diff 4563d276 a158158c` on the given paths, plus the full non-test sources of `libs/brain/autocomplete-next`. I ran no tests and no ratchet. "Confirmed by reading" means I traced the path through the code but did not reproduce it. Paths without a prefix are under `/home/user/spartan/libs/brain/autocomplete-next/src/lib/`.
+I reviewed by reading only: `git diff 4563d276 a158158c` on the given paths, plus the full non-test sources of `libs/brain/autocomplete-next`. I ran no tests and no ratchet. "Confirmed by reading" means I traced the path through the code but did not reproduce it. Paths without a prefix are under `libs/brain/autocomplete-next/src/lib/`.
 
 ## Findings
 
@@ -321,7 +323,7 @@ I reviewed by reading only: `git diff 4563d276 a158158c` on the given paths, plu
 - If the delegated path ever returns a state other than `open`, `backInline` silently drops both the new state and its commands. `model/brn-autocomplete-inline-delegation.spec.ts` shows this does not happen for the tabled pairs.
 - **Explicit form:** a narrower return type for the delegated path, so the branch cannot exist.
 
-**9. note: `/home/user/spartan/libs/brain/autocomplete/parity/autocomplete-traces.md:160` (test evidence)**
+**9. note: `libs/brain/autocomplete/parity/autocomplete-traces.md:160` (test evidence)**
 
 - `ac-41` says it "fails when the input never reports its focus, so the inline state stays `outside`". The model has no `outside` state and no focus event, so the recorded failure cannot be produced. Correct the text, or make it true by fixing finding 3.
 
@@ -411,7 +413,7 @@ All paths are under `libs/brain/autocomplete-next/src/lib/` unless stated.
 
 explicit-state: changes needed
 
-I reviewed `git diff 4563d276 a36dd93d` by reading only; I ran no tests and no ratchet. Paths are relative to `/home/user/spartan/libs/brain/autocomplete-next/src/lib/` unless stated.
+I reviewed `git diff 4563d276 a36dd93d` by reading only; I ran no tests and no ratchet. Paths are relative to `libs/brain/autocomplete-next/src/lib/` unless stated.
 
 ## Findings
 

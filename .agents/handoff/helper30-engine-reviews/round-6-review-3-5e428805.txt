@@ -1,6 +1,8 @@
 explicit-state: changes needed
 
-Reviewed `git diff a9ed8f12 5e428805` by reading only. `pnpm ratchet` was not run, as instructed, so item 7 rests on the diff alone. I traced the event orders below through the code; I did not execute them. I found no blocker introduced by this change. Paths are under `/tmp/claude-0/s/898061016637/scratchpad/e4/libs/brain/popover-next/src/lib/` unless noted.
+Replaced later: 1 machine path by a path relative to the repository. Nothing else was edited.
+
+Reviewed `git diff a9ed8f12 5e428805` by reading only. `pnpm ratchet` was not run, as instructed, so item 7 rests on the diff alone. I traced the event orders below through the code; I did not execute them. I found no blocker introduced by this change. Paths are under `libs/brain/popover-next/src/lib/` unless noted.
 
 ## Findings
 
