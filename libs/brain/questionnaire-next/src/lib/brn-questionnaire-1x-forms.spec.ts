@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, type Provider, signal, viewChild } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
+import { brnIsTextField } from '@spartan-ng/brain/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { BrnQuestionnaireImports, provideBrnQuestionnaireConfig } from '../index';
-import { brnQuestionnaireTextEntry } from './brn-questionnaire-dom';
 import { BrnQuestionnaireItem } from './brn-questionnaire-item';
 
 describe('BrnQuestionnaireItem ControlValueAccessor', () => {
@@ -212,12 +212,12 @@ describe('brn-questionnaire dom helpers', () => {
 	it('treats text controls as text-entry targets [old-qst-33]', () => {
 		const input = document.createElement('input');
 		input.type = 'text';
-		expect(brnQuestionnaireTextEntry(input)).toBe(true);
+		expect(brnIsTextField(input)).toBe(true);
 
 		const radio = document.createElement('input');
 		radio.type = 'radio';
-		expect(brnQuestionnaireTextEntry(radio)).toBe(false);
+		expect(brnIsTextField(radio)).toBe(false);
 
-		expect(brnQuestionnaireTextEntry(document.createElement('select'))).toBe(true);
+		expect(brnIsTextField(document.createElement('select'))).toBe(true);
 	});
 });

@@ -72,6 +72,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -211,6 +214,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -347,6 +353,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -497,6 +506,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -664,6 +676,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -840,6 +855,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -1015,6 +1033,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -1191,6 +1212,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] wanted aligned placed=bottom+grows selected-ok unselected-ok lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned placed=bottom+grows selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -1364,6 +1388,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=touch lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=touch lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -1538,6 +1565,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -1706,6 +1736,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=[banana] anchor=b [a b c d] wanted aligned lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=[banana] anchor=b [a b c d] wanted aligned lit=b anchored activating=a echo=a | handled | propose [banana apple] item-press toggled=a by=keydown, click a',
 		'key-pressed/item-space':
@@ -1871,6 +1904,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=a activating=c echo=c | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | handled | -',
 		'key-pressed/item-space': 'same | handled | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -2046,6 +2082,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=a echo=c | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=a echo=a | handled | propose [banana apple] item-press toggled=a by=keydown, click a',
 		'key-pressed/item-space':
@@ -2220,6 +2259,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=a activating=c | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | handled | -',
 		'key-pressed/item-space': 'same | handled | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -2389,6 +2431,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=a settled | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored settled activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -2553,6 +2598,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=- [a c d] wanted reconcile=items aligned lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=- [a c d] wanted reconcile=items aligned anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -2723,6 +2771,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=- [a c d] wanted reconcile=items aligned lit=a settled | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=- [a c d] wanted reconcile=items aligned anchored settled activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -2873,6 +2924,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -3013,6 +3067,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -3162,6 +3219,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -3306,6 +3366,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -3440,6 +3503,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | ignored | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | ignored | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -3600,6 +3666,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] wanted aligned placed=fixed selected-ok unselected-ok lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned placed=fixed selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -3775,6 +3844,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -3929,6 +4001,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -4087,6 +4162,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] wanted selected-ok unselected-ok lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -4260,6 +4338,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] wanted aligned unselected-ok lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -4436,6 +4517,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown aligned lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown aligned lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -4618,6 +4702,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted reconcile=empty aligned lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted reconcile=empty aligned lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -4790,6 +4877,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -4959,6 +5049,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:apple aligned lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:apple aligned lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -5134,6 +5227,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -5296,6 +5392,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -5454,6 +5553,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -5623,6 +5725,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=captured:banana aligned lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=captured:banana aligned lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -5799,6 +5904,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -5956,6 +6064,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -6116,6 +6227,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -6282,6 +6396,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=pen lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=pen lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -6434,6 +6551,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -6597,6 +6717,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-home':
 			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=a | handled | lit a@0 keyboard, reveal a, focus a',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -6757,6 +6880,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/popup-arrow-down': 'same | ignored | -',
 		'key-pressed/popup-home': 'same | ignored | -',
 		'key-pressed/popup-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-letter': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down': 'same | ignored | -',
+		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',

@@ -100,4 +100,15 @@ describe('select-dropdown-press.test.ts › without an input', () => {
 		await expectStillOpen(fixture);
 		expect(focused()).toBe('field');
 	});
+
+	it('leaves the keys of a text field to the field [ngsel-28]', async () => {
+		const fixture = await opened();
+
+		await userEvent.click(get('field'));
+		await userEvent.keyboard('New York');
+
+		await expectStillOpen(fixture);
+		expect((get('field') as HTMLInputElement).value).toBe('New York');
+		expect(focused()).toBe('field');
+	});
 });

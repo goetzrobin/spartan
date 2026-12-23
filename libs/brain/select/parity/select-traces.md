@@ -1658,7 +1658,7 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 4. `ngsel-18` **toggles a checkbox and stays open, with focus still on the select** (browser; covered)
    rewrite brn-select-popup-content.ngp.spec.ts: "toggles a checkbox and stays open, with the focus on the checkbox". Recorded difference: the pressed control takes the focus, as the browser does by itself, where ng-primitives keeps it on the select. Fails when the popup prevents the default of a press.
 5. `ngsel-19` **lets a text field inside the dropdown take focus** (browser; covered)
-   rewrite brn-select-popup-content.ngp.spec.ts: "lets a text field inside the popup take focus". Focus only: a typed character still goes to the typeahead of the list, as in Base UI (`packages/react/src/utils/popups/interactions/useTypeahead.ts:112`), so a text field in the popup is not usable (ngsel-28). Fails when the popup prevents the default of a press.
+   rewrite brn-select-popup-content.ngp.spec.ts: "lets a text field inside the popup take focus". Fails when the popup prevents the default of a press.
 6. `ngsel-20` **still closes on an outside click** (browser; covered)
    rewrite brn-select-ng-select.spec.ts: "closes on an outside click and re-opens cleanly".
 
@@ -1681,8 +1681,8 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
    The rewrite has the container input (`brnSelectPortalContainer`); the case with the container inside the select is not ported yet.
 2. `ngsel-27` **selects a pressed option and closes** (browser; gap)
    The rewrite has the container input (`brnSelectPortalContainer`); the case with the container inside the select is not ported yet.
-3. `ngsel-28` **leaves the keys of a text field to the field** (browser; missing feature)
-   A key typed in a text field inside the popup goes to the typeahead of the list, as in Base UI (`packages/react/src/utils/popups/interactions/useTypeahead.ts:112`).
+3. `ngsel-28` **leaves the keys of a text field to the field** (browser; covered)
+   rewrite brn-select-popup-content.ngp.spec.ts: "leaves the keys of a text field to the field". Recorded difference from Base UI, where the list takes the letters (`packages/react/src/utils/popups/interactions/useTypeahead.ts:112`): the owner chose ng-primitives' behaviour, because a field nobody can type in is of no use. brn-select-text-field.spec.ts: "differs from Base UI (useTypeahead.ts:112), where the list takes the letters". Fails when the popup reports the key as pressed in the list.
 
 ## select-focus-restore.test.ts
 

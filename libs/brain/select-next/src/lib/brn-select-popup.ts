@@ -1,5 +1,5 @@
 import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '@angular/core';
-import { brnFocusStaysInside } from '@spartan-ng/brain/core';
+import { brnFocusStaysInside, brnIsTextField } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverPopupBase,
@@ -12,6 +12,7 @@ import {
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
 import { BrnSelectStore } from './brn-select-store';
 
+/** The popup of a select. Keys pressed in a text field inside it stay in the field, except Tab and Escape. */
 @Directive({
 	selector: '[brnSelectPopup]',
 	exportAs: 'brnSelectPopup',
@@ -59,7 +60,8 @@ export class BrnSelectPopup implements OnDestroy {
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (event.defaultPrevented) return;
-		const press = brnSelectKeyPress(event, { kind: 'popup' });
+		const [target = null] = event.composedPath();
+		const press = brnSelectKeyPress(event, { kind: brnIsTextField(target) ? 'text-field' : 'popup' });
 		const result = this._select.send({ type: 'key-pressed', press, cause: event });
 		brnSelectKeyHandled(result, event);
 		if (result.request === 'tab-forward' || result.request === 'tab-backward') {
