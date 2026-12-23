@@ -4,6 +4,7 @@ import {
 	brnCalendarOptionalNumber,
 	type BrnCalendarValue,
 	brnCalendarValueFilled,
+	brnCalendarValueFrom,
 	brnCalendarValuesMatch,
 } from '@spartan-ng/brain/calendar-next';
 import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
@@ -36,8 +37,8 @@ function brnDatePickerControlOptions<D>(): BrnFormControlOptions<BrnCalendarValu
 		start: () => brnMultipleStart(injector.get(BrnDatePicker).mode() === 'multiple'),
 		labelTarget: false,
 		filled: brnCalendarValueFilled,
-		parse: (raw) => (raw ?? null) as BrnCalendarValue<D>,
-		parseInput: (raw) => (raw === undefined ? undefined : ((raw ?? null) as BrnCalendarValue<D>)),
+		parse: (raw) => brnCalendarValueFrom<D>(raw),
+		parseInput: (raw) => (raw === undefined ? undefined : brnCalendarValueFrom<D>(raw)),
 		equal: (a, b) => brnCalendarValuesMatch((one, other) => dates.isEqual(one, other), a, b),
 	};
 }

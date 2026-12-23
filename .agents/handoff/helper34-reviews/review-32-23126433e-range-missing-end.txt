@@ -1,0 +1,90 @@
+explicit-state: pass
+
+## Summary
+The commit does what it says, and I found no regression. No date of an adapter in the repository, and no `single` or `multiple` value, is now mistaken for a range. The type guard is honest, and every new or changed test can fail for the right reason. I would merge it. The three findings are LOW, and none blocks.
+
+## Findings
+
+### 1. LOW · 90% · verified · new sentence · "On a range of one day, a press on another day closes" is not true when a limit forbids the new range
+- **Where:** row `range-auto-close`, `libs/cli/src/generators/healthcheck/migrations/date-picker-1x.json:411`, and the same text in `migrating-to-2.data.ts:2711`
+- **Case:** `maxSelected="7"` and `closeOnSelect`, the picker holds 15–15, and the user presses 25.
+  - `movedPress` (`brn-calendar-range.ts:87`) finds the span too long and returns `restart`, so the value becomes `{ start: 25, end: null }`.
+  - `brnDatePickerCompletes` returns false because the new value is not `complete`, so the popup stays open.
+  - The same happens with `minSelected` above the distance, and with `excludeDisabled` when a disabled day lies between.
+- The sentence about several days has the same gap: 10–13, `maxSelected="7"`, press 25. That part is older; review 31 named it as a "smaller exception", and it was not taken up.
+- **Fix:** add to both files: "A press that would make a range that `minSelected`, `maxSelected` or `excludeDisabled` does not allow starts a new range and stays open."
+
+### 2. LOW · 85% · verified · older, not caused by this commit · an object with neither key is still not read as a range
+- **Where:** `hasAnEnd` and `brnCalendarValueFrom`, `libs/brain/calendar-next/src/lib/model/brn-calendar-selection.ts:176-187`
+- **Case:** an app types its value as `{ start?: Date; end?: Date }`, the type for which a missing key now works, and uses `{}` as the empty value.
+  - `{}` passes through unchanged. The picker looks empty, but `brnCalendarValueFilled({})` is true.
+  - A second write of `{}` (`stay.setValue({})` on a control that already holds `{}`) compares the two objects as dates. `brnCalendarValuesMatch` ends in `isEqual({}, {})`, and the native adapter calls `a.getTime()`, which is a TypeError.
+- **Fix:** not needed in this commit. The parse function does not know the mode, so it cannot simply treat every object without the keys as a range. Either read `{}` as empty where the mode is known, or say in both READMEs that an empty range is `null`, not `{}`.
+
+### 3. LOW · 95% · verified · new · `isRange(value) &&` in the return is always true there
+- **Where:** `brn-calendar-selection.ts:184`
+- **Case:** `hasAnEnd` has already excluded `null`, lists and primitives. If `start` and `end` are both not `undefined`, both keys exist, so `isRange` cannot be false. The reader looks for a case that does not exist. I type-checked a copy of the function without it under `strict` and `exactOptionalPropertyTypes`, and it compiles.
+- **Fix:** `return start !== undefined && end !== undefined ? value : { start: start ?? null, end: end ?? null };`
+
+## Answers to the questions
+
+**Can a date be mistaken for a range now?** No, for every adapter in the repository.
+- The native, UTC, zoned, Buddhist, Hebrew, Hijri and Ethiopic adapters use `Date`, which has neither key. I checked this with `in`, which also reads the prototype.
+- Luxon `DateTime` has neither key, checked the same way. A Luxon `Interval` has both, but it is not a date and was already read as a range.
+- `JalaliDate` has only `year`, `month`, `day` and methods.
+- An app's own date class with a `start` or an `end` member would be misread. With both members it already was. I know of no such date library.
+
+**Modes `single` and `multiple`**
+- Dates and lists keep their identity.
+- A range-like object in the wrong mode shows as empty. For `{ start }` in `single` this is better than before, when the object was used as a date.
+- The raw value in the form control is not rewritten.
+
+**Is the type guard honest?** Yes.
+- It returns true only for an object that is not a list and has at least one of the keys. `Partial` promises no more than that.
+- Reading a missing key gives `undefined`, and the code handles it.
+- A false result correctly rules out `BrnCalendarRange`.
+- The cast of `raw` before it is older.
+
+**The sentence of `range-auto-close`**, against the press rules and `brnDatePickerCompletes`:
+
+| Range | Press | Result | Popup |
+| --- | --- | --- | --- |
+| several days | inside, after the end, or on the first day | the end changes | closes |
+| several days | before the start, or on the last day | the start changes | stays open |
+| one day | another day, before or after | range of several days | closes |
+| one day, not required | the same day | cleared | stays open |
+| one day, required | the same day | kept | closes |
+
+- `required` changes only the press on the same day. The new sentence does not speak of it, and the row `range-first-press` states it correctly.
+- With `resetOnSelect` the last sentence of the row holds for a press on another day.
+- The only exception is finding 1. The JSON and the docs data have the same text.
+
+**Can each test fail for the right reason?** Yes, from reading.
+- **Unit test, `{ start }` and `{ end }`:** both fail with the old `isRange` check. The identity loop has a range with a null end, but no range with two dates.
+- **Calendar in a form control:** it first asserts one selected day, then none. Without the normalizing, the undefined start reaches the date adapter and throws.
+- **Calendar with a bound value:** `{ start }` gives 0 selected days without the change. The two `undefined` rows throw in `detectChanges`. The two rows that expect 1 also prove that the value arrives.
+- **Date picker in a form control:** the range starts as 10–13, so an ignored write fails.
+- **Date picker, "a start and no end key":** it shows the placeholder and `['', '']` without the change.
+- **"keeps its range when a change is refused":** this repairs finding 1 of review 31. With `[defaultValue]`, a `cancel()` that does nothing would emit `valueChange` and change the inputs. A press that never arrives fails `toHaveBeenCalledOnce`.
+- No assertion was weakened. The fixed wait of 50 ms in the refusal test is gone.
+
+**Parked spec and handoff note:** the count of 16 is right (4 cases, 2 tests, 2 time zones), and the case named as red exists once per time zone. `ownerRenamed` is on the named branch and not in this tree. The saved files have no local paths and no session links.
+
+## Checklist
+1. **Stored state outside the model:** none found. The changed functions are pure (`brn-calendar-selection.ts:176-187`).
+2. **Re-derived modes:** none found. The condition checks the shape of raw input.
+3. **Untrue events:** none found.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. There is no new state kind, event or optional state field; `Partial` is used only for reading raw input.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. The commit touches no baseline, allowlist, lint setting or `eslint-disable`.
+
+## Not checked
+- I ran no test, build, lint, format check, ratchet or browser. What I ran: the type check of a copied function for finding 3, in a temporary file outside the repository that I removed, and a one-line script for the keys of `Date` and Luxon objects.
+- That two of the parked cases are red, and why, is the note's claim. I did not run them.
+- I did not compare the row with the 1.x source.
+- I did not look at date libraries outside the repository beyond Luxon.
+- The worktree is one merge ahead of the commit. That merge changes nothing in the calendar, date picker or form control libraries.
+
+## Merge
+Yes. Finding 1 is one sentence in two files and could go in now. Finding 3 is optional. Finding 2 is a separate decision.

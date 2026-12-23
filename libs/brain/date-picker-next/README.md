@@ -17,14 +17,30 @@ With `mode="multiple"` the value is a list of dates. It starts with `[]`, `null`
 - `displayFormat`, `editFormat` and `parse` are functions of one date. The picker joins and splits the text with
   `displaySeparator` and `editSeparator`, which are `", "`. The config sets them per mode:
   `editSeparator: { multiple: '; ' }`.
-- The edit separator, without its trailing spaces, must not be in the text of a date. With a text field, that is an error
-  in dev mode.
+- The edit separator, without its trailing spaces, must not be in the text of a date. A separator that ends in a letter or
+  digit, such as `" to "`, keeps them. With a text field, a
+  separator inside a date is an error in dev mode.
 - With `outOfRange: 'refuse'`, the default, a typed list with fewer dates than `minSelected` or more than `maxSelected` is
   refused: the text stays and the picker has no dates.
 - A press on a day when the list is full starts a new list with that day. A press cannot take a day away when that leaves
   fewer dates than `minSelected`.
 - The value must fit the mode. A list in a picker of one date, or one date in a picker of several, shows as empty, but
   the form control keeps the value and `Validators.required` still passes. Change `mode` and the value together.
+
+## A range
+
+With `mode="range"` the value is `{ start, end }`, or `null` while the range is empty. The calendar gives the same
+values.
+
+- The formats, `parse` and the separators work as for several dates. The separators are `" - "`. One typed date is the range
+  of that day.
+- `minSelected` and `maxSelected` count the days from the start to the end: a range of one day has 0.
+- `Validators.required` and `required` take a range with a start and no end as filled. Add a validator of your own where
+  both ends are needed. Start a required form control with `null`: Angular counts `{ start: null, end: null }` as filled. An empty range is never `{}`.
+- A value of your own is shown and submitted as you give it: two swapped ends stay swapped. Only a range with an end and
+  no start counts as the range of that day. Typed ends are put in order.
+- `excludeDisabled` on the calendar holds for presses only. A typed range may still have disabled days between its ends;
+  the ends themselves are always checked.
 
 ## Time zone
 

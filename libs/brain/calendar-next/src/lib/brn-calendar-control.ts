@@ -7,7 +7,12 @@ import {
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_CALENDAR } from './brn-calendar-token';
 import type { BrnCalendarMatchers } from './model/brn-calendar-matchers';
-import { brnCalendarValueFilled, brnCalendarValuesEqual, type BrnCalendarValue } from './model/brn-calendar-selection';
+import {
+	brnCalendarValueFilled,
+	brnCalendarValueFrom,
+	brnCalendarValuesEqual,
+	type BrnCalendarValue,
+} from './model/brn-calendar-selection';
 
 export type BrnCalendarDateDisabled<D> = BrnCalendarMatchers<D>;
 export type BrnCalendarDateHidden<D> = BrnCalendarMatchers<D>;
@@ -23,8 +28,8 @@ function brnCalendarControlOptions<D>(): BrnFormControlOptions<BrnCalendarValue<
 		empty: null,
 		start: () => brnMultipleStart(injector.get(BRN_CALENDAR).settings.mode() === 'multiple'),
 		filled: brnCalendarValueFilled,
-		parse: (raw) => (raw ?? null) as BrnCalendarValue<D>,
-		parseInput: (raw) => (raw === undefined ? undefined : ((raw ?? null) as BrnCalendarValue<D>)),
+		parse: (raw) => brnCalendarValueFrom<D>(raw),
+		parseInput: (raw) => (raw === undefined ? undefined : brnCalendarValueFrom<D>(raw)),
 		equal: (a, b) => brnCalendarValuesEqual(dates, a, b),
 	};
 }

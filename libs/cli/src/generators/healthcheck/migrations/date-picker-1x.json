@@ -361,14 +361,94 @@
 			"note": "One config serves every mode. The separators are given per mode, and a mode that is left out keeps its default: displaySeparator: { multiple: \" + \" }."
 		},
 		{
+			"id": "range-component",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "<hlm-date-range-picker>",
+			"to": "<hlm-date-picker mode=\"range\">",
+			"by": "agent",
+			"step": "Rename the element, the class in imports and queries, and the export name in template variables, and add mode=\"range\". Turn [start, end] into { start, end } where the app reads or writes the value or the form control. Then follow the rows for hlm-date-picker.",
+			"note": "The value is { start, end } or null, no longer [start, end]. An empty range is null, as before: read value?.start. The app can also write a range with a start and no end; Validators.required and required take that as filled. Start a required form control with null, because Angular counts { start: null, end: null } as filled. The class HlmDateRangePicker becomes HlmDatePicker, its export name hlmDateRangePicker becomes hlmDatePicker, and HLM_DATE_RANGE_PICKER_VALUE_ACCESSOR is gone, because the picker is a form control itself. The rows for hlm-date-picker hold for it too, with two exceptions: read p.picker.dates(), the start and the end, in place of value, and not only its first date; and what a press does is said in the row about the first press, not in the row about required."
+		},
+		{
+			"id": "range-input-component",
+			"kind": "selector",
+			"lib": "helm",
+			"from": "<hlm-date-range-input>",
+			"to": "the parts in <hlm-date-picker-input-group>, as for hlm-date-picker-input",
+			"by": "agent",
+			"step": "Replace it as the row for hlm-date-picker-input says.",
+			"note": "One field serves every mode. This also replaces the class HlmDateRangeInput and its export name hlmDateRangeInput."
+		},
+		{
+			"id": "range-first-press",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "dateChange came once, with the end of the range",
+			"to": "valueChange comes with each press, and the presses follow react-day-picker",
+			"by": "agent",
+			"step": "Where the app acts on a finished range, act when the popup closes: (openChange) on hlm-date-picker gives false. A range that is typed, and a clear, come only through (valueChange) while the popup is closed, so with a text field or a clear button act on that too. Do not compare the two ends, because a range of one day is a real choice.",
+			"note": "A form control gets each of these values too. (1) The first press gives a range of one day. (2) A second press on that day clears the range; in 1.x it finished a range of one day, and the popup could close. With required it keeps the range, and closes the popup with closeOnSelect. (3) A press on a complete range moves its start or its end, and a press on its first or last day leaves only that day; in 1.x it started a new range. (4) A user who closes the popup after the first press keeps the range of one day; in 1.x the range from before came back. To start a new range at a press on a complete one, write resetOnSelect on hlm-calendar: the first press then gives { start, end: null }, the second sets the end, and a press on the only day of a one-day range still clears it unless required is set."
+		},
+		{
+			"id": "range-number-of-months",
+			"kind": "input",
+			"lib": "helm",
+			"from": "numberOfMonths on the range picker, also as a config key, with 2 months by default",
+			"to": "numberOfMonths on hlm-calendar, with 1 month by default",
+			"by": "agent",
+			"step": "Write <hlm-calendar hlmDatePickerCalendar numberOfMonths=\"2\" /> to keep the two months.",
+			"note": "The app writes the calendar in the popup now. The range example of shadcn sets 2 there as well."
+		},
+		{
+			"id": "range-auto-close",
+			"kind": "input",
+			"lib": "helm",
+			"from": "autoCloseOnEndSelection, also as a config key",
+			"to": "closeOnSelect",
+			"by": "agent",
+			"step": "Rename the input. The config key becomes closeOnSelect, which holds for every mode, so set it on the element where only this picker closes.",
+			"note": "With mode=\"range\" the popup closes at the press that sets the end. When the picker already has a range of more than one day, a press that changes its end closes at once, and a press before its start or on its last day changes the start and stays open. On a range of one day, a press on another day closes. A press that would make a range that minSelected, maxSelected or excludeDisabled does not allow starts a new range and stays open. With resetOnSelect on hlm-calendar the press starts a new range and stays open."
+		},
+		{
+			"id": "range-format-dates",
+			"kind": "input",
+			"lib": "helm",
+			"from": "formatDates and formatInputDates: functions of [start, end]",
+			"to": "displayFormat and editFormat: functions of ONE date, joined with displaySeparator and editSeparator (default \" - \")",
+			"by": "agent",
+			"step": "Take the function of one date out of formatDates and formatInputDates, and move the text between the dates to the separators.",
+			"note": "Before: formatDates = ([start, end]) => short(start) + \" to \" + short(end). After: [displayFormat]=\"short\" displaySeparator=\" to \". A text about the whole range, such as \"5 nights\", goes in the trigger, from p.picker.dates(), together with the placeholder for an empty picker."
+		},
+		{
+			"id": "range-parse-date",
+			"kind": "input",
+			"lib": "helm",
+			"from": "parseDate on hlm-date-range-input: from the whole text to [start, end]",
+			"to": "parse on hlm-date-picker: from the text of ONE date to a date",
+			"by": "agent",
+			"step": "Take the function of one date out of parseDate and move it to hlm-date-picker.",
+			"note": "The picker splits the text at editSeparator. One date is the range of that day, and two swapped ends are put in order. The default parseDate of 1.x took a text with a wrong end for a range of one day; now the text is refused. Before: parseDate = (text) => { const [start, end] = text.split(\" - \").map(toDate); return [start, end]; }. After: [parse]=\"toDate\"."
+		},
+		{
+			"id": "range-transform-dates",
+			"kind": "input",
+			"lib": "helm",
+			"from": "transformDates, also as a config key",
+			"to": null,
+			"by": "agent",
+			"step": "Change the dates in (valueChange), or in the code that reads the form value.",
+			"note": "As for transformDate: the picker holds the picked range. Before: transformDates = ([start, end]) => [start, endOfDay(end)]. After: (valueChange)=\"stay = $event && { start: $event.start, end: $event.end && endOfDay($event.end) }\". A cleared range comes as null."
+		},
+		{
 			"id": "range-config",
 			"kind": "symbol",
 			"lib": "helm",
 			"from": "provideHlmDateRangePickerConfig (type HlmDateRangePickerConfig, injectHlmDateRangePickerConfig)",
-			"to": null,
+			"to": "provideHlmDatePickerConfig",
 			"by": "agent",
-			"step": "Leave it as it is for now.",
-			"note": "The config of the 1.x picker of a range. The 2.0 date picker picks one or several dates so far. Keep the 1.x component until its mode is there."
+			"step": "Move the keys to provideHlmDatePickerConfig as the rows of each key say. numberOfMonths goes to the calendar.",
+			"note": "One config serves every mode. The separators are given per mode, and a mode that is left out keeps its default: displaySeparator: { range: \" to \" }."
 		},
 		{
 			"id": "month-year-config",
@@ -378,7 +458,7 @@
 			"to": null,
 			"by": "agent",
 			"step": "Leave it as it is for now.",
-			"note": "The config of the 1.x picker of a month and a year. The 2.0 date picker picks one or several dates so far. Keep the 1.x component until its mode is there."
+			"note": "The config of the 1.x picker of a month and a year. The 2.0 date picker picks one date, several dates or a range. Keep the 1.x component until this mode is there."
 		},
 		{
 			"id": "inject-config",
