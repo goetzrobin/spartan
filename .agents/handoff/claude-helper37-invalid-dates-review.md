@@ -255,3 +255,128 @@ This verdict covers only the seven explicit-state checklist items. As a correctn
 7. Ratchet: none found; `tools/` is unchanged and the explicitState report says "ok, no count is above its baseline".
 
 I changed nothing in the checkout. The script is `review-invalid/a.ts`.
+
+## Review of the fixes and of the drawer test, of afe4b2899 and 43a3c694d, and of aee749a07
+
+Unedited, except that the headings are lower and the path of the reviewer's script is left out. Its MEDIUM and its LOW finding
+and its first note are answered by `377993290`: two dates are the same when both are invalid, or both valid and equal.
+
+**A: findings 1 to 4 are fixed, but the new `equal` adds one MEDIUM fault, and one LOW mismatch with #265 remains. `explicit-state: pass`.**
+**B: good to merge, no weakened assertion.**
+
+"Ran" means the real model files run in plain node. No vitest or browser.
+
+### A
+
+**Findings 1 to 4, confirmed by reading**
+
+- 1: both sides of `equal` are cleaned.
+- 2: `matchers ?? false`.
+- 3: `completes` cleans its value through `_selectionOf`.
+- 4: an invalid start value is not dirty (also ran).
+
+**MEDIUM: an owner's correction from invalid to "without it" is dropped (ran)**
+
+- Where: `brn-form-control-settings.ts:38`, `value-input-changed`.
+- `[value]` going from Invalid Date to `null`, or from `[bad, ok]` to `[ok]`, returns UNCHANGED. The control keeps the raw invalid value and relays nothing. With the old native `equal` it was stored and relayed.
+- By reading: `control.value()` and the field handle keep returning Invalid Date after the owner bound `null`. A native field `validate`, or a schema at submit, can therefore still report a bad date.
+- Calendar and picker views clean the value, so they look right.
+- Fix idea: store the owner's new value even when it is equal, but do not relay it as a change. That is form-control code, so it is a design choice. Add a test.
+
+**LOW: the field and the control disagree on "dirty"; this does not fit #265**
+
+- Start invalid, pick a day, clear it. The control is clean (ran).
+- #265's `brnFieldIsInitial(null, bad)` and `([], [bad])` are false (ran), so the field stays `data-dirty` (by reading).
+- `null` against `[]` works.
+
+**NOTE: a form can keep an Invalid Date that the user cannot clear**
+
+- `equal` refuses a proposed `null`: no form write and no `valueChange` (ran).
+- This is not new in the picker. Since 957e3ec93, clear and empty text propose nothing when the cleaned value is null (by reading).
+- `Validators.required` accepts an Invalid Date, so the form is valid while the picker looks empty (by reading). Document it or decide on it.
+
+**Checked, no fault (ran)**
+
+- A form reset to `null` is stored.
+- Picking a day over an invalid value is emitted and written to the form.
+- Correcting to a different valid date is relayed.
+
+**Tests (by reading)**
+
+- They prove their titles, with two limits:
+  - "stays open after a press that keeps…" never checks that the value was kept, only that the popup stays open.
+  - The Luxon row uses a stub adapter whose `compare` returns 0, not Luxon.
+- Missing: the owner correction above, and start invalid, pick, clear inside a field.
+
+**Merge with 61614b868**
+
+- `brn-calendar-control.ts` and `brn-calendar-token.ts` conflict. The right result keeps #265's `start` and DI factory plus the cleaned `filled` and `equal`. When I last looked, the working tree had exactly that, and both files were still marked unmerged (`UU`).
+- #265 no longer exports `brnCalendarControlOptions(dates)`, so the new `brn-calendar-control.spec.ts` must use the provider. The working tree already does, but that change was unstaged. **Stage it with the merge.**
+
+**Explicit-state checklist:** 1 to 7 none found. `tools/` is unchanged in these commits. I did not run the ratchet.
+
+### B (all by reading)
+
+- **Does it prove the scroll?** Yes. It waits until the field's centre is within 1 px of the middle of the visible form area above the keyboard, the same target as the product code (`brn-drawer-keyboard-align.ts:54`; the 16 px margins cancel out). The handoff reports 270 px off without the scroll; I did not re-run that.
+- **Can it pass wrongly?** Unlikely. A missing element gives `Infinity`. `toBeInViewport` alone would prove little, because it ignores the simulated keyboard, but it does catch a field clipped by the form.
+- **Can it fail by chance?** I found no likely cause. The smooth scroll moves towards one target and the poll retries. The final focus may move during the last pixel, which could matter only to an exact screenshot.
+- **Limit:** a layout change that makes the centre unreachable (scroll at its end) would fail the test although the product is right.
+- **Earlier assertions:** all unchanged; the diff only adds lines.
+
+Nothing in the checkout was changed.
+
+## Review of `377993290`
+
+Unedited, except that the headings are lower. Finding 2 is fixed and most tests of finding 5 are added in the commit after it.
+Findings 1 and 3 are left as known limits (see `claude-helper37-state.md`).
+
+explicit-state: pass
+
+**Review of 377993290: no blocker, two should-fix, three notes.** "Ran" means the pure models in plain node, not a browser or vitest.
+
+**1. Should fix, or decide: an emptied control stays dirty after an invalid start.**
+`calendar-next/src/lib/brn-calendar-control.ts:36`, `date-picker-next/src/lib/brn-date-picker.ts:55`, read by `form-control-next/src/lib/model/brn-form-control-views.ts:119`.
+
+- **Default value:** `defaultValue` is invalid, the user picks June 20, then unpicks it. The control looks as it did at the start, but `dirty` is now true. The parent commit gave false.
+- **Bound value:** the app corrects invalid to `null` with no user action. `dirty` also becomes true (parent: false).
+- **Form reset:** the control's own comparison gives the same result when a form writes invalid and later `null`. With Angular forms, the form's own dirty flag wins.
+- This conflicts with "an invalid date is not set". `brn-calendar-multiple-start.spec.ts` already expects a field to be clean again once the last date is taken away.
+- `equal` must keep the two values different so the correction is heard. Only the dirty comparison needs to treat them as the same.
+- The field has the same gap, older than this commit: `brnFieldIsInitial(null, invalid)` is false (`field-next/src/lib/model/brn-field-validity.ts:141`). Corrections now reach it, so it also becomes dirty and `required` is enforced.
+- Control ran; field only read.
+
+**2. Should fix: dead code.**
+`brnCalendarValuesEqual` (`calendar-next/src/lib/model/brn-calendar-selection.ts:229`) lost its only production caller. Only its spec uses it, and it is still publicly exported. Remove it and move its cases to `brnCalendarValuesMatch`. Read.
+
+**3. Note: one typed text can be proposed twice.**
+The picker holds an invalid date. The user types a date and presses Enter, and the app answers with `null`. That now sends `value-changed`, which clears `asked`, so blur proposes the same text again. By reading, a valid value answered with `null` already does this. Ran on the text model.
+
+**4. Note: one test case proves nothing new.**
+`brn-date-picker-invalid.spec.ts`, "one date to a good one", would also pass on the parent, where invalid and valid already differed. The other three cases do test the change. Read.
+
+**5. Note: missing tests.**
+
+- dirty after a correction, and after pick then unpick
+- a calendar with an invalid start is not dirty (helm covers only the picker, single value)
+- a new invalid `Date` on every render, through the directive
+- the picker's `equal` with an adapter like Luxon
+
+**Checked without a finding**
+
+- **New invalid object every render (ran):** single and list values cause no loop, emit or lock.
+- **Owner ignores a pick (ran):** one emit per press; the next press works.
+- **Adapters (ran):** `equal` is correct and symmetric for zoned and Luxon, in calendar and picker form, for single, list, range, `null`, `[]` and empty range. Validity is checked first, so Luxon's `compare` giving 0 does no harm. Jalali's NaN time is detected. Native and UTC were read.
+- **Clear, or unreadable text, over an invalid-only value (read):** nothing is proposed, and the app keeps its invalid date. This is unchanged.
+- **Clear over a mixed list or range (read):** proposes empty.
+- **Cancelled or refused proposals (read):** they settle as before.
+- **Changed assertions:** they follow the new rule; none is weakened.
+
+**Checklist**
+
+1. Stored state: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found.
+6. Coordination outside a model: none found.
+7. Ratchet: no baseline or allowlist file changed; I did not run the ratchet.

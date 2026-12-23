@@ -18,6 +18,13 @@ Question 8 and the drawer test are settled (`state-2026-12-23.md`, old numbers 8
 - **Known limits:** Angular's own `Validators.required` sees the raw value of the form control, so an invalid Date passes
   it; our `data-filled` and our `required` rules do not count it. An invalid start of a range is as no start: the range
   is the end alone, as before for `start: null`.
+- **After the merge of main `61614b868` (PR 265):** two dates count as the same when both are invalid, or when both are valid
+  and equal (`brnCalendarSameOrInvalid`). Before that, an app that replaced an invalid value by `null` was not heard.
+- **More known limits:** after an invalid start, an emptied calendar is dirty, because `null` is another value than an
+  invalid date; the control and the field agree on it. To change it, the dirty comparison of `form-control-next` and
+  `field-next` has to change, which every component shares: a decision for the lead. A picker over an invalid value alone
+  has nothing to clear, so the app keeps its invalid date until it corrects it. If the app answers a typed date
+  with `null`, leaving the field asks for the same text again, as it already does over a valid value.
 - **Next:** merge in this order: `claude/helper34-picker-months`, `claude/helper37-invalid-dates`. The other two
   branches of helper37 stand on main alone and can merge at any time.
 
