@@ -3,6 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnPopoverImports } from '../index';
 import { find, get, settle } from './brn-popover-dismiss-testing.test';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -40,10 +41,11 @@ class PassingHost {
 
 const focused = () => document.activeElement?.getAttribute('data-testid');
 
-describe('the focus a popover owes after a Tab', () => {
+describe.each(brnChangeDetectionModes)('the focus a popover owes after a Tab (%s)', (_mode, providers) => {
 	let fixture: ComponentFixture<PassingHost>;
 
 	beforeEach(async () => {
+		TestBed.configureTestingModule({ providers });
 		fixture = TestBed.createComponent(PassingHost);
 		await settle(fixture);
 	});
