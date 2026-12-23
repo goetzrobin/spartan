@@ -44,9 +44,36 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
   - context `inputValue: own | given { value }`, and `collection: null` when `[items]` is not bound.
 - `87250c538` merges main `e94356ac9` (engine pull request 205). Both sides are kept: every `owner-open` names its
   trigger and its answer still goes to `brnComboboxHearAnswer`; `trigger-press` carries `release: 'consumed'`.
-- Queued, not in batch 3: the three open cases under cbx-297 (the canceled typed open after a popup that typing opened,
-  the ignored open that nobody typed, the highlight after a canceled typed open); the
-  two-trigger case of a controlled combobox, possible since 205.
+- The three open cases under cbx-297 stay recorded differences, behind the open traces. There is no model event for a
+  removed input: Base UI keeps the last `inputInsidePopup` too (ComboboxInput.tsx, `setInputElement`).
+- Scroll reset: a typed edit sends the command `reset-scroll`, the runner scrolls the nearest scroller between the list and the
+  popup (`brn-combobox-scroller.ts`) to the top. Closes cbx-501 to 506 and 508; cbx-507 needs `inline`. The highlighted item is
+  scrolled into view after the render, and only if it is still the highlighted one: before it, its place was the one of the
+  unfiltered list. The store is at 299 lines: split it before the next change.
+- `brn-combobox-parts-conformance.spec.ts` closes cbx-268 and cbx-658. Waiting for an engine option that exempts an element from
+  the outside press only: cbx-8, 9, 14, 15, 16, 28 (red test for cbx-9: `helper33-combobox-tests/brn-combobox-chip-press.spec.ts`).
+  cbx-654 to 656 need a public filter helper (`useFilter`), which needs a design first.
+- Popup, positioner, focus and portal suites of Base UI, same branch: 23 traces closed. Two of them were gaps in the code:
+  Tab on the trigger jumped past the open popup (cbx-909), and the list ignored its `id` (cbx-773; the row `list-id` is gone).
+  Shift+Tab on the trigger stays with the browser: the engine only asks to close there, so a refused close would trap it.
+  Open in the engine: with a popup that the app keeps open, Tab on the last element of the popup and Shift+Tab on a
+  popover's trigger move nothing (`requestClose` has no focus command then). Base UI 1.10.0 moves the focus in both.
+  Red tests: `helper33-combobox-tests/brn-combobox-kept-open-tab.spec.ts`.
+  Still open: cbx-893 (a screen reader press moves focus at once), and the traces that need `finalFocus` on the root
+  (cbx-894, 895, 897 to 901, 904 to 906): add it after helper30's change to the final focus. Candidates for the owner: cbx-861, 862, 917, 919.
+- List suite of Base UI (`popupListConformanceTests`), same branch: 39 traces closed (cbx-783 to cbx-829) without a change to
+  the library. Shared host and helpers: `brn-combobox-list-testing.test.ts`. Each trace names the change that breaks it.
+- Dismissal suite of Base UI (`popupDismissConformanceTests`), branch `claude/helper33-traces` on top of the input group:
+  16 traces closed; `ignoresAdded` is on, as Base UI's combobox has it (ComboboxRoot.test.tsx:279-283). Autocomplete
+  has it too, in a commit of its own after main `01c7c18c5` was merged. Still open:
+  - cbx-869, first case (a composition that ends right before the Escape): needs the engine, as sel-588 does.
+    Red test: `helper33-combobox-tests/brn-combobox-dismiss-composition.spec.ts`.
+  - cbx-874: it closes, but `triggerId` is null, because the input opens without a trigger. With the input as the
+    trigger, a click on the button beside it would ask for an open instead of a close.
+    Red test: `helper33-combobox-tests/brn-combobox-dismiss-shadow.spec.ts`.
+  - cbx-879 and cbx-892: the outside press policy, a unit of its own from main (`claude/helper33-press-policy`).
+  - cbx-880 to cbx-890 run upstream only when `mouse` is not `sloppy` (popupDismissConformanceTests.tsx:602-613);
+    the combobox passes `sloppy`. The lead decides what they become.
 - After batch 3 (reported at `ab3aa2a62`): a plain root `id` goes to the control only. Row
   `root-id` in `combobox-1x.json`.
 - Waits for the engine (helper32's unit): a CHANGED `[id]` of the root, the input or the trigger is not followed. `e185c7682` built it with
@@ -54,6 +81,9 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
   handle and `_reportRenames` (`brn-popover-handle.ts:145`) reads two renames in one turn as a list that reuses its
   elements: an open popup loses its trigger. The tests are in
   `.agents/handoff/helper33-combobox-tests/brn-combobox-changed-id.spec.ts` (copy to `src/lib`); three were run red.
+  When helper32's `186aca2bc` is on main: root `ngOnChanges` with a later `id` calls `popover.owner().ownerRenamed()`; the
+  cell of the input renames itself in `ownerRenamed` with the cause `'owner'` (nowhere else); a part's own changed `id`
+  renames with `'trigger'`. On a conflict keep helper32's lines.
 - The two Tab tests in `brn-combobox-popup-tab.spec.ts` hold the trigger id of the ArrowDown open.
 
 ## Done in round 5 (since main's round 4)
@@ -182,9 +212,22 @@ control that stands for the combobox (the input, or the trigger when the input i
 trigger beside the input does not have it: with `hlmInputGroupButton` it would draw a second border inside the group.
 `forceInvalid` is an input of the root, as in select-next.
 
-Missing part, queued: helm combobox-next has no input group. autocomplete-next has `hlmAutocompleteInputGroup` on
-`BrnAutocompleteInputGroup`; the combobox needs the same on `BrnComboboxInputGroup`, with the focus ring and the error
-border of 1.x `hlm-combobox-input`. Then the row `helm-input` names it instead of `hlmInputGroup`.
+`hlmComboboxInputGroup` is the box of the 1.x `hlm-combobox-input`. Each container says what it is (`hlm-combobox-box.ts`:
+the box, the chips, and `none` for the popup and the root), and a part looks at the nearest one: inside a box the input,
+the trigger and the clear button take the classes and slots of the 1.x parts, which the theme's focus ring looks for. A
+trigger that stands for the input (the input is in the popup) is the field, not the icon: it never gives way to the clear
+button, because nothing else could open the popup.
+Known limits of the box, none seen in use:
+
+- a combobox nested in the box of another one: its visible clear button hides the outer arrow;
+- an input that is removed while the combobox lives: the model has `input-registered` and no event for the removal, so
+  the trigger does not learn that it now stands for the input before the popup opens. Queue: that event in the model;
+- the nearest box is the one of the template a part is declared in: parts projected into a box of an app's own component
+  do not get its look.
+  Do not put `hlmBtn` or `hlmInputGroupButton` on these buttons: the 1.x `BrnButton` binds `disabled`, `data-disabled` and
+  `tabindex` too, and whichever directive is imported last wins the first render, so a disabled trigger looks enabled.
+  autocomplete-next's `hlmAutocompleteInput` has another slot in its group, so its box probably shows no focus ring (read,
+  not run; helper31's library).
 
 ## Before reporting a round: compare the story images
 

@@ -926,6 +926,20 @@
 			"args": []
 		},
 		{
+			"id": "combobox-next--input-group",
+			"route": "/test/combobox-next/input-group",
+			"source": "apps/ui-stories/stories/combobox-next.stories.ts",
+			"story": "InputGroup",
+			"args": []
+		},
+		{
+			"id": "combobox-next--invalid",
+			"route": "/test/combobox-next/invalid",
+			"source": "apps/ui-stories/stories/combobox-next.stories.ts",
+			"story": "Invalid",
+			"args": []
+		},
+		{
 			"id": "combobox-next--multiple",
 			"route": "/test/combobox-next/multiple",
 			"source": "apps/ui-stories/stories/combobox-next.stories.ts",

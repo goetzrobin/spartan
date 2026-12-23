@@ -189,8 +189,8 @@
 			"from": "<hlm-combobox-input>",
 			"to": "<input hlmComboboxInput>",
 			"by": "agent",
-			"note": "The input is a native `input` and no longer brings its own trigger and clear buttons, nor the box around them that drew the border, the focus ring and the error border.",
-			"step": "Replace the element with `<input hlmComboboxInput />` and move `placeholder`, `id` (was `inputId`) and `aria-invalid` onto it. Add `<button hlmComboboxTrigger>` and `<button hlmComboboxClear>` beside it where `showTrigger` or `showClear` was on. Put them into a `<div hlmInputGroup brnComboboxInputGroup>`: the first draws the border and the error border, the second, `BrnComboboxInputGroup` of the brain library, places the popup at the box and opens it on a press. For the focus ring add the classes `focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50` to the box and `outline-none` to the input."
+			"note": "The input is a native `input` and no longer brings its own trigger and clear buttons, nor the box around them. `hlmComboboxInputGroup` is that box: it draws the border, the focus ring and the error border, and the popup is as wide as it.",
+			"step": "Replace the element with `<div hlmComboboxInputGroup>` around `<input hlmComboboxInput />`, and move `placeholder`, `id` (was `inputId`) and `aria-invalid` onto the input. Behind it add `<hlm-input-group-addon align=\"inline-end\">` from `HlmInputGroupImports` with `<button hlmComboboxTrigger aria-label=\"Toggle options\">` in it, unless `showTrigger` was off, and with `<button hlmComboboxClear aria-label=\"Clear selection\">` where `showClear` was on. Put your own icons into the buttons, for example `<ng-icon name=\"lucideChevronDown\" />` and `<ng-icon name=\"lucideX\" />` with `NgIcon` in the imports and `provideIcons({ lucideChevronDown, lucideX })` in the providers, and use the texts of `triggerAriaLabel` and `clearAriaLabel` where you had set them. The box styles both buttons, so they need no `hlmBtn` or `hlmInputGroupButton`. Content you had projected, for example an icon addon, goes into the box as well. Where the input stood inside the content, `hlmComboboxClear` now also shows for a picked value and clears it: to clear only the text, use your own button that sets `[(inputValue)]`."
 		},
 		{
 			"id": "helm-chip-input",
@@ -608,16 +608,6 @@
 			"step": "Replace `[data-state=\"open\"]` with `[data-open]` and `[data-state=\"closed\"]` with `[data-closed]`, and the same in classes."
 		},
 		{
-			"id": "list-id",
-			"kind": "input",
-			"lib": "both",
-			"from": "id on brnComboboxList or hlmComboboxList",
-			"to": null,
-			"by": "agent",
-			"note": "The list takes its id from the popup, because `aria-controls` of the input has to name it.",
-			"step": "Remove `[id]` from the list. Read the id from the element where a test or a script needs it."
-		},
-		{
 			"id": "data-invalid-shown",
 			"kind": "behaviour",
 			"lib": "both",
@@ -644,6 +634,60 @@
 			"by": "agent",
 			"note": "The theme draws an error border on a button with it, so a trigger beside the input would get a second one next to that of the box. The input has it there, and the trigger only when the input is inside the popup.",
 			"step": "Where a style of a trigger beside the input uses `[data-matches-spartan-invalid]`, use `[data-invalid]`."
+		},
+		{
+			"id": "press-on-added-element",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "A press on an element that was added directly to `<body>` while the popup was open closes the popup",
+			"to": "A press on an element that was added directly to `<body>` while the popup was open leaves the popup open, unless the press moves focus from the combobox to that element",
+			"by": "notice",
+			"note": "As Base UI, because such an element usually belongs to a widget that opened later and added its own container to `<body>`. An element that was added inside the app, or inside a container that `<body>` already had, still closes the popup. To close it on every press, read the `BrnCombobox` instance, for example with `viewChild(BrnCombobox)`, and call `api.close()` on it in a handler of the added element."
+		},
+		{
+			"id": "highlight-on-leave",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "The option stays active after the pointer leaves it",
+			"to": "The highlight goes away when the pointer leaves the list",
+			"by": "notice",
+			"note": "As Base UI. Set `keepHighlight` on the root to keep it."
+		},
+		{
+			"id": "arrows-past-the-ends",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "ArrowDown on the last option goes to the first one, and ArrowUp on the first option goes to the last one",
+			"to": "The first press past an end takes the highlight away, and the next press goes to the other end",
+			"by": "notice",
+			"note": "As Base UI, so that a user can return to the text without an active option. With `autoHighlight` on the root the arrow keys go straight to the other end; `[loopFocus]=\"false\"` stops them at the ends."
+		},
+		{
+			"id": "disabled-options-highlight",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "The arrow keys skip disabled options",
+			"to": "The arrow keys highlight disabled options, and Enter does not pick them",
+			"by": "notice",
+			"note": "As Base UI, so that a screen reader can announce them. An opening arrow key still starts on an enabled option. To skip disabled options as before, set `skipDisabledItems` on the root, or in `provideBrnComboboxConfig` or `provideHlmComboboxConfig` for a whole app."
+		},
+		{
+			"id": "home-end-page-keys",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "Home, End, PageUp and PageDown move the active option",
+			"to": "Home and End move the caret in the text; PageUp and PageDown do nothing in the list",
+			"by": "notice",
+			"note": "As Base UI. ArrowDown and ArrowUp move through the options. To move the highlight with all four keys in an open list as before, set `jumpKeys` on the root, or in `provideBrnComboboxConfig` or `provideHlmComboboxConfig` for a whole app. PageUp and PageDown then move by ten options."
+		},
+		{
+			"id": "typing-resets-scroll",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "The list keeps its scroll position while the user types, unless `autoHighlight` is on",
+			"to": "Typing scrolls the list back to the top",
+			"by": "notice",
+			"note": "As Base UI, so that the first match is in view. Only the nearest scrollable element from the list up to the popup is scrolled. A text that the app or an autofill sets does not do that. In every case a newly highlighted option is still scrolled into view."
 		}
 	]
 }

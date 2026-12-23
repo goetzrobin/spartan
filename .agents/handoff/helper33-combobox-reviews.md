@@ -1587,3 +1587,738 @@ Rows are in `libs/cli/src/generators/healthcheck/migrations/combobox-1x.json`. I
 ## Answer (helper33)
 
 All four texts corrected as proposed.
+
+# Review of 713556e76, the helm input group (fresh agent, unedited)
+
+explicit-state: pass
+
+spartan-review: changes needed (1 HIGH, 3 MEDIUM, 1 LOW). Everything here comes from reading; nothing was run.
+
+**1. HIGH: the documented trigger loses `tabindex="-1"` and its initial `disabled`** (`combobox-next.stories.ts:76,104`; `combobox-1x.json:193`)
+
+- `hlmInputGroupButton` hosts `BrnButton`, which binds `[attr.tabindex]`, `[attr.disabled]` and `[attr.data-disabled]` (`brn-button.ts:11-13`). `BrnComboboxTrigger` binds the same three.
+- Angular 21.2.26 matches directives in import order, and each binding writes on the first pass; null or undefined removes the attribute.
+- With `[HlmComboboxImports, HlmInputGroupImports]`, as in the stories and spec, `BrnButton` writes last.
+- Scenario A: the trigger beside the input becomes an extra tab stop. Brain test cbx-669 requires `-1`.
+- Scenario B: on `<div hlmCombobox disabled>` the trigger renders without `disabled` or `data-disabled`. It looks enabled and takes focus, though the click is guarded. 1.x passed `[disabled]` to it.
+- `hlmComboboxClear` with this button loses its initial `disabled` the same way.
+- No test checks these attributes on the combined button.
+- **Fix:** apply only the button classes, as `HlmComboboxChipRemove` does, and assert both attributes.
+
+**2. MEDIUM: the e2e test "opens from the free area of the box" presses the input** (`combobox-next.spec.ts:180-190`)
+
+- In the page's theme (nova) the box is `h-8` with no padding, and the first child is an `h-8`, `flex-1` input. Position (3,3) is therefore on the input.
+- The input's own click opens the popup and takes focus, so the test passes with the box's `mousedown` handling removed.
+- The ring and width assertions are real. The unit test (`hlm-combobox-input-group.spec.ts:90`) does press free area, because it adds 10px padding.
+- **Fix:** press the addon's end padding, and assert that the target is not the input.
+
+**3. MEDIUM: the `helm-input` step, followed alone, gives empty, unnamed buttons** (`combobox-1x.json:193`, `migrating-to-2.data.ts:1408`)
+
+- 1.x supplied the chevron and X icons and the names "Toggle options" and "Clear selection". The step mentions neither icons nor `aria-label`, and no row covers `triggerAriaLabel` or `clearAriaLabel`. The omission is older, but this commit rewrites the step.
+- With `showClear`, 1.x hid the chevron while the clear button was shown. The migrated markup shows both.
+- The step does not say that `showTrigger` was on by default.
+
+**4. MEDIUM: an input in chips inside the box is styled as the box's own field** (`hlm-combobox-input.ts:27`)
+
+- `_inGroup` looks only for an ancestor group. Brain supports a group around chips (cbx-85).
+- With `hlmComboboxChips` inside `hlmComboboxInputGroup`, the input gets the `input-group-control` slot and full field classes. Both boxes then draw a border and focus ring, and both show the error border when invalid.
+- `HlmComboboxChips` is also an anchor, so the popup follows the chips, not the box.
+- **Fix:** let the nearest box decide, or document that chips replace the group.
+
+**5. LOW: a popup declared inside the group inherits it** (`hlm-combobox-input.ts:27`)
+
+- Injection follows the template's declaration, so an input under `*hlmComboboxPortal` written inside the group gets the field classes without a visible box. The stories put the portal outside.
+
+**Checked, no finding**
+
+- Box and field classes and slots match 1.x and shadcn's structure (`w-auto` group, `input-group-control`).
+- All six themes key the focus ring on `input-group-control` and the error border on `[data-slot][data-matches-spartan-invalid=true]`. Both match.
+- A box inside the popup gets the `combobox-content` overrides and does not become the anchor.
+- An input without a box is unchanged.
+- Nothing in `libs`, `apps`, `skills` or `tools` selects on `data-slot="combobox-input"`.
+- Both selectors are declared; only the attribute form is used in stories and tests.
+- `role="group"` on box and addon matches 1.x.
+- The other new tests can fail and match their titles.
+
+**Checklist**
+
+1. Stored state outside the model: none found (`_inGroup` is a readonly constant).
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. `baseline.json` is untouched; `a11y-baseline.json` gains two entries at 0.
+
+**Not verified**
+
+- Finding 1 in a browser: it is derived from Angular's compiler and runtime source.
+- Rendered appearance in any theme, dark mode, or screen reader output.
+- Test, lint, type check and ratchet results, and whether the generated files match their generators.
+
+## Answer (helper33)
+
+1: confirmed in a browser. The box now styles its trigger and clear button itself, so no second directive is on them; a
+test holds `disabled`, `data-disabled` and `tabindex`, and fails with `hlmInputGroupButton` back. The same happens with
+`hlmBtn` on any trigger, reported to the lead. 2: the browser test presses the end of the addon and checks that no input
+or button is there. 3: icons, names and the defaults are in the step; the clear button takes the place of the arrow again.
+4 and 5: the nearest box decides, with a test.
+
+# Review of c46fb7ed9..a16bbaf9b, the helm input group (fresh agent, unedited)
+
+explicit-state: pass
+
+spartan-review: changes needed (3 MEDIUM, 3 LOW). By reading only; nothing was run.
+
+**1. MEDIUM: a trigger that is the only opener disappears** (`hlm-combobox-trigger.ts:17-20`)
+
+- Layout: trigger and clear button in the box, input in the popup. The spec uses it without the clear button (`hlm-combobox-input-group.spec.ts:65-72`).
+- After a pick, `[hidden]` leaves the clear button, so the trigger becomes `display: none`. It cannot take focus back, and the clear button has `tabindex="-1"`. Keyboard users cannot reopen it; a mouse press on free area still can.
+- A trigger showing the value also hides that value, and `size-6 p-0` squeezes it.
+- **Fix:** use the icon look and the hide rule only when the input is beside the trigger. Test it.
+
+**2. MEDIUM: the CLI style transform misses the new classes** (`hlm-combobox-input.ts:16-23`, `hlm-combobox-input-group.ts:32-38`)
+
+- `transform-style-map.ts` rewrites `classes(() => …)` only when the body is a string or array literal, plus `cva`, `hlm` and `class="…"`.
+- The input's body is a ternary, and the button classes are returned by a helper. In generated copies `spartan-input`, `spartan-input-group-input` and `spartan-input-group-button*` stay unreplaced placeholders.
+- Latent today: the CLI does not install `*-next` yet (`primitive-deps.spec.ts:29`).
+- **Fix:** wrap the ternary in an array; use `cva` for the button classes.
+
+**3. MEDIUM: `helm-input` omits a data-changing difference** (`combobox-1x.json:193`)
+
+- The docs previews `combobox--form-popover` and `combobox--invalid` use `<hlm-combobox-input showTrigger="false" showClear>` inside the popup. There, 1.x showed X only for search text and kept the value.
+- After the step, X also shows for a picked value and clears it. Only `brain-clear` says so, a brain row for `*brnComboboxClear`.
+- The step also ignores projected content, such as the leading addon in `combobox--icon-addon`.
+
+**4. LOW: "nearest box" is not what is computed** (`hlm-combobox-input-group.ts:26-30`)
+
+- Any chips ancestor returns false, even with the box inside the chips, or in a popup declared inside them.
+- A combobox nested in another's box counts as in the outer box: its parts take that look, and its clear button hides the outer trigger.
+- The nearest-box test checks inputs only, not trigger or clear.
+
+**5. LOW: the arrow of an empty combobox stays muted on hover and while open** (`hlm-combobox-trigger.ts:21`)
+
+- In all six themes `.spartan-combobox-trigger` (`data-placeholder:text-muted-foreground`) follows the ghost variant at equal specificity, so it beats `hover:text-foreground` and `aria-expanded:text-foreground`. The 1.x button lacked that class.
+
+**6. LOW: internals are public** (`index.ts:19`)
+
+- `export *` publishes `injectHlmComboboxInInputGroup` and `hlmComboboxInputGroupButtonClasses`; `inPopup` is a public field.
+
+**Earlier findings**
+
+- 1 and 2: closed.
+- 3: closed for icons, names and defaults; see 3 above.
+- 4 and 5: closed for the reported styling cases; see 4 above. Chips inside the box still anchor the popup.
+
+**Checked, no finding**
+
+- App classes win over the box's classes.
+- Clear and trigger no longer share `disabled` or `tabindex` bindings with `BrnButton`, unless an app adds `hlmBtn`.
+- A disabled combobox with a value shows only the clear button, as 1.x did.
+- Focus-ring and error-border selectors match in all six themes.
+- Browser tests can fail and match their titles.
+
+**Checklist**
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; two new a11y entries at 0.
+
+**Not verified**
+
+- Rendering in any theme, and findings 1 and 5 in a browser.
+- Actual CLI output for finding 2.
+- Test, lint, type and ratchet results; whether generated files match their generators.
+
+## Answer (helper33)
+
+1: fixed with a test; brain's trigger says whether it stands for the input (`standsForInput`). 2: `classes` takes arrays and
+the button look is a `cva`. 3: in the step. 4: each container names itself and the nearest one counts, with tests for a
+nested combobox and a box in chips. 5: the arrow in the box has the 1.x classes only. 6: the helpers are in a file that the
+index does not export.
+
+# Review of c46fb7ed9..d583ea47f, the helm input group (fresh agent, unedited)
+
+explicit-state: pass
+
+spartan-review: nothing blocks the merge (4 LOW). By reading only; nothing was run.
+
+**1. LOW: a nested combobox's clear button still hides the outer arrow** (`hlm-combobox-trigger.ts:23`)
+
+- `group-has-[[data-slot=combobox-clear]:not([hidden])]/input-group:hidden` matches any descendant.
+- With a combobox inside another's box, picking an inner value hides the outer arrow. The outer input still opens its popup.
+- This part of round 2's finding 4 is open, though the answer calls 4 fixed. The nested test (`hlm-combobox-input-group.spec.ts:95-104`) has no outer trigger, so it cannot see this.
+
+**2. LOW: a trigger stays an icon after the input beside it is removed** (`hlm-combobox-trigger.ts:16`)
+
+- The model has `input-registered` but no removal event, so `inputPlacement` stays `beside-trigger`.
+- Example: one box holds a shared trigger and clear button, and `@if` swaps the input beside them for one in the popup. Until the popup opens and registers its input, the trigger is hidden while a value is set.
+- Brain already left it at `tabindex="-1"`; hiding it is new. A press on the box's free area still opens it if `openOnInputClick` is on.
+- **Fix:** an engine event for the removed input. No test covers an input added or removed later.
+
+**3. LOW: the nearest box follows Angular's injector, not the DOM** (`hlm-combobox-box.ts:14`)
+
+- An app component with `<div hlmComboboxInputGroup><ng-content /></div>` gives projected parts no box: the input keeps `combobox-input`, so the theme draws no focus ring.
+- Conversely, `brnComboboxPopup` in a portal declared inside the box, without `hlmComboboxContent`, inherits the box's look.
+- **Fix:** document it.
+
+**4. LOW: `helm-input` does not mention registering the icons** (`combobox-1x.json:193`)
+
+- 1.x provided both icons itself. The step's `<ng-icon>` examples need `NgIcon` and `provideIcons` in the app; without `provideIcons` they only log a warning and the buttons look empty.
+
+**Earlier findings**
+
+- Round 1: all closed.
+- Round 2: 1, 2, 3, 5 and 6 closed (2 by reading the transform); 4 closed except finding 1 above.
+
+**Checked, no finding**
+
+- First render: an input in the same view registers in `ngOnInit`, before class effects and host bindings run. One inside `@if` corrects the trigger through signals.
+- Before the popup first opens, the placement is already `in-popup`, so an only opener is never the icon.
+- Popup, chips and root each reset the box; the tests cover inputs in chips, popup and nested combobox.
+- Style transform: it reaches the spread array literals and the `cva` base and variant.
+- 1.x agreement: classes and slots are compared with the rendered 1.x part. The changed hide rule is needed because the clear button now stays in the DOM.
+- Migration: the claim about clearing inside the popup matches the 1.x and new code; the docs text agrees.
+- Tests can fail and match their titles, apart from the gaps above.
+
+**Checklist**
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found (`_icon` combines a constant with one model value).
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found in the diff.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; two new a11y entries at 0.
+
+**Not verified**
+
+- Findings 1 to 3 in a browser; rendering in any theme.
+- Server output and hydration of the box; no server test covers it.
+- Actual CLI output; test, lint, type and ratchet results.
+
+## Answer (helper33)
+
+1, 2 and 3 stay open and are in the handoff note. 4: the step names `NgIcon` and `provideIcons`.
+
+## Dismissal unit, `fc7cb4c35`
+
+explicit-state: pass
+
+All seven checklist items are "none found". The findings below fall outside the checklist (migration text, tests, notes). Fix finding 1 before the pull request, because the row is wrong for most real apps.
+
+## Findings
+
+**1. should fix: the migration row promises more than the code does**
+`libs/cli/src/generators/healthcheck/migrations/combobox-1x.json:649-655`, copied to `migrating-to-2.data.ts:1330-1336`.
+
+The row says a press on "an element that was added to the page while the popup was open" leaves the popup open. Two things make that untrue.
+
+a) Only new direct children of `<body>` count.
+
+- `BrnOverlayTree.register` snapshots `document.body.children`. `brnOutsidePlace` (`popover-next/.../overlay-tree/brn-overlay-press.ts:62-73`) returns `'added'` only when the target's top-level ancestor is not in that snapshot.
+- Anything rendered later inside `<app-root>` is `'page'`, so the press still closes the popup.
+- Scenario: a combobox is open and an `@if` in the app renders a banner. Pressing the banner closes the popup, although the row says it stays open.
+- The row's own example, "a toast", fails with both spartan toasters:
+  - `toast-next` appends its viewport to body once, when the toaster first renders (`brn-toast-portal.ts:24-40`). Later toasts go inside that existing viewport.
+  - I found no body append in the 1.x sonner toaster, so it appears to render in place inside the app.
+- A CDK overlay is inconsistent by the same logic. It is ignored if its container is created while the popup is open, and closes the popup if the container already existed.
+- "A press on an element that was there before still closes the popup" therefore also misleads. A new element inside an old container closes it too.
+
+b) Focusable elements still close the popup, through focus-out.
+
+- The combobox does not set `closeOnFocusOut`, and the default is `true` (`brn-popover-behavior.ts:90`).
+- `brnFocusLeft` and `focusOutWhileOpen` (`brn-popover-release.ts:19-28`) then request a close with reason `focus-out`.
+- Scenario: focus is in the combobox input and a third-party widget appends a `<button>` to body. A real click moves focus to the button, and the popup closes with `focus-out` instead of `outside-press`.
+- This comes from reading the code; I did not run it.
+
+Suggested text:
+
+- From: "A press on an element added directly to `<body>` while the popup was open closes the popup".
+- To: "…leaves the popup open, unless the press moves focus to that element".
+- Replace the toast example with a third-party widget that appends its own container to `<body>`. Say that elements added inside the app still close the popup.
+
+**2. should fix: `cbx-877` covers only the narrowest case, and nothing records the limits**
+`brn-combobox-dismiss-conformance.spec.ts:219-225` (diff 520-526), `combobox-traces.md:2345`.
+
+- The test is a faithful port: a non-focusable `div` appended to body, with the same assertion as upstream. The trace may stay `covered`.
+- No test pins the two cases that decide finding 1: an element added inside an existing top-level container, and a focusable added element. The wrong row therefore passes every check.
+- Add both as own tests, or state the limits in the trace note.
+- `added.remove()` is not in a `finally` (upstream's is, and so is the menu's port). If the click throws, the div leaks into later tests.
+
+**3. should fix: the handoff note contradicts the trace file about `cbx-880` to `cbx-890`**
+`.agents/handoff/helper33-combobox.md:57-58` against `combobox-traces.md:2305`.
+
+- The handoff is right. Upstream runs these only in the `else` of `mouse === 'sloppy'` (`popupDismissConformanceTests.tsx:602-613`), and the combobox passes `sloppy`.
+- The trace section header still says "only the tests those options run are listed", and the eleven traces stay plain `gap` with no note.
+- Scenario: the next agent reads only the trace file, ports eleven tests upstream never runs for the combobox, and fixes the `intentional` mouse policy in place. That conflicts with `cbx-879`.
+- Correct the header or add a note to these traces. Do not reclassify them without the owner's decision.
+
+**4. note: several "Fails when" notes use a mutation that does not prove the trace's own claim**
+`combobox-traces.md`, Escape and outside press sections. "The Escape listener never matches the key" breaks any Escape test. The assertions themselves match upstream, so this is weak evidence, not a weak test. Better mutations:
+
+| Trace     | Mutation that would show the claim                         |
+| --------- | ---------------------------------------------------------- |
+| `cbx-865` | the event is not passed on                                 |
+| `cbx-866` | `preventDefault` is called although the close was canceled |
+| `cbx-867` | Escape goes to every open overlay, not only the top one    |
+| `cbx-872` | the press listeners run in the bubble phase                |
+
+**5. note: autocomplete now differs from combobox**
+
+- `brn-autocomplete-store.ts:142` sets `outsidePress` but not `ignoresAdded`. As far as I know, Base UI's Autocomplete is built on the same `AriaCombobox`; I did not check its source or tests.
+- After this change, the same press on a body-level widget keeps a combobox open and closes an autocomplete. The diff does not mention it.
+- Select has the same open gap, already recorded as `sel-596`. `ignoresAdded` now looks like a way to close that trace, whose note still calls it an engine question.
+
+**6. note: unused test code**
+
+- `cancelTouch` and the `'pen'` argument of `pressMouse` in `brn-combobox-press-testing.test.ts:26,62` have no caller in `combobox-next`. They look meant for `cbx-879` and `cbx-892`.
+- The `'ignore'` answer of `DismissHost` in `brn-combobox-dismiss-conformance.spec.ts` is never set there. Only the parked composition spec uses it.
+
+## Checklist
+
+1. Stored state outside the model: none found. `ignoresAdded: () => true` (`brn-combobox-store.ts:148`) is a constant setting. The snapshot of body children already lives in the overlay press model.
+2. Re-derived modes: none found.
+3. Untrue events: none found. No new send.
+4. Intercepted outputs: none found. The hosts use `openChangeDetails` and `cancel()` only as an app would, in specs.
+5. Undecided pairs: none found. No new state or event. `outside-press/added/ignored` is already in the popover transition table (`brn-popover-transition-table.spec.ts:377`).
+6. Coordination outside a model: none found.
+7. Ratchet: none found. `tools/ratchet` is untouched, with no new disables or allowlist entries. The parity `done` count goes from 523 to 539, which matches the 16 traces marked covered.
+
+## Compared with upstream
+
+- I read all 16 ported tests against `popupDismissConformanceTests.tsx`. None asserts less than upstream in a way that matters.
+- Harmless differences:
+  - The host is controlled where upstream is mostly uncontrolled.
+  - The test id sits on the popup, not the list.
+  - `cbx-868` waits a few animation frames instead of 10 ms.
+- `cbx-869` and `cbx-874` are honestly left as `gap`, with their specs parked in the handoff folder.
+- The menu already sets `ignoresAdded`. The engine itself is unchanged, so no other component changes behaviour.
+
+## Not checked
+
+- I ran nothing: no tests, build, lint, typecheck, `pnpm ratchet --report` or `pnpm migration-docs --check`. The "Fails when" mutations and the claim that the parked specs are red are unverified.
+- I read the changed store in the parts around the change, not every line.
+- I did not confirm that Base UI also closes on focus-out for a focusable added element.
+- I did not verify the handoff's reason for `cbx-874` (making the input the trigger would turn a button click into an open).
+- I did not test the 1.x behaviour in the row's "from". From the code, CDK's outside pointer events do close it, except below an overlay with a backdrop.
+
+## Autocomplete, element added while open, `7ee350c15`
+
+explicit-state: pass
+
+All seven checklist items are "none found". The findings below are outside the checklist. None is a blocker. Everything here comes from reading the code; I ran nothing.
+
+## Findings
+
+**1. should fix: "unless the press moves focus to that element" is not always true**
+`libs/cli/src/generators/healthcheck/migrations/autocomplete-1x.json:219`, `migrating-to-2.data.ts:346`. The combobox row has the same text.
+
+- The focus close needs focus to leave the input or popup. `brnFocusLeft` (`popover-next/src/lib/overlay-tree/brn-overlay-focus-out.ts:43-55`) checks `relatedTarget` against the overlay's elements.
+- **Failure:** a chat widget adds its container to `<body>` while the popup is open.
+  - The user clicks the widget's plain text. The input blurs, focus goes to the body, and the popup stays open.
+  - The user then clicks a button in the widget. The button takes focus, but `relatedTarget` is null, so no `focus-out` is sent. The press counts as `added`, so the popup stays open, although the row says it closes.
+- Base UI also listens for `focusout` on the input and popup, so the behaviour probably matches and only the text is wrong.
+- **Suggested text:** "…leaves the popup open, unless the press moves focus from the autocomplete to that element". The commit message has the same imprecision.
+
+**2. note: the way out is hard to follow for helm users**
+Same rows, `note`. The row is `lib: both` and says to call `close()` on "the `api` of the autocomplete".
+
+- `api` is public on `BrnAutocomplete` (`brn-autocomplete.ts:176`), but `HlmAutocomplete` has no such member.
+- **Failure:** a helm user writes `#a="hlmAutocomplete"` and `a.api.close()`, which does not compile.
+- Name the `BrnAutocomplete` instance, for example `viewChild(BrnAutocomplete)`.
+
+**3. note: the result depends on when a container was created**
+`brn-autocomplete-store.ts:143`. The engine compares against the children of `<body>` at the moment of opening.
+
+- **Example:** `toast-next` adds its portal content to `<body>` when it first renders. If that happens while the popup is open, a press there that does not move focus leaves the popup open. If it was there before, the same press closes it.
+- The row's note covers this ("a container that `<body>` already had"), and it follows Base UI's marker approach. The commit message says "Only a new child of the body counts" but not this consequence.
+
+## What I checked and found right
+
+- **The row's "from":** by default, 1.x autocomplete closes on any outside click. It uses the 1.x popover, where `closeOnOutsidePointerEvents` is `true`, and `brn-dialog.service.ts:107-112` dismisses on CDK `outsidePointerEvents()` with no exception for added elements. An app that set that input to `false` never had this behaviour; the row does not say so.
+- **The row stands alone,** and the JSON and docs copies have the same text.
+- **Base UI claim:** v1.10.0 `AutocompleteRoot` renders `AriaCombobox`. Its `useDismiss` ignores a press whose top-level ancestor holds none of the markers set at opening (`useDismiss.js:269-278`).
+- **The three tests can fail.**
+  - Without `ignoresAdded`, the first gets `outside-press` instead of nothing, and the second should get `outside-press` instead of `focus-out`.
+  - The third fails if every added element is ignored.
+  - Cleanup is in `finally`. No test covers the two-press case of finding 1.
+
+## Checklist
+
+1. Stored state outside the model: none found. `ignoresAdded: () => true` is a constant setting, and the spec's `changes` array only records.
+2. Re-derived modes: none found.
+3. Untrue events: none found. The engine still sends `outside-press` with `target: 'added'`, and the model decides (`brn-popover-transition.ts:95`).
+4. Intercepted outputs: none found. The spec only listens to `openChangeDetails`.
+5. Undecided pairs: none found. There is no new state or event, and the engine's transition table already has a case with `ignoresAdded: true` (`brn-popover-transition-table.spec.ts:392-395`).
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The commit touches no baseline, allowlist, lint rule or existing test.
+
+## Not checked
+
+- I did not run tests, lint, types, the format check, commitlint or `pnpm ratchet --only explicitState --report`, which the skill lists. You ruled out heavy commands.
+- I did not read all of `autocomplete-next` in full, as the skill asks. I read most of the changed store file, all of the new spec, and the engine code involved.
+- I did not work through touch presses, shadow roots, an input inside the popup, or an autocomplete nested in another overlay. The new tests do not cover them either.
+- The Base UI package has no test sources, so I could not check whether its autocomplete tests cover this case.
+
+## List suite, `b71f3abad`
+
+explicit-state: pass
+
+I compared all 39 ported tests (cbx-783 to cbx-829, without the 8 not-applicable ids) with upstream line by line. None drops an upstream assertion, changes the scene in a way that matters, or is unable to fail. The findings below are all notes; none blocks.
+
+Paths: `S` = libs/brain/combobox-next/src/lib, `T` = libs/brain/combobox/parity/combobox-traces.md
+
+**Findings**
+
+1. **note: options are found by position and hidden ones count.** `S/brn-combobox-list-testing.test.ts:54-69`
+   - Upstream uses `getByRole(role, { name })`, which ignores hidden elements and checks the label. Ours takes every `[role="option"]` by index, although `BrnComboboxItem` keeps filtered-out items in the DOM with `hidden`.
+   - Failure scenario: a regression highlights a filtered-out option. Upstream reports no highlight and fails; ours returns its index and passes. Items rendered in the wrong order also go unseen.
+   - This is mostly masked today: no scene filters, and `waitForOpen` requires item 0 to be visible. So cbx-803 would still fail if opening filtered on "Item 8".
+   - Fix: build `options()` on the existing `visibleOptions()` and compare the text.
+
+2. **note: cbx-829 checks the dialog without settling.** `S/brn-combobox-list-conformance-dismiss.spec.ts:143-145`
+   - After the first Escape it checks only `checkVisibility()`, as soon as the input says closed. Upstream has the same timing.
+   - Failure scenario: Escape closes both overlays, but the dialog is still mounted in its closing phase at that moment. The check passes, and the later "dialog is gone" check passes too.
+   - Exit takes a render plus microtasks, so the dialog is probably already gone by then. The trace's claim is plausible, but the test depends on that timing.
+   - Fix: `settle` first, or assert `data-open` on the dialog.
+
+3. **note: visibility check is slightly weaker than upstream.** `S/brn-combobox-list-testing.test.ts:99`, `S/brn-combobox-list-conformance-dismiss.spec.ts:137,145`
+   - Plain `checkVisibility()` ignores `visibility: hidden` and `opacity: 0`; upstream's `toBeVisible()` does not.
+   - Failure scenario: a popup left at `opacity: 0` counts as open.
+   - Fix: pass `{ opacityProperty: true, visibilityProperty: true }`.
+
+4. **note: cbx-822 cannot catch a disabled-item pick on its own.** `S/brn-combobox-list-conformance-keys.spec.ts:227`
+   - ArrowDown then ArrowUp leaves the list, so Enter has nothing highlighted. Upstream has the same limit, the trace says so honestly (`T:2258`), and cbx-791 covers the single change.
+
+5. **note: trace text.**
+   - `T:2191` (cbx-793): "in Chromium neither change alone does it" is hard to follow. From the code, it means both listening on `pointerenter` and dropping the `moved` check.
+   - `T:2706` (ngcbx-102) still says "no test of the rewrite yet" for closing on an outside click. cbx-826 now tests that behaviour in the rewrite.
+   - The legend at `T:16` says the spec and the test title follow a covered trace. The 39 new notes give only a bare file name.
+
+**Scene differences that do not matter**
+
+- cbx-785, 786: a real hover scrolls items 4 and 6 into view first.
+- cbx-794: hovers a chosen visible point, so it does not scroll by itself.
+- cbx-808, 829: 3 items and no before/after buttons.
+- cbx-826: a real press on blank body instead of a synthetic one.
+- cbx-816: dispatches on the input, after asserting that it has focus.
+- cbx-823, 807: focus is checked at once, which is stricter.
+
+**Trace notes**
+
+- Reading the code supports the named changes for hover, leave, touch, scrolling, arrow keys, opening, Enter/Space, disabled items, focus-out and outside press.
+- cbx-801's note names a general change (a pointer opening highlights the first item). The test would also catch a highlight left over from before.
+- cbx-792's note covers only the input half. The item half fails only if an item picks on pointer or mouse down/up; upstream is the same.
+- The count is right: 12 + 9 + 7 + 5 + 6 = 39, and 539 + 39 = 578.
+- The handoff note's "without a change to the library" matches the diff.
+
+**Checklist**
+
+1. Stored state outside the model: none found (the host arrays and signals are test fixtures).
+2. Re-derived modes: none found.
+3. Untrue events: none found. The synthetic pointer events in cbx-788 to 790 are DOM events, as upstream, not model events.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no state or event was added.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. No ratchet baseline, allowlist, disable comment or weakened test is in the diff; only the parity `done` count rose.
+
+**Not checked**
+
+- I ran nothing: no tests, type check, lint, `pnpm ratchet` or `pnpm parity`.
+- I did not apply any of the mutations the traces name. "Fails when ..." is judged from the code only, and Chromium's behaviour in cbx-793 is taken from upstream's comment and the listener code.
+- I did not trace the Escape, outside-press and modal mutations (cbx-823, 826, 827, 829) through the whole overlay engine.
+- I did not check flakiness or timing, or whether other specs already cover the same behaviour.
+
+## Popup, positioner, focus and portal suites, `f70da6cfe`
+
+explicit-state: changes needed
+
+Reviewed f70da6cfe by reading only. The list-id half and the ported tests hold up. The problem is the Shift+Tab half of the trigger change.
+
+## Findings
+
+**1. should fix: Shift+Tab on the trigger becomes a keyboard trap when the close is refused**
+`libs/brain/combobox-next/src/lib/brn-combobox-trigger.ts:145-149` (checklist 2/3)
+
+- `_tab` calls `preventDefault()` before it knows what the engine will do. For `before-trigger` the engine only calls `requestClose(state, 'focus-out', 'before-trigger', ...)` (`popover-next/src/lib/model/brn-popover-guard.ts:36`). When the popover is controlled, that step has no commands (`brn-popover-close-request.ts:66`), so focus moves only once the app answers.
+- **Scenario:** `<div brnCombobox [open]="true">` with the input in the popup (the `InsideHost` shape in `brn-combobox-controlled-open.spec.ts`). Focus the trigger and press Shift+Tab: nothing moves, on every press. The same happens if the app cancels the close. Before this commit the browser moved focus.
+- Base UI's `ComboboxTrigger` has no Tab handling and does not use `useTriggerFocusGuards`, so Shift+Tab is native there.
+- **Fix:** handle only forward Tab and leave Shift+Tab to the browser. The engine already sees that move (`overlay-tree/brn-overlay-tree.ts:131-141` emits `focus-out`) and closes. Otherwise: engine change needed, so that a refused `before-trigger` still moves focus.
+- The extra test "closes and moves focus from the trigger to the element before it on Shift+Tab" probably passes without the Shift branch, for the same reason. It does not prove the branch is needed. Not run.
+
+**2. should fix: a trigger that did not open the popup can send `before-trigger`**
+Same lines (checklist 3)
+
+- **Hidden state:** which trigger owns the open popup. The event carries no trigger id, and the engine moves focus relative to `state.owner`. `BrnPopoverTrigger` checks `_active()` and `brnPopoverTakesTab(...)` first (`brn-popover-trigger.ts:197`). The combobox trigger checks only `isOpen()`.
+- **Scenario:** page order x, trigger A, y, trigger B. A opened the popup and focus is on B. Shift+Tab goes to x instead of y.
+- Dropping the Shift branch (finding 1) fixes this too. Forward Tab into the popup is correct from either trigger.
+- `focus-guard` itself is a legitimate event here: it is in `BrnPopoverOutsideEvent` and goes to the trigger's own popover.
+
+**3. should fix: the commit does not mention the Shift+Tab change**
+
+- The message describes only Tab into the popup. The commit also takes Shift+Tab over from the browser.
+
+**4. note: Tab no longer reaches the combobox model**
+`brn-combobox-trigger.ts:121-124`
+
+- The early return also covers a closed popup and an input beside the trigger. `trigger-key-pressed` used to end `awaiting-clear` and reset `opening` (`model/brn-combobox-opening.ts:64-127`). The table row `trigger-key-pressed/other` under awaiting-clear changes state, and Tab can no longer cause that.
+- I found no visible failure. To keep the old behaviour, send the model event first, then the guard.
+
+**5. note: with several lists, `aria-controls` names the oldest one**
+`brn-combobox-parts-registry.ts:30`, `brn-combobox-input.ts:147`
+
+- `first()` is registration order, not page order. 1.x and Base UI keep the last list registered.
+- **Scenario:** two lists shown together with ids `a` and `b`: the input names `a`, 1.x named `b`. Without ids, both lists still get the same generated id, as before.
+
+**6. note: `id=""` is accepted**
+`brn-combobox-popup.ts:92`
+
+- `??` lets an empty string through, so the list has no usable id and `aria-controls` is `""`.
+
+**7. note: the handoff text is inaccurate**
+`.agents/handoff/helper33-combobox.md:51-52`
+
+- It says cbx-894 to cbx-906 still need `finalFocus`, but this commit closes 896, 902 and 903.
+- It lists cbx-861 as an owner candidate. Upstream skips that test for the combobox (`it.skipIf(combobox)`).
+
+**8. note: the autocomplete has the same gap (older than this commit)**
+
+- `autocomplete-next/src/lib/brn-autocomplete-popup.ts:77` still ignores a list `id`, which 1.x autocomplete took. A search for `list-id` found no migration row for it.
+
+## List registration
+
+- **Destroyed and created again:** it unregisters through `DestroyRef`, and `first()` falls back to the generated id. Fine.
+- **Nested comboboxes:** the registry is provided per root. Fine.
+- **Change detection:** the list registers after an outside input may already have rendered. The signal marks the input dirty for another pass, and existing parts use the same pattern. No problem found.
+- **Server:** the only server spec renders a closed combobox. A `defaultOpen` list with an `id` on the server is untested.
+
+## Tests against upstream
+
+- I compared all 23 ids: cbx-750, 769-773, 781, 835, 839, 860, 863, 896, 902, 903, 907-915.
+- None asserts less than its upstream test, and I found none that cannot fail. The baseline change (578 to 601) matches 23.
+- The focus tests poll where upstream asserts at once after Tab. That is reasonable, because the engine moves focus after render.
+- cbx-896 never checks that focus had left the trigger first. Upstream does not either.
+- No trace note claims more than the code supports, but I did not reproduce any "Fails when ..." claim.
+
+## Checklist
+
+1. Stored state outside the model: none found. The list registry uses `brnProgram`.
+2. Re-derived modes: `inputInsidePopup() && isOpen()` in `_tab` leaves out the owner (findings 1, 2).
+3. Untrue events: `before-trigger` from a trigger that is not the owner (finding 2).
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kinds or event types.
+6. Coordination outside a model: none found. `first()` picks one list by registration order (finding 5).
+7. Ratchet: none found. No ratchet file, allowlist or disable comment changed; only the parity count went up.
+
+## Not checked
+
+- I ran nothing: no tests, type check, lint, ratchet or mutations. The scenarios come from reading the code.
+- I did not check the generated docs snapshot or migration JSON against their generators, helm styling, or real screen readers.
+- The checkout is one merge ahead of the commit. `combobox-next`, helm `combobox-next` and the guard file are identical in both; some other `popover-next` model files differ.
+
+## Shift+Tab on the trigger, `1ef91581c`
+
+explicit-state: pass
+
+Reviewed 1ef91581c by reading only. The three corrections do what the commit message says, and I found no focus trap or lost focus caused by this diff. One older trap of the same kind remains on the way out of the popup (finding 1). It is outside the seven checklist items and not introduced here, so it does not change the verdict.
+
+## Findings
+
+**1. should fix (older than this commit, engine change needed): Tab at the end of the popup goes nowhere when the close is refused**
+`libs/brain/combobox-next/src/lib/brn-combobox-popup.ts:65-73`, `libs/brain/popover-next/src/lib/model/brn-popover-guard.ts:62`
+
+- The popup calls `preventDefault()` and sends `after-popup`. With `closeOnFocusOut` (default true) the engine only calls `requestClose(..., 'after-trigger')`. For a controlled popover that step has no commands (`brn-popover-close-request.ts:66`), and a canceled close has none either.
+- **Scenario:** `<div brnCombobox [open]="true">` with the input in the popup. Tab on the trigger enters the popup. Tab on its last tabbable element then does nothing, on every press. The only keyboard way out is backwards: Shift+Tab to the trigger, then Shift+Tab again.
+- Base UI v1.10.0 asks to close and moves focus anyway (`FloatingFocusManager.js`, the after-guard's `onFocus`, about lines 640-653).
+- **Explicit form:** engine change needed: a refused or unanswered `after-popup` close still issues `focus after-trigger`. The new "app keeps the popup open" test covers only the trigger, so it does not show this.
+
+**2. note: one behaviour change is missing from the commit message**
+`libs/brain/combobox-next/src/lib/brn-combobox-trigger.ts:121-128`
+
+- Tab and Shift+Tab send `trigger-key-pressed` to the combobox model again, before the guard. This correctly undoes a side effect of f70da6cfe: `awaiting-clear` and a pending `opening` end on Tab again (`model/brn-combobox-opening.ts`).
+- The new specs in this diff do not cover it. Restoring the early return for Tab would break no test added here.
+
+## Focus cases checked
+
+- **Controlled popup or canceled close, Shift+Tab on the trigger:** the browser moves focus, and the engine sees a real `focus-out` through the overlay tree. No trap.
+- **Same, forward Tab:** `after-trigger` issues a focus command without asking to close. No trap.
+- **Several triggers:** forward Tab goes into the one popup from any trigger, and Shift+Tab is native. The wrong-owner problem of `before-trigger` is gone.
+- **Nothing tabbable in the popup:** focus falls back to the popup itself (`tabindex="-1"`), and Tab or Shift+Tab from there is handled. Forward Tab from there is still subject to finding 1.
+- **Popup closed or closing, or input beside the trigger:** `_tab` returns early and the browser handles Tab.
+
+## Tests
+
+- **Shift+Tab while the app keeps the popup open:** fails on the previous code, where focus stayed on the trigger.
+- **Forward Tab row beside it:** passed before too. It is a valid regression guard, not proof of this fix.
+- **Empty id:** fails if `listId` goes back to `??`.
+- **Two lists:** fails with the old `first()`. "As in 1.x" is right: 1.x keeps the last list registered (`combobox/src/lib/brn-combobox.ts:199`). The fallback to the earlier list after removal is better than 1.x, which never clears its reference.
+- "Last" means registration order. A list inserted before an existing one also wins; that matches 1.x but is untested.
+
+## Checklist
+
+1. Stored state outside the model: none found. `latest()` reads the `brnProgram` state.
+2. Re-derived modes: none found. The `_tab` condition is a guard on the key, the input's place and the open state. The owner no longer matters, because only `after-trigger` is sent.
+3. Untrue events: none found. `after-trigger` is sent by the trigger that saw the Tab, to its own popover.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kind or event type.
+6. Coordination outside a model: none found. Which list is named follows the registry's order.
+7. Ratchet: none found. The diff touches no baseline, allowlist, disable comment or CI file, and removes no assertion.
+
+## Not checked
+
+- I ran nothing: no tests, type check, lint, `pnpm ratchet` or mutations. "Fails on the previous code" is judged from reading.
+- I did not check real browser or screen reader behaviour, shadow roots, or a portal container placed before the trigger in the page.
+- I did not check Tab with Ctrl, Alt or Meta held, or a Tab the app has already prevented. `_tab` looks at neither, unchanged from the previous commit.
+- I did not recheck the 23 ported traces or the rest of f70da6cfe.
+
+## Scroll reset, `db0a8ef33`
+
+explicit-state: changes needed
+
+I judged this by reading only. I ran nothing: no tests, lint, ratchet or mutations.
+
+## Findings
+
+**1. blocker – `libs/brain/combobox-next/src/lib/brn-combobox-scroller.ts:1` – items 1 and 7**
+
+- **What:** `const SCROLLS = new Set([...])` is a mutable module-level container. AGENTS.md forbids a module-level `Set`.
+- **Failure:** `overlay-no-module-state` covers `libs/brain/*-next/src/**/*.ts`. Its own spec lists `const KEYS = new Set(["Escape"]);` as invalid (`tools/eslint-rules/rules/__tests__/overlay-no-module-state.spec.ts:26`). The `combobox-next` baseline should be 0, so `pnpm ratchet` should fail with 0 -> 1.
+- **Hidden state:** none in practice, because nothing writes to it. It only has the shape of shared mutable state.
+- **Explicit form:** type it `ReadonlySet<string>`, which the rule accepts, or compare `overflowY` with `'auto'` and `'scroll'` as upstream does.
+
+**2. should fix – `brn-combobox-scroller.ts:8` – shadow roots, not a checklist item**
+
+- **What:** the walk uses `popup.contains(element)` and `parentElement`, and neither crosses a shadow root. Upstream uses its shadow-aware `contains` and `getOverflowAncestors`.
+- **Failure A:** an app component with `ViewEncapsulation.ShadowDom` inside the popup renders the list. `popup.contains(list)` is false on the first step, so the scroller is `null` and typing never resets.
+- **Failure B:** the list is slotted into a shadow-DOM scroll area. `parentElement` skips the scroller in the shadow tree, so nothing resets, or an outer scroller does.
+- **Fix:** use `brnComposedContains` (`libs/brain/core/src/helpers/composed-contains.ts`) and step through `assignedSlot`, parent, then host. Add a test.
+
+**3. should fix – `model/brn-combobox-input.ts:69`, `brn-combobox-runner.ts:67-75` – order against scroll-into-view**
+
+- **What:** `reset-scroll` runs first. The highlight's `scroll-into-view` then runs in the same send, before Angular has hidden the filtered-out options (`[attr.hidden]` is a host binding). Upstream defers the highlight index until the filtered items are derived.
+- **Failure:** `autoHighlight`, 25 alpha and 25 beta items, type `b`.
+  - The reset sets 0, then beta-0 is scrolled into view at its old offset (about 420px).
+  - After rendering, the content is 500px high and the maximum scroll is 400.
+  - By my reading, only the browser's scroll anchoring brings this back to 0.
+  - With `overflow-anchor: none`, or in an engine without scroll anchoring, the list ends at the bottom with the highlighted first match out of view. That is the opposite of what the commit promises.
+- **Test gap:** the suite runs only Chromium (`libs/brain/vite.config.mts:45`), so the cbx-505 tests cannot see it.
+- **Status:** the early scroll is older than this commit, and the 420/400 figures are derived, not observed. To confirm, add `overflow-anchor: none` to the second cbx-505 case.
+- **Explicit form:** scroll the new highlight after the list has rendered, through a command and a true "rendered" event.
+
+**4. should fix – migration row `typing-resets-scroll` (`migrating-to-2.data.ts:1394`, `combobox-1x.json:684`)**
+
+- **What:** "The list keeps its scroll position while the user types" is not true for all of 1.x. With `[autoHighlight]="true"`, each search change calls `setFirstItemActive()` (`libs/brain/combobox/src/lib/brn-combobox.ts:174-188`; the multiple variant has the same guard at line 182). `setActiveStyles()` then calls `scrollIntoView({ block: 'nearest' })` (`brn-combobox-item.ts:71-78`).
+- **Effect:** an app using `autoHighlight` reads a wrong "from". The statement does hold for the default, `false`.
+- **Fix:** add "unless `autoHighlight` is on" to `from`. The note could also say that autofill does not reset. Otherwise the row stands alone.
+
+**5. note – `brn-combobox-scroll-reset.spec.ts`, cbx-508**
+
+- The test never checks that typing took effect. If the input lost focus, no edit would happen and it would still pass. Upstream has the same weakness. Assert the filtered option count or the input value.
+
+**6. note – "only the nearest scroller" is untested**
+
+- The migration note claims it, but no test has two real scrollers inside the popup. cbx-507 is rightly left open for `inline`, but a scrollable list inside a scrollable viewport can be tested now. A version that resets every scroller up to the popup would pass all the current tests.
+
+**7. note – `combobox-traces.md`, cbx-505**
+
+- The note honestly says the reset alone does not break the test, so this trace gives no evidence for this feature. "Covered" is also too strong while finding 3 is open.
+
+## Checklist
+
+1. Stored state outside the model: `brn-combobox-scroller.ts:1` (finding 1). Reading layout on demand in the scroller lookup is not stored state.
+2. Re-derived modes: none found. `typed` comes from the event.
+3. Untrue events: none found. There is no new event, and `reset-scroll` is a command from `input-edited` and `composition-ended`.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state kind or event, and the runner and fixture switches both handle the command.
+6. Coordination outside a model: none found. Each combobox uses its own list and popup.
+7. Ratchet: no baseline was raised by hand and no allowlist grew, but finding 1 should add an uncounted violation. The parity count goes from 603 to 610, which matches the seven traces closed.
+
+## Checked and fine
+
+- **Transition table:** a scripted comparison of every changed table file found only `, reset scroll` added. No state, result or other command changed.
+- **When it resets:** typed edits, deletions and composition commits reset. Autofill, app-set text, read-only and mid-composition input do not. This matches upstream.
+- **Controlled text the app refuses:** the list still resets. Upstream does too, unless the change is cancelled, and our output has no cancel.
+- **Two lists:** the last registered list is the one reset.
+
+## Not checked
+
+- Whether the tests pass, or whether the mutations named in the trace notes really fail them.
+- Nested popups, chips, an input inside the popup, and controlled `open`, beyond reading the model and table. The new spec has no browser test for the first three; `[open]="true"` appears only in the cbx-508 test.
+- Real IME or autofill behaviour, and any engine other than Chromium.
+- A list used without `brnComboboxPopup`. Upstream then stops at `role="dialog"`; ours resets nothing.
+
+## Scroll after the render, `8d883856f`
+
+explicit-state: changes needed
+
+Reviewed 8d883856f by reading only (nothing was run). I found no blocker and no functional regression. The verdict is "changes needed" because the skill allows `pass` only when every checklist item is "none found", and item 1 has a finding.
+
+## Findings
+
+**1. should fix – `libs/brain/combobox-next/src/lib/brn-combobox-runner.ts:68-73`, `brn-combobox-store.ts:99-102` – items 1 and 2**
+
+- **Hidden state:** "a scroll to item X is waiting for the render". It lives in a closure in Angular's after-render queue. Whether it still applies is decided in the runner (`if (target.isHighlighted(key))`), not in `update`.
+- **Scenario:** ArrowDown, ArrowUp, ArrowDown in one task (A, B, A) queues three scrolls. The guard drops B, and A runs twice. That is harmless today. But no transition-table cell or model test shows that a scroll can be dropped, because the tables still say `scroll b` as if it always runs. Only one browser test covers the guard.
+- **Explicit form:** a model field such as `scroll: { kind: 'none' } | { kind: 'awaiting-render' }`, one render command, and a true "rendered" event whose step emits `scroll-into-view` for the current highlight. `await-list-render` / `list-changes-rendered` already has this shape. It could not be reused as it is, because it also settles autofill.
+- **Why not a blocker:** the guard reads the live model, and I found no wrong end state.
+
+**2. should fix – `brn-combobox-scroller.ts:8-12` – slot walking has no test**
+
+- The previous review named two shadow cases. The new test covers only a list inside a shadow root.
+- **Scenario:** replace `element.assignedSlot ?? element.parentNode` with `element.parentNode`. By my reading every test still passes. A list slotted into a shadow-DOM scroll area would then never reset, or an outer scroller would.
+- **Closed shadow roots:** `assignedSlot` is `null` for these, so a slotted list inside one still skips the inner scroller. Record that as a limit.
+
+**3. should fix – migration note `typing-resets-scroll` (`migrating-to-2.data.ts:1400`, `combobox-1x.json:690`)**
+
+- "A text that the app or an autofill sets does not scroll the list" is too strong. It does not reset the list, but it can scroll it when the highlight moves.
+- **Evidence:** in `model/brn-combobox-table-open.test.ts:31`, `input-value-seeded` gives `report b@0 none, scroll b`.
+- **Scenario:** with `autoHighlight`, the app sets the text, the first match becomes highlighted and is scrolled into view.
+- **Fix:** say "does not reset the scroll position; a highlight that moves is still scrolled into view".
+
+**4. note – behaviour the commit message does not mention**
+
+- Every highlight scroll is now deferred, not only the filtered-list case. This includes arrow keys, opening with a selected item, and restoring after a clear.
+- This looks right, and better for opening, because the whole list exists by then. No new test opens with a selected item far down a long list and checks `scrollTop`. The existing cbx-319 and cbx-362 tests only check that `scrollIntoView` was called.
+
+**5. note – opening when the list height depends on `--available-height` (not caused by this commit)**
+
+- Positioning writes that variable after an async `computePosition` (`positioning/brn-float-follow.ts:42-47`), which finishes after this scroll.
+- **Scenario:** an unstyled list with `max-height: var(--available-height)` may not overflow yet when the scroll runs, so a selected item far down can end out of view. The helm styles I read (mira, maia) use a fixed `max-h` and are not affected. The old synchronous scroll ran even earlier.
+
+**6. note – `brn-combobox-scroll-reset.spec.ts:199-203`**
+
+- Two cbx-505 cases have the same title ("after typing b"), so a failure does not say whether it was the `overflow-anchor: none` case. That is the only case the trace note relies on.
+
+## Checklist
+
+1. Stored state outside the model: finding 1. The module-level `Set` is gone.
+2. Re-derived modes: only the `isHighlighted` guard in finding 1.
+3. Untrue events: none found. `list-changes-rendered` is still sent only after a render.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state kind, event or command.
+6. Coordination outside a model: none found.
+7. Ratchet: none found in the diff. No baseline, allowlist or disable was touched, and no assertion was weakened.
+
+## Checked by reading, no problem found
+
+- **Destroyed combobox or injector:** Angular 21.2.26 cleans up the popup's child views before the host view, so item removals still register safely. Pending callbacks are dropped with the host view.
+- **Server rendering:** `afterNextRender` does nothing there.
+- **Highlight without any other render:** registering the callback schedules a render itself.
+- **Order against `reset-scroll`:** the reset runs at once and the scroll after the render, so the highlighted item wins.
+- **Stale items:** a removed or no longer highlighted item is skipped.
+- **Keyboard feel:** highlight and scroll now land in the same render pass. Several presses before a render scroll once, to the last item.
+- **Previous findings:** the `Set`, the list in a shadow root, the scroll order, the 1.x `from` text, the cbx-508 assertion and the two-scroller test are addressed in code.
+- **`renameTriggers`:** passing it directly is safe, because it is an arrow function that does not use `this`.
+
+## Not checked
+
+- Whether tests, lint, type check or ratchet pass, or whether the mutation named for cbx-505 really fails.
+- Whether the shadow-root test fails without the fix. Its list leaves scroll anchoring on, so it is worth confirming.
+- Real scrolling, any engine other than Chromium, hosts with detached change detection, and scroll timing during open animations.
+- Kept-mounted popups beyond reading. There is no `inline` mode yet, so nothing to check there (cbx-507 stays open).
+- Changes to `db0a8ef33` beyond what this commit corrects.

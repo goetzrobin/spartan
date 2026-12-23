@@ -91,16 +91,16 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		},
 		input: () => this.input(),
 		trigger: () => this.trigger(),
+		scroller: () => this._options.scroller(),
 		chip: (index) => this.chips()[index] ?? null,
 		keepMounted: (keep) => {
 			this.popover.behaviorKeepChanged(keep);
 		},
-		awaitListRender: () => {
-			afterNextRender(() => this.send({ type: 'list-changes-rendered' }), { injector: this._injector });
+		afterRender: (done) => {
+			afterNextRender(done, { injector: this._injector });
 		},
-		renameTriggers: () => {
-			this._options.renameTriggers();
-		},
+		isHighlighted: (key) => untracked(this.highlighted) === key,
+		renameTriggers: this._options.renameTriggers,
 		send: (event) => {
 			this.send(event);
 		},
@@ -145,6 +145,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	constructor() {
 		this.popover.behavior.use({
 			outsidePress: brnDragOutsidePress,
+			ignoresAdded: () => true,
 			announces: () => true,
 			keepsMounted: () => brnComboboxForcedMounted(untracked(this._program.state)),
 			initialFocus: () =>

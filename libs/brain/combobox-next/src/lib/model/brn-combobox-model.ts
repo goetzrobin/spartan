@@ -52,8 +52,6 @@ export type BrnComboboxClosingText =
 export type BrnComboboxGivenInput = { readonly kind: 'own' } | { readonly kind: 'given'; readonly value: string };
 export type BrnComboboxMount = 'on-demand' | 'forced';
 export type BrnComboboxAutofill = { readonly kind: 'none' } | { readonly kind: 'awaiting'; readonly value: string };
-export type BrnComboboxKey =
-	'arrow-down' | 'arrow-up' | 'enter' | 'space' | 'escape' | 'home' | 'end' | 'backspace' | 'other';
 
 export type BrnComboboxChipsAround = { readonly kind: 'outside' } | { readonly kind: 'inside'; readonly count: number };
 
@@ -81,6 +79,8 @@ export interface BrnComboboxContext<Key, Value> {
 	readonly highlightItemOnHover: boolean;
 	readonly keepHighlight: boolean;
 	readonly loopFocus: boolean;
+	readonly skipDisabledItems: boolean;
+	readonly jumpKeys: boolean;
 	readonly openOnInputClick: boolean;
 	readonly inputValue: BrnComboboxGivenInput;
 	readonly inputValueSeeded: boolean;
@@ -286,6 +286,7 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 			readonly reason: BrnHighlightReason;
 	  }
 	| { readonly type: 'scroll-into-view'; readonly key: Key }
+	| { readonly type: 'reset-scroll' }
 	| { readonly type: 'move-caret'; readonly to: BrnComboboxCaretTarget }
 	| { readonly type: 'focus-input' }
 	| { readonly type: 'focus-chip'; readonly index: number }
@@ -294,4 +295,5 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 	| { readonly type: 'keep-mounted'; readonly keep: boolean }
 	| { readonly type: 'forward-focus'; readonly to: BrnComboboxFocusTarget };
 
+export * from './brn-combobox-key';
 export * from './brn-combobox-step';

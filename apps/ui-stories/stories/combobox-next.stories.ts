@@ -1,5 +1,6 @@
 import { type BrnCombobox } from '@spartan-ng/brain/combobox-next';
 import { HlmCombobox, HlmComboboxImports } from '@spartan-ng/helm/combobox-next';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { defineStories, type Story } from '../src/story';
 
 export default defineStories<BrnCombobox>({
@@ -52,6 +53,69 @@ export const Multiple: Story<BrnCombobox> = {
           <div hlmComboboxItem value='Apple'>Apple</div>
           <div hlmComboboxItem value='Banana'>Banana</div>
           <div hlmComboboxItem value='Mango'>Mango</div>
+        </div>
+      </div>
+    </div>
+       `,
+	}),
+};
+
+/** The input and its buttons in one box, which draws the border and the focus ring. */
+export const InputGroup: Story<BrnCombobox> = {
+	imports: [HlmInputGroupImports],
+	notes: {
+		try: 'Press the free area of the box, then pick a fruit.',
+		expect:
+			'The box shows the focus ring, and the popup opens below the box and is as wide as the box. After the pick the clear button takes the place of the arrow.',
+	},
+	render: () => ({
+		template: `
+    <div hlmCombobox class='w-64'>
+      <div hlmComboboxInputGroup>
+        <input hlmComboboxInput id='fruit' aria-label='Fruit' placeholder='Select a fruit' />
+        <hlm-input-group-addon align='inline-end'>
+          <button hlmComboboxTrigger id='fruit-trigger' aria-label='Open fruits'>▾</button>
+          <button hlmComboboxClear id='fruit-clear' aria-label='Clear'>×</button>
+        </hlm-input-group-addon>
+      </div>
+      <div hlmComboboxContent *hlmComboboxPortal>
+        <div hlmComboboxList>
+          <div hlmComboboxItem value='Apple'>Apple</div>
+          <div hlmComboboxItem value='Banana'>Banana</div>
+        </div>
+      </div>
+    </div>
+       `,
+	}),
+};
+
+/** An invalid single and an invalid multiple combobox, each with one error border. */
+export const Invalid: Story<BrnCombobox> = {
+	imports: [HlmInputGroupImports],
+	notes: {
+		try: 'Look at both boxes, then move the focus into each.',
+		expect: 'Each box has one red border, also with the focus in it. A screen reader announces both inputs as invalid.',
+	},
+	render: () => ({
+		template: `
+    <div class='flex w-64 flex-col gap-4'>
+      <div hlmCombobox forceInvalid>
+        <div hlmComboboxInputGroup>
+          <input hlmComboboxInput id='fruit' aria-label='Fruit' placeholder='Select a fruit' />
+          <hlm-input-group-addon align='inline-end'>
+            <button hlmComboboxTrigger id='fruit-trigger' aria-label='Open fruits'>▾</button>
+          </hlm-input-group-addon>
+        </div>
+        <div hlmComboboxContent *hlmComboboxPortal>
+          <div hlmComboboxList><div hlmComboboxItem value='Apple'>Apple</div></div>
+        </div>
+      </div>
+      <div hlmCombobox multiple forceInvalid>
+        <div hlmComboboxChips>
+          <input hlmComboboxInput id='fruits' aria-label='Fruits' placeholder='Add fruits' />
+        </div>
+        <div hlmComboboxContent *hlmComboboxPortal>
+          <div hlmComboboxList><div hlmComboboxItem value='Apple'>Apple</div></div>
         </div>
       </div>
     </div>

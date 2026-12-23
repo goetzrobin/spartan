@@ -32,18 +32,18 @@ export const CLOSING_IN_POPUP_ASKING_ROWS: Record<'closing/in-popup-asking', Rec
 		'input-value-input-changed/same':
 			'closing "Banana" value=Banana [b] hidden-in-popup in-popup asking(left="an"/"an") | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "ch" input-change',
 		'input-edited/empty':
-			'closing "" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "" input-change',
+			'closing "" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "" input-change, reset scroll',
 		'input-edited/empty-no-click-open':
-			'closing "" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "" input-change',
+			'closing "" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "" input-change, reset scroll',
 		'input-edited/composing':
 			'closing "ana" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closing "ana" value=Banana [b] user-query in-popup asking(left="an"/"an") opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -56,6 +56,13 @@ export const CLOSING_IN_POPUP_ASKING_ROWS: Record<'closing/in-popup-asking', Rec
 		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
+		'key-pressed/page-down': 'same | - | -',
+		'key-pressed/skip-disabled':
+			'closing "ana" value=Banana [b] user-query in-popup asking(left="an"/"an") opening=first | handled | open list-navigation',
+		'key-pressed/jump-home': 'same | consumed | caret start',
+		'key-pressed/jump-end': 'same | consumed | caret end',
+		'key-pressed/jump-page-up': 'same | - | -',
+		'key-pressed/jump-page-down': 'same | - | -',
 		'key-pressed/character': 'same | - | -',
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',

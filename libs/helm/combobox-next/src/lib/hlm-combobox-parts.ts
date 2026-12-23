@@ -1,6 +1,7 @@
 import { Directive } from '@angular/core';
 import { BrnComboboxClear, BrnComboboxEmptyRegion } from '@spartan-ng/brain/combobox-next';
 import { classes } from '@spartan-ng/helm/utils';
+import { hlmComboboxInputGroupButton, injectHlmComboboxInInputGroup } from './hlm-combobox-box';
 
 @Directive({
 	selector: '[hlmComboboxEmpty],hlm-combobox-empty',
@@ -20,4 +21,10 @@ export class HlmComboboxEmpty {
 	hostDirectives: [{ directive: BrnComboboxClear, inputs: ['disabled'] }],
 	host: { 'data-slot': 'combobox-clear' },
 })
-export class HlmComboboxClear {}
+export class HlmComboboxClear {
+	private readonly _inGroup = injectHlmComboboxInInputGroup();
+
+	constructor() {
+		classes(() => (this._inGroup ? hlmComboboxInputGroupButton() : []));
+	}
+}

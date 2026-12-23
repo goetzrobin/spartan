@@ -10,6 +10,7 @@ import {
 	inject,
 	input,
 	output,
+	untracked,
 } from '@angular/core';
 import { type BrnHighlightReason, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
@@ -45,6 +46,7 @@ import {
 	brnComboboxEqualityOf,
 } from './brn-combobox-options';
 import { BrnComboboxPartsRegistry } from './brn-combobox-parts-registry';
+import { brnComboboxScrollerOf } from './brn-combobox-scroller';
 import { BrnComboboxStore, provideBrnComboboxStore } from './brn-combobox-store';
 import {
 	type BrnComboboxItems,
@@ -119,6 +121,7 @@ function matchingOf(
 function brnComboboxOptions(): BrnComboboxOptions {
 	const combobox = inject(BrnCombobox);
 	const parts = inject(BrnComboboxPartsRegistry);
+	const popover = inject(BrnPopover);
 	const config = injectBrnComboboxConfig();
 	const filter = (): BrnComboboxFilter | null | undefined => {
 		const own = combobox.filter();
@@ -134,6 +137,8 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		highlightItemOnHover: () => combobox.highlightItemOnHover() ?? config.highlightItemOnHover,
 		keepHighlight: () => combobox.keepHighlight() ?? config.keepHighlight,
 		loopFocus: () => combobox.loopFocus() ?? config.loopFocus,
+		skipDisabledItems: () => combobox.skipDisabledItems() ?? config.skipDisabledItems,
+		jumpKeys: () => combobox.jumpKeys() ?? config.jumpKeys,
 		openOnInputClick: () => combobox.openOnInputClick() ?? config.openOnInputClick,
 		limit: () => {
 			const limit = combobox.limit();
@@ -154,6 +159,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		chips: () => parts.chips.inPageOrder().map((chip) => chip.element),
 		items: () => brnComboboxItemsOf(combobox.items()),
 		trigger: () => parts.triggers.inPageOrder()[0]?.element ?? null,
+		scroller: () => brnComboboxScrollerOf(untracked(parts.lists.latest)?.element ?? null, popover.parts.content()),
 		renameTriggers: () => {
 			for (const trigger of parts.triggers.inPageOrder()) trigger.renamed();
 		},
@@ -237,6 +243,8 @@ export class BrnCombobox implements OnChanges, OnInit, BrnPopoverAnchorSource {
 	});
 	public readonly keepHighlight = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly loopFocus = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly skipDisabledItems = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly jumpKeys = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly openOnInputClick = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly limit = input<number | null | undefined>(undefined);
 	public readonly filter = input<BrnComboboxFilter | null | undefined>(undefined);

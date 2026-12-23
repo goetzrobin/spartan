@@ -34,18 +34,18 @@ export const CLOSING_IN_POPUP_UNTOUCHED_ROWS: Record<'closing/in-popup-untouched
 		'input-value-input-changed/same':
 			'closing "Banana" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [c] user-query in-popup released-changed | - | input "ch" input-change, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query in-popup released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | input "ch" input-change',
 		'input-edited/empty':
-			'closing "" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | input "" input-change',
+			'closing "" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | input "" input-change, reset scroll',
 		'input-edited/empty-no-click-open':
-			'closing "" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | input "" input-change',
+			'closing "" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | input "" input-change, reset scroll',
 		'input-edited/composing':
 			'closing "an" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [c] user-query in-popup released-changed | - | input "ch" input-change, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query in-popup released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "an" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -58,6 +58,13 @@ export const CLOSING_IN_POPUP_UNTOUCHED_ROWS: Record<'closing/in-popup-untouched
 		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
+		'key-pressed/page-down': 'same | - | -',
+		'key-pressed/skip-disabled':
+			'closing "an" value=Banana [b*@0/none] hidden-in-popup in-popup untouched="an" opening=first | handled | open list-navigation',
+		'key-pressed/jump-home': 'same | consumed | caret start',
+		'key-pressed/jump-end': 'same | consumed | caret end',
+		'key-pressed/jump-page-up': 'same | - | -',
+		'key-pressed/jump-page-down': 'same | - | -',
 		'key-pressed/character': 'same | - | -',
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',

@@ -131,6 +131,8 @@
 	"combobox--with-hint-and-error": 0,
 	"combobox--with-reactive-form": 0,
 	"combobox-next--default": 0,
+	"combobox-next--input-group": 0,
+	"combobox-next--invalid": 0,
 	"combobox-next--multiple": 0,
 	"command--bound-value": 0,
 	"command--default": 0,

@@ -31,16 +31,16 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'input-value-input-changed': 'closing "Ch" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'input-value-input-changed/same': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [c] user-query released-changed | - | input "ch" input-change, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'input-edited/autofill': 'closing "ch" value=Banana [a b*@1/none c d] untouched="" | - | input "ch" input-change',
 		'input-edited/empty':
-			'closing "" value=Banana [a b*@1/none c d] pending=input-clear untouched="" | - | input "" input-change, propose null input-clear by input',
+			'closing "" value=Banana [a b*@1/none c d] pending=input-clear untouched="" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'closing "" value=Banana [a b*@1/none c d] pending=input-clear untouched="" | - | input "" input-change, propose null input-clear by input',
+			'closing "" value=Banana [a b*@1/none c d] pending=input-clear untouched="" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/composing': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | open input-change',
 		'input-edited/read-only': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [c] user-query released-changed | - | input "ch" input-change, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] untouched="" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -53,6 +53,13 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'key-pressed/backspace-stale-chips': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'key-pressed/home': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | consumed | caret start',
 		'key-pressed/end': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | consumed | caret end',
+		'key-pressed/page-down': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
+		'key-pressed/skip-disabled':
+			'closing "Banana" value=Banana [a b*@1/none c d] untouched="" opening=first | handled | open list-navigation',
+		'key-pressed/jump-home': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | consumed | caret start',
+		'key-pressed/jump-end': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | consumed | caret end',
+		'key-pressed/jump-page-up': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
+		'key-pressed/jump-page-down': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'key-pressed/character': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'key-pressed/shift-arrow': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'key-pressed/composing': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',

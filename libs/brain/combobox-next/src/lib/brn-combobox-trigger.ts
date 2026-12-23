@@ -81,6 +81,7 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	protected readonly _invalid = computed(
 		() => this.ariaInvalid() ?? (this._store.control.invalid() && !this._disabled()),
 	);
+	public readonly standsForInput = this._store.inputInsidePopup;
 	private readonly _ownId = computed(() => {
 		const controlId = this._store.control.controlId();
 		return this.id() ?? (this._store.inputInsidePopup() ? controlId : `${controlId}-trigger`);
@@ -124,6 +125,7 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 			cause: event,
 		});
 		brnComboboxKeyHandled(result, event);
+		if (event.key === 'Tab') this._tab(event);
 		const request = result.request;
 		if (request.kind !== 'open') return;
 		const answer = this._popover.send(
@@ -135,6 +137,12 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 			event,
 		);
 		brnComboboxHearAnswer(this._store, answer);
+	}
+
+	private _tab(event: KeyboardEvent): void {
+		if (event.shiftKey || !this._store.inputInsidePopup() || !this._popover.isOpen()) return;
+		event.preventDefault();
+		this._popover.send({ type: 'focus-guard', guard: 'after-trigger' }, event);
 	}
 
 	protected onClick(event: MouseEvent): void {

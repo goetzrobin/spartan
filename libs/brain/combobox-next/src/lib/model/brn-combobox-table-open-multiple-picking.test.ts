@@ -45,18 +45,18 @@ export const OPEN_MULTIPLE_PICKING_ROWS: Record<'open/multiple-picking', Record<
 		'input-value-input-changed/same':
 			'open "Banana" value=[Banana Cherry] [b] pending=item-press(close) user-query pointer query-changed | - | -',
 		'input-edited':
-			'open "ch" value=[Banana Cherry] [c] pending=item-press(close) user-query pointer query-changed | - | input "ch" input-change',
+			'open "ch" value=[Banana Cherry] [c] pending=item-press(close) user-query pointer query-changed | - | input "ch" input-change, reset scroll',
 		'input-edited/autofill':
 			'open "ch" value=[Banana Cherry] [c] pending=item-press(close) user-query pointer query-changed | - | input "ch" input-change',
 		'input-edited/empty':
-			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(close) user-query pointer query-changed | - | input "" input-change, report b@1 none, scroll b',
+			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(close) user-query pointer query-changed | - | input "" input-change, reset scroll, report b@1 none, scroll b',
 		'input-edited/empty-no-click-open':
-			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(close) user-query pointer query-changed | - | input "" input-change, report b@1 none, scroll b, close input-clear',
+			'open "" value=[Banana Cherry] [a b*@1/none c d] pending=item-press(close) user-query pointer query-changed | - | input "" input-change, reset scroll, report b@1 none, scroll b, close input-clear',
 		'input-edited/composing':
 			'open "a" value=[Banana Cherry] [a b d] pending=item-press(close) user-query pointer query-changed | - | -',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'open "ch" value=[Banana Cherry] [c] pending=item-press(close) user-query pointer query-changed | - | input "ch" input-change',
+			'open "ch" value=[Banana Cherry] [c] pending=item-press(close) user-query pointer query-changed | - | input "ch" input-change, reset scroll',
 		'key-pressed':
 			'open "a" value=[Banana Cherry] [a*@0/keyboard b d] pending=item-press(close) user-query keyboard query-changed | handled | report a@0 keyboard, scroll a',
 		'key-pressed/up':
@@ -69,6 +69,17 @@ export const OPEN_MULTIPLE_PICKING_ROWS: Record<'open/multiple-picking', Record<
 		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
+		'key-pressed/page-down': 'same | - | -',
+		'key-pressed/skip-disabled':
+			'open "a" value=[Banana Cherry] [a*@0/keyboard b d] pending=item-press(close) user-query keyboard query-changed | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-home':
+			'open "a" value=[Banana Cherry] [a*@0/keyboard b d] pending=item-press(close) user-query keyboard query-changed | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-end':
+			'open "a" value=[Banana Cherry] [a b*@1/keyboard d] pending=item-press(close) user-query keyboard query-changed | handled | report b@1 keyboard, scroll b',
+		'key-pressed/jump-page-up':
+			'open "a" value=[Banana Cherry] [a*@0/keyboard b d] pending=item-press(close) user-query keyboard query-changed | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-page-down':
+			'open "a" value=[Banana Cherry] [a b d*@2/keyboard] pending=item-press(close) user-query keyboard query-changed | handled | report d@2 keyboard, scroll d',
 		'key-pressed/character': 'same | - | -',
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',

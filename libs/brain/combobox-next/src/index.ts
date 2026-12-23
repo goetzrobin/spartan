@@ -30,6 +30,7 @@ export * from './lib/brn-combobox-options';
 export * from './lib/brn-combobox-parts';
 export * from './lib/brn-combobox-popup';
 export * from './lib/brn-combobox-runner';
+export * from './lib/brn-combobox-scroller';
 export * from './lib/brn-combobox-trigger';
 export type { BrnComboboxAnchorRole } from './lib/model/brn-combobox-anchor-elements';
 export * from './lib/model/brn-combobox-derived';

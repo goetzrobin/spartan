@@ -34,17 +34,17 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 		'input-value-input-changed/same':
 			'open "Banana" value=Banana [a b*@1/none c d] hidden-in-popup in-popup keyboard query-changed | - | report b@1 none, scroll b',
 		'input-edited':
-			'open "ch" value=Banana [c] user-query in-popup keyboard query-changed | - | input "ch" input-change',
+			'open "ch" value=Banana [c] user-query in-popup keyboard query-changed | - | input "ch" input-change, reset scroll',
 		'input-edited/autofill':
 			'open "ch" value=Banana [c] user-query in-popup keyboard query-changed | - | input "ch" input-change',
 		'input-edited/empty':
-			'open "" value=Banana [a b*@1/none c d] user-query in-popup keyboard | - | input "" input-change, report b@1 none, scroll b',
+			'open "" value=Banana [a b*@1/none c d] user-query in-popup keyboard | - | input "" input-change, reset scroll, report b@1 none, scroll b',
 		'input-edited/empty-no-click-open':
-			'open "" value=Banana [a b*@1/none c d] user-query in-popup keyboard | - | input "" input-change, report b@1 none, scroll b',
+			'open "" value=Banana [a b*@1/none c d] user-query in-popup keyboard | - | input "" input-change, reset scroll, report b@1 none, scroll b',
 		'input-edited/composing': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
 		'input-edited/read-only': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
 		'composition-ended':
-			'open "ch" value=Banana [c] user-query in-popup keyboard query-changed | - | input "ch" input-change',
+			'open "ch" value=Banana [c] user-query in-popup keyboard query-changed | - | input "ch" input-change, reset scroll',
 		'key-pressed':
 			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard | handled | report b@0 keyboard, scroll b',
 		'key-pressed/up':
@@ -57,6 +57,17 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 		'key-pressed/backspace-stale-chips': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
 		'key-pressed/home': 'open "an" value=Banana [b] user-query in-popup keyboard | consumed | caret start',
 		'key-pressed/end': 'open "an" value=Banana [b] user-query in-popup keyboard | consumed | caret end',
+		'key-pressed/page-down': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
+		'key-pressed/skip-disabled':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-home':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-end':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-page-up':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-page-down':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard | handled | report b@0 keyboard, scroll b',
 		'key-pressed/character': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
 		'key-pressed/shift-arrow': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
 		'key-pressed/composing': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',

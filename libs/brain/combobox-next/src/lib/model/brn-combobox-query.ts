@@ -192,6 +192,12 @@ export function brnComboboxKeyOf(key: string): BrnComboboxKey {
 		case 'End': {
 			return 'end';
 		}
+		case 'PageUp': {
+			return 'page-up';
+		}
+		case 'PageDown': {
+			return 'page-down';
+		}
 		case 'Backspace': {
 			return 'backspace';
 		}

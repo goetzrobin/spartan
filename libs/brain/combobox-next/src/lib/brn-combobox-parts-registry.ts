@@ -6,6 +6,10 @@ export interface BrnComboboxPart {
 	readonly element: HTMLElement;
 }
 
+export interface BrnComboboxListPart extends BrnComboboxPart {
+	listId(): string;
+}
+
 export interface BrnComboboxTriggerPart extends BrnComboboxPart {
 	renamed(): void;
 }
@@ -23,6 +27,7 @@ function partList<Part extends BrnComboboxPart>() {
 				program.send({ type: 'part-unregistered', part });
 			};
 		},
+		latest: (): Part | null => program.state().at(-1) ?? null,
 		inPageOrder: (): readonly Part[] => [...untracked(program.state)].sort(byPageOrder),
 	};
 }
@@ -37,4 +42,5 @@ function byPageOrder(a: BrnComboboxPart, b: BrnComboboxPart): number {
 export class BrnComboboxPartsRegistry {
 	public readonly triggers = partList<BrnComboboxTriggerPart>();
 	public readonly chips = partList<BrnComboboxPart>();
+	public readonly lists = partList<BrnComboboxListPart>();
 }
