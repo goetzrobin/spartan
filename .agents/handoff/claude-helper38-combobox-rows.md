@@ -1,6 +1,6 @@
 # The combobox names of 1.x that the CLI reports now
 
-Branch `claude/helper38-combobox-rows`, on `claude/helper38-type-binding` `ab86703d0`. Only `libs/cli/src/generators/healthcheck` changes.
+Branch `claude/helper38-combobox-rows`, on `claude/helper38-type-binding` `ab86703d0`, with main `86bd11912` merged. Only `libs/cli/src/generators/healthcheck` changes.
 
 The check "Names 2.0 does not have" read the helm names of the combobox. The rows of the brain names came later, so an app that builds its combobox from brain parts got no finding for them.
 
@@ -123,8 +123,8 @@ The handoff's "34 red first" is confirmed: with the old `removed-names-2.ts`, 34
 
 ## To continue from here
 
-- **Last gated sha:** `7415757ea`: lint, typecheck, format, commitlint, cli 2333, tools with the docs snapshot, helm baseline, ratchet, ratchet tests 88, fence 671, migration tests, migration docs, stories, parity. Only this file changed since.
-- **Waits on:** `claude/helper38-type-binding`.
+- **Last gated sha:** `e148553ae`, with main `86bd11912` in it: lint, typecheck, format, commitlint, cli 2333, tools with the docs snapshot, helm baseline, ratchet, ratchet tests 88, fence 671, migration tests, migration docs, stories, parity. Only this file changed since.
+- **Waits on:** `claude/helper38-type-binding`, pull request 284.
 - **Checks not run:** builds, e2e, the check on a real 1.x app.
 - **Next:** 1. merge main when type-binding is merged and run the gate, 2. open the pull request, 3. the unit below.
 
