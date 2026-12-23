@@ -81,6 +81,7 @@ jobs:
         run: |
           node --test 'tools/fence/__tests__/*.test.mjs'
           node --test 'tools/ratchet/__tests__/*.test.mjs'
+          node --test 'tools/verify/__tests__/**/*.test.mjs'
           pnpm exec vitest run --config tools/eslint-rules/vitest.config.mts
           pnpm ratchet
       - name: parity
