@@ -222,6 +222,17 @@ describe('the fixes of early 1.x releases', () => {
 			});
 		});
 
+		it('but not of a component with the same name in another app', async () => {
+			const declare = (path: string, code: string) =>
+				tree.write(`apps/${path}`, `${code}@NgModule({ declarations: [AppComponent] })\nclass M {}\n`);
+			declare('two/m.ts', "import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox-next';\n");
+			declare('one/m.ts', "import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';\n");
+			const code = '@Component({ template: `<hlm-checkbox id="a" />` }) class AppComponent {}\n';
+
+			expect(await fixed(hlmInputIdHealthcheck, code, 'apps/one/app.ts')).toContain('inputId="a"');
+			await leaves(hlmInputIdHealthcheck, { 'apps/two/app.ts': code });
+		});
+
 		it('but not where only a comment names the 2.0 library', async () => {
 			const code =
 				"// later: import { X } from '@spartan-ng/helm/checkbox-next';\n@Component({ template: '<hlm-checkbox id=\"a\" />' }) class A {}\n";
@@ -270,10 +281,19 @@ describe('the fixes of early 1.x releases', () => {
 	);
 
 	it.each([
-		['the inputClass input', '<brn-input-otp length="6" inputClass="x"><input brnInputOtpInput /></brn-input-otp>'],
-		['a <brn-input-otp-slot>', '<brn-input-otp length="6"><brn-input-otp-slot index="0" /></brn-input-otp>'],
-		['no input inside', '<brn-input-otp length="6" inputMode="text"></brn-input-otp>'],
-		['no input inside', '<brn-input-otp length="6" />'],
+		[
+			'the inputClass input, which 2.0 does not have',
+			'<brn-input-otp length="6" inputClass="x"><input brnInputOtpInput /></brn-input-otp>',
+		],
+		[
+			'a <brn-input-otp-slot>, which 2.0 does not have',
+			'<brn-input-otp length="6"><brn-input-otp-slot index="0" /></brn-input-otp>',
+		],
+		[
+			'no input inside, and 2.0 needs one for each character',
+			'<brn-input-otp length="6" inputMode="text"></brn-input-otp>',
+		],
+		['no input inside, and 2.0 needs one for each character', '<brn-input-otp length="6" />'],
 	])('report a one-time code with %s on brain 2.0, and do not change it', async (found, template) => {
 		withBrain('^2.0.0');
 		tree.write('app/page.html', template);
@@ -337,6 +357,25 @@ describe('the fixes of early 1.x releases', () => {
 			const code = separator('BrnSeparatorImports', 'BrnSeparatorImports, HlmSeparator');
 
 			expect(await fixed(brainSeparatorHealthcheck, code)).toBe(code.replace(styled, '<hlm-separator />'));
+		});
+
+		it.each([
+			['BrnSeparator,', ''],
+			['HlmSeparator, BrnSeparator,', 'HlmSeparator,'],
+			['BrnSeparator, // eslint\n// keep\nHlmSeparator', '// eslint\n// keep\nHlmSeparator'],
+			['HlmSeparator, // keep\nBrnSeparator', 'HlmSeparator, // keep\n'],
+			['HlmSeparator, // keep\nBrnSeparator,', 'HlmSeparator, // keep\n'],
+		])('leaves no hole in the list, and keeps its comments: %j', async (listed, left) => {
+			expect(await fixed(brainSeparatorHealthcheck, separator('BrnSeparator', listed))).toContain(`imports: [${left}]`);
+		});
+
+		it('stays when the template is a constant of another file, and goes when it is one of this file', async () => {
+			const code = separator('BrnSeparator', 'BrnSeparator, HlmSeparator').replace(`'${styled}'`, 'TEMPLATE');
+			const constant = `const TEMPLATE = '${styled}';\n`;
+			tree.write('app/other.ts', code);
+
+			expect(await fixed(brainSeparatorHealthcheck, code + constant)).not.toContain('BrnSeparator');
+			expect(tree.read('app/other.ts', 'utf-8')).toBe(code);
 		});
 
 		it('stays in a module while a template of the workspace uses the brain separator', async () => {
@@ -413,16 +452,49 @@ describe('the fixes of early 1.x releases', () => {
 			await leaves(moduleImportsHealthcheck, files);
 		});
 
-		it('of 1.x is renamed in the file that passes it on and in the file that uses it', async () => {
+		const importing =
+			"import { BrnContextMenuImports } from '@spartan-ng/brain/menu';\nexport { BrnContextMenuImports };\n";
+		it.each([
+			['a file that passes it on', { 'app/ui.ts': passedOn('menu'), 'app/a.ts': user }],
+			['a file that imports and exports it', { 'app/ui.ts': importing, 'app/a.ts': user }],
+			[
+				'two files that pass it on',
+				{
+					'app/index.ts': "export { BrnContextMenuImports } from './menu';\n",
+					'app/menu.ts': passedOn('menu'),
+					'app/a.ts': user,
+				},
+			],
+			[
+				'a namespace',
+				{ 'app/a.ts': "import * as menu from '@spartan-ng/brain/menu';\nconst all = menu.BrnContextMenuImports;\n" },
+			],
+		])('of 1.x is renamed in every file, with %s', async (_, files) => {
 			withBrain('^1.11.3');
-			tree.write('app/a.ts', user);
-			tree.write('app/ui.ts', passedOn('menu'));
+			for (const [file, content] of Object.entries(files)) tree.write(file, content);
 			await fixable(moduleImportsHealthcheck).fix(tree, { importAlias: ALIAS });
 
-			for (const file of ['app/a.ts', 'app/ui.ts']) {
-				expect(tree.read(file, 'utf-8')).toContain('HlmDropdownMenuImports');
-				expect(tree.read(file, 'utf-8')).not.toContain('BrnContextMenuImports');
+			for (const [file, content] of Object.entries(files)) {
+				expect(tree.read(file, 'utf-8')?.replace(/\n+/g, '\n').trim()).toBe(
+					content.replaceAll('BrnContextMenuImports', 'HlmDropdownMenuImports').trim(),
+				);
 			}
+		});
+
+		it('of 1.x is renamed beside a file that has the one of 2.0', async () => {
+			withBrain('^1.11.3');
+			const of2 = "import { BrnContextMenuImports } from '@spartan-ng/brain/context-menu-next';\n";
+			for (const [file, content] of [
+				['app/ui.ts', importing],
+				['app/a.ts', user],
+				['app/b.ts', of2],
+			])
+				tree.write(file, content);
+			await fixable(moduleImportsHealthcheck).fix(tree, { importAlias: ALIAS });
+
+			for (const file of ['app/ui.ts', 'app/a.ts'])
+				expect(tree.read(file, 'utf-8')).not.toContain('BrnContextMenuImports');
+			expect(tree.read('app/b.ts', 'utf-8')).toBe(of2);
 		});
 	});
 
