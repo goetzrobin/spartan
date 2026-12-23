@@ -36,10 +36,10 @@ import {
 const table: Record<Row, Record<ColumnName, string>> = {
 	closed: {
 		initialized:
-			'open/suppressed | {"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":true},"kind":"open","mountAnimation":"suppressed","held":[]} | [{"type":"mount-panel","presence":"r"},{"type":"suppress-animation","panel":"p"}]',
+			'open/suppressed+due | {"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"due"},"kind":"open","mountAnimation":"suppressed","held":[]} | [{"type":"queue-mount","presence":"r"},{"type":"suppress-animation","panel":"p"}]',
 		'initialized/collapsed': 'closed | {} | []',
 		'expanded-input-changed':
-			'opening | {"change":4,"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":true},"kind":"opening","instant":false} | [{"type":"mount-panel","presence":"r"},{"type":"measure-panel","change":4,"purpose":"opening"}]',
+			'opening+due | {"change":4,"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"due"},"kind":"opening","instant":false} | [{"type":"queue-mount","presence":"r"},{"type":"measure-panel","change":4,"purpose":"opening"}]',
 		'expanded-input-changed/collapsed': 'closed | {} | []',
 		'expanded-input-changed/unbound': 'closed | {} | []',
 		'trigger-pressed':
@@ -65,7 +65,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-attached':
 			'closed | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]}} | []',
 		'panel-attached/hidden-until-found':
-			'closed~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"r"},{"type":"warn-kept-mounted"}]',
+			'closed~found+due | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"r"},{"type":"warn-kept-mounted"}]',
 		'panel-attached/second':
 			'closed | {"panel":{"kind":"attached","panel":"p","id":null,"hiddenUntilFound":false,"others":[{"panel":"q","id":"custom","hiddenUntilFound":false}]}} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
 		'panel-attached/again':
@@ -73,22 +73,24 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-input-changed':
 			'closed | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false,"others":[]}} | []',
 		'panel-input-changed/hidden-until-found':
-			'closed~found | {"panel":{"kind":"attached","panel":"p","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"r"},{"type":"warn-kept-mounted"}]',
+			'closed~found+due | {"panel":{"kind":"attached","panel":"p","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"r"},{"type":"warn-kept-mounted"}]',
 		'panel-input-changed/other': 'closed | {} | []',
 		'panel-detached': 'closed | {"panel":{"kind":"detached"}} | []',
 		'panel-detached/other': 'closed | {} | []',
 		'animation-suppressed': 'closed | {} | []',
 		'animation-suppressed/other': 'closed | {} | []',
 		'presence-attached':
-			'closed | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":false}} | []',
+			'closed | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"no"}} | []',
 		'presence-attached/keep-mounted':
-			'closed | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'closed+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'closed | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"r"}]',
+			'closed+due | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"r"}]',
 		'presence-input-changed/same': 'closed | {} | []',
 		'presence-input-changed/other': 'closed | {} | []',
 		'presence-detached': 'closed | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'closed | {} | []',
+		'mount-due': 'closed | {} | []',
+		'mount-due/other': 'closed | {} | []',
 		'panel-measured': 'closed | {} | []',
 		'panel-measured/animation': 'closed | {} | []',
 		'panel-measured/none': 'closed | {} | []',
@@ -119,10 +121,10 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	},
 	'closed+proposal': {
 		initialized:
-			'open/suppressed+proposal | {"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":true},"kind":"open","mountAnimation":"suppressed","held":[]} | [{"type":"mount-panel","presence":"r"},{"type":"suppress-animation","panel":"p"}]',
+			'open/suppressed+proposal+due | {"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"due"},"kind":"open","mountAnimation":"suppressed","held":[]} | [{"type":"queue-mount","presence":"r"},{"type":"suppress-animation","panel":"p"}]',
 		'initialized/collapsed': 'closed+proposal | {} | []',
 		'expanded-input-changed':
-			'opening+proposal | {"change":4,"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":true},"kind":"opening","instant":false} | [{"type":"mount-panel","presence":"r"},{"type":"measure-panel","change":4,"purpose":"opening"}]',
+			'opening+proposal+due | {"change":4,"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"due"},"kind":"opening","instant":false} | [{"type":"queue-mount","presence":"r"},{"type":"measure-panel","change":4,"purpose":"opening"}]',
 		'expanded-input-changed/collapsed': 'closed+proposal | {} | []',
 		'expanded-input-changed/unbound': 'closed+proposal | {} | []',
 		'trigger-pressed': 'closed+proposal | {} | []',
@@ -138,14 +140,14 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-cancelled': 'closed | {"proposal":{"kind":"none"}} | []',
 		'change-cancelled/stale': 'closed+proposal | {} | []',
 		'change-announced':
-			'opening | {"change":4,"proposal":{"kind":"none"},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":true},"kind":"opening","instant":false} | [{"type":"mount-panel","presence":"r"},{"type":"emit-change","expanded":true,"reason":"trigger-press","source":"click"},{"type":"measure-panel","change":4,"purpose":"opening"}]',
+			'opening+due | {"change":4,"proposal":{"kind":"none"},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"due"},"kind":"opening","instant":false} | [{"type":"queue-mount","presence":"r"},{"type":"emit-change","expanded":true,"reason":"trigger-press","source":"click"},{"type":"measure-panel","change":4,"purpose":"opening"}]',
 		'change-announced/controlled':
 			'closed | {"proposal":{"kind":"none"}} | [{"type":"emit-change","expanded":true,"reason":"trigger-press","source":"click"}]',
 		'change-announced/stale': 'closed+proposal | {} | []',
 		'panel-attached':
 			'closed+proposal | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]}} | []',
 		'panel-attached/hidden-until-found':
-			'closed~found+proposal | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"r"},{"type":"warn-kept-mounted"}]',
+			'closed~found+proposal+due | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"r"},{"type":"warn-kept-mounted"}]',
 		'panel-attached/second':
 			'closed+proposal | {"panel":{"kind":"attached","panel":"p","id":null,"hiddenUntilFound":false,"others":[{"panel":"q","id":"custom","hiddenUntilFound":false}]}} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
 		'panel-attached/again':
@@ -153,22 +155,24 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-input-changed':
 			'closed+proposal | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false,"others":[]}} | []',
 		'panel-input-changed/hidden-until-found':
-			'closed~found+proposal | {"panel":{"kind":"attached","panel":"p","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"r"},{"type":"warn-kept-mounted"}]',
+			'closed~found+proposal+due | {"panel":{"kind":"attached","panel":"p","id":null,"hiddenUntilFound":true,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"r"},{"type":"warn-kept-mounted"}]',
 		'panel-input-changed/other': 'closed+proposal | {} | []',
 		'panel-detached': 'closed+proposal | {"panel":{"kind":"detached"}} | []',
 		'panel-detached/other': 'closed+proposal | {} | []',
 		'animation-suppressed': 'closed+proposal | {} | []',
 		'animation-suppressed/other': 'closed+proposal | {} | []',
 		'presence-attached':
-			'closed+proposal | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":false}} | []',
+			'closed+proposal | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"no"}} | []',
 		'presence-attached/keep-mounted':
-			'closed+proposal | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'closed+proposal+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'closed+proposal | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"r"}]',
+			'closed+proposal+due | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"r"}]',
 		'presence-input-changed/same': 'closed+proposal | {} | []',
 		'presence-input-changed/other': 'closed+proposal | {} | []',
 		'presence-detached': 'closed+proposal | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'closed+proposal | {} | []',
+		'mount-due': 'closed+proposal | {} | []',
+		'mount-due/other': 'closed+proposal | {} | []',
 		'panel-measured': 'closed+proposal | {} | []',
 		'panel-measured/animation': 'closed+proposal | {} | []',
 		'panel-measured/none': 'closed+proposal | {} | []',
@@ -226,32 +230,34 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-announced/controlled': 'closed~found | {} | []',
 		'change-announced/stale': 'closed~found | {} | []',
 		'panel-attached':
-			'closed | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-attached/hidden-until-found':
 			'closed~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]}} | [{"type":"warn-kept-mounted"}]',
 		'panel-attached/second':
 			'closed~found | {"panel":{"kind":"attached","panel":"p","id":null,"hiddenUntilFound":true,"others":[{"panel":"q","id":"custom","hiddenUntilFound":false}]}} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
 		'panel-attached/again':
-			'closed | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-input-changed':
-			'closed | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-input-changed/hidden-until-found': 'closed~found | {} | []',
 		'panel-input-changed/other': 'closed~found | {} | []',
 		'panel-detached':
-			'closed | {"panel":{"kind":"detached"},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed | {"panel":{"kind":"detached"},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-detached/other': 'closed~found | {} | []',
 		'animation-suppressed': 'closed~found | {} | []',
 		'animation-suppressed/other': 'closed~found | {} | []',
 		'presence-attached':
-			'closed~found | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'closed~found+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-attached/keep-mounted':
-			'closed~found | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'closed~found+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'closed~found | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | []',
+			'closed~found | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"yes"}} | []',
 		'presence-input-changed/same': 'closed~found | {} | []',
 		'presence-input-changed/other': 'closed~found | {} | []',
 		'presence-detached': 'closed~found | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'closed~found | {} | []',
+		'mount-due': 'closed~found | {} | []',
+		'mount-due/other': 'closed~found | {} | []',
 		'panel-measured': 'closed~found | {} | []',
 		'panel-measured/animation': 'closed~found | {} | []',
 		'panel-measured/none': 'closed~found | {} | []',
@@ -307,32 +313,34 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closed/deciding~found | {"change":4,"proposal":{"kind":"none"},"reveal":{"kind":"deciding","skipsMotion":true,"startingStyle":"dropped"}} | [{"type":"emit-change","expanded":true,"reason":"none","source":"click"},{"type":"reveal-panel","panel":"p"},{"type":"await-delay","wait":{"kind":"reveal-decision","change":4},"delay":0}]',
 		'change-announced/stale': 'closed~found+proposal | {} | []',
 		'panel-attached':
-			'closed+proposal | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed+proposal | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-attached/hidden-until-found':
 			'closed~found+proposal | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]}} | [{"type":"warn-kept-mounted"}]',
 		'panel-attached/second':
 			'closed~found+proposal | {"panel":{"kind":"attached","panel":"p","id":null,"hiddenUntilFound":true,"others":[{"panel":"q","id":"custom","hiddenUntilFound":false}]}} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
 		'panel-attached/again':
-			'closed+proposal | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed+proposal | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-input-changed':
-			'closed+proposal | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed+proposal | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-input-changed/hidden-until-found': 'closed~found+proposal | {} | []',
 		'panel-input-changed/other': 'closed~found+proposal | {} | []',
 		'panel-detached':
-			'closed+proposal | {"panel":{"kind":"detached"},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed+proposal | {"panel":{"kind":"detached"},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-detached/other': 'closed~found+proposal | {} | []',
 		'animation-suppressed': 'closed~found+proposal | {} | []',
 		'animation-suppressed/other': 'closed~found+proposal | {} | []',
 		'presence-attached':
-			'closed~found+proposal | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'closed~found+proposal+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-attached/keep-mounted':
-			'closed~found+proposal | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'closed~found+proposal+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'closed~found+proposal | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | []',
+			'closed~found+proposal | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"yes"}} | []',
 		'presence-input-changed/same': 'closed~found+proposal | {} | []',
 		'presence-input-changed/other': 'closed~found+proposal | {} | []',
 		'presence-detached': 'closed~found+proposal | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'closed~found+proposal | {} | []',
+		'mount-due': 'closed~found+proposal | {} | []',
+		'mount-due/other': 'closed~found+proposal | {} | []',
 		'panel-measured': 'closed~found+proposal | {} | []',
 		'panel-measured/animation': 'closed~found+proposal | {} | []',
 		'panel-measured/none': 'closed~found+proposal | {} | []',
@@ -388,32 +396,34 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-announced/controlled': 'closed/deciding~found | {} | []',
 		'change-announced/stale': 'closed/deciding~found | {} | []',
 		'panel-attached':
-			'closed/deciding | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed/deciding | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-attached/hidden-until-found':
 			'closed/deciding~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]}} | [{"type":"warn-kept-mounted"}]',
 		'panel-attached/second':
 			'closed/deciding~found | {"panel":{"kind":"attached","panel":"p","id":null,"hiddenUntilFound":true,"others":[{"panel":"q","id":"custom","hiddenUntilFound":false}]}} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
 		'panel-attached/again':
-			'closed/deciding | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed/deciding | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-input-changed':
-			'closed/deciding | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed/deciding | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-input-changed/hidden-until-found': 'closed/deciding~found | {} | []',
 		'panel-input-changed/other': 'closed/deciding~found | {} | []',
 		'panel-detached':
-			'closed/deciding | {"panel":{"kind":"detached"},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed/deciding | {"panel":{"kind":"detached"},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-detached/other': 'closed/deciding~found | {} | []',
 		'animation-suppressed': 'closed/deciding~found | {} | []',
 		'animation-suppressed/other': 'closed/deciding~found | {} | []',
 		'presence-attached':
-			'closed/deciding~found | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'closed/deciding~found+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-attached/keep-mounted':
-			'closed/deciding~found | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'closed/deciding~found+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'closed/deciding~found | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | []',
+			'closed/deciding~found | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"yes"}} | []',
 		'presence-input-changed/same': 'closed/deciding~found | {} | []',
 		'presence-input-changed/other': 'closed/deciding~found | {} | []',
 		'presence-detached': 'closed/deciding~found | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'closed/deciding~found | {} | []',
+		'mount-due': 'closed/deciding~found | {} | []',
+		'mount-due/other': 'closed/deciding~found | {} | []',
 		'panel-measured': 'closed/deciding~found | {} | []',
 		'panel-measured/animation': 'closed/deciding~found | {} | []',
 		'panel-measured/none': 'closed/deciding~found | {} | []',
@@ -470,32 +480,34 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-announced/controlled': 'closed/reverting~found | {} | []',
 		'change-announced/stale': 'closed/reverting~found | {} | []',
 		'panel-attached':
-			'closed/reverting | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed/reverting | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-attached/hidden-until-found':
 			'closed/reverting~found | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]}} | [{"type":"warn-kept-mounted"}]',
 		'panel-attached/second':
 			'closed/reverting~found | {"panel":{"kind":"attached","panel":"p","id":null,"hiddenUntilFound":true,"others":[{"panel":"q","id":"custom","hiddenUntilFound":false}]}} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
 		'panel-attached/again':
-			'closed/reverting | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed/reverting | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-input-changed':
-			'closed/reverting | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed/reverting | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-input-changed/hidden-until-found': 'closed/reverting~found | {} | []',
 		'panel-input-changed/other': 'closed/reverting~found | {} | []',
 		'panel-detached':
-			'closed/reverting | {"panel":{"kind":"detached"},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed/reverting | {"panel":{"kind":"detached"},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-detached/other': 'closed/reverting~found | {} | []',
 		'animation-suppressed': 'closed/reverting~found | {} | []',
 		'animation-suppressed/other': 'closed/reverting~found | {} | []',
 		'presence-attached':
-			'closed/reverting~found | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'closed/reverting~found+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-attached/keep-mounted':
-			'closed/reverting~found | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'closed/reverting~found+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'closed/reverting~found | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | []',
+			'closed/reverting~found | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"yes"}} | []',
 		'presence-input-changed/same': 'closed/reverting~found | {} | []',
 		'presence-input-changed/other': 'closed/reverting~found | {} | []',
 		'presence-detached': 'closed/reverting~found | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'closed/reverting~found | {} | []',
+		'mount-due': 'closed/reverting~found | {} | []',
+		'mount-due/other': 'closed/reverting~found | {} | []',
 		'panel-measured': 'closed/reverting~found | {} | []',
 		'panel-measured/animation': 'closed/reverting~found | {} | []',
 		'panel-measured/none': 'closed/reverting~found | {} | []',
@@ -523,6 +535,92 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'natural-measured': 'closed/reverting~found | {} | []',
 		'natural-measured/other': 'closed/reverting~found | {} | []',
 		'natural-unavailable': 'closed/reverting~found | {} | []',
+		destroyed: 'destroyed | {"kind":"destroyed"} | []',
+	},
+	'closed~found+due': {
+		initialized:
+			'open/suppressed~found+due | {"kind":"open","mountAnimation":"suppressed","held":[]} | [{"type":"suppress-animation","panel":"p"}]',
+		'initialized/collapsed': 'closed~found+due | {} | []',
+		'expanded-input-changed':
+			'opening~found+due | {"change":4,"kind":"opening","instant":false} | [{"type":"measure-panel","change":4,"purpose":"opening"}]',
+		'expanded-input-changed/collapsed': 'closed~found+due | {} | []',
+		'expanded-input-changed/unbound': 'closed~found+due | {} | []',
+		'trigger-pressed':
+			'closed~found+proposal+due | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":true,"reason":"trigger-press","origin":"press","source":"click"}} | [{"type":"announce-change","proposal":5,"expanded":true,"reason":"trigger-press","source":"click"}]',
+		'trigger-pressed/disabled': 'closed~found+due | {} | []',
+		'trigger-pressed/trigger-disabled': 'closed~found+due | {} | []',
+		'program-toggle':
+			'closed~found+proposal+due | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":true,"reason":"none","origin":"press","source":"code"}} | [{"type":"announce-change","proposal":5,"expanded":true,"reason":"none","source":"code"}]',
+		'program-toggle/disabled': 'closed~found+due | {} | []',
+		'trigger-toggle':
+			'closed~found+proposal+due | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":true,"reason":"none","origin":"press","source":"code"}} | [{"type":"announce-change","proposal":5,"expanded":true,"reason":"none","source":"code"}]',
+		'trigger-toggle/disabled': 'closed~found+due | {} | []',
+		'trigger-toggle/trigger-disabled': 'closed~found+due | {} | []',
+		'match-found':
+			'closed~found+proposal+due | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":true,"reason":"none","origin":"match","source":"beforematch"}} | [{"type":"announce-change","proposal":5,"expanded":true,"reason":"none","source":"beforematch"}]',
+		'match-found/disabled':
+			'closed/deciding~found+due | {"change":4,"reveal":{"kind":"deciding","skipsMotion":false,"startingStyle":"kept"}} | [{"type":"await-delay","wait":{"kind":"reveal-decision","change":4},"delay":0}]',
+		'change-cancelled': 'closed~found+due | {} | []',
+		'change-cancelled/stale': 'closed~found+due | {} | []',
+		'change-announced': 'closed~found+due | {} | []',
+		'change-announced/controlled': 'closed~found+due | {} | []',
+		'change-announced/stale': 'closed~found+due | {} | []',
+		'panel-attached':
+			'closed | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | []',
+		'panel-attached/hidden-until-found':
+			'closed~found+due | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second':
+			'closed~found+due | {"panel":{"kind":"attached","panel":"p","id":null,"hiddenUntilFound":true,"others":[{"panel":"q","id":"custom","hiddenUntilFound":false}]}} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'closed | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | []',
+		'panel-input-changed':
+			'closed | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false,"others":[]},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | []',
+		'panel-input-changed/hidden-until-found': 'closed~found+due | {} | []',
+		'panel-input-changed/other': 'closed~found+due | {} | []',
+		'panel-detached':
+			'closed | {"panel":{"kind":"detached"},"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"}} | []',
+		'panel-detached/other': 'closed~found+due | {} | []',
+		'animation-suppressed': 'closed~found+due | {} | []',
+		'animation-suppressed/other': 'closed~found+due | {} | []',
+		'presence-attached':
+			'closed~found+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
+		'presence-attached/keep-mounted':
+			'closed~found+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
+		'presence-input-changed':
+			'closed~found+due | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"due"}} | []',
+		'presence-input-changed/same': 'closed~found+due | {} | []',
+		'presence-input-changed/other': 'closed~found+due | {} | []',
+		'presence-detached': 'closed~found | {"presence":{"kind":"none"}} | []',
+		'presence-detached/other': 'closed~found+due | {} | []',
+		'mount-due':
+			'closed~found | {"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"yes"}} | [{"type":"mount-panel","presence":"r"}]',
+		'mount-due/other': 'closed~found+due | {} | []',
+		'panel-measured': 'closed~found+due | {} | []',
+		'panel-measured/animation': 'closed~found+due | {} | []',
+		'panel-measured/none': 'closed~found+due | {} | []',
+		'panel-measured/empty': 'closed~found+due | {} | []',
+		'panel-measured/held':
+			'closed~found+due | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
+		'panel-measured/stale': 'closed~found+due | {} | []',
+		'panel-missing': 'closed~found+due | {} | []',
+		'panel-missing/stale': 'closed~found+due | {} | []',
+		'wait-ended/opening-frame': 'closed~found+due | {} | []',
+		'wait-ended/entered': 'closed~found+due | {} | []',
+		'wait-ended/closing-frame': 'closed~found+due | {} | []',
+		'wait-ended/ending-frame': 'closed~found+due | {} | []',
+		'wait-ended/exited': 'closed~found+due | {} | []',
+		'wait-ended/reveal-decision': 'closed~found+due | {} | []',
+		'wait-ended/reveal-revert': 'closed~found+due | {} | []',
+		'wait-ended/stale': 'closed~found+due | {} | []',
+		'content-changed': 'closed~found+due | {} | []',
+		'content-changed/other': 'closed~found+due | {} | []',
+		'match-found/other': 'closed~found+due | {} | []',
+		'wait-interrupted': 'closed~found+due | {} | []',
+		'wait-interrupted/entered': 'closed~found+due | {} | []',
+		'wait-interrupted/stale': 'closed~found+due | {} | []',
+		'natural-measured': 'closed~found+due | {} | []',
+		'natural-measured/other': 'closed~found+due | {} | []',
+		'natural-unavailable': 'closed~found+due | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	opening: {
@@ -568,15 +666,17 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'animation-suppressed': 'opening | {} | []',
 		'animation-suppressed/other': 'opening | {} | []',
 		'presence-attached':
-			'opening | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'opening+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-attached/keep-mounted':
-			'opening | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'opening+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'opening | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | []',
+			'opening | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"yes"}} | []',
 		'presence-input-changed/same': 'opening | {} | []',
 		'presence-input-changed/other': 'opening | {} | []',
 		'presence-detached': 'opening | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'opening | {} | []',
+		'mount-due': 'opening | {} | []',
+		'mount-due/other': 'opening | {} | []',
 		'panel-measured':
 			'entering | {"natural":{"kind":"measured","size":{"width":100,"height":40}},"kind":"entering","extent":{"kind":"measured","size":{"width":100,"height":40}},"held":[]} | [{"type":"await-frame","wait":{"kind":"opening-frame","change":3}}]',
 		'panel-measured/animation':
@@ -608,6 +708,94 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'natural-measured': 'opening | {} | []',
 		'natural-measured/other': 'opening | {} | []',
 		'natural-unavailable': 'opening | {} | []',
+		destroyed: 'destroyed | {"kind":"destroyed"} | []',
+	},
+	'opening+due': {
+		initialized: 'opening+due | {} | []',
+		'initialized/collapsed': 'opening+due | {} | []',
+		'expanded-input-changed': 'opening+due | {} | []',
+		'expanded-input-changed/collapsed':
+			'closing+due | {"change":4,"kind":"closing","extent":{"kind":"auto"},"starting":true} | [{"type":"measure-panel","change":4,"purpose":"closing"}]',
+		'expanded-input-changed/unbound': 'opening+due | {} | []',
+		'trigger-pressed':
+			'opening+proposal+due | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":false,"reason":"trigger-press","origin":"press","source":"click"}} | [{"type":"announce-change","proposal":5,"expanded":false,"reason":"trigger-press","source":"click"}]',
+		'trigger-pressed/disabled': 'opening+due | {} | []',
+		'trigger-pressed/trigger-disabled': 'opening+due | {} | []',
+		'program-toggle':
+			'opening+proposal+due | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":false,"reason":"none","origin":"press","source":"code"}} | [{"type":"announce-change","proposal":5,"expanded":false,"reason":"none","source":"code"}]',
+		'program-toggle/disabled': 'opening+due | {} | []',
+		'trigger-toggle':
+			'opening+proposal+due | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":false,"reason":"none","origin":"press","source":"code"}} | [{"type":"announce-change","proposal":5,"expanded":false,"reason":"none","source":"code"}]',
+		'trigger-toggle/disabled': 'opening+due | {} | []',
+		'trigger-toggle/trigger-disabled': 'opening+due | {} | []',
+		'match-found': 'opening+due | {} | []',
+		'match-found/disabled': 'opening+due | {} | []',
+		'change-cancelled': 'opening+due | {} | []',
+		'change-cancelled/stale': 'opening+due | {} | []',
+		'change-announced': 'opening+due | {} | []',
+		'change-announced/controlled': 'opening+due | {} | []',
+		'change-announced/stale': 'opening+due | {} | []',
+		'panel-attached':
+			'opening+due | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]}} | []',
+		'panel-attached/hidden-until-found':
+			'opening~found+due | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second':
+			'opening+due | {"panel":{"kind":"attached","panel":"p","id":null,"hiddenUntilFound":false,"others":[{"panel":"q","id":"custom","hiddenUntilFound":false}]}} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'opening+due | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false,"others":[]}} | []',
+		'panel-input-changed':
+			'opening+due | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false,"others":[]}} | []',
+		'panel-input-changed/hidden-until-found':
+			'opening~found+due | {"panel":{"kind":"attached","panel":"p","id":null,"hiddenUntilFound":true,"others":[]}} | [{"type":"warn-kept-mounted"}]',
+		'panel-input-changed/other': 'opening+due | {} | []',
+		'panel-detached': 'opening+due | {"panel":{"kind":"detached"}} | []',
+		'panel-detached/other': 'opening+due | {} | []',
+		'animation-suppressed': 'opening+due | {} | []',
+		'animation-suppressed/other': 'opening+due | {} | []',
+		'presence-attached':
+			'opening+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
+		'presence-attached/keep-mounted':
+			'opening+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
+		'presence-input-changed':
+			'opening+due | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"due"}} | []',
+		'presence-input-changed/same': 'opening+due | {} | []',
+		'presence-input-changed/other': 'opening+due | {} | []',
+		'presence-detached': 'opening | {"presence":{"kind":"none"}} | []',
+		'presence-detached/other': 'opening+due | {} | []',
+		'mount-due':
+			'opening | {"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"yes"}} | [{"type":"mount-panel","presence":"r"}]',
+		'mount-due/other': 'opening+due | {} | []',
+		'panel-measured':
+			'entering+due | {"natural":{"kind":"measured","size":{"width":100,"height":40}},"kind":"entering","extent":{"kind":"measured","size":{"width":100,"height":40}},"held":[]} | [{"type":"await-frame","wait":{"kind":"opening-frame","change":3}}]',
+		'panel-measured/animation':
+			'entering+due | {"natural":{"kind":"measured","size":{"width":100,"height":40}},"kind":"entering","extent":{"kind":"measured","size":{"width":100,"height":40}},"held":[]} | [{"type":"await-frame","wait":{"kind":"opening-frame","change":3}}]',
+		'panel-measured/none':
+			'settling+due | {"natural":{"kind":"measured","size":{"width":100,"height":40}},"kind":"settling","extent":{"kind":"measured","size":{"width":100,"height":40}},"held":[]} | [{"type":"await-animations","wait":{"kind":"entered","change":3}}]',
+		'panel-measured/empty':
+			'entering+due | {"natural":{"kind":"measured","size":{"width":0,"height":0}},"kind":"entering","extent":{"kind":"measured","size":{"width":0,"height":0}},"held":[]} | [{"type":"await-frame","wait":{"kind":"opening-frame","change":3}}]',
+		'panel-measured/held':
+			'entering+due | {"natural":{"kind":"measured","size":{"width":100,"height":40}},"kind":"entering","extent":{"kind":"measured","size":{"width":100,"height":40}},"held":[{"property":"justify-content","value":"center","priority":""}]} | [{"type":"await-frame","wait":{"kind":"opening-frame","change":3}}]',
+		'panel-measured/stale': 'opening+due | {} | []',
+		'panel-missing':
+			'entering+due | {"kind":"entering","extent":{"kind":"auto"},"held":[]} | [{"type":"await-frame","wait":{"kind":"opening-frame","change":3}}]',
+		'panel-missing/stale': 'opening+due | {} | []',
+		'wait-ended/opening-frame': 'opening+due | {} | []',
+		'wait-ended/entered': 'opening+due | {} | []',
+		'wait-ended/closing-frame': 'opening+due | {} | []',
+		'wait-ended/ending-frame': 'opening+due | {} | []',
+		'wait-ended/exited': 'opening+due | {} | []',
+		'wait-ended/reveal-decision': 'opening+due | {} | []',
+		'wait-ended/reveal-revert': 'opening+due | {} | []',
+		'wait-ended/stale': 'opening+due | {} | []',
+		'content-changed': 'opening+due | {} | []',
+		'content-changed/other': 'opening+due | {} | []',
+		'match-found/other': 'opening+due | {} | []',
+		'wait-interrupted': 'opening+due | {} | []',
+		'wait-interrupted/entered': 'opening+due | {} | []',
+		'wait-interrupted/stale': 'opening+due | {} | []',
+		'natural-measured': 'opening+due | {} | []',
+		'natural-measured/other': 'opening+due | {} | []',
+		'natural-unavailable': 'opening+due | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'opening/instant': {
@@ -653,15 +841,17 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'animation-suppressed': 'opening/instant | {} | []',
 		'animation-suppressed/other': 'opening/instant | {} | []',
 		'presence-attached':
-			'opening/instant | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'opening/instant+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-attached/keep-mounted':
-			'opening/instant | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'opening/instant+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'opening/instant | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | []',
+			'opening/instant | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"yes"}} | []',
 		'presence-input-changed/same': 'opening/instant | {} | []',
 		'presence-input-changed/other': 'opening/instant | {} | []',
 		'presence-detached': 'opening/instant | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'opening/instant | {} | []',
+		'mount-due': 'opening/instant | {} | []',
+		'mount-due/other': 'opening/instant | {} | []',
 		'panel-measured':
 			'settling | {"natural":{"kind":"measured","size":{"width":100,"height":40}},"kind":"settling","extent":{"kind":"measured","size":{"width":100,"height":40}},"held":[]} | [{"type":"await-animations","wait":{"kind":"entered","change":3}}]',
 		'panel-measured/animation':
@@ -738,15 +928,17 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'animation-suppressed': 'entering | {} | []',
 		'animation-suppressed/other': 'entering | {} | []',
 		'presence-attached':
-			'entering | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'entering+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-attached/keep-mounted':
-			'entering | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'entering+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'entering | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | []',
+			'entering | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"yes"}} | []',
 		'presence-input-changed/same': 'entering | {} | []',
 		'presence-input-changed/other': 'entering | {} | []',
 		'presence-detached': 'entering | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'entering | {} | []',
+		'mount-due': 'entering | {} | []',
+		'mount-due/other': 'entering | {} | []',
 		'panel-measured': 'entering | {} | []',
 		'panel-measured/animation': 'entering | {} | []',
 		'panel-measured/none': 'entering | {} | []',
@@ -819,15 +1011,17 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'animation-suppressed': 'settling | {} | []',
 		'animation-suppressed/other': 'settling | {} | []',
 		'presence-attached':
-			'settling | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'settling+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-attached/keep-mounted':
-			'settling | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'settling+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'settling | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | []',
+			'settling | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"yes"}} | []',
 		'presence-input-changed/same': 'settling | {} | []',
 		'presence-input-changed/other': 'settling | {} | []',
 		'presence-detached': 'settling | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'settling | {} | []',
+		'mount-due': 'settling | {} | []',
+		'mount-due/other': 'settling | {} | []',
 		'panel-measured': 'settling | {} | []',
 		'panel-measured/animation': 'settling | {} | []',
 		'panel-measured/none': 'settling | {} | []',
@@ -900,15 +1094,17 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'animation-suppressed': 'open | {"held":[{"property":"animation-name","value":"","priority":""}]} | []',
 		'animation-suppressed/other': 'open | {} | []',
 		'presence-attached':
-			'open | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'open+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-attached/keep-mounted':
-			'open | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'open+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'open | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | []',
+			'open | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"yes"}} | []',
 		'presence-input-changed/same': 'open | {} | []',
 		'presence-input-changed/other': 'open | {} | []',
 		'presence-detached': 'open | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'open | {} | []',
+		'mount-due': 'open | {} | []',
+		'mount-due/other': 'open | {} | []',
 		'panel-measured': 'open | {} | []',
 		'panel-measured/animation': 'open | {} | []',
 		'panel-measured/none': 'open | {} | []',
@@ -980,15 +1176,17 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'animation-suppressed': 'open/suppressed | {"held":[{"property":"animation-name","value":"","priority":""}]} | []',
 		'animation-suppressed/other': 'open/suppressed | {} | []',
 		'presence-attached':
-			'open/suppressed | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'open/suppressed+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-attached/keep-mounted':
-			'open/suppressed | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'open/suppressed+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'open/suppressed | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | []',
+			'open/suppressed | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"yes"}} | []',
 		'presence-input-changed/same': 'open/suppressed | {} | []',
 		'presence-input-changed/other': 'open/suppressed | {} | []',
 		'presence-detached': 'open/suppressed | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'open/suppressed | {} | []',
+		'mount-due': 'open/suppressed | {} | []',
+		'mount-due/other': 'open/suppressed | {} | []',
 		'panel-measured': 'open/suppressed | {} | []',
 		'panel-measured/animation': 'open/suppressed | {} | []',
 		'panel-measured/none': 'open/suppressed | {} | []',
@@ -1015,6 +1213,89 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'natural-measured': 'open/suppressed | {"natural":{"kind":"measured","size":{"width":100,"height":40}}} | []',
 		'natural-measured/other': 'open/suppressed | {} | []',
 		'natural-unavailable': 'open/suppressed | {} | []',
+		destroyed: 'destroyed | {"kind":"destroyed"} | []',
+	},
+	'open+due': {
+		initialized: 'open+due | {} | []',
+		'initialized/collapsed': 'open+due | {} | []',
+		'expanded-input-changed': 'open+due | {} | []',
+		'expanded-input-changed/collapsed':
+			'closing+due | {"change":4,"kind":"closing","extent":{"kind":"auto"},"starting":false} | [{"type":"measure-panel","change":4,"purpose":"closing"}]',
+		'expanded-input-changed/unbound': 'open+due | {} | []',
+		'trigger-pressed':
+			'open+proposal+due | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":false,"reason":"trigger-press","origin":"press","source":"click"}} | [{"type":"announce-change","proposal":5,"expanded":false,"reason":"trigger-press","source":"click"}]',
+		'trigger-pressed/disabled': 'open+due | {} | []',
+		'trigger-pressed/trigger-disabled': 'open+due | {} | []',
+		'program-toggle':
+			'open+proposal+due | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":false,"reason":"none","origin":"press","source":"code"}} | [{"type":"announce-change","proposal":5,"expanded":false,"reason":"none","source":"code"}]',
+		'program-toggle/disabled': 'open+due | {} | []',
+		'trigger-toggle':
+			'open+proposal+due | {"announced":6,"proposal":{"kind":"pending","id":5,"expanded":false,"reason":"none","origin":"press","source":"code"}} | [{"type":"announce-change","proposal":5,"expanded":false,"reason":"none","source":"code"}]',
+		'trigger-toggle/disabled': 'open+due | {} | []',
+		'trigger-toggle/trigger-disabled': 'open+due | {} | []',
+		'match-found': 'open+due | {} | []',
+		'match-found/disabled': 'open+due | {} | []',
+		'change-cancelled': 'open+due | {} | []',
+		'change-cancelled/stale': 'open+due | {} | []',
+		'change-announced': 'open+due | {} | []',
+		'change-announced/controlled': 'open+due | {} | []',
+		'change-announced/stale': 'open+due | {} | []',
+		'panel-attached':
+			'open+due | {"panel":{"kind":"attached","panel":"q","id":"custom","hiddenUntilFound":false,"others":[]}} | []',
+		'panel-attached/hidden-until-found':
+			'open~found+due | {"panel":{"kind":"attached","panel":"q","id":null,"hiddenUntilFound":true,"others":[]}} | [{"type":"warn-kept-mounted"}]',
+		'panel-attached/second':
+			'open+due | {"panel":{"kind":"attached","panel":"p","id":null,"hiddenUntilFound":false,"others":[{"panel":"q","id":"custom","hiddenUntilFound":false}]}} | [{"type":"report-second-panel","attached":"p","rejected":"q"}]',
+		'panel-attached/again':
+			'open+due | {"panel":{"kind":"attached","panel":"p","id":"custom","hiddenUntilFound":false,"others":[]}} | []',
+		'panel-input-changed':
+			'open+due | {"panel":{"kind":"attached","panel":"p","id":"renamed","hiddenUntilFound":false,"others":[]}} | []',
+		'panel-input-changed/hidden-until-found':
+			'open~found+due | {"panel":{"kind":"attached","panel":"p","id":null,"hiddenUntilFound":true,"others":[]}} | [{"type":"warn-kept-mounted"}]',
+		'panel-input-changed/other': 'open+due | {} | []',
+		'panel-detached': 'open+due | {"panel":{"kind":"detached"}} | []',
+		'panel-detached/other': 'open+due | {} | []',
+		'animation-suppressed': 'open+due | {"held":[{"property":"animation-name","value":"","priority":""}]} | []',
+		'animation-suppressed/other': 'open+due | {} | []',
+		'presence-attached':
+			'open+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
+		'presence-attached/keep-mounted':
+			'open+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
+		'presence-input-changed':
+			'open+due | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"due"}} | []',
+		'presence-input-changed/same': 'open+due | {} | []',
+		'presence-input-changed/other': 'open+due | {} | []',
+		'presence-detached': 'open | {"presence":{"kind":"none"}} | []',
+		'presence-detached/other': 'open+due | {} | []',
+		'mount-due':
+			'open | {"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"yes"}} | [{"type":"mount-panel","presence":"r"}]',
+		'mount-due/other': 'open+due | {} | []',
+		'panel-measured': 'open+due | {} | []',
+		'panel-measured/animation': 'open+due | {} | []',
+		'panel-measured/none': 'open+due | {} | []',
+		'panel-measured/empty': 'open+due | {} | []',
+		'panel-measured/held':
+			'open+due | {} | [{"type":"restore-styles","panel":"p","styles":[{"property":"justify-content","value":"center","priority":""},{"property":"transition-duration","value":"123ms","priority":""}]}]',
+		'panel-measured/stale': 'open+due | {} | []',
+		'panel-missing': 'open+due | {} | []',
+		'panel-missing/stale': 'open+due | {} | []',
+		'wait-ended/opening-frame': 'open+due | {} | []',
+		'wait-ended/entered': 'open+due | {} | []',
+		'wait-ended/closing-frame': 'open+due | {} | []',
+		'wait-ended/ending-frame': 'open+due | {} | []',
+		'wait-ended/exited': 'open+due | {} | []',
+		'wait-ended/reveal-decision': 'open+due | {} | []',
+		'wait-ended/reveal-revert': 'open+due | {} | []',
+		'wait-ended/stale': 'open+due | {} | []',
+		'content-changed': 'open+due | {} | [{"type":"measure-natural","panel":"p"}]',
+		'content-changed/other': 'open+due | {} | []',
+		'match-found/other': 'open+due | {} | []',
+		'wait-interrupted': 'open+due | {} | []',
+		'wait-interrupted/entered': 'open+due | {} | []',
+		'wait-interrupted/stale': 'open+due | {} | []',
+		'natural-measured': 'open+due | {"natural":{"kind":"measured","size":{"width":100,"height":40}}} | []',
+		'natural-measured/other': 'open+due | {} | []',
+		'natural-unavailable': 'open+due | {} | []',
 		destroyed: 'destroyed | {"kind":"destroyed"} | []',
 	},
 	'open+proposal': {
@@ -1060,15 +1341,17 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open+proposal | {"held":[{"property":"transition-duration","value":"123ms","priority":""},{"property":"animation-name","value":"","priority":""}]} | []',
 		'animation-suppressed/other': 'open+proposal | {} | []',
 		'presence-attached':
-			'open+proposal | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'open+proposal+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-attached/keep-mounted':
-			'open+proposal | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'open+proposal+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'open+proposal | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | []',
+			'open+proposal | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"yes"}} | []',
 		'presence-input-changed/same': 'open+proposal | {} | []',
 		'presence-input-changed/other': 'open+proposal | {} | []',
 		'presence-detached': 'open+proposal | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'open+proposal | {} | []',
+		'mount-due': 'open+proposal | {} | []',
+		'mount-due/other': 'open+proposal | {} | []',
 		'panel-measured': 'open+proposal | {} | []',
 		'panel-measured/animation': 'open+proposal | {} | []',
 		'panel-measured/none': 'open+proposal | {} | []',
@@ -1140,23 +1423,25 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'animation-suppressed': 'closing | {} | []',
 		'animation-suppressed/other': 'closing | {} | []',
 		'presence-attached':
-			'closing | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'closing+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-attached/keep-mounted':
-			'closing | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'closing+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'closing | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | []',
+			'closing | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"yes"}} | []',
 		'presence-input-changed/same': 'closing | {} | []',
 		'presence-input-changed/other': 'closing | {} | []',
 		'presence-detached': 'closing | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'closing | {} | []',
+		'mount-due': 'closing | {} | []',
+		'mount-due/other': 'closing | {} | []',
 		'panel-measured':
 			'leaving | {"kind":"leaving","extent":{"kind":"measured","size":{"width":100,"height":40}},"motion":"transition"} | [{"type":"await-frame","wait":{"kind":"closing-frame","change":3}}]',
 		'panel-measured/animation':
 			'leaving | {"kind":"leaving","extent":{"kind":"measured","size":{"width":100,"height":40}},"motion":"animation"} | [{"type":"await-frame","wait":{"kind":"closing-frame","change":3}}]',
 		'panel-measured/none':
-			'closed | {"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false},"kind":"closed","motion":"none","reveal":{"kind":"none"}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed | {"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"},"kind":"closed","motion":"none","reveal":{"kind":"none"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-measured/empty':
-			'closed | {"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false},"kind":"closed","motion":"transition","reveal":{"kind":"none"}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed | {"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"},"kind":"closed","motion":"transition","reveal":{"kind":"none"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'panel-measured/held':
 			'leaving | {"kind":"leaving","extent":{"kind":"measured","size":{"width":100,"height":40}},"motion":"transition"} | [{"type":"await-frame","wait":{"kind":"closing-frame","change":3}}]',
 		'panel-measured/stale': 'closing | {} | []',
@@ -1225,15 +1510,17 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'animation-suppressed': 'leaving | {} | []',
 		'animation-suppressed/other': 'leaving | {} | []',
 		'presence-attached':
-			'leaving | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'leaving+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-attached/keep-mounted':
-			'leaving | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'leaving+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'leaving | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | []',
+			'leaving | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"yes"}} | []',
 		'presence-input-changed/same': 'leaving | {} | []',
 		'presence-input-changed/other': 'leaving | {} | []',
 		'presence-detached': 'leaving | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'leaving | {} | []',
+		'mount-due': 'leaving | {} | []',
+		'mount-due/other': 'leaving | {} | []',
 		'panel-measured': 'leaving | {} | []',
 		'panel-measured/animation': 'leaving | {} | []',
 		'panel-measured/none': 'leaving | {} | []',
@@ -1306,15 +1593,17 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'animation-suppressed': 'ending/painting | {} | []',
 		'animation-suppressed/other': 'ending/painting | {} | []',
 		'presence-attached':
-			'ending/painting | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'ending/painting+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-attached/keep-mounted':
-			'ending/painting | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'ending/painting+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'ending/painting | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | []',
+			'ending/painting | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"yes"}} | []',
 		'presence-input-changed/same': 'ending/painting | {} | []',
 		'presence-input-changed/other': 'ending/painting | {} | []',
 		'presence-detached': 'ending/painting | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'ending/painting | {} | []',
+		'mount-due': 'ending/painting | {} | []',
+		'mount-due/other': 'ending/painting | {} | []',
 		'panel-measured': 'ending/painting | {} | []',
 		'panel-measured/animation': 'ending/painting | {} | []',
 		'panel-measured/none': 'ending/painting | {} | []',
@@ -1387,15 +1676,17 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'animation-suppressed': 'ending/animating | {} | []',
 		'animation-suppressed/other': 'ending/animating | {} | []',
 		'presence-attached':
-			'ending/animating | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'ending/animating+due | {"presence":{"kind":"attached","presence":"s","keepMounted":false,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-attached/keep-mounted':
-			'ending/animating | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":true}} | [{"type":"mount-panel","presence":"s"}]',
+			'ending/animating+due | {"presence":{"kind":"attached","presence":"s","keepMounted":true,"mounted":"due"}} | [{"type":"queue-mount","presence":"s"}]',
 		'presence-input-changed':
-			'ending/animating | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":true}} | []',
+			'ending/animating | {"presence":{"kind":"attached","presence":"r","keepMounted":true,"mounted":"yes"}} | []',
 		'presence-input-changed/same': 'ending/animating | {} | []',
 		'presence-input-changed/other': 'ending/animating | {} | []',
 		'presence-detached': 'ending/animating | {"presence":{"kind":"none"}} | []',
 		'presence-detached/other': 'ending/animating | {} | []',
+		'mount-due': 'ending/animating | {} | []',
+		'mount-due/other': 'ending/animating | {} | []',
 		'panel-measured': 'ending/animating | {} | []',
 		'panel-measured/animation': 'ending/animating | {} | []',
 		'panel-measured/none': 'ending/animating | {} | []',
@@ -1410,7 +1701,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'wait-ended/closing-frame': 'ending/animating | {} | []',
 		'wait-ended/ending-frame': 'ending/animating | {} | []',
 		'wait-ended/exited':
-			'closed | {"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":false},"kind":"closed","reveal":{"kind":"none"}} | [{"type":"unmount-panel","presence":"r"}]',
+			'closed | {"presence":{"kind":"attached","presence":"r","keepMounted":false,"mounted":"no"},"kind":"closed","reveal":{"kind":"none"}} | [{"type":"unmount-panel","presence":"r"}]',
 		'wait-ended/reveal-decision': 'ending/animating | {} | []',
 		'wait-ended/reveal-revert': 'ending/animating | {} | []',
 		'wait-ended/stale': 'ending/animating | {} | []',
@@ -1464,6 +1755,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'presence-input-changed/other': 'destroyed | {} | []',
 		'presence-detached': 'destroyed | {} | []',
 		'presence-detached/other': 'destroyed | {} | []',
+		'mount-due': 'destroyed | {} | []',
+		'mount-due/other': 'destroyed | {} | []',
 		'panel-measured': 'destroyed | {} | []',
 		'panel-measured/animation': 'destroyed | {} | []',
 		'panel-measured/none': 'destroyed | {} | []',
@@ -1537,6 +1830,7 @@ describe('collapsible transition table', () => {
 		let revealKinds: string[] = [];
 		let proposalKinds: string[] = [];
 		let endingSteps: string[] = [];
+		let mountedKinds: string[] = [];
 		let eventTypes: string[] = [];
 		let waitKinds: string[] = [];
 
@@ -1547,6 +1841,7 @@ describe('collapsible transition table', () => {
 			revealKinds = declared(source, 'BrnCollapsibleReveal', 'kind');
 			proposalKinds = declared(source, 'BrnCollapsibleProposal', 'kind');
 			endingSteps = literals(source, 'BrnCollapsibleEndingStep');
+			mountedKinds = literals(source, 'BrnCollapsibleMounted');
 			eventTypes = declared(source, 'BrnCollapsibleEvent', 'type');
 			waitKinds = ['BrnCollapsibleFrameWait', 'BrnCollapsibleAnimationsWait', 'BrnCollapsibleDelayWait']
 				.flatMap((name) => literals(source, name))
@@ -1567,6 +1862,11 @@ describe('collapsible transition table', () => {
 			for (const step of endingSteps) expect(rows).toContain(`ending/${step}`);
 			expect(proposalKinds).toEqual(['none', 'pending']);
 			expect(rows.some((row) => row.endsWith('+proposal'))).toBe(true);
+			expect(mountedKinds).toEqual(['due', 'no', 'yes']);
+			const mounts = Object.values(starts).flatMap((state) =>
+				state.kind !== 'destroyed' && state.presence.kind === 'attached' ? [state.presence.mounted] : [],
+			);
+			expect([...new Set(mounts)].sort()).toEqual(mountedKinds);
 		});
 
 		it('has a representative state of the right kind for every row', () => {
@@ -1771,7 +2071,11 @@ describe('collapsible model', () => {
 	test('the presence template is mounted and unmounted once, when the model wants a change', () => {
 		const press: TestEvent = { type: 'expanded-input-changed', expanded: true };
 		const opened = nextBrnCollapsibleState(starts.closed, press, context);
-		expect(opened.commands[0]).toEqual({ type: 'mount-panel', presence: PRESENCE });
+		expect(opened.commands[0]).toEqual({ type: 'queue-mount', presence: PRESENCE });
+		const due: TestEvent = { type: 'mount-due', presence: PRESENCE };
+		const mounted = nextBrnCollapsibleState(opened.state, due, context);
+		expect(mounted.commands).toEqual([{ type: 'mount-panel', presence: PRESENCE }]);
+		expect(nextBrnCollapsibleState(mounted.state, due, context).commands).toEqual([]);
 		const reopened = nextBrnCollapsibleState(starts.leaving, press, context);
 		expect(reopened.commands.map((command) => command.type)).toEqual(['measure-panel']);
 		const rested = nextBrnCollapsibleState(
@@ -1785,10 +2089,30 @@ describe('collapsible model', () => {
 			{ type: 'presence-input-changed', presence: PRESENCE, keepMounted: true },
 			context,
 		);
-		expect(kept.commands).toEqual([{ type: 'mount-panel', presence: PRESENCE }]);
+		expect(kept.commands).toEqual([{ type: 'queue-mount', presence: PRESENCE }]);
+		expect(nextBrnCollapsibleState(kept.state, due, context).commands).toEqual([
+			{ type: 'mount-panel', presence: PRESENCE },
+		]);
 		expect(nextBrnCollapsibleState(kept.state, { type: 'content-changed', panel: PANEL }, context).commands).toEqual(
 			[],
 		);
+	});
+
+	test('a mount that is no longer wanted when it is due creates nothing, and leaves nothing to remove', () => {
+		const due: TestEvent = { type: 'mount-due', presence: PRESENCE };
+		const keep = (keepMounted: boolean): TestEvent => ({
+			type: 'presence-input-changed',
+			presence: PRESENCE,
+			keepMounted,
+		});
+		const asked = nextBrnCollapsibleState(starts.closed, keep(true), context);
+		const dropped = nextBrnCollapsibleState(asked.state, keep(false), context);
+		expect(dropped.commands).toEqual([]);
+		expect(nextBrnCollapsibleState(dropped.state, due, context)).toEqual({ state: dropped.state, commands: [] });
+		const again = nextBrnCollapsibleState(dropped.state, keep(true), context);
+		const first = nextBrnCollapsibleState(again.state, due, context);
+		expect(first.commands).toEqual([{ type: 'mount-panel', presence: PRESENCE }]);
+		expect(nextBrnCollapsibleState(first.state, due, context).commands).toEqual([]);
 	});
 
 	test('a second panel waits, and becomes the panel when the first one detaches', () => {

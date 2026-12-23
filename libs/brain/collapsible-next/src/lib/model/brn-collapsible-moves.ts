@@ -11,6 +11,8 @@ import type {
 	BrnCollapsibleInlineStyle,
 	BrnCollapsibleKnownMotion,
 	BrnCollapsibleLive,
+	BrnCollapsibleMounted,
+	BrnCollapsiblePresenceSlot,
 	BrnCollapsibleStep,
 } from './brn-collapsible-model';
 
@@ -22,15 +24,63 @@ export function brnCollapsibleKept<P, R, S>(state: Live<P, R, S>): Step<P, R, S>
 	return { state, commands: [] };
 }
 
+type Attached<R> = Extract<BrnCollapsiblePresenceSlot<R>, { readonly kind: 'attached' }>;
+
+interface MovedMount<P, R, S> {
+	readonly mounted: BrnCollapsibleMounted;
+	readonly commands: readonly Command<P, R, S>[];
+}
+
+function wantedMount<P, R, S>({ mounted, presence }: Attached<R>): MovedMount<P, R, S> {
+	switch (mounted) {
+		case 'no': {
+			return { mounted: 'due', commands: [{ type: 'queue-mount', presence }] };
+		}
+		case 'due':
+		case 'yes': {
+			return { mounted, commands: [] };
+		}
+	}
+}
+
+function unwantedMount<P, R, S>({ mounted, presence }: Attached<R>): MovedMount<P, R, S> {
+	switch (mounted) {
+		case 'no':
+		case 'due': {
+			return { mounted: 'no', commands: [] };
+		}
+		case 'yes': {
+			return { mounted: 'no', commands: [{ type: 'unmount-panel', presence }] };
+		}
+	}
+}
+
+export function brnCollapsibleMountDue<P, R, S>(state: Live<P, R, S>, presence: R): Step<P, R, S> {
+	const slot = state.presence;
+	if (slot.kind !== 'attached' || slot.presence !== presence) return brnCollapsibleKept(state);
+	switch (slot.mounted) {
+		case 'no':
+		case 'yes': {
+			return brnCollapsibleKept(state);
+		}
+		case 'due': {
+			return {
+				state: { ...state, presence: { ...slot, mounted: 'yes' } },
+				commands: [{ type: 'mount-panel', presence }],
+			};
+		}
+	}
+}
+
 export function brnCollapsiblePresenceReconciled<P, R, S>(step: Step<P, R, S>): Step<P, R, S> {
 	const state = step.state;
 	if (state.kind === 'destroyed' || state.presence.kind !== 'attached') return step;
 	const wanted = brnCollapsibleMounted(state) || brnCollapsibleKeepsMounted(state);
-	if (state.presence.mounted === wanted) return step;
-	const presence = state.presence.presence;
+	const moved = wanted ? wantedMount<P, R, S>(state.presence) : unwantedMount<P, R, S>(state.presence);
+	if (moved.mounted === state.presence.mounted) return step;
 	return {
-		state: { ...state, presence: { ...state.presence, mounted: wanted } },
-		commands: [{ type: wanted ? 'mount-panel' : 'unmount-panel', presence }, ...step.commands],
+		state: { ...state, presence: { ...state.presence, mounted: moved.mounted } },
+		commands: [...moved.commands, ...step.commands],
 	};
 }
 
