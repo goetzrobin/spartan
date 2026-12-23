@@ -104,16 +104,13 @@ export const starts = {
 	}),
 	'browsing/none/open/pending': virtually(...registered, ...opened, ...browsing, { type: 'items-changed' }),
 	'browsing/none/open/returning': virtually(...registered, ...opened, ...browsing, { type: 'input-focus-asked' }),
-	'browsing/none/open/submenu-awaited': virtually(...registered, ...opened, ...browsing, {
-		type: 'submenu-activated',
-		item: 'c',
-		reason: 'keyboard',
-	}),
-	'browsing/none/open/in-submenu': virtually(...registered, ...opened, ...browsing, {
-		type: 'submenu-entered',
-		item: 'c',
-		focusModel: 'roving',
-	}),
+	'browsing/none/open/submenu-open': virtually(
+		...registered,
+		...opened,
+		...browsing,
+		{ type: 'submenu-activated', item: 'c', reason: 'keyboard' },
+		{ type: 'submenu-opened', item: 'c' },
+	),
 	'browsing/none/open/unhighlighted': virtually(...registered, { type: 'opened', by: 'program' }, ...browsing),
 	'browsing/none/open/composing': virtually(
 		...registered,

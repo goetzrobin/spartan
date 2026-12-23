@@ -1,15 +1,18 @@
-import type { BrnPressInput } from '@spartan-ng/brain/core';
+import type { BrnMs, BrnPressInput } from '@spartan-ng/brain/core';
 import { type BrnFilterState, type BrnHighlightReason, brnFilterInputValue } from '@spartan-ng/brain/core/pure';
-import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
-import type { BrnMenuSubmenuLeft, BrnMenuSubmenuReason } from './brn-menu-focus-state';
+import type { BrnPopoverChangeReason, BrnPopoverState } from '@spartan-ng/brain/popover-next';
+import type { BrnMenuSubmenuReason } from './brn-menu-focus-state';
 import { brnMenuHighlightReason } from './brn-menu-highlight';
 import {
 	type BrnMenuEvent,
+	type BrnMenuHoverTiming,
 	type BrnMenuOpenedBy,
 	type BrnMenuState,
 	brnMenuHighlightReasonOf,
 	brnMenuHighlighted,
 } from './brn-menu-model';
+
+type BrnPopoverOwner = Extract<BrnPopoverState, { readonly kind: 'open' }>['owner'];
 
 export function brnMenuFilterStateOf<Item, Input>(state: BrnMenuState<Item, Input>): BrnFilterState<Item> {
 	if (state.kind === 'destroyed' || state.focus.kind === 'roving') return { kind: 'destroyed' };
@@ -57,24 +60,14 @@ export function brnMenuReturnReason(closed: BrnPopoverChangeReason | null): BrnM
 	return closed === 'list-navigation' || closed === 'escape-key' ? 'keyboard' : 'none';
 }
 
-/** A new highlight closes a submenu when another item gets it, or when the query filters its own item out. */
-export function brnMenuSubmenuLeft(focused: boolean, closed: BrnPopoverChangeReason): BrnMenuSubmenuLeft {
-	if (!focused) return 'without-focus';
-	return closed === 'none' || closed === 'trigger-hover' || closed === 'sibling-open' ? 'by-highlight' : 'otherwise';
+export function brnMenuHoverTiming(delay: BrnMs): BrnMenuHoverTiming {
+	return delay > 0 ? 'delayed' : 'immediate';
 }
 
-const RETURNS_FOCUS: readonly BrnPopoverChangeReason[] = [
-	'escape-key',
-	'list-navigation',
-	'close-press',
-	'close-watcher',
-	'imperative-action',
-	'trigger-press',
-];
-
-/** Whether the focus goes back to the trigger when a submenu closes: not when an item, a press or Tab takes it elsewhere. */
-export function brnMenuReturnsFocus(closed: BrnPopoverChangeReason): boolean {
-	return RETURNS_FOCUS.includes(closed);
+/** What pressed a menu open, a long press on an area included. Null when hover or the app opened it. */
+export function brnMenuOpeningInput(owner: BrnPopoverOwner): BrnPressInput | null {
+	if (owner.kind === 'area') return owner.input;
+	return owner.kind === 'trigger' && owner.gesture.kind === 'press' ? owner.gesture.input : null;
 }
 
 export function brnMenuOpenedBy(input: BrnPressInput | null): BrnMenuOpenedBy {

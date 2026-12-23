@@ -24,7 +24,7 @@ import type {
 	BrnMenuStepped,
 } from './brn-menu-model';
 import { brnMenuUnhighlighted } from './brn-menu-motion';
-import { brnMenuSubmenuFocused } from './brn-menu-submenu-focus';
+import { brnMenuNewQuery, brnMenuOpenSubmenu } from './brn-menu-open-submenu';
 import { brnMenuInputStepped } from './brn-menu-virtual-input';
 
 export function brnMenuFilterContext(direction: BrnTextDirection, context: BrnMenuContext): BrnFilterContext {
@@ -123,7 +123,7 @@ function filterEventOf<Item, Input>(
 			return { type: 'highlight-requested', key: null, reason: event.reason };
 		}
 		case 'submenu-entered': {
-			return event.focusModel === 'roving' ? { type: 'highlight-requested', key: null, reason: 'none' } : null;
+			return { type: 'highlight-requested', key: null, reason: 'none' };
 		}
 		case 'submenu-left': {
 			const { item, reason } = event;
@@ -167,6 +167,7 @@ function filterEventOf<Item, Input>(
 		case 'popup-pointer-moved':
 		case 'popup-pointer-left':
 		case 'submenu-pointer-entered':
+		case 'submenu-opened':
 		case 'submenu-closed':
 		case 'focused-submenu-trigger-pointed':
 		case 'popup-unmounted':
@@ -203,18 +204,13 @@ function menuCommandOf<Item>(
 	}
 }
 
-function newlyHighlighted<Item>(before: BrnFilterState<Item>, after: BrnFilterState<Item>): Item | null {
-	const item = brnFilterHighlighted(after);
-	return item === brnFilterHighlighted(before) ? null : item;
-}
-
 function othersUnhighlighted<Item, Input>(
 	before: BrnMenuVirtualFocus<Item, Input>,
 	after: BrnFilterState<Item>,
 	state: BrnMenuState<Item, Input>,
 ): readonly BrnMenuStepCommand<Item>[] {
-	const item = newlyHighlighted(before.filter, after);
-	if (item === null || state.kind === 'destroyed') return [];
+	const item = brnFilterHighlighted(after);
+	if (item === null || item === brnFilterHighlighted(before.filter) || state.kind === 'destroyed') return [];
 	return brnMenuUnhighlighted(state, item);
 }
 
@@ -224,12 +220,13 @@ export function brnMenuVirtualStepped<Item, Input>(
 	step: BrnMenuStepped<Item, Input>,
 	menuContext: BrnFilterContext,
 ): BrnMenuStep<Item, Input> {
-	const submenuFocus = brnMenuSubmenuFocused(before, event);
-	const context = submenuFocus.kind === 'none' ? menuContext : { ...menuContext, autoHighlight: false };
+	const openSubmenu = brnMenuOpenSubmenu(before, event);
+	const quiet = openSubmenu !== null && !brnMenuNewQuery(event);
+	const context = quiet ? { ...menuContext, autoHighlight: false } : menuContext;
 	const filterEvent = filterEventOf(before, event, step.focus, context);
 	const input = brnMenuInputStepped(before, event);
 	if (filterEvent === null) {
-		return withFocus(step, { ...input.focus, submenuFocus }, [...step.commands, ...input.commands]);
+		return withFocus(step, { ...input.focus, openSubmenu }, [...step.commands, ...input.commands]);
 	}
 	const unreachable = event.type === 'input-key-pressed' ? event.unreachable : [];
 	const filtered = keyStepped(before.filter, filterEvent, unreachable, context);
@@ -247,7 +244,7 @@ export function brnMenuVirtualStepped<Item, Input>(
 		...input.focus,
 		filter: filtered.state,
 		inputFocus: returns.length > 0 ? 'returning' : input.focus.inputFocus,
-		submenuFocus: newlyHighlighted(before.filter, filtered.state) === null ? submenuFocus : { kind: 'none' },
+		openSubmenu,
 	};
 	return withFocus({ ...step, result: { ...step.result, key: filtered.result } }, focus, commands);
 }

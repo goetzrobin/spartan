@@ -138,8 +138,9 @@ export class BrnMenuPopup implements OnDestroy {
 	protected onFocusIn(event: FocusEvent): void {
 		const parent = this._menu.parent;
 		const item = parent?.itemOpening(this._menu) ?? null;
-		if (parent !== null && item !== null && !brnFocusStaysInside(this._element, event)) {
-			parent.send({ type: 'submenu-entered', item, focusModel: this._menu.focusModel }, event);
+		const plain = this._menu.filter === null;
+		if (parent !== null && item !== null && plain && !brnFocusStaysInside(this._element, event)) {
+			parent.send({ type: 'submenu-entered', item }, event);
 		}
 		if (event.target === this._element && this._passesFocusOn()) this._menu.send({ type: 'input-focus-asked' }, event);
 	}

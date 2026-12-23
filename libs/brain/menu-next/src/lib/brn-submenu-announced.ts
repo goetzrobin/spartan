@@ -1,29 +1,44 @@
 import type { BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
 import { brnMenuPopupFocused } from './brn-menu-dom';
 import type { BrnMenuStore } from './brn-menu-store';
-import { brnMenuReturnsFocus, brnMenuSubmenuLeft } from './model/brn-menu-derived';
+import { brnMenuClosedByHighlight, brnMenuReturnsFocus } from './model/brn-menu-open-submenu';
+
+function branchFocused(menu: BrnMenuStore): boolean {
+	return (
+		brnMenuPopupFocused(menu.content()) ||
+		menu.items().some((item) => {
+			const submenu = item.submenu();
+			return submenu !== null && branchFocused(submenu);
+		})
+	);
+}
 
 /**
- * Tells the menu a submenu is in what became of it: its trigger stays while it shows, and the focus comes back. For a
- * popup in a shadow root the popover cannot tell that the focus was in it, so the focus is returned here.
+ * Tells the menu a submenu is in what became of it. For a popup in a shadow root the popover cannot tell that the focus
+ * was in it, so the focus is returned here. In a plain menu the highlight is the focus, so there a submenu that has it
+ * is never closed by a highlight: the app closed it.
  */
 export function brnSubmenuAnnounced(submenu: BrnMenuStore, announcement: BrnPopoverAnnouncement): void {
 	const parent = submenu.parent;
+	const item = parent?.itemOpening(submenu) ?? null;
+	if (parent === null || item === null) return;
 	switch (announcement.type) {
-		case 'announce-opened':
+		case 'announce-opened': {
+			parent.send({ type: 'submenu-opened', item });
+			if (parent.filter !== null) parent.send({ type: 'items-changed' });
+			return;
+		}
 		case 'announce-hidden': {
-			if (parent?.filter) parent.send({ type: 'items-changed' });
+			if (parent.filter !== null) parent.send({ type: 'items-changed' });
 			return;
 		}
 		case 'announce-closed': {
-			const item = parent?.itemOpening(submenu) ?? null;
-			if (item === null) return;
-			const left = brnMenuSubmenuLeft(brnMenuPopupFocused(submenu.content()), announcement.reason);
-			parent?.send({ type: 'submenu-closed', item, left });
+			const by = announcement.reason;
+			const focused = branchFocused(submenu);
+			parent.send({ type: 'submenu-closed', item, by, focus: focused ? 'inside' : 'outside' });
+			const returns = brnMenuReturnsFocus(by) || (parent.filter === null && brnMenuClosedByHighlight(by));
 			const inShadow = submenu.content()?.getRootNode() instanceof ShadowRoot;
-			if (inShadow && left === 'otherwise' && brnMenuReturnsFocus(announcement.reason)) {
-				item.element.focus({ preventScroll: true });
-			}
+			if (focused && returns && inShadow) item.element.focus({ preventScroll: true });
 			return;
 		}
 		case 'announce-positioned': {

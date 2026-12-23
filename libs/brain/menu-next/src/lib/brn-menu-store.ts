@@ -44,6 +44,7 @@ import {
 	brnMenuInputValue,
 	brnMenuItemsPending,
 	brnMenuOpenedBy,
+	brnMenuOpeningInput,
 	brnMenuReportedReason,
 } from './model/brn-menu-derived';
 import { type BrnMenuFocusModel, brnMenuRovingFocus, brnMenuVirtualFocus } from './model/brn-menu-focus-state';
@@ -137,8 +138,7 @@ export class BrnMenuStore {
 
 	public readonly openedWith = computed<BrnPressInput | null>(() => {
 		const state = this.popover.api.state();
-		if (state.kind !== 'open' || state.owner.kind !== 'trigger') return null;
-		return state.owner.gesture.kind === 'press' ? state.owner.gesture.input : null;
+		return state.kind === 'open' ? brnMenuOpeningInput(state.owner) : null;
 	});
 	private readonly _listProgram = brnMenuListProgram<BrnMenuListRef>(this._target.injector);
 

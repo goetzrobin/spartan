@@ -1,5 +1,6 @@
 import type { BrnMenuFilterEvent, BrnMenuInputDraft, BrnMenuVirtualFocus } from './brn-menu-focus-state';
 import type { BrnMenuEvent, BrnMenuStepCommand } from './brn-menu-model';
+import { brnMenuClosedByHighlight } from './brn-menu-open-submenu';
 
 export interface BrnMenuVirtualStep<Item, Input> {
 	readonly focus: BrnMenuVirtualFocus<Item, Input>;
@@ -144,7 +145,7 @@ export function brnMenuInputStepped<Item, Input>(
 			return focusReturned(focus);
 		}
 		case 'submenu-closed': {
-			const returns = event.left === 'by-highlight' && focus.filter.kind === 'open';
+			const returns = event.focus === 'inside' && brnMenuClosedByHighlight(event.by) && focus.filter.kind === 'open';
 			return returns ? focusReturned(focus) : { focus, commands: [] };
 		}
 		case 'submenu-left':
@@ -194,6 +195,7 @@ export function brnMenuInputStepped<Item, Input>(
 		case 'popup-pointer-left':
 		case 'submenu-pointer-entered':
 		case 'submenu-activated':
+		case 'submenu-opened':
 		case 'submenu-entered':
 		case 'popup-unmounted':
 		case 'rest-elapsed':

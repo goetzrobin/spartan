@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, type ElementRef, type Type, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type ElementRef, type Type, signal, viewChild } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnMenuImports } from '../index';
 import { press } from './brn-menu-filter-testing.test';
@@ -27,7 +27,7 @@ function shadowRootOf(host: ElementRef<HTMLElement>): ShadowRoot {
 			<button brnMenuTrigger>Actions</button>
 			<div brnMenuPopup *brnMenuPortal data-testid="popup">
 				<div brnMenuItem>First</div>
-				<div brnSubmenu>
+				<div brnSubmenu [open]="open()" (openChange)="open.set($event)">
 					<div brnSubmenuTrigger data-testid="more">More</div>
 					<div brnMenuPopup *brnMenuPortal="let _; container: root()" data-testid="submenu">
 						<div brnMenuItem data-testid="child">Child</div>
@@ -38,6 +38,7 @@ function shadowRootOf(host: ElementRef<HTMLElement>): ShadowRoot {
 	`,
 })
 class PlainParent implements ShadowHost {
+	public readonly open = signal(false);
 	private readonly _host = viewChild.required<ElementRef<HTMLElement>>('shadow');
 
 	public root(): ShadowRoot {
@@ -158,6 +159,17 @@ describe('the focus of menus in a shadow root', () => {
 		await settle(fixture);
 		expect(inside('submenu').hasAttribute('data-ending-style')).toBe(true);
 		await until(fixture, () => expect(focused()).toBe('input'));
+	});
+
+	it('goes back to the trigger when the app closes a plain submenu by its input', async () => {
+		await render(PlainParent);
+		await until(fixture, () => expect(focused()).toBe('popup'));
+		await press(fixture, '{ArrowDown}{ArrowDown}{ArrowRight}');
+		await until(fixture, () => expect(focusedInside()).toBe('child'));
+		if (fixture.componentInstance instanceof PlainParent) fixture.componentInstance.open.set(false);
+		await settle(fixture);
+		expect(inside('submenu').hasAttribute('data-ending-style')).toBe(true);
+		await until(fixture, () => expect(focused()).toBe('more'));
 	});
 
 	it('stays in a submenu when the mouse crosses the menu it is in', async () => {

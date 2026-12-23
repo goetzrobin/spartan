@@ -42,7 +42,7 @@ import {
 } from './brn-menu-item-kind';
 import { BrnMenuStore } from './brn-menu-store';
 import { brnSubmenuParent } from './brn-submenu-parent';
-import { brnMenuHoverTiming } from './model/brn-menu-model';
+import { brnMenuHoverTiming } from './model/brn-menu-derived';
 import { brnMenuClosesFrom, brnMenuKeyAction, brnMenuVirtualPress } from './model/brn-menu-navigation';
 
 function submenuTriggerKind(): BrnMenuItemKind {

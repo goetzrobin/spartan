@@ -17,6 +17,10 @@ import { find, get, settle, until } from './brn-menu-testing.test';
 })
 class HoverHost {}
 
+afterEach(() => {
+	vi.restoreAllMocks();
+});
+
 it('stops listening for the mouseup of its page once it is gone [menu-546]', async () => {
 	const added = vi.spyOn(document, 'addEventListener');
 	const removed = vi.spyOn(document, 'removeEventListener');
@@ -31,5 +35,4 @@ it('stops listening for the mouseup of its page once it is gone [menu-546]', asy
 
 	fixture.destroy();
 	expect(listeners(removed.mock.calls)).toEqual(expect.arrayContaining(listening));
-	vi.restoreAllMocks();
 });

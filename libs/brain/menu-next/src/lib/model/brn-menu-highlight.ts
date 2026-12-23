@@ -76,6 +76,7 @@ export function brnMenuHighlightReason<Item, Input>(
 			return event.reason;
 		}
 		case 'submenu-entered':
+		case 'submenu-opened':
 		case 'submenu-closed':
 		case 'focused-submenu-trigger-pointed':
 		case 'item-registered':

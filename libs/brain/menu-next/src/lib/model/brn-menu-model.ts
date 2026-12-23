@@ -16,12 +16,11 @@ import {
 	type BrnFilterKeyPress,
 	type BrnFilterKeyResult,
 } from '@spartan-ng/brain/core/pure';
+import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
 import {
 	type BrnMenuFilterCommand,
 	type BrnMenuFilterEvent,
 	type BrnMenuFocus,
-	type BrnMenuFocusModel,
-	type BrnMenuSubmenuLeft,
 	type BrnMenuSubmenuReason,
 	brnMenuFocusHighlighted,
 	brnMenuFocusItems,
@@ -135,9 +134,15 @@ export type BrnMenuEvent<Item, Input = never> =
 	| { readonly type: 'popup-pointer-left' }
 	| { readonly type: 'submenu-pointer-entered'; readonly item: Item | null }
 	| { readonly type: 'submenu-activated'; readonly item: Item; readonly reason: BrnMenuSubmenuReason }
-	| { readonly type: 'submenu-entered'; readonly item: Item; readonly focusModel: BrnMenuFocusModel }
+	| { readonly type: 'submenu-entered'; readonly item: Item }
 	| { readonly type: 'submenu-left'; readonly item: Item; readonly reason: BrnMenuSubmenuReason }
-	| { readonly type: 'submenu-closed'; readonly item: Item; readonly left: BrnMenuSubmenuLeft }
+	| { readonly type: 'submenu-opened'; readonly item: Item }
+	| {
+			readonly type: 'submenu-closed';
+			readonly item: Item;
+			readonly by: BrnPopoverChangeReason;
+			readonly focus: BrnMenuRenderedFocus;
+	  }
 	| { readonly type: 'focused-submenu-trigger-pointed'; readonly item: Item }
 	| { readonly type: 'popup-unmounted' }
 	| { readonly type: 'rest-elapsed'; readonly item: Item | null }
@@ -218,7 +223,6 @@ export type BrnMenuFocusCommand<Item> = Extract<BrnMenuCommand<Item>, { readonly
 /** A command a step sends besides its one focus. */
 export type BrnMenuStepCommand<Item> = Exclude<BrnMenuCommand<Item>, { readonly type: 'focus-item' | 'focus-popup' }>;
 
-/** The focus a step asks for, and why. */
 export interface BrnMenuFocusAsk<Item> {
 	readonly command: BrnMenuFocusCommand<Item>;
 	readonly reason: BrnHighlightReason;
@@ -244,10 +248,6 @@ export const BRN_MENU_DEFERRED: BrnMenuResult = { pointer: 'deferred', key: BRN_
 export const BRN_MENU_FOCUS: BrnMenuResult = { pointer: 'focus', key: BRN_FILTER_NO_KEY_RESULT };
 
 export const BRN_MENU_HIGHLIGHT: BrnMenuResult = { pointer: 'highlight', key: BRN_FILTER_NO_KEY_RESULT };
-
-export function brnMenuHoverTiming(delay: BrnMs): BrnMenuHoverTiming {
-	return delay > 0 ? 'delayed' : 'immediate';
-}
 
 export function brnInitialMenuState<Item, Input = never>(
 	focus: BrnMenuFocus<Item, Input> = brnMenuRovingFocus(),

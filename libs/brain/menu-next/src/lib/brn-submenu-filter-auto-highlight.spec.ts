@@ -1,7 +1,7 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { press } from './brn-menu-filter-testing.test';
-import { find, focused, get, settle, until } from './brn-menu-testing.test';
+import { find, focused, get, pointer, settle, until } from './brn-menu-testing.test';
 import { type FilterParentHost, pointedAt, renderFilterParent } from './brn-submenu-filter-testing.test';
 
 describe('a submenu of a filterable menu that always highlights an item', () => {
@@ -43,15 +43,17 @@ describe('a submenu of a filterable menu that always highlights an item', () => 
 		expect(pointedAt('input')).toBeNull();
 	});
 
-	it('stays open while the mouse has the focus in it and an item of the menu goes away', async () => {
+	it('stays open while the mouse has the focus in it and the item before it goes away', async () => {
+		fixture.componentInstance.withFirst.set(true);
+		await settle(fixture);
 		await userEvent.hover(get('folder-trigger'));
 		await until(fixture, () => expect(find('folder-popup')).not.toBeNull());
 		await userEvent.hover(get('folder-input'));
 		await until(fixture, () => expect(focused()).toBe('folder-input'));
 		expect(pointedAt('input')).toBe('folder-trigger');
-		fixture.componentInstance.withRename.set(false);
+		fixture.componentInstance.withFirst.set(false);
 		await settle(fixture, 50);
-		expect(find('rename')).toBeNull();
+		expect(find('first')).toBeNull();
 		expect(find('folder-popup')).not.toBeNull();
 		expect(focused()).toBe('folder-input');
 	});
@@ -62,7 +64,10 @@ describe('a submenu of a filterable menu that always highlights an item', () => 
 		await press(fixture, '{ArrowRight}');
 		expect(find('folder-popup')).toBeNull();
 		expect(focused()).toBe('input');
-		await press(fixture, 'ren');
+		expect(pointedAt('input')).toBeNull();
+		fixture.componentInstance.renameText.set('Give another name');
+		await until(fixture, () => expect(pointedAt('input')).toBe('folder-trigger'));
+		await press(fixture, 'give');
 		expect(pointedAt('input')).toBe('rename');
 	});
 
@@ -87,4 +92,16 @@ describe('a submenu of a filterable menu that always highlights an item', () => 
 		expect(pointedAt('input')).toBe('rename');
 		expect(get('share-trigger').hidden).toBe(true);
 	});
+});
+
+it('gives the focus back when a pen closes a submenu whose own submenu has it', async () => {
+	const fixture = await renderFilterParent();
+	await press(fixture, '{ArrowDown}{ArrowRight}');
+	await until(fixture, () => expect(focused()).toBe('folder-input'));
+	await press(fixture, '{ArrowDown}{ArrowRight}');
+	await until(fixture, () => expect(focused()).toBe('archive'));
+	pointer('pointermove', get('rename'), undefined, null, 'pen');
+	await until(fixture, () => expect(find('folder-popup')).toBeNull());
+	expect(find('more-popup')).toBeNull();
+	expect(focused()).toBe('input');
 });

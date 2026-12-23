@@ -1644,7 +1644,7 @@ A family (`describe.for`, `it.each`) is one line.
     brn-menu-trigger-toggle-group.spec.ts: "does not move toggle group focus with arrow keys pressed inside the menu".
     New upstream in v1.10.0 (#6070). A trigger inside a toggle group: arrow keys pressed in the open menu do not reach the group's roving focus.
 22. `menu-798` **does not move toolbar focus with arrow keys pressed inside the menu but lets other keys through when $name** (browser; covered)
-    brn-menu-trigger-toolbar.spec.ts: "keeps the arrow keys of a menu portaled ... it from moving its focus".
+    brn-menu-trigger-toolbar.spec.ts: "keeps the arrow keys of a menu portaled ... it from moving its focus". With the popup outside the toolbar no key reaches the parent at all, because the page has no React tree to pass it on; Base UI passes F1.
 
 ## Shared suite: popupConformanceTests
 
