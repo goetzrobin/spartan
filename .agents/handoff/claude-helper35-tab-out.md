@@ -55,8 +55,8 @@ A Tab moves the focus on also when the popover stays open, because the app cance
 - Mutations: no family read, 2 tests fail; focus command after `leave-tree`, 2 browser and 75 table tests fail; the
   engine of main, 26 fail.
 
-**It waits for helper30's press-focus unit**, branch `claude/helper30-press-focus`, final sha `5c4256519`. That sha is
-not merged here. What to expect from the merge:
+**The merge with helper30's press-focus unit**, branch `claude/helper30-press-focus`, final sha `5c4256519`. It is
+merged on `claude/helper35-tab-on-press-focus`, not here. How the conflicts were resolved:
 
 - Conflicts in `brn-popover-focus-mover.ts`, `model/brn-popover-focus-model.ts` and `model/brn-popover-model.ts`. Both
   branches moved types out of the model, so neither copy is right as it is.
@@ -69,15 +69,17 @@ not merged here. What to expect from the merge:
 
 Reviews 19 to 24 say "explicit-state: changes needed"; their findings are fixed or recorded. Review 25, of the whole
 branch at `6d642eee4`, says "explicit-state: changes needed", with "No blocker, and nothing worse than origin/main
-beyond what is decided or recorded". None of its five findings is worked in yet:
+beyond what is decided or recorded". Its findings:
 
-1. Should fix, main has it too: a late close pulls the focus out of a separate dialog or popover that a trigger inside
-   the popup opened through a `handle`. Suggested: do not move when the focused element is in another overlay that is
-   still registered.
-2. `brn-context-menu-press-again.spec.ts` should also assert that the menu moved to the new point.
-3. `brnFocusReadsTree` should test `when === 'lost-in-family'` instead of excluding `pressed-control`.
-4. `tabbingOut` stays `'yes'` while the view of the popover is detached from change detection. Recorded here, no change.
-5. No browser test for Tab from an open submenu in a menu without a trapped focus whose close is refused.
+1. Known limit, main has it too: a late close pulls the focus out of a separate dialog or popover that a trigger inside
+   the popup opened through a `handle`. The suggested fix, not to move while the overlay that holds the focus is still
+   registered, was built and withdrawn: a child popover that closes with its parent is still registered at that moment,
+   so the focus was lost. The rule needs to know which overlays are children. Red test:
+   `helper35-owed-focus-separate-popover.patch.txt`.
+2. Done: `brn-context-menu-press-again.spec.ts` asserts that the menu moved to the new point.
+3. Done: `brnFocusReadsTree` asks for `when === 'lost-in-family'`.
+4. Known limit: `tabbingOut` stays `'yes'` while the view of the popover is detached from change detection.
+5. Done: `brn-menu-tab-refused.spec.ts` covers Tab from an open submenu without a trapped focus.
 
 ## Half done: inline navigation menu
 
@@ -116,7 +118,6 @@ Red tests only. Starts when helper32's engine part (`claude/helper32-popover-own
 
 - An app that cancels the close and focuses an invalid field in its handler: Tab now moves on, as in Base UI. On main the
   focus stays on the field. The owner should confirm it.
-- Whether finding 1 of review 25 is fixed in this unit or recorded as a known limit.
 - Tab in a trapped menu whose close is refused may reach a button in a toast, because live regions are not inert.
 - From before: renaming `disabled` of the triggers, the helm tooltip shortcut, and the navigation menu's
   stop-within-wait.

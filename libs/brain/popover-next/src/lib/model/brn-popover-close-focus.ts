@@ -50,7 +50,7 @@ function returnFocus(owner: BrnPopoverOwner, when: BrnFocusWhen, ring: BrnFocusR
 }
 
 export function brnFocusReadsTree(focus: BrnCloseRequest['focus']): boolean {
-	return focus !== null && typeof focus === 'object' && focus.target !== 'pressed-control';
+	return focus !== null && typeof focus === 'object' && 'when' in focus && focus.when === 'lost-in-family';
 }
 
 export function brnCloseFocusCommands(

@@ -103,6 +103,18 @@ describe('Tab in a menu that the app closes later', () => {
 		await expectClosedAfterTheTrigger();
 	});
 
+	it.each([false, true])('moves on once from an open submenu, with modal %s', async (modal) => {
+		await openWith(modal);
+		element('more')?.focus();
+		await press('{ArrowRight}');
+		expect(focusIn('submenu')).toBe(true);
+		await press('{Tab}');
+		await expect.poll(() => element('submenu')).toBeNull();
+		expect(element('popup')).not.toBeNull();
+		expect(document.activeElement?.getAttribute('data-testid')).toBe('after');
+		await expectClosedAfterTheTrigger();
+	});
+
 	it('ends after the trigger when a trapped menu had its submenu open', async () => {
 		await openWith('trap-focus');
 		element('more')?.focus();
