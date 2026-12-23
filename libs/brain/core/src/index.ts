@@ -21,6 +21,7 @@ export * from './helpers/exposes-state';
 export * from './helpers/focus-stays-inside';
 export * from './helpers/inject-content-dimensions';
 export * from './helpers/inject-element-size';
+export * from './helpers/keep-attributes';
 export * from './helpers/menu-align';
 export * from './helpers/optional';
 export * from './helpers/optional-boolean';
