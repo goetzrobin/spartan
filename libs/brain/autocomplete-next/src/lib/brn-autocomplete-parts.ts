@@ -1,18 +1,18 @@
 import {
+	booleanAttribute,
 	ChangeDetectionStrategy,
 	Component,
+	computed,
 	DestroyRef,
 	Directive,
 	ElementRef,
-	type OnDestroy,
-	type OnInit,
-	booleanAttribute,
-	computed,
 	inject,
 	input,
+	type OnDestroy,
+	type OnInit,
 } from '@angular/core';
 import { BrnComboboxAnchorRegistry } from '@spartan-ng/brain/combobox-next';
-import type { BrnOrientation } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, type BrnOrientation } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -39,7 +39,6 @@ export class BrnAutocompleteEmpty {
 	selector: 'button[brnAutocompleteClear]',
 	exportAs: 'brnAutocompleteClear',
 	host: {
-		type: 'button',
 		tabindex: '-1',
 		'[attr.hidden]': '_store.inputValue() === "" ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
@@ -62,6 +61,10 @@ export class BrnAutocompleteClear implements OnInit, OnDestroy {
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'ignored',
 	});
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(`${this._store.control.controlId()}-clear`));
