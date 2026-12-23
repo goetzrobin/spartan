@@ -1,0 +1,107 @@
+```
+explicit-state: pass
+```
+
+I would merge this. The code does what (a) to (d) say. I found no HIGH finding and nothing that breaks an app. The open points are three sentences of documentation, one gap in a test and one stale line in the handoff file.
+
+I reviewed `git show 28ce43965` by reading only. I ran nothing except a small Node comparison of the migration rows in the JSON file and in the docs data.
+
+## Findings
+
+### 1. LOW · README: "is refused" leaves out that the kept dates are lost, and that the config can turn it off
+`libs/brain/date-picker-next/README.md:21` · verified in source and in existing tests · new
+
+The sentence is "`minSelected` and `maxSelected` limit presses and typed text. A typed list with too few or too many dates is refused."
+
+- **The picker loses its dates.** A refused text proposes "no value" when there was one (`model/brn-date-picker-text-steps.ts:28-31`). With 15 and 17 June picked and `maxSelected="2"`, typing three dates gives `[]`. `brn-date-picker-multiple.spec.ts:173-174` pins this. "Refused" reads as if the old dates stay.
+- **It is not refused with `outOfRange: 'accept'`** (`model/brn-date-picker-text-derived.ts:41-48`, test at `brn-date-picker-multiple.spec.ts:191`).
+- **"Limit presses" hides two rules** (`libs/brain/calendar-next/src/lib/model/brn-calendar-selection.ts:66-73`):
+  - A press on a full list starts a new list with only that day.
+  - `minSelected` only stops a press that takes a day away. A user can still stop below it.
+
+The migration row about the limits says all of this correctly. Only the README is short.
+
+**Fix:** "With `outOfRange: 'refuse'`, the default, a typed list with too few or too many dates is refused: the text stays and the picker has no dates. A press on a day when the list is full starts a new list. A press cannot take a day away when that leaves fewer than `minSelected`."
+
+### 2. LOW · README: the rule about the edit separator is stricter than it says, and the error needs a text field
+`libs/brain/date-picker-next/README.md:20` · verified · new
+
+The README says "The edit separator must not be in the text of a date. In dev mode that is an error."
+
+- **Trailing spaces do not count.** `splitAt` drops them (`brn-date-picker-selection.ts:76-78`). With the default `", "`, a format that writes `Jun 15,2024` is an error, although `", "` is not in that text. The new error message is right about this (it says `splits at ","`), and the new test at `brn-date-picker-selection.spec.ts:117` pins it.
+- **The check runs only with a text field.** It runs when `BrnDatePickerInput` starts (`brn-date-picker-input.ts:119`), and when the edit text of a date is computed, which only the field and the clear button read. That is harmless, because nothing is split without a field.
+
+**Fix:** "The edit separator, without its trailing spaces, must not be in the text of a date. With a text field, that is an error in dev mode."
+
+### 3. LOW · The "nothing else" test does not show that `editFormat` was called, and has no time zone
+`brn-date-picker-multiple.spec.ts:310-322` · verified by reading · new
+
+- `displayFormat` and `editFormat` get the same `vi.fn`. The first render already calls it for the display text, so `waitFor(() => expect(format).toHaveBeenCalled())` passes at once, before or after the focus.
+- In single mode nothing proves that the edit format ran, because `checkEditFormat` skips that mode (`brn-date-picker-values.ts:80`). If it did not run, the test would still pass.
+- Claim (a) also says "with or without a time zone". No test covers the wrapped path with a zone. The source is correct there (`brn-date-picker-values.ts:117-122`).
+
+The test does fail for the bug it was written for: with `.map(format)` back, the first render calls `displayFormat` with three arguments in both modes.
+
+**Fix:** use two mocks. After the focus, wait until `editFormat` was called with the picked day, then check the length of every call of both. Add a `timeZone` row to the `it.each`.
+
+### 4. LOW · The handoff file still says the range helpers are exported
+`.agents/handoff/helper34-calendar.md`, item 1 of the list of open steps · verified · made stale by this commit
+
+It says "the range code of `brn-date-picker-selection.ts` is exported already". This commit edits the same file and takes those functions out of `src/index.ts`. The next agent would start the range step from a wrong fact.
+
+**Fix:** "the range code of `brn-date-picker-selection.ts` is there already, and is not public".
+
+## Answers to your questions
+
+**(a) Formats get the date only: true in every path.**
+- `displayFormat` is called only through `brnDatePickerJoined`, which now wraps it (`brn-date-picker-selection.ts:71-73`). `_formatted` still returns the app's function unwrapped without a zone, but both of its users pass one argument.
+- `editFormat` is called only in `_editDate` with one argument (`brn-date-picker-values.ts:89`).
+- `parse` is called only in `_parsedDate` with one argument (`:109`), and the `map` over the typed parts is wrapped (`brn-date-picker-selection.ts:124`).
+- A `dateDisabled` function is called as `test(date)` in the matchers (`libs/brain/calendar-next/src/lib/model/brn-calendar-matchers.ts`), also inside lists and over a range of days.
+- I found no other function of the app that is passed on unwrapped in the date picker.
+
+**(b) Separators per mode: true.** The type is partial and the fallback is at `brn-date-picker-selection.ts:32`. It works through the brain and the helm config, because `HlmDatePickerConfig` is built from the brain type.
+
+**(c) Error messages: true.** The message shows the text and the part it splits at, which is the separator without trailing spaces. The empty separator has its own message, and it is checked before the general one.
+
+**(d) Public index: nothing needed was removed.** No file in helm, the apps, the stories, the CLI or the docs uses a removed name. `BRN_DATE_PICKER_SEPARATOR_IN_DATE` has no use left in code. The two types that the public inputs, options and config need, `BrnDatePickerMode` and `BrnDatePickerSeparators`, are still exported.
+
+**(e) Documentation.**
+- Every other sentence of "Several dates" is true, including `null`, `[]` after a clear, the default separators, and a value of the wrong shape with `Validators.required`.
+- Row `multi-config` is true.
+- Row `multi-format-dates` is true for a picker without a text field: without a value part, `aria-labelledby` holds only the label, and an `aria-label` replaces it. Both helm and brain triggers take `aria-label`.
+- Both rows are the same in the JSON file and in the docs data.
+
+**(f) Tests.** Each of these fails when its behaviour is removed:
+
+| Test | Fails when |
+| --- | --- |
+| Separators from the config | the config separators are not read |
+| Config with no separator for the mode | the fallback goes: `join(undefined)` gives `,` without a space |
+| Owner that sorts the list | the picker shows its own order (17, 15) |
+| One date in a picker of several | the date is shown or submitted, or the pick does not replace it |
+| Mode that changes | the selection does not follow `mode` |
+| Later edit format | the check in `_editDate` goes; the check at the start cannot cover it |
+| Both error messages | either message or its condition changes |
+
+The test for the config that "can leave out the other modes" proves the type only in the type check, not when it runs.
+
+**Weakened assertions: none.** The one changed assertion went from "throws this constant" to a pattern that also checks the text, the separator and the fix. That is stricter.
+
+## Explicit-state checklist
+
+1. **Stored state outside the model:** none found. `BRN_DATE_PICKER_SEPARATORS` is a constant that nothing writes to.
+2. **Re-derived modes:** none found.
+3. **Untrue events:** none found. No event was added or changed.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No state kind or event type was added, and the switches over `mode` still list every case without a `default:`.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. The commit touches no baseline, allowlist or lint rule. `brn-date-picker-multiple.spec.ts` is now 323 lines, but the 300-line count skips spec files (`tools/ratchet/lib/structure.mjs:20`).
+
+## Not checked
+
+- Anything that needs running: tests, type check, lint, format, build, ratchet, commitlint and the browser. That the tests pass, and that they fail as listed above, is from reading.
+- Whether the focus in finding 3 leads to a call of `editFormat` before the assertion. I only know that the test does not require it.
+- The note about `aria-label` with a real screen reader.
+- The claims in the saved review file (`review-28`), beyond a search for local paths and session links, which found none.
+- The migration rows this commit did not change, except the one about the limits, which I read for finding 1.

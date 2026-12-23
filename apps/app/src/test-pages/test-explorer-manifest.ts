@@ -328,6 +328,8 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'input', name: 'Input', args: [] },
 				{ id: 'date-of-birth', name: 'Date Of Birth', args: [] },
+				{ id: 'multiple', name: 'Multiple', args: [] },
+				{ id: 'multiple-input', name: 'Multiple Input', args: [] },
 				{ id: 'input-closing', name: 'Input Closing', args: [] },
 				{ id: 'in-field', name: 'In Field', args: [] },
 			],
