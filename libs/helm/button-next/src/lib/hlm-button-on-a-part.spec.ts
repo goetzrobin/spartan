@@ -96,6 +96,7 @@ describe('a helm part on a button in a form', () => {
 			<hlm-alert-dialog-content *hlmAlertDialogPortal>
 				<button hlmAlertDialogCancel data-type="button">x</button>
 				<button hlmAlertDialogCancel [attr.type]="type()" data-type="submit">x</button>
+				<button hlmAlertDialogCancel [type]="type()" data-type="submit">x</button>
 				<button hlmAlertDialogAction data-type="button">x</button>
 				<button hlmAlertDialogAction [attr.type]="type()" data-type="submit">x</button>
 				<button hlmAlertDialogAction [type]="type()" data-type="submit">x</button>
@@ -111,7 +112,7 @@ class TypedParts {
 describe('the type of a helm part', () => {
 	it('is button, unless the app writes or binds another one', async () => {
 		await TestBed.createComponent(TypedParts).whenStable();
-		await expect.poll(() => document.querySelectorAll('[data-type]').length).toBe(20);
+		await expect.poll(() => document.querySelectorAll('[data-type]').length).toBe(21);
 
 		for (const button of document.querySelectorAll<HTMLButtonElement>('[data-type]')) {
 			expect(button.getAttribute('type'), button.outerHTML).toBe(button.dataset['type']);
