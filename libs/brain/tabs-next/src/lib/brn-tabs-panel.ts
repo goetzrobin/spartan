@@ -1,4 +1,14 @@
-import { computed, DestroyRef, Directive, ElementRef, inject, input, type OnChanges, type OnInit } from '@angular/core';
+import {
+	computed,
+	DestroyRef,
+	Directive,
+	ElementRef,
+	inject,
+	input,
+	untracked,
+	type OnChanges,
+	type OnInit,
+} from '@angular/core';
 import { BrnIds, brnOptional } from '@spartan-ng/brain/core';
 import { BrnTabsPresence } from './brn-tabs-presence';
 import { brnTabsParent, type BrnTabsDomParts, type BrnTabsPanelRef, type BrnTabsRootRef } from './brn-tabs-token';
@@ -6,6 +16,7 @@ import {
 	brnTabsPanelIndex,
 	brnTabsPanelOpen,
 	brnTabsPanelSlot,
+	brnTabsPresenceEnters,
 	brnTabsSlotMounted,
 	brnTabsSlotStatus,
 	brnTabsTabIdOfPanel,
@@ -35,7 +46,6 @@ function ownPresence(root: BrnTabsRootRef): BrnTabsPresence | null {
 		'[attr.data-hidden]': '_hidden() ? "" : null',
 		'[attr.data-orientation]': '_orientation()',
 		'[attr.data-activation-direction]': '_direction()',
-		'data-starting-style': '',
 		'[attr.data-starting-style]': '_status() === "starting" ? "" : null',
 		'[attr.data-ending-style]': '_status() === "ending" ? "" : null',
 	},
@@ -60,6 +70,8 @@ export class BrnTabsPanel<T = unknown> implements BrnTabsPanelRef, OnChanges, On
 	protected readonly _direction = computed(() => this._root.machine().direction);
 
 	constructor() {
+		const enters = untracked(() => brnTabsPresenceEnters(this._root.machine(), this._presence));
+		if (enters) this.element.setAttribute('data-starting-style', '');
 		inject(DestroyRef).onDestroy(() => {
 			this._root.send({ type: 'panel-removed', panel: this });
 		});
