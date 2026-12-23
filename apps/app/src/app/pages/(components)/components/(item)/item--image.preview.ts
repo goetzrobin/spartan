@@ -9,31 +9,33 @@ import { HlmItemImports } from '@spartan-ng/helm/item';
 		class: 'flex w-full max-w-md flex-col gap-6',
 	},
 	template: `
-		<hlm-item-group>
+		<hlm-item-group role="list">
 			@for (song of _songs; track song.title) {
-				<a hlmItem variant="outline" role="listitem" href="#">
-					<hlm-item-media variant="image">
-						<img
-							[src]="'https://avatar.vercel.sh/' + song.title"
-							[alt]="song.title"
-							width="32"
-							height="32"
-							class="object-cover grayscale"
-						/>
-					</hlm-item-media>
+				<div role="listitem">
+					<a hlmItem variant="outline" href="#">
+						<hlm-item-media variant="image">
+							<img
+								[src]="'https://avatar.vercel.sh/' + song.title"
+								[alt]="song.title"
+								width="32"
+								height="32"
+								class="object-cover grayscale"
+							/>
+						</hlm-item-media>
 
-					<hlm-item-content>
-						<hlm-item-title class="line-clamp-1">
-							{{ song.title }} -
-							<span class="text-muted-foreground">{{ song.album }}</span>
-						</hlm-item-title>
-						<p hlmItemDescription>{{ song.artist }}</p>
-					</hlm-item-content>
+						<hlm-item-content>
+							<hlm-item-title class="line-clamp-1">
+								{{ song.title }} -
+								<span class="text-muted-foreground">{{ song.album }}</span>
+							</hlm-item-title>
+							<p hlmItemDescription>{{ song.artist }}</p>
+						</hlm-item-content>
 
-					<hlm-item-content class="flex-none text-center">
-						<p hlmItemDescription>{{ song.duration }}</p>
-					</hlm-item-content>
-				</a>
+						<hlm-item-content class="flex-none text-center">
+							<p hlmItemDescription>{{ song.duration }}</p>
+						</hlm-item-content>
+					</a>
+				</div>
 			}
 		</hlm-item-group>
 	`,

@@ -315,29 +315,31 @@ export const Image: Story<HlmItem> = {
 		<div class="flex w-full max-w-md flex-col gap-6 p-4">
 			<div hlmItemGroup class="gap-4" role="list">
 				@for (song of songs; track song.title) {
-					<a hlmItem variant="outline" role="listitem" href="#">
-						<div hlmItemMedia variant="image">
-							<img
-								[src]="'https://avatar.vercel.sh/' + song.title"
-								alt=""
-								width="32"
-								height="32"
-								class="object-cover grayscale"
-							/>
-						</div>
-
-						<div hlmItemContent>
-							<div hlmItemTitle class="line-clamp-1">
-								{{ song.title }} -
-								<span class="text-muted-foreground">{{ song.album }}</span>
+					<div role="listitem">
+						<a hlmItem variant="outline" href="#">
+							<div hlmItemMedia variant="image">
+								<img
+									[src]="'https://avatar.vercel.sh/' + song.title"
+									alt=""
+									width="32"
+									height="32"
+									class="object-cover grayscale"
+								/>
 							</div>
-							<p hlmItemDescription>{{ song.artist }}</p>
-						</div>
 
-						<div hlmItemContent class="flex-none text-center">
-							<p hlmItemDescription>{{ song.duration }}</p>
-						</div>
-					</a>
+							<div hlmItemContent>
+								<div hlmItemTitle class="line-clamp-1">
+									{{ song.title }} -
+									<span class="text-muted-foreground">{{ song.album }}</span>
+								</div>
+								<p hlmItemDescription>{{ song.artist }}</p>
+							</div>
+
+							<div hlmItemContent class="flex-none text-center">
+								<p hlmItemDescription>{{ song.duration }}</p>
+							</div>
+						</a>
+					</div>
 				}
 			</div>
 		</div>
