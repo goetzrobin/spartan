@@ -184,6 +184,26 @@ describe('known limits of two triggers with one id', () => {
 		expect(document.activeElement).toBe(outside);
 	});
 
+	it('known limit, worse than main: the same with the focus on that trigger at the opening gives the focus to the first trigger of the list', async () => {
+		const list = await opened(['a', 'b', 'c'], 'a');
+		list.buttons[2]?.take('t');
+		await settled();
+		await closed(list);
+		onPage(list);
+		list.buttons[2]?.element.focus();
+		press(list, toBrnTriggerId('t'));
+		await vi.waitFor(() => expect(document.activeElement).not.toBe(list.buttons[2]?.element));
+		list.buttons[1]?.name('t');
+		list.handle.ownerRenamed((id) => (id === 'x-b' ? toBrnTriggerId('t') : id));
+		list.buttons[2]?.remove();
+		list.buttons[2]?.element.remove();
+		await settled();
+		expect(holder(list, 't')).toBe(list.buttons[1]?.element);
+		popoverOf(list).send({ type: 'escape-key' }, null);
+		await vi.waitFor(() => expect(stateOf(list).kind).toBe('closed'));
+		expect(document.activeElement).toBe(list.buttons[0]?.element);
+	});
+
 	it('a trigger that takes the new id by itself in the pass gets the popup, when the trigger of the popup leaves it', async () => {
 		const list = await opened(['a', 'b'], 'a');
 		list.buttons[0]?.name('t');
