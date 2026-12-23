@@ -73,38 +73,7 @@ tests and a README gap were fixed afterwards. Full gate green on `088dd2eb7`.
 
 ## Pull request text: change-settled
 
-Title: `fix(calendar): tell the day and month of a pick also when the form throws`. Tick: Bugfix, calendar, cli, all four
-checklist items. Breaking change: No for a release; see the visible differences.
-
-**What is the current behavior?** When a form control throws while it takes a picked day, the calendar never tells
-`focusedDateChange` and `monthChange`, so the parent keeps the old month.
-
-**What is the new behavior?** The proposal is the last command of its step. The calendar answers its outcome with
-`change-settled` and tells the day and month it is on now. A pick on its own is unchanged: value, day, month.
-
-Visible differences against main, in the `valueChange` handler of a pick of 1 July:
-
-1. It changes the time zone: main told day and month of the old zone, then the day of the new one. Now the day and month of the
-   new zone.
-2. It disables 1 July: main told 1 July. Now 2 July, the day the calendar is on.
-3. **Also outside a pick:** when `min`, `max`, `dateDisabled`, `dateHidden`, `startMonth`, `endMonth` or `numberOfMonths` has moved the
-   calendar, the next focus on a day, press on a day or opened months or years view tells the place. main told nothing (for
-   `numberOfMonths` only the day). Ten cells of the transition table changed: `view-opened/cursor-out-of-range` in `resting`,
-   `active`, `arriving`, `beyond`, `moving` and the five `-asking` states.
-4. It picks 20 June: main told 1 July, July, 20 June, June. Now 20 June, June.
-5. It opens September: main told 1 July and July, then September. Now September only.
-
-Worse than main, accepted: a handler that disables the picked day and then picks a month or a year hears nothing after the
-value; one that sends a key hears the month but not the day. main told 1 July and July, which was not the final place
-either. Three tests with "limit" in the title pin this.
-
-`brnCalendarMonthReplaced` is no longer exported from `calendar-next`; nothing in the repository used it.
-
-**Other information** Explicit-state reviews 35 to 39: the first four asked for changes, all fixed or listed as limits; the last one,
-on `01141920f`, is a pass. After it came only tests, the handoff and a merge of main. Run against main `a7ea5c2da`, 19 of the
-23 tests that the two new spec files had then fail; the other 4 pin unchanged behaviour. Full gate green on `f577d3b04`,
-with 49 of 49 browser tests on the built app. Against the dev server 2 to 3 explorer tests miss their 5 s limit on a slow
-machine: the preview was ready after 3.2 to 5.1 s in 18 loads, 6 each on this branch, main and months. No limit was raised.
+In `claude-helper34-failing-form-pr.md`, in the layout of the template.
 
 ## Known limits of change-settled
 
