@@ -7,6 +7,12 @@ Stacked on `claude/helper33-traces`. Read that branch's handoff first; the long 
 - DEFAULT CHANGED, name it first in the pull request body: combobox and autocomplete now ignore punctuation when they filter, as Base UI
   does. "t shirt" finds "T-Shirt". An app turns it off with `[filter]="filters.contains"` and
   `filters = brnComboboxFilters({ ignorePunctuation: false })`. No existing assertion had to change.
+- That default is NOT a change against 1.x. The 1.x combobox ignores punctuation too: `filterOptions` in
+  `libs/brain/combobox/src/lib/brn-combobox.token.ts:112-116` has `ignorePunctuation: true`. Only the 2.0 preview compared it. The 1.x
+  autocomplete has no filter of its own (nothing in `libs/brain/autocomplete/src` filters). So the owner's rule for a 1.x change
+  (default, option, row) asks for nothing new, and all three exist anyway: the default, the option `ignorePunctuation: false` (test
+  "ignores punctuation, unless the options say otherwise" in `brn-combobox-filters.spec.ts`; `provideBrnComboboxConfig({ filter })`
+  sets it for an app) and the row `sym-filters`.
 - `brnComboboxFilters(options?)` and `brnAutocompleteFilters(options?)` return `contains`, `startsWith` and `endsWith`. Each binds to
   `[filter]`. The options are those of `Intl.Collator` plus `locale`, and for the combobox `selected: () => value`.
 - With a `[locale]` on the autocomplete and a filter of its own, the locale of the filter counts. A test shows it.
@@ -18,8 +24,9 @@ Stacked on `claude/helper33-traces`. Read that branch's handoff first; the long 
 
 ## Gates
 
-- Green: combobox and autocomplete suites, both helm suites, lint and types of brain, helm, cli and app, format, light and ratchet stages.
-- NOT RUN: build, tools and cli tests, stories, the drawer's combobox spec.
+- FULL gate green at `f27633dd4` (main `26fbeed6c`): static checks, all combobox, autocomplete and helm suites, the drawer's combobox
+  spec, build, tools, migration tests, 51 stories, 0 images changed against main. Not run: the suites of other primitives.
+- After that only merges (input group and main `a1b556636`): static checks. The full gate has to run again on the last merge.
 
 ## Review
 
@@ -36,4 +43,4 @@ combobox-next.
 
 ## Next
 
-1. Run what the gates above name as not run.
+1. Full gate after the last merge, then the pull request, after the input group and traces.
