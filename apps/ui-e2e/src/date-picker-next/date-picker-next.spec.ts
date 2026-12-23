@@ -120,7 +120,8 @@ test.describe('date-picker-next', () => {
 		await page.getByRole('button', { name: 'Monday, June 22, 2026' }).click();
 		await expect(field).toHaveValue('Mon Jun 22 2026 - Mon Jun 22 2026');
 		await expect(page.getByRole('grid')).toHaveCount(2);
-		await page.getByRole('button', { name: 'Friday, July 3, 2026' }).click();
+		const july = page.getByRole('grid', { name: 'July' });
+		await july.getByRole('button', { name: 'Friday, July 3, 2026' }).click();
 		await expect(page.getByRole('grid')).toHaveCount(0);
 		await expect(field).toHaveValue('Mon Jun 22 2026 - Fri Jul 03 2026');
 	});
