@@ -127,7 +127,7 @@
 			"from": "type = input<'button' | 'submit' | 'reset'>('button') on the toggle",
 			"to": null,
 			"by": "agent",
-			"note": "Removed as an input, so that a type the app writes wins, as in Base UI. type, [type] and [attr.type] in a template keep working on the button, and [type] is no longer checked against button, submit and reset.",
+			"note": "Removed as an input, so that a type the app writes wins, as in Base UI. type and [type] in a template keep working on the button. [attr.type], which 1.x overwrote at first, works now: a button that has it with submit now submits its form. [type] is no longer checked against button, submit and reset, and a [type] that another directive on the button takes as its input does not reach the button.",
 			"step": "Take type out of the inputs of a hostDirectives entry and out of an inputBinding, and write the attribute on the button."
 		}
 	]
