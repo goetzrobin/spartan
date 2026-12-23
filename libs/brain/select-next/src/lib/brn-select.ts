@@ -25,6 +25,7 @@ import {
 	BRN_FORM_CONTROL_OPTIONS,
 	BrnFormControl,
 	type BrnFormControlOptions,
+	brnMultipleStart,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 import { injectBrnSelectConfig } from './brn-select-config';
@@ -75,6 +76,7 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 		idPrefix: 'brn-select-',
 		equalProposal: 'announced',
 		empty: null,
+		start: () => brnMultipleStart(options.multiple()),
 		labelTarget: false,
 		parse: (raw: unknown) => raw ?? null,
 		equal: brnSelectSameValue,

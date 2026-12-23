@@ -23,8 +23,7 @@ import {
 	brnTextDirectionOf,
 	type BrnUnset,
 } from '@spartan-ng/brain/core';
-import { injectDateAdapter } from '@spartan-ng/brain/date-time';
-import { BRN_FORM_CONTROL_OPTIONS, BrnFormControl } from '@spartan-ng/brain/form-control-next';
+import { BrnFormControl } from '@spartan-ng/brain/form-control-next';
 import {
 	brnCalendarOptionalFirstWeek,
 	brnCalendarOptionalNumber,
@@ -32,9 +31,9 @@ import {
 } from './brn-calendar-config';
 import { brnCalendarContextOf, brnCalendarLimitsOf } from './brn-calendar-context';
 import {
-	brnCalendarControlOptions,
 	type BrnCalendarDateDisabled,
 	type BrnCalendarDateHidden,
+	provideBrnCalendarControl,
 } from './brn-calendar-control';
 import { brnRunCalendarCommand } from './brn-calendar-runner';
 import {
@@ -74,10 +73,7 @@ import { type BrnCalendarFirstWeekContainsDate, brnCalendarWeekNumber } from './
 @Directive({
 	selector: '[brnCalendarRoot]',
 	exportAs: 'brnCalendarRoot',
-	providers: [
-		{ provide: BRN_FORM_CONTROL_OPTIONS, useFactory: () => brnCalendarControlOptions(injectDateAdapter()) },
-		{ provide: BRN_CALENDAR, useExisting: forwardRef(() => BrnCalendarRoot) },
-	],
+	providers: [provideBrnCalendarControl(), { provide: BRN_CALENDAR, useExisting: forwardRef(() => BrnCalendarRoot) }],
 	hostDirectives: [
 		{
 			directive: BrnFormControl,
@@ -257,6 +253,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnCalendarRoot<D>>): void {
+		if (changes.modeInput !== undefined && !changes.modeInput.firstChange) this._control.startChanged();
 		if (changes.timeZone !== undefined && !changes.timeZone.firstChange) {
 			this.send({ type: 'time-zone-input', previous: this._zones.datesIn(changes.timeZone.previousValue) });
 		}
