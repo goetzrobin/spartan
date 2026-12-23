@@ -96,3 +96,29 @@ No blocking findings. The new order matches Base UI: `setDrawerKeyboardInset`, t
 **spartan-review:** scope is tight, no public API change, no comments in the code. Nothing further.
 
 The simulation is `kbreview/sim.ts`. I changed nothing in the repo.
+
+## Review of the second commit by another fresh agent, unedited
+
+Its low finding is taken: the rows now run all timers at the end and expect one scroll.
+
+**Verdict: approve.** One optional low finding. I ran no tests, so everything below is by reading.
+
+**Low: the removed test held one assertion the rows lack**
+
+- It ran `vi.runAllTimersAsync()` and then expected exactly one `scrollTo`, so it also proved that no second scroll comes later. The "lifts the scroller" row stops after two frames.
+- Nothing is lost for today's code: off Android, no frame or realign timer is pending after the scroll.
+- [drw-223] and [drw-228] check "once, after all timers", but with faked geometry and no inset-driven layout.
+- So "is covered by the row" in the commit message slightly overstates it.
+- Cheap fix: end the `it.each` body with `await vi.runAllTimersAsync(); expect(scrollTo).toHaveBeenCalledTimes(1);`.
+
+**Do the tests prove their titles, and fail without 822fcdf22?** Yes, for the right reason. The old code measured the scroller before the inset, saw a 300px overlap and set 320px of padding.
+
+- **Lays out once:** should fail first at `clientHeight` (line 55; about 320, not 200), because the extra padding props the box open. The padding assertion would fail too.
+- **Shrinks row:** fails at the new padding assertion (320px, not 20px). Without that line it would pass on the old code, so this commit closes a real gap.
+- **Lifts row:** fails at the same assertion. The old code also never scrolled here, because the visible band was empty and no new frame was requested.
+
+**Chance or slow machine:** no risk found. After `useFakeTimers()` the test awaits only microtasks. Vitest's default `shouldClearNativeTimers` lets the resize cancel the real frame left from focusing. The 2px tolerance exceeds the rounding error (at most 1).
+
+**Rules:** no check was weakened to get a pass; the deleted test should pass with the fix. No comments, casts or disables were added. Mocks and timers are restored.
+
+**Commit message:** otherwise accurate; format and line lengths look fine (commitlint not run).

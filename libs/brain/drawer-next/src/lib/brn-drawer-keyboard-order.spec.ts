@@ -77,5 +77,8 @@ describe('BrnDrawerVirtualKeyboardProvider in a popup that makes room for the ke
 		const field = need('field').getBoundingClientRect();
 		const band = scroll.getBoundingClientRect();
 		expect(Math.abs(field.top + field.bottom - band.top - band.bottom)).toBeLessThanOrEqual(2);
+
+		await vi.runAllTimersAsync();
+		expect(scrollTo).toHaveBeenCalledTimes(1);
 	});
 });
