@@ -39,10 +39,6 @@ interface Place {
 	/** The template around the part. */
 	around: (part: string) => string;
 	attributes?: string;
-	/** Has an input or a host binding of its own for the type, so `[attr.type]` of the user does not reach it. */
-	ownsType?: boolean;
-	/** Is a button whatever type the user writes. */
-	alwaysButton?: boolean;
 }
 
 /** Where each part without a static type stands in a form. */
@@ -50,13 +46,12 @@ const PLACES = new Map<string, Place>(
 	Object.entries({
 		BrnAccordionTrigger: {
 			around: (part) => `<form><div brnAccordion><div brnAccordionItem><h3>${part}</h3></div></div></form>`,
-			ownsType: true,
 		},
 		BrnAlertDialogClose: { around: popup('AlertDialog') },
 		BrnAlertDialogTrigger: { around: root('AlertDialog') },
 		BrnAutocompleteItem: { around: listItem('Autocomplete'), attributes: 'value="a"' },
-		BrnButton: { around: (part) => `<form>${part}</form>`, ownsType: true },
-		BrnCollapsibleTrigger: { around: root('Collapsible'), ownsType: true },
+		BrnButton: { around: (part) => `<form>${part}</form>` },
+		BrnCollapsibleTrigger: { around: root('Collapsible') },
 		BrnComboboxItem: { around: listItem('Combobox'), attributes: 'value="a"' },
 		BrnCommandItem: { around: (part) => `<form><div brnCommand><div brnCommandList>${part}</div></div></form>` },
 		BrnDialogClose: { around: popup('Dialog') },
@@ -75,11 +70,10 @@ const PLACES = new Map<string, Place>(
 			around: (part) => menuItem(`<div brnMenuRadioGroup>${part}</div>`),
 			attributes: 'value="a"',
 		},
-		BrnMenuTrigger: { around: root('Menu'), ownsType: true },
+		BrnMenuTrigger: { around: root('Menu') },
 		BrnNavigationMenuTrigger: {
 			around: (part) =>
 				`<form><nav brnNavigationMenu><ul brnNavigationMenuList><li brnNavigationMenuItem>${part}</li></ul></nav></form>`,
-			ownsType: true,
 		},
 		BrnPaginationButton: { around: pagination, attributes: 'page="1"' },
 		BrnPaginationFirst: { around: pagination },
@@ -95,16 +89,11 @@ const PLACES = new Map<string, Place>(
 		BrnTabsTrigger: {
 			around: (part) => `<form><div brnTabs><div brnTabsList>${part}</div></div></form>`,
 			attributes: 'value="a"',
-			ownsType: true,
-			alwaysButton: true,
 		},
-		BrnToggle: { around: (part) => `<form>${part}</form>`, ownsType: true },
+		BrnToggle: { around: (part) => `<form>${part}</form>` },
 		BrnTooltipTrigger: { around: root('Tooltip') },
 	}),
 );
-
-const namesOf = (matches: (place: Place) => boolean) =>
-	[...PLACES].filter(([, place]) => matches(place)).map(([name]) => name);
 
 /** The parts that are no button, or a button that submits on purpose. */
 const OTHERS: Record<string, string> = {
@@ -186,7 +175,7 @@ describe('a part of 2.0 on a button in a form', () => {
 		expect([...known].filter((name) => !parts.some((part) => part.name === name))).toEqual([]);
 	});
 
-	it.each(namesOf(() => true))('%s does not submit it without a type', async (name) => {
+	it.each([...PLACES.keys()])('%s does not submit it without a type', async (name) => {
 		const part = await show(name, 'button', '');
 
 		expect(part.getAttribute('type')).toBe('button');
@@ -194,17 +183,19 @@ describe('a part of 2.0 on a button in a form', () => {
 		expect(submitted).not.toHaveBeenCalled();
 	});
 
-	it.each(namesOf((place) => place.alwaysButton !== true))('%s submits it with the type submit', async (name) => {
+	it.each([...PLACES.keys()])('%s submits it with the type submit', async (name) => {
 		(await show(name, 'button', 'type="submit"')).click();
 
 		expect(submitted).toHaveBeenCalledTimes(1);
 	});
 
-	it.each(namesOf((place) => place.ownsType !== true))(
-		'%s keeps a type that is bound as an attribute, and sets none on a link',
+	it.each([...PLACES.keys()])(
+		'%s keeps a type that is bound as an attribute or a property, and sets none on a link',
 		async (name) => {
-			expect((await show(name, 'button', `[attr.type]="'submit'"`)).getAttribute('type')).toBe('submit');
-			TestBed.resetTestingModule();
+			for (const bound of ['[attr.type]', '[type]']) {
+				expect((await show(name, 'button', `${bound}="'submit'"`)).getAttribute('type')).toBe('submit');
+				TestBed.resetTestingModule();
+			}
 			expect((await show(name, 'a', '')).getAttribute('type')).toBeNull();
 		},
 	);
