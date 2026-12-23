@@ -22,6 +22,16 @@ const REWRITTEN: [name: string, before: string, after: string][] = [
 		'<form><button type="submit" brnButton>Save</button></form>',
 	],
 	[
+		'a plain button with a tooltip',
+		'<form><button hlmTooltip="Save it">Save</button><button [brnTooltip]="text">Save</button></form>',
+		'<form><button type="submit" hlmTooltip="Save it">Save</button><button type="submit" [brnTooltip]="text">Save</button></form>',
+	],
+	[
+		'a plain button that is the trigger of a 2.0 tooltip',
+		'<form><hlm-tooltip><button hlmTooltipTrigger>Save</button></hlm-tooltip></form>',
+		'<form><hlm-tooltip><button type="submit" hlmTooltipTrigger>Save</button></hlm-tooltip></form>',
+	],
+	[
 		'a button deep in the form and in the blocks of Angular',
 		'<form [formGroup]="f"><div>@if (a) {<p *ngIf="b"><ng-template [ngIf]="c"><button hlmBtn>x</button></ng-template></p>}</div></form>',
 		'<form [formGroup]="f"><div>@if (a) {<p *ngIf="b"><ng-template [ngIf]="c"><button type="submit" hlmBtn>x</button></ng-template></p>}</div></form>',
@@ -80,6 +90,9 @@ const UNTOUCHED: [name: string, template: string][] = [
 	['a button in a comment', '<form><!-- <button hlmBtn>x</button> --></form>'],
 	['the trigger of a dialog', '<form><button hlmBtn hlmDialogTrigger>x</button></form>'],
 	['the trigger of a dropdown menu', '<form><button hlmBtn [hlmDropdownMenuTrigger]="menu">x</button></form>'],
+	['a trigger with a tooltip', '<form><button hlmTooltip="Open" hlmDialogTrigger>x</button></form>'],
+	['a tooltip on another element', '<form><span hlmTooltip="Save">x</span></form>'],
+	['a reference to a tooltip', '<form><button #hlmTooltip>x</button></form>'],
 	['a trigger of the CDK', '<form><button hlmBtn [cdkMenuTriggerFor]="menu">x</button></form>'],
 	['a menu trigger of an early release', '<form><button hlmBtn [brnMenuTriggerFor]="menu">x</button></form>'],
 	['a part that only 2.0 has', '<form><button hlmBtn brnMenuTrigger>x</button></form>'],
@@ -89,6 +102,8 @@ const UNTOUCHED: [name: string, template: string][] = [
 ];
 
 const REPORTED: [name: string, reason: string, template: string][] = [
+	['a plain close button', 'hlmSheetClose', '<form><button hlmSheetClose>Cancel</button></form>'],
+	['a plain close button of brain', 'brnDialogClose', '<form><button brnDialogClose>Cancel</button></form>'],
 	['a close button of brain', 'brnDialogClose', '<form><button hlmBtn brnDialogClose>Cancel</button></form>'],
 	['a tag it cannot read', 'cannot be read', '<form><button class="a"hlmBtn>x</button></form>'],
 	['a close button', 'hlmDialogClose', '<form><button hlmBtn hlmDialogClose>Cancel</button></form>'],
@@ -376,6 +391,14 @@ describe('the type of a 1.x button in a form', () => {
 			await fix();
 			expect(tree.read(PAGE, 'utf-8')).toContain('type="submit"');
 			expect(applied()).toBeUndefined();
+		});
+
+		it('but on 1.x in a component that imports a 2.0 tooltip', async () => {
+			withBrain('^1.11.3');
+			tree.write('app/page.ts', "import { HlmTooltipImports } from '@spartan-ng/helm/tooltip-next';\n");
+			tree.write(PAGE, '<form><button hlmTooltipTrigger>x</button></form>');
+			await fix();
+			expect(tree.read(PAGE, 'utf-8')).toContain('type="submit"');
 		});
 
 		it('and again when a person asks for it', () => {

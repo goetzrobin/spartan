@@ -237,7 +237,8 @@ The health check in `../healthchecks/button-type-2.ts` (and the `migrate-button-
 2.0 has the type button. It writes `type="submit"` on every `hlmBtn` and `brnButton` button without a type that is
 in a form of the same template or names one with `form`, unless a part on it set the type button in 1.x. A close
 button and a button in a template that can be shown outside of the form are reported. A button in a component used
-inside another template's form is not seen. Like the accordion one it runs once per workspace.
+inside another template's form is not seen. Like the accordion one it runs once per workspace. A plain button with a
+tooltip or a close part changed the same way, and is handled as one with `hlmBtn`.
 `tabs-1x.json` lists every intended change from the 1.x tabs to tabs-next. Two rows are pointed at by
 1.x tests (`disabled-tab-focusable`, `activation-mode-default`); the others record changes that no 1.x
 test is closed by, and where a ported 1.x test asserts a changed attribute or needs a changed template

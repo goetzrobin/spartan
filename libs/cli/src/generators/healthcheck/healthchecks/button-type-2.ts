@@ -124,18 +124,24 @@ export const TYPED_ELSEWHERE: readonly string[] = [
 ];
 
 const TYPED = [...TYPED_IN_1X, ...TYPED_IN_2_ONLY, ...TYPED_ELSEWHERE];
-const BUTTONS = ['hlmBtn', 'brnButton'];
+/** The buttons, and the parts a plain button can have that set no type in 1.x and set the type button in 2.0. */
+const BUTTONS = /^(?:hlmBtn|brnButton|(?:brn|hlm)(?:Tooltip(?:Trigger)?|\w*Close))$/;
+/** The two that say most about the button come first when it has several. */
+const STYLED = ['hlmBtn', 'brnButton'];
 const TYPES = ['type', 'attr.type'];
 /** The directives of Angular that show their content where it is written. */
 const SHOWN_IN_PLACE = /^ng(?:If|For|SwitchCase|SwitchDefault)/;
 const CLOSE = /^(?:brn|hlm)\w*Close$/;
 
-const REWRITE: Rewrite = { primitives: ['button'], migration: 'button-type' };
+const REWRITE: Rewrite = {
+	primitives: ['button', 'tooltip', 'dialog', 'alert-dialog', 'sheet', 'drawer', 'popover'],
+	migration: 'button-type',
+};
 /** What the check cannot see. It is said once, after the last button. */
 export const BUTTON_TYPE_LIMIT =
 	"Known limits: a button in a component used inside another template's form is not seen, and a directive that sets the type of its button is not known when it is of another library or its selector has a class or a value.";
 const SKIP_REASON =
-	'Runs once @spartan-ng/brain is 2.0 or later, or on files that import button-next: ' +
+	'Runs once @spartan-ng/brain is 2.0 or later, or on files that import a 2.0 button, tooltip or popup: ' +
 	'a 1.x button without a type submits its form by itself.';
 
 export interface ButtonTypeFinding {
@@ -316,7 +322,7 @@ function quoteAt(source: ts.SourceFile, offset: number): string {
 /** The same text and offsets, where an escaped quote or white space of a string is read as what it stands for. */
 const unescaped = (text: string) => text.replace(/\\(["'`])/g, ' $1').replace(/\\[nrt]/g, '  ');
 
-const MENTIONS = /(?:hlmBtn|brnButton)\b/;
+const MENTIONS = /(?:hlmBtn|brnButton|(?:brn|hlm)(?:Tooltip(?:Trigger)?|\w*Close))\b/;
 const BUTTON_AS_WRITTEN = /<button\b(?:"[^"]*"|'[^']*'|[^<>"'])*>/gi;
 
 /** The buttons in a form whose tag cannot be read, as `<button class="a"hlmBtn>`. */
@@ -325,7 +331,7 @@ function unreadableButtons(text: string): { start: number; button: string }[] {
 	return [...text.matchAll(BUTTON_AS_WRITTEN)].flatMap(({ 0: written, index }) => {
 		if (read.has(index) || !insideForm(text, index)) return [];
 		const names = written.replace(/"[^"]*"|'[^']*'/g, ' ').match(/[\w-]+/g) ?? [];
-		const button = names.find((name) => BUTTONS.includes(name));
+		const button = names.find((name) => STYLED.includes(name)) ?? names.find((name) => BUTTONS.test(name));
 		const isTyped = names.some((name) => name.toLowerCase() === 'type' || TYPED.includes(name));
 		return button === undefined || isTyped ? [] : [{ start: index, button }];
 	});
@@ -365,7 +371,8 @@ export function findButtonTypes(
 	};
 	const scan = (template: string, reasonForAll: string | null) => {
 		for (const { tag, ancestors } of elementsOf(template)) {
-			const button = tag.attributes.find((attribute) => applies(attribute) && BUTTONS.includes(attribute.name));
+			const named = tag.attributes.filter((attribute) => applies(attribute) && BUTTONS.test(attribute.name));
+			const button = named.find(({ name }) => STYLED.includes(name)) ?? named.at(0);
 			if (tag.name !== 'button' || button === undefined || hasType(tag)) continue;
 			if (has(tag, TYPED)) continue;
 			const form = ancestors.findIndex(({ name }) => name === 'form');
