@@ -136,14 +136,14 @@ describe('BrnAutocomplete id', () => {
 		expect(owners('first-trigger')).toEqual([]);
 	});
 
-	it('stays open at its trigger when the id changes meanwhile', async () => {
+	it('stays open at its input when the id changes meanwhile, also when the trigger opened it', async () => {
 		const host = await bound();
 		await userEvent.click(get('trigger'));
 		await settle(fixture);
 		const before = get('popup').getBoundingClientRect().left;
 		host.id.set('second');
 		await settle(fixture);
-		expectAnchoredTo('trigger');
+		expectAnchoredTo('input');
 		expect(get('popup').getBoundingClientRect().left).toBe(before);
 	});
 
@@ -190,11 +190,11 @@ describe('BrnAutocomplete id', () => {
 			expect(owners('city-trigger')).toEqual([get('trigger')]);
 		});
 
-		it('opens at the trigger and closes with a second click on it', async () => {
+		it('opens at the input from the trigger, and closes with a second click on the trigger', async () => {
 			await triggerFirst();
 			await userEvent.click(get('trigger'));
 			await settle(fixture);
-			expectAnchoredTo('trigger');
+			expectAnchoredTo('input');
 			await userEvent.click(get('trigger'));
 			await settle(fixture);
 			await expect.poll(() => document.querySelector('[data-testid="popup"]')).toBeNull();
