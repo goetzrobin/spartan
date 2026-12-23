@@ -28,6 +28,7 @@ const CASES: [text: string, ...rows: string[]][] = [
 		'close-on-trigger-click-removed',
 	],
 	['<div brnComboboxPopoverTrigger></div>', 'brain-popover-trigger'],
+	['<div brnCombobox #r="brnComboboxMultiple"></div>', 'brain-multiple'],
 	['<input brnComboboxChipInput />', 'brain-chip-input'],
 	['<div brnComboboxContent *brnPopoverContent></div>', 'brain-content'],
 	['<div brnComboboxLabel>a</div>', 'brain-label'],
@@ -138,6 +139,15 @@ describe('Names 2.0 does not have, for the combobox', () => {
 		expect(found("export { BrnComboboxMultiple } from '@spartan-ng/brain/combobox';")).toEqual([
 			[1, 'BrnComboboxMultiple'],
 		]);
+	});
+
+	it('tells the base of 1.x from the type of 2.0 with the same name, which takes two types', () => {
+		const text = (use: string) => `import { BrnComboboxBase } from '@spartan-ng/brain/combobox';\nconst a: ${use} = b;`;
+
+		expect(rowsIn(text('BrnComboboxBase<string, Fruit>'))).toEqual([]);
+		expect(rowsIn(text('BrnComboboxBase<Box<string>, Fruit>'))).toEqual([]);
+		expect(rowsIn(text('BrnComboboxBase<Fruit>'))).toEqual(['combobox:sym-base']);
+		expect(rowsIn(text('[BrnComboboxBase<Map<string, Fruit>>, number]'))).toEqual(['combobox:sym-base']);
 	});
 
 	it('leaves the names of 2.0, of another package and of the user alone', () => {

@@ -9,7 +9,7 @@ import toggleMap from '../migrations/toggle-1x.json';
 import toggleGroupMap from '../migrations/toggle-group-1x.json';
 import { callsOf } from '../utils/function-calls';
 import { hostedInputs } from '../utils/hosted-inputs';
-import { importedNames } from '../utils/imported-names';
+import { namesTakenFrom } from '../utils/module-names';
 import {
 	describeFinding,
 	type MigrationFinding,
@@ -114,6 +114,8 @@ const PARTS = {
 	brnComboboxValues: { map: 'combobox', row: 'brain-value-templates' },
 } as const;
 const BRAIN_COMBOBOX = '@spartan-ng/brain/combobox';
+/** 2.0 has another type of this name, for the state of its model. It takes two types, and the one of 1.x took one. */
+const BASE_OF_2 = /\bBrnComboboxBase<[^<>]*(?:<[^<>]*>[^<>]*)*,/;
 /** The names of the brain combobox that 2.0 does not export and that no template shows. */
 const COMBOBOX_EXPORTS = {
 	BrnComboboxMultiple: { map: 'combobox', row: 'brain-multiple' },
@@ -203,7 +205,8 @@ export function findRemovedNames(text: string): RemovedName[] {
 	for (const { name: element, start: tagStart, attributes } of scanTemplateTags(text)) {
 		const part = rowOf(PARTS, element);
 		if (part !== undefined) add(part, tagStart, element);
-		for (const { name, kind, raw, start } of attributes) {
+		for (const { name, kind, value, raw, start } of attributes) {
+			if (kind === 'ref' && value === 'brnComboboxMultiple') add(COMBOBOX_EXPORTS.BrnComboboxMultiple, start, raw);
 			// 2.0 has it as a button, 1.x had it as a template
 			if (name === 'brnComboboxClear' && (kind === 'star' || (kind !== 'ref' && element === 'ng-template'))) {
 				add({ map: 'combobox', row: 'brain-clear' }, start, raw);
@@ -226,9 +229,9 @@ export function findRemovedNames(text: string): RemovedName[] {
 			for (const { input, is } of inputs) if (input === name) add(is, start, raw);
 		}
 	}
-	for (const { name, start } of importedNames(text, BRAIN_COMBOBOX)) {
-		const row = rowOf(COMBOBOX_EXPORTS, name);
-		if (row !== undefined) add(row, start, name);
+	for (const { from, name, start } of text.includes(BRAIN_COMBOBOX) ? namesTakenFrom(text) : []) {
+		const row = from === BRAIN_COMBOBOX ? rowOf(COMBOBOX_EXPORTS, name) : undefined;
+		if (row !== undefined && !(name === 'BrnComboboxBase' && BASE_OF_2.test(text))) add(row, start, name);
 	}
 	for (const { directive, written, start } of hostedInputs(text, 'type')) {
 		const row = rowOf(TYPED, directive);
