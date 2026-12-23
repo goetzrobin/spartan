@@ -9,6 +9,7 @@ import {
 	type BrnCalendarSelectionRules,
 	brnCalendarSelectionValue,
 	brnCalendarValueFilled,
+	brnCalendarValueFrom,
 	brnCalendarValuesEqual,
 } from './brn-calendar-selection';
 import { calendarContext, BRN_CALENDAR_UTC_DATES as dates, day, iso } from './brn-calendar-table-fixture.test';
@@ -64,10 +65,7 @@ describe('calendar selection', () => {
 					end: null,
 				},
 			);
-			expect(brnCalendarSelectionValue(brnCalendarSelectionOf(range, day('2026-05-15')))).toEqual({
-				start: null,
-				end: null,
-			});
+			expect(brnCalendarSelectionValue(brnCalendarSelectionOf(range, day('2026-05-15')))).toBeNull();
 		});
 
 		it('reads a range once as empty, started or complete', () => {
@@ -196,6 +194,24 @@ describe('calendar selection', () => {
 				true,
 			);
 			expect(brnCalendarValuesEqual(dates, { start: noon, end: null }, { start: noon, end: noon })).toBe(false);
+		});
+
+		it('reads missing ends of a range as null, and keeps every other value as it is', () => {
+			const start = day('2026-05-15');
+			const range = { start, end: null };
+			expect(brnCalendarValueFrom({ start: undefined, end: undefined })).toEqual({ start: null, end: null });
+			expect(brnCalendarValueFrom({ start, end: undefined })).toEqual({ start, end: null });
+			expect(brnCalendarValueFrom({ start })).toEqual({ start, end: null });
+			expect(brnCalendarValueFrom({ end: start })).toEqual({ start: null, end: start });
+			expect(brnCalendarValueFrom(undefined)).toBeNull();
+			for (const value of [null, start, [start], range]) expect(brnCalendarValueFrom(value)).toBe(value);
+		});
+
+		it('takes null and a range without dates for the same value', () => {
+			expect(brnCalendarValuesEqual(dates, null, { start: null, end: null })).toBe(true);
+			expect(brnCalendarValuesEqual(dates, { start: null, end: null }, null)).toBe(true);
+			expect(brnCalendarValuesEqual(dates, { start: day('2026-05-15'), end: null }, null)).toBe(false);
+			expect(brnCalendarValuesEqual(dates, { start: null, end: null }, [])).toBe(false);
 		});
 
 		it('is filled by a date, a non-empty list or a range with an end set', () => {
