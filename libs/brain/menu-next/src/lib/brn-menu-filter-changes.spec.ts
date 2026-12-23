@@ -272,6 +272,20 @@ describe('changes of a filterable menu', () => {
 			expect(fixture.componentInstance.changed).toHaveBeenLastCalledWith('', 'clear-press');
 		});
 
+		it('focuses the input before the app hears about it, where Base UI does it after', async () => {
+			const heard: (string | null)[] = [];
+			const fixture = await renderFilterMenu((host) => {
+				host.defaultValue.set('re');
+				host.changed.mockImplementation(() => {
+					heard.push(focused());
+				});
+			});
+			get('clear').focus();
+			get('clear').click();
+			await settle(fixture);
+			expect(heard).toEqual(['input']);
+		});
+
 		it.each(['the button', 'the menu'])('does nothing while %s is disabled [menu-775]', async (disabled) => {
 			const fixture = await renderFilterMenu((host) => {
 				host.defaultValue.set('re');

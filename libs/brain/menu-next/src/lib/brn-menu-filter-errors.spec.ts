@@ -1,6 +1,6 @@
 import { ErrorHandler } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { vi } from 'vitest';
+import { type Mock, vi } from 'vitest';
 import { field, type FilterMenuHost, press, renderFilterMenu } from './brn-menu-filter-testing.test';
 import { focused, get, settle } from './brn-menu-testing.test';
 
@@ -8,12 +8,13 @@ describe('an app that throws while it hears about the query, and whose error han
 	const failure = new Error('the app failed');
 	let fixture: ComponentFixture<FilterMenuHost>;
 	let host: FilterMenuHost;
+	let handleError: Mock<(error: unknown) => void>;
 
 	async function render(value: string): Promise<void> {
 		const throwAgain = (error: unknown): never => {
 			throw error;
 		};
-		const handleError = vi
+		handleError = vi
 			.fn<(error: unknown) => void>()
 			.mockImplementationOnce(throwAgain)
 			.mockImplementationOnce(throwAgain);
@@ -39,6 +40,7 @@ describe('an app that throws while it hears about the query, and whose error han
 		await settle(fixture);
 		window.removeEventListener('error', caught, { capture: true });
 		expect(thrown).toEqual([failure]);
+		expect(handleError.mock.calls).toEqual([[failure], [failure], [failure]]);
 	}
 
 	it('still shows the value the app keeps after an edit', async () => {

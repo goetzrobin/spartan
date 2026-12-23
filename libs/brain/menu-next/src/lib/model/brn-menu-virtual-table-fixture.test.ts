@@ -118,6 +118,15 @@ export const starts = {
 		filtered({ type: 'composition-ended', value: 'pp' }),
 		{ type: 'items-settled' },
 	),
+	'browsing/none/open/composed/emptied': virtually(
+		...registered,
+		...opened,
+		...browsing,
+		filtered({ type: 'composition-ended', value: 'pp' }),
+		{ type: 'items-settled' },
+		filtered({ type: 'value-changed', value: '' }),
+		{ type: 'items-settled' },
+	),
 	'browsing/none/open/hidden-item': virtually(...registered, ...opened, ...browsing, {
 		type: 'item-hidden',
 		item: 'c',

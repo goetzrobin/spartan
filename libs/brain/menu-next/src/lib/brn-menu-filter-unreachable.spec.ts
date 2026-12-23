@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
 import { activeItem, field, press } from './brn-menu-filter-testing.test';
 import { find, focused, get, settle, until } from './brn-menu-testing.test';
@@ -222,10 +223,25 @@ describe('what the keys of the filter input reach', () => {
 		fixture.detectChanges();
 		host.value.set('');
 		fixture.detectChanges();
+		expect(field().value).toBe('');
 		edit('');
 		await settle(fixture);
 		expect(host.changed.mock.calls).toEqual([['tag']]);
 		expect(field().value).toBe('');
+	});
+
+	it('reports a text the user cuts by mouse after the app emptied and filled the query', async () => {
+		await renderFocused((created) => created.value.set(''));
+		field().value = 'tag';
+		field().dispatchEvent(new CompositionEvent('compositionend', { data: 'tag', bubbles: true }));
+		for (const value of ['tag', '', 'ren']) {
+			host.value.set(value);
+			await settle(fixture);
+		}
+		await userEvent.click(field());
+		edit('');
+		await settle(fixture);
+		expect(host.changed.mock.calls).toEqual([['tag'], ['']]);
 	});
 
 	it('reports a composed text once when the app rewrites it before the browser repeats it', async () => {

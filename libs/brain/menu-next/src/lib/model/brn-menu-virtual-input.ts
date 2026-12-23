@@ -87,6 +87,7 @@ function filterEdited<Item, Input>(
 		case 'input-edited': {
 			return { ...focus, draft: event.composing ? { kind: 'composing', text: event.value } : COMMITTED };
 		}
+		case 'input-pressed':
 		case 'clear-pressed': {
 			return compositionForgotten(focus);
 		}
@@ -104,7 +105,6 @@ function filterEdited<Item, Input>(
 		case 'matching-input-changed':
 		case 'change-accepted':
 		case 'input-blurred':
-		case 'input-pressed':
 		case 'input-hovered':
 		case 'list-pointed':
 		case 'item-hovered':

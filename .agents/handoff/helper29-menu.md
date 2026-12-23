@@ -122,8 +122,8 @@ The second review read `de36abb5e` (`filterable-menu-de36abb5e.txt` beside the f
 - While a render is pending, an item that is still `hidden` counts as reachable: the filter may just show it.
 - A key the IME composes (`brnMenuComposing`) does nothing in the popup.
 - The menu's own `disabled` sends `items-changed`.
-- After a composition the draft is `composed` and keeps the reported text until the next key, edit,
-  clear or close; an emptied query empties the text too. An input
+- After a composition the draft is `composed` and keeps the reported text until the next key, press,
+  edit, clear or close; an emptied query empties the text too. An input
   event with that text is not reported again; some browsers may send one (not checked in one that does).
 
 The fourth review read `5c1a33135` (`filterable-menu-5c1a33135.txt`): pass with notes. Its finding 1 (text
@@ -142,6 +142,10 @@ The sixth review read `7aec9c1e2..5524cf12a` (`filterable-menu-5524cf12a.txt`): 
 and 4 are fixed after it. The input is now focused before the app hears of the cleared query; Base UI sets the
 value first. Finding 3 is left: in an uncontrolled menu whose `valueChangeDetails` handler renders at once
 (`ApplicationRef.tick()`), the old query is written back for a moment, so the caret goes to the end.
+
+The seventh review read `5524cf12a..18300576e` (`filterable-menu-18300576e.txt`): changes needed, no blocker. All
+five findings are fixed after it: a press in the input ends `composed`, a dropped assertion is back, and the
+order of Clear is recorded at menu-774. No reviewer has read that last commit.
 
 Left from them:
 

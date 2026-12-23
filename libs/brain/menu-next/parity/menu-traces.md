@@ -3243,7 +3243,7 @@ The trigger group is the menubar: `cooldown` is an input of `brnMenubarTrigger` 
 2. `menu-773` **does not render when the filter value is empty** (browser; covered)
    brn-menu-filter-changes.spec.ts: "is not shown while the query is empty".
 3. `menu-774` **clears the filter value and focuses the input when clicked** (browser; covered)
-   brn-menu-filter-changes.spec.ts: "clears the query, focuses the input and goes away".
+   brn-menu-filter-changes.spec.ts: "clears the query, focuses the input and goes away". A difference from Base UI: ours focuses the input before the app hears about the cleared query, so an app that throws there does not lose the focus; Base UI focuses it after (packages/react/src/filter-dropdown/clear/FilterDropdownClear.tsx:57-58). Test: "focuses the input before the app hears about it, where Base UI does it after".
 4. `menu-775` **does nothing when disabled** (browser; covered)
    brn-menu-filter-changes.spec.ts: "does nothing while %s is disabled".
 5. `menu-776` **ignores a click on a disabled non-native button** (browser; missing feature)
