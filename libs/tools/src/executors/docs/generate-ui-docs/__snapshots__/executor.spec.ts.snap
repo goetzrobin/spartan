@@ -10240,9 +10240,24 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "D | undefined",
           },
           {
+            "name": "startMonth",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "endMonth",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
             "name": "dateDisabled",
             "required": false,
             "type": "BrnCalendarDateDisabled<D> | undefined",
+          },
+          {
+            "name": "dateHidden",
+            "required": false,
+            "type": "BrnCalendarDateHidden<D> | undefined",
           },
           {
             "name": "value",
@@ -10552,9 +10567,24 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "D | undefined",
           },
           {
+            "name": "startMonth",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
+            "name": "endMonth",
+            "required": false,
+            "type": "D | undefined",
+          },
+          {
             "name": "dateDisabled",
             "required": false,
             "type": "BrnCalendarDateDisabled<D> | undefined",
+          },
+          {
+            "name": "dateHidden",
+            "required": false,
+            "type": "BrnCalendarDateHidden<D> | undefined",
           },
           {
             "name": "value",
