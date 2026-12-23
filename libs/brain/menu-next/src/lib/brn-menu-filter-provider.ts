@@ -19,7 +19,7 @@ import {
 	brnFilterEmpty,
 	brnFilterGroupHidden,
 	brnFilterInputHighlighted,
-	brnFilterItemMatched,
+	brnFilterItemVisible,
 } from '@spartan-ng/brain/core';
 import { brnRevealInList } from './brn-menu-dom';
 import { brnMenuFilterRead, brnMenuFilterUnreachable } from './brn-menu-filter-items';
@@ -77,7 +77,7 @@ export class BrnMenuFilterProvider implements OnChanges, OnInit {
 	}
 
 	public shows(item: BrnMenuItemRef): boolean {
-		return brnFilterItemMatched(this._state(), item);
+		return brnFilterItemVisible(this._state(), item, null);
 	}
 
 	public groupHidden(key: string): boolean {

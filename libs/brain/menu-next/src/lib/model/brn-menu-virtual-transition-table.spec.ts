@@ -57,6 +57,10 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'submenu-pointer-entered': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'submenu-pointer-entered/other-item': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'submenu-pointer-entered/no-item': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
+		'submenu-entered': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
+		'submenu-entered/by-key': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
+		'submenu-left': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
+		'submenu-left/by-key': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'popup-unmounted': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'rest-elapsed': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'rest-elapsed/other-item': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
@@ -81,7 +85,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/auto-highlight': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'opened/pointer': 'idle items=abc hl=- dir=ltr filter=open:pointer q=- in=box | ',
 		'opened/program': 'idle items=abc hl=- dir=ltr filter=open:pointer q=- in=box | ',
-		'opened/auto-highlight': 'idle items=abc hl=a dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'opened/auto-highlight':
+			'idle items=abc hl=a dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc)',
 		'filter/item-registered': 'idle items=abcd hl=- dir=ltr filter=closed q=- in=box pending | await-items',
 		'filter/item-changed': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/items-ordered': 'idle items=cba hl=- dir=ltr filter=closed q=- in=box | ',
@@ -136,9 +141,10 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/unreachable': 'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'rendered/unreachable-focus-inside':
 			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
-		'key-moved': 'idle items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(a)',
+		'key-moved':
+			'idle items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/skip-disabled':
-			'idle items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(a)',
+			'idle items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/disabled': 'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		typed: 'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'typed/no-match': 'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
@@ -190,6 +196,12 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'submenu-pointer-entered/no-item':
 			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'submenu-entered': 'idle items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'submenu-entered/by-key': 'idle items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'submenu-left':
+			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus',
+		'submenu-left/by-key':
+			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus',
 		'popup-unmounted': 'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'rest-elapsed': 'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'rest-elapsed/other-item': 'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
@@ -238,7 +250,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp pending | await-items, propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'idle items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(b) | key=navigate:prevent:stop',
+			'idle items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(ac), scroll-into-view(b) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box |  | key=activate:prevent',
 		'input-key-pressed/text':
@@ -246,7 +258,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'idle items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(a) | key=navigate:prevent:stop',
+			'idle items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'idle items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -260,15 +272,17 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/input-hovered':
 			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box:returning | return-focus',
 		'filter/list-pointed': 'idle items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box | ',
-		'filter/item-hovered': 'idle items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box | ',
+		'filter/item-hovered':
+			'idle items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box | items-unhighlighted(bc)',
 		'filter/item-hovered/no-hover-highlight':
 			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box | ',
 		'filter/items-left': 'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'filter/clear-pressed':
 			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus, propose-value(-,clear-press)',
-		'filter/highlight-requested': 'idle items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'filter/highlight-requested':
+			'idle items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc)',
 		'filter/move-requested':
-			'idle items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(b)',
+			'idle items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(ac), scroll-into-view(b)',
 	},
 	'idle/closing': {
 		'item-registered': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
@@ -340,6 +354,10 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'submenu-pointer-entered/other-item':
 			'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'submenu-pointer-entered/no-item': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
+		'submenu-entered': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
+		'submenu-entered/by-key': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
+		'submenu-left': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
+		'submenu-left/by-key': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'popup-unmounted': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'rest-elapsed': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'rest-elapsed/other-item': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
@@ -468,6 +486,10 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'submenu-pointer-entered': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'submenu-pointer-entered/other-item': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'submenu-pointer-entered/no-item': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
+		'submenu-entered': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
+		'submenu-entered/by-key': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
+		'submenu-left': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
+		'submenu-left/by-key': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'popup-unmounted': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'rest-elapsed': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'rest-elapsed/other-item': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
@@ -492,7 +514,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/auto-highlight': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
 		'opened/pointer': 'opening/first items=abc hl=- dir=ltr filter=open:pointer q=- in=box | ',
 		'opened/program': 'opening/first items=abc hl=- dir=ltr filter=open:pointer q=- in=box | ',
-		'opened/auto-highlight': 'opening/first items=abc hl=a dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'opened/auto-highlight':
+			'opening/first items=abc hl=a dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc)',
 		'filter/item-registered': 'opening/first items=abcd hl=- dir=ltr filter=closed q=- in=box pending | await-items',
 		'filter/item-changed': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/items-ordered': 'opening/first items=cba hl=- dir=ltr filter=closed q=- in=box | ',
@@ -543,18 +566,20 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'opening/first items=abc hl=c hr=keyboard dir=rtl filter=open:keyboard:ring q=- in=box | await-render',
 		'popup-mounted/no-direction':
 			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | await-render',
-		rendered: 'browsing/none items=abc hl=a dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
+		rendered:
+			'browsing/none items=abc hl=a dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(bc)',
 		'rendered/closed': 'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
-		'rendered/focus-inside': 'browsing/none items=abc hl=a dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
+		'rendered/focus-inside':
+			'browsing/none items=abc hl=a dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(bc)',
 		'rendered/closed-focus-inside': 'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'rendered/unreachable':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'rendered/unreachable-focus-inside':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'key-moved':
-			'opening/first items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(a)',
+			'opening/first items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/skip-disabled':
-			'opening/first items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(a)',
+			'opening/first items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/disabled': 'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		typed: 'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'typed/no-match': 'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
@@ -617,6 +642,12 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'submenu-pointer-entered/no-item':
 			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'submenu-entered': 'opening/first items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'submenu-entered/by-key': 'opening/first items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'submenu-left':
+			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus',
+		'submenu-left/by-key':
+			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus',
 		'popup-unmounted': 'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'rest-elapsed': 'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'rest-elapsed/other-item':
@@ -645,7 +676,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'items-settled': 'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		destroyed: 'destroyed | ',
 		'rendered/auto-highlight':
-			'browsing/none items=abc hl=a dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
+			'browsing/none items=abc hl=a dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(bc)',
 		'opened/pointer': 'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'opened/program': 'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'opened/auto-highlight': 'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
@@ -671,7 +702,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp pending | await-items, propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(b) | key=navigate:prevent:stop',
+			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(ac), scroll-into-view(b) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box |  | key=activate:prevent',
 		'input-key-pressed/text':
@@ -679,7 +710,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'opening/first items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(a) | key=navigate:prevent:stop',
+			'opening/first items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'opening/first items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -695,16 +726,17 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/input-hovered':
 			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box:returning | return-focus',
 		'filter/list-pointed': 'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box | ',
-		'filter/item-hovered': 'opening/first items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box | ',
+		'filter/item-hovered':
+			'opening/first items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box | items-unhighlighted(bc)',
 		'filter/item-hovered/no-hover-highlight':
 			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box | ',
 		'filter/items-left': 'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'filter/clear-pressed':
 			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
-			'opening/first items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box | ',
+			'opening/first items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc)',
 		'filter/move-requested':
-			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(b)',
+			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(ac), scroll-into-view(b)',
 	},
 	'opening/first/closing': {
 		'item-registered': 'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
@@ -789,6 +821,10 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'submenu-pointer-entered/no-item':
 			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
+		'submenu-entered': 'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
+		'submenu-entered/by-key': 'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
+		'submenu-left': 'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
+		'submenu-left/by-key': 'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'popup-unmounted': 'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'rest-elapsed': 'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'rest-elapsed/other-item': 'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
@@ -892,9 +928,9 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/unreachable-focus-inside':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'key-moved':
-			'opening/last items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(a)',
+			'opening/last items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/skip-disabled':
-			'opening/last items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(a)',
+			'opening/last items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/disabled': 'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		typed: 'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'typed/no-match': 'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
@@ -956,6 +992,12 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'submenu-pointer-entered/no-item':
 			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'submenu-entered': 'opening/last items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'submenu-entered/by-key': 'opening/last items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'submenu-left':
+			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus',
+		'submenu-left/by-key':
+			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus',
 		'popup-unmounted': 'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'rest-elapsed': 'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'rest-elapsed/other-item':
@@ -1009,7 +1051,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp pending | await-items, propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'opening/last items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(b) | key=navigate:prevent:stop',
+			'opening/last items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(ac), scroll-into-view(b) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box |  | key=activate:prevent',
 		'input-key-pressed/text':
@@ -1017,7 +1059,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'opening/last items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(a) | key=navigate:prevent:stop',
+			'opening/last items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'opening/last items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -1033,16 +1075,17 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/input-hovered':
 			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box:returning | return-focus',
 		'filter/list-pointed': 'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box | ',
-		'filter/item-hovered': 'opening/last items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box | ',
+		'filter/item-hovered':
+			'opening/last items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box | items-unhighlighted(bc)',
 		'filter/item-hovered/no-hover-highlight':
 			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box | ',
 		'filter/items-left': 'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'filter/clear-pressed':
 			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
-			'opening/last items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box | ',
+			'opening/last items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc)',
 		'filter/move-requested':
-			'opening/last items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(b)',
+			'opening/last items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(ac), scroll-into-view(b)',
 	},
 	'opening/none/closed': {
 		'item-registered': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
@@ -1100,6 +1143,10 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'submenu-pointer-entered': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'submenu-pointer-entered/other-item': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'submenu-pointer-entered/no-item': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
+		'submenu-entered': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
+		'submenu-entered/by-key': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
+		'submenu-left': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
+		'submenu-left/by-key': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'popup-unmounted': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'rest-elapsed': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'rest-elapsed/other-item': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
@@ -1124,7 +1171,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/auto-highlight': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
 		'opened/pointer': 'opening/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box | ',
 		'opened/program': 'opening/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box | ',
-		'opened/auto-highlight': 'opening/none/highlighted items=abc hl=a dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'opened/auto-highlight':
+			'opening/none/highlighted items=abc hl=a dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc)',
 		'filter/item-registered': 'opening/none items=abcd hl=- dir=ltr filter=closed q=- in=box pending | await-items',
 		'filter/item-changed': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/items-ordered': 'opening/none items=cba hl=- dir=ltr filter=closed q=- in=box | ',
@@ -1186,9 +1234,9 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/unreachable-focus-inside':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'key-moved':
-			'opening/none/highlighted items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(a)',
+			'opening/none/highlighted items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/skip-disabled':
-			'opening/none/highlighted items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(a)',
+			'opening/none/highlighted items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/disabled':
 			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		typed: 'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
@@ -1262,6 +1310,12 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'submenu-pointer-entered/no-item':
 			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'submenu-entered': 'opening/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'submenu-entered/by-key': 'opening/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box | ',
+		'submenu-left':
+			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus',
+		'submenu-left/by-key':
+			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus',
 		'popup-unmounted':
 			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'rest-elapsed':
@@ -1329,7 +1383,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp pending | await-items, propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(b) | key=navigate:prevent:stop',
+			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(ac), scroll-into-view(b) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box |  | key=activate:prevent',
 		'input-key-pressed/text':
@@ -1337,7 +1391,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'opening/none/highlighted items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(a) | key=navigate:prevent:stop',
+			'opening/none/highlighted items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'opening/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -1357,7 +1411,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/list-pointed':
 			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box | ',
 		'filter/item-hovered':
-			'opening/none/highlighted items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box | ',
+			'opening/none/highlighted items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box | items-unhighlighted(bc)',
 		'filter/item-hovered/no-hover-highlight':
 			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box | ',
 		'filter/items-left':
@@ -1365,9 +1419,9 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/clear-pressed':
 			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
-			'opening/none/highlighted items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box | ',
+			'opening/none/highlighted items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(bc)',
 		'filter/move-requested':
-			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(b)',
+			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | items-unhighlighted(ac), scroll-into-view(b)',
 	},
 	'opening/none/closing': {
 		'item-registered':
@@ -1467,6 +1521,13 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'submenu-pointer-entered/other-item':
 			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'submenu-pointer-entered/no-item':
+			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
+		'submenu-entered':
+			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
+		'submenu-entered/by-key':
+			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
+		'submenu-left': 'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
+		'submenu-left/by-key':
 			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'popup-unmounted':
 			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
@@ -1646,6 +1707,10 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'submenu-pointer-entered/other-item':
 			'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
 		'submenu-pointer-entered/no-item': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
+		'submenu-entered': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
+		'submenu-entered/by-key': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
+		'submenu-left': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
+		'submenu-left/by-key': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
 		'popup-unmounted': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
 		'rest-elapsed': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
 		'rest-elapsed/other-item': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
@@ -1671,7 +1736,8 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/auto-highlight': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
 		'opened/pointer': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'opened/program': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
-		'opened/auto-highlight': 'browsing/none items=abc hl=a dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
+		'opened/auto-highlight':
+			'browsing/none items=abc hl=a dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(bc)',
 		'filter/item-registered':
 			'browsing/none items=abcd hl=- dir=ltr filter=closed q=- in=box pending ptr=unmoved | await-items',
 		'filter/item-changed': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
@@ -1745,13 +1811,13 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/unreachable-focus-inside':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'key-moved':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/skip-disabled':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/disabled':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		typed:
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 		'typed/no-match':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'typed/disabled':
@@ -1822,6 +1888,13 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'submenu-pointer-entered/no-item':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
+		'submenu-entered': 'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
+		'submenu-entered/by-key':
+			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
+		'submenu-left':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | return-focus',
+		'submenu-left/by-key':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | return-focus',
 		'popup-unmounted':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'rest-elapsed':
@@ -1891,7 +1964,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp pending ptr=unmoved | await-items, propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(b) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved |  | key=activate:prevent',
 		'input-key-pressed/text':
@@ -1899,7 +1972,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(a) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -1919,7 +1992,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/list-pointed':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box ptr=unmoved | ',
 		'filter/item-hovered':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box ptr=unmoved | items-unhighlighted(bc)',
 		'filter/item-hovered/no-hover-highlight':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box ptr=unmoved | ',
 		'filter/items-left':
@@ -1927,9 +2000,9 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/clear-pressed':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(bc)',
 		'filter/move-requested':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 	},
 	'browsing/none/closing': {
 		'item-registered':
@@ -2032,6 +2105,14 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'submenu-pointer-entered/other-item':
 			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box ptr=unmoved | ',
 		'submenu-pointer-entered/no-item':
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box ptr=unmoved | ',
+		'submenu-entered':
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box ptr=unmoved | ',
+		'submenu-entered/by-key':
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box ptr=unmoved | ',
+		'submenu-left':
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box ptr=unmoved | ',
+		'submenu-left/by-key':
 			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box ptr=unmoved | ',
 		'popup-unmounted':
 			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box ptr=unmoved | ',
@@ -2174,13 +2255,13 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/unreachable-focus-inside':
 			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'key-moved':
-			'browsing/idling items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(a)',
+			'browsing/idling items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/skip-disabled':
-			'browsing/idling items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(a)',
+			'browsing/idling items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/disabled':
 			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		typed:
-			'browsing/idling items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(b)',
+			'browsing/idling items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 		'typed/no-match':
 			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'typed/disabled':
@@ -2251,6 +2332,13 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'submenu-pointer-entered/no-item':
 			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
+		'submenu-entered': 'browsing/idling items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
+		'submenu-entered/by-key':
+			'browsing/idling items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
+		'submenu-left':
+			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | return-focus',
+		'submenu-left/by-key':
+			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | return-focus',
 		'popup-unmounted':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | cancel-timer(grace-idle)',
 		'rest-elapsed':
@@ -2321,7 +2409,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp pending ptr=unmoved | await-items, propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'browsing/idling items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(b) | key=navigate:prevent:stop',
+			'browsing/idling items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved |  | key=activate:prevent',
 		'input-key-pressed/text':
@@ -2329,7 +2417,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'browsing/idling items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(a) | key=navigate:prevent:stop',
+			'browsing/idling items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'browsing/idling items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -2349,7 +2437,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/list-pointed':
 			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box ptr=unmoved | ',
 		'filter/item-hovered':
-			'browsing/idling items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box ptr=unmoved | ',
+			'browsing/idling items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box ptr=unmoved | items-unhighlighted(bc)',
 		'filter/item-hovered/no-hover-highlight':
 			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box ptr=unmoved | ',
 		'filter/items-left':
@@ -2357,9 +2445,9 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/clear-pressed':
 			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
-			'browsing/idling items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
+			'browsing/idling items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(bc)',
 		'filter/move-requested':
-			'browsing/idling items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(b)',
+			'browsing/idling items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 	},
 	'browsing/armed/open': {
 		'item-registered':
@@ -2390,13 +2478,13 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/unreachable-focus-inside':
 			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | ',
 		'key-moved':
-			'browsing/armed items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | scroll-into-view(a)',
+			'browsing/armed items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/skip-disabled':
-			'browsing/armed items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | scroll-into-view(a)',
+			'browsing/armed items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/disabled':
 			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | ',
 		typed:
-			'browsing/armed items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | scroll-into-view(b)',
+			'browsing/armed items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | items-unhighlighted(ac), scroll-into-view(b)',
 		'typed/no-match':
 			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | ',
 		'typed/disabled':
@@ -2467,6 +2555,14 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | ',
 		'submenu-pointer-entered/no-item':
 			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | ',
+		'submenu-entered':
+			'browsing/armed items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | ',
+		'submenu-entered/by-key':
+			'browsing/armed items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | ',
+		'submenu-left':
+			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning at=104,50 ptr=moved | return-focus',
+		'submenu-left/by-key':
+			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning at=104,50 ptr=moved | return-focus',
 		'popup-unmounted':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | ',
 		'rest-elapsed':
@@ -2541,7 +2637,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp pending at=104,50 ptr=moved | await-items, propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'browsing/armed items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | scroll-into-view(b) | key=navigate:prevent:stop',
+			'browsing/armed items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | items-unhighlighted(ac), scroll-into-view(b) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved |  | key=activate:prevent',
 		'input-key-pressed/text':
@@ -2549,7 +2645,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'browsing/armed items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | scroll-into-view(a) | key=navigate:prevent:stop',
+			'browsing/armed items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | items-unhighlighted(bc), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'browsing/armed items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -2569,7 +2665,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/list-pointed':
 			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box at=104,50 ptr=moved | ',
 		'filter/item-hovered':
-			'browsing/armed items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box at=104,50 ptr=moved | ',
+			'browsing/armed items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box at=104,50 ptr=moved | items-unhighlighted(bc)',
 		'filter/item-hovered/no-hover-highlight':
 			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box at=104,50 ptr=moved | ',
 		'filter/items-left':
@@ -2577,9 +2673,9 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/clear-pressed':
 			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning at=104,50 ptr=moved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
-			'browsing/armed items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | ',
+			'browsing/armed items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | items-unhighlighted(bc)',
 		'filter/move-requested':
-			'browsing/armed items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | scroll-into-view(b)',
+			'browsing/armed items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | items-unhighlighted(ac), scroll-into-view(b)',
 	},
 	'browsing/resting/open': {
 		'item-registered':
@@ -2611,13 +2707,13 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/unreachable-focus-inside':
 			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | ',
 		'key-moved':
-			'browsing/resting items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | scroll-into-view(a)',
+			'browsing/resting items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/skip-disabled':
-			'browsing/resting items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | scroll-into-view(a)',
+			'browsing/resting items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/disabled':
 			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | ',
 		typed:
-			'browsing/resting items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | scroll-into-view(b)',
+			'browsing/resting items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | items-unhighlighted(ac), scroll-into-view(b)',
 		'typed/no-match':
 			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | ',
 		'typed/disabled':
@@ -2688,10 +2784,18 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | ',
 		'submenu-pointer-entered/no-item':
 			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | ',
+		'submenu-entered':
+			'browsing/resting items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | ',
+		'submenu-entered/by-key':
+			'browsing/resting items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | ',
+		'submenu-left':
+			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning at=150,50 ptr=moved | return-focus',
+		'submenu-left/by-key':
+			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning at=150,50 ptr=moved | return-focus',
 		'popup-unmounted':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | cancel-timer(grace-rest)',
 		'rest-elapsed':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | item-rested(a)',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | item-rested(a), items-unhighlighted(bc)',
 		'rest-elapsed/other-item':
 			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | ',
 		'idle-elapsed':
@@ -2762,7 +2866,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp pending at=150,50 ptr=moved | await-items, propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'browsing/resting items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | scroll-into-view(b) | key=navigate:prevent:stop',
+			'browsing/resting items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | items-unhighlighted(ac), scroll-into-view(b) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved |  | key=activate:prevent',
 		'input-key-pressed/text':
@@ -2770,7 +2874,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'browsing/resting items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | scroll-into-view(a) | key=navigate:prevent:stop',
+			'browsing/resting items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | items-unhighlighted(bc), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'browsing/resting items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -2790,7 +2894,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/list-pointed':
 			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box at=150,50 ptr=moved | ',
 		'filter/item-hovered':
-			'browsing/resting items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box at=150,50 ptr=moved | ',
+			'browsing/resting items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box at=150,50 ptr=moved | items-unhighlighted(bc)',
 		'filter/item-hovered/no-hover-highlight':
 			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box at=150,50 ptr=moved | ',
 		'filter/items-left':
@@ -2798,9 +2902,9 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/clear-pressed':
 			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning at=150,50 ptr=moved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
-			'browsing/resting items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | ',
+			'browsing/resting items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | items-unhighlighted(bc)',
 		'filter/move-requested':
-			'browsing/resting items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | scroll-into-view(b)',
+			'browsing/resting items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | items-unhighlighted(ac), scroll-into-view(b)',
 	},
 	'browsing/none/open/no-input': {
 		'item-registered':
@@ -2827,13 +2931,13 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/unreachable-focus-inside':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | ',
 		'key-moved':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/skip-disabled':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/disabled':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | ',
 		typed:
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 		'typed/no-match':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | ',
 		'typed/disabled':
@@ -2904,6 +3008,12 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | ',
 		'submenu-pointer-entered/no-item':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | ',
+		'submenu-entered': 'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | ',
+		'submenu-entered/by-key': 'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | ',
+		'submenu-left':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | ',
+		'submenu-left/by-key':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | ',
 		'popup-unmounted':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | ',
 		'rest-elapsed':
@@ -2972,7 +3082,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- composed=pp pending ptr=unmoved | await-items, propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | scroll-into-view(b) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved |  | key=activate:prevent',
 		'input-key-pressed/text':
@@ -2980,7 +3090,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | scroll-into-view(a) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -3000,7 +3110,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/list-pointed':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=- ptr=unmoved | ',
 		'filter/item-hovered':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=- ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=- ptr=unmoved | items-unhighlighted(bc)',
 		'filter/item-hovered/no-hover-highlight':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=- ptr=unmoved | ',
 		'filter/items-left':
@@ -3008,9 +3118,9 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/clear-pressed':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | propose-value(-,clear-press)',
 		'filter/highlight-requested':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | items-unhighlighted(bc)',
 		'filter/move-requested':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=- ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 	},
 	'browsing/none/open/pending': {
 		'item-registered':
@@ -3042,13 +3152,13 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/unreachable-focus-inside':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | ',
 		'key-moved':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/skip-disabled':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/disabled':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | ',
 		typed:
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 		'typed/no-match':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | ',
 		'typed/disabled':
@@ -3119,6 +3229,14 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | ',
 		'submenu-pointer-entered/no-item':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | ',
+		'submenu-entered':
+			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | ',
+		'submenu-entered/by-key':
+			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | ',
+		'submenu-left':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning pending ptr=unmoved | return-focus',
+		'submenu-left/by-key':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning pending ptr=unmoved | return-focus',
 		'popup-unmounted':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | ',
 		'rest-elapsed':
@@ -3192,7 +3310,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp pending ptr=unmoved | propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | scroll-into-view(b) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved |  | key=activate:prevent',
 		'input-key-pressed/text':
@@ -3200,7 +3318,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | scroll-into-view(a) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -3220,7 +3338,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/list-pointed':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box pending ptr=unmoved | ',
 		'filter/item-hovered':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box pending ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box pending ptr=unmoved | items-unhighlighted(bc)',
 		'filter/item-hovered/no-hover-highlight':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box pending ptr=unmoved | ',
 		'filter/items-left':
@@ -3228,9 +3346,9 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/clear-pressed':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning pending ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | items-unhighlighted(bc)',
 		'filter/move-requested':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 	},
 	'browsing/none/open/returning': {
 		'item-registered':
@@ -3262,13 +3380,13 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/unreachable-focus-inside':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | ',
 		'key-moved':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/skip-disabled':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/disabled':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | ',
 		typed:
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 		'typed/no-match':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | ',
 		'typed/disabled':
@@ -3339,6 +3457,14 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | ',
 		'submenu-pointer-entered/no-item':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | ',
+		'submenu-entered':
+			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | ',
+		'submenu-entered/by-key':
+			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | ',
+		'submenu-left':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | return-focus',
+		'submenu-left/by-key':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | return-focus',
 		'popup-unmounted':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | ',
 		'rest-elapsed':
@@ -3413,7 +3539,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning composed=pp pending ptr=unmoved | await-items, propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | scroll-into-view(b) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved |  | key=activate:prevent',
 		'input-key-pressed/text':
@@ -3421,7 +3547,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | scroll-into-view(a) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -3441,7 +3567,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/list-pointed':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box:returning ptr=unmoved | ',
 		'filter/item-hovered':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box:returning ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box:returning ptr=unmoved | items-unhighlighted(bc)',
 		'filter/item-hovered/no-hover-highlight':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box:returning ptr=unmoved | ',
 		'filter/items-left':
@@ -3449,9 +3575,9 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/clear-pressed':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | items-unhighlighted(bc)',
 		'filter/move-requested':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 	},
 	'browsing/none/open/unhighlighted': {
 		'item-registered': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
@@ -3471,12 +3597,12 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/unreachable-focus-inside':
 			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'key-moved':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:pointer q=- in=box ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:pointer q=- in=box ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/skip-disabled':
-			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer q=- in=box ptr=unmoved | scroll-into-view(c)',
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer q=- in=box ptr=unmoved | items-unhighlighted(ab), scroll-into-view(c)',
 		'key-moved/disabled': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		typed:
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:pointer q=- in=box ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:pointer q=- in=box ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 		'typed/no-match': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'typed/disabled': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'item-focused':
@@ -3534,6 +3660,12 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'submenu-pointer-entered/no-item':
 			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
+		'submenu-entered': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
+		'submenu-entered/by-key': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
+		'submenu-left':
+			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box:returning ptr=unmoved | return-focus',
+		'submenu-left/by-key':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer q=- in=box:returning ptr=unmoved | return-focus, items-unhighlighted(ab), scroll-into-view(c)',
 		'popup-unmounted': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'rest-elapsed': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'rest-elapsed/other-item': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
@@ -3542,18 +3674,19 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		closed: 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		hidden: 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		filter:
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:pointer q=- in=box ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:pointer q=- in=box ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'input-rendered': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=new ptr=unmoved | ',
 		'input-removed': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=- ptr=unmoved | ',
 		'input-removed/other': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'input-focus-asked':
 			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box:returning ptr=unmoved | return-focus',
 		'input-key-pressed':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard q=- in=box ptr=unmoved | scroll-into-view(a) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard q=- in=box ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-focus-returned': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'input-focused': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer:ring q=- in=box ptr=unmoved | ',
 		'item-hidden': 'browsing/none items=ab hl=- dir=ltr filter=open:pointer q=- in=box hidden=c ptr=unmoved | ',
-		'auto-highlight-changed': 'browsing/none items=abc hl=a dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
+		'auto-highlight-changed':
+			'browsing/none items=abc hl=a dir=ltr filter=open:pointer q=- in=box ptr=unmoved | items-unhighlighted(bc)',
 		'items-changed':
 			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box pending ptr=unmoved | await-items',
 		'content-mutated': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | read-items',
@@ -3584,7 +3717,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box composed=pp pending ptr=unmoved | await-items, propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard q=- in=box ptr=unmoved | scroll-into-view(c) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard q=- in=box ptr=unmoved | items-unhighlighted(ab), scroll-into-view(c) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard q=- in=box ptr=unmoved |  | key=block:prevent:stop',
 		'input-key-pressed/text':
@@ -3592,7 +3725,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard q=- in=box ptr=unmoved |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard q=- in=box ptr=unmoved | scroll-into-view(c) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard q=- in=box ptr=unmoved | items-unhighlighted(ab), scroll-into-view(c) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard q=- in=box ptr=unmoved |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -3609,16 +3742,16 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box:returning ptr=unmoved | return-focus',
 		'filter/list-pointed': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'filter/item-hovered':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer q=- in=box ptr=unmoved | items-unhighlighted(bc)',
 		'filter/item-hovered/no-hover-highlight':
 			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'filter/items-left': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'filter/clear-pressed':
 			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box:returning ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer q=- in=box ptr=unmoved | items-unhighlighted(bc)',
 		'filter/move-requested':
-			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer q=- in=box ptr=unmoved | scroll-into-view(c)',
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer q=- in=box ptr=unmoved | items-unhighlighted(ab), scroll-into-view(c)',
 	},
 	'browsing/none/open/composing': {
 		'item-registered':
@@ -3650,13 +3783,13 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/unreachable-focus-inside':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | ',
 		'key-moved':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/skip-disabled':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/disabled':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | ',
 		typed:
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 		'typed/no-match':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | ',
 		'typed/disabled':
@@ -3727,6 +3860,14 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | ',
 		'submenu-pointer-entered/no-item':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | ',
+		'submenu-entered':
+			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | ',
+		'submenu-entered/by-key':
+			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | ',
+		'submenu-left':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning draft=にほ ptr=unmoved | return-focus',
+		'submenu-left/by-key':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning draft=にほ ptr=unmoved | return-focus',
 		'popup-unmounted':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | ',
 		'rest-elapsed':
@@ -3800,7 +3941,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp pending ptr=unmoved | await-items, propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | scroll-into-view(b) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved |  | key=activate:prevent',
 		'input-key-pressed/text':
@@ -3808,7 +3949,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | scroll-into-view(a) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -3828,7 +3969,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/list-pointed':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box draft=にほ ptr=unmoved | ',
 		'filter/item-hovered':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box draft=にほ ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box draft=にほ ptr=unmoved | items-unhighlighted(bc)',
 		'filter/item-hovered/no-hover-highlight':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box draft=にほ ptr=unmoved | ',
 		'filter/items-left':
@@ -3836,9 +3977,9 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/clear-pressed':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning draft=にほ ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | items-unhighlighted(bc)',
 		'filter/move-requested':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 	},
 	'browsing/none/open/composed': {
 		'item-registered':
@@ -3870,13 +4011,13 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/unreachable-focus-inside':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | ',
 		'key-moved':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/skip-disabled':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/disabled':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | ',
 		typed:
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 		'typed/no-match':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | ',
 		'typed/disabled':
@@ -3947,6 +4088,14 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | ',
 		'submenu-pointer-entered/no-item':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | ',
+		'submenu-entered':
+			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | ',
+		'submenu-entered/by-key':
+			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | ',
+		'submenu-left':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning composed=pp ptr=unmoved | return-focus',
+		'submenu-left/by-key':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning composed=pp ptr=unmoved | return-focus',
 		'popup-unmounted':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | ',
 		'rest-elapsed':
@@ -4020,7 +4169,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp pending ptr=unmoved | await-items, propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(b) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved |  | key=activate:prevent',
 		'input-key-pressed/text':
@@ -4028,7 +4177,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(a) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -4048,7 +4197,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/list-pointed':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box composed=pp ptr=unmoved | ',
 		'filter/item-hovered':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box composed=pp ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box composed=pp ptr=unmoved | items-unhighlighted(bc)',
 		'filter/item-hovered/no-hover-highlight':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box composed=pp ptr=unmoved | ',
 		'filter/items-left':
@@ -4056,9 +4205,9 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/clear-pressed':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | items-unhighlighted(bc)',
 		'filter/move-requested':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 	},
 	'browsing/none/open/composed/emptied': {
 		'item-registered':
@@ -4090,13 +4239,13 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/unreachable-focus-inside':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | ',
 		'key-moved':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/skip-disabled':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a)',
 		'key-moved/disabled':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | ',
 		typed:
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 		'typed/no-match':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | ',
 		'typed/disabled':
@@ -4167,6 +4316,14 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | ',
 		'submenu-pointer-entered/no-item':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | ',
+		'submenu-entered':
+			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | ',
+		'submenu-entered/by-key':
+			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | ',
+		'submenu-left':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning composed= ptr=unmoved | return-focus',
+		'submenu-left/by-key':
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning composed= ptr=unmoved | return-focus',
 		'popup-unmounted':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | ',
 		'rest-elapsed':
@@ -4240,7 +4397,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp pending ptr=unmoved | await-items, propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(b) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved |  | key=activate:prevent',
 		'input-key-pressed/text':
@@ -4248,7 +4405,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | scroll-into-view(a) | key=navigate:prevent:stop',
+			'browsing/none items=abc hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | items-unhighlighted(bc), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -4268,7 +4425,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/list-pointed':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box composed= ptr=unmoved | ',
 		'filter/item-hovered':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box composed= ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box composed= ptr=unmoved | items-unhighlighted(bc)',
 		'filter/item-hovered/no-hover-highlight':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box composed= ptr=unmoved | ',
 		'filter/items-left':
@@ -4276,9 +4433,9 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/clear-pressed':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
-			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | ',
+			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | items-unhighlighted(bc)',
 		'filter/move-requested':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= ptr=unmoved | items-unhighlighted(ac), scroll-into-view(b)',
 	},
 	'browsing/none/open/hidden-item': {
 		'item-registered':
@@ -4305,13 +4462,13 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'rendered/unreachable-focus-inside':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
 		'key-moved':
-			'browsing/none items=ab hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=ab hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | items-unhighlighted(b), scroll-into-view(a)',
 		'key-moved/skip-disabled':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
 		'key-moved/disabled':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
 		typed:
-			'browsing/none items=ab hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=ab hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | items-unhighlighted(a), scroll-into-view(b)',
 		'typed/no-match':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
 		'typed/disabled':
@@ -4381,6 +4538,14 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
 		'submenu-pointer-entered/no-item':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
+		'submenu-entered':
+			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
+		'submenu-entered/by-key':
+			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
+		'submenu-left':
+			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box:returning hidden=c ptr=unmoved | return-focus',
+		'submenu-left/by-key':
+			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box:returning hidden=c ptr=unmoved | return-focus',
 		'popup-unmounted':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
 		'rest-elapsed': 'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
@@ -4391,7 +4556,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		closed: 'idle items=ab hl=- dir=ltr filter=closed q=- in=box hidden=c | ',
 		hidden: 'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
 		filter:
-			'browsing/none items=ab hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | scroll-into-view(a)',
+			'browsing/none items=ab hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | items-unhighlighted(b), scroll-into-view(a)',
 		'input-rendered':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=new hidden=c ptr=unmoved | ',
 		'input-removed': 'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=- hidden=c ptr=unmoved | ',
@@ -4400,13 +4565,13 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-focus-asked':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box:returning hidden=c ptr=unmoved | return-focus',
 		'input-key-pressed':
-			'browsing/none items=ab hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | scroll-into-view(a) | key=navigate:prevent:stop',
+			'browsing/none items=ab hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | items-unhighlighted(b), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-focus-returned':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
 		'input-focused': 'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
 		'item-hidden': 'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
 		'auto-highlight-changed':
-			'browsing/none items=ab hl=a dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
+			'browsing/none items=ab hl=a dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | items-unhighlighted(b)',
 		'items-changed':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c pending ptr=unmoved | await-items',
 		'content-mutated':
@@ -4448,7 +4613,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/composition-ended':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box composed=pp hidden=c pending ptr=unmoved | await-items, propose-value(pp,input-change)',
 		'input-key-pressed/up':
-			'browsing/none items=ab hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | scroll-into-view(b) | key=navigate:prevent:stop',
+			'browsing/none items=ab hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | items-unhighlighted(a), scroll-into-view(b) | key=navigate:prevent:stop',
 		'input-key-pressed/enter':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved |  | key=block:prevent:stop',
 		'input-key-pressed/text':
@@ -4456,7 +4621,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'input-key-pressed/composing':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved |  | key=ignore',
 		'input-key-pressed/unreachable':
-			'browsing/none items=ab hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | scroll-into-view(a) | key=navigate:prevent:stop',
+			'browsing/none items=ab hl=a hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | items-unhighlighted(b), scroll-into-view(a) | key=navigate:prevent:stop',
 		'input-key-pressed/none-reachable':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved |  | key=navigate:prevent:stop',
 		'filter/input-edited/unchanged':
@@ -4476,7 +4641,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/list-pointed':
 			'browsing/none items=ab hl=- dir=ltr filter=open:pointer:ring q=- in=box hidden=c ptr=unmoved | ',
 		'filter/item-hovered':
-			'browsing/none items=ab hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box hidden=c ptr=unmoved | ',
+			'browsing/none items=ab hl=a hr=pointer dir=ltr filter=open:pointer:ring q=- in=box hidden=c ptr=unmoved | items-unhighlighted(b)',
 		'filter/item-hovered/no-hover-highlight':
 			'browsing/none items=ab hl=- dir=ltr filter=open:pointer:ring q=- in=box hidden=c ptr=unmoved | ',
 		'filter/items-left':
@@ -4484,9 +4649,9 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/clear-pressed':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box:returning hidden=c ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
-			'browsing/none items=ab hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
+			'browsing/none items=ab hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | items-unhighlighted(b)',
 		'filter/move-requested':
-			'browsing/none items=ab hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | scroll-into-view(b)',
+			'browsing/none items=ab hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | items-unhighlighted(a), scroll-into-view(b)',
 	},
 	destroyed: {
 		'item-registered': 'destroyed | ',
@@ -4542,6 +4707,10 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'submenu-pointer-entered': 'destroyed | ',
 		'submenu-pointer-entered/other-item': 'destroyed | ',
 		'submenu-pointer-entered/no-item': 'destroyed | ',
+		'submenu-entered': 'destroyed | ',
+		'submenu-entered/by-key': 'destroyed | ',
+		'submenu-left': 'destroyed | ',
+		'submenu-left/by-key': 'destroyed | ',
 		'popup-unmounted': 'destroyed | ',
 		'rest-elapsed': 'destroyed | ',
 		'rest-elapsed/other-item': 'destroyed | ',

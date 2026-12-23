@@ -116,6 +116,11 @@ function filterEdited<Item, Input>(
 	}
 }
 
+function focusReturned<Item, Input>(focus: BrnMenuVirtualFocus<Item, Input>): BrnMenuVirtualStep<Item, Input> {
+	if (focus.input === null) return { focus, commands: [] };
+	return { focus: { ...focus, inputFocus: 'returning' }, commands: [{ type: 'return-focus' }] };
+}
+
 /** What an event does to the input of a filterable menu, its draft, and the reading of the items. */
 export function brnMenuInputStepped<Item, Input>(
 	focus: BrnMenuVirtualFocus<Item, Input>,
@@ -136,8 +141,10 @@ export function brnMenuInputStepped<Item, Input>(
 			return { focus: compositionForgotten(focus), commands: [] };
 		}
 		case 'input-focus-asked': {
-			if (focus.input === null) return { focus, commands: [] };
-			return { focus: { ...focus, inputFocus: 'returning' }, commands: [{ type: 'return-focus' }] };
+			return focusReturned(focus);
+		}
+		case 'submenu-left': {
+			return focus.filter.kind === 'open' ? focusReturned(focus) : { focus, commands: [] };
 		}
 		case 'input-focus-returned': {
 			return { focus: { ...focus, inputFocus: 'settled' }, commands: [] };
@@ -181,6 +188,7 @@ export function brnMenuInputStepped<Item, Input>(
 		case 'popup-pointer-moved':
 		case 'popup-pointer-left':
 		case 'submenu-pointer-entered':
+		case 'submenu-entered':
 		case 'popup-unmounted':
 		case 'rest-elapsed':
 		case 'idle-elapsed':

@@ -1,10 +1,12 @@
 import type { BrnPressInput } from '@spartan-ng/brain/core';
 import { type BrnFilterState, type BrnHighlightReason, brnFilterInputValue } from '@spartan-ng/brain/core/pure';
+import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
 import { brnMenuHighlightReason } from './brn-menu-highlight';
 import {
 	type BrnMenuEvent,
 	type BrnMenuOpenedBy,
 	type BrnMenuState,
+	type BrnMenuSubmenuReason,
 	brnMenuHighlightReasonOf,
 	brnMenuHighlighted,
 } from './brn-menu-model';
@@ -48,6 +50,16 @@ export function brnMenuReportedReason<Item, Input>(
 ): BrnHighlightReason {
 	if (state.kind === 'destroyed' || state.focus.kind === 'roving') return brnMenuHighlightReasonOf(state);
 	return brnMenuHighlighted(state) === null ? brnMenuHighlightReason(null, event) : brnMenuHighlightReasonOf(state);
+}
+
+/** Why the focus came back from a submenu: a key closed it, or something else did. */
+export function brnMenuReturnReason(closed: BrnPopoverChangeReason | null): BrnMenuSubmenuReason {
+	return closed === 'list-navigation' || closed === 'escape-key' ? 'keyboard' : 'none';
+}
+
+/** Whether a submenu closed because another item was highlighted, or its own was filtered out. */
+export function brnMenuClosedByHighlight(reason: BrnPopoverChangeReason): boolean {
+	return reason === 'none' || reason === 'trigger-hover' || reason === 'sibling-open';
 }
 
 export function brnMenuOpenedBy(input: BrnPressInput | null): BrnMenuOpenedBy {

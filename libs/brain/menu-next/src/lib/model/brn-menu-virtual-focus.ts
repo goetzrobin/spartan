@@ -18,10 +18,12 @@ import type {
 	BrnMenuContext,
 	BrnMenuEvent,
 	BrnMenuFocusAsk,
+	BrnMenuState,
 	BrnMenuStep,
 	BrnMenuStepCommand,
 	BrnMenuStepped,
 } from './brn-menu-model';
+import { brnMenuUnhighlighted } from './brn-menu-motion';
 import { brnMenuInputStepped } from './brn-menu-virtual-input';
 
 export function brnMenuFilterContext(direction: BrnTextDirection, context: BrnMenuContext): BrnFilterContext {
@@ -110,6 +112,13 @@ function filterEventOf<Item, Input>(
 		case 'auto-highlight-changed': {
 			return firstSought(focus, context);
 		}
+		case 'submenu-entered': {
+			return { type: 'highlight-requested', key: null, reason: event.reason };
+		}
+		case 'submenu-left': {
+			const { item, reason } = event;
+			return reason === 'keyboard' ? { type: 'highlight-requested', key: item, reason } : null;
+		}
 		case 'item-hidden':
 		case 'item-unregistered': {
 			return { type: 'item-removed', key: event.item };
@@ -174,12 +183,24 @@ function menuCommandOf<Item>(
 		case 'focus-input': {
 			return input === 'present' ? [{ type: 'return-focus' }] : [];
 		}
-		case 'report-highlight':
-		case 'activate-item':
 		case 'release-item': {
+			return [{ type: 'items-unhighlighted', items: [command.key], cause: 'moved-away' }];
+		}
+		case 'report-highlight':
+		case 'activate-item': {
 			return [];
 		}
 	}
+}
+
+function othersUnhighlighted<Item, Input>(
+	before: BrnMenuVirtualFocus<Item, Input>,
+	after: BrnFilterState<Item>,
+	state: BrnMenuState<Item, Input>,
+): readonly BrnMenuStepCommand<Item>[] {
+	const item = brnFilterHighlighted(after);
+	if (item === null || item === brnFilterHighlighted(before.filter) || state.kind === 'destroyed') return [];
+	return brnMenuUnhighlighted(state, item);
 }
 
 export function brnMenuVirtualStepped<Item, Input>(
@@ -200,6 +221,7 @@ export function brnMenuVirtualStepped<Item, Input>(
 		...input.commands,
 		...returns,
 		...step.commands,
+		...othersUnhighlighted(before, filtered.state, step.state),
 		...asked.filter((command) => command.type !== 'return-focus'),
 	];
 	const focus: BrnMenuVirtualFocus<Item, Input> = {

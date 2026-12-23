@@ -64,6 +64,7 @@ export class BrnMenuInput implements OnDestroy {
 		focus: () => {
 			this._element.focus({ preventScroll: true });
 		},
+		focused: () => this._element.matches(':focus'),
 		press: (event) => {
 			this.onKeyDown(event);
 		},
@@ -116,6 +117,7 @@ export class BrnMenuInput implements OnDestroy {
 		);
 		if (key.preventDefault) event.preventDefault();
 		if (key.stopPropagation) event.stopPropagation();
+		if (key.action === 'submenu') this._menu.highlighted()?.relay(event);
 		if (key.action === 'activate') this._menu.highlighted()?.press(event);
 		if (key.action === 'close') this._popover.send({ type: 'popup-tab', backward: true });
 	}

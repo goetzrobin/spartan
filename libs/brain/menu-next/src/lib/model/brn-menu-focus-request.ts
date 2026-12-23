@@ -40,6 +40,8 @@ function requestAfter<Item, Input>(
 		case 'pointer-moved':
 		case 'popup-pointer-moved':
 		case 'submenu-pointer-entered':
+		case 'submenu-entered':
+		case 'submenu-left':
 		case 'rest-elapsed':
 		case 'idle-elapsed':
 		case 'popup-unmounted':

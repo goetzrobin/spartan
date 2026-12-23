@@ -1,4 +1,4 @@
-import { brnMenuFocusHighlighted, brnMenuFocusItems } from './brn-menu-focus-state';
+import { brnMenuFocusHighlighted } from './brn-menu-focus-state';
 import {
 	type BrnMenuRest,
 	brnMenuGraceEnded,
@@ -19,7 +19,6 @@ import {
 	type BrnMenuFocusAsk,
 	type BrnMenuGrace,
 	type BrnMenuLive,
-	type BrnMenuStepCommand,
 	type BrnMenuStepped,
 } from './brn-menu-model';
 import {
@@ -28,7 +27,7 @@ import {
 	brnMenuMovedFocus,
 	brnMenuPointed,
 	brnMenuPointerGone,
-	brnMenuUnhighlightCause,
+	brnMenuUnhighlighted,
 	brnMenuUnregistered,
 	brnMenuGraced as graced,
 } from './brn-menu-motion';
@@ -64,17 +63,11 @@ function registered<Item, Input>(state: BrnMenuLive<Item, Input>, item: Item): B
 	}
 }
 
-function unhighlighted<Item, Input>(state: BrnMenuLive<Item, Input>, item: Item): readonly BrnMenuStepCommand<Item>[] {
-	const items = brnMenuFocusItems(state.focus).filter((other) => other !== item);
-	if (items.length === 0) return [];
-	return [{ type: 'items-unhighlighted', items, cause: brnMenuUnhighlightCause(state, item) }];
-}
-
 function focused<Item, Input>(state: BrnMenuLive<Item, Input>, item: Item): BrnMenuStepped<Item, Input> {
 	const focus = state.focus;
 	switch (focus.kind) {
 		case 'virtual': {
-			return stepOf(state, unhighlighted(state, item));
+			return stepOf(state, brnMenuUnhighlighted(state, item));
 		}
 		case 'roving': {
 			const answered = { ...focus, focusing: null };
@@ -84,7 +77,7 @@ function focused<Item, Input>(state: BrnMenuLive<Item, Input>, item: Item): BrnM
 			if (focus.highlightedBy === 'move' && focus.highlighted === item) return stepOf({ ...state, focus: answered });
 			return stepOf(
 				{ ...state, focus: { ...answered, highlighted: item, highlightedBy: 'move' } },
-				unhighlighted(state, item),
+				brnMenuUnhighlighted(state, item),
 			);
 		}
 	}
@@ -229,6 +222,8 @@ export function brnMenuStepped<Item, Input>(
 		case 'idle-elapsed': {
 			return timed(state, brnMenuGraceIdled);
 		}
+		case 'submenu-entered':
+		case 'submenu-left':
 		case 'opened':
 		case 'hidden':
 		case 'filter':

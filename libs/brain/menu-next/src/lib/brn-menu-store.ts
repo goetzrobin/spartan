@@ -36,6 +36,7 @@ import {
 	type BrnMenuListRef,
 	type BrnMenuOptions,
 } from './brn-menu-store-types';
+import { brnSubmenuAnnounced } from './brn-submenu-announced';
 import {
 	brnMenuFilterStateOf,
 	brnMenuHiddenItems,
@@ -62,14 +63,12 @@ import {
 	brnMenuIsTyping,
 	brnMenuItems,
 } from './model/brn-menu-model';
-import type { BrnMenuItemFocusability, BrnMenuOrientation } from './model/brn-menu-navigation';
+import type { BrnMenuOrientation } from './model/brn-menu-navigation';
 import { nextBrnMenuState } from './model/brn-menu-update';
 
 export const BRN_SAFE_POLYGON_REST_MS = brnMs(100);
 export const BRN_SAFE_POLYGON_IDLE_MS = brnMs(150);
 export const BRN_SAFE_POLYGON_ROW_REACH = brnPx(8);
-
-export type { BrnMenuItemFocusability };
 
 export {
 	BRN_MENU_HIGHLIGHT_REPORTER,
@@ -197,6 +196,7 @@ export class BrnMenuStore {
 			this.send({ type: 'destroyed' });
 			return;
 		}
+		brnSubmenuAnnounced(this, announcement);
 		switch (announcement.type) {
 			case 'announce-opened': {
 				this._opened(announcement.by === 'hover' ? 'mouse' : untracked(this._openInput));

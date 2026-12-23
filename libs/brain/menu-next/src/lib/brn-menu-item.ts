@@ -2,7 +2,6 @@ import {
 	Directive,
 	ElementRef,
 	HostAttributeToken,
-	InjectionToken,
 	type OnChanges,
 	type OnDestroy,
 	type OnInit,
@@ -14,47 +13,18 @@ import {
 	output,
 	untracked,
 } from '@angular/core';
-import {
-	type BrnUnhighlightCause,
-	brnBooleanOrTrue,
-	brnOptionalBoolean,
-	brnPointerTypeOf,
-} from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue, brnOptionalBoolean, brnPointerTypeOf } from '@spartan-ng/brain/core';
 import { BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { brnMenuFilterEntryOf } from './brn-menu-filter-items';
 import { BrnMenuGroup } from './brn-menu-group';
 import { brnMenuControlIn, brnMenuSpokenText } from './brn-menu-item-dom';
+import { BRN_MENU_ITEM_KIND, BRN_MENU_ITEM_LIST, BRN_MENU_PLAIN_ITEM } from './brn-menu-item-kind';
 import { BrnMenuItemShortcut } from './brn-menu-item-shortcut';
-import { type BrnMenuItemFocusability, type BrnMenuItemRef, BrnMenuStore } from './brn-menu-store';
+import { type BrnMenuItemRef, BrnMenuStore } from './brn-menu-store';
+import { brnMenuReturnReason } from './model/brn-menu-derived';
 import { type BrnMenuFocusedControl, brnMenuTextEntryFocused } from './model/brn-menu-hover';
-import { brnMenuReachable } from './model/brn-menu-navigation';
+import { type BrnMenuItemFocusability, brnMenuReachable } from './model/brn-menu-navigation';
 import { brnMenuMergeTokens } from './model/brn-menu-tokens';
-
-export const BRN_MENU_ITEM_LIST = new InjectionToken<BrnMenuStore>('BrnMenuItemList');
-
-export type BrnMenuItemRole = 'menuitem' | 'menuitemcheckbox' | 'menuitemradio';
-
-export interface BrnMenuItemKind {
-	readonly role: BrnMenuItemRole;
-	readonly closesByDefault: boolean;
-	readonly submenu: BrnMenuStore | null;
-	groupDisabled(): boolean;
-	rested(): void;
-	unhighlighted(cause: BrnUnhighlightCause): void;
-	abandoned(): void;
-}
-
-export const BRN_MENU_ITEM_KIND = new InjectionToken<BrnMenuItemKind>('BrnMenuItemKind');
-
-export const BRN_MENU_PLAIN_ITEM: BrnMenuItemKind = {
-	role: 'menuitem',
-	closesByDefault: true,
-	submenu: null,
-	groupDisabled: () => false,
-	rested: () => undefined,
-	unhighlighted: () => undefined,
-	abandoned: () => undefined,
-};
 
 export type BrnMenuChangeReason = 'item-press';
 
@@ -128,6 +98,9 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 		press: (cause) => {
 			this._press(cause);
 		},
+		relay: (cause) => {
+			this.element.dispatchEvent(new KeyboardEvent(cause.type, cause));
+		},
 		focusability: () => this._focusability(),
 		label: () => this.label() ?? brnMenuSpokenText(this.element),
 		submenu: () => this._kind.submenu,
@@ -192,6 +165,10 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 
 	protected onFocusIn(event: FocusEvent): void {
 		this.menu.send({ type: 'item-focused', item: this.ref }, event);
+		const popover = this._kind.submenu?.popover;
+		const from = event.relatedTarget;
+		if (popover === undefined || !(from instanceof Node) || popover.parts.content()?.contains(from) !== true) return;
+		this.menu.send({ type: 'submenu-left', item: this.ref, reason: brnMenuReturnReason(popover.api.reason()) }, event);
 	}
 
 	protected onFocusOut(event: FocusEvent): void {

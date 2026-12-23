@@ -100,6 +100,10 @@ function submenuKeys(orientation: BrnMenuOrientation, rtl: boolean): { open: str
 	return rtl ? { open: 'ArrowLeft', close: 'ArrowRight' } : { open: 'ArrowRight', close: 'ArrowLeft' };
 }
 
+export function brnMenuCloses(key: string, orientation: BrnMenuOrientation, rtl: boolean): boolean {
+	return key === submenuKeys(orientation, rtl).close;
+}
+
 function inlineKeys(rtl: boolean): { next: string; previous: string } {
 	return rtl ? { next: 'ArrowLeft', previous: 'ArrowRight' } : { next: 'ArrowRight', previous: 'ArrowLeft' };
 }

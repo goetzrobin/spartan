@@ -10,6 +10,7 @@ import {
 	input,
 	isDevMode,
 } from '@angular/core';
+import { brnFocusStaysInside } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_PORTAL_OWNER,
 	type BrnInitialFocus,
@@ -27,7 +28,7 @@ import { brnMenuComposing, brnMenuControlIn } from './brn-menu-item-dom';
 import { injectBrnMenuLabelledBy } from './brn-menu-label';
 import { BRN_MENU_KEY_RELAY, BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
 import { brnMenuTextEntryFocused } from './model/brn-menu-hover';
-import { brnMenuKeyAction } from './model/brn-menu-navigation';
+import { brnMenuCloses, brnMenuKeyAction } from './model/brn-menu-navigation';
 import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 
 const BRN_MENU_FILTER_WITHOUT_INPUT =
@@ -51,6 +52,7 @@ const BRN_MENU_FILTER_WITHOUT_INPUT =
 		'[attr.data-nested]': '_menu.parent === null ? null : ""',
 		'[attr.data-instant]': '_instant()',
 		'(keydown)': 'onKeyDown($event)',
+		'(focusin)': 'onFocusIn($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointermove)': 'onPointerMove($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
@@ -122,6 +124,13 @@ export class BrnMenuPopup implements OnDestroy {
 		this._menu.send({ type: 'popup-unmounted' });
 	}
 
+	protected onFocusIn(event: FocusEvent): void {
+		const parent = this._menu.parent;
+		if (parent === null || this._menu.filter !== null || brnFocusStaysInside(this._element, event)) return;
+		const item = parent.itemOpening(this._menu);
+		if (item !== null) parent.send({ type: 'submenu-entered', item, reason: 'none' }, event);
+	}
+
 	protected onPointerEnter(event: PointerEvent): void {
 		if (event.pointerType === 'touch') return;
 		const parent = this._menu.parent;
@@ -156,6 +165,11 @@ export class BrnMenuPopup implements OnDestroy {
 			return;
 		}
 		if (this._menu.disabled()) return;
+		if (this._returnsToInput(event)) {
+			event.stopPropagation();
+			this._menu.send({ type: 'input-focus-asked' }, event);
+			return;
+		}
 		const action = brnMenuKeyAction(event.key, false, {
 			orientation: this._menu.orientation(),
 			parentOrientation: this._menu.parent?.orientation() ?? null,
@@ -171,6 +185,13 @@ export class BrnMenuPopup implements OnDestroy {
 		else if (action !== 'open-submenu') {
 			this._menu.send({ type: 'key-moved', move: action, entries: this._menu.entries() }, event);
 		}
+	}
+
+	private _returnsToInput(event: KeyboardEvent): boolean {
+		const input = this._menu.input();
+		if (input === null || input.focused()) return false;
+		if (brnMenuTextEntryFocused(brnMenuControlIn(this._element, event.target))) return false;
+		return brnMenuCloses(event.key, this._menu.orientation(), this._menu.direction() === 'rtl');
 	}
 
 	private _type(event: KeyboardEvent): boolean {
