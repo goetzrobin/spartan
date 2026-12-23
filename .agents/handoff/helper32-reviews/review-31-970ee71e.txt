@@ -1,0 +1,128 @@
+explicit-state: fail
+
+The verdict comes from two findings:
+- **B1** (new): popup and its trigger part after `ownerRenamed()`. Confirmed, very unlikely in a real app. The faulty logic is older than the two commits of this unit.
+- **A1** (rest of the old A1): one extra signal change that a user does not see.
+
+The hold logic itself is sound. In about 2 million enumerated and 6 million random changes or updates, no id had two holders and no trigger waited forever.
+
+**Reviewed:** `43209fc71` and `970ee71e5`, compared with main `a7ea5c2da`. Everything was read with `git show`. Files are in `libs/brain/popover-next/src/lib/`; "triggers.ts" is `brn-popover-registered-triggers.ts`, "handle.ts" is `brn-popover-handle.ts`.
+
+**"Ran" means:** a copy of the pure functions in triggers.ts, driven by a small stand-in I wrote for the handle, the popover states and main's map. It ran outside the checkout. The real `BrnPopoverHandle` was only read.
+
+**Names:** H holds id `t`, W is the trigger the owner gives `t`.
+
+## Findings
+
+### B1. The popup loses its trigger when that trigger names itself after the owner's rename in the same update
+handle.ts:163-168, 211-212, 240-252. Checklist 2 and 6. Should fix. Ran, and read the full path. No test.
+
+The popup is open from A (`a`). All ids are unique before and after, and there is one call.
+
+1. The owner renames A to `d`. No batch is running, so nothing records that A was `a`. The popover hears `trigger-renamed` a→d.
+2. A takes `a` again as its own id. The batch now starts with `{d: A}`, one step too late.
+3. Another trigger B renames itself or is removed.
+4. In `_reportRenames`, `active` is `d`, `to` is `a`, nobody holds `d` and there are 2 changes. It sends `trigger-recycled, kept: false`.
+
+- **Result:** the popup is open without a trigger and without an anchor. Select's helm content has `data-anchor-hidden:invisible`, so the open popup should disappear.
+- **Main:** the batch starts with `{a: A}` and A ends at `a`, so `to === active` and nothing happens.
+
+Two variants have the same cause:
+
+| Variant | New | Main |
+|---|---|---|
+| Owner gives A `d`, A takes `e` (or `a`) itself, a new trigger N registers as `d` | Popup jumps to N (`kept: true`) | Popup follows A |
+| Popup is closing, owner gives A `d`, A takes `a` again, no other change | Closing popup stays at `d` and has no anchor during its exit | It keeps A |
+
+- **Reachable in select:** yes. The root's `ngOnChanges` runs first, then the trigger's `ngOnChanges` for its `id`. An app must change the root id and give the trigger an explicit id in one update. Variant 1 also needs a new trigger without an id of its own.
+- **Reachable in combobox:** not by this route today. `BrnComboboxTrigger` does not react to a changed `id` input.
+- **Likelihood:** very low, because the popup must also be open or closing.
+- **Fix:** record the id each trigger had at the start of the update, and let the popup's own trigger be followed if it ends where main would leave it. Add tests for all three.
+- **Age:** by reading, the parent `e5f4a183b` has the same logic.
+
+### A1. Removing a trigger that had lost its id still writes the signal
+handle.ts:255-258, triggers.ts:126-127. Note. Read only.
+
+- **Path:** `_unregister` → `brnWithoutTrigger` → `filter` gives a new array → `_triggers` is a new `Map`, although the holders are the same. Then line 258 returns.
+- **Main:** returns first and writes nothing.
+- **Effect:** everything that reads `triggers()` recomputes. An open popup's positioning effect stops and restarts. No event, order or holder differs.
+- **Likelihood:** low. Two triggers must have shared an id. Usually another change in the same update hides it.
+- **Fix:** give the `_triggers` computed an `equal` that compares entries in order.
+
+### C findings
+
+| # | Limit | Worse than main? | Likelihood | Confirmed | Test |
+|---|---|---|---|---|---|
+| C1 | The owner gives two triggers the **same** id in one call. The one that held an id wins, not the last (triggers.ts:99-100). If the winner then leaves, the other stays `lost`, although nobody else has the id. | Yes, main finds it | See below | Ran | Only the rank (`registered-triggers.spec.ts:112`), not the loss |
+| C2 | After H's own rename and until the microtask, nobody holds `t`, so `handle.open('t')` throws. | Yes | Very low; select and combobox expose no handle | Read, ran | Yes, marked |
+| C3 | Of several that wait, the last in the list gets the id, not the one named last (triggers.ts:116-122). | Yes | Very rare, three triggers with one id | Ran | Not as a limit |
+| C4 | W still waits after the popup closed. A press on W opens the popup at H, and removing H closes it under "close". | Yes | Rare, ids shared across updates | Read | Yes, marked |
+| C5 | `trigger-replaced` drops a pending hover on W, and an unanswered controlled request to open at `t` (`model/brn-popover-closed.ts:203-207`). | Yes | Very rare | Read | Hover only |
+| C6 | H is removed before the call that gives W `t`. The popup sits at W without being its own. | No | Low | Read | Yes |
+| C7 | A trigger's `ownerRenamed()` throws in the loop (handle.ts:155). Triggers before it have new ids, `brnHoldersAfterOwner` never runs and no event is sent. The popup stays at an old id nobody holds. If the new id belonged to a later trigger, two entries say `holds`. | Yes. Main reports the rename in its microtask, and the popup follows | Very rare | Read | Yes, **not** marked |
+
+**C1 in select:** two triggers without their own `id` share the control id. After a root rename the one that held it keeps it. If the page order is [D, B], main gives it to B. When D is removed later, main still finds B and the new code does not.
+- This needs duplicate ids before the update, so it is C.
+- With unique ids before and after, it needs a trigger's own rename *before* the call. Select cannot do that in one change detection pass, because the root's hook runs first. Two passes without a microtask between them could.
+
+**Intended difference, not a finding:** with rule "close", removing H closes the popup, where main keeps it at W. Select and combobox do not expose that rule.
+
+## Questions
+
+**1. Is `hold` state outside the model?** Yes.
+- `waits` and `lost` record what happened earlier. They cannot be computed from the ids, and they decide who is found and whether the popover hears `trigger-replaced` or `trigger-removed`. They live in a writable signal of the handle.
+- It is explicit and changed by pure functions, and main also kept the holder in a signal there. So it is not hidden, but it is outside a model.
+- The right form is a small registry model in a `brnProgram`, with events `registered`, `renamed`, `owner-renamed`, `removed` and `update-ended`. The batch (`_beforeRenames`, `_renames`, `_removals`) belongs in it too; B1 comes from the batch and the owner's rename being kept apart. This is for the owner to decide. I would not block on it alone.
+
+**2. Findings of review 30**
+
+| Finding | Status |
+|---|---|
+| B1 | Fixed. Tests at `trigger-hold.spec.ts:160,170`; also ran |
+| A1 | Fixed for the end of an update, with tests. The removal of a `lost` trigger is open (A1 above) |
+| C1 | The later-call half is fixed. The rest is pinned (C4 above) |
+| C2 | Pinned, marked worse than main |
+| C3 | Open. A unit test shows the order, but it is not listed as a limit |
+| C4 | Pinned, marked |
+| C5 | Hover pinned and marked. The controlled request is open |
+| C6 | Pinned; same as main |
+| C7 | Open without a named test; same as main, so harmless |
+
+**3. `brnHoldersAfterOwner`.** It matches the rule and the table, except for C1 and C3.
+- **Two holders of one id:** none found. The one way I see is the thrown error in C7.
+- **Waiting forever:** none found, also when the popup closes, moves or is pressed in between.
+- **`lost` with a sole id where main finds it:** yes, only after the owner gave two triggers the same id (C1).
+- **One nuance:** if the popup is elsewhere, a second call gives W the id at once although H has not left (table row "the owner changes nothing, popup elsewhere"). That is closer to main than your rule text.
+- **Gap in the table:** it always uses `remembered: null`. One separate case covers `lost`; `waits` with a remembered id is covered only by the hold spec.
+
+**4. Without `ownerRenamed()`:** events, their order and the list are the same as main. I found no difference in any sequence I ran. `waits` can only come from `brnHoldersAfterOwner`, so `trigger-replaced` is never sent. The only signal difference in the handle is A1.
+
+**5. Limits spec.** By reading, each test shows what its title says. I did not verify the multi-line trigger and the enter animation in depth.
+- **Marked worse than main, correctly:** the id not found before the end of the pass, waiting on after the close, the dropped hover, and `triggerRenamed` close.
+- **Should be marked but is not:** "an error of a trigger" (C7).
+- **Different from main, title does not say so:** "a trigger that takes the new id by itself in the pass gets the popup". Main lets the popup go; here it jumps to the other trigger.
+- **Limits without a test:** B1 with both variants, the loss in C1, C3 as a limit, and the controlled request in C5.
+
+**6. Comments that are not fully true**
+- triggers.ts:9, "At most one trigger holds an id": not after an error in the loop (C7).
+- triggers.ts:68, "The trigger of the open popup": also of a closing one, and also a trigger that only holds the id a popup without a trigger remembers.
+- triggers.ts:80-81, "One waits if ...": leaves out the third case, a trigger that already waited while the popup's trigger keeps the id (line 109).
+- handle.ts:137-138, "a rename does not move it to that trigger": not when the new id equals the old one. The limits spec pins that case (C6).
+- The commit message of `43209fc71`, "waits only while the trigger of the open popup keeps the id": it also waits while closing and after the close.
+- The other comments I checked in triggers.ts, handle.ts and `model/brn-popover-moves.ts` are true.
+
+## Checklist
+1. **State outside the model:** `hold` (triggers.ts:10, handle.ts:56). `_renames`, `_beforeRenames` and `_removals` were on main.
+2. **Re-derived modes:** `alone` (handle.ts:219) and `changes === 1` (handle.ts:248) work out "one rename" or "a reused list" from two counters. The missing fact is the id at the start of the update (B1).
+3. **Untrue events:** `trigger-replaced` is true; it is sent only at handle.ts:260. In B1, `trigger-recycled` describes a reused list where the trigger only renamed itself.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found in the changed switches. `hold` now has a table in the spec, but no event type.
+6. **Coordination outside a model:** who holds an id is decided in the handle, as on main.
+7. **Ratchet:** no change in `tools/`. One expectation changed (`brn-popover-owner-rename-batch.spec.ts:442`, null to `t`) and it now matches main.
+
+## Not checked
+- No repo tests, type check, lint, ratchet or browser run.
+- That the popup really disappears in B1: taken from the code and the helm class, not seen on screen.
+- The new rows in the popover's transition table. I relied on review 30 for those.
+- Changes from before this unit in the tooltip, hover card and navigation menu triggers, beyond a quick read.
+- Real select or combobox behaviour, since nothing calls `ownerRenamed()` yet.

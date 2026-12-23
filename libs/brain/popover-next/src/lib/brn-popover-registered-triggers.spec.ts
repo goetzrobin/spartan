@@ -109,12 +109,12 @@ describe('who holds an id after a rename by the owner', () => {
 			held: { one: 'holds', two: 'lost' },
 		},
 		{
-			name: 'of two that share an id and both get the new one, the holder keeps it',
+			name: 'of two that share an id and both get the new one, the holder keeps it and the other one waits',
 			before: [entry('one', a, 'holds'), entry('two', a, 'lost')],
 			after: [b, b],
 			open: undefined,
 			remembered: null,
-			held: { one: 'holds', two: 'lost' },
+			held: { one: 'holds', two: 'waits' },
 		},
 		{
 			name: 'one that had lost its id holds it when the holder gets another one',
@@ -201,7 +201,7 @@ describe('what every change makes of the hold of a trigger', () => {
 		},
 		'the owner changes nothing, popup elsewhere': {
 			holds: 'holds',
-			waits: 'holds',
+			waits: 'waits',
 			'waits, id free': 'waits',
 			lost: 'lost',
 		},

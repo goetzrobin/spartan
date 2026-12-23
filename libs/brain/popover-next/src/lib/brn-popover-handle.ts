@@ -5,6 +5,7 @@ import {
 	type BrnRegisteredTrigger,
 	brnHoldersAfterOwner,
 	brnRenamedKeys,
+	brnSameHolders,
 	brnTriggerHolders,
 	brnWithFreeIds,
 	brnWithOwnerId,
@@ -12,6 +13,7 @@ import {
 	brnWithTrigger,
 	brnWithoutTrigger,
 } from './brn-popover-registered-triggers';
+import { type BrnRenameBatch, brnRenameReport } from './brn-popover-rename-batch';
 import { brnPopoverActiveTrigger, brnPopoverAnchorTrigger } from './model/brn-popover-derived';
 import {
 	type BrnPopoverEvent,
@@ -51,13 +53,15 @@ interface BrnLoosePayloads<Payload> {
 	readonly program: { readonly target: BrnHandleTarget; readonly payload: Payload } | null;
 }
 
+type BrnHandleTriggers<Payload> = ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>>;
+
 export class BrnPopoverHandle<Payload = unknown> {
 	/** Every registered trigger, also one whose id another trigger took. */
 	private readonly _registered = signal<readonly BrnRegisteredTrigger<BrnHandleTrigger<Payload>>[]>([]);
-	private readonly _triggers = computed(() => brnTriggerHolders(this._registered()));
+	private readonly _triggers = computed(() => brnTriggerHolders(this._registered()), { equal: brnSameHolders });
 	private readonly _attached = signal<readonly BrnHandleTarget[]>([]);
 	private readonly _renames = new Map<BrnHandleTrigger<Payload>, BrnTriggerId>();
-	private _beforeRenames: ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>> | null = null;
+	private _batch: BrnRenameBatch<BrnHandleTrigger<Payload>> | null = null;
 	private _removals = 0;
 	private readonly _loose = signal<BrnLoosePayloads<Payload>>({ removed: null, program: null });
 
@@ -132,10 +136,10 @@ export class BrnPopoverHandle<Payload = unknown> {
 	 * throws, no id has changed, and the next call has to start from the same old ids.
 	 *
 	 * If two triggers have one id after the call, the trigger of the open or closing popup holds it, else
-	 * one whose id changed. One that got the id of the popup's trigger waits until that one leaves it.
+	 * one whose id changed. Another one whose id changed waits until that one leaves it.
 	 *
 	 * If the trigger of an open popup is gone, the popup keeps the old id when a trigger has the new one,
-	 * so a rename does not move it to that trigger.
+	 * so a new id does not move it to that trigger.
 	 *
 	 * The id that the trigger of the popup takes in this call wins over `newId`. If that trigger changed
 	 * its own id and has not registered it yet, the change counts as the owner's.
@@ -147,8 +151,8 @@ export class BrnPopoverHandle<Payload = unknown> {
 		const known = target === null ? null : brnPopoverAnchorTrigger(target.api.state());
 		const expected = known === null ? null : newId(known);
 		const open = known === null ? undefined : holdersBefore.get(known);
-		const pending = known === null ? undefined : this._beforeRenames?.get(known);
-		const batch = this._beforeRenames === null ? null : brnRenamedKeys(this._beforeRenames, newId);
+		const pending = known === null ? undefined : (this._batch?.known ?? holdersBefore).get(known);
+		const renamedKeys = brnRenamedKeys(this._batch?.known ?? holdersBefore, newId);
 		const removed = this._loose().removed;
 		const loose = removed === null ? null : { ...removed, id: newId(removed.id) };
 
@@ -160,16 +164,19 @@ export class BrnPopoverHandle<Payload = unknown> {
 		if (!inUse || removed?.id !== known) {
 			this._loose.update((now) => (now.removed === removed ? { ...now, removed: loose } : now));
 		}
-		if (batch !== null) {
-			this._beforeRenames = to === null || pending === undefined ? batch : new Map(batch).set(to, pending);
-		}
+		this._startBatch(holdersBefore);
+		const atStart = this._batch?.atStart ?? holdersBefore;
+		this._batch = {
+			atStart,
+			known: to === null || pending === undefined ? renamedKeys : new Map(renamedKeys).set(to, pending),
+		};
 		if (known !== null && to !== null && to !== known) {
 			target?.send({ type: 'trigger-renamed', from: known, to }, null);
 		}
 		this._tellNewHolders(holdersBefore);
 	}
 
-	private _tellNewHolders(before: ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>>): void {
+	private _tellNewHolders(before: BrnHandleTriggers<Payload>): void {
 		for (const [id, trigger] of this._triggers()) {
 			if (before.get(id) !== trigger) this.target()?.send({ type: 'trigger-mounted', trigger: id }, null);
 		}
@@ -212,9 +219,9 @@ export class BrnPopoverHandle<Payload = unknown> {
 		this._renames.set(trigger, to);
 	}
 
-	private _startBatch(before: ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>>): void {
-		if (this._beforeRenames !== null) return;
-		this._beforeRenames = before;
+	private _startBatch(before: BrnHandleTriggers<Payload>): void {
+		if (this._batch !== null) return;
+		this._batch = { known: before, atStart: before };
 		queueMicrotask(() => {
 			const alone = this._renames.size + this._removals === 1;
 			if (!alone) this._giveFreeIds();
@@ -230,26 +237,24 @@ export class BrnPopoverHandle<Payload = unknown> {
 		this._tellNewHolders(before);
 	}
 
-	/**
-	 * One element changing its own id is a rename. Many changing at once is a list reusing elements:
-	 * the popup then stays with its row's id, wherever that id is now.
-	 */
 	private _reportRenames(): void {
-		const active = this._active();
-		const entry = active === null ? undefined : this._beforeRenames?.get(active);
-		const to = entry === undefined ? undefined : this._renames.get(entry);
-		const changes = this._renames.size + this._removals;
-		this._beforeRenames = null;
+		const batch = this._batch;
+		const target = this.target();
+		const id = target === null ? null : brnPopoverAnchorTrigger(target.api.state());
+		const event =
+			batch === null || id === null
+				? null
+				: brnRenameReport({
+						batch,
+						renames: this._renames,
+						changes: this._renames.size + this._removals,
+						holders: this._triggers(),
+						popup: { id, owned: this._active() !== null },
+					});
+		this._batch = null;
 		this._renames.clear();
 		this._removals = 0;
-		if (active === null || to === undefined || to === active) return;
-		if (this._triggers().has(active)) {
-			this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: true }, null);
-		} else if (changes === 1) {
-			this.target()?.send({ type: 'trigger-renamed', from: active, to }, null);
-		} else {
-			this.target()?.send({ type: 'trigger-recycled', trigger: active, kept: false }, null);
-		}
+		if (event !== null) target?.send(event, null);
 	}
 
 	private _unregister(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): void {

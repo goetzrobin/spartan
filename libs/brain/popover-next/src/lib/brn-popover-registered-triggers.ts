@@ -6,7 +6,7 @@ export type BrnTriggerHold = 'holds' | 'waits' | 'lost';
 export interface BrnRegisteredTrigger<Trigger> {
 	readonly id: BrnTriggerId;
 	readonly trigger: Trigger;
-	/** At most one trigger holds an id. One waits if the popup's trigger had the id when the owner gave it. */
+	/** One waits if the owner gave it an id that another one holds. One loses its id if another one takes it. */
 	readonly hold: BrnTriggerHold;
 }
 
@@ -44,6 +44,17 @@ export function brnTriggerHolders<Trigger>(registered: Registered<Trigger>): Rea
 	return new Map(registered.filter(holds).map(({ id, trigger }) => [id, trigger]));
 }
 
+export function brnSameHolders<Trigger>(
+	some: ReadonlyMap<BrnTriggerId, Trigger>,
+	others: ReadonlyMap<BrnTriggerId, Trigger>,
+): boolean {
+	const entries = [...others];
+	return (
+		some.size === entries.length &&
+		[...some].every(([id, trigger], index) => entries[index]?.[0] === id && entries[index]?.[1] === trigger)
+	);
+}
+
 export function brnRenamedKeys<Trigger>(
 	triggers: ReadonlyMap<BrnTriggerId, Trigger>,
 	newId: (id: BrnTriggerId) => BrnTriggerId,
@@ -65,48 +76,46 @@ export interface BrnOwnerRename<Trigger> {
 	readonly before: Registered<Trigger>;
 	/** The triggers with their new ids, each still with the hold it had before. */
 	readonly renamed: Registered<Trigger>;
-	/** The trigger of the open popup. */
+	/** The trigger that holds the id the open or closing popup is at. */
 	readonly open: Trigger | undefined;
 	/** The id that the popover remembers after the rename, if no trigger held the one before it. */
 	readonly remembered: BrnTriggerId | null;
 }
 
 /**
- * Who holds which id after a rename by the owner: the trigger of the open or closing popup, else one whose
- * id changed, else one that waited for the holder to leave, else the holder. Of several alike it is the
- * last in the list, but one that held an id before the rename comes before one that did not. An id that
- * is left goes to the first one that had lost it, but not if the popover remembers it.
+ * Who holds which id after a rename by the owner: the trigger of the popup, else one whose id changed,
+ * else the holder. Of several whose id changed it is the last in the list, but one that held an id before
+ * comes before one that did not. An id that the owner took from its holder goes to one that waited for
+ * it, else to the first one that had lost it, but not if the popover remembers it.
  *
- * One waits if its id changed to that of the popup's trigger, or if the id it waited for is free until the
- * end of the update. Holders keep their places, and one that had lost its id stands behind them.
+ * The others whose id changed wait for the holder to leave, and so does one that waited already, unless
+ * the owner gave the id to another one now. Holders keep their places, and one that had lost its id
+ * stands behind them.
  */
 export function brnHoldersAfterOwner<Trigger>(rename: BrnOwnerRename<Trigger>): Registered<Trigger> {
 	const { before, renamed, open, remembered } = rename;
 	const idBefore = new Map(before.map(({ id, trigger }) => [trigger, id]));
 	const changed = (each: BrnRegisteredTrigger<Trigger>) => idBefore.get(each.trigger) !== each.id;
-	const [opened] = renamed.filter(({ trigger }) => trigger === open);
-	const popupMoved = opened !== undefined && changed(opened);
 	const kept = renamed.filter((each) => !changed(each));
 	const moved = renamed.filter(changed);
-	const heldBefore = brnTriggerHolders(before);
 	const waited = kept.filter(({ hold }) => hold === 'waits');
-	const free = new Set(waited.filter(({ id }) => !heldBefore.has(id)).map(({ id }) => id));
-	const lost = kept.filter(({ hold, id }) => hold === 'lost' && id !== remembered && !free.has(id));
+	const awaited = new Set(waited.map(({ id }) => id));
+	const heldBefore = brnTriggerHolders(before);
+	const lost = kept.filter(({ hold, id }) => hold === 'lost' && id !== remembered && !awaited.has(id));
 	const ranked = [
 		...lost.reverse(),
+		...waited.filter(({ id }) => heldBefore.has(id)),
 		...kept.filter(holds),
-		...waited.filter(({ id }) => !free.has(id)),
 		...moved.filter((each) => !holds(each)),
 		...moved.filter(holds),
-		...(opened === undefined ? [] : [opened]),
+		...renamed.filter(({ trigger }) => trigger === open),
 	];
-	const holders = new Map(ranked.map(({ id, trigger }) => [id, trigger]));
+	const holders = new Map(ranked.map((each) => [each.id, each]));
 	const holdOf = (each: BrnRegisteredTrigger<Trigger>): BrnTriggerHold => {
 		const holder = holders.get(each.id);
-		if (holder === each.trigger) return 'holds';
 		if (holder === undefined) return each.hold;
-		if (holder !== opened?.trigger) return 'lost';
-		return changed(each) || (each.hold === 'waits' && !popupMoved) ? 'waits' : 'lost';
+		if (holder === each) return 'holds';
+		return changed(each) || (each.hold === 'waits' && !changed(holder)) ? 'waits' : 'lost';
 	};
 	const decided = renamed.map((each) => ({ ...each, hold: holdOf(each) }));
 	const regained = decided.filter((each, index) => holds(each) && renamed[index]?.hold === 'lost');

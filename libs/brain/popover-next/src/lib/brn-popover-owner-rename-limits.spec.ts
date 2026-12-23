@@ -174,6 +174,19 @@ describe('known limits of two triggers with one id', () => {
 		expect(stateOf(list)).toMatchObject({ kind: 'closed', pendingOpen: null });
 	});
 
+	it('known limit, worse than main: a request to open from it that the app has not answered is dropped when the other one is removed', async () => {
+		const list = await named(false);
+		press(list, toBrnTriggerId('t'));
+		share(list);
+		await closed(list);
+		list.host.open.set(false);
+		await TestBed.tick();
+		list.handle.open('t');
+		expect(stateOf(list)).toMatchObject({ kind: 'closed', openRequested: { trigger: 't' } });
+		list.buttons[1]?.remove();
+		expect(stateOf(list)).toMatchObject({ kind: 'closed', openRequested: null });
+	});
+
 	it('the popup sits at the trigger that gets the id after the other one was removed, without being its own', async () => {
 		const list = await named(false);
 		press(list, toBrnTriggerId('t'));
@@ -184,7 +197,7 @@ describe('known limits of two triggers with one id', () => {
 		expect(list.handle.triggerId()).toBeNull();
 	});
 
-	it('a trigger that takes the new id by itself in the pass gets the popup, when the trigger of the popup leaves it', async () => {
+	it('known limit, different from main, where the popup lets go: a trigger that takes the new id by itself in the pass gets the popup, when the trigger of the popup leaves it', async () => {
 		const list = await opened(['a', 'b'], 'a');
 		list.buttons[0]?.name('t');
 		list.handle.ownerRenamed((id) => (id === 'x-a' ? toBrnTriggerId('t') : id));
@@ -223,7 +236,7 @@ describe('known limits of two triggers with one id', () => {
 });
 
 describe('known limits of the call itself', () => {
-	it('an error of a trigger: the triggers before it have their new ids, and the popover does not hear of them', async () => {
+	it('known limit, worse than main: an error of a trigger: the triggers before it have their new ids, and the popover does not hear of them', async () => {
 		const list = await opened(['a', 'b'], 'a');
 		const answers = ['y-a'];
 		const next = answers[Symbol.iterator]();

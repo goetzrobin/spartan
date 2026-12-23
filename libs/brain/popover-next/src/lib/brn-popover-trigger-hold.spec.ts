@@ -167,13 +167,71 @@ describe('a second call of the owner in the same update, while a trigger waits',
 		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
 	});
 
-	it('after the popup has gone to a third one: it holds the id at once', async () => {
+	it('after the popup has gone to a third one: it waits on, and holds the id when the other one leaves', async () => {
 		const list = await named('the second');
 		share(list);
 		list.handle.open('x-c');
 		again(list);
+		expect(holder(list, 't')).toBe(list.buttons[1]?.element);
+		list.buttons[1]?.remove();
 		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
+		expect(list.handle.triggerId()).toBe('x-c');
 	});
+});
+
+describe('the trigger of the popup takes its old id back by itself after the owner renamed it', () => {
+	const renamedAndBack = (list: Rows) => {
+		list.buttons[0]?.name('d');
+		list.handle.ownerRenamed((id) => (id === 'x-a' ? toBrnTriggerId('d') : id));
+		list.buttons[0]?.take('x-a');
+	};
+
+	it.each(['nothing else', 'another one renames itself', 'another one is removed'])(
+		'the popup stays: %s',
+		async (more) => {
+			const list = await named('the first');
+			renamedAndBack(list);
+			if (more === 'another one renames itself') list.buttons[2]?.show('d');
+			if (more === 'another one is removed') list.buttons[2]?.remove();
+			await settled();
+			expect(list.handle.triggerId()).toBe('x-a');
+			expect(holder(list, 'x-a')).toBe(list.buttons[0]?.element);
+		},
+	);
+
+	it('also while it is closing', async () => {
+		const list = await named('the first');
+		list.handle.close();
+		renamedAndBack(list);
+		await Promise.resolve();
+		expect(stateOf(list).kind).toBe('closing');
+		expect(anchor(list)).toBe('x-a');
+	});
+});
+
+it('the owner gives two triggers one id: when one of them leaves, the other one is found', async () => {
+	const list = await named('neither');
+	const both = () => {
+		for (const button of [list.buttons[0], list.buttons[2]]) button?.name('d');
+		list.handle.ownerRenamed((id) => (id === 'x-a' || id === 'x-c' ? toBrnTriggerId('d') : id));
+	};
+	both();
+	const first = holder(list, 'd');
+	list.handle.ownerRenamed((id) => id);
+	expect(holder(list, 'd')).toBe(first);
+	await settled();
+	const [one, other] = first === list.buttons[0]?.element ? [0, 2] : [2, 0];
+	list.buttons[one]?.remove();
+	expect(holder(list, 'd')).toBe(list.buttons[other]?.element);
+});
+
+it('writes nothing to the list when a trigger that had lost its id is removed', async () => {
+	const list = await named('neither');
+	list.buttons[0]?.take('t');
+	await settled();
+	const before = list.handle.triggers();
+	list.buttons[1]?.remove();
+	expect(list.handle.triggers()).toBe(before);
 });
 
 it('writes nothing to the list at the end of an update in which nobody waits', async () => {
