@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, Directive, signal } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	createComponent,
+	Directive,
+	EnvironmentInjector,
+	signal,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { brnDefaultButtonType } from './brn-default-button-type';
 
@@ -26,6 +33,13 @@ class Types {
 	public readonly type = signal<'reset' | 'submit'>('submit');
 }
 
+@Component({
+	selector: 'brn-test-created',
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: 'x',
+})
+class Created {}
+
 describe('brnDefaultButtonType', () => {
 	const typeOf = (id: string) => document.querySelector(`[data-testid="${id}"]`)?.getAttribute('type');
 
@@ -49,5 +63,17 @@ describe('brnDefaultButtonType', () => {
 
 		expect(typeOf('link')).toBeNull();
 		expect(typeOf('element')).toBeNull();
+	});
+
+	it('sets it on a button that code makes the element of a component', () => {
+		const element = document.createElement('button');
+		const created = createComponent(Created, {
+			environmentInjector: TestBed.inject(EnvironmentInjector),
+			hostElement: element,
+			directives: [Part],
+		});
+
+		expect(element.getAttribute('type')).toBe('button');
+		created.destroy();
 	});
 });

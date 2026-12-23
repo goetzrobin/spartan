@@ -15,6 +15,7 @@ const ENTRIES = import.meta.glob('../../../*-next/src/index.ts', { eager: true }
 interface Definition {
 	selectors: (string | number)[][];
 	hostAttrs: (string | number)[] | null;
+	hostBindings: ((...parameters: never[]) => void) | null;
 }
 
 const definitionOf = (value: unknown): Definition | undefined =>
@@ -22,7 +23,7 @@ const definitionOf = (value: unknown): Definition | undefined =>
 		? ((value as { ɵdir?: Definition; ɵcmp?: Definition }).ɵdir ?? (value as { ɵcmp?: Definition }).ɵcmp)
 		: undefined;
 
-/** The names of the parts a person presses. */
+/** The names of the parts a person presses. A part with another name counts when it listens to a click itself. */
 const PRESSED =
 	/(?:Trigger|Close|Button|Clear|Remove|Action|Cancel|Next|Previous|First|Last|Skip|Submit|Paginator|Toggle|Item|Cell|Day|Month)$/;
 
@@ -104,18 +105,28 @@ const namesOf = (matches: (place: Place) => boolean) =>
 /** The parts that are no button, or a button that submits on purpose. */
 const OTHERS: Record<string, string> = {
 	BrnAccordionItem: 'it holds a trigger and is not pressed',
-	BrnAutocompleteItem: 'an option of a list, which Base UI renders as a div',
+	BrnAutocompleteItem: 'an option of a list: Base UI gives it a type only with nativeButton, and 1.x gave it none',
 	BrnCalendarCell: 'the cell around the button of a day',
-	BrnComboboxItem: 'an option of a list, which Base UI renders as a div',
+	BrnComboboxItem: 'an option of a list: Base UI gives it a type only with nativeButton, and 1.x gave it none',
 	BrnCompositeItem: 'it only moves the focus, and does nothing on a press',
+	BrnCompositeRoot: 'it holds the items and is not pressed',
 	BrnContextMenuTrigger: 'the area of a context menu, which Base UI renders as a div',
 	BrnFieldItem: 'it holds a control and is not pressed',
+	BrnFieldLabel: 'a label',
 	BrnHoverCardTrigger: 'it does nothing on a press, and Base UI renders a link',
 	BrnMessageScrollerItem: 'a message, which is not pressed',
 	BrnNavigationMenuItem: 'it holds a trigger and is not pressed',
+	BrnNavigationMenuLink: 'a link',
+	BrnPaginationControl: 'the shared base of the pagination buttons, which have a place each',
 	BrnQuestionnaireSubmit: 'it submits the form on purpose',
-	BrnSelectItem: 'an option of a list, which Base UI renders as a div',
+	BrnSelectItem: 'an option of a list: Base UI gives it a type only with nativeButton, and 1.x gave it none',
+	BrnSelectLabel: 'a label',
+	BrnSliderLabel: 'a label',
+	BrnToastViewport: 'the region that holds the toasts',
 };
+
+const isPressed = (name: string, { hostBindings }: Definition) =>
+	PRESSED.test(name) || /["'`]click["'`]/.test(String(hostBindings));
 
 const parts = Object.values(ENTRIES).flatMap((entry) =>
 	Object.entries(entry).flatMap(([name, value]) => {
@@ -123,7 +134,7 @@ const parts = Object.values(ENTRIES).flatMap((entry) =>
 		const attribute = definition?.selectors.find(
 			([element, first]) => (element === '' || element === 'button') && typeof first === 'string' && first !== '',
 		)?.[1];
-		return definition === undefined || attribute === undefined || !PRESSED.test(name)
+		return definition === undefined || attribute === undefined || !isPressed(name, definition)
 			? []
 			: [{ name, attribute: String(attribute), definition }];
 	}),
