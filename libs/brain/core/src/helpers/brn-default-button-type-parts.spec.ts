@@ -32,6 +32,7 @@ const popup = (family: string) => (part: string) =>
 const root = (family: string) => (part: string) => `<form><div brn${family}>${part}</div></form>`;
 const menuItem = (part: string) =>
 	`<div brnMenu defaultOpen><button brnMenuTrigger>Open</button><div brnMenuPopup *brnMenuPortal><form>${part}</form></div></div>`;
+const listItem = (family: string) => (part: string) => popup(family)(`<div brn${family}List>${part}</div>`);
 const pagination = (part: string) => `<form><nav brnPagination page="2" pageCount="3">${part}</nav></form>`;
 
 interface Place {
@@ -53,8 +54,10 @@ const PLACES = new Map<string, Place>(
 		},
 		BrnAlertDialogClose: { around: popup('AlertDialog') },
 		BrnAlertDialogTrigger: { around: root('AlertDialog') },
+		BrnAutocompleteItem: { around: listItem('Autocomplete'), attributes: 'value="a"' },
 		BrnButton: { around: (part) => `<form>${part}</form>`, ownsType: true },
 		BrnCollapsibleTrigger: { around: root('Collapsible'), ownsType: true },
+		BrnComboboxItem: { around: listItem('Combobox'), attributes: 'value="a"' },
 		BrnCommandItem: { around: (part) => `<form><div brnCommand><div brnCommandList>${part}</div></div></form>` },
 		BrnDialogClose: { around: popup('Dialog') },
 		BrnDialogTrigger: { around: root('Dialog') },
@@ -85,6 +88,7 @@ const PLACES = new Map<string, Place>(
 		BrnPaginationPrevious: { around: pagination },
 		BrnPopoverClose: { around: popup('Popover') },
 		BrnPopoverTrigger: { around: root('Popover') },
+		BrnSelectItem: { around: listItem('Select'), attributes: 'value="a"' },
 		BrnSheetClose: { around: popup('Sheet') },
 		BrnSheetTrigger: { around: root('Sheet') },
 		BrnSubmenuTrigger: { around: (part) => menuItem(`<div brnSubmenu>${part}</div>`) },
@@ -105,9 +109,7 @@ const namesOf = (matches: (place: Place) => boolean) =>
 /** The parts that are no button, or a button that submits on purpose. */
 const OTHERS: Record<string, string> = {
 	BrnAccordionItem: 'it holds a trigger and is not pressed',
-	BrnAutocompleteItem: 'an option of a list: Base UI gives it a type only with nativeButton, and 1.x gave it none',
 	BrnCalendarCell: 'the cell around the button of a day',
-	BrnComboboxItem: 'an option of a list: Base UI gives it a type only with nativeButton, and 1.x gave it none',
 	BrnCompositeItem: 'it only moves the focus, and does nothing on a press',
 	BrnCompositeRoot: 'it holds the items and is not pressed',
 	BrnContextMenuTrigger: 'the area of a context menu, which Base UI renders as a div',
@@ -119,7 +121,6 @@ const OTHERS: Record<string, string> = {
 	BrnNavigationMenuLink: 'a link',
 	BrnPaginationControl: 'the shared base of the pagination buttons, which have a place each',
 	BrnQuestionnaireSubmit: 'it submits the form on purpose',
-	BrnSelectItem: 'an option of a list: Base UI gives it a type only with nativeButton, and 1.x gave it none',
 	BrnSelectLabel: 'a label',
 	BrnSliderLabel: 'a label',
 	BrnToastViewport: 'the region that holds the toasts',
