@@ -44,7 +44,7 @@ Four fence tests were red on this branch on purpose. All are green now, and no t
   `[class.x]`.
 - On a trigger that is 2.0 already nobody reports a leftover `buttonId`, which does nothing there, so a `<label for>` with that id
   loses its button. A helm label without a group beside such a trigger is no finding either; 2.0 throws for it. With a trigger of 1.x
-  the fix of `Brain Select` does both.
+  the fix of `Brain Select` renames the `buttonId`, and it leaves a select with such a label to a person, with a message.
 - A sentence in a string that names `<hlm-select state="open">` is a finding too, because every string is read. A template
   joined from strings outside a `@Component` is not found.
 - The helm names count from a library, not from a relative path, where they are the helm copy itself.
