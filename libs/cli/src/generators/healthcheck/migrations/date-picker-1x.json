@@ -243,6 +243,15 @@
 			"note": "The brain has the whole picker now: BrnDatePicker with its trigger, field, clear button and calendar parts."
 		},
 		{
+			"id": "tab-selects-the-date",
+			"kind": "behaviour",
+			"lib": "helm",
+			"from": "Tab into a filled date field puts the caret at the end, so typing adds to the date (20/06/2024 and 1 give 20/06/20241)",
+			"to": "Tab into a filled date field selects the date, so typing replaces it, as in any text field",
+			"by": "notice",
+			"note": "A click still puts the caret where the user clicked."
+		},
+		{
 			"id": "clear-focuses-field",
 			"kind": "behaviour",
 			"lib": "helm",
@@ -288,7 +297,7 @@
 			"to": "<hlm-date-picker mode=\"multiple\">",
 			"by": "agent",
 			"step": "Rename the element, the class in imports and queries, and the export name in template variables, and add mode=\"multiple\". Then follow the rows for hlm-date-picker: write the popup and the calendar, move date to value and minDate and maxDate to min and max.",
-			"note": "The value is a list of dates, as before. It is null until a date is given or picked, or after a form writes null, and an empty list after the last date is taken away. To read a list that is never null, use p.picker.dates(): <hlm-date-picker #p=\"hlmDatePicker\" mode=\"multiple\"> … {{ p.picker.dates().length }} days. The class HlmDatePickerMulti becomes HlmDatePicker, its export name hlmDatePickerMulti becomes hlmDatePicker, and HLM_DATE_PICKER_MULTI_VALUE_ACCESSOR is gone, because the picker is a form control itself. The rows for hlm-date-picker hold for it too, with three exceptions: (valueChange) gives an empty list for no date, as 1.x did, and not null; read p.picker.dates(), the whole list, in place of value, and not only its first date; and a press that adds no date never closes the popup."
+			"note": "The value is a list of dates, as before. It is an empty list until a date is given or picked, where value() was null in 1.x, and again after the last date is taken away. A [value] or a form that gives null keeps null. To read a list that is never null, use p.picker.dates(): <hlm-date-picker #p=\"hlmDatePicker\" mode=\"multiple\"> … {{ p.picker.dates().length }} days. The class HlmDatePickerMulti becomes HlmDatePicker, its export name hlmDatePickerMulti becomes hlmDatePicker, and HLM_DATE_PICKER_MULTI_VALUE_ACCESSOR is gone, because the picker is a form control itself. The rows for hlm-date-picker hold for it too, with three exceptions: (valueChange) gives an empty list for no date, as 1.x did, and not null; read p.picker.dates(), the whole list, in place of value, and not only its first date; and a press that adds no date never closes the popup."
 		},
 		{
 			"id": "multi-input-component",

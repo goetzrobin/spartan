@@ -3,8 +3,8 @@ import { BUTTON_TYPE_LIMIT, migrateButtonType } from '../healthcheck/healthcheck
 import type { MigrateButtonTypeGeneratorSchema } from './schema';
 
 /**
- * Writes `type="submit"` on each `hlmBtn` and `brnButton` button in a form that has no type, so buttons written for
- * 1.x keep submitting. The parts that set the type button in 1.x are left alone. Called by hand it runs whatever
+ * Writes `type="submit"` on each `hlmBtn` and `brnButton` button, and each button with a tooltip, in a form that has
+ * no type, so buttons written for 1.x keep submitting. The parts that set the type button in 1.x are left alone. Called by hand it runs whatever
  * components.json records; the health check runs it once, for a workspace that comes from 1.x.
  */
 export async function migrateButtonTypeGenerator(
