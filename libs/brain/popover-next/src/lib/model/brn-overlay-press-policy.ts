@@ -9,7 +9,6 @@ import {
 	type BrnOverlayPressPolicy,
 	brnAppPressPolicies,
 	brnComponentPressPolicies,
-	brnConfiguredModal,
 } from './brn-popover-outside-press';
 
 export type { BrnOverlayPageCover, BrnOverlayPressPolicy } from './brn-popover-outside-press';
@@ -70,7 +69,7 @@ export function brnOpenPressPolicy(
 ): BrnOverlayPressPolicy | null {
 	const state = source.state();
 	if (state.kind !== 'open') return null;
-	const component = source.behavior.outsidePress({ modal: brnConfiguredModal(state.modality), cover });
+	const component = source.behavior.outsidePress({ modal: state.modality.modal, cover });
 	return brnRegisteredPressPolicy(source.outsidePress(), component, cover);
 }
 
