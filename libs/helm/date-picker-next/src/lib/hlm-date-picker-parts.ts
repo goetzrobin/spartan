@@ -89,10 +89,11 @@ export class HlmDatePickerInput {
 })
 export class HlmDatePickerClear {
 	constructor() {
+		classes(() => '[&[hidden]]:hidden');
 		classes(() => [
 			buttonVariants({ variant: 'ghost' }),
-			'spartan-input-group-button spartan-input-group-button-size-icon-xs flex items-center shadow-none',
-			'[&[hidden]]:hidden',
+			'spartan-input-group-button flex items-center shadow-none',
+			'spartan-input-group-button-size-icon-xs',
 		]);
 	}
 }
