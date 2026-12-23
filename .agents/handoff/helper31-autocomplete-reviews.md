@@ -1159,3 +1159,70 @@ I searched the earlier reviews only after reaching these findings.
 6. Coordination outside a model: none found; placement comes from the store.
 7. Ratchet: none found. The commit touches no `tools/` file. The branch only adds a new story at 0 (`tools/ratchet/a11y-baseline.json:42`). The two changed test expectations follow the new rule.
 ```
+
+## The popup on the input group, at `3f837439a`
+
+All six are done, 1 with a red test first. Of 5, the role type is exported and the name stays, as agreed with its owner.
+Of 6, `inline` has no new test: a suspended popover is not positioned.
+
+```text
+explicit-state: changes needed
+
+I read the code and ran nothing. I found no blocker and no wrong anchor.
+
+**1. should fix: a press on the group closes the popup** (no checklist item, behaviour)
+- Where: `libs/brain/autocomplete-next/src/lib/brn-autocomplete-parts.ts:131`
+- Steps: type "o" so the popup opens, then press the search icon, the addon's padding or the group's padding.
+- Wrong result: this counts as an outside press and the popup closes. `insideElements` (`libs/brain/popover-next/src/lib/brn-popover.ts:174`) holds only the input, trigger and clear button.
+- References: Base UI excludes `inputGroupElement` (`AriaCombobox.tsx:1419`), combobox registers its group (`brn-combobox-input-area.ts:31`), and 1.x ignores presses in its origin (`brn-overlay-ref.ts`, `_isWithinOrigin`).
+- Base: has it too. It matters more now, because the group is the anchor and the migration tells apps to put addons there.
+- Fix: also call `onDestroy(this._popover.parts.registerInside(this.element))`, and test a press on the padding and on an addon.
+
+**2. should fix: 1.x anchor names have no migration row**
+- Where: `libs/cli/src/generators/healthcheck/migrations/autocomplete-1x.json`
+- Steps: an app has `brnAutocompleteAnchor` on its own box and `w-(--brn-autocomplete-width)` on the popup, and follows the migration.
+- Wrong result: no row covers either name. The import fails, and the width variable is never set. Combobox has rows for both.
+- Base: has it too.
+- Fix: add `BrnAutocompleteAnchor` → `brnAutocompleteInputGroup`, and `--brn-autocomplete-width` → `--anchor-width`.
+
+**3. note: the clear button snippet is incomplete**
+- Where: `autocomplete-1x.json:106`, `migrating-to-2.data.ts:381`
+- Wrong result: the snippet stops at the opening `<button …>`. Copied as written, it gives an empty button; 1.x drew `lucideX`. The text also omits that `showSearch` was on by default, so an app that never set it did show the icon.
+- Base: the old text did not mention the icon or the default either.
+- Fix: write the full markup with the icon, and name the default.
+
+**4. note: the placement rule is written twice** (item 2)
+- Where: `libs/brain/autocomplete-next/src/lib/brn-autocomplete.ts:207`
+- Hidden state: "which part is the anchor". The directive returns early for an input in the popup, then passes a fixed `'beside-trigger'`. `brnComboboxAnchorOf` already decides by placement.
+- Result: correct today. New in this diff.
+- Fix: pass the real placement, as `brn-combobox.ts:276` does.
+
+**5. note: the shared registry's name and export**
+- Where: `libs/brain/combobox-next/src/index.ts:16`
+- The class becomes public API, but its parameter type `BrnComboboxAnchorRole` is not exported.
+- Side effect: `brnComboboxAnchor` inside an autocomplete now silently sets that autocomplete's anchor. Before, it had no registry there.
+- Fix: export the role type. The owner should decide whether a neutral name in a shared place fits better, since AGENTS.md puts concepts two components need in `libs/brain/core`.
+
+**6. note: missing tests**
+- Where: `brn-autocomplete-anchor.spec.ts`
+- Not covered: a group added or removed while open, several triggers with the input in the popup, an autocomplete inside another's popup, and switching `inline`.
+
+**Traced and sound**
+- **Creation order:** the initial placement is `in-popup` (`brn-autocomplete-steps.ts:62`), so a group around a trigger is not used before the popup's input registers. The placement stays after the popup unmounts.
+- **Group comes or goes while open:** the registry and the trigger list are signals, so the position is recomputed. It falls back to the input; with two groups, the last registered wins.
+- **Several triggers:** with the input in the popup, the opening trigger is the anchor. With it beside, switching triggers keeps the anchor and does not replay the enter animation.
+- **Nesting:** each root has its own registry and resets the in-popup token. The anchor source is read with `self`.
+- **Inline:** the real placement is kept through inline steps, and a suspended popover is not positioned.
+- **Server:** no measuring happens there. The existing server spec opens by default, but without a group.
+- **Opening trigger:** focus return, `opener` and the press toggle still use the trigger, not the anchor.
+- **Helm defaults:** start and 6 px match 1.x and combobox.
+
+**Checklist**
+1. Stored state outside the model: none found; the registry is a `brnProgram`.
+2. Re-derived modes: finding 4.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state or event.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; the diff touches nothing under `tools/`. I did not run the ratchet.
+```

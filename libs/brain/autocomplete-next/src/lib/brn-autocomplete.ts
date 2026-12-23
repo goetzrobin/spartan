@@ -206,7 +206,8 @@ export class BrnAutocomplete implements OnChanges, OnInit, BrnPopoverAnchorSourc
 
 	public positioningAnchor(): BrnAnchor | null {
 		const store = this._injector.get(BrnAutocompleteStore);
-		if (store.inputInsidePopup()) return null;
-		return this._injector.get(BrnComboboxAnchorRegistry).anchor('beside-trigger') ?? store.input();
+		const inPopup = store.inputInsidePopup();
+		const registered = this._injector.get(BrnComboboxAnchorRegistry).anchor(inPopup ? 'in-popup' : 'beside-trigger');
+		return registered ?? (inPopup ? null : store.input());
 	}
 }

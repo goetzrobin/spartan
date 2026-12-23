@@ -129,6 +129,8 @@ export class BrnAutocompleteInputGroup {
 	protected readonly _popover = inject(BrnPopover);
 
 	constructor() {
-		inject(DestroyRef).onDestroy(inject(BrnComboboxAnchorRegistry).register(this.element, 'input-group'));
+		const destroyRef = inject(DestroyRef);
+		destroyRef.onDestroy(this._popover.parts.registerInside(this.element));
+		destroyRef.onDestroy(inject(BrnComboboxAnchorRegistry).register(this.element, 'input-group'));
 	}
 }

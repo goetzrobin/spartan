@@ -103,7 +103,7 @@
 			"from": "hlm-autocomplete-input with placeholder, showSearch, showClear and inputId",
 			"to": "an hlmAutocompleteInputGroup around input[hlmAutocompleteInput] and an hlm-input-group-addon with button[hlmAutocompleteClear]",
 			"by": "agent",
-			"step": "Write the input as a native input with hlmAutocompleteInput and put placeholder and id on it. Where the app showed the search icon, add it in an <hlm-input-group-addon>. Where it showed the clear button, add <hlm-input-group-addon align=\"inline-end\"><button hlmInputGroupButton size=\"icon-xs\" hlmAutocompleteClear aria-label=\"Clear\">. Both come from HlmInputGroupImports, and the addon gives them their padding.",
+			"step": "Write the input as a native input with hlmAutocompleteInput and put placeholder and id on it. Where the app showed the search icon, add it in an <hlm-input-group-addon>. It was on without showSearch, too. Where it showed the clear button, add <hlm-input-group-addon align=\"inline-end\"><button hlmInputGroupButton size=\"icon-xs\" hlmAutocompleteClear aria-label=\"Clear\"><ng-icon name=\"lucideX\" /></button></hlm-input-group-addon>. The addon and the button come from HlmInputGroupImports, and the addon gives them their padding.",
 			"note": "The parts are native elements in 2.0."
 		},
 		{
@@ -161,7 +161,16 @@
 			"from": "Home, End, PageUp and PageDown move the active option",
 			"to": "Home and End move the caret in the text; PageUp and PageDown do nothing in the list",
 			"by": "notice",
-			"note": "As Base UI. ArrowDown and ArrowUp move through the options and wrap."
+			"note": "As Base UI. ArrowDown and ArrowUp move through the options; the row arrows-past-the-ends says what they do at the ends."
+		},
+		{
+			"id": "arrows-past-the-ends",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "ArrowDown on the last option goes to the first one, and ArrowUp on the first option goes to the last one",
+			"to": "The first press past an end takes the highlight away, and the next press goes to the other end",
+			"by": "notice",
+			"note": "As Base UI, so that a user can return to the text without an active option. With autoHighlight on the root the arrow keys go straight to the other end; [loopFocus]=\"false\" stops them at the ends."
 		},
 		{
 			"id": "disabled-options-highlight",
@@ -210,6 +219,26 @@
 			"by": "agent",
 			"step": "Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.",
 			"note": "Same name, other keys: the 2.0 config holds only announceEqualValue."
+		},
+		{
+			"id": "sym-anchor",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnAutocompleteAnchor",
+			"to": "BrnAutocompleteInputGroup",
+			"by": "agent",
+			"step": "Write brnAutocompleteInputGroup in place of brnAutocompleteAnchor on the box around the input.",
+			"note": "The popup stands at the input group and has its width. Without a group it follows the input."
+		},
+		{
+			"id": "css-autocomplete-width",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "--brn-autocomplete-width holds the width of the anchor",
+			"to": "--anchor-width holds the width of the anchor",
+			"by": "agent",
+			"step": "Replace --brn-autocomplete-width with --anchor-width in the classes and styles of the popup.",
+			"note": "The helm content uses the new name already."
 		}
 	]
 }
