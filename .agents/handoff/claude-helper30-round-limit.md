@@ -18,25 +18,30 @@ configurable.
 
 ## The option, for the docs
 
-| Option       | Where                                     | Type                    | Default | What it does                                                                                                                                                                                               |
-| ------------ | ----------------------------------------- | ----------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `roundLimit` | `provideBrnProgramConfig({ roundLimit })` | whole number, 1 or more | `10000` | How many rounds of events may follow from one event before a program stops with a `BrnProgramLoopError`. Raise it when long work that does come to an end is stopped. Another value throws a `RangeError`. |
+| Option       | Where                                     | Type                    | Default  | What it does                                                                                                                                                                                               |
+| ------------ | ----------------------------------------- | ----------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `roundLimit` | `provideBrnProgramConfig({ roundLimit })` | whole number, 1 or more | `10000`  | How many rounds of events may follow from one event before a program stops with a `BrnProgramLoopError`. Raise it when long work that does come to an end is stopped. Another value throws a `RangeError`. |
+| `eventLimit` | `provideBrnProgramConfig({ eventLimit })` | whole number, 1 or more | `100000` | How many events a program may handle for one event, that one included, over all rounds. The same error and the same check of the value.                                                                    |
 
 - Built on `brnConfig`, like the other options: app-wide, or for a part of the page in the providers of a component.
 - `brnProgram` reads it where Angular allows `inject`, which is where nearly every program is created. A program created
   outside of an injection context has the default. Known ones: `BrnDialogRef` and `BrnMenuHandle`; their programs run no
   command that sends, so they cannot loop. Found by reading, not by a run over all suites.
 
-## Known limit, tested
+## The event limit
 
-A loop in which every event sends two doubles its work per round, so it hangs the page long before round 10,000, as on
-main. The test "known limit: a loop that sends two events per event doubles its work ..." shows it with small limits. A cap
-on the number of events would stop it; the lead said not to add one without the owner.
+The owner said yes to a second limit on 23 December: 100,000 events for one `send`, over all rounds, the first event
+included. It stops a loop in which every event sends two or more, which doubles per round and never reaches round 10,000.
+
+Measured in node with a bare program: one event per event stops after 10,000 rounds in 5 ms; two per event after 100,000
+events in 0.7 s; three per event in 1.5 s.
+
+20,000 random programs (nested sends, throwing updates and commands, dispose), old loop against new one: 0 differences.
 
 ## Proposed change of AGENTS.md (not edited here)
 
-"Only `dispose` drops events." becomes: "Only `dispose` and the round limit drop events: after 10,000 rounds that follow
-from one event (`provideBrnProgramConfig({ roundLimit })`) `send` throws a `BrnProgramLoopError`."
+"Only `dispose` drops events." becomes: "Only `dispose` and the two limits drop events: after 10,000 rounds or 100,000 events that follow
+from one event (`provideBrnProgramConfig`) `send` throws a `BrnProgramLoopError`."
 
 ## Not what the parked test proves
 
