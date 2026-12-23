@@ -1,5 +1,4 @@
 import {
-	BRN_CALENDAR_EMPTY_RANGE,
 	brnCalendarCompareDays,
 	type BrnCalendarLimits,
 	type BrnCalendarMode,
@@ -12,7 +11,7 @@ import {
 } from '@spartan-ng/brain/calendar-next';
 import type { BrnDatePickerParsed } from './model/brn-date-picker-text-model';
 
-export type BrnDatePickerMode = Exclude<BrnCalendarMode, 'range'>;
+export type BrnDatePickerMode = BrnCalendarMode;
 
 export type BrnDatePickerSeparators = Readonly<Partial<Record<Exclude<BrnCalendarMode, 'single'>, string>>>;
 
@@ -36,14 +35,12 @@ export function brnDatePickerSeparatorOf(mode: BrnCalendarMode, separators: BrnD
 
 export function brnDatePickerEmptyValue(mode: BrnCalendarMode): BrnCalendarValue<never> {
 	switch (mode) {
-		case 'single': {
+		case 'single':
+		case 'range': {
 			return null;
 		}
 		case 'multiple': {
 			return [];
-		}
-		case 'range': {
-			return BRN_CALENDAR_EMPTY_RANGE;
 		}
 	}
 }
@@ -73,8 +70,11 @@ export function brnDatePickerJoined<D>(
 		.join(separator);
 }
 
+const WORD_END = /[\p{L}\p{M}\p{N}]$/u;
+
 function splitAt(separator: string): string {
-	return separator.trimEnd() === '' ? separator : separator.trimEnd();
+	const trimmed = separator.trimEnd();
+	return trimmed === '' || WORD_END.test(trimmed) ? separator : trimmed;
 }
 
 export function brnDatePickerSeparatorClashes(mode: BrnCalendarMode, text: string, separator: string): boolean {
@@ -145,9 +145,7 @@ function valueOf<D>(
 		case 'range': {
 			if (others.length > 0) return null;
 			if (second === undefined) return { start: first, end: first };
-			return brnCalendarCompareDays(dates, second, first) < 0
-				? { start: second, end: first }
-				: { start: first, end: second };
+			return dates.compare(second, first) < 0 ? { start: second, end: first } : { start: first, end: second };
 		}
 	}
 }

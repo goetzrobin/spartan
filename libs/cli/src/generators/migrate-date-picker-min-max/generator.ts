@@ -1,23 +1,19 @@
-import { formatFiles, type Tree } from '@nx/devkit';
+import { formatFiles, logger, type Tree } from '@nx/devkit';
 import { loadOrInitConfig } from '../../utils/config';
 import { visitFiles } from '../../utils/visit-files';
 import { migrateHelmLibrariesGenerator } from '../migrate-helm-libraries/generator';
+import { legacyMinMaxTags } from './legacy-min-max';
 import type { MigrateDatePickerMinMaxGeneratorSchema } from './schema';
-
-const datePickerSelectors = [
-	'hlm-date-picker-multi',
-	'hlm-date-range-picker',
-	'hlm-month-year-picker',
-	'hlm-date-picker',
-];
-
-const datePickerTagPattern = new RegExp(`<(?:${datePickerSelectors.join('|')})(?=[\\s/>])[^>]*>`, 'g');
 
 export async function migrateDatePickerMinMaxGenerator(
 	tree: Tree,
 	{ skipFormat, angularCli }: MigrateDatePickerMinMaxGeneratorSchema,
 ) {
-	replaceLegacyMinMaxInputs(tree);
+	// the new names need the helm library that has them; without a new name there is nothing to do
+	if (!replaceLegacyMinMaxInputs(tree)) {
+		logger.info('No date picker sets the renamed min/max inputs. Nothing was changed.');
+		return;
+	}
 
 	const config = await loadOrInitConfig(tree, { angularCli: angularCli ?? false });
 
@@ -35,23 +31,28 @@ export async function migrateDatePickerMinMaxGenerator(
 	}
 }
 
-function replaceLegacyMinMaxInputs(tree: Tree) {
+/** Returns whether it renamed one. */
+function replaceLegacyMinMaxInputs(tree: Tree): boolean {
+	const tagsIn = legacyMinMaxTags(tree);
+	let isRenamed = false;
 	visitFiles(tree, '.', (path) => {
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
 		}
 
-		let content = tree.read(path, 'utf-8');
+		const content = tree.read(path, 'utf-8');
 
 		if (!content) {
 			return;
 		}
 
-		datePickerTagPattern.lastIndex = 0;
-		content = content.replace(datePickerTagPattern, (tag) => renameLegacyMinMaxInputs(tag));
+		const renamed = content.replace(tagsIn(path), (tag) => renameLegacyMinMaxInputs(tag));
 
-		tree.write(path, content);
+		if (renamed === content) return;
+		tree.write(path, renamed);
+		isRenamed = true;
 	});
+	return isRenamed;
 }
 
 function renameLegacyMinMaxInputs(tag: string) {

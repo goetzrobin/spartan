@@ -719,6 +719,23 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'date-picker-next/range': {
+		description: 'A start and an end, picked in two months.',
+		notes: {
+			try: 'Press the button, pick a first day and then a later one.',
+			expect:
+				'The button shows the first day twice, then the first and the last day. The days between them are marked.',
+		},
+		args: [],
+	},
+	'date-picker-next/range-input': {
+		description: 'A text field for a start and an end. Its popup closes when the end is picked.',
+		notes: {
+			try: 'Type 20/06/2026 - 15/06/2026 and leave the field. Then pick two days in the calendar.',
+			expect: 'The two ends are put in order. The calendar stays open at the first pick and closes at the second.',
+		},
+		args: [],
+	},
 	'date-picker/default': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
 	'date-picker/input': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
 	'date-picker/preselected-end-of-month': {
