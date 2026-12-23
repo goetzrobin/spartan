@@ -49,6 +49,9 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
 - Popup, positioner, focus and portal suites of Base UI, same branch: 23 traces closed. Two of them were gaps in the code:
   Tab on the trigger jumped past the open popup (cbx-909), and the list ignored its `id` (cbx-773; the row `list-id` is gone).
   Shift+Tab on the trigger stays with the browser: the engine only asks to close there, so a refused close would trap it.
+  Open in the engine: with a popup that the app keeps open, Tab on the last element of the popup and Shift+Tab on a
+  popover's trigger move nothing (`requestClose` has no focus command then). Base UI 1.10.0 moves the focus in both.
+  Red tests: `helper33-combobox-tests/brn-combobox-kept-open-tab.spec.ts`.
   Still open: cbx-893 (a screen reader press moves focus at once), and the traces that need `finalFocus` on the root
   (cbx-894, 895, 897 to 901, 904 to 906): add it after helper30's change to the final focus. Candidates for the owner: cbx-861, 862, 917, 919.
 - List suite of Base UI (`popupListConformanceTests`), same branch: 39 traces closed (cbx-783 to cbx-829) without a change to

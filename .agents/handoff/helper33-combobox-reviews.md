@@ -2118,3 +2118,58 @@ Same lines (checklist 3)
 - I ran nothing: no tests, type check, lint, ratchet or mutations. The scenarios come from reading the code.
 - I did not check the generated docs snapshot or migration JSON against their generators, helm styling, or real screen readers.
 - The checkout is one merge ahead of the commit. `combobox-next`, helm `combobox-next` and the guard file are identical in both; some other `popover-next` model files differ.
+
+## Shift+Tab on the trigger, `1ef91581c`
+
+explicit-state: pass
+
+Reviewed 1ef91581c by reading only. The three corrections do what the commit message says, and I found no focus trap or lost focus caused by this diff. One older trap of the same kind remains on the way out of the popup (finding 1). It is outside the seven checklist items and not introduced here, so it does not change the verdict.
+
+## Findings
+
+**1. should fix (older than this commit, engine change needed): Tab at the end of the popup goes nowhere when the close is refused**
+`libs/brain/combobox-next/src/lib/brn-combobox-popup.ts:65-73`, `libs/brain/popover-next/src/lib/model/brn-popover-guard.ts:62`
+
+- The popup calls `preventDefault()` and sends `after-popup`. With `closeOnFocusOut` (default true) the engine only calls `requestClose(..., 'after-trigger')`. For a controlled popover that step has no commands (`brn-popover-close-request.ts:66`), and a canceled close has none either.
+- **Scenario:** `<div brnCombobox [open]="true">` with the input in the popup. Tab on the trigger enters the popup. Tab on its last tabbable element then does nothing, on every press. The only keyboard way out is backwards: Shift+Tab to the trigger, then Shift+Tab again.
+- Base UI v1.10.0 asks to close and moves focus anyway (`FloatingFocusManager.js`, the after-guard's `onFocus`, about lines 640-653).
+- **Explicit form:** engine change needed: a refused or unanswered `after-popup` close still issues `focus after-trigger`. The new "app keeps the popup open" test covers only the trigger, so it does not show this.
+
+**2. note: one behaviour change is missing from the commit message**
+`libs/brain/combobox-next/src/lib/brn-combobox-trigger.ts:121-128`
+
+- Tab and Shift+Tab send `trigger-key-pressed` to the combobox model again, before the guard. This correctly undoes a side effect of f70da6cfe: `awaiting-clear` and a pending `opening` end on Tab again (`model/brn-combobox-opening.ts`).
+- The new specs in this diff do not cover it. Restoring the early return for Tab would break no test added here.
+
+## Focus cases checked
+
+- **Controlled popup or canceled close, Shift+Tab on the trigger:** the browser moves focus, and the engine sees a real `focus-out` through the overlay tree. No trap.
+- **Same, forward Tab:** `after-trigger` issues a focus command without asking to close. No trap.
+- **Several triggers:** forward Tab goes into the one popup from any trigger, and Shift+Tab is native. The wrong-owner problem of `before-trigger` is gone.
+- **Nothing tabbable in the popup:** focus falls back to the popup itself (`tabindex="-1"`), and Tab or Shift+Tab from there is handled. Forward Tab from there is still subject to finding 1.
+- **Popup closed or closing, or input beside the trigger:** `_tab` returns early and the browser handles Tab.
+
+## Tests
+
+- **Shift+Tab while the app keeps the popup open:** fails on the previous code, where focus stayed on the trigger.
+- **Forward Tab row beside it:** passed before too. It is a valid regression guard, not proof of this fix.
+- **Empty id:** fails if `listId` goes back to `??`.
+- **Two lists:** fails with the old `first()`. "As in 1.x" is right: 1.x keeps the last list registered (`combobox/src/lib/brn-combobox.ts:199`). The fallback to the earlier list after removal is better than 1.x, which never clears its reference.
+- "Last" means registration order. A list inserted before an existing one also wins; that matches 1.x but is untested.
+
+## Checklist
+
+1. Stored state outside the model: none found. `latest()` reads the `brnProgram` state.
+2. Re-derived modes: none found. The `_tab` condition is a guard on the key, the input's place and the open state. The owner no longer matters, because only `after-trigger` is sent.
+3. Untrue events: none found. `after-trigger` is sent by the trigger that saw the Tab, to its own popover.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kind or event type.
+6. Coordination outside a model: none found. Which list is named follows the registry's order.
+7. Ratchet: none found. The diff touches no baseline, allowlist, disable comment or CI file, and removes no assertion.
+
+## Not checked
+
+- I ran nothing: no tests, type check, lint, `pnpm ratchet` or mutations. "Fails on the previous code" is judged from reading.
+- I did not check real browser or screen reader behaviour, shadow roots, or a portal container placed before the trigger in the page.
+- I did not check Tab with Ctrl, Alt or Meta held, or a Tab the app has already prevented. `_tab` looks at neither, unchanged from the previous commit.
+- I did not recheck the 23 ported traces or the rest of f70da6cfe.
