@@ -51,7 +51,11 @@ not run there.
   its trigger is removed and another one takes the id. For the lead to approve. After it, one shared id for an element
   that is the trigger of two popovers is this helper's work (red test 54d859e74).
 - helper33: registers the chips container and the clear button with `press` once this commit is there, commits cbx-9 then,
-  and measures the input group in Base UI.
+  and has measured the input group in Base UI 1.10.0 (Chromium): with the popup open and the focus in the input, moving
+  the focus to another control in the group closes it with `focus-out`, by Tab, by a press, by `focus()` on an app button
+  and by `focus()` on the trigger. So the group is exempt from the outside press only. Ours was not run; by the code it
+  stays open. helper33's plan: change the group to `press` in its own commit, with these four scenes as red tests, after
+  this branch is on main. Until then `press-and-focus` in `brn-combobox-input-area.ts` is right.
 - helper35: the keyboard trap with a popup the app keeps open is fixed in its Tab unit.
 
 ## Next three steps
