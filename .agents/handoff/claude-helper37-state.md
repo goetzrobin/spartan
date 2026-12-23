@@ -34,6 +34,11 @@ smaller ones. All four are fixed, each with a red test first. The text is at the
 `month` or `defaultFocusedDate` is invalid is lost. Full gate on `43a3c694d`: 21 of 21 checks, and the
 browser tests of calendar and date picker, 120 of 120 in each mode. After it only handoff files changed.
 
+**Newest gate, on `6cdc8a78b`** (with main `61614b868`): 21 of 21 checks, 11417 brain and 818 helm tests, and the browser
+tests of calendar and date picker, 120 passed in each mode. 4 more are `test.skip` in the 1.x date picker spec, as before. After
+it only this file changed. The newer main (`190183abf`) and the newer `claude/helper34-picker-months` (`065c8fcbe`) merge
+without a conflict, but were not tested together with it.
+
 - **Drawer test (old number 15) is done** on `claude/helper37-drawer-keyboard-test`, proof in
   `claude-helper37-drawer-keyboard-order.md` there.
 - **Migration row (old number 10) is done** on `claude/helper37-tab-row`: `tab-selects-the-date`.
