@@ -104,6 +104,54 @@ export const DateOfBirth: Story<BrnDatePicker<Date>> = {
 	}),
 };
 
+/** Several dates: each press adds a day or takes it back. */
+export const Multiple: Story<BrnDatePicker<Date>> = {
+	notes: {
+		try: 'Pick three days, press one of them again, then press Escape.',
+		expect: 'The button lists the picked days in the order of the presses, without the day that was pressed twice.',
+	},
+	render: () => ({
+		props: { today },
+		template: `
+    <hlm-date-picker mode='multiple'>
+      <button hlmBtn variant='outline' hlmDatePickerTrigger id='dates' class='w-80 justify-between font-normal'>
+        <hlm-date-picker-value placeholder='Pick dates' />
+        <ng-icon name='lucideChevronDown' />
+      </button>
+      <hlm-popover-content *hlmPopoverPortal class='w-auto p-0' aria-label='Choose dates'>
+        <hlm-calendar hlmDatePickerCalendar [today]='today' />
+      </hlm-popover-content>
+    </hlm-date-picker>
+    `,
+	}),
+};
+
+/** Several dates in a text field, at most two, with a popup that closes at the second one. */
+export const MultipleInput: Story<BrnDatePicker<Date>> = {
+	notes: {
+		try: 'Type 15/06/2026, 17/06/2026 and leave the field. Type a third date behind them. Pick two days in the calendar.',
+		expect:
+			'Two dates are taken. Three are refused: the text stays, marked invalid. The calendar closes at the second pick.',
+	},
+	render: () => ({
+		props: { today, editFormat, parse },
+		template: `
+    <hlm-date-picker class='w-96' mode='multiple' maxSelected='2' closeOnSelect [editFormat]='editFormat' [parse]='parse'>
+      <hlm-date-picker-input-group>
+        <input hlmDatePickerInput id='dates-input' aria-label='Dates' placeholder='dd/MM/yyyy, dd/MM/yyyy' />
+        <hlm-input-group-addon align='inline-end'>
+          <button hlmInputGroupButton size='icon-xs' hlmDatePickerClear aria-label='Clear dates'><ng-icon name='lucideX' /></button>
+          <button hlmInputGroupButton size='icon-xs' hlmDatePickerTrigger aria-label='Open calendar'><ng-icon name='lucideCalendar' /></button>
+        </hlm-input-group-addon>
+      </hlm-date-picker-input-group>
+      <hlm-popover-content *hlmPopoverPortal class='w-auto p-0' aria-label='Choose dates'>
+        <hlm-calendar hlmDatePickerCalendar [today]='today' />
+      </hlm-popover-content>
+    </hlm-date-picker>
+    `,
+	}),
+};
+
 /** A text field whose popup closes after a pick. */
 export const InputClosing: Story<BrnDatePicker<Date>> = {
 	notes: {

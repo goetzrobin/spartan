@@ -163,6 +163,8 @@
 	"date-picker-next--in-field": 0,
 	"date-picker-next--input": 0,
 	"date-picker-next--input-closing": 0,
+	"date-picker-next--multiple": 0,
+	"date-picker-next--multiple-input": 0,
 	"date-range-picker--default": 0,
 	"date-range-picker--input": 0,
 	"date-range-picker--with-hint-and-error": 0,
