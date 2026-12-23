@@ -2,7 +2,7 @@
 // Do not edit. Change the story file and re-run the tool.
 // Components and helpers the test pages in this folder share.
 import { ChangeDetectionStrategy, Component, resource, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete-next';
 
 @Component({
@@ -30,6 +30,33 @@ import { HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete-next';
 export class AutocompleteNextFormStory {
 	public readonly characters = ['Marty McFly', 'Doc Brown', 'Biff Tannen', 'Emmett Brown'];
 	public readonly form = new FormGroup({ character: new FormControl('Marty McFly') });
+}
+
+@Component({
+	selector: 'spartan-autocomplete-next-invalid',
+	imports: [ReactiveFormsModule, HlmAutocompleteImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div class="flex w-64 flex-col gap-2">
+			<div hlmAutocomplete [formControl]="character">
+				<div hlmAutocompleteInputGroup>
+					<input hlmAutocompleteInput aria-label="Character" placeholder="Search characters" />
+					<button hlmAutocompleteClear aria-label="Clear">×</button>
+				</div>
+				<div hlmAutocompleteContent *hlmAutocompletePortal>
+					<div hlmAutocompleteEmpty>No character found.</div>
+					<div hlmAutocompleteList aria-label="Characters">
+						<div hlmAutocompleteItem value="Marty McFly">Marty McFly</div>
+						<div hlmAutocompleteItem value="Doc Brown">Doc Brown</div>
+					</div>
+				</div>
+			</div>
+			<button type="button">Next field</button>
+		</div>
+	`,
+})
+export class AutocompleteNextInvalidStory {
+	public readonly character = new FormControl('', { nonNullable: true, validators: [Validators.required] });
 }
 
 @Component({

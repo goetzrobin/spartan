@@ -1,9 +1,7 @@
 import { formatFiles, type Tree } from '@nx/devkit';
 import { visitFiles } from '../../utils/visit-files';
+import { legacyIdTags } from './legacy-ids';
 import type { MigrateInputIdGeneratorSchema } from './schema';
-
-const inputIdSelectors = ['hlm-checkbox', 'hlm-switch', 'hlm-radio', 'hlm-command-input'];
-const inputIdTagPattern = new RegExp(`<(${inputIdSelectors.join('|')})\\b[^>]*>`, 'g');
 
 export async function migrateInputIdGenerator(tree: Tree, { skipFormat }: MigrateInputIdGeneratorSchema) {
 	replaceLegacyInputIds(tree);
@@ -14,6 +12,7 @@ export async function migrateInputIdGenerator(tree: Tree, { skipFormat }: Migrat
 }
 
 function replaceLegacyInputIds(tree: Tree) {
+	const tagsIn = legacyIdTags(tree);
 	visitFiles(tree, '.', (path) => {
 		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
 			return;
@@ -25,8 +24,7 @@ function replaceLegacyInputIds(tree: Tree) {
 			return;
 		}
 
-		inputIdTagPattern.lastIndex = 0;
-		content = content.replace(inputIdTagPattern, (tag) => renameLegacyIdInputs(tag));
+		content = content.replace(tagsIn(path), (tag) => renameLegacyIdInputs(tag));
 
 		tree.write(path, content);
 	});

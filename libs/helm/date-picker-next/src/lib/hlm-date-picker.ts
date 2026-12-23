@@ -18,6 +18,7 @@ import { provideHlmDatePickerConfigLayer } from './hlm-date-picker.token';
 				'mode',
 				'minSelected',
 				'maxSelected',
+				'excludeDisabled',
 				'displaySeparator',
 				'editSeparator',
 				'closeOnSelect',

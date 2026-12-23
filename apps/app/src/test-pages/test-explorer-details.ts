@@ -151,6 +151,14 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'autocomplete-next/invalid': {
+		description: 'A required autocomplete in a group: its box turns red once the field was left empty.',
+		notes: {
+			try: 'Tab into the input and out again, then pick a character.',
+			expect: 'The box turns red when the input is left empty, with one red border, and loses it after the pick.',
+		},
+		args: [],
+	},
 	'avatar-next/broken-image': {
 		description: 'An avatar whose picture cannot be loaded.',
 		notes: {
@@ -716,6 +724,23 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			try: 'Type 15/06/2026, 17/06/2026 and leave the field. Type a third date behind them. Pick two days in the calendar.',
 			expect:
 				'Two dates are taken. Three are refused: the text stays, marked invalid. The calendar closes at the second pick.',
+		},
+		args: [],
+	},
+	'date-picker-next/range': {
+		description: 'A start and an end, picked in two months.',
+		notes: {
+			try: 'Press the button, pick a first day and then a later one.',
+			expect:
+				'The button shows the first day twice, then the first and the last day. The days between them are marked.',
+		},
+		args: [],
+	},
+	'date-picker-next/range-input': {
+		description: 'A text field for a start and an end. Its popup closes when the end is picked.',
+		notes: {
+			try: 'Type 20/06/2026 - 15/06/2026 and leave the field. Then pick two days in the calendar.',
+			expect: 'The two ends are put in order. The calendar stays open at the first pick and closes at the second.',
 		},
 		args: [],
 	},

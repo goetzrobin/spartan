@@ -19,9 +19,10 @@ export class BrnAccordionPanelLazy implements BrnAccordionLazyRef, OnInit {
 	private readonly _template = inject<TemplateRef<unknown>>(TemplateRef);
 	private readonly _viewContainer = inject(ViewContainerRef);
 	private readonly _changes = inject(ChangeDetectorRef);
+	private readonly _destroyRef = inject(DestroyRef);
 
 	constructor() {
-		inject(DestroyRef).onDestroy(() => {
+		this._destroyRef.onDestroy(() => {
 			this._accordion.send({ type: 'lazy-detached', item: this._item, lazy: this });
 		});
 	}
@@ -31,6 +32,7 @@ export class BrnAccordionPanelLazy implements BrnAccordionLazyRef, OnInit {
 	}
 
 	public render(): void {
+		if (this._destroyRef.destroyed) return;
 		this._viewContainer.createEmbeddedView(this._template);
 		this._changes.markForCheck();
 	}

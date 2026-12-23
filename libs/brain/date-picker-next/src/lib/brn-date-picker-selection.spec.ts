@@ -54,7 +54,7 @@ describe('the text of the value of a date picker', () => {
 	it.each([
 		['single', null],
 		['multiple', []],
-		['range', range(null, null)],
+		['range', null],
 	] as const)('%s: has its own empty value', (mode, empty) => {
 		expect(brnDatePickerEmptyValue(mode)).toEqual(empty);
 	});
@@ -110,6 +110,34 @@ describe('a text typed for a date picker', () => {
 		expect(value).toEqual(parsed(range(june(15), june(20))));
 	});
 
+	it('range: puts two times of one day in order', () => {
+		const at18 = new Date(2024, 5, 15, 18);
+		const at9 = new Date(2024, 5, 15, 9);
+		const timed = (text: string): Date => (text === 'late' ? at18 : at9);
+		const value = brnDatePickerParsed({ dates: limits.dates }, 'range', 'late - early', timed, ' - ');
+		expect(value).toEqual(parsed(range(at9, at18)));
+	});
+
+	it('splits at a separator that is a word only where the word stands alone', () => {
+		const april = (day: number): Date => at(2025, 4, day);
+		const spanish = (text: string): Date | null => {
+			const match = /^(\d+) de abril$/.exec(text);
+			return match === null ? null : april(Number(match[1]));
+		};
+		const value = brnDatePickerParsed({ dates: limits.dates }, 'range', '5 de abril a 7 de abril', spanish, ' a ');
+		expect(value).toEqual(parsed(range(april(5), april(7))));
+		expect(brnDatePickerSeparatorClashes('range', '5 de abril', ' a ')).toBe(false);
+	});
+
+	it('splits at a word that ends in a vowel sign only where the word stands alone', () => {
+		const apples = (text: string): Date | null => {
+			const match = /^(\d+) सेब$/.exec(text);
+			return match === null ? null : june(Number(match[1]));
+		};
+		const value = brnDatePickerParsed({ dates: limits.dates }, 'range', '5 सेब से 7 सेब', apples, ' से ');
+		expect(value).toEqual(parsed(range(june(5), june(7))));
+	});
+
 	it('says what an empty separator and one inside a date do', () => {
 		const check = (mode: BrnCalendarMode, text: string, separator: string) => () =>
 			brnRequireDatePickerSeparator(mode, text, separator);
@@ -147,6 +175,25 @@ describe('the limits of a typed value', () => {
 	] as const)('%s: takes %s with a minimum of %s and a maximum of %s: %s', (mode, value, min, max, allowed) => {
 		expect(brnDatePickerAllowed(limits, selection(mode, value, min, max))).toBe(allowed);
 	});
+
+	it.each([
+		[true, june(15), june(20), false],
+		[true, june(17), june(20), true],
+		[false, june(15), june(20), true],
+	])(
+		'range: with excludeDisabled %s takes %s to %s over a disabled day: %s',
+		(excludeDisabled, start, end, allowed) => {
+			const rules = {
+				mode: 'range',
+				required: false,
+				min: 0,
+				max: null,
+				excludeDisabled,
+				resetOnSelect: false,
+			} as const;
+			expect(brnDatePickerAllowed(limits, brnCalendarSelectionOf<Date>(rules, range(start, end)))).toBe(allowed);
+		},
+	);
 });
 
 describe('a pick that completes the value', () => {

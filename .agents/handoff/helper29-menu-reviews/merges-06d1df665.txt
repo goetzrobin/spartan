@@ -1,0 +1,42 @@
+explicit-state: pass
+
+I found nothing lost or broken by the merges, and no blocking finding. This is from reading only.
+
+**1. Hand resolutions in 3bdca91d6**
+- **`brn-menu-popup.ts:85`**: main's only change here was `use` -> `add`. The branch's change was the filter-aware `initialFocus`. The result has both.
+- **`brn-menu-store.ts:20,162`**: main added the `brnDragOutsidePress` import and `outsidePress: brnDragOutsidePress`. Both are there, next to the branch's own imports and `_announced`.
+- **`use` and `add` now**: `use` requires `outsidePress` and throws if a policy is already named. `add` cannot name one, and later keys replace earlier ones. `announced` handlers are chained in both.
+- **Callers**:
+  - The store makes the only `use` call per menu popover. The popup, submenu, context menu and menubar menu all call `add`; navigation-menu-next makes its own single `use`.
+  - Call order does not matter, because the menu callers share no key except `announces` (always `true`) and `announced`.
+  - The popup calls `add` on every mount. That only replaces `initialFocus`, so nothing piles up and reopening cannot throw. Leaving it as `use` would have thrown.
+- **`brn-menu.ts`** (merged without a conflict): it has main's `add` and the branch's `items-changed` on a `disabled` change.
+
+**2. Merges after 6195f81a8**
+- **4e9ece345**:
+  - The engine gains the hover phase `away`, the event `nested-closed` and the behaviour `nestedHover`. A hover-opened popover now waits for a hover-opened overlay inside it.
+  - Submenus are excluded because they have a popover parent (`brn-popover-away.ts`, `brnOuterWaits`).
+  - No menu library reads `mode.phase`. navigation-menu-next reads only `mode.kind` and `since`, and `away` is still `hovering`.
+  - Going from `crossing` or `nested` to `away` still sends `stop-hover-exit-tracking`, so the navigation menu's pointer lock is released.
+- **e920fec9d**: `modality.blocksPage` became `modality.modal`. No code uses the old name any more, and the navigation-menu fixture is updated. Every truth test I saw compares with `=== true`, so `'trap-focus'` is not mistaken for modal.
+- **06d1df665**: no change to popover-next or the menu libraries.
+- **`story-report.json`**: the total of 534 pages in 110 files matches the listed entries. In the other files changed on both sides, the merged line counts equal main's.
+
+**Note (not blocking, not caused by a resolution)**
+- `brn-menu-nested-overlay.spec.ts` covers the new waiting rule for a plain menu only. Untested case: a filterable menu opened by hover, holding a hover-opened popover, and the pointer leaves both. The menu should stay until the popover closes. The code path is the same, so I expect it to work.
+
+**3. Checklist, for what the resolutions introduced**
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. Against main at 25d905491, `a11y-baseline.json` only gains new stories at 0, and no number went up. `shared-vocabulary.json` gains form-control names; I did not review those.
+
+**Not checked**
+- I ran nothing: no typecheck, tests, lint, ratchet or browser.
+- I did not review the filterable menu itself, only the merges.
+- I did not review main's date-picker, calendar, autocomplete or slider changes, or the engine's new transition-table rows.
+- For the docs snapshot, test-explorer files, `test-pages.json` and `roadmap.json` I compared line counts, not content.
+- `.agents/handoff/helper29-menu.md` and `tools/parity/roadmap.json` have uncommitted changes. I did not open or review them. My searches also printed some lines from other handoff files (helper30 and helper35, about `blocksPage`); I did not use them for the verdict.

@@ -2,6 +2,15 @@
 
 ## State on 21 December 2026 (helper29)
 
+- Slice 1 is ready for the lead's pull request. The lead asks the owner whether the roadmap notes may change, so the
+  sentence for "Menu base" in `tools/parity/roadmap.json` is not in the branch. It is: "Submenus in a filterable
+  menu only half work: from the input Enter opens one but the arrow keys do not, and one opened by hover can stay
+  open when the highlight moves on. It has no pointer and touch focus handoff yet."
+- Lead's decisions: `menu-306` is a recorded difference; the React-only candidates stay open until the owner
+  decides. After slice 1: the text sizes of the filter input in `libs/registry`, on a branch of its own.
+- Slice 2 (submenus) is on `claude/helper29-menu-slice2`.
+- The merges of main up to `06d1df665` have a review of their own (`merges-06d1df665.txt`): pass. It names one untested
+  case: a filterable menu opened by hover that holds a hover-opened popover.
 - Branch started at helper15's `034b92c1a`; main `59698a8d` is merged in `ec75e1b3`. No menu library
   has a form-control provider, so `equalProposal` needed nothing here.
 - **Last fully gated sha: `4e9ece345`** (slice 1, 23 December). Which change turns each trace red:

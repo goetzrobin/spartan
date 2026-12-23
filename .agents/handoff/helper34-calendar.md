@@ -94,6 +94,15 @@ Samoa, 30/12/2011 is taken as the 31st with `timeZone="UTC"` and without a time 
 Open, from `review-28`, finding 6: `minSelected` above `maxSelected`, or a limit that is no number, refuses every typed
 list without a word. It wants a dev-mode error in the calendar and the date picker together.
 
+Parked: `helper34-tests/brn-date-picker-root-id.spec.ts.txt`, 16 cases of a root `[id]` that changes. Two are red, both the
+same case with and without a time zone: the popup is open and the root changes from `day` to `day-trigger`, so the field
+takes the id its trigger had. After Escape the focus does not return to the trigger. They wait for `ownerRenamed()` of the
+popover handle (`claude/helper32-popover-owner-rename`) on main.
+
+Open, from `review-33` (read in source, not run): `startMonth`, `endMonth` and `dateHidden` on the calendar of a date picker
+hold for presses, and a typed date gets past them. `required`, `disabled`, `readOnly` and `preserveTime` there differ too.
+`excludeDisabled` with a function looks at the first 3660 days of a range only, for presses and typed text alike.
+
 helper37 has it (`claude/helper37-field-selection`): `Tab` into a filled field selects its text, but the switch to the edit format drops the selection, so typing adds
 to the old text (`20/06/2024` and then `1` gives `20/06/20241`). Run in the helm field, one date.
 

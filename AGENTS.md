@@ -78,7 +78,7 @@ into events for the model and bind the model to the host.
 - Never close a parity trace, add a feature or fix a behaviour by patching 1.x code in place. Do not
   ask whether a primitive should be rewritten or patched: it is rewritten. The 1.x library stays
   untouched until the owner removes it.
-- Inventory before you write. The rewrite is scored in `PARITY.md` against the upstream tests (Base
+- Inventory before you write. The rewrite is scored by `pnpm parity` against the upstream tests (Base
   UI first, then ng-primitives, then the third-party library shadcn builds on, such as
   react-resizable-panels for resizable) and against every 1.x test of the primitive.
 - A 1.x test is done only when a test of the rewrite covers it, or when it is an intentional breaking
@@ -113,6 +113,11 @@ Applies to every `libs/brain/*-next` entry point, overlay or not. `pnpm ratchet 
 - Events must be true. Send an event only from the directive that observed it, only to its own
   popover (`this._popover.send(...)`), and never an event the engine observes itself (`focus-out`,
   `escape-key`, `outside-press`, `timer-elapsed`, `unmount`, `open-input`, ...).
+- A command that runs app code can throw (an output, a callback, a form's `writeValue`). For such a
+  command: nothing that must happen stands behind it in the same command list; the runner reports its
+  outcome to the model as an event of the library's own model, also when it throws; several such
+  commands each get a step of their own; what follows is the model's answer to that event, not the
+  rest of the old list; and no state waits for a later command of the same list.
 - Every model declares which of its events code outside its library may send: the file that
   declares `BrnXEvent` (the type its `send` takes) also exports
   `BrnXOutsideEvent = Extract<BrnXEvent, { type: ... }>`, or `never` when nothing outside may send.

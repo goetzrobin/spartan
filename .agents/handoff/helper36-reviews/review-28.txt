@@ -1,0 +1,102 @@
+explicit-state: changes needed
+
+Reviewed: `git diff 23c26bca3 65047dd8b` (collapsible-next, accordion-next, tabs-next).
+
+The main claim holds in ordinary use. It fails in one case that worked before in collapsible and tabs: an app that destroys the component inside its own change handler. "Only while it is still wanted" is also not true for lazy content.
+
+## Findings
+
+**1. blocker: collapsible and tabs create the panel after the component is destroyed, and the view leaks (regression)**
+- Checklist items 1 and 5.
+- Where:
+  - `libs/brain/collapsible-next/src/lib/model/brn-collapsible-moves.ts:83` puts `queue-mount` in front of `emit-change`.
+  - `libs/brain/tabs-next/src/lib/model/brn-tabs-proposals.ts:233` and `libs/brain/tabs-next/src/lib/model/brn-tabs-selection.ts:126` put it in front of the emits.
+- What happens:
+  - `mount-due` is queued before the handler runs.
+  - If the handler destroys the host view synchronously (closing a dialog, `ViewContainerRef.clear()`, `ComponentRef.destroy()`), then `presence-detached` / `presence-removed` and `destroyed` wait behind `mount-due`.
+  - The model still says `due`, so `mount()` runs on a dead container. Nothing ever destroys that view.
+- Proof: I compiled both versions with the Angular compiler and ran them in jsdom, clearing the container inside the output handler.
+
+| | old | new |
+|---|---|---|
+| collapsible `openChange` | created, emit, content destroyed, host destroyed | emit, host destroyed, **created**; not destroyed even when the app is |
+| tabs `valueChange` | created, emit, content destroyed, host destroyed | emit, host destroyed, **created** (same leak) |
+| accordion `valueChange` | emit, host destroyed, created (old bug) | emit, host destroyed (**fixed**) |
+
+- In the random model runs, tabs lazy content does the same.
+- Hidden state: "the host is gone, but its detach event still waits".
+- Proposed form: queue the mount after the emits, as the accordion does (`libs/brain/accordion-next/src/lib/model/brn-accordion-changes.ts:173`). The detach events are then stepped first and `mount-due` finds nothing to do. Weigh this against finding 3: a mount queued later is lost if an earlier command throws.
+- No spec destroys the component in a handler. Add one for each of the three libraries.
+
+**2. should fix: lazy content is created although it is no longer wanted; the claim and the tabs commit message are false for it**
+- Checklist item 5.
+- Where: `libs/brain/accordion-next/src/lib/model/brn-accordion-entries.ts:235-244`; `libs/brain/tabs-next/src/lib/model/brn-tabs-slots.ts:103` with `libs/brain/tabs-next/src/lib/model/brn-tabs-rendering.ts:65-78`.
+- A lazy entry that is `due` stays `due` when its item closes or its tab is left. The due event does not look at the value.
+- Checked on the models: open, close, `lazy-due` gives `render-lazy`. Select b, select a, `mount-due` gives `mount-presence`.
+- It needs a second value change that is stepped before the due event, for example a bound value changed in a handler that runs change detection synchronously.
+- It is not a regression in the end state: the old code created the content at once. It does contradict "only while it is still wanted" (commit 65047dd8b).
+- Proposed form: an unwanted `due` lazy goes back to `no`, as panels do. Otherwise state in the commit message and notes that lazy content, once asked for, is always created.
+- The tables do not decide this pair. No row has a `due` lazy entry whose item is closed or whose tab is not selected.
+
+**3. should fix: `due` waits for a later command of the same list, which AGENTS.md forbids**
+- Checklist item 5; the rule is in the `brnProgram` paragraph.
+- Where: `libs/brain/accordion-next/src/lib/model/brn-accordion-entries.ts:257-263` (`queue-lazy` is last) and `libs/brain/accordion-next/src/lib/model/brn-accordion-changes.ts:173` (`queue-mount` after the emits).
+- If an earlier command throws, the due event never comes. Angular's `emit` catches listener errors, but it passes them to the `ErrorHandler`, and one that rethrows gets through.
+- A panel recovers at the next opening, because closing resets `due` to `no`. Lazy content never does: with the queue command lost, close and reopen queues nothing (checked on the model).
+- The old code lost it in the same way (`rendered: true`, never rendered), so this is not a regression. The new state should not repeat it.
+- Proposed form: the reset from finding 2 makes lazy content recover. Guarding the accordion's emits, as tabs does with `reported`, closes the rest.
+
+**4. note: commit message e3dd73781 is too strong**
+- "Creates the panel alone, and only while it is still wanted" is false in the case of finding 1.
+- The visible change in emit order is stated correctly for collapsible and tabs. In the accordion the emit already came before the mount, so its message rightly announces no such change.
+
+**5. note: "lazy content that failed is not tried again" is recorded only in commit messages and specs**
+- A failed panel is tried again at the next opening; failed lazy content is not.
+- `libs/brain/accordion-next/parity/accordion-next-traces.md:133` (difference 19) and the tabs notes say only that it renders the first time and stays. One sentence in each would record the difference.
+
+**6. note: `mount-due` is not decided for every reachable `due` state**
+- The collapsible table has the rows `closed~found+due`, `opening+due` and `open+due`. Its own cells also produce `closing+due`, `leaving+due`, `ending/…+due`, `entering+due` and `settling+due`, which have no row.
+- The handler does not depend on the phase, so I expect no wrong result.
+
+**7. note: a dated review record describes the old behaviour**
+- `.agents/handoff/helper30-engine-reviews/program-command-lists-b6ee4bb26.txt`, points O6, O7 and the collapsible part of O8.
+- As a record of an older commit it is fine. It should not be read as open work.
+
+## Judgement of the claim
+
+I ran 8,000 random sequences of 40 steps for each library in each of three modes, old against new, with a runner that follows `brnProgram`'s queue order.
+
+| Mode | Result |
+|---|---|
+| No nested sends (keepMounted toggles, detach, removal and, for collapsible, a replaced presence) | No difference in end state, emit log, or which views were created, in all three |
+| Nested sends from handlers, nothing destroyed | No difference in end state or emit log. In 39 accordion runs a short-lived view was created fewer times, as intended |
+| Nested sends that detach or destroy | Collapsible: 0 mounts after destroy before, 133 now. Tabs: 0 before, 722 now (354 panels, 368 lazy). Accordion: 1,256 before, 456 now |
+
+- **Created twice:** never, in either version.
+- **Unmount of a view that was not created:** never in collapsible and tabs. The accordion shows a few in both versions (7 old, 6 new), after a presence had already been detached. That is not from this change.
+- **`due` left over after a send:** never, as long as no command throws.
+- **Another tab selected, or closed, in a handler:** same result as before.
+- **First automatic selection:** the panel is still placed at rest, and is created in the same send, after the announcement.
+- **Server rendering, from reading:** `queue-mount` sends synchronously and does not depend on the browser, so the panel is still created in the same pass.
+- **Switches:** every switch over the three-value field lists `no`, `due` and `yes`, with no `default:`.
+- **Tables and assertions:** none lost its meaning. Assertions that expected a mount now expect the queue command, and the non-table tests also step the due event and expect the mount.
+- **Names:** true.
+- **Docs:** apart from findings 5 and 7, I found no parity note, migration row or docs page that is now false.
+
+## Checklist
+
+1. Stored state outside the model: finding 1 (whether the host view is still alive when `mount-due` is stepped). No new fields, timers or containers.
+2. Re-derived modes: none found.
+3. Untrue events: none found. `mount-due` and `lazy-due` come only from the library's own runner, to its own program, and the outside-event types stay `never`.
+4. Intercepted outputs: none found.
+5. Undecided pairs: findings 1, 2, 3 and 6.
+6. Coordination outside a model: none found.
+7. Ratchet: no baseline, allowlist, lint setting or `eslint-disable` changed in the diff. I did not run the ratchet.
+
+## Not checked
+
+- I did not run vitest, Playwright, lint, typecheck, the ratchet or a build, as instructed. I have not seen the new specs pass.
+- I did not run server rendering or hydration.
+- The Angular probe ran in jsdom, not a real browser, and covered only the destroy-in-handler case for panels. The leak of tabs lazy content comes from the model runs.
+- The random runs simulated measurements and waits. They did not cover pointer and focus events, the indicator, paging, or commands that throw.
+- I searched docs and migration files by keyword and did not read them in full. I did not review the helm libraries, which this diff does not touch.

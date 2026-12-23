@@ -5,7 +5,7 @@ import { classes } from '@spartan-ng/helm/utils';
 @Directive({
 	selector: 'input[hlmComboboxInput]',
 	exportAs: 'hlmComboboxInput',
-	hostDirectives: [{ directive: BrnComboboxInput, inputs: ['id', 'disabled'] }],
+	hostDirectives: [{ directive: BrnComboboxInput, inputs: ['id', 'disabled', 'aria-invalid'] }],
 	host: { 'data-slot': 'combobox-input' },
 })
 export class HlmComboboxInput {
