@@ -1,7 +1,7 @@
 import { checkA11y, expect, gotoStory, test } from '../support';
 
 const A11Y = { rules: { 'page-has-heading-one': { enabled: false }, 'landmark-one-main': { enabled: false } } };
-const STORIES = ['input', 'date-of-birth', 'input-closing', 'in-field'];
+const STORIES = ['input', 'date-of-birth', 'input-closing', 'in-field', 'multiple', 'multiple-input'];
 
 test.describe('date-picker-next', () => {
 	test('passes accessibility checks [old-dp-36]', async ({ page }) => {
@@ -96,5 +96,46 @@ test.describe('date-picker-next', () => {
 		await field.fill('nope');
 		await field.blur();
 		await expect(field).toHaveValue('nope');
+	});
+
+	test('takes two dates, refuses a third and closes at the second pick', async ({ page }) => {
+		await gotoStory(page, 'date-picker-next--multiple-input');
+		const field = page.locator('#dates-input');
+		await field.fill('15/06/2026, 17/06/2026');
+		await field.blur();
+		await expect(field).toHaveValue('Mon Jun 15 2026, Wed Jun 17 2026');
+		await field.fill('15/06/2026, 17/06/2026, 18/06/2026');
+		await field.blur();
+		await expect(field).toHaveAttribute('aria-invalid', 'true');
+		await page.getByRole('button', { name: 'Open calendar' }).click();
+		await page.getByRole('button', { name: 'Monday, June 22, 2026' }).click();
+		await expect(page.getByRole('grid')).toHaveCount(1);
+		await page.getByRole('button', { name: 'Tuesday, June 23, 2026' }).click();
+		await expect(page.getByRole('grid')).toHaveCount(0);
+		await expect(field).toHaveValue('Mon Jun 22 2026, Tue Jun 23 2026');
+		await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+	});
+
+	test('replaces the date when a user tabs in and types, also after the window was minimized', async ({ page }) => {
+		await gotoStory(page, 'date-picker-next--input');
+		const field = page.locator('#date-input');
+		await field.fill('20/06/2024');
+		await field.press('Enter');
+		await field.blur();
+		await expect(field).toHaveValue('Thu Jun 20 2024');
+		// Playwright keeps every page focused, so a window that loses focus fires no blur until this is off.
+		const session = await page.context().newCDPSession(page);
+		await session.send('Emulation.setFocusEmulationEnabled', { enabled: false });
+		await page.getByRole('button', { name: 'Clear date' }).focus();
+		await page.keyboard.press('Shift+Tab');
+		await expect(field).toHaveValue('20/06/2024');
+
+		const { windowId } = await session.send('Browser.getWindowForTarget');
+		await session.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'minimized' } });
+		await expect(field).toHaveValue('Thu Jun 20 2024');
+		await session.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'normal' } });
+		await expect(field).toHaveValue('20/06/2024');
+		await page.keyboard.press('1');
+		await expect(field).toHaveValue('1');
 	});
 });

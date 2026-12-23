@@ -1,6 +1,8 @@
 explicit-state: changes needed
 
-Scope: commit 9ef009f303 (tip of helper30-r7b). I traced this by reading the code only. Nothing was run, so every order below still needs a test to confirm it. Paths are relative to /home/user/spartan. `P` is the hover-opened popover, `N` the nested overlay, `B` its backdrop, `T` a trigger. "Hover glue" is `libs/brain/popover-next/src/lib/brn-popover-hover.ts`, and `model/` is `libs/brain/popover-next/src/lib/model/`.
+Replaced later: 1 machine path by a path relative to the repository. Nothing else was edited.
+
+Scope: commit 9ef009f303 (tip of helper30-r7b). I traced this by reading the code only. Nothing was run, so every order below still needs a test to confirm it. Paths are relative to the repository root. `P` is the hover-opened popover, `N` the nested overlay, `B` its backdrop, `T` a trigger. "Hover glue" is `libs/brain/popover-next/src/lib/brn-popover-hover.ts`, and `model/` is `libs/brain/popover-next/src/lib/model/`.
 
 The main path works by reading: N opened by key, pointer on B, N dismissed, pointer moves on the page, P closes. The orders below do not.
 

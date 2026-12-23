@@ -1,6 +1,8 @@
 explicit-state: changes needed
 
-Commit 32e2db74c only. I read it and traced it by hand; I ran no tests, lint or ratchet. File paths are under `/home/user/spartan/libs/brain/popover-next/src/lib/`, with line numbers as of 32e2db74c.
+Replaced later: 1 machine path by a path relative to the repository. Nothing else was edited.
+
+Commit 32e2db74c only. I read it and traced it by hand; I ran no tests, lint or ratchet. File paths are under `libs/brain/popover-next/src/lib/`, with line numbers as of 32e2db74c.
 
 "Base" is a9ed8f12, "parent" is a8acb8188 (the code just before this commit).
 

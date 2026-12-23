@@ -1,8 +1,10 @@
 explicit-state: changes needed
 
+Replaced later: 1 machine path by a path relative to Base UI. Nothing else was edited.
+
 Reviewed 0f7febfaf against a7fbf654d by reading only; no tests were run. I ran `pnpm ratchet --only explicitState --report` once, and it passed. No blocker found. The claim that behaviour does not change holds for everything that ships today. The findings concern the new states (which no library reaches yet), their table, and the wording of the commit message.
 
-Paths are relative to `libs/brain/popover-next/src/lib/`. "Base UI" means `/home/user/mui/base-ui/packages/react/src/utils/popups/interactions/useDismiss.ts`.
+Paths are relative to `libs/brain/popover-next/src/lib/`. "Base UI" means `packages/react/src/utils/popups/interactions/useDismiss.ts`.
 
 ## Findings
 

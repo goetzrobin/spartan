@@ -3,8 +3,7 @@ import {
 	brnChangeCanceled,
 	brnChangeGoverned,
 	brnChangeProposed,
-	brnPendingRefused,
-	brnProposalRefused,
+	brnChangeReported,
 } from './brn-form-control-changes';
 import { brnFieldRendered } from './brn-form-control-field';
 import { brnLabelResolved } from './brn-form-control-label';
@@ -21,8 +20,10 @@ import type {
 import { brnOwnerRendered } from './brn-form-control-owner-answer';
 import { brnPopupClosed, brnPopupOpened, brnTouchedCommands } from './brn-form-control-popup';
 import { brnChangesRelayed } from './brn-form-control-relay';
+import { brnHeldWriteReleased, brnQueueResumed, brnWaitingChangeDue } from './brn-form-control-resuming';
 import { brnSettingsAfter } from './brn-form-control-settings';
 import { brnSettingsChanged } from './brn-form-control-settings-changed';
+import { brnPendingDestroyed, brnProposalRefused } from './brn-form-control-settlement';
 import { type BrnFormControlSourcedStep, brnValueKept, brnValueWritten } from './brn-form-control-source';
 import { brnSettingsDisabled } from './brn-form-control-views';
 
@@ -84,6 +85,7 @@ function configuring<Value, Cause, Change, Touch>(
 		}
 		case 'value-input-changed':
 		case 'form-value-written':
+		case 'held-write-released':
 		case 'program-value-set':
 		case 'disabled-input-changed':
 		case 'form-disabled-changed':
@@ -99,6 +101,9 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'change-canceled':
 		case 'change-announced':
 		case 'change-governed':
+		case 'change-reported':
+		case 'queue-resumed':
+		case 'waiting-change-due':
 		case 'focused':
 		case 'focus-lost':
 		case 'popup-opened':
@@ -137,14 +142,14 @@ function blurred<Value, Cause, Change, Touch>(
 function destroyed<Value, Cause, Change, Touch>(
 	state: Ready<Value, Cause, Change, Touch>,
 ): Step<Value, Cause, Change, Touch> {
-	const refused = brnPendingRefused(state);
+	const unanswered = brnPendingDestroyed(state);
 	switch (state.label.kind) {
 		case 'none': {
-			return moved({ kind: 'destroyed' }, refused);
+			return moved({ kind: 'destroyed' }, unanswered);
 		}
 		case 'marked': {
 			return moved({ kind: 'destroyed' }, [
-				...refused,
+				...unanswered,
 				{ type: 'unmark-label', id: state.label.id, generated: state.label.generated },
 			]);
 		}
@@ -196,13 +201,25 @@ function ready<Value, Cause, Change, Touch>(
 			return brnValueKept(brnChangeProposed(state, { value, reason, cause, settle }, context));
 		}
 		case 'change-canceled': {
-			return brnValueKept(brnChangeCanceled(state, event.id, context));
+			return brnValueKept(brnChangeCanceled(state, event.id));
 		}
 		case 'change-announced': {
 			return brnChangeAnnounced(state, event.id, context);
 		}
 		case 'change-governed': {
 			return brnChangeGoverned(state, event.id, event.outcome, context);
+		}
+		case 'change-reported': {
+			return brnValueKept(brnChangeReported(state, event.id, event.write, context));
+		}
+		case 'held-write-released': {
+			return brnHeldWriteReleased(state);
+		}
+		case 'queue-resumed': {
+			return brnValueKept(brnQueueResumed(state));
+		}
+		case 'waiting-change-due': {
+			return brnValueKept(brnWaitingChangeDue(state, context));
 		}
 		case 'focused': {
 			return brnValueKept(

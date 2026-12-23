@@ -1,6 +1,8 @@
 explicit-state: changes needed
 
-No blocker. `brnProgram` implements the decided rule, and nothing found is a regression against origin/main. The verdict is "changes needed" because of three "should fix" points in the new code (N1 to N3) and a list of older command lists that the rule exposes (O1 to O10). All paths are under /tmp/claude-0/s/898061016637/scratchpad/prog. I read code only and ran no test. "Verified" means I followed the code path by reading. I also ran a small node copy of the queue logic, and a node script comparing the old and new transition table.
+Replaced later: 1 machine path by a path relative to the repository. Nothing else was edited.
+
+No blocker. `brnProgram` implements the decided rule, and nothing found is a regression against origin/main. The verdict is "changes needed" because of three "should fix" points in the new code (N1 to N3) and a list of older command lists that the rule exposes (O1 to O10). All paths are under the repository root. I read code only and ran no test. "Verified" means I followed the code path by reading. I also ran a small node copy of the queue logic, and a node script comparing the old and new transition table.
 
 ## Findings in the new code
 

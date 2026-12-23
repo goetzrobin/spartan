@@ -74,6 +74,22 @@ function emitted<Cause>(
 	}
 }
 
+function failed<Cause>(
+	state: Live,
+	event: Extract<BrnSliderEvent<Cause>, { readonly type: 'change-settled' }>,
+): BrnSliderStep<Cause> {
+	switch (event.reason) {
+		case 'input-change':
+		case 'keyboard': {
+			return brnSliderIgnored(state);
+		}
+		case 'track-press':
+		case 'drag': {
+			return brnSliderPointerSettled(state, event);
+		}
+	}
+}
+
 function settled<Cause>(
 	state: Live,
 	event: Extract<BrnSliderEvent<Cause>, { readonly type: 'change-settled' }>,
@@ -84,8 +100,12 @@ function settled<Cause>(
 		}
 		case 'repeated':
 		case 'equal':
-		case 'refused': {
+		case 'refused':
+		case 'destroyed': {
 			return brnSliderIgnored(state);
+		}
+		case 'failed': {
+			return failed(state, event);
 		}
 	}
 }

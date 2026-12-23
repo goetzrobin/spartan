@@ -1,0 +1,136 @@
+```
+explicit-state: pass
+```
+
+I would merge this after finding 1 is fixed. It is a real regression for `mode="single"`, and the fix is one line plus a test. Finding 2 should be decided in this pull request. The other findings are small.
+
+I reviewed `git diff f10b5419c 9143531de` by reading only. I ran no tests, build, lint, ratchet or browser. The only thing I executed was a short Node script, for finding 1.
+
+## Findings
+
+### 1. HIGH · `displayFormat` now gets the array index as a second argument, also for one date
+`libs/brain/date-picker-next/src/lib/brn-date-picker-selection.ts:78` (called from `brn-date-picker-values.ts:55-60`) · verified by reading, `map` effect reproduced in Node · new in this diff · blocks the merge
+
+`brnDatePickerJoined` does `brnDatePickerDates(selection).map(format)`. Without a `timeZone`, `_formatted` returns the app's own function unwrapped, so the app's `displayFormat` is called as `(date, 0, [date])`. At f10b5419c it was called as `context.displayText(value)`, with one argument.
+
+TypeScript accepts a formatter with an optional second parameter, so nothing warns:
+
+| `displayFormat` | f10b5419c | Now |
+| --- | --- | --- |
+| `(d, locale = 'de-DE') => d.toLocaleDateString(locale)` | `15.6.2024` | `6/15/2024` (Node's default locale) |
+| `(d, style = 'long') => new Intl.DateTimeFormat('en', { dateStyle: style }).format(d)` | June 15, 2024 | throws `RangeError: Value 0 out of range…` |
+
+- The second case breaks rendering of the trigger and the field.
+- It hits apps that follow the migration row `format-date` (rename `formatDate` to `displayFormat`), because 1.x called that function with one argument for a single date.
+- With a `timeZone` set, the function is wrapped and works, so the behaviour also depends on an unrelated input. `editFormat` is wrapped and safe.
+
+**Fix:** `.map((date) => format(date)).join(separator)`. Add a test in single mode, without a time zone, that `displayFormat` is called with exactly one argument. No existing test would catch this.
+
+### 2. MEDIUM · Range code and a required range setting ship in a pull request without range
+`brn-date-picker-selection.ts:17, 34-88, 101-206`, `brn-date-picker-config.ts:10-11, 28-29`, `src/index.ts:15` · verified · new
+
+`BrnDatePickerMode` excludes `'range'`, so no picker can reach the range branches of these functions. They are exported as public API all the same.
+
+One part is visible to users now. `BrnDatePickerSeparators` requires both keys, and `Partial<BrnDatePickerConfig>` is only partial at the top level. So `provideHlmDatePickerConfig({ displaySeparator: { multiple: ' + ' } })` does not compile. An app must supply a separator for a mode that does not exist. The row `multi-config` shows both keys but does not say both are required.
+
+**Fix:** key the separators by the modes the picker has, and move the range branches and their tests to the range pull request. If the owner wants the range code here, at least make each mode's separator optional, merged over the default. Also keep the helper functions out of `index.ts`, or state that they are public on purpose.
+
+### 3. LOW · A value of the wrong shape is hidden without a word
+`libs/brain/calendar-next/src/lib/model/brn-calendar-selection.ts:141, 146`, `brn-date-picker-values.ts:38-41` · verified · new for the picker
+
+- Take `<hlm-date-picker [formControl]="days">` with a list and a forgotten `mode="multiple"`, or a `Date` with `mode="multiple"`. The picker shows the placeholder and submits nothing in a native form.
+- The form control keeps the old value and still counts as filled, because `brnCalendarValueFilled` does not know the mode. `Validators.required` passes while the user sees an empty picker.
+- The clear button is hidden (`text() === ""`), and `clear-pressed` proposes nothing because `context.value` is null. The user can only pick or type over the value.
+- The same happens when `mode` changes at run time and the value does not. The handoff file lists this as known. The README and the migration rows do not mention it.
+
+**Fix:** a dev-mode error or warning that names the mode and the shape it expects. Otherwise, a README sentence that the value must change together with the mode.
+
+### 4. LOW · Behaviour named in the task has no test
+`brn-date-picker-multiple.spec.ts` · verified by reading and grep · new
+
+- `mode` changing at run time.
+- A wrong-shape value in the picker.
+- An owner that changes the list. The row `multi-transform-dates` recommends `days = sorted($event)`. I traced it and it works, also when the sorted list equals the old one, but nothing holds it.
+- Separators given through the config. Only the inputs are tested.
+- The dev-mode error when `editFormat` changes after init. Only the check in `ngOnInit` is tested, not the one in `_editDate`.
+
+**Fix:** one short test for each.
+
+### 5. LOW · The separator error does not show what clashed
+`brn-date-picker-selection.ts:19-22` · verified · new
+
+- The check trims the separator's trailing space. With the default `", "`, a format that writes `Jun 15,2024` throws "writes the edit separator inside a date", although `", "` is not in that text.
+- `editSeparator=""` gives the same message, although an empty separator is a different mistake.
+
+**Fix:** put the formatted text and the separator into the message, and say that an empty separator is not allowed.
+
+### 6. LOW · Impossible limits fail silently
+`brn-date-picker.ts:103-104`, `brn-date-picker-selection.ts:159-161` · verified · new for the picker, older in the calendar
+
+- `minSelected="3" maxSelected="2"` refuses every typed list.
+- So does a value that is not a number: it becomes `NaN` and both comparisons are false.
+- The user only sees a field that is always invalid.
+
+**Fix:** a dev-mode error, for the calendar and the picker together. This can be a follow-up.
+
+### 7. LOW · Documentation behind the code
+Verified
+
+- `tools/parity/roadmap.json:116` still says "date-picker-next with one date; several dates … are open". The handoff file admits this.
+- `libs/brain/date-picker-next/README.md` does not mention `mode="multiple"`, the separators, that the formats take one date, or the dev-mode error. Its only change is the word `value` in the time zone part.
+
+### 8. Notes, no change required
+
+- **`picker.value` type** (`brn-date-picker.ts:132`, verified, new): for one date it went from `D | null` to `D | readonly D[] | range | null`. `picker.value()?.getDate()` no longer compiles in single mode. `dates()[0] ?? null` replaces it, and the row `picker-members` says so correctly. Mention it in the pull request body.
+- **Limits on the calendar itself** (`brn-calendar-context.ts:70-71`, verified, new): `maxSelected` on `hlm-calendar` wins over the picker for presses, but typed text and `closeOnSelect` use only the picker's. `min` and `max` already have this precedence. The migration row puts the limits on the picker, which is right.
+- **Custom trigger text** (row `multi-format-dates`, verified in the 2.x source, new text): the example writes "3 days" in the trigger without `<hlm-date-picker-value>`. In a labelled field, `aria-labelledby` then holds only the label, so a screen reader does not hear the count. A sentence about `aria-label` would help. I did not compare this with 1.x.
+
+## Answers to the six questions
+
+**1. Regressions in single mode.** One: finding 1. I compared these with f10b5419c and found the same behaviour:
+- parsing: text passed untrimmed, invalid dates, supported years, time zone
+- `editFormat`
+- `min`, `max`, `dateDisabled` and `outOfRange`
+- `required`, clear, blur and Enter
+- `closeOnSelect`, including a press on the kept day of a required picker
+- focus
+- the hidden input and the form value
+- equality and "filled"
+
+**2. Several dates.** These are correct by reading:
+- pressing and pressing again, typed order, and duplicates (first one kept, compared by day in the zone)
+- too few or too many dates, and clear giving `[]`
+- an owner that cancels
+- a bound list that is a new but equal array, which does not disturb typing
+- the time zone, and `closeOnSelect` only at the press that adds the last date
+
+Wrong shape and mode changes are finding 3.
+
+**3. Explicit state.** See the checklist below.
+
+**4. Tests.** The six ports (`old-dp-22` to `26` and `38`) keep every assertion of the originals in `date-picker.manual.spec.ts` and `date-picker.spec.ts`. `22` and `24` add a second date. `old-dp-23` runs here, while its 1.x original is skipped. No existing assertion was changed, weakened or removed: the table events only gained `completes: true` with unchanged expectations, and the end-to-end story list only grew. I found no new test that cannot fail. The "stays open" tests wait a real 50 ms, as the older specs do.
+
+**5. Migration rows.** I checked the `multi-` rows and `picker-members` against both sources.
+- The claims about `minSelection` "only at exactly", `maxSelection` "1.x added it", typed limits, the empty list, and the 1.x and 2.x default formats are all true.
+- I found no contradictions between the rows, and the examples should compile.
+- The only gaps are the required `range` key (finding 2) and the label note above.
+- The changed lines of the JSON file and the docs data file agree in the part I compared.
+
+**6. Public API and snapshot.** The five new inputs are in brain, helm and both snapshot entries. API concerns are in findings 2 and 8, the message in finding 5.
+
+## Explicit-state checklist
+
+1. **Stored state outside the model:** none found. `BrnDatePickerValues` has only readonly fields and `computed` values.
+2. **Re-derived modes:** none found. `closeOnSelect && event.completes` combines a setting with a fact carried by the event.
+3. **Untrue events:** none found. `completes` comes from a pure function, before the proposal, in the directive that saw the press.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. `pick-kept/incomplete` and `pick-settled/taken-incomplete` have an outcome in all ten rows. No `default:` and no optional state field.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. `baseline.json` is untouched, `a11y-baseline.json` gains two stories at 0, and the parity count rises by six, which matches the six ports. I did not run the ratchet.
+
+## Not checked
+
+- Anything that needs running: tests, type check, build, lint, format, ratchet, the snapshot, accessibility and the browser stories. "Would compile" above is from reading.
+- Server rendering and real screen readers.
+- The commit messages against commitlint, except one that I read.
+- The earlier reviews in `.agents/handoff/helper34-reviews`: I did not read them. I only searched the three new files for private session links and found none.

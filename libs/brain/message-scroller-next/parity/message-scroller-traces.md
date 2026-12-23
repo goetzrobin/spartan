@@ -30,7 +30,11 @@ The room below an anchored turn drains once the reader has scrolled away from it
 `drainReleasedSpacer` (`use-message-scroller-controller.ts`): `msc-34`, `msc-35`, `msc-74`. 1.x kept the room and
 followed again at its bottom; `releasedRoom="keep"` restores that (migration row
 `message-scroller-1x.json` `released-room-drains`). `msc-74` holds only while the scroll to the end from the opening still
-counts as automatic (180 ms), as in shadcn, so its port stops that timer.
+counts as automatic (180 ms), as in shadcn, so its port stops that timer. `msc-34` and `msc-35` need that time to be
+over once the reader reaches the real bottom, so their ports hold the timer and end it before the turn arrives (shadcn's
+clock ends it around the reader's first scroll). `msc-37` lets the follow scroll start just before that time ends and
+reads `data-autoscrolling` after it, as shadcn's clock does, so only the follow scroll, which starts its own 180 ms, can
+keep the attribute on.
 
 The performance tests (`msc-88` to `msc-93`) keep shadcn's sizes and limits. Its `getMessageScrollerScrollable` is our
 measurement plus the edges computed from it. Its React commit is a change detection pass; the scroller answers a growing

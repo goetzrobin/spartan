@@ -211,10 +211,10 @@ export function nextBrnDatePickerText<Value, Cause>(
 			return locked ? brnDatePickerIgnored(state) : brnDatePickerAccepted(state, [], { kind: 'propose-pick' });
 		}
 		case 'pick-kept': {
-			return locked ? brnDatePickerIgnored(state) : picked(state, context.closeOnSelect);
+			return locked ? brnDatePickerIgnored(state) : picked(state, context.closeOnSelect && event.completes);
 		}
 		case 'pick-settled': {
-			return event.taken ? picked(state, context.closeOnSelect) : brnDatePickerIgnored(state);
+			return event.taken ? picked(state, context.closeOnSelect && event.completes) : brnDatePickerIgnored(state);
 		}
 	}
 }
