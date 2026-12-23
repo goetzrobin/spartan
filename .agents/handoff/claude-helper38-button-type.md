@@ -35,7 +35,7 @@ A run of the whole migration on a local copy, at `8f334fd35`: 22 buttons in 11 f
 
 ## Reviews
 
-One agent that did not write the code reviewed it three times. Its texts follow unedited. What it found last is fixed in the commit after the third review.
+One agent that did not write the code reviewed it four times, last at `fe3a107cc`. Its texts follow unedited.
 
 ## Review: button type health check, `f229e67b7..8f334fd35`
 
@@ -317,3 +317,31 @@ I ran all of this on the new tip: 24 inputs for A, B, D and E, the generator ord
 - **`typesByUser` on every call** instead of once. Nothing holds the speed fix of C.
 
 Nothing else new came up: quoted decorator keys, multi-line selectors, `[appX]="1"` and `*appX` are all read. 3000 unreadable buttons in one file take 0.3 s.
+
+---
+
+## Fourth review: button type health check, commit `fe3a107cc`
+
+**Verdict: ready.** All four findings are fixed, and I found nothing new that blocks the merge. I ran 21 versions of `hlm-button.ts` in the user's project against `<form><button hlmBtn>x</button></form>`; the committed specs of the check and the generator pass.
+
+**1. Fixed.**
+
+| `hlm-button.ts` in the project                                                                                 | Result                                   |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| my customised 1.x button, `input<'button' \| 'submit'>('button')`                                              | skipped                                  |
+| the same with `[attr.type]`, a `transform`, or the binding inherited from a base class                         | skipped                                  |
+| the default `'submit'`, as `input(...)` or `@Input()`                                                          | `type="submit"` written                  |
+| `@Input() type: 'button' \| 'submit' = 'button'`                                                               | skipped                                  |
+| no readable default: `input<string>()`, `input.required`, a config value, `computed`, `@Input() type?: string` | reported, nothing recorded               |
+| the shipped 2.0 helm button                                                                                    | `type="submit"` written, as it should be |
+| the shipped 1.x helm button                                                                                    | `type="submit"` written, as it should be |
+
+`model('button')`, `signal('button')`, `'button' as const` and `"this.type()"` are reported too, although their default could be read. That is the safe side, so no change is needed.
+
+**2. Fixed.** The test fails with the `namesForm` rule removed.
+
+**3. Fixed.** The known limits now name selectors with a class or a value.
+
+**4. Fixed.** One pass instead of the loop fails a test, and so does reading the directives on every call.
+
+Still open from before, outside your files: the inputs of the `cli` test target in `libs/cli/project.json`. I did not review the text of the handoff commit `6c6e0fccb`; I only checked that it holds no `/tmp`, `/home` or session paths.
