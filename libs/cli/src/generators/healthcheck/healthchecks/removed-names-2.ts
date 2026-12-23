@@ -9,6 +9,7 @@ import toggleMap from '../migrations/toggle-1x.json';
 import toggleGroupMap from '../migrations/toggle-group-1x.json';
 import { callsOf } from '../utils/function-calls';
 import { hostedInputs } from '../utils/hosted-inputs';
+import { importedNames } from '../utils/imported-names';
 import {
 	describeFinding,
 	type MigrationFinding,
@@ -39,6 +40,7 @@ const COLLAPSIBLE = /^(?:hlm|brn)(?:-c|C)ollapsible$/;
 const COMBOBOX = /^(?:hlm|brn)(?:-combobox(?:-multiple)?|Combobox(?:Multiple)?)$/;
 const HELM_COMBOBOX = /^hlm(?:-combobox(?:-multiple)?|Combobox(?:Multiple)?)$/;
 const COMBOBOX_CHIP = /^(?:hlm|brn)(?:-combobox-chip|ComboboxChip)$/;
+const HELM_COMBOBOX_CHIP = /^hlm(?:-combobox-chip|ComboboxChip)$/;
 const TOGGLE = /^(?:hlm|brn)Toggle$/;
 const TOGGLE_GROUP = /^(?:hlm|brn)(?:-toggle-group|ToggleGroup)$/;
 
@@ -73,6 +75,7 @@ const INPUTS = [
 	{ part: HELM_COMBOBOX, input: 'stateChanged', is: { map: 'combobox', row: 'popover-state-changed' } },
 	{ part: HELM_COMBOBOX, input: 'closed', is: { map: 'combobox', row: 'popover-closed' } },
 	{ part: COMBOBOX_CHIP, input: 'value', is: { map: 'combobox', row: 'chip-value' } },
+	{ part: HELM_COMBOBOX_CHIP, input: 'showRemove', is: { map: 'combobox', row: 'helm-chip-show-remove' } },
 	{
 		part: /^brnComboboxPopoverTrigger$/,
 		input: 'closeOnTriggerClick',
@@ -83,7 +86,7 @@ const INPUTS = [
 	{ part: TOGGLE_GROUP, input: 'type', is: { map: 'toggle-group', row: 'type-input' } },
 	{ part: TOGGLE_GROUP, input: 'change', is: { map: 'toggle-group', row: 'change-output' } },
 ] as const;
-/** The helm parts of 1.x that 2.0 does not have under this name, each with the row of its map. */
+/** The parts of 1.x that 2.0 does not have under this name, each with the row of its map. */
 const PARTS = {
 	'hlm-combobox-multiple': { map: 'combobox', row: 'helm-multiple' },
 	hlmComboboxMultiple: { map: 'combobox', row: 'helm-multiple' },
@@ -99,6 +102,37 @@ const PARTS = {
 	hlmComboboxStatus: { map: 'combobox', row: 'helm-status' },
 	hlmComboboxValues: { map: 'combobox', row: 'helm-values' },
 	hlmComboboxSeparator: { map: 'combobox', row: 'helm-separator' },
+	brnComboboxChipInput: { map: 'combobox', row: 'brain-chip-input' },
+	brnComboboxContent: { map: 'combobox', row: 'brain-content' },
+	brnComboboxPopoverTrigger: { map: 'combobox', row: 'brain-popover-trigger' },
+	brnComboboxLabel: { map: 'combobox', row: 'brain-label' },
+	brnComboboxSeparator: { map: 'combobox', row: 'brain-separator' },
+	brnComboboxStatus: { map: 'combobox', row: 'brain-status' },
+	brnComboboxValue: { map: 'combobox', row: 'brain-value' },
+	brnComboboxPlaceholder: { map: 'combobox', row: 'brain-placeholder' },
+	brnComboboxValueTemplate: { map: 'combobox', row: 'brain-value-templates' },
+	brnComboboxValues: { map: 'combobox', row: 'brain-value-templates' },
+} as const;
+const BRAIN_COMBOBOX = '@spartan-ng/brain/combobox';
+/** The names of the brain combobox that 2.0 does not export and that no template shows. */
+const COMBOBOX_EXPORTS = {
+	BrnComboboxMultiple: { map: 'combobox', row: 'brain-multiple' },
+	BrnComboboxBase: { map: 'combobox', row: 'sym-base' },
+	BrnComboboxBaseToken: { map: 'combobox', row: 'sym-base' },
+	provideBrnComboboxBase: { map: 'combobox', row: 'sym-base' },
+	injectBrnComboboxBase: { map: 'combobox', row: 'sym-base' },
+	ComboboxInputMode: { map: 'combobox', row: 'sym-base' },
+	BrnComboboxItemToken: { map: 'combobox', row: 'sym-item-token' },
+	provideBrnComboboxItem: { map: 'combobox', row: 'sym-item-token' },
+	BRN_COMBOBOX_VALUE_ACCESSOR: { map: 'combobox', row: 'sym-value-accessors' },
+	BRN_COMBOBOX_MULTIPLE_VALUE_ACCESSOR: { map: 'combobox', row: 'sym-value-accessors' },
+	comboboxContainsFilter: { map: 'combobox', row: 'sym-filters' },
+	comboboxStartsWithFilter: { map: 'combobox', row: 'sym-filters' },
+	comboboxEndsWithFilter: { map: 'combobox', row: 'sym-filters' },
+	ComboboxFilter: { map: 'combobox', row: 'sym-types' },
+	ComboboxFilterOptions: { map: 'combobox', row: 'sym-types' },
+	ComboboxItemToString: { map: 'combobox', row: 'sym-types' },
+	ComboboxItemEqualToValue: { map: 'combobox', row: 'sym-types' },
 } as const;
 /** The keys of `provideBrnComboboxConfig` that 2.0 does not have. */
 const COMBOBOX_CONFIG = {
@@ -142,9 +176,10 @@ const OTHER_ROWS = [
 	{ map: 'sheet', row: 'trigger-for' },
 	{ map: 'dialog', row: 'context-options' },
 	{ map: 'tabs', row: 'value-controlled' },
+	{ map: 'combobox', row: 'brain-clear' },
 ] as const;
 
-const NAMED = { ...PARTS, ...COMBOBOX_CONFIG, ...COMBOBOX_TYPED, ...TYPED };
+const NAMED = { ...PARTS, ...COMBOBOX_EXPORTS, ...COMBOBOX_CONFIG, ...COMBOBOX_TYPED, ...TYPED };
 
 type RemovedRow = (typeof INPUTS)[number]['is'] | (typeof OTHER_ROWS)[number] | (typeof NAMED)[keyof typeof NAMED];
 type RemovedName = MigrationFinding & RemovedRow;
@@ -169,6 +204,10 @@ export function findRemovedNames(text: string): RemovedName[] {
 		const part = rowOf(PARTS, element);
 		if (part !== undefined) add(part, tagStart, element);
 		for (const { name, kind, raw, start } of attributes) {
+			// 2.0 has it as a button, 1.x had it as a template
+			if (name === 'brnComboboxClear' && (kind === 'star' || (kind !== 'ref' && element === 'ng-template'))) {
+				add({ map: 'combobox', row: 'brain-clear' }, start, raw);
+			}
 			const own = kind === 'ref' ? undefined : rowOf(PARTS, name);
 			if (own !== undefined) add(own, start, raw);
 		}
@@ -186,6 +225,10 @@ export function findRemovedNames(text: string): RemovedName[] {
 			if (name === 'search' && kind === 'output') continue;
 			for (const { input, is } of inputs) if (input === name) add(is, start, raw);
 		}
+	}
+	for (const { name, start } of importedNames(text, BRAIN_COMBOBOX)) {
+		const row = rowOf(COMBOBOX_EXPORTS, name);
+		if (row !== undefined) add(row, start, name);
 	}
 	for (const { directive, written, start } of hostedInputs(text, 'type')) {
 		const row = rowOf(TYPED, directive);
