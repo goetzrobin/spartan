@@ -6,7 +6,7 @@ import { settle } from './brn-collapsible-testing.test';
 
 const content = { broken: false, created: 0 };
 
-@Component({ selector: 'brn-test-content', template: '', changeDetection: ChangeDetectionStrategy.OnPush })
+@Component({ selector: 'brn-test-content', changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
 class Content {
 	constructor() {
 		if (content.broken) throw new Error('content failed');
