@@ -6525,6 +6525,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'Add class="block" where the layout relied on it. Replace [data-slot=select] selectors with the slot of a part, for example select-trigger, or a class of your own.',
 			},
 			{
+				id: 'multiple-starts-with-list',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'value() of an untouched multiple select is null',
+				to: 'the value of its form control, inject(BRN_FORM_CONTROL).value(), is []',
+				by: 'agent',
+				note: 'As in Base UI. A [value] and a value that a form or ngModel writes stay as they are, null included. A [validate] of brnField gets [] for all of them when nothing is chosen, unless an Angular form is used. With a placeholder and a label for null in [items], the placeholder shows now.',
+				step: 'Where code asks whether nothing is chosen, test for an empty list as well as null, for example value === null || (Array.isArray(value) && value.length === 0). BRN_FORM_CONTROL gives its value as unknown, so narrow it first.',
+			},
+			{
 				id: 'multiple-root',
 				kind: 'selector',
 				lib: 'both',
