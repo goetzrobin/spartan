@@ -4,33 +4,38 @@ Details, design notes and older open items are in `helper34-calendar.md`. Review
 
 ## Branches
 
-| branch                          | head                      | last fully gated | state                                                          |
-| ------------------------------- | ------------------------- | ---------------- | -------------------------------------------------------------- |
-| `claude/helper34-range`         | `2bb591d26`               | `2bb591d26`      | merged, PR 256                                                 |
-| `claude/helper34-picker-limits` | `aecd2b273`               | `aecd2b273`      | PR 262 open                                                    |
-| `claude/helper34-picker-months` | `088dd2eb7`               | `088dd2eb7`      | no pull request yet, comes after 262                           |
-| `claude/helper34-failing-form`  | the commit with this file | `f577d3b04`      | change-settled, contains limits and months, comes after months |
-| `claude/helper34-caret-test`    | `9a436fb3d`               | not gated here   | one old test commit, left alone on purpose                     |
+They stand on each other in this order; each one contains those above it. Pull requests go in the same order.
 
-`claude/helper34-calendar` (PR 238) and `claude/helper34-multiple` (PR 246) are merged.
+| branch                          | what                                    | last full gate                                    |
+| ------------------------------- | --------------------------------------- | ------------------------------------------------- |
+| `claude/helper34-picker-months` | months and hidden days on the picker    | `065c8fcbe`, its head, main `482e2bdd0` merged in |
+| `claude/helper34-failing-form`  | change-settled                          | `f577d3b04`; the head `988ca3117` is not gated    |
+| `claude/helper34-clear-button`  | disabled buttons, clear is no tab stop  | not gated                                         |
+| `claude/helper34-day-labels`    | "Today" and "selected" in the day names | not gated                                         |
+
+Merged: range (256), limits (262), multiple (246), the calendar (238). `claude/helper34-caret-test` is one old test commit.
 
 ## Checks not run
 
-On `claude/helper34-failing-form` after `f577d3b04` there are three commits: a merge of main `468b22019`, one test commit
-(`6c6e4a58e`) and this file. For them ran: the closed-day spec (16 of 16), ESLint, prettier, commitlint, the type check of the
-brain specs and the migration docs check. NOT run: the full gate, the browser tests and the build. Run them on the new head
-before the pull request. The five reviews did not read the last two test commits.
+- change-settled: after `f577d3b04` came two merges of main, three tests with "limit" in the title and the handoff. Those tests and
+  the type check passed; the full gate, the build and the browser tests did not run on `988ca3117`.
+- clear button (`163fb00af`): ran the helm date picker specs (56) and, before the review's fixes, the brain date picker specs
+  (896), ESLint, prettier and both type checks. The full gate and the browser tests did not run. Review 40 read the version
+  before the fixes.
+- day labels: ran the helm calendar and date picker specs (578), ESLint, prettier, the type check and the parity check. No
+  review yet, no full gate, and `calendar-next.spec.ts` of the browser tests was changed but not run.
 
 ## Reviews
 
-| review | commit      | verdict                                                                                                          |
-| ------ | ----------- | ---------------------------------------------------------------------------------------------------------------- |
-| 34     | `b479c2bd3` | months: explicit-state pass, no behaviour bug; its test and README findings were fixed in `e2a1b7d19`            |
-| 35     | `9ce0f2628` | changes needed: a stale place was told last. Fixed                                                               |
-| 36     | `c278c6deb` | changes needed: a changed time zone lost the month, a closed day told nothing. Fixed                             |
-| 37     | `0034ce256` | changes needed: a closed day followed by a focus or an opened view told nothing. Fixed, except the listed limits |
-| 38     | `2c5a00cf0` | changes needed: the calendar told a place it did not store, wrong when the day opened again. Fixed               |
-| 39     | `01141920f` | explicit-state pass, would merge. Its first finding is the accepted limit "worse than main"                      |
+| review | commit      | verdict                                                                                                                          |
+| ------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 34     | `b479c2bd3` | months: explicit-state pass, no behaviour bug; its test and README findings were fixed in `e2a1b7d19`                            |
+| 35     | `9ce0f2628` | changes needed: a stale place was told last. Fixed                                                                               |
+| 36     | `c278c6deb` | changes needed: a changed time zone lost the month, a closed day told nothing. Fixed                                             |
+| 37     | `0034ce256` | changes needed: a closed day followed by a focus or an opened view told nothing. Fixed, except the listed limits                 |
+| 38     | `2c5a00cf0` | changes needed: the calendar told a place it did not store, wrong when the day opened again. Fixed                               |
+| 39     | `01141920f` | explicit-state pass, would merge. Its first finding is the accepted limit "worse than main"                                      |
+| 40     | `442cc232f` | clear button: explicit-state pass, changes needed: `data-disabled` was lost as well. Findings 1, 2, 3 and 5 fixed in `163fb00af` |
 
 ## Open decisions
 
@@ -38,22 +43,19 @@ before the pull request. The five reviews did not read the last two test commits
   in `helper34-tests/hlm-calendar-invalid.spec.ts.txt`. Nothing is built.
 - Owner: whether the five rules "A command that can throw app code" go into `AGENTS.md`, and the out-of-date status line of the
   date picker in `tools/parity/roadmap.json`. Do not edit either before the answer.
-- Decided by the lead: the clear button follows Base UI (`tabindex="-1"`) only if a test proves that the keyboard can still
-  clear the date by deleting the text of the field. Add a migration row if it was a tab stop in 1.x.
+- For the owner to know: the clear button beside a trigger WITHOUT a text field stays a tab stop, because there is no text to
+  delete. That differs from Base UI.
+- Finding 4 of review 40 is open: in the lyra style a read-only field looks disabled, because its group dims for any disabled
+  button (`style-lyra.css`). That file is outside our scope.
 
 ## Next three steps
 
-1. Months: when 262 is on main, open its pull request with the text below. Then run the full gate on
-   `claude/helper34-failing-form` and open change-settled after months.
-2. `hlmDatePickerClear` with `hlmInputGroupButton` (three stories: input, multiple input, range input). `BrnDatePickerClear` binds
-   `[attr.disabled]` from its input or the locked store, `BrnButton` from its input only, so they can disagree in a locked
-   picker. Read in the source, NOT reproduced: write the red test first. The way out that helper31 uses: the helm clear part takes the
-   button classes itself and the story drops `hlmInputGroupButton`. Add `brnDefaultButtonType()` there when
-   `claude/helper38-part-type` is on main; helper38 left this class out for us.
+1. Gate `claude/helper34-failing-form`, then the clear button, then the day labels, and get the day labels reviewed.
+2. The month animation (`rdp-232` to `rdp-286`, 55 of the 85 open react-day-picker traces).
 3. The root `[id]` that changes while the popup is open (`helper34-tests/brn-date-picker-root-id.spec.ts.txt`), when
    `ownerRenamed()` is on main. After that the queue in `helper34-calendar.md`.
 
-## Pull request text: months (`088dd2eb7`)
+## Pull request text: months (`065c8fcbe`)
 
 Title: `feat(date-picker): limit the months and hide days on the date picker`. Tick: Feature, calendar, date-picker, cli, all four
 checklist items. Breaking change: No (none against a release).
@@ -69,7 +71,7 @@ the date picker. The README says how a month is read in another time zone and th
 migration row of the calendar inside the picker names all nine settings.
 
 **Other information** Explicit-state review: pass (`review-34-b479c2bd3-picker-months.txt`). It found no behaviour bug; two weak
-tests and a README gap were fixed afterwards. Full gate green on `088dd2eb7`.
+tests and a README gap were fixed afterwards. Full gate green on `065c8fcbe`.
 
 ## Pull request text: change-settled
 
@@ -105,6 +107,28 @@ on `01141920f`, is a pass. After it came only tests, the handoff and a merge of 
 23 tests that the two new spec files had then fail; the other 4 pin unchanged behaviour. Full gate green on `f577d3b04`,
 with 49 of 49 browser tests on the built app. Against the dev server 2 to 3 explorer tests miss their 5 s limit on a slow
 machine: the preview was ready after 3.2 to 5.1 s in 18 loads, 6 each on this branch, main and months. No limit was raised.
+
+## Pull request text: clear button
+
+Title: `fix(date-picker): mark the buttons of a locked date picker as disabled`. Tick: Bugfix, date-picker, cli, all four items.
+
+**What is the current behavior?** In a disabled or read-only picker the trigger and the clear button lose `disabled` and `data-disabled`
+at the first render when they are an `hlmBtn` or `hlmInputGroupButton` too, as in every story. A press does nothing, but the
+button looks enabled and is a tab stop.
+
+**What is the new behavior?** Both attributes stay. The clear button of a field is no tab stop any more, as in Base UI. **The keyboard
+way to clear the date:** delete the text of the field and press Enter, or leave the field; a test proves it. A clear button
+beside a trigger without a field stays a tab stop. `hlmDatePickerClear` has the look of a group button itself.
+
+**Breaking change** No for a release. 1.x had the clear button in the tab order: migration row `clear-tab-stop`.
+
+## Pull request text: day labels
+
+Title: `feat(calendar): name today and the selected days as react-day-picker does`. Tick: Feature, calendar, all four items.
+
+**What is the new behavior?** The button of today is called "Today, Monday, November 21, 2022" and a selected day ends with ", selected".
+`todayLabel` and `selectedLabel` change the words; an empty one is left out. Closes `rdp-194` and `rdp-195` (942 to 944). An app in
+another language sets both, like the other labels, or gets the English words.
 
 ## Known limits of change-settled
 
