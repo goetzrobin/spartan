@@ -1,4 +1,4 @@
-import type { BrnMs, BrnPx, BrnTransitionPhase, BrnViewCreation } from '@spartan-ng/brain/core';
+import type { BrnMs, BrnPx, BrnRemovableView, BrnTransitionPhase } from '@spartan-ng/brain/core';
 
 export type BrnCollapsibleMotion = 'transition' | 'animation' | 'none';
 export type BrnCollapsibleKnownMotion = BrnCollapsibleMotion | 'unknown';
@@ -59,15 +59,13 @@ export type BrnCollapsiblePanelSlot<Panel> =
 	  }
 	| { readonly kind: 'detached' };
 
-export type BrnCollapsibleView = BrnViewCreation | 'removing';
-
 export type BrnCollapsiblePresenceSlot<Presence> =
 	| { readonly kind: 'none' }
 	| {
 			readonly kind: 'attached';
 			readonly presence: Presence;
 			readonly keepMounted: boolean;
-			readonly view: BrnCollapsibleView;
+			readonly view: BrnRemovableView;
 	  };
 
 export type BrnCollapsibleProposal<Source> =

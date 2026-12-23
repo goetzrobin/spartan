@@ -1,3 +1,4 @@
+import type { BrnRemovableView } from '@spartan-ng/brain/core';
 import {
 	brnCollapsibleExtentOf,
 	brnCollapsibleHeldStyles,
@@ -13,7 +14,6 @@ import type {
 	BrnCollapsibleLive,
 	BrnCollapsiblePresenceSlot,
 	BrnCollapsibleStep,
-	BrnCollapsibleView,
 } from './brn-collapsible-model';
 
 type Live<P, R, S> = BrnCollapsibleLive<P, R, S>;
@@ -27,7 +27,7 @@ export function brnCollapsibleKept<P, R, S>(state: Live<P, R, S>): Step<P, R, S>
 type Attached<R> = Extract<BrnCollapsiblePresenceSlot<R>, { readonly kind: 'attached' }>;
 
 interface MovedMount<P, R, S> {
-	readonly view: BrnCollapsibleView;
+	readonly view: BrnRemovableView;
 	readonly commands: readonly Command<P, R, S>[];
 }
 
