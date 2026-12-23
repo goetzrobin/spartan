@@ -12,6 +12,10 @@ type BrnBesideFocus = 'after-trigger' | 'before-trigger';
 
 export type BrnFocusTarget = BrnPopupFocus | BrnReturnFocus | BrnBesideFocus;
 
+export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' | 'after-popup';
+
+export type BrnTabbingOut = 'no' | 'yes';
+
 export type BrnFocusWhen = 'always' | 'lost' | 'next-frame-if-dropped';
 
 export type BrnFocusRing = 'shown' | 'browser';

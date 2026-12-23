@@ -1,0 +1,158 @@
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { userEvent } from 'vitest/browser';
+import { BrnPopover, type BrnPopoverChangeDetails, BrnPopoverImports } from '../index';
+import { find, get, settle } from './brn-popover-dismiss-testing.test';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<button data-testid="before">Before</button>
+		<div brnPopover [open]="open()" [modal]="false" (openChangeDetails)="changed($event)">
+			<button brnPopoverTrigger data-testid="trigger">Trigger</button>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popup"><button data-testid="inside">Inside</button></div>
+		</div>
+		<button data-testid="after">After</button>
+	`,
+})
+class TabHost {
+	public readonly open = signal<boolean | undefined>(undefined);
+	public readonly popover = viewChild.required(BrnPopover);
+	public readonly reasons: string[] = [];
+	public cancels = false;
+
+	protected changed(details: BrnPopoverChangeDetails): void {
+		if (details.open) return;
+		this.reasons.push(details.reason);
+		if (this.cancels) details.cancel();
+	}
+}
+
+@Component({
+	imports: [BrnPopoverImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<button data-testid="before">Before</button>
+		<div brnPopover [modal]="false" (openChangeDetails)="heard('outer', $event)">
+			<button brnPopoverTrigger data-testid="outer-trigger">Outer</button>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="outer">
+				<div brnPopover [modal]="false" (openChangeDetails)="heard('inner', $event)">
+					<button brnPopoverTrigger data-testid="trigger">Inner</button>
+					<div brnPopoverPopup *brnPopoverPortal data-testid="popup"><button data-testid="inside">Inside</button></div>
+				</div>
+			</div>
+		</div>
+		<button data-testid="after">After</button>
+	`,
+})
+class NestedTabHost {
+	public readonly closes: string[] = [];
+
+	protected heard(which: string, details: BrnPopoverChangeDetails): void {
+		if (details.open) return;
+		this.closes.push(`${which}:${details.reason}`);
+		if (which === 'inner') details.cancel();
+	}
+}
+
+describe.each(brnChangeDetectionModes)('Tab out of a popover that stays open (%s)', (_mode, providers) => {
+	let fixture: ComponentFixture<TabHost>;
+
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+		fixture = TestBed.createComponent(TabHost);
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	async function tabFrom(id: string, keys: string): Promise<void> {
+		get(id).focus();
+		await userEvent.keyboard(keys);
+		await settle(fixture);
+	}
+
+	describe.each(['the app cancels the close', 'the app keeps open at true'])('because %s', (because) => {
+		beforeEach(async () => {
+			const host = fixture.componentInstance;
+			host.cancels = because === 'the app cancels the close';
+			if (!host.cancels) host.open.set(true);
+			await settle(fixture);
+			if (host.cancels) await userEvent.click(get('trigger'));
+			await settle(fixture);
+			expect(find('popup')).not.toBeNull();
+		});
+
+		it.each([
+			{ keys: '{Shift>}{Tab}{/Shift}', name: 'Shift+Tab', from: 'trigger', to: 'before' },
+			{ keys: '{Tab}', name: 'Tab', from: 'inside', to: 'after' },
+		])('$name from the $from still moves the focus to the element $to it', async ({ keys, from, to }) => {
+			await tabFrom(from, keys);
+			expect(document.activeElement?.getAttribute('data-testid')).toBe(to);
+			expect(find('popup')).not.toBeNull();
+			expect(fixture.componentInstance.reasons).toEqual(['focus-out']);
+		});
+	});
+
+	it('asks again when the focus came back and leaves a second time', async () => {
+		const host = fixture.componentInstance;
+		host.cancels = true;
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		await tabFrom('inside', '{Tab}');
+		await tabFrom('inside', '{Tab}');
+		expect(host.reasons).toEqual(['focus-out', 'focus-out']);
+		get('inside').focus();
+		await settle(fixture);
+		get('before').focus();
+		await settle(fixture);
+		expect(host.reasons).toEqual(['focus-out', 'focus-out', 'focus-out']);
+	});
+
+	it('asks again after a Tab that found nothing to go to', async () => {
+		const host = fixture.componentInstance;
+		host.cancels = true;
+		await settle(fixture);
+		const after = get('after');
+		after.tabIndex = -1;
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		await tabFrom('inside', '{Tab}');
+		expect(host.reasons).toEqual(['focus-out']);
+		get('inside').focus();
+		after.focus();
+		await settle(fixture);
+		expect(host.reasons).toEqual(['focus-out', 'focus-out']);
+	});
+
+	it.each([
+		{ keys: '{Shift>}{Tab}{/Shift}', name: 'Shift+Tab', from: 'trigger', to: 'before' },
+		{ keys: '{Tab}', name: 'Tab', from: 'inside', to: 'after' },
+	])('$name from the $from moves the focus to $to when the popover closes', async ({ keys, from, to }) => {
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await settle(fixture);
+		await tabFrom(from, keys);
+		expect(document.activeElement?.getAttribute('data-testid')).toBe(to);
+		expect(fixture.componentInstance.popover().isOpen()).toBe(false);
+	});
+
+	it('is asked once for one Tab, and so is the popover around it when the focus leaves that one too', async () => {
+		const nested = TestBed.createComponent(NestedTabHost);
+		await settle(nested);
+		await userEvent.click(get('outer-trigger'));
+		await settle(nested);
+		await userEvent.click(get('trigger'));
+		await settle(nested);
+		get('inside').focus();
+		await userEvent.keyboard('{Tab}');
+		await settle(nested);
+		expect(find('outer')).toBeNull();
+		expect(nested.componentInstance.closes).toEqual(['inner:focus-out', 'outer:focus-out']);
+		nested.destroy();
+	});
+});

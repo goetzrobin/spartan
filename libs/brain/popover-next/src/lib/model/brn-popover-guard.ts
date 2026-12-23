@@ -1,13 +1,12 @@
-import { requestClose } from './brn-popover-close-request';
 import type {
 	BrnInputSource,
-	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnPopoverEvent,
 	BrnPopoverState,
 	BrnPopoverStep,
 } from './brn-popover-model';
 import { brnHoldsFocus, ownerTrigger, unchanged } from './brn-popover-steps';
+import { brnFocusBeside, brnTabOut } from './brn-popover-tab-out';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
@@ -34,7 +33,7 @@ function triggerGuard(
 			return focusStep(state, 'popup-first');
 		}
 		case 'before-trigger': {
-			return requestClose(state, 'focus-out', 'before-trigger', context);
+			return brnTabOut(state, 'before-trigger', context);
 		}
 	}
 }
@@ -59,15 +58,8 @@ function popupGuard(
 					};
 				}
 				case 'after-popup': {
-					if (context.closeOnFocusOut) return requestClose(state, 'focus-out', 'after-trigger', context);
-					const after: BrnPopoverCommand = {
-						type: 'focus',
-						target: 'after-trigger',
-						when: 'always',
-						trigger: ownerTrigger(state.owner),
-						source: TAB,
-					};
-					return { state, commands: [after], request: null };
+					if (context.closeOnFocusOut) return brnTabOut(state, 'after-trigger', context);
+					return { state, commands: [brnFocusBeside(state, 'after-trigger')], request: null };
 				}
 			}
 		}

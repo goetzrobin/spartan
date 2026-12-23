@@ -157,6 +157,7 @@ export function openState(
 		hoverFocus: hoverFocusAtOpen(mode, owner, context),
 		mode,
 		placedBy,
+		tabbingOut: 'no',
 		closes,
 	};
 }

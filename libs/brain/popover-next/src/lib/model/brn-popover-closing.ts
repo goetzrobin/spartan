@@ -269,6 +269,7 @@ export function fromClosing(
 		case 'swipe-dismiss':
 		case 'focus-out':
 		case 'focus-guard':
+		case 'tab-out-finished':
 		case 'scroll':
 		case 'window-resize':
 		case 'trigger-focus':

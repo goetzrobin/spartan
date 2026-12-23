@@ -265,6 +265,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 		case 'swipe-dismiss':
 		case 'focus-out':
 		case 'focus-guard':
+		case 'tab-out-finished':
 		case 'scroll':
 		case 'window-resize':
 		case 'trigger-focus':

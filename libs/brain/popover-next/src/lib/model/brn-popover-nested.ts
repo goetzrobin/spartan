@@ -11,6 +11,7 @@ import { BRN_BY_REQUEST, anchorTrigger, ownerTrigger } from './brn-popover-owner
 import { releaseWhileOpen } from './brn-popover-release';
 import { brnSiblingHoveredWhileOpen } from './brn-popover-sibling';
 import { unchanged } from './brn-popover-steps';
+import { brnTabOut } from './brn-popover-tab-out';
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 
@@ -45,7 +46,7 @@ function popupTabWhileOpen(state: OpenState, backward: boolean, context: BrnPopo
 		return { state, commands: [{ type: 'bubble', event: { type: 'popup-tab', backward } }], request: null };
 	}
 	const trigger = ownerTrigger(state.owner);
-	if (!backward && trigger !== null) return requestClose(state, 'focus-out', 'after-trigger', context);
+	if (!backward && trigger !== null) return brnTabOut(state, 'after-trigger', context);
 	const focus: BrnPopoverCommand = {
 		type: 'focus',
 		target: 'trigger',

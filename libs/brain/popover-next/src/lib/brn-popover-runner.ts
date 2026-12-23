@@ -65,6 +65,9 @@ export class BrnPopoverRunner {
 			initialFocus: () => _host.initialFocus(),
 			returnTarget: () => _host.tree.returnTarget(this._origin()),
 			heldFocus: () => _host.tree.heldFocus(),
+			tabbedOut: () => {
+				_host.emit({ type: 'tab-out-finished' }, null);
+			},
 		});
 	}
 

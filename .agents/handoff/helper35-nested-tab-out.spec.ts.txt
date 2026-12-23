@@ -1,0 +1,71 @@
+import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
+import { userEvent } from "vitest/browser";
+import { type BrnPopoverChangeDetails, BrnPopoverImports } from "../index";
+import { find, get, settle } from "./brn-popover-dismiss-testing.test";
+import { brnChangeDetectionModes } from "./brn-popover-test-modes";
+
+@Component({
+  imports: [BrnPopoverImports],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <button data-testid="before">Before</button>
+    <div
+      brnPopover
+      [modal]="false"
+      (openChangeDetails)="heard('outer', $event)"
+    >
+      <button brnPopoverTrigger data-testid="outer-trigger">Outer</button>
+      <div brnPopoverPopup *brnPopoverPortal data-testid="outer">
+        <div
+          brnPopover
+          [modal]="false"
+          (openChangeDetails)="heard('inner', $event)"
+        >
+          <button brnPopoverTrigger data-testid="inner-trigger">Inner</button>
+          <div brnPopoverPopup *brnPopoverPortal data-testid="inner">
+            <button data-testid="inside">Inside</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button data-testid="after">After</button>
+  `,
+})
+class NestedHost {
+  public readonly closes: string[] = [];
+
+  protected heard(which: string, details: BrnPopoverChangeDetails): void {
+    if (!details.open) this.closes.push(`${which}:${details.reason}`);
+  }
+}
+
+describe.each(brnChangeDetectionModes)(
+  "Tab out of a popover in the popup of another (%s)",
+  (_mode, providers) => {
+    async function tabOut(): Promise<readonly string[]> {
+      TestBed.configureTestingModule({ providers });
+      const fixture = TestBed.createComponent(NestedHost);
+      await settle(fixture);
+      for (const trigger of ["outer-trigger", "inner-trigger"]) {
+        await userEvent.click(get(trigger));
+        await settle(fixture);
+      }
+      get("inside").focus();
+      await userEvent.keyboard("{Tab}");
+      await settle(fixture);
+      expect(find("inner")).toBeNull();
+      return fixture.componentInstance.closes;
+    }
+
+    it("goes to the element after the outer trigger, not to the first one of the page", async () => {
+      await tabOut();
+      expect(document.activeElement?.getAttribute("data-testid")).toBe("after");
+    });
+
+    it("closes the outer popover as well, because the focus left it too", async () => {
+      expect(await tabOut()).toEqual(["inner:focus-out", "outer:focus-out"]);
+      expect(find("outer")).toBeNull();
+    });
+  },
+);

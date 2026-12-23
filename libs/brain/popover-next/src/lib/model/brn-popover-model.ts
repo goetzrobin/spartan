@@ -2,7 +2,7 @@ import type { BrnCloseReaction, BrnMs, BrnPressInput, BrnSide, BrnUnhighlightCau
 import type { BrnAimSample, BrnCrossingAim, BrnCrossingMode, BrnHoverCrossing } from './brn-popover-aim';
 import type { BrnParentRelease } from './brn-popover-command';
 import type { BrnInitialEntry, BrnPopoverEntering } from './brn-popover-entering';
-import type { BrnFocusable, BrnPressedControl } from './brn-popover-focus-model';
+import type { BrnFocusable, BrnFocusGuard, BrnPressedControl, BrnTabbingOut } from './brn-popover-focus-model';
 import type { BrnAwayMode, BrnLeavingMode, BrnNestedClosed, BrnNestedOrigin } from './brn-popover-leaving-model';
 import type { BrnCloseExit, BrnHoverFocus, BrnPopoverModality, BrnPopoverPlacedBy } from './brn-popover-option-model';
 import type { BrnPopoverOwner, BrnPressOnTrigger } from './brn-popover-owner-model';
@@ -148,6 +148,7 @@ export type BrnPopoverState =
 			hoverFocus: BrnHoverFocus;
 			mode: BrnPopoverMode;
 			placedBy: BrnPopoverPlacedBy;
+			tabbingOut: BrnTabbingOut;
 			closes: number;
 	  }
 	| {
@@ -174,8 +175,6 @@ export type BrnPopoverState =
 	  }
 	| { kind: 'destroyed' };
 
-export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' | 'after-popup';
-
 export type BrnOutsideTarget = 'page' | 'added';
 
 export type BrnPopoverEvent =
@@ -194,6 +193,7 @@ export type BrnPopoverEvent =
 	| { type: 'swipe-open'; trigger: BrnTriggerId; input: BrnPressInput }
 	| { type: 'focus-out' }
 	| { type: 'focus-guard'; guard: BrnFocusGuard }
+	| { type: 'tab-out-finished' }
 	| { type: 'scroll' }
 	| { type: 'window-resize' }
 	| { type: 'trigger-focus' }
