@@ -23,7 +23,7 @@ const definitionOf = (value: unknown): Definition | undefined =>
 		? ((value as { ɵdir?: Definition; ɵcmp?: Definition }).ɵdir ?? (value as { ɵcmp?: Definition }).ɵcmp)
 		: undefined;
 
-/** The names of the parts a person presses. A part with another name counts when it listens to a click itself. */
+/** The names of the parts a person presses. A part with another name counts when its `host` listens to a click. */
 const PRESSED =
 	/(?:Trigger|Close|Button|Clear|Remove|Action|Cancel|Next|Previous|First|Last|Skip|Submit|Paginator|Toggle|Item|Cell|Day|Month)$/;
 
