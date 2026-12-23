@@ -437,8 +437,8 @@ Every test here is a family over three tab lists: horizontal left to right, hori
 1. `ng-tab-1` **renders lazy content the first time its tab is selected, and keeps it** (browser)
    The tests of `BrnTabsPanelLazy` (old-tab-8 to old-tab-14). Content that throws while it is created is not tried
    again. A presence is tried again on the next selection, but only after it was closed completely, so not one that is
-   kept mounted. `valueChange` is emitted before the panel is created: in the same call, or once the new value comes
-   back when `value` is bound.
+   kept mounted. When a change creates a panel, `valueChange` is emitted before it: in the same call,
+   or once the new value comes back when `value` is controlled.
 2. `ng-tab-2` **keeps the registry of triggers and contents right as they come and go** (browser)
    The registry is `BrnTabs.machine()` (`tabs`, `panels`), not `$tabs` (tabs-1x:registry-api).
 3. `ng-tab-3` **the keyboard follows triggers added, removed or reordered after start** (browser)

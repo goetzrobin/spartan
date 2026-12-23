@@ -20,7 +20,8 @@ renders the panel only while it is open or closing). The state is one model
 
 A panel whose content throws while it is created is tried again on the next open, but only after it was closed
 completely, so not one that is kept mounted. `openChange` is emitted before
-the panel is created: in the same call, or once the new value comes back when `open` is bound.
+the panel is created: in the same call, or once the new value comes back when `open` is
+controlled.
 
 ## Differences
 
