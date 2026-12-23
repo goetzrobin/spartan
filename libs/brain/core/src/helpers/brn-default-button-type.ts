@@ -10,7 +10,6 @@ const TYPE = 'type';
  */
 export function brnDefaultButtonType(): void {
 	const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	// not HOST_TAG_NAME: it has another name for the element of a component made with createComponent
 	if (element.localName !== BUTTON_TAG || element.hasAttribute(TYPE)) return;
 	inject(Renderer2).setAttribute(element, TYPE, BUTTON_TAG);
 }
