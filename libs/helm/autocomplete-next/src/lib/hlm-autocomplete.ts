@@ -16,6 +16,8 @@ import { provideHlmAutocompleteConfigLayer } from './hlm-autocomplete.token';
 				'highlightItemOnHover',
 				'keepHighlight',
 				'loopFocus',
+				'skipDisabledItems',
+				'jumpKeys',
 				'openOnInputClick',
 				'submitOnItemClick',
 				'announceEqualValue',

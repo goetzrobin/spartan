@@ -52,6 +52,12 @@ export const INLINE_REINDEX_ROWS: Record<
 		'key-pressed/read-only': 'inline "ap" [a] keyboard | handled | report none@-1 keyboard',
 		'key-pressed/read-only-enter': 'same | consumed | -',
 		'key-pressed/read-only-home': 'same | - | -',
+		'key-pressed/skip-disabled': 'inline "ap" [a] keyboard | handled | report none@-1 keyboard',
+		'key-pressed/jump-home': 'inline "ap" [a*@0/keyboard] keyboard | handled | -',
+		'key-pressed/jump-end': 'inline "ap" [a*@0/keyboard] keyboard | handled | -',
+		'key-pressed/jump-page-up': 'inline "ap" [a*@0/keyboard] keyboard | handled | -',
+		'key-pressed/jump-page-down': 'inline "ap" [a*@0/keyboard] keyboard | handled | -',
+		'key-pressed/jump-disabled': 'same | - | -',
 		'key-pressed/disabled': 'same | - | -',
 		'input-registered': 'inline "ap" [a*@0/keyboard] in-popup keyboard requeried@0 | - | -',
 		'input-pressed': 'inline "ap" [a*@0/keyboard] pointer requeried@0 | - | -',
@@ -158,6 +164,17 @@ export const INLINE_REINDEX_ROWS: Record<
 			'inline "an" [b*@0/keyboard] queried keyboard unfocused left=0/none | handled | report b@0 keyboard, scroll b',
 		'key-pressed/read-only-enter': 'same | - | -',
 		'key-pressed/read-only-home': 'same | - | -',
+		'key-pressed/skip-disabled':
+			'inline "an" [b*@0/keyboard] queried keyboard unfocused left=0/none | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-home':
+			'inline "an" [b*@0/keyboard] queried keyboard unfocused left=0/none | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-end':
+			'inline "an" [b*@0/keyboard] queried keyboard unfocused left=0/none | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-page-up':
+			'inline "an" [b*@0/keyboard] queried keyboard unfocused left=0/none | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-page-down':
+			'inline "an" [b*@0/keyboard] queried keyboard unfocused left=0/none | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-disabled': 'same | - | -',
 		'key-pressed/disabled': 'same | - | -',
 		'input-registered': 'inline "an" [b] queried in-popup pointer unfocused left=0/none | - | -',
 		'input-pressed': 'same | - | -',

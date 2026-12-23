@@ -55,6 +55,15 @@ export const INLINE_COMPLETING_ROWS: Record<'inline/completing' | 'inline/window
 		'key-pressed/read-only': 'inline "a" [a b*@1/keyboard d] keyboard | handled | report b@1 keyboard, scroll b',
 		'key-pressed/read-only-enter': 'same | consumed | -',
 		'key-pressed/read-only-home': 'same | - | -',
+		'key-pressed/skip-disabled':
+			'inline "a" [a b*@1/keyboard d] completes="Banana" keyboard | handled | report b@1 keyboard, scroll b',
+		'key-pressed/jump-home': 'same | handled | -',
+		'key-pressed/jump-end':
+			'inline "a" [a b*@1/keyboard d] completes="Banana" keyboard | handled | report b@1 keyboard, scroll b',
+		'key-pressed/jump-page-up': 'same | handled | -',
+		'key-pressed/jump-page-down':
+			'inline "a" [a b d*@2/keyboard] completes="Date" keyboard | handled | report d@2 keyboard, scroll d',
+		'key-pressed/jump-disabled': 'same | - | -',
 		'key-pressed/disabled': 'same | - | -',
 		'input-registered': 'inline "a" [a*@0/keyboard b d] completes="Apple" in-popup keyboard | - | -',
 		'input-pressed': 'inline "a" [a*@0/keyboard b d] completes="Apple" pointer | - | -',
@@ -162,6 +171,17 @@ export const INLINE_COMPLETING_ROWS: Record<'inline/completing' | 'inline/window
 			'inline "a" [a*@0/keyboard b d] keyboard window-away left=0/keyboard | handled | report a@0 keyboard, scroll a',
 		'key-pressed/read-only-enter': 'same | - | -',
 		'key-pressed/read-only-home': 'same | - | -',
+		'key-pressed/skip-disabled':
+			'inline "a" [a*@0/keyboard b d] keyboard window-away left=0/keyboard | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-home':
+			'inline "a" [a*@0/keyboard b d] keyboard window-away left=0/keyboard | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-end':
+			'inline "a" [a b*@1/keyboard d] keyboard window-away left=0/keyboard | handled | report b@1 keyboard, scroll b',
+		'key-pressed/jump-page-up':
+			'inline "a" [a*@0/keyboard b d] keyboard window-away left=0/keyboard | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-page-down':
+			'inline "a" [a b d*@2/keyboard] keyboard window-away left=0/keyboard | handled | report d@2 keyboard, scroll d',
+		'key-pressed/jump-disabled': 'same | - | -',
 		'key-pressed/disabled': 'same | - | -',
 		'input-registered': 'inline "a" [a b d] in-popup keyboard window-away left=0/keyboard | - | -',
 		'input-pressed': 'inline "a" [a b d] pointer window-away left=0/keyboard | - | -',

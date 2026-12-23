@@ -9,6 +9,8 @@ export interface BrnAutocompleteOptions {
 	highlightItemOnHover(): boolean;
 	keepHighlight(): boolean;
 	loopFocus(): boolean;
+	skipDisabledItems(): boolean;
+	jumpKeys(): boolean;
 	openOnInputClick(): boolean;
 	submitOnItemClick(): boolean;
 	limit(): number | null;

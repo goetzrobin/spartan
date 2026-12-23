@@ -3,9 +3,15 @@ import { brnConfig } from '@spartan-ng/brain/core';
 
 export interface BrnAutocompleteConfig {
 	readonly announceEqualValue: boolean;
+	readonly skipDisabledItems: boolean;
+	readonly jumpKeys: boolean;
 }
 
-export const BRN_AUTOCOMPLETE_DEFAULTS: BrnAutocompleteConfig = { announceEqualValue: true };
+export const BRN_AUTOCOMPLETE_DEFAULTS: BrnAutocompleteConfig = {
+	announceEqualValue: true,
+	skipDisabledItems: false,
+	jumpKeys: false,
+};
 
 const autocompleteConfig = brnConfig<BrnAutocompleteConfig>('BrnAutocompleteConfig', BRN_AUTOCOMPLETE_DEFAULTS);
 

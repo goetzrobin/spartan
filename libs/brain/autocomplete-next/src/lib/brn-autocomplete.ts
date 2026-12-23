@@ -85,12 +85,15 @@ function matchingOf(
 
 function brnAutocompleteOptions(): BrnAutocompleteOptions {
 	const autocomplete = inject(BrnAutocomplete);
+	const config = injectBrnAutocompleteConfig();
 	return {
 		mode: autocomplete.mode,
 		autoHighlight: () => brnComboboxAutoHighlightOf(autocomplete.autoHighlight()),
 		highlightItemOnHover: autocomplete.highlightItemOnHover,
 		keepHighlight: autocomplete.keepHighlight,
 		loopFocus: autocomplete.loopFocus,
+		skipDisabledItems: () => autocomplete.skipDisabledItems() ?? config.skipDisabledItems,
+		jumpKeys: () => autocomplete.jumpKeys() ?? config.jumpKeys,
 		openOnInputClick: autocomplete.openOnInputClick,
 		submitOnItemClick: autocomplete.submitOnItemClick,
 		limit: () => {
@@ -171,6 +174,8 @@ export class BrnAutocomplete implements OnChanges, OnInit, BrnPopoverAnchorSourc
 	public readonly highlightItemOnHover = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
 	public readonly keepHighlight = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly loopFocus = input<boolean, unknown>(true, { transform: brnBooleanOrTrue });
+	public readonly skipDisabledItems = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly jumpKeys = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly openOnInputClick = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly announceEqualValue = input<boolean | undefined, unknown>(undefined, {
 		transform: brnOptionalBoolean,

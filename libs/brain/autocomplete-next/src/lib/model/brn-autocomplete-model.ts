@@ -46,6 +46,8 @@ export interface BrnAutocompleteContext<Key, Value> {
 	readonly highlightItemOnHover: boolean;
 	readonly keepHighlight: boolean;
 	readonly loopFocus: boolean;
+	readonly skipDisabledItems: boolean;
+	readonly jumpKeys: boolean;
 	readonly openOnInputClick: boolean;
 	readonly submitOnItemClick: boolean;
 	readonly normalizeQuery: (text: string) => string;
