@@ -39,7 +39,7 @@ function startOf<Value>(options: BrnFormControlOptions<Value>): BrnFormControlSt
 	return options.start?.() ?? BRN_START_EMPTY;
 }
 
-export function brnFormControlFieldValue<Value>(options: BrnFormControlOptions<Value>, value: Value): Value {
+export function brnFormControlStarted<Value>(options: BrnFormControlOptions<Value>, value: Value): Value {
 	return brnEmptyAsStart(
 		value,
 		untracked(() => startOf(options)),

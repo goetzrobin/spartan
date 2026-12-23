@@ -175,7 +175,7 @@ describe('the value a multiple control starts with', () => {
 		expect(marks()).toEqual([]);
 	});
 
-	it('gives a validator of the field an empty list for a bound null, different from Base UI', async () => {
+	it('gives a validator of the field the value as it is, a bound null included, as Base UI does', async () => {
 		const validate = vi.fn(() => null);
 		const view = await render(
 			`<form brnForm><div brnField [validate]="validate"><brn-test-choices [multiple]="true" [value]="null" /></div></form>`,
@@ -184,7 +184,7 @@ describe('the value a multiple control starts with', () => {
 		await view.fixture.whenStable();
 		document.querySelector('form')?.requestSubmit();
 		await view.fixture.whenStable();
-		expect(validate).toHaveBeenCalledWith([], expect.anything());
+		expect(validate).toHaveBeenCalledWith(null, expect.anything());
 	});
 
 	it('counts no value as given before the first choice', async () => {
@@ -244,13 +244,27 @@ describe('the value a multiple control starts with', () => {
 		expect(marks()).toEqual([]);
 	});
 
-	it('leaves the field with the value it saw first when the mode changes', async () => {
+	it('leaves the field clean once a choice is taken away, also after the mode changed', async () => {
 		const { marks, propose, turn } = await modes({ multiple: true });
 		await turn(false);
 		expect(marks()).toEqual([]);
 		await propose('a');
+		expect(marks()).toEqual(['data-dirty', 'data-filled']);
 		await propose(null);
-		expect(marks()).toEqual(['data-dirty']);
+		expect(marks()).toEqual([]);
+	});
+
+	it.each([
+		{ before: false, choice: ['a'] },
+		{ before: true, choice: 'a' },
+	])('leaves the field clean when a bound null comes back after the mode changed from $before', async (from) => {
+		const { bind, control, marks, turn } = await modes({ multiple: from.before, value: null });
+		await turn(!from.before);
+		await bind(from.choice);
+		expect(marks()).toEqual(['data-dirty', 'data-filled']);
+		await bind(null);
+		expect(control.dirty()).toBe(false);
+		expect(marks()).toEqual([]);
 	});
 
 	it('leaves the field clean when a null is bound after the mode changed, as nobody chose', async () => {
@@ -260,6 +274,14 @@ describe('the value a multiple control starts with', () => {
 		await bind(null);
 		expect(control.value()).toBeNull();
 		expect(control.dirty()).toBe(false);
+		expect(marks()).toEqual([]);
+	});
+
+	it('leaves the field clean once every choice over a bound null is taken away, different from Base UI', async () => {
+		const { bind, marks } = await modes({ multiple: true, value: null });
+		await bind(['a']);
+		expect(marks()).toEqual(['data-dirty', 'data-filled']);
+		await bind([]);
 		expect(marks()).toEqual([]);
 	});
 

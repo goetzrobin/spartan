@@ -9,7 +9,6 @@ import type {
 	BrnFormControlStep,
 	BrnFormControlValueSource,
 } from './brn-form-control-model';
-import { brnEmptyAsStart } from './brn-form-control-start';
 
 type Command<Value, Cause, Change, Touch> = BrnFormControlCommand<Value, Cause, Change, Touch>;
 type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change, Touch>;
@@ -81,7 +80,7 @@ export function brnFieldRendered<Value, Cause, Change, Touch>(
 				case 'own': {
 					return {
 						state: settled,
-						commands: [{ type: 'report-field-value', value: brnEmptyAsStart(state.value, context.start) }],
+						commands: [{ type: 'report-field-value', value: state.value }],
 						result: ACCEPTED,
 					};
 				}

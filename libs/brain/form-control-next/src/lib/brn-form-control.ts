@@ -27,7 +27,7 @@ import { brnFormControlHandle } from './brn-form-control-handle';
 import { brnFormControlInputEvents } from './brn-form-control-input-events';
 import { brnFormControlProgram } from './brn-form-control-program';
 import { BrnFormControlRegions } from './brn-form-control-regions';
-import { brnFormControlFieldValue, brnFormControlFilled, brnFormControlSignals } from './brn-form-control-signals';
+import { brnFormControlFilled, brnFormControlSignals, brnFormControlStarted } from './brn-form-control-signals';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -121,7 +121,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 				this._binding.send({ type: 'control-focus-released', source: this._source, role });
 			},
 			fieldBlurred: () => {
-				const [role, value] = [untracked(this._governance).kind, this._fieldValue()];
+				const [role, value] = [untracked(this._governance).kind, untracked(this.value)];
 				this._binding.send({ type: 'control-blurred', source: this._source, role, value });
 			},
 			afterRender: (callback) => {
@@ -139,7 +139,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		host: this._element,
 		form: () => this._form?.element ?? null,
 		members: () => untracked(this._members),
-		value: () => this._fieldValue(),
+		value: () => untracked(this.value),
 		filled: () => this.filled(),
 	});
 	private readonly _governance = computed<BrnFormControlGovernance<Value>>(
@@ -218,12 +218,8 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 		return brnFormControlFilled(this._options, value);
 	}
 
-	private _fieldValue(): Value {
-		return brnFormControlFieldValue(this._options, untracked(this.value));
-	}
-
 	private _register(): void {
-		const value = this._fieldValue();
+		const value = untracked(this.value);
 		this._binding.send({
 			type: 'control-registered',
 			source: this._source,
@@ -252,7 +248,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 
 	public startChanged(): Value {
 		this._program.send({ type: 'start-changed' });
-		return this._fieldValue();
+		return brnFormControlStarted(this._options, untracked(this.value));
 	}
 
 	public focusLost(): void {
