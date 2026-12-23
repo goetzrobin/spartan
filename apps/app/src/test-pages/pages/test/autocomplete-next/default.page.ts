@@ -3,6 +3,7 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete-next';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -12,13 +13,15 @@ export const routeMeta: RouteMeta = {
 
 @Component({
 	selector: 'spartan-test-autocomplete-next-default',
-	imports: [SpartanTestShell, HlmAutocompleteImports],
+	imports: [SpartanTestShell, HlmAutocompleteImports, HlmInputGroupImports],
 	template: `
 		<spartan-test-shell>
 			<div hlmAutocomplete class="w-64">
 				<div hlmAutocompleteInputGroup>
 					<input hlmAutocompleteInput id="fruit" aria-label="Fruit" placeholder="Search fruits" />
-					<button hlmAutocompleteClear id="fruit-clear" aria-label="Clear">×</button>
+					<hlm-input-group-addon align="inline-end">
+						<button hlmAutocompleteClear id="fruit-clear" aria-label="Clear">×</button>
+					</hlm-input-group-addon>
 				</div>
 				<div hlmAutocompleteContent *hlmAutocompletePortal>
 					<div hlmAutocompleteEmpty>No fruit found.</div>
