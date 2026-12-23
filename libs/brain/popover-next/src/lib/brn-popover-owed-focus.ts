@@ -13,7 +13,7 @@ import {
 
 export interface BrnFocusReturn {
 	readonly to:
-		| { readonly kind: 'first-connected'; readonly elements: readonly HTMLElement[] }
+		| { readonly kind: 'first-connected'; readonly elements: () => readonly (HTMLElement | null)[] }
 		| { readonly kind: 'within'; readonly element: HTMLElement };
 	readonly popup: HTMLElement | null;
 	readonly when: BrnFinalFocusWhen;
@@ -26,8 +26,8 @@ export class BrnPopoverOwedFocus {
 	private readonly _time = new BrnTimeExecutor<Extract<BrnTimeCommand<object>, { type: 'after-frame' }>>({
 		destroyRef: inject(DestroyRef),
 		zone: inject(NgZone),
-		finished: ({ token, outcome }) => {
-			if (outcome === 'completed') this._program.send({ type: 'frame-ended', by: token });
+		finished: ({ token }) => {
+			this._program.send({ type: 'frame-ended', by: token });
 		},
 	});
 	private readonly _program = brnProgram<
@@ -72,7 +72,9 @@ export class BrnPopoverOwedFocus {
 		if (when === 'lost' && !brnFocusFree(brnActiveFocus(this._document, popup))) return;
 		switch (to.kind) {
 			case 'first-connected': {
-				to.elements.find((element) => element.isConnected)?.focus(returnFocusOptions(ring));
+				to.elements()
+					.find((element) => element?.isConnected)
+					?.focus(returnFocusOptions(ring));
 				return;
 			}
 			case 'within': {

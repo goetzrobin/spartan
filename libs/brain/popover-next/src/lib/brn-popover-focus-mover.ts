@@ -16,7 +16,7 @@ import type {
 	BrnFocusable,
 	BrnPopupFocus,
 	BrnPressedControl,
-	BrnTargetFocus,
+	BrnReturnMove,
 } from './model/brn-popover-focus-model';
 import type { BrnFocusTarget, BrnInputSource, BrnPopoverCommand, BrnTriggerId } from './model/brn-popover-model';
 import {
@@ -41,8 +41,6 @@ export interface BrnFocusHost {
 type BrnTargetFocusCommand = Extract<BrnPopoverCommand, { type: 'focus'; target: BrnFocusTarget }>;
 
 type BrnFocusFrame = Extract<BrnTimeCommand<BrnTargetFocusCommand>, { type: 'after-frame' }>;
-
-type BrnReturnFocusCommand = Extract<BrnTargetFocus, { target: 'trigger' | 'before-open' }>;
 
 export class BrnFocusMover {
 	private readonly _returnTo = brnProgram<BrnReturnTarget<HTMLElement>, BrnReturnTargetEvent<HTMLElement>, never, null>(
@@ -115,19 +113,18 @@ export class BrnFocusMover {
 	}
 
 	move(command: BrnTargetFocusCommand): void {
-		const when = command.when;
-		if (when === 'next-frame-if-dropped') {
+		if (command.when === 'next-frame-if-dropped') {
 			this._frames.run({ type: 'after-frame', token: command });
 			return;
 		}
-		if (when === 'next-frame-if-lost') {
-			if (command.target === 'trigger' || command.target === 'before-open') this._owe(command, 'lost');
+		if (command.when === 'next-frame-if-lost') {
+			this._owe(command, 'lost');
 			return;
 		}
 		afterNextRender(
 			{
 				write: () => {
-					switch (when) {
+					switch (command.when) {
 						case 'lost': {
 							if (brnFocusFree(this._activeFocus())) this._focusNow(command);
 							return;
@@ -182,12 +179,12 @@ export class BrnFocusMover {
 		);
 	}
 
-	private _owe(command: BrnReturnFocusCommand, when: BrnFinalFocusWhen): void {
-		const trigger = this._host.triggerElement(command.trigger);
-		const elements =
-			command.target === 'trigger' ? [trigger, this._returnTarget()] : [this._focusedBeforeOpen(), trigger];
-		const known = elements.filter((element) => element !== null);
-		this._oweTo({ kind: 'first-connected', elements: known }, when, command.ring);
+	private _owe(command: BrnReturnMove, when: BrnFinalFocusWhen): void {
+		const now = () => this._host.triggerElement(command.trigger);
+		const [trigger, before] = [now(), this._returnTarget()];
+		const beforeOpen = this._focusedBeforeOpen();
+		const elements = command.target === 'trigger' ? () => [now(), trigger, before] : () => [beforeOpen, now(), trigger];
+		this._oweTo({ kind: 'first-connected', elements }, when, command.ring);
 	}
 
 	private _oweTo(to: BrnFocusReturn['to'], when: BrnFinalFocusWhen, ring: BrnFocusReturn['ring']): void {

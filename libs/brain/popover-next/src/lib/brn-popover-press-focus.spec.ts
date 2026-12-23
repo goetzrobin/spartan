@@ -59,6 +59,14 @@ class ReturnsLostFocus {
 				<div brnPopoverPopup *brnPopoverPortal><input data-testid="removed-field" /></div>
 			</div>
 		}
+		<div brnPopover #swapping="brnPopover" outsidePress="sloppy">
+			@if (swapping.isOpen()) {
+				<button brnPopoverTrigger id="swapped" data-testid="swapped">Hide</button>
+			} @else {
+				<button brnPopoverTrigger id="swapped" data-testid="swapped">Show</button>
+			}
+			<div brnPopoverPopup *brnPopoverPortal><input data-testid="swapping-field" /></div>
+		</div>
 		<button data-testid="other" style="position: fixed; top: 350px; left: 20px">Other</button>
 		<button data-testid="chosen" style="position: fixed; top: 400px; left: 20px">Chosen</button>
 		<button data-testid="again" style="position: fixed; top: 450px; left: 20px" (click)="popover.api.open()">
@@ -254,6 +262,20 @@ describe.each(brnChangeDetectionModes)('focus after a press that closes the popo
 		await pause(100);
 		expect(trigger).not.toHaveBeenCalled();
 		expect(focused()).toBe('field');
+	});
+
+	it('returns to the trigger that the close put in place of the one that opened it', async () => {
+		TestBed.configureTestingModule({ providers });
+		fixture = TestBed.createComponent(PressHost);
+		await settle(fixture);
+		await userEvent.click(get('swapped'));
+		await until(fixture, () => focused() === 'swapping-field');
+		const whileOpen = get('swapped');
+		await pressOn(get('text'), 'left');
+		await until(fixture, () => find('swapping-field') === null);
+		await pause(300);
+		expect(get('swapped')).not.toBe(whileOpen);
+		expect(focused()).toBe('swapped');
 	});
 
 	it('still goes to the custom `finalFocus` when the page around the popover is gone before the frame', async () => {
