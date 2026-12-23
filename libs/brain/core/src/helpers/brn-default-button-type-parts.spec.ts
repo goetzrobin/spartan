@@ -1,4 +1,4 @@
-import { Component, type Type } from '@angular/core';
+import { Component, Directive, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 type Entry = Record<string, unknown>;
@@ -33,10 +33,17 @@ const root = (family: string) => (part: string) => `<form><div brn${family}>${pa
 const menuItem = (part: string) =>
 	`<div brnMenu defaultOpen><button brnMenuTrigger>Open</button><div brnMenuPopup *brnMenuPortal><form>${part}</form></div></div>`;
 const listItem = (family: string) => (part: string) => popup(family)(`<div brn${family}List>${part}</div>`);
+const calendar = (part: string) => `<form><div brnCalendarRoot #calendar="brnCalendarRoot">${part}</div></form>`;
+const calendarCell =
+	'{ date: calendar.focusedDate(), value: 1, selected: false, today: false, disabled: false, tabStop: true }';
+const questionnaire = (part: string) =>
+	`<form brnQuestionnaire><fieldset brnQuestionnaireItem name="a"></fieldset><fieldset brnQuestionnaireItem name="b"></fieldset>${part}</form>`;
+const toast = (part: string) =>
+	`<form><div brnToastProvider #provider="brnToastProvider"><button type="button" data-testid="start" (click)="provider.add({ title: 'a' })">Add</button><div brnToastViewport>@for (toast of provider.toasts(); track toast.id) {<div brnToastRoot [toast]="toast">${part}</div>}</div></div></form>`;
 const pagination = (part: string) => `<form><nav brnPagination page="2" pageCount="3">${part}</nav></form>`;
 
 interface Place {
-	/** The template around the part. */
+	/** The template around the part. A button in it with the test id `start` is pressed first. */
 	around: (part: string) => string;
 	attributes?: string;
 }
@@ -51,9 +58,29 @@ const PLACES = new Map<string, Place>(
 		BrnAlertDialogTrigger: { around: root('AlertDialog') },
 		BrnAutocompleteItem: { around: listItem('Autocomplete'), attributes: 'value="a"' },
 		BrnButton: { around: (part) => `<form>${part}</form>` },
+		BrnCalendarDay: {
+			around: (part) =>
+				calendar(
+					`<table brnCalendarGrid><tbody><tr><td [brnCalendarCell]="calendar.focusedDate()">${part}</td></tr></tbody></table>`,
+				),
+			attributes: '[brnCalendarDay]="calendar.focusedDate()"',
+		},
+		BrnCalendarMonthCell: { around: calendar, attributes: `[brnCalendarMonthCell]="${calendarCell}"` },
+		BrnCalendarNextMonth: { around: calendar },
+		BrnCalendarPreviousMonth: { around: calendar },
+		BrnCalendarViewTrigger: { around: calendar, attributes: 'brnCalendarViewTrigger="months"' },
+		BrnCalendarYearCell: { around: calendar, attributes: `[brnCalendarYearCell]="${calendarCell}"` },
+		BrnCheckboxButton: { around: root('CheckboxRoot') },
 		BrnCollapsibleTrigger: { around: root('Collapsible') },
+		BrnComboboxChipRemove: {
+			around: (part) =>
+				`<form><div brnCombobox multiple [defaultValue]="['a']"><div brnComboboxChips><div brnComboboxChip>a ${part}</div></div></div></form>`,
+		},
+		BrnComboboxClear: { around: root('Combobox') },
 		BrnComboboxItem: { around: listItem('Combobox'), attributes: 'value="a"' },
+		BrnComboboxTrigger: { around: root('Combobox') },
 		BrnCommandItem: { around: (part) => `<form><div brnCommand><div brnCommandList>${part}</div></div></form>` },
+		BrnDatePickerTrigger: { around: root('DatePicker') },
 		BrnDialogClose: { around: popup('Dialog') },
 		BrnDialogTrigger: { around: root('Dialog') },
 		BrnDrawerClose: {
@@ -71,6 +98,10 @@ const PLACES = new Map<string, Place>(
 			attributes: 'value="a"',
 		},
 		BrnMenuTrigger: { around: root('Menu') },
+		BrnMessageScrollerButton: {
+			around: (part) =>
+				`<form><div brnMessageScrollerProvider><div brnMessageScroller><div brnMessageScrollerViewport><div brnMessageScrollerContent></div></div>${part}</div></div></form>`,
+		},
 		BrnNavigationMenuTrigger: {
 			around: (part) =>
 				`<form><nav brnNavigationMenu><ul brnNavigationMenuList><li brnNavigationMenuItem>${part}</li></ul></nav></form>`,
@@ -82,14 +113,27 @@ const PLACES = new Map<string, Place>(
 		BrnPaginationPrevious: { around: pagination },
 		BrnPopoverClose: { around: popup('Popover') },
 		BrnPopoverTrigger: { around: root('Popover') },
+		BrnQuestionnaireNext: { around: questionnaire },
+		BrnQuestionnairePrevious: { around: questionnaire },
+		BrnQuestionnaireSkip: { around: questionnaire },
+		BrnRadioButton: { around: (part) => `<form><span brnRadioRoot value="a">${part}</span></form>` },
 		BrnSelectItem: { around: listItem('Select'), attributes: 'value="a"' },
+		BrnSelectTrigger: { around: root('Select') },
 		BrnSheetClose: { around: popup('Sheet') },
 		BrnSheetTrigger: { around: root('Sheet') },
 		BrnSubmenuTrigger: { around: (part) => menuItem(`<div brnSubmenu>${part}</div>`) },
+		BrnSwitchButton: { around: root('SwitchRoot') },
+		BrnTabsPaginator: {
+			around: (part) =>
+				`<form><div brnTabs><div brnTabsPaginatedList style="display: flex; width: 100px"><div brnTabsPaginatedViewport style="flex: 1 1 0; min-width: 0; overflow: hidden"><div brnTabsPaginatedTrack><div brnTabsPaginatedContent style="display: flex"><button brnTabsTrigger value="a" style="flex: none; width: 300px">a</button><button brnTabsTrigger value="b" style="flex: none; width: 300px">b</button></div></div></div>${part}</div></div></form>`,
+			attributes: 'brnTabsPaginator="after"',
+		},
 		BrnTabsTrigger: {
 			around: (part) => `<form><div brnTabs><div brnTabsList>${part}</div></div></form>`,
 			attributes: 'value="a"',
 		},
+		BrnToastAction: { around: toast },
+		BrnToastClose: { around: toast },
 		BrnToggle: { around: (part) => `<form>${part}</form>` },
 		BrnTooltipTrigger: { around: root('Tooltip') },
 	}),
@@ -137,6 +181,9 @@ const imports = [
 	...new Set(Object.values(ENTRIES).flatMap((entry) => Object.values(entry).filter((value) => definitionOf(value)))),
 ] as Type<unknown>[];
 
+@Directive({ selector: '[brnTestSubmits]', host: { type: 'submit' } })
+class Submits {}
+
 describe('a part of 2.0 on a button in a form', () => {
 	const submitted = vi.fn((event: Event) => {
 		event.preventDefault();
@@ -156,11 +203,15 @@ describe('a part of 2.0 on a button in a form', () => {
 		const attribute = parts.find((part) => part.name === name)?.attribute;
 		if (place === undefined || attribute === undefined)
 			throw new Error(`${name} has no place in a form or is not exported`);
-		const part = `<${element} ${attribute} ${place.attributes ?? ''} ${type} data-testid="part">x</${element}>`;
+		const attributes = place.attributes?.includes(attribute)
+			? place.attributes
+			: `${attribute} ${place.attributes ?? ''}`;
+		const part = `<${element} ${attributes} ${type} data-testid="part">x</${element}>`;
 		class Host {}
-		Component({ selector: 'brn-test-host', imports, template: place.around(part) })(Host);
+		Component({ selector: 'brn-test-host', imports: [Submits, ...imports], template: place.around(part) })(Host);
 		const fixture = TestBed.createComponent(Host);
 		await fixture.whenStable();
+		document.querySelector<HTMLElement>('[data-testid="start"]')?.click();
 		await expect.poll(() => document.querySelector('[data-testid="part"]')).not.toBeNull();
 		return document.querySelector<HTMLElement>('[data-testid="part"]') as HTMLElement;
 	};
@@ -187,6 +238,10 @@ describe('a part of 2.0 on a button in a form', () => {
 		(await show(name, 'button', 'type="submit"')).click();
 
 		expect(submitted).toHaveBeenCalledTimes(1);
+	});
+
+	it.each([...PLACES.keys()])('%s keeps the type of a directive of the user', async (name) => {
+		expect((await show(name, 'button', 'brnTestSubmits')).getAttribute('type')).toBe('submit');
 	});
 
 	it.each([...PLACES.keys()])(

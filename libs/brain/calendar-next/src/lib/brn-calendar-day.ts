@@ -1,5 +1,5 @@
 import { computed, Directive, inject, input } from '@angular/core';
-import type { BrnModifierKey } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, type BrnModifierKey } from '@spartan-ng/brain/core';
 import { BRN_CALENDAR, BRN_CALENDAR_GRID, type BrnCalendarGridRef, type BrnCalendarRef } from './brn-calendar-token';
 
 export function brnCalendarModifiersOf(event: KeyboardEvent): readonly BrnModifierKey[] {
@@ -15,7 +15,6 @@ export function brnCalendarModifiersOf(event: KeyboardEvent): readonly BrnModifi
 	selector: 'button[brnCalendarDay]',
 	exportAs: 'brnCalendarDay',
 	host: {
-		type: 'button',
 		'[attr.data-brn-calendar-day]': '_key()',
 		'[attr.data-brn-calendar-month]': '_monthKey()',
 		'[attr.data-brn-calendar-root]': '_calendar.daysMark',
@@ -47,6 +46,10 @@ export class BrnCalendarDay<D> {
 	public readonly marks = computed(() => this._calendar.marks(this._grid.month(), this.date()));
 	protected readonly _key = computed(() => this._calendar.key(this.date()));
 	protected readonly _monthKey = computed(() => this._calendar.monthKey(this._grid.month()));
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	protected _pressed(event: MouseEvent): void {
 		this._calendar.send({ type: 'day-pressed', date: this.date(), cause: event });
