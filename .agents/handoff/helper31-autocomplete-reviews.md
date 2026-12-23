@@ -1336,3 +1336,44 @@ Read only. I ran no tests, so everything below is traced from code.
 6. Coordination outside a model: finding 1 (focus depends on the order of two sends); finding 3.
 7. Ratchet: none found; the diff touches nothing under `tools/`, and no test or rule is weakened. I did not run the ratchet.
 ```
+
+## An input inside the popup gets the focus, at `ecd8c608d`
+
+Open: 1 is a step of its own, main has it too. 2 goes with it.
+
+```text
+explicit-state: changes needed
+
+By reading only; nothing was run.
+
+**1. should fix (checklist 6): touch on the trigger still focuses the input.**
+- Where: `libs/brain/autocomplete-next/src/lib/brn-autocomplete-trigger.ts:104-105`, `model/brn-autocomplete-steps.ts:201-204`; the new rule is `brn-autocomplete-store.ts:144`.
+- Steps: input inside the popup, uncontrolled, tap the trigger. `trigger-press` mounts and renders the popup synchronously (`brn-popover-portal.ts`, `view.detectChanges()`), so the input is already registered. `trigger-pressed` then runs `focus-input`. After render, the focus mover sees focus `'inside'` and returns before asking `initialFocus`. `keepMounted` behaves the same.
+- Wrong result: the input has focus and the keyboard can come up. Base UI skips this focus on touch (`ComboboxTrigger.tsx`, `onMouseDown`). The handoff line "on touch the popup itself" is untrue here.
+- origin/main: same behaviour, and combobox shares the code path. The new touch rule does not fix it.
+- Hidden state: which input pressed the trigger.
+- Fix: put the press input on `trigger-pressed` and emit no `focus-input` for touch, with table columns for it. Add a touch spec, with and without `keepMounted`.
+
+**2. note: tests miss the new rule.** `brn-autocomplete-group-press.spec.ts`
+- "focuses and opens when … read-only" asserts only the listbox, not focus.
+- The inner-group test starts with the input already focused, so it passes even if that press does nothing.
+- No case for touch, `[open]`, `defaultOpen` or `keepMounted`.
+
+**Checked, no finding**
+- Mouse and keyboard: both focus paths reach the same input.
+- Group press by touch: focuses the input, as Base UI does (`openMethod` is set only by the trigger).
+- `[open]`/`defaultOpen`: focus the input, as Base UI does.
+- Late input: focus goes to the popup and stays there, as in Base UI.
+- Inline: the popover is suspended, so nothing takes focus.
+- Closing: the final focus runs after `focus-input`, so the trigger gets it.
+- Disabled press: closed, open and closing return the same state object. Inline returns an equal copy (`backInline`), harmless. Destroyed is unchanged.
+
+**Checklist**
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; 12 cells updated.
+6. Coordination outside a model: finding 1.
+7. Ratchet: no `tools/` change in the commit; ratchet not run, as instructed.
+```

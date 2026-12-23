@@ -4,12 +4,13 @@ Read this first, then `helper31-autocomplete.md`, `helper31-form-control.md` and
 
 ## Branches
 
-| Branch                                | Sha           | State                                                                                                       |
-| ------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
-| `claude/helper31-empty-value`         | `bc0fb5032`   | Done, pull request 265 (`claude/empty-value`). Last fully gated sha: the same, 29 checks                    |
-| `claude/helper31-autocomplete-ring`   | `da6a7b190`   | Done, pull request 259. Last fully gated sha: the same, with Playwright                                     |
-| `claude/helper31-autocomplete-anchor` | `2227e3902`   | Done, ready for a pull request. Last fully gated sha: the same, with Playwright (32) and main 482e2bdd0     |
-| `claude/helper31-autocomplete-press`  | see `git log` | Written, reviewed once, all findings fixed, 3,840 autocomplete tests pass. The full gate has not passed yet |
+| Branch                                | Sha           | State                                                                                                                                       |
+| ------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `claude/helper31-empty-value`         | `bc0fb5032`   | Done, pull request 265 (`claude/empty-value`). Last fully gated sha: the same, 29 checks                                                    |
+| `claude/helper31-autocomplete-ring`   | `da6a7b190`   | Done, pull request 259. Last fully gated sha: the same, with Playwright                                                                     |
+| `claude/helper31-autocomplete-anchor` | `2227e3902`   | Done, ready for a pull request. Last fully gated sha: the same, with Playwright (32) and main 482e2bdd0                                     |
+| `claude/helper31-autocomplete-press`  | `ecd8c608d`   | Done, on top of anchor. Last fully gated sha: the same, with Playwright                                                                     |
+| `claude/helper31-autocomplete-keys`   | see `git log` | `skipDisabledItems` and `jumpKeys`, on top of press and `claude/helper33-traces`. Its 7 tests and the table pass; no review and no gate yet |
 
 `claude/helper31-slider` has no work that is not on main. All other `claude/helper31-*` branches are merged.
 
@@ -71,7 +72,7 @@ opens. Buttons and fields of the app in the group are left alone.
 Written and tested: the event `input-area-pressed` with a cell for each of the 38 rows, `onMouseDown` in
 `BrnAutocompleteInputGroup`, `initialFocus` for an input inside the popup, the export `brnComboboxInputAreaTarget` from
 combobox-next (its owner agreed). Review at `00d24997e`: "changes needed", unedited in `helper31-autocomplete-reviews.md`, all
-fixed. To do: the full gate with Playwright, and a short fresh review of the commit that fixed the findings.
+fixed. The second review, at `ecd8c608d`, is there too; its finding about touch is open.
 
 ## Empty value (pull request 265)
 
@@ -126,8 +127,10 @@ By reading only; nothing was run.
 
 ## Next three steps
 
-1. Anchor branch: a pull request by the lead.
-2. Press branch: full gate with Playwright, a short fresh review, send the sha.
+1. Anchor and press: pull requests by the lead, in this order.
+2. Keys branch: a fresh review, the full gate with Playwright. It can merge only after `claude/helper33-traces`.
+   Then a tap on the trigger must not focus an input inside the popup (`trigger-pressed` needs the press input; the last review
+   in `helper31-autocomplete-reviews.md` has the steps).
 3. Autocomplete list, once `claude/helper33-traces` is on main: an `id` on the list, which 1.x took and ours overwrites
    (`brn-autocomplete-popup.ts:77`; combobox does it with `BrnComboboxPartsRegistry.lists`); scroll to the highlighted item after
    the render and only while it is still highlighted (25 "alpha" and 25 "beta" items, `overflow-anchor: none`, scroll by 40, type

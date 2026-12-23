@@ -284,8 +284,8 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   (`AriaCombobox.tsx:1419`), combobox and 1.x. The press also
   focuses the input, or keeps the focus there, and opens the popup with `openOnInputClick` (`handleInputPress.ts`): the event
   `input-area-pressed`. A button, a link or a field of the app in the group is left alone (`brnComboboxInputAreaTarget`).
-- With the input inside the popup, the popup focuses it when it opens (`initialFocus`, as combobox has it; on touch the popup
-  itself, so that no keyboard comes up). Before, only a press on the trigger did. A press on a disabled group changes nothing.
+- With the input inside the popup, the popup focuses it when it opens (`initialFocus`, as combobox has it). A tap on
+  the trigger still focuses the input, as on main, and Base UI does not: open, see the last review. Before, only a press on the trigger did. A press on a disabled group changes nothing.
 - Known limit, as in Base UI and combobox: an autocomplete whose group stands in the DOM inside the group of another one. A press
   on the inner group reaches the outer one too, which takes the focus.
 - The helm default is `align: 'start'` and `sideOffset: 6`, as in 1.x, combobox and shadcn. `provideHlmAutocompleteConfig`
@@ -296,3 +296,11 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   `hlmInputGroupButton` or `hlmBtn` to it: `BrnButton` of 1.x takes away its `tabindex="-1"`, so Tab stops at it, and its
   `disabled` on the first render. `hlm-autocomplete-clear.spec.ts` fails with either.
 - Known limit: `aria-invalid="true"` of the app on a trigger with button classes beside the input adds a second red border.
+
+## The list keys of 1.x
+
+- `skipDisabledItems`: the arrow keys skip disabled options. `jumpKeys`: Home, End, PageUp and PageDown move the highlight in
+  an open list, the page keys by ten options, also in a read-only autocomplete; in a closed one Home and End move the caret.
+  Off by default, as in Base UI. Both are inputs of the root and keys of `provideBrnAutocompleteConfig`; the input wins.
+- Names and rules are the ones of combobox. `brnListPageIndex` in core/pure is shared.
+- The first ArrowDown opens the popup and highlights nothing without `autoHighlight`, as Base UI (`ac-36`).
