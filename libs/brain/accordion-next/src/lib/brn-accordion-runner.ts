@@ -34,6 +34,7 @@ function runPanelCommand(item: BrnAccordionItemRef, command: BrnAccordionInnerCo
 		}
 		case 'announce-change':
 		case 'emit-change':
+		case 'queue-mount':
 		case 'mount-panel':
 		case 'unmount-panel':
 		case 'measure-panel':
@@ -55,6 +56,10 @@ export function brnRunAccordionCommand(command: BrnAccordionEffect, target: BrnA
 	switch (command.type) {
 		case 'panel-command': {
 			runPanelCommand(command.item, command.command);
+			return;
+		}
+		case 'queue-lazy': {
+			target.send({ type: 'lazy-due', item: command.item, lazy: command.lazy });
 			return;
 		}
 		case 'render-lazy': {

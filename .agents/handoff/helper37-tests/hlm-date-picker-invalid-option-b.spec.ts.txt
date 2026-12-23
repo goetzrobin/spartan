@@ -1,0 +1,76 @@
+import type { Provider } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { provideZonedDateAdapter } from '@spartan-ng/brain/date-time';
+import { HlmCalendarImports } from '@spartan-ng/helm/calendar-next';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover-next';
+import { render, screen } from '@testing-library/angular';
+import { userEvent } from 'vitest/browser';
+import { HlmDatePickerImports } from '../index';
+import { editFormat, field, inputGroup, parse, popup, trigger } from './hlm-date-picker-host.test';
+
+const bad = new Date(Number.NaN);
+const ok = new Date(2025, 5, 15);
+
+const zones: readonly (readonly [string, Provider[]])[] = [
+	['without a time zone', []],
+	['with a time zone', [provideZonedDateAdapter('Asia/Tokyo')]],
+];
+
+async function shown(attributes: string, given: unknown, control: string, providers: Provider[]): Promise<void> {
+	const picker = `<hlm-date-picker [editFormat]="editFormat" [parse]="parse" ${attributes}>
+		${control}${popup('[today]="ok"')}
+	</hlm-date-picker>`;
+	const view = await render(picker, {
+		imports: [...HlmDatePickerImports, ...HlmPopoverImports, ...HlmCalendarImports, ReactiveFormsModule],
+		providers,
+		componentProperties: { editFormat, parse, ok, given },
+	});
+	await view.fixture.whenStable();
+}
+
+const values = [
+	['value', '[value]="given"', bad],
+	['defaultValue', '[defaultValue]="given"', bad],
+	['a form control', '[formControl]="given"', new FormControl(bad)],
+] as const;
+
+describe.each(zones)('option B, a date picker with an invalid date, %s', (_zone, providers) => {
+	it.each(values)('leaves the text field empty: %s', async (_name, attributes, given) => {
+		await shown(attributes, given, inputGroup(), providers);
+		expect(field()).toHaveValue('');
+		await userEvent.click(field());
+		expect(field()).toHaveValue('');
+	});
+
+	it.each(values)('shows the placeholder on the button: %s', async (_name, attributes, given) => {
+		await shown(attributes, given, trigger(), providers);
+		expect(screen.getByTestId('trigger')).toHaveTextContent('Pick a date');
+	});
+
+	it.each([
+		...values,
+		['min', '[min]="given"', bad],
+		['max', '[max]="given"', bad],
+		['dateDisabled', '[dateDisabled]="given"', bad],
+		['dateDisabled, before', '[dateDisabled]="given"', { before: bad }],
+	] as const)('opens on the month of today with every day open: %s', async (_name, attributes, given) => {
+		await shown(attributes, given, trigger(), providers);
+		await userEvent.click(screen.getByTestId('trigger'));
+		expect(await screen.findByRole('grid', { name: 'June 2025' })).toBeInTheDocument();
+		expect(document.querySelectorAll('[data-brn-calendar-day]:not([data-outside]):not(:disabled)')).toHaveLength(30);
+		expect(screen.getByRole('button', { name: /next month/i })).toBeEnabled();
+	});
+
+	it.each([
+		['min', '[min]="given.limit"', bad],
+		['max', '[max]="given.limit"', bad],
+		['dateDisabled', '[dateDisabled]="given.limit"', bad],
+		['dateDisabled, before', '[dateDisabled]="given.limit"', { before: bad }],
+	] as const)('takes a typed date: %s', async (_name, attributes, limit) => {
+		const control = new FormControl<Date | null>(null);
+		await shown(`[formControl]="given.control" ${attributes}`, { control, limit }, inputGroup(), providers);
+		await userEvent.fill(field(), '10/06/2025');
+		await userEvent.tab();
+		expect(control.value).toEqual(new Date(2025, 5, 10));
+	});
+});

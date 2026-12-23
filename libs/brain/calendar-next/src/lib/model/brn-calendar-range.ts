@@ -53,7 +53,12 @@ export function brnCalendarRangeOf<D>(range: BrnCalendarRangeSelection<D>): BrnC
 	}
 }
 
-function spanAllowed<D>(limits: BrnCalendarLimits<D>, rules: BrnCalendarRangeRules, start: D, end: D): boolean {
+export function brnCalendarSpanAllowed<D>(
+	limits: BrnCalendarLimits<D>,
+	rules: Pick<BrnCalendarRangeRules, 'min' | 'max' | 'excludeDisabled'>,
+	start: D,
+	end: D,
+): boolean {
 	const { dates } = limits;
 	const tooLong =
 		rules.max !== null && brnCalendarCompareDays(dates, end, brnCalendarShiftDays(dates, start, rules.max)) > 0;
@@ -85,11 +90,11 @@ function movedPress<D>(
 ): BrnCalendarRangePress<D> {
 	const { start, end } = range;
 	if (brnCalendarCompareDays(limits.dates, date, start) < 0) {
-		return spanAllowed(limits, rules, date, end)
+		return brnCalendarSpanAllowed(limits, rules, date, end)
 			? { kind: 'move-start', end, replaced: start }
 			: { kind: 'restart', replaced: start };
 	}
-	return spanAllowed(limits, rules, start, date)
+	return brnCalendarSpanAllowed(limits, rules, start, date)
 		? { kind: 'move-end', start, replaced: end }
 		: { kind: 'restart', replaced: start };
 }
@@ -99,7 +104,9 @@ function collapsedPress<D>(
 	rules: BrnCalendarRangeRules,
 	kept: D,
 ): BrnCalendarRangePress<D> {
-	return spanAllowed(limits, rules, kept, kept) ? { kind: 'collapse', onto: kept } : { kind: 'reopen', from: kept };
+	return brnCalendarSpanAllowed(limits, rules, kept, kept)
+		? { kind: 'collapse', onto: kept }
+		: { kind: 'reopen', from: kept };
 }
 
 export function brnCalendarRangePressOf<D>(
@@ -111,7 +118,7 @@ export function brnCalendarRangePressOf<D>(
 	const { dates } = limits;
 	switch (range.kind) {
 		case 'empty': {
-			return rules.resetOnSelect || !spanAllowed(limits, rules, date, date)
+			return rules.resetOnSelect || !brnCalendarSpanAllowed(limits, rules, date, date)
 				? { kind: 'restart', replaced: null }
 				: { kind: 'pick-one-day' };
 		}
