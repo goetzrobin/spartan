@@ -1,4 +1,5 @@
 import {
+	type AfterViewChecked,
 	booleanAttribute,
 	computed,
 	Directive,
@@ -18,6 +19,7 @@ import {
 	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
+import { brnKeepDatePickerAttributes } from './brn-date-picker-attributes';
 import { BrnDatePickerStore } from './brn-date-picker-store';
 
 interface BrnDatePickerTriggerField {
@@ -56,7 +58,7 @@ const NO_FIELD: BrnDatePickerTriggerField = { labelledBy: null, describedBy: nul
 		'(keydown)': 'onKeyDown($event)',
 	},
 })
-export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
+export class BrnDatePickerTrigger implements OnInit, DoCheck, AfterViewChecked, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
@@ -132,6 +134,10 @@ export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
 	ngDoCheck(): void {
 		this._cell.rename(this._ownId());
 		this._labelled();
+	}
+
+	ngAfterViewChecked(): void {
+		brnKeepDatePickerAttributes(this._element, { disabled: this._disabled(), tabindex: null });
 	}
 
 	ngOnDestroy(): void {

@@ -7,6 +7,7 @@ import {
 	BrnDatePickerTrigger,
 	BrnDatePickerValue,
 } from '@spartan-ng/brain/date-picker-next';
+import { buttonVariants } from '@spartan-ng/helm/button';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
@@ -88,7 +89,11 @@ export class HlmDatePickerInput {
 })
 export class HlmDatePickerClear {
 	constructor() {
-		classes(() => '[&[hidden]]:hidden');
+		classes(() => [
+			buttonVariants({ variant: 'ghost' }),
+			'spartan-input-group-button spartan-input-group-button-size-icon-xs flex items-center shadow-none',
+			'[&[hidden]]:hidden',
+		]);
 	}
 }
 

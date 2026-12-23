@@ -2586,6 +2586,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'Add the popup and the calendar to each hlm-date-picker. Give the popup class="w-auto p-0": its default is a fixed width with padding. Content that had hlmDatePickerHeader or hlmDatePickerFooter goes above or below the calendar in the popup.',
 			},
 			{
+				id: 'clear-tab-stop',
+				kind: 'behaviour',
+				lib: 'helm',
+				from: 'Tab stops at the clear button of the field',
+				to: 'Tab goes from the field to the calendar button; the clear button is for the pointer',
+				by: 'notice',
+				note: 'As in Base UI. With the keyboard, delete the text of the field and press Enter or leave the field: the date is cleared. A clear button beside a trigger without a text field stays a tab stop. Write hlmDatePickerClear without hlmInputGroupButton: it has the look and the size of an icon button of the group itself.',
+			},
+			{
 				id: 'typed-out-of-range',
 				kind: 'behaviour',
 				lib: 'helm',

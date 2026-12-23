@@ -46,9 +46,7 @@ export const routeMeta: RouteMeta = {
 				<hlm-date-picker-input-group>
 					<input hlmDatePickerInput id="dates-input" aria-label="Dates" placeholder="dd/MM/yyyy, dd/MM/yyyy" />
 					<hlm-input-group-addon align="inline-end">
-						<button hlmInputGroupButton size="icon-xs" hlmDatePickerClear aria-label="Clear dates">
-							<ng-icon name="lucideX" />
-						</button>
+						<button hlmDatePickerClear aria-label="Clear dates"><ng-icon name="lucideX" /></button>
 						<button hlmInputGroupButton size="icon-xs" hlmDatePickerTrigger aria-label="Open calendar">
 							<ng-icon name="lucideCalendar" />
 						</button>

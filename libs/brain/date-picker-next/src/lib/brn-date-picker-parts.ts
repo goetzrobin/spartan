@@ -1,8 +1,10 @@
 import {
+	type AfterViewChecked,
 	booleanAttribute,
 	computed,
 	Directive,
 	ElementRef,
+	HostAttributeToken,
 	inject,
 	input,
 	type OnDestroy,
@@ -24,6 +26,7 @@ import {
 	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
+import { brnKeepDatePickerAttributes } from './brn-date-picker-attributes';
 import { BrnDatePickerStore } from './brn-date-picker-store';
 import type { BrnDatePickerRequest } from './model/brn-date-picker-text-model';
 
@@ -141,20 +144,24 @@ export class BrnDatePickerInputGroup implements OnDestroy {
 	exportAs: 'brnDatePickerClear',
 	host: {
 		type: 'button',
+		'[attr.tabindex]': '_tabindex()',
 		'[attr.hidden]': '_store.text() === "" ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'(click)': 'onClick($event)',
 	},
 })
-export class BrnDatePickerClear implements OnInit, OnDestroy {
+export class BrnDatePickerClear implements OnInit, AfterViewChecked, OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _store = inject(BrnDatePickerStore);
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _disabled = computed(() => this.disabled() || this._store.locked());
+	private readonly _ownTabindex = inject(new HostAttributeToken('tabindex'), { optional: true });
+	protected readonly _tabindex = computed(() => this._ownTabindex ?? (this._store.hasField() ? '-1' : null));
+	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _cell = new BrnPopoverTriggerCell({
-		element: inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
+		element: this._element,
 		disabled: () => this._disabled(),
 		payload: () => undefined,
 		closeDelay: () => 0,
@@ -163,6 +170,10 @@ export class BrnDatePickerClear implements OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(`${this._store.control.controlId()}-clear`));
+	}
+
+	ngAfterViewChecked(): void {
+		brnKeepDatePickerAttributes(this._element, { disabled: this._disabled(), tabindex: this._tabindex() });
 	}
 
 	ngOnDestroy(): void {
