@@ -1,10 +1,10 @@
 # The parts with a static type use the shared function
 
-Branch `claude/helper38-static-type`, on `claude/helper38-type-binding` `ec74168f4`, which holds main `482e2bdd0`.
+Branch `claude/helper38-static-type`, on `claude/helper38-type-binding` `ab86703d0`, with main `86bd11912` merged.
 
 ## What changes for an app
 
-21 parts wrote `type: 'button'` as a static host attribute. They call `brnDefaultButtonType()` in the constructor now, as the other button parts do.
+23 parts wrote `type: 'button'` as a static host attribute. They call `brnDefaultButtonType()` in the constructor now, as the other button parts do.
 
 In a template nothing changes: `type`, `[type]` and `[attr.type]` of the app won before, and they win now. This was checked before the change for the first 17. Three narrower cases change:
 
@@ -19,29 +19,29 @@ So the gain is small: a type in the `host` of an app directive no longer depends
 
 ## The parts
 
-Checkbox button, radio button, switch button, select trigger, date picker trigger, calendar (day, month cell, year cell, view trigger, previous month, next month), message scroller button, questionnaire (next, previous, skip), toast (action, close), combobox (trigger, clear, chip remove), tabs paginator.
+Checkbox button, radio button, switch button, select trigger, date picker trigger, calendar (day, month cell, year cell, view trigger, previous month, next month), message scroller button, questionnaire (next, previous, skip), toast (action, close), combobox (trigger, clear, chip remove), autocomplete (trigger, clear), tabs paginator.
 
 The last two rows were measured on a test directive and by the reviewer on the select trigger, not on each part. All rows are about a type in the `host` of the directive. A directive that writes the type in its constructor only when there is none now depends on the order: before the part it wins, after it the part wins. Before, the part won both times.
 
 ## Not changed
 
-| Part                                             | Why                                                                                                                                |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `BrnAutocompleteClear`, `BrnAutocompleteTrigger` | after `claude/helper31-autocomplete-anchor` is merged, as agreed with helper31, with a test of the server HTML of the clear button |
-| `BrnDatePickerClear`                             | helper34 adds the call in their next unit                                                                                          |
+| Part                 | Why                                       |
+| -------------------- | ----------------------------------------- |
+| `BrnDatePickerClear` | helper34 adds the call in their next unit |
 
-They keep the static type. The spec over all parts still accepts a static type for them; that exception goes when the last one moves.
+It keeps the static type. The spec over all parts still accepts a static type for it; that exception can go when it moves.
 
 ## Tests
 
-- `brn-default-button-type-parts.spec.ts`: a place in a form for each of the 21, and a new case for every part, "keeps the type of a directive of the user". Red first for the first 17: exactly those failed, and the parts that already used the function passed. The combobox parts and the tabs paginator were moved later, without a red run of their own.
+- `brn-default-button-type-parts.spec.ts`: a place in a form for each of the 23, and a new case for every part, "keeps the type of a directive of the user". Red first for the first 17: exactly those failed, and the parts that already used the function passed. The combobox parts and the tabs paginator were moved later, without a red run of their own. The two autocomplete parts were red first.
+- `brn-autocomplete.server.spec.ts`, asked for by helper31: the clear button and the trigger have `type="button"` in the server HTML. It passed before too; it guards the change.
 - `BrnComboboxChipRemove` is pressed with a real pointer in the spec, because the part takes a click from code as a key press and prevents its default. An earlier version of the spec and of this file said that it never submits. That was wrong.
 - A real part, the select trigger, as a host directive on a link: no type.
 - `brn-select-trigger-type.spec.ts`, asked for by helper32: a select trigger with `type="submit"` keeps it, opens on a click and submits the form.
 
 ## Review
 
-A fresh agent reviewed `44b7ad478`. Its text follows unedited, without one last line it marked as private: it was about its working files and the names in this file. It has not seen the fixes.
+A fresh agent reviewed `44b7ad478`, and then the fixes and the autocomplete parts up to `a742f7bae`. Both texts follow unedited, each without one last line it marked as private: they were about its working files and the names in this file. After the second text this file and the pull request body were brought up to date, as it asks.
 
 ---
 
@@ -138,20 +138,98 @@ The code change is sound and I found no regression in it. Fix finding 1 in the s
 
 ---
 
+explicit-state: pass
+
+Second look at `claude/helper38-static-type`, from `44b7ad478` to `a742f7bae`. The code and the tests are right. The handoff and the pull request body do not yet describe the autocomplete change. Correct them before the pull request opens.
+
+## Earlier findings
+
+| Finding                                                                          | State                                                                                                                                                                             |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. The spec said that `BrnComboboxChipRemove` with `type="submit"` never submits | Fixed. The part is pressed with a real pointer, `submits: 0` is gone, and every part must now submit exactly once. The comment and the handoff are corrected.                     |
+| 2. "Wins in any order of the imports" was too wide                               | Fixed. The handoff and the pull request body now say "a type in the `host` of an app directive". The handoff also describes the directive that sets the type in its constructor.  |
+| 3. The link check proved nothing for these parts                                 | Fixed. A new test puts `BrnSelectTrigger` as a host directive on a link. It checks `role="combobox"` first, so it cannot pass without the part, and then that there is no `type`. |
+
+In the parts spec, no assertion was removed or loosened by these fixes.
+
+## New findings
+
+### Should fix
+
+**1. The handoff and the pull request body are out of date since `a742f7bae`.** Read, in `.agents/handoff/claude-helper38-static-type.md` at the tip.
+
+| What it says                                                                                 | What is true now                                                                                                                                                                             |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 21 parts moved                                                                               | 23                                                                                                                                                                                           |
+| Autocomplete clear and trigger are under "Not changed" and "keep the static type"            | They call the function. Only `BrnDatePickerClear` still has the static type.                                                                                                                 |
+| The branch waits for the autocomplete anchor branch, and moving the two parts is a next step | The move is done.                                                                                                                                                                            |
+| "Only handoff files changed since" the last gated sha `18bdb2e76`                            | Main was merged with library changes (autocomplete, calendar, combobox, date picker, field, form control, select), and `a742f7bae` changes two parts. The named gate does not cover the tip. |
+| Pull request body: "Not in here: the two autocomplete parts", with `autocomplete` not ticked | They are in, so `autocomplete` should be ticked.                                                                                                                                             |
+
+The review section should also say that the first review covers `44b7ad478` and this one covers `a742f7bae`.
+
+### Notes
+
+**2. The import list in `brn-autocomplete-parts.ts` was also reordered.** Read. It has no effect and only makes the diff larger. No change needed.
+
+## The autocomplete change
+
+It is right.
+
+- `BrnAutocompleteClear` and `BrnAutocompleteTrigger` lose the static type and call `brnDefaultButtonType()` in a constructor of their own. Neither had a constructor before, and nothing returns before the call.
+- The import comes from `@spartan-ng/brain/core`, which both files already used. No model file is touched by this commit.
+- Both parts have a place in the parts spec. They get `button` without a type, submit once with `type="submit"`, and keep a bound type and the type of an app directive (confirmed by the run).
+- The new server test finds `type="button"` on both buttons in the server HTML. It would also have passed with the static type, so it guards against a regression and does not show a change in behaviour.
+- The helm versions take these parts as host directives on `button[...]` selectors and set no type themselves. Nothing is needed there.
+
+## The merge of main
+
+- **A button part without a type:** none found. Outside the autocomplete commit, nothing between the two commits adds or removes a part selector, a static type, a call of the function or a button in a template. The spec that looks through all 2.0 entry points for pressable parts passes; every part it finds has a place, a stated reason, or the static type.
+- **A type binding that beats the app's:** none found. The remaining `type` host bindings of 2.0 parts are on inputs. `HlmAccordionTrigger` binds `[type]` on the button inside its own template, from its public `type` input, whose default is `button`. The app sets it through that input.
+- **Still static:** `BrnDatePickerClear` with `button`, as the handoff says, and `BrnQuestionnaireSubmit` with `submit`, on purpose.
+- **Merge conflicts:** the merge of main has no hand-resolved change under `libs`.
+
+## What I ran
+
+In a detached worktree at `a742f7bae`, now removed, one file at a time:
+
+- `brn-default-button-type-parts.spec.ts`: 222 passed.
+- `brn-autocomplete.server.spec.ts`: 2 passed.
+
+Not run: lint, type check, ratchet, format, commitlint, the full component suites, helm, CLI, docs snapshot, parity, builds, e2e. I did not review the library changes that came with main beyond their effect on button types.
+
+## Checklist
+
+For `18bdb2e76` and `a742f7bae`:
+
+1. **Stored state outside the model:** none found.
+2. **Re-derived modes:** none found.
+3. **Untrue events:** none found. No event was added or changed.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No new state kind or event type.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. No file under `tools` differs between the two reviewed commits. The ratchet itself was not run.
+
+## Verdict
+
+Pass. All three earlier findings are fixed, and I found no code problem in the new commits or, for button types, in the merge. Before opening the pull request, bring the handoff and the pull request body up to date and run the gate on the tip.
+
+---
+
 ## To continue from here
 
-- **Last gated sha:** `18bdb2e76`, with main `482e2bdd0` in it: lint, typecheck, format, commitlint, cli 2269, tools with the docs snapshot, helm baseline, ratchet, ratchet tests 88, fence 654, migration tests, migration docs, stories, parity, and the brain suites named below. Only handoff files changed since.
-- **Waits on:** `claude/helper38-type-binding`, then `claude/helper31-autocomplete-anchor` for the two autocomplete parts.
-- **Review:** pass. Finding 1 is fixed as it asks, 2 is in the wording, 3 has a test.
+- **Last gated sha:** `a742f7bae`, with main `86bd11912` in it: lint, typecheck, format, commitlint, cli 2269, tools with the docs snapshot, helm baseline, ratchet, ratchet tests 88, fence 654, migration tests, migration docs, stories, parity, the brain autocomplete suite 3718 and the button type specs 225. Only this file changed since.
+- **Waits on:** `claude/helper38-type-binding`, pull request 284.
+- **Review:** pass, twice. No code finding is open.
 - **Checks not run:** form control and field suites, the full helm suite, builds, e2e.
 
-Run, passed: combobox 4187, calendar 4168, tabs 3262, date picker 886, questionnaire 508, `brn-default-button-type` 217 with all 21, select 6684, checkbox 702, radio group 762, switch 199, message scroller 476, toast 943. The three stored server pages of the questionnaire changed only in the order of the attributes.
+Run before main `86bd11912` was merged, passed: combobox 4187, calendar 4168, tabs 3262, date picker 886, questionnaire 508, select 6684, checkbox 702, radio group 762, switch 199, message scroller 476, toast 943. The three stored server pages of the questionnaire changed only in the order of the attributes.
 
 ### Next three steps
 
-1. Merge main when type-binding is merged, and run the gate again.
+1. When 284 is merged, merge main and run the gate if main brought more than that.
 2. Open the pull request with the body below.
-3. Move the two autocomplete parts when the anchor branch is merged.
+3. helper34 adds the call to `BrnDatePickerClear`. Then the exception for a static type in the spec can go.
 
 ### Open with the owner
 
@@ -206,7 +284,7 @@ What kind of change does this PR introduce?
 - [ ] alert-dialog
 - [ ] aspect-ratio
 - [ ] attachment
-- [ ] autocomplete
+- [x] autocomplete
 - [ ] avatar
 - [ ] badge
 - [ ] breadcrumb
@@ -293,5 +371,5 @@ These parts use `brnDefaultButtonType()` as the other button parts do. A type in
 
 Explicit-state review: pass by a fresh agent. Its one finding to fix, a wrong expectation in the spec, is fixed. The text is in `.agents/handoff/claude-helper38-static-type.md`.
 
-Not in here: the two autocomplete parts, which wait for the anchor branch of autocomplete, and `BrnDatePickerClear`, which gets the call in a unit of the date picker.
+Not in here: `BrnDatePickerClear`, which gets the call in a unit of the date picker.
 ```
