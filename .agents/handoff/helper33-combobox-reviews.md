@@ -1139,3 +1139,92 @@ No blockers.
 - I ran no tests, type check, lint, ratchet or parity script, as instructed. Compilation and behaviour are judged from reading only.
 - I did not check whether each `covered` trace is backed by a real test.
 - I did not review main's engine work (hover-nested, press policy, drawer) beyond what touches these events.
+
+## Outside press unit, `b06879f92`
+
+explicit-state: changes needed
+
+The change adds no stored state, untrue event or intercepted output. The verdict rests on finding 1. I got it by reading the code, not by running it. If a real-browser test disproves it, the seven checklist items are all "none found" and only the wording, coverage and clean-up findings remain.
+
+## Findings
+
+**1. should fix (checklist 6 and 1): focus is probably lost after a mouse press outside, when the input is inside the popup**
+
+- **Where:** `libs/brain/combobox-next/src/lib/brn-combobox-store.ts:147` with `finalFocus` at `:152`, and `libs/brain/autocomplete-next/src/lib/brn-autocomplete-store.ts:142` with `:145`.
+- **Hidden state:** "the press that closed the popup is still going on". Where focus ends up now depends on whether Angular renders before the browser's own `mousedown`.
+- **Scenario:**
+  1. Open a combobox in popup mode (trigger button, input inside the popup) and press the mouse on plain page text.
+  2. The close now runs on `pointerdown`. `BRN_FINAL_FOCUS_TRIGGER` (`when: 'always'`) queues focus on the trigger in `afterNextRender` (`brn-popover-focus-mover.ts`, `move`).
+  3. The runner emits inside `NgZone.run` (`brn-popover.ts:190`). In a zone.js app, which the docs app is, the render and `trigger.focus()` can finish before `mousedown`.
+  4. The default action of `mousedown` on a non-focusable area then moves focus to `body`.
+- **Before this change:** the close ran on `click`, after `mousedown`, so the trigger kept focus.
+- **Not mentioned or tested:** the diff does not mention focus. Both new specs use an input beside the popup (`finalFocus: none`) and synthetic events, which have no default focus action. They cannot catch this.
+- **Proposal:**
+  - Add a Playwright test for both components: popup-mode input, real `mouse.down()` and `mouse.up()` on plain text, zone and zoneless. Compare with Base UI, whose behaviour here I could not check.
+  - If it fails, this is an engine change: the close request should record that it came at press time, and the focus command should run after the press ends. Do not patch it in the two stores.
+
+**2. should fix: right and middle button presses now close the popup, and nothing says so**
+
+- **Where:** `libs/brain/popover-next/src/lib/model/brn-overlay-press-policy.ts:41-43`. The engine cause is `pressed()` in `model/brn-overlay-press.ts`, which returns the sloppy `closes` for `button: 'other'` too.
+- **Scenario:** with a combobox open, right-click outside. On main nothing closes, because only a primary `click` does. Now it closes on `pointerdown`. No test covers this, and the migration rows and the handoff do not mention it.
+- **Proposal:** add a test per component that pins the result for `button: 2`, after checking Base UI's `useDismiss`. That file is not in `up/`, so I could not confirm what it does.
+
+**3. should fix: the migration note promises more than `'intentional'` gives**
+
+- **Where:** `combobox-1x.json:407`, `autocomplete-1x.json:221`, and the two copies in `migrating-to-2.data.ts` (about `:348` and `:1326`).
+- **Text:** "To close on the click as in 1.x, set `outsidePress="intentional"`".
+- **Problem:** 1.x listens through the CDK to `click`, `auxclick` and `contextmenu` (`_overlay-module-chunk.mjs:482`), so a right or middle click outside closes it. `'intentional'` closes on the primary click only.
+- **Scenario:** an app sets `intentional` to get 1.x back, and a right-click outside no longer closes the popup.
+- **Proposal:** say "on the click of the primary button" and state what other buttons do. Also, `from` and `to` say "mouse" and only the note adds "or pen". Put the pen in `to`.
+- **Otherwise fine:** the rows stand alone, and the advice works on the helm roots. The snapshot shows `outsidePress` on `HlmCombobox` and `HlmAutocomplete`.
+
+**4. should fix: two of the three press orders the engine plan asks for have no test**
+
+- **Where:** both `*-outside-press.spec.ts`, nested describe (from about `:125`). `.agents/handoff/helper35-engine-users.md` (step B) asks for three orders. Only "inside the popover but outside the component" is covered.
+- **Missing (a):** a press outside both the component and its parent popover or dialog. The component now closes on the press and the parent on the later click, which are two separate closes. Before, one click closed both.
+- **Missing (b):** a press on another overlay's trigger that opens on the press.
+- **Scenario:** if the parent stopped closing on the click after its child closed on the press, users would need two presses and no test would fail.
+- **Weak half of the existing test:** the click on `beside` is always inside the outer popup, so the outer popover stays open under any policy. Only the first half of that test checks the new policy.
+
+**5. note: the tap is not pinned to the click**
+
+- **Where:** both specs, the "fresh tap" test (about `:93-110`).
+- `touchBeforeClick` and `clickOfTouch` are separate helpers, but nothing is asserted between them. The upstream cbx-892 does not assert there either, so the port is faithful.
+- The migration row does promise "on the tap". `expect(host.changes).toEqual([])` between the two calls would pin it and is the core of cbx-891, which is still listed as a gap.
+
+**6. note: the trace list contradicts itself (not caused by this diff)**
+
+- **Where:** `libs/brain/combobox/parity/combobox-traces.md`, cbx-880 to cbx-890.
+- Upstream registers these only when `mouse !== 'sloppy'` (the `else` branch, `popupDismissConformanceTests.tsx:613-855`). The combobox passes `mouse: 'sloppy'`, so they never run for it, although the header says only running tests are listed.
+- cbx-880 ("not on the press") is the opposite of cbx-879, which this diff marks covered. Report it to the owner. Do not reclassify them here.
+
+**7. note: unused test helpers**
+
+- **Where:** `libs/brain/combobox-next/src/lib/brn-combobox-press-testing.test.ts:7-17` and `:31-36`.
+- `escapeOn`, `focusedTarget`, `pressEscape` and `clickMouse` are used by nothing outside this file. The rest is a copy of the autocomplete helper file. Drop the unused ones or bring them in with the tests that need them.
+
+## Checklist
+
+1. Stored state outside the model: no new fields, containers or timers. Finding 1 is an ordering dependency.
+2. Re-derived modes: none found. `brnSloppyMouseOutsidePress` is a constant policy.
+3. Untrue events: none found. The engine still observes and sends `outside-press`.
+4. Intercepted outputs: none found. The specs only listen.
+5. Undecided pairs: none found. No new state kind, event type or `default:`.
+6. Coordination outside a model: finding 1, who gets focus back.
+7. Ratchet: none found. Nothing under `tools/ratchet/` changed, and there is no new disable or allowlist entry. The policy spec's two expected names changed to match the code. The parity `done` count went from 507 to 509, which matches the two traces.
+
+## Confirmed
+
+- **Upstream policy:** `{ mouse: 'sloppy', touch: 'intentional' }` matches `AriaCombobox.tsx` and the `ComboboxRoot.test.tsx` config.
+- **Ported tests:** cbx-879 and cbx-892 assert the same as upstream: one close, reason `outside-press`, still open after a scrolled or canceled touch.
+- **Can they fail:** by reading, both cbx-879 cases and the "scrolls" case of cbx-892 fail under the old policy. The "is canceled" case passes under both, as its trace implies.
+- **Other components:** none changes its policy. In the snapshot, only the brain and helm roots of combobox and autocomplete gain the input. Overlays that contain a combobox or autocomplete are affected as in finding 4.
+- **PARITY.md:** it is generated and no longer committed, so its absence from the diff is right.
+
+## Not checked
+
+- I ran nothing: no tests, typecheck, lint, ratchet, parity or commitlint. I read the ratchet from the diff only and did not run the `pnpm ratchet` report the skill lists.
+- I did not reproduce finding 1 in a browser.
+- Base UI's `useDismiss` and `FloatingFocusManager` were not available, so I did not compare button handling or focus return with upstream.
+- I did not read every changed library file in full. I read the parts of the stores, roots and engine that the press goes through.
+- I did not check label presses, chips, shadow roots, or the health check's handling of the new `notice` rows.

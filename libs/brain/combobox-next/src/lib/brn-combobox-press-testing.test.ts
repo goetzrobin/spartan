@@ -4,18 +4,6 @@ export function reasons(changes: readonly BrnPopoverChangeDetails[]): { open: bo
 	return changes.map(({ open, reason }) => ({ open, reason }));
 }
 
-export function escapeOn(init: KeyboardEventInit = {}): KeyboardEvent {
-	return new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, ...init });
-}
-
-export function focusedTarget(): Element {
-	return document.activeElement ?? document.body;
-}
-
-export function pressEscape(): boolean {
-	return focusedTarget().dispatchEvent(escapeOn());
-}
-
 export function fire(target: Element, type: string, init: PointerEventInit = {}): boolean {
 	const options = { bubbles: true, cancelable: true, composed: true, ...init };
 	return target.dispatchEvent(
@@ -26,13 +14,6 @@ export function fire(target: Element, type: string, init: PointerEventInit = {})
 export function pressMouse(target: Element, pointerType: 'mouse' | 'pen' = 'mouse'): void {
 	fire(target, 'pointerdown', { pointerType, button: 0 });
 	fire(target, 'mousedown', { button: 0 });
-}
-
-export function clickMouse(target: Element): void {
-	pressMouse(target);
-	fire(target, 'pointerup', { pointerType: 'mouse' });
-	fire(target, 'mouseup');
-	fire(target, 'click', { detail: 1 });
 }
 
 function touchAt(target: Element, clientX: number): Touch {

@@ -401,10 +401,10 @@
 			"id": "outside-press-mouse",
 			"kind": "behaviour",
 			"lib": "both",
-			"from": "A mouse press outside the popup closes it on the click, when the button is released",
-			"to": "A mouse press outside the popup closes it at once, before the click; a touch still closes it on the tap",
+			"from": "A press outside the popup closes it on the click, when the button is released",
+			"to": "A press of a mouse or pen outside the popup closes it at once, before the click and with any button; a touch still closes it on the tap",
 			"by": "notice",
-			"note": "As Base UI, whose combobox closes on the press of a mouse or pen. To close on the click as in 1.x, set `outsidePress=\"intentional\"` on the combobox root."
+			"note": "As Base UI, whose combobox closes on the press of a mouse or pen. To close on the click instead, set `outsidePress=\"intentional\"` on the combobox root. Then only the primary button closes the popup; in 1.x a click of the right or middle button outside closed it too."
 		}
 	]
 }

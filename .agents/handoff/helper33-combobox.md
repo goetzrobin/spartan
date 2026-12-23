@@ -52,7 +52,12 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
 - Outside press unit, branch `claude/helper33-press-policy` from main (not on top of the held branches). Combobox and
   autocomplete name `brnSloppyMouseOutsidePress` (`model/brn-overlay-press-policy.ts` in popover-next): a mouse press
   closes at once, a touch on the tap, as Base UI (AriaCombobox.tsx:1404-1410). Closes cbx-879 and cbx-892. Both roots
-  now take `outsidePress`; `'intentional'` is the click of 1.x (row `outside-press-mouse` in both migrations).
+  now take `outsidePress`; `'intentional'` closes on the click (row `outside-press-mouse` in both migrations).
+  HELD, an engine change is needed: with the input inside the popup, in a zone.js app, a press on plain text leaves focus
+  on the body, not on the trigger. The close runs on `pointerdown`, so the focus on the trigger comes before the browser's
+  `mousedown`, which takes it away. Zoneless apps are right, and Base UI 1.10.0 in Chromium is too. Red tests:
+  `helper33-combobox-tests/brn-*-outside-press-focus.spec.ts` (copy them over the zoneless ones in `src/lib`).
+  A press of any mouse button closes, as Base UI: `useDismiss` reads the button only for an intentional press.
 
 ## Done in round 5 (since main's round 4)
 

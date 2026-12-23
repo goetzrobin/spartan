@@ -1,0 +1,63 @@
+import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { BrnComboboxImports } from '../index';
+import { reasons } from './brn-combobox-press-testing.test';
+import { find, get, settle, until } from './brn-combobox-testing.test';
+
+@Component({
+	imports: [BrnComboboxImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnCombobox (openChangeDetails)="changes.push($event)">
+			<button brnComboboxTrigger data-testid="trigger">Open</button>
+			<div brnComboboxPopup *brnComboboxPortal data-testid="popup">
+				<input brnComboboxInput data-testid="input" />
+				<div brnComboboxList><div brnComboboxItem value="item">Item</div></div>
+			</div>
+		</div>
+		<p data-testid="text" style="margin-top: 300px">Plain text</p>
+		<button data-testid="other">Other</button>
+	`,
+})
+class PopupInputHost {
+	public readonly changes: BrnPopoverChangeDetails[] = [];
+}
+
+describe('a combobox with its input in the popup, closed by an outside press in a zoneless app', () => {
+	let fixture: ComponentFixture<PopupInputHost>;
+
+	beforeEach(async () => {
+		TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+		fixture = TestBed.createComponent(PopupInputHost);
+		fixture.autoDetectChanges();
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => {
+			expect(document.activeElement).toBe(find('input'));
+		});
+		fixture.componentInstance.changes.splice(0);
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	it.each([
+		{ button: 'left', target: 'text', focused: 'trigger' },
+		{ button: 'right', target: 'text', focused: 'trigger' },
+		{ button: 'left', target: 'other', focused: 'other' },
+	] as const)(
+		'closes on a $button press on $target and leaves focus on $focused',
+		async ({ button, target, focused }) => {
+			await userEvent.click(get(target), { button });
+			expect(reasons(fixture.componentInstance.changes)).toEqual([{ open: false, reason: 'outside-press' }]);
+			await until(fixture, () => {
+				expect(find('popup')?.hasAttribute('data-open') ?? false).toBe(false);
+			});
+			expect(document.activeElement).toBe(get(focused));
+		},
+	);
+});
