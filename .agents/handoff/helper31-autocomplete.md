@@ -286,6 +286,13 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   `input-area-pressed`. A button, a link or a field of the app in the group is left alone (`brnComboboxInputAreaTarget`).
 - With the input inside the popup, the popup focuses it when it opens (`initialFocus`, as combobox has it; on touch the popup
   itself, so that no keyboard comes up). Before, only a press on the trigger did. A press on a disabled group changes nothing.
+- After a tap on the trigger the popup itself has the focus (`trigger-pressed` carries the press input). Otherwise the popup and
+  our own list hand their focus on to the input (`popup-focused`), as Base UI's `ComboboxPopup` does. Both have `tabindex="-1"`;
+  without it a list that scrolls is a tab stop and Tab never leaves the popup.
+- The popup that holds the input is a focus region of the form control: the field is touched when the focus leaves the trigger
+  and the popup, not when it goes from one to the other.
+- Recorded difference: with the input inside the popup the default of `mousedown` on the trigger is always prevented. Base UI
+  prevents it there never. The popup or the input takes the focus, and closing returns it to the trigger, as there.
 - Known limit, as in Base UI and combobox: an autocomplete whose group stands in the DOM inside the group of another one. A press
   on the inner group reaches the outer one too, which takes the focus.
 - The helm default is `align: 'start'` and `sideOffset: 6`, as in 1.x, combobox and shadcn. `provideHlmAutocompleteConfig`
