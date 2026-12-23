@@ -30,6 +30,7 @@ export interface BrnComboboxOptions {
 	chips(): readonly HTMLElement[];
 	items(): BrnComboboxItems<unknown, unknown> | null;
 	trigger(): HTMLElement | null;
+	scroller(): Element | null;
 	renameTriggers(): void;
 	inputValueProposed(details: BrnComboboxInputValueChangeDetails): void;
 	itemHighlighted(value: unknown, index: number, reason: BrnHighlightReason): void;

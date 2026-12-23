@@ -1372,22 +1372,22 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### scroll reset on input value change
 
-1. `cbx-501` **resets the list scroll position to the top when the query changes** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
-2. `cbx-502` **resets manually filtered children without deferring the reset until hover** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
-3. `cbx-503` **resets the scroll position of a scrollable wrapper around the list** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
-4. `cbx-504` **skips clipping ancestors when finding the scroll container** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
-5. `cbx-505` **keeps the auto-highlighted first item in view after the query changes** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
-6. `cbx-506` **resets the scroll container when filtering reorders retained items** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
+1. `cbx-501` **resets the list scroll position to the top when the query changes** (browser; covered)
+   `brn-combobox-scroll-reset.spec.ts`. Fails when typing does not reset the scroll.
+2. `cbx-502` **resets manually filtered children without deferring the reset until hover** (browser; covered)
+   `brn-combobox-scroll-reset.spec.ts`. Fails when typing does not reset the scroll.
+3. `cbx-503` **resets the scroll position of a scrollable wrapper around the list** (browser; covered)
+   `brn-combobox-scroll-reset.spec.ts`. Fails when the first element that is not `overflow-y: visible` is reset, also one that has nothing to scroll.
+4. `cbx-504` **skips clipping ancestors when finding the scroll container** (browser; covered)
+   `brn-combobox-scroll-reset.spec.ts`. Fails when the first element that is not `overflow-y: visible` is reset, also a clipping one.
+5. `cbx-505` **keeps the auto-highlighted first item in view after the query changes** (browser; covered)
+   `brn-combobox-scroll-reset.spec.ts`. Fails when typing highlights the last match; the reset alone does not break it.
+6. `cbx-506` **resets the scroll container when filtering reorders retained items** (browser; covered)
+   `brn-combobox-scroll-reset.spec.ts`. Fails when typing does not reset the scroll. There is no `filteredItems` input: the app reorders the items itself, with `[filter]="null"`.
 7. `cbx-507` **resets only the nearest scrollable wrapper when composed in a scrollable dialog** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
-8. `cbx-508` **does not reset a surrounding dialog** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
+   Needs `inline`, which the combobox does not have. The scroll reset itself is there (cbx-501, 508).
+8. `cbx-508` **does not reset a surrounding dialog** (browser; covered)
+   `brn-combobox-scroll-reset.spec.ts`. Fails when the search for the scroller goes on above the popup.
 
 ### prop: autoHighlight
 

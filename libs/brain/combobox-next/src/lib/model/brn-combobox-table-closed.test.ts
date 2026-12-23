@@ -28,15 +28,17 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'input-value-seeded': 'closed "an" value=Banana [b] | - | -',
 		'input-value-input-changed': 'closed "Ch" value=Banana [c] | - | -',
 		'input-value-input-changed/same': 'same | - | -',
-		'input-edited': 'closed "ch" value=Banana [c] user-query | - | input "ch" input-change, open input-change',
+		'input-edited':
+			'closed "ch" value=Banana [c] user-query | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill': 'closed "ch" value=Banana [c] | - | input "ch" input-change',
 		'input-edited/empty':
-			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, propose null input-clear by input',
+			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, propose null input-clear by input',
+			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/composing': 'same | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
-		'composition-ended': 'closed "ch" value=Banana [c] user-query | - | input "ch" input-change, open input-change',
+		'composition-ended':
+			'closed "ch" value=Banana [c] user-query | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed': 'closed "Banana" value=Banana [a b c d] opening=first | handled | open list-navigation',
 		'key-pressed/up': 'closed "Banana" value=Banana [a b c d] opening=last | handled | open list-navigation',
 		'key-pressed/enter': 'same | - | -',
@@ -151,16 +153,16 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/proposing', Record<ColumnNam
 		'input-value-input-changed': 'closed "Ch" value=Banana [c] pending=clear-press | - | -',
 		'input-value-input-changed/same': 'closed "Banana" value=Banana [a b c d] pending=clear-press | - | -',
 		'input-edited':
-			'closed "ch" value=Banana [c] pending=clear-press user-query | - | input "ch" input-change, open input-change',
+			'closed "ch" value=Banana [c] pending=clear-press user-query | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill': 'closed "ch" value=Banana [c] pending=clear-press | - | input "ch" input-change',
 		'input-edited/empty':
-			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, propose null input-clear by input',
+			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, propose null input-clear by input',
+			'closed "" value=Banana [a b c d] pending=input-clear | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/composing': 'same | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closed "ch" value=Banana [c] pending=clear-press user-query | - | input "ch" input-change, open input-change',
+			'closed "ch" value=Banana [c] pending=clear-press user-query | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closed "" value=Banana [a b c d] pending=clear-press opening=first | handled | open list-navigation',
 		'key-pressed/up':

@@ -32,17 +32,17 @@ export const PICKING_ROWS: Record<'open/picking', Record<ColumnName, string>> = 
 		'input-value-input-changed': 'open "Ch" value=Banana [c] pointer query-changed | - | report none@-1 none',
 		'input-value-input-changed/same': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'input-edited':
-			'open "ch" value=Banana [c] user-query pointer query-changed | - | input "ch" input-change, report none@-1 none',
+			'open "ch" value=Banana [c] user-query pointer query-changed | - | input "ch" input-change, reset scroll, report none@-1 none',
 		'input-edited/autofill':
 			'open "ch" value=Banana [c] pointer query-changed | - | input "ch" input-change, report none@-1 none',
 		'input-edited/empty':
-			'open "" value=Banana [a b*@1/none c d] pending=input-clear pointer | - | input "" input-change, propose null input-clear by input',
+			'open "" value=Banana [a b*@1/none c d] pending=input-clear pointer | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'open "" value=Banana [a b*@1/none c d] pending=input-clear pointer | - | input "" input-change, propose null input-clear by input, close input-clear',
+			'open "" value=Banana [a b*@1/none c d] pending=input-clear pointer | - | input "" input-change, reset scroll, propose null input-clear by input, close input-clear',
 		'input-edited/composing': 'open "Banana" value=Banana [a b c d] pointer | - | report none@-1 none',
 		'input-edited/read-only': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'composition-ended':
-			'open "ch" value=Banana [c] user-query pointer query-changed | - | input "ch" input-change, report none@-1 none',
+			'open "ch" value=Banana [c] user-query pointer query-changed | - | input "ch" input-change, reset scroll, report none@-1 none',
 		'key-pressed':
 			'open "Banana" value=Banana [a b c*@2/keyboard d] keyboard | handled | report c@2 keyboard, scroll c',
 		'key-pressed/up':

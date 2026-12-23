@@ -66,6 +66,7 @@ export function brnComboboxInputEdited<Key, Value, Cause>(
 	if (!editable(context)) return brnComboboxUnchanged(state);
 	const commands: BrnComboboxCommand<Key, Value, Cause>[] = [
 		{ type: 'propose-input-value', value, reason: 'input-change', typed, cause },
+		...(typed ? [{ type: 'reset-scroll' } as const] : []),
 	];
 	const request = editRequest(state, value, typed, context);
 	const edited = request.kind === 'open' ? brnComboboxTextAsking(state, 'edit') : state;

@@ -48,18 +48,18 @@ export const CLOSING_ITEMS_RENDERING_ROWS: Record<'closing/items-rendering', Rec
 			'closing "Ch" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" untouched="" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" released-changed | - | input "ch" input-change, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" untouched="" | - | input "ch" input-change',
 		'input-edited/empty':
-			'closing "" value=Banana [a b*@1/none c d] pending=input-clear forced list-rendering autofill="elderberry" untouched="" | - | input "" input-change, propose null input-clear by input',
+			'closing "" value=Banana [a b*@1/none c d] pending=input-clear forced list-rendering autofill="elderberry" untouched="" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'closing "" value=Banana [a b*@1/none c d] pending=input-clear forced list-rendering autofill="elderberry" untouched="" | - | input "" input-change, propose null input-clear by input',
+			'closing "" value=Banana [a b*@1/none c d] pending=input-clear forced list-rendering autofill="elderberry" untouched="" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/composing':
 			'closing "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" untouched="" | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" released-changed | - | input "ch" input-change, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" untouched="" opening=first | handled | open list-navigation',
 		'key-pressed/up':

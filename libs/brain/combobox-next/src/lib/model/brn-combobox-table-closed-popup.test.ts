@@ -28,15 +28,17 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'input-value-seeded': 'closed "an" value=Banana [b] hidden-in-popup in-popup | - | -',
 		'input-value-input-changed': 'closed "Ch" value=Banana [c] hidden-in-popup in-popup | - | -',
 		'input-value-input-changed/same': 'closed "Banana" value=Banana [a b c d] hidden-in-popup in-popup | - | -',
-		'input-edited': 'closed "ch" value=Banana [c] user-query in-popup | - | input "ch" input-change, open input-change',
+		'input-edited':
+			'closed "ch" value=Banana [c] user-query in-popup | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill': 'closed "ch" value=Banana [c] hidden-in-popup in-popup | - | input "ch" input-change',
-		'input-edited/empty': 'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | input "" input-change',
+		'input-edited/empty':
+			'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | input "" input-change, reset scroll',
 		'input-edited/empty-no-click-open':
-			'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | input "" input-change',
+			'closed "" value=Banana [a b c d] hidden-in-popup in-popup | - | input "" input-change, reset scroll',
 		'input-edited/composing': 'same | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closed "ch" value=Banana [c] user-query in-popup | - | input "ch" input-change, open input-change',
+			'closed "ch" value=Banana [c] user-query in-popup | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closed "" value=Banana [a b c d] hidden-in-popup in-popup opening=first | handled | open list-navigation',
 		'key-pressed/up':

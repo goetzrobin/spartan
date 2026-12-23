@@ -286,6 +286,7 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 			readonly reason: BrnHighlightReason;
 	  }
 	| { readonly type: 'scroll-into-view'; readonly key: Key }
+	| { readonly type: 'reset-scroll' }
 	| { readonly type: 'move-caret'; readonly to: BrnComboboxCaretTarget }
 	| { readonly type: 'focus-input' }
 	| { readonly type: 'focus-chip'; readonly index: number }

@@ -31,18 +31,18 @@ export const CLOSING_IN_POPUP_TYPED_ROWS: Record<'closing/in-popup-typed', Recor
 		'input-value-input-changed/same':
 			'closing "Banana" value=Banana [b] hidden-in-popup in-popup released-changed | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [c] user-query in-popup released-changed | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [c] user-query in-popup released-changed | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [c] user-query in-popup released-changed | - | input "ch" input-change',
 		'input-edited/empty':
-			'closing "" value=Banana [a b c d] user-query in-popup released-changed | - | input "" input-change',
+			'closing "" value=Banana [a b c d] user-query in-popup released-changed | - | input "" input-change, reset scroll',
 		'input-edited/empty-no-click-open':
-			'closing "" value=Banana [a b c d] user-query in-popup released-changed | - | input "" input-change',
+			'closing "" value=Banana [a b c d] user-query in-popup released-changed | - | input "" input-change, reset scroll',
 		'input-edited/composing':
 			'closing "ana" value=Banana [b] user-query in-popup released-changed | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [c] user-query in-popup released-changed | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [c] user-query in-popup released-changed | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closing "ana" value=Banana [b] user-query in-popup released-changed opening=first | handled | open list-navigation',
 		'key-pressed/up':

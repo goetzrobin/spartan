@@ -46,18 +46,18 @@ export const OPEN_ITEMS_RENDERING_ROWS: Record<'open/items-rendering', Record<Co
 			'open "Ch" value=Banana [c] forced list-rendering autofill="elderberry" pointer query-changed | - | report none@-1 none',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'open "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" pointer query-changed | - | input "ch" input-change, report none@-1 none',
+			'open "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" pointer query-changed | - | input "ch" input-change, reset scroll, report none@-1 none',
 		'input-edited/autofill':
 			'open "ch" value=Banana [c] forced list-rendering autofill="elderberry" pointer query-changed | - | input "ch" input-change, report none@-1 none',
 		'input-edited/empty':
-			'open "" value=Banana [a b*@1/none c d] pending=input-clear forced list-rendering autofill="elderberry" pointer | - | input "" input-change, propose null input-clear by input',
+			'open "" value=Banana [a b*@1/none c d] pending=input-clear forced list-rendering autofill="elderberry" pointer | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'open "" value=Banana [a b*@1/none c d] pending=input-clear forced list-rendering autofill="elderberry" pointer | - | input "" input-change, propose null input-clear by input, close input-clear',
+			'open "" value=Banana [a b*@1/none c d] pending=input-clear forced list-rendering autofill="elderberry" pointer | - | input "" input-change, reset scroll, propose null input-clear by input, close input-clear',
 		'input-edited/composing':
 			'open "Banana" value=Banana [a b c d] forced list-rendering autofill="elderberry" pointer | - | report none@-1 none',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'open "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" pointer query-changed | - | input "ch" input-change, report none@-1 none',
+			'open "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" pointer query-changed | - | input "ch" input-change, reset scroll, report none@-1 none',
 		'key-pressed':
 			'open "Banana" value=Banana [a b c*@2/keyboard d] forced list-rendering autofill="elderberry" keyboard | handled | report c@2 keyboard, scroll c',
 		'key-pressed/up':

@@ -30,17 +30,18 @@ export const CLOSING_IN_POPUP_ARROW_ROWS: Record<'closing/in-popup-arrow', Recor
 		'input-value-input-changed/same':
 			'closing "Banana" value=Banana [b] hidden-in-popup in-popup left="an"/"an" | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [b] user-query in-popup left="an"/"an" | - | input "ch" input-change',
-		'input-edited/empty': 'closing "" value=Banana [b] user-query in-popup left="an"/"an" | - | input "" input-change',
+		'input-edited/empty':
+			'closing "" value=Banana [b] user-query in-popup left="an"/"an" | - | input "" input-change, reset scroll',
 		'input-edited/empty-no-click-open':
-			'closing "" value=Banana [b] user-query in-popup left="an"/"an" | - | input "" input-change',
+			'closing "" value=Banana [b] user-query in-popup left="an"/"an" | - | input "" input-change, reset scroll',
 		'input-edited/composing':
 			'closing "an" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | open input-change',
 		'input-edited/read-only': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "ch" input-change, open input-change',
+			'closing "ch" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closing "an" value=Banana [b] user-query in-popup left="an"/"an" opening=first | handled | open list-navigation',
 		'key-pressed/up':

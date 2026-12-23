@@ -176,6 +176,9 @@ export function describeCommand(command: Command): string {
 		case 'scroll-into-view': {
 			return `scroll ${command.key}`;
 		}
+		case 'reset-scroll': {
+			return 'reset scroll';
+		}
 		case 'move-caret': {
 			return `caret ${command.to}`;
 		}

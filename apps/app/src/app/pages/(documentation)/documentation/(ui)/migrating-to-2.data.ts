@@ -1391,6 +1391,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'As Base UI. ArrowDown and ArrowUp move through the options.',
 			},
 			{
+				id: 'typing-resets-scroll',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'The list keeps its scroll position while the user types',
+				to: 'Typing scrolls the list back to the top',
+				by: 'notice',
+				note: 'As Base UI, so that the first match is in view. Only the nearest scrollable element from the list up to the popup is scrolled. A text that the app sets does not scroll the list.',
+			},
+			{
 				id: 'close-on-trigger-click-removed',
 				kind: 'input',
 				lib: 'both',

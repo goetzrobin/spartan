@@ -41,17 +41,17 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 		'input-value-input-changed': 'closed "Ch" value=Banana [c] forced list-rendered autofill="elderberry" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closed "ch" value=Banana [c] user-query forced list-rendered autofill="elderberry" | - | input "ch" input-change, open input-change',
+			'closed "ch" value=Banana [c] user-query forced list-rendered autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill':
 			'closed "ch" value=Banana [c] forced list-rendered autofill="elderberry" | - | input "ch" input-change',
 		'input-edited/empty':
-			'closed "" value=Banana [a b c d] pending=input-clear forced list-rendered autofill="elderberry" | - | input "" input-change, propose null input-clear by input',
+			'closed "" value=Banana [a b c d] pending=input-clear forced list-rendered autofill="elderberry" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'closed "" value=Banana [a b c d] pending=input-clear forced list-rendered autofill="elderberry" | - | input "" input-change, propose null input-clear by input',
+			'closed "" value=Banana [a b c d] pending=input-clear forced list-rendered autofill="elderberry" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/composing': 'same | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closed "ch" value=Banana [c] user-query forced list-rendered autofill="elderberry" | - | input "ch" input-change, open input-change',
+			'closed "ch" value=Banana [c] user-query forced list-rendered autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closed "Banana" value=Banana [a b c d] forced list-rendered autofill="elderberry" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -177,16 +177,16 @@ export const AWAITING_AUTOFILL_ROWS: Record<
 		'input-value-input-changed': 'closed "Ch" value=Banana [c] forced autofill="elderberry" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closed "ch" value=Banana [c] user-query forced autofill="elderberry" | - | input "ch" input-change, open input-change',
+			'closed "ch" value=Banana [c] user-query forced autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill': 'closed "ch" value=Banana [c] forced autofill="elderberry" | - | input "ch" input-change',
 		'input-edited/empty':
-			'closed "" value=Banana [a b c d] pending=input-clear forced autofill="elderberry" | - | input "" input-change, propose null input-clear by input',
+			'closed "" value=Banana [a b c d] pending=input-clear forced autofill="elderberry" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
-			'closed "" value=Banana [a b c d] pending=input-clear forced autofill="elderberry" | - | input "" input-change, propose null input-clear by input',
+			'closed "" value=Banana [a b c d] pending=input-clear forced autofill="elderberry" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/composing': 'same | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closed "ch" value=Banana [c] user-query forced autofill="elderberry" | - | input "ch" input-change, open input-change',
+			'closed "ch" value=Banana [c] user-query forced autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closed "Banana" value=Banana [a b c d] forced autofill="elderberry" opening=first | handled | open list-navigation',
 		'key-pressed/up':

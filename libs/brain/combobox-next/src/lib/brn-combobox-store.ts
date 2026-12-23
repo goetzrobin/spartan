@@ -91,6 +91,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		},
 		input: () => this.input(),
 		trigger: () => this.trigger(),
+		scroller: () => this._options.scroller(),
 		chip: (index) => this.chips()[index] ?? null,
 		keepMounted: (keep) => {
 			this.popover.behaviorKeepChanged(keep);

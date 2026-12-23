@@ -28,6 +28,7 @@ export interface BrnComboboxRunTarget {
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
 	input(): BrnComboboxTextField | null;
 	trigger(): HTMLElement | null;
+	scroller(): Element | null;
 	chip(index: number): HTMLElement | null;
 	renameTriggers(): void;
 	keepMounted(keep: boolean): void;
@@ -65,6 +66,11 @@ export function brnRunComboboxCommand(command: BrnComboboxProgramCommand, target
 		}
 		case 'scroll-into-view': {
 			command.key.element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+			return;
+		}
+		case 'reset-scroll': {
+			const scroller = target.scroller();
+			if (scroller !== null) scroller.scrollTop = 0;
 			return;
 		}
 		case 'move-caret': {

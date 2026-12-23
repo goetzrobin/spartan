@@ -28,13 +28,15 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'input-value-seeded': 'closed "an" value=null [b] | - | -',
 		'input-value-input-changed': 'closed "Ch" value=null [c] | - | -',
 		'input-value-input-changed/same': 'closed "Banana" value=null [b] | - | -',
-		'input-edited': 'closed "ch" value=null [c] user-query | - | input "ch" input-change, open input-change',
+		'input-edited':
+			'closed "ch" value=null [c] user-query | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill': 'closed "ch" value=null [c] | - | input "ch" input-change',
-		'input-edited/empty': 'closed "" value=null [a b c d] | - | input "" input-change',
-		'input-edited/empty-no-click-open': 'closed "" value=null [a b c d] | - | input "" input-change',
+		'input-edited/empty': 'closed "" value=null [a b c d] | - | input "" input-change, reset scroll',
+		'input-edited/empty-no-click-open': 'closed "" value=null [a b c d] | - | input "" input-change, reset scroll',
 		'input-edited/composing': 'closed "" value=null [a b c d] | - | open input-change',
 		'input-edited/read-only': 'closed "" value=null [a b c d] | - | -',
-		'composition-ended': 'closed "ch" value=null [c] user-query | - | input "ch" input-change, open input-change',
+		'composition-ended':
+			'closed "ch" value=null [c] user-query | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed': 'closed "" value=null [a b c d] opening=first | handled | open list-navigation',
 		'key-pressed/up': 'closed "" value=null [a b c d] opening=last | handled | open list-navigation',
 		'key-pressed/enter': 'closed "" value=null [a b c d] | - | -',
@@ -146,15 +148,17 @@ export const CLOSED_OTHER_ROWS: Record<'closed/arrow-opening' | 'closed/multiple
 		'input-value-seeded': 'closed "an" value=[Banana Cherry] [b] user-query | - | -',
 		'input-value-input-changed': 'closed "Ch" value=[Banana Cherry] [c] user-query | - | -',
 		'input-value-input-changed/same': 'closed "Banana" value=[Banana Cherry] [b] user-query | - | -',
-		'input-edited': 'closed "ch" value=[Banana Cherry] [c] user-query | - | input "ch" input-change, open input-change',
+		'input-edited':
+			'closed "ch" value=[Banana Cherry] [c] user-query | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill': 'closed "ch" value=[Banana Cherry] [c] user-query | - | input "ch" input-change',
-		'input-edited/empty': 'closed "" value=[Banana Cherry] [a b c d] user-query | - | input "" input-change',
+		'input-edited/empty':
+			'closed "" value=[Banana Cherry] [a b c d] user-query | - | input "" input-change, reset scroll',
 		'input-edited/empty-no-click-open':
-			'closed "" value=[Banana Cherry] [a b c d] user-query | - | input "" input-change',
+			'closed "" value=[Banana Cherry] [a b c d] user-query | - | input "" input-change, reset scroll',
 		'input-edited/composing': 'same | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closed "ch" value=[Banana Cherry] [c] user-query | - | input "ch" input-change, open input-change',
+			'closed "ch" value=[Banana Cherry] [c] user-query | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closed "" value=[Banana Cherry] [a b c d] user-query opening=first | handled | open list-navigation',
 		'key-pressed/up':
