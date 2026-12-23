@@ -60,6 +60,11 @@ Autocomplete stays in `typing: 'typed'` after a typed change that the parent doe
   untouched field validate in `onChange` mode.
 - A bound value that turns from `undefined` into `null` is a change from `[]` to `null`, so a field in `onChange` mode
   validates, as in Base UI. On main nothing changed there. Has a test.
+- Limit: in `onBlur` mode, a `touched` handler that sets the value back to the very one the field started with is not
+  validated (`brn-field-control-steps.ts:224`, the same line as on main). New is only the way through `undefined`, because
+  the field starts with `[]` then.
+- `required` counts as missing only in a dirty field, after a submit or after `validate()`. So a required control whose bound
+  `null` turns into `[]` can show as valid until then. On main it said missing, because it was dirty.
 - Limit: `setValue(null)` on an untouched control counts as "nobody gave a value". When the mode changes twice after it,
   the value is `[]`.
 - Different from 1.x: `value()` of an untouched multiple select or combobox was `null` there, checked by a run. The date
@@ -1567,4 +1572,44 @@ I traced everything by reading. I ran no tests and no ratchet. I read the handof
 5. Undecided pairs: findings 1 to 3. No new `default:` and no optional state field.
 6. Coordination outside a model: none found.
 7. Ratchet: no baseline, allowlist or `tools/` file changed, and no new disable. The assertion in finding 1 expects the wrong result.
+```
+
+### Review of the two last commits of the value a multiple control starts with, at `93a775b98`
+
+Both are named above and in the README of field-next. The code did not change after it, only two table cells that still
+expected the translated value.
+
+```text
+explicit-state: changes needed
+
+Traced by reading; nothing was run. I read the older review texts only after I had my findings. The requested split holds: `brnFieldIsInitial` has one caller, `dirty`, and every other comparison is main's strict one. Two narrow consequences remain.
+
+**1. should fix, narrow (item 5): the check after a blur skips `[]` when the field started with `[]`.**
+- **Where:** `libs/brain/field-next/src/lib/model/brn-field-control-steps.ts:224`; `brn-field-empty-values.spec.ts:62` pins it.
+- **Steps:**
+  1. Multiple calendar in a `brnField`, `validationMode="onBlur"`, validator rejects `null`, `[value]` `undefined`. The field captures `[]`.
+  2. The app binds `null`.
+  3. Focus, then leave. The `(touched)` handler binds `[]`.
+- **Wrong result:** the error for `null` stays while the value is `[]`. The later value change only revalidates, which is ignored without a native input. A normal select recovers.
+- **origin/main:** the line and the bound `[]` → `null` → `[]` case, yes. From `undefined`, no: main captured an empty value other than `[]`.
+- **Hidden state:** "the verdict belongs to the blurred value".
+- **Fix:** validate whenever the value differs from the blurred one. If the guard must stay for text controls, name this limit: `libs/brain/field-next/README.md:16` says only one case is left out.
+
+**2. note (item 5): "dirty" also decides `required`, so `null` → `[]` does change a verdict.**
+- **Where:** `libs/brain/field-next/src/lib/model/brn-field-steps.ts:80,86`.
+- **Steps:** untouched `required` multiple select, `onChange`, bound `null`; the app binds `[]`.
+- **Result:** `required` stays suppressed, so without another error the field gets `data-valid` while empty. It lasts until submit, `validate()` or a real choice.
+- **origin/main:** no, it reports the missing value. Base UI does too, by reading.
+- **Fix:** it follows from the decided clean field, so keep it, but name it in the README and handoff and add a test. Otherwise compute `required` with the strict comparison.
+
+**Sound:** debounce, running validators, reset, submit, stacked controls, Angular forms.
+
+**Checklist**
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: findings 1 and 2. No new state kind, event, `default:` or optional field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; `tools/` is unchanged against origin/main. Ratchet not run, as told.
 ```

@@ -13,6 +13,12 @@ and an empty object each differ from `null` and from `[]`.
 
 A `[validate]` function gets the value as the control has it, `null` or `[]`. A value that turns from `null` into `[]` is a
 change for it, so it runs again where the validation mode says so.
-One case is left out: a control that changes between one choice and several while nothing is chosen.
+These cases are left out:
+
+- a control that changes between one choice and several while nothing is chosen;
+- in `onBlur` mode, a value that a `touched` handler sets back to the very one the field started with.
+
+A field that is not dirty does not say that a required value is missing before a submit or `validate()`. So a required
+control whose `null` turns into `[]` can count as valid until then.
 
 With an Angular form, the form says what is dirty.

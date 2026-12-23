@@ -439,7 +439,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'field-render-passed':
 			'configuring | accepted | {"fieldReport":{"kind":"none"}} | [{"type":"report-field-value","value":false}]',
 		'field-render-passed/start':
-			'configuring | accepted | {"fieldReport":{"kind":"none"}} | [{"type":"report-field-value","value":true}]',
+			'configuring | accepted | {"fieldReport":{"kind":"none"}} | [{"type":"report-field-value","value":false}]',
 		'owner-render-passed': 'configuring/awaiting-render | ignored | {} | []',
 		'owner-render-passed/stale': 'configuring/awaiting-render | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
@@ -709,7 +709,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'field-render-passed':
 			'ready | accepted | {"fieldReport":{"kind":"none"}} | [{"type":"report-field-value","value":false}]',
 		'field-render-passed/start':
-			'ready | accepted | {"fieldReport":{"kind":"none"}} | [{"type":"report-field-value","value":true}]',
+			'ready | accepted | {"fieldReport":{"kind":"none"}} | [{"type":"report-field-value","value":false}]',
 		'owner-render-passed': 'ready/awaiting-render | ignored | {} | []',
 		'owner-render-passed/stale': 'ready/awaiting-render | ignored | {} | []',
 		destroyed: 'destroyed | accepted | {"kind":"destroyed"} | []',
