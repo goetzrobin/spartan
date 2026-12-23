@@ -37,6 +37,10 @@ Measured in node with a bare program, time until the error: one event per event 
 three 17 ms; twenty 57 ms (100,000 events each). Before a round left the queue at once, two per event took 0.7 s and twenty
 more than 25 s.
 
+Measured in Chromium with a real popover on `claude/helper30-popover-queue` (`openChange(true)` closes, `openChange(false)`
+opens): the page is blocked for 205 ms and 273 ms (one with zone.js, one without), 10,001 calls of the handler, then the
+error.
+
 20,000 random programs (nested sends, throwing updates and commands, dispose), old loop against new one: 0 differences.
 
 ## Proposed change of AGENTS.md (not edited here)
