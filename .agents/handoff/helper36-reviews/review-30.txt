@@ -1,0 +1,69 @@
+explicit-state: pass
+
+Reviewed: `git diff 309521147 03db94690`, collapsible-next, accordion-next and tabs-next under `libs/brain`. I found no regression. The five findings below are notes and fall outside the seven checklist items.
+
+## Does the claim hold?
+
+I bundled the old and new models and drove 20,000 random sequences of up to 25 events per library and mode. The runner followed `brnProgram`'s queue order, including nested sends from handlers and commands that throw.
+
+- **Old against new, nothing throws.** States, views and commands agree apart from the position of the mounts, with one kind of exception. If a close is already queued before the creation is due, the old code created the view and the new code does not. In a presence, the old mount followed by an unmount disappears. Lazy content stays `no` instead of rendered. That is the claimed "never when it is no longer wanted".
+- **Only view creation throws, compared with the same run without throws.** States and non-mount commands were identical in all three libraries. Nothing else is skipped.
+- **Creations, handlers and other commands throw at random.** `due` was never left over once the queue was empty. A second view appeared only in the case of finding 1.
+- **The queueing command comes first.**
+  - Collapsible: `libs/brain/collapsible-next/src/lib/model/brn-collapsible-moves.ts:73-85`
+  - Accordion: `libs/brain/accordion-next/src/lib/model/brn-accordion-entries.ts:256-270`
+  - Tabs: `brnTabsMountsQueuedFirst` in `libs/brain/tabs-next/src/lib/model/brn-tabs-rendering.ts`
+- **Destroyed views.** All five `mount()` / `render()` methods check `_destroyRef.destroyed`. In the installed Angular 21.2.26 this reads the destroyed flag of the directive's own view, so the guard is correct.
+- **Panel measurement.** `measure-panel` is now registered before the panel exists. From Angular's source, the `afterNextRender` callbacks of an embedded view are still added before those of the parent view. Content that sizes itself there is therefore still measured after it did so.
+
+## Findings
+
+1. **Note, not a regression (the old model does the same).** `libs/brain/accordion-next/src/lib/model/brn-accordion-changes.ts:78`
+   - "Created at most once per opening" does not hold when *destroying* a view throws.
+   - One `defaults-input-changed` step that turns the root `keepMounted` off can hold `unmount-panel` for several items. If the content of the first throws while it is destroyed, the later unmounts are skipped. Their state already says `no`, so the next open creates a second view beside the one that stayed.
+   - I reproduced it at model level in both revisions with the same result: two views for item b.
+   - Explicit form: queue each unmount as an event of its own, like the mounts. This can be a follow-up.
+
+2. **Note, not a regression.** `brn-collapsible-moves.ts:68`, `brn-accordion-entries.ts:244`, `brnTabsMountDue` in `brn-tabs-rendering.ts`
+   - `'yes'` is written before the creation runs and stays after it throws, so it means "was attempted", not "is there".
+   - The retry rules (lazy never, presence only after a full close) follow from this, and nothing in the model names a failed creation. The old boolean had the same meaning.
+   - If the distinction is ever needed, let the runner report the failure as an event, as the `brnProgram` paragraph in `AGENTS.md` advises.
+
+3. **Note, test gap.** `libs/brain/accordion-next/parity/accordion-next-traces.md:135-136`, `libs/brain/tabs-next/parity/tabs-next-traces.md:438-440`
+   - Both files say a presence that failed is tried again on the next open or selection. By reading the models, this is true.
+   - Only the collapsible has a test for it (`brn-collapsible-failing-panel.spec.ts`, "tries to create the panel again on the next open"). The accordion and tabs specs test only that lazy content is not retried.
+   - No library has a browser test for "only after it was closed completely" or "not one that is kept mounted".
+
+4. **Note, documentation.** `libs/brain/collapsible-next/parity/collapsible-next-traces.md:22`
+   - The new order (change emitted before the panel is created) is recorded only for the collapsible. The accordion and tabs files do not mention it, although their commits call it a visible change and both have a test for it.
+   - "In the same click" is true for uncontrolled use. A controlled collapsible creates its panel only when the bound value comes back.
+
+5. **Note, naming.** `libs/brain/collapsible-next/src/lib/model/brn-collapsible-moves.ts:5` and `:14`
+   - The function `brnCollapsibleMounted` (does this phase want a panel, a boolean) and the new type `BrnCollapsibleMounted` (`no | due | yes`) differ only in the case of one letter and mean different things. Both are exported.
+   - The accordion also uses that type for a field called `rendered` (`brn-accordion-model.ts:84`).
+   - A neutral name would fix this together with the duplicate union you already know about.
+
+## Tables, assertions, switches and texts
+
+- **Table cells.** I compared every old cell with its new one. After mapping `true` to `due`/`yes` and mount to queue-mount, all cells match. The only other differences are the `+due` row suffix, the new `rendered` field on tabs presences and command order: 13 cells in the accordion and 20 in tabs. No old row or column was removed.
+- **Assertions.** None lost meaning. Those that expected a mount now expect the queueing command, and the main ones also check that `mount-due` / `lazy-due` creates the view once. The fixtures' `run` helper plays the due events, so the old rows still start from mounted panels.
+- **Switches.** Every `switch` over the three-value field lists `no`, `due` and `yes`, without `default:`. No code still uses the field as a boolean, where `'no'` would count as true.
+- **Commit messages.** They match the code. No subject or body line is over 100 characters, and none has an AI trailer.
+- **Migration rows and docs pages.** The diff changes none, and I found none that became false. The accordion and tabs pages say lazy content is created once on the first open or visit, which is still true.
+
+## Checklist
+
+1. Stored state outside the model: none found. The new `_destroyRef` fields are `readonly` injections.
+2. Re-derived modes: none found. `due` is an explicit value.
+3. Untrue events: none found. `mount-due` and `lazy-due` are sent only by the runner, for the queueing command, to their own program. `BrnXOutsideEvent` stays `never`.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. The new events have columns in all three tables, and `due` has rows in all three. `closed+due` and `open/suppressed+due` appear only as outcomes, not as rows. A separate collapsible test covers `mount-due` in every phase.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The diff touches nothing under `tools/`, and I saw no new disable, cast or allowlist entry.
+
+## Not checked
+
+- I ran no vitest, Playwright, typecheck, lint, ratchet or commitlint. The new browser specs were read, not run.
+- The random runs cover the models with a simulated runner, not real Angular views, animations, server rendering or hydration. The statements about Angular come from reading its source.
+- I did not run the helm libraries, stories or e2e tests against the new order, and did not look for app code that reads the panel inside a change handler.
+- I did not review the shared home for the duplicate union, as you asked.

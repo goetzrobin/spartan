@@ -136,17 +136,31 @@ export const BRN_DATE_PICKER_TEXT_COLUMNS = {
 	'date-picked': { event: picked, context: {} },
 	'date-picked/disabled': { event: picked, context: { disabled: true } },
 	'date-picked/read-only': { event: picked, context: { readOnly: true } },
-	'pick-kept': { event: { type: 'pick-kept' }, context: mayHeld },
-	'pick-kept/closing': { event: { type: 'pick-kept' }, context: { ...mayHeld, closeOnSelect: true } },
-	'pick-kept/disabled': { event: { type: 'pick-kept' }, context: { ...mayHeld, closeOnSelect: true, disabled: true } },
-	'pick-kept/read-only': { event: { type: 'pick-kept' }, context: { ...mayHeld, closeOnSelect: true, readOnly: true } },
-	'pick-settled/taken': { event: { type: 'pick-settled', taken: true }, context: {} },
+	'pick-kept': { event: { type: 'pick-kept', completes: true }, context: mayHeld },
+	'pick-kept/closing': { event: { type: 'pick-kept', completes: true }, context: { ...mayHeld, closeOnSelect: true } },
+	'pick-kept/disabled': {
+		event: { type: 'pick-kept', completes: true },
+		context: { ...mayHeld, closeOnSelect: true, disabled: true },
+	},
+	'pick-kept/read-only': {
+		event: { type: 'pick-kept', completes: true },
+		context: { ...mayHeld, closeOnSelect: true, readOnly: true },
+	},
+	'pick-kept/incomplete': {
+		event: { type: 'pick-kept', completes: false },
+		context: { ...mayHeld, closeOnSelect: true },
+	},
+	'pick-settled/taken': { event: { type: 'pick-settled', taken: true, completes: true }, context: {} },
 	'pick-settled/taken-closing': {
-		event: { type: 'pick-settled', taken: true },
+		event: { type: 'pick-settled', taken: true, completes: true },
+		context: { closeOnSelect: true },
+	},
+	'pick-settled/taken-incomplete': {
+		event: { type: 'pick-settled', taken: true, completes: false },
 		context: { closeOnSelect: true },
 	},
 	'pick-settled/refused': {
-		event: { type: 'pick-settled', taken: false },
+		event: { type: 'pick-settled', taken: false, completes: true },
 		context: { closeOnSelect: true },
 	},
 } satisfies Record<string, Column>;
