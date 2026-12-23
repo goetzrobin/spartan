@@ -70,15 +70,23 @@ export function brnTabsPanelIndex<P extends BrnTabsParts>(state: BrnTabsState<P>
 	return state.panels.findIndex((entry) => entry.panel === panel);
 }
 
-export function brnTabsPanelSlot<P extends BrnTabsParts>(state: BrnTabsState<P>, panel: P['panel']): BrnTabsSlot {
+function presenceSlot<P extends BrnTabsParts>(state: BrnTabsState<P>, presence: P['presence']): BrnTabsSlot {
+	return brnTabsSlotPresence(state, presence)?.slot ?? BRN_TABS_CLOSED_SLOT;
+}
+
+export function brnTabsPanelSlot<P extends BrnTabsParts>(
+	state: BrnTabsState<P>,
+	panel: P['panel'],
+	around: P['presence'] | null,
+): BrnTabsSlot {
 	const entry = state.panels.find((candidate) => candidate.panel === panel);
-	if (entry === undefined) return BRN_TABS_CLOSED_SLOT;
+	if (entry === undefined) return around === null ? BRN_TABS_CLOSED_SLOT : presenceSlot(state, around);
 	switch (entry.link.kind) {
 		case 'own': {
 			return entry.link.slot;
 		}
 		case 'presence': {
-			return brnTabsSlotPresence(state, entry.link.presence)?.slot ?? BRN_TABS_CLOSED_SLOT;
+			return presenceSlot(state, entry.link.presence);
 		}
 	}
 }

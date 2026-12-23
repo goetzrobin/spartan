@@ -1,0 +1,137 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { BrnTabsImports } from '../index';
+import { settle } from './brn-tabs-testing.test';
+
+const STYLE = '.enters.enters { transition: opacity 50ms !important } .enters[data-starting-style] { opacity: 0 }';
+
+function pressed(): void {
+	document.querySelector<HTMLElement>('[data-press]')?.click();
+}
+
+function panel(): HTMLElement | null {
+	return document.querySelector<HTMLElement>('.enters');
+}
+
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTabs defaultValue="a" (valueChange)="changes.push($event)">
+			<div brnTabsList aria-label="Tabs">
+				<button brnTabsTrigger value="a">A</button>
+				<button brnTabsTrigger value="b" data-press>B</button>
+			</div>
+			<div *brnTabsPresence="'b'" brnTabsPanel class="enters">{{ text() }}</div>
+		</div>
+	`,
+})
+class Uncontrolled {
+	public readonly fails = signal(false);
+	public readonly changes: unknown[] = [];
+
+	public text(): string {
+		if (this.fails()) throw new Error('binding failed');
+		return 'Panel';
+	}
+}
+
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTabs [value]="value()" (valueChange)="changed($event)">
+			<div brnTabsList aria-label="Tabs">
+				<button brnTabsTrigger value="a">A</button>
+				<button brnTabsTrigger value="b" data-press>B</button>
+			</div>
+			<div *brnTabsPresence="'b'" brnTabsPanel class="enters">{{ text() }}</div>
+		</div>
+	`,
+})
+class Controlled {
+	public readonly value = signal<unknown>('a');
+	public readonly text = signal('before');
+	public readonly present: boolean[] = [];
+
+	public changed(value: unknown): void {
+		this.present.push(panel() !== null);
+		this.value.set(value);
+		this.present.push(panel() !== null);
+	}
+}
+
+describe('a panel that is created', () => {
+	const style = document.createElement('style');
+	const errors: string[] = [];
+	const failed = (event: ErrorEvent): void => {
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		errors.push(event.message);
+	};
+
+	beforeEach(() => {
+		style.textContent = STYLE;
+		document.head.append(style);
+		errors.length = 0;
+		window.addEventListener('error', failed, { capture: true });
+	});
+
+	afterEach(() => {
+		style.remove();
+		window.removeEventListener('error', failed, { capture: true });
+	});
+
+	it.each([{ detects: false }, { detects: true }])(
+		'has its starting style in the task that creates it (automatic change detection: $detects)',
+		async ({ detects }) => {
+			const fixture = TestBed.createComponent(Uncontrolled);
+			if (detects) fixture.autoDetectChanges();
+			await settle(fixture);
+			pressed();
+			const created = panel();
+			expect(created).toHaveAttribute('data-starting-style');
+			expect(created).not.toHaveAttribute('hidden');
+			expect(created === null ? null : getComputedStyle(created).opacity).toBe('0');
+		},
+	);
+
+	it('lets the error of its bindings out, and skips nothing else', async () => {
+		const fixture = TestBed.createComponent(Uncontrolled);
+		await settle(fixture);
+		const host = fixture.componentInstance;
+		host.fails.set(true);
+		pressed();
+		expect(errors).toEqual([expect.stringContaining('binding failed')]);
+		expect(host.changes).toEqual(['b']);
+
+		host.fails.set(false);
+		await settle(fixture);
+		await settle(fixture);
+		expect(panel()?.textContent).toBe('Panel');
+		expect(panel()).not.toHaveAttribute('data-starting-style');
+		expect(panel()).not.toHaveAttribute('hidden');
+	});
+
+	it('shows what its parent shows when it is created while the parent is checked', async () => {
+		const fixture: ComponentFixture<Controlled> = TestBed.createComponent(Controlled);
+		await settle(fixture);
+		fixture.componentInstance.text.set('after');
+		fixture.componentInstance.value.set('b');
+		fixture.detectChanges();
+		expect(panel()?.textContent).toBe('after');
+		expect(panel()).toHaveAttribute('data-starting-style');
+		await settle(fixture);
+		await settle(fixture);
+		expect(panel()).not.toHaveAttribute('data-starting-style');
+	});
+
+	it('comes after the change is emitted, once the controlled value is back', async () => {
+		const fixture = TestBed.createComponent(Controlled);
+		await settle(fixture);
+		pressed();
+		expect(fixture.componentInstance.present).toEqual([false, false]);
+		await settle(fixture);
+		expect(panel()).not.toBeNull();
+	});
+});
