@@ -65,7 +65,7 @@ choice was tried on a copy of the helper (one condition added, line 125) with a 
 
 ## Several panels taken away in one step
 
-Done on its own branch, `claude/helper36-unmount-steps`, for accordion, collapsible and tabs.
+Done for accordion, collapsible and tabs, merged with pull request 283, and part of this branch since.
 
 ## Next
 

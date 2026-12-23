@@ -11,7 +11,7 @@ import {
 	signal,
 	type SimpleChanges,
 } from '@angular/core';
-import { brnBooleanOrTrue, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue, brnDefaultButtonType, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
 	type BrnGestureRelease,
 	brnOptionalMilliseconds,
@@ -121,6 +121,10 @@ export class BrnTooltipTrigger<Payload = unknown> implements OnChanges, OnInit, 
 	);
 	public readonly keepsFocus = computed(() => brnTooltipTriggerKeepsFocus(this._state()));
 	private readonly _untrack = brnTrackTooltipTrigger(this._element, this);
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngOnChanges(changes: SimpleChanges<BrnTooltipTrigger<Payload>>): void {
 		if (changes.handle !== undefined && !changes.handle.firstChange) {

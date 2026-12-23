@@ -82,9 +82,8 @@ warning and these notes).
   directive asks its own `DestroyRef` first.
 - Reviews: `review-28` (found that leak in the first version), `review-29`, `review-30` (a pass), `review-31` (the shared type)
   and `review-32` (a pass, on the step after it).
-- Open, on main too, accordion only: turning the root `keepMounted` off can take several panels away in one step. If the
-  content of one throws while it is destroyed, the later ones stay, and the next open creates a second one beside each
-  (`review-30`, finding 1; seen on the models, not in a browser).
+- Turning the root `keepMounted` of an accordion off could take several panels away in one step and leave some behind
+  (`review-30`, finding 1). Fixed on `claude/helper36-unmount-steps`, see `claude-helper36-unmount-steps.md`.
 
 ## The starting style of a panel that is created
 
