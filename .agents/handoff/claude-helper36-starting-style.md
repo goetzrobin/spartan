@@ -20,15 +20,13 @@ Tabs and accordion: zoneless apps only. A new panel was in the page at its end s
 
 ## Gate
 
-- `d277e529f`: all 17 checks passed (lint, format, typecheck, ratchet, parity, parity map, migration docs, helm baseline,
-  commitlint, fence, ratchet tests, eslint rules, tools, cli, build of brain, test pages).
-- `d277e529f`: `tab-49` passed 60 of 60 without load and 60 of 60 with load.
-- `d277e529f`: the brain suites of tabs, accordion and collapsible: 5700 passed; the helm suites of the three: 23 passed.
-- NOT RUN on any commit of this branch: the e2e specs of `collapsible-next`, `accordion-next` and `tabs-next`.
-  Not run either: the whole brain and helm test suites (`pnpm run test`) and the full `pnpm run build`.
+- `449da51ce`: all 17 checks passed (lint, format, typecheck, ratchet, parity, parity map, migration docs, helm baseline,
+  commitlint, fence, ratchet tests, eslint rules, tools, cli, build of brain, test pages), 5700 brain and 23 helm tests
+  of tabs, accordion and collapsible, and their 55 e2e tests. The commit after it changes this file only.
+- `d277e529f`, the same source lines: `tab-49` passed 60 of 60 without load and 60 of 60 with load.
 - `d3a40e3d6`, the same source lines: the docs app, zone.js and zoneless. The attribute is there in the task of the click
   for tabs and accordion in both builds, and they animate in.
-- The last commit after `d277e529f` changes this file only.
+- NOT RUN: the whole brain and helm test suites (`pnpm run test`) and the full `pnpm run build`.
 
 ## Reviews, unedited in `helper36-reviews/`
 
