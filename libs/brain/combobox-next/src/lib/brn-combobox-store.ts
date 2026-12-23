@@ -23,7 +23,7 @@ import {
 	BRN_FINAL_FOCUS_TRIGGER,
 	BrnPopover,
 	type BrnPopoverAnnouncement,
-	brnDragOutsidePress,
+	brnSloppyMouseOutsidePress,
 } from '@spartan-ng/brain/popover-next';
 import { brnSelectValues, brnSelectedValueOf } from '@spartan-ng/brain/select-next';
 import { brnComboboxContextOf } from './brn-combobox-context';
@@ -144,7 +144,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 
 	constructor() {
 		this.popover.behavior.use({
-			outsidePress: brnDragOutsidePress,
+			outsidePress: brnSloppyMouseOutsidePress,
 			announces: () => true,
 			keepsMounted: () => brnComboboxForcedMounted(untracked(this._program.state)),
 			initialFocus: () =>

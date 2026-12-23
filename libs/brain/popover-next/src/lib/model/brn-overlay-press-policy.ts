@@ -38,6 +38,10 @@ export function brnDragOutsidePress(scene: BrnOutsidePressScene): BrnOverlayPres
 	return brnDragPressPolicy(scene.cover);
 }
 
+export function brnSloppyMouseOutsidePress(): BrnOverlayPressPolicy {
+	return { mouse: 'sloppy', touch: 'intentional' };
+}
+
 export const brnPopoverOutsidePress = brnDragOutsidePress;
 
 export function brnRegisteredPressPolicy(

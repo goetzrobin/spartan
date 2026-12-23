@@ -2331,7 +2331,8 @@ Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', to
 7. `cbx-876` **does not cancel the default action of an outside touchmove** (browser; gap)
 8. `cbx-877` **stays open on a click on an element added to the page while open** (browser; gap)
 9. `cbx-878` **$name on a press inside the $pressed of two instances opened in $order** (browser; gap)
-10. `cbx-879` **closes on the outside $pointerType press, before its click** (browser; gap)
+10. `cbx-879` **closes on the outside $pointerType press, before its click** (browser; covered)
+    `brn-combobox-outside-press.spec.ts`. Fails when the mouse closes on the click (`brnDragOutsidePress`).
 11. `cbx-880` **closes on the click of an outside $pointerType press, not on the press** (browser; gap)
 12. `cbx-881` **stays open when a press starts inside and is released outside** (browser; gap)
 13. `cbx-882` **stays open when a press starts outside and is released inside** (browser; gap)
@@ -2344,7 +2345,8 @@ Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', to
 20. `cbx-889` **closes on the next outside click when no click follows the release** (browser; gap)
 21. `cbx-890` **stays open on an outside click after $name while open** (browser; gap)
 22. `cbx-891` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; gap)
-23. `cbx-892` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; gap)
+23. `cbx-892` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; covered)
+    `brn-combobox-outside-press.spec.ts`. Fails when a touch that scrolls closes (`brnDragOutsidePress`).
 
 ## Shared suite: popupFocusConformanceTests
 

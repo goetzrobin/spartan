@@ -144,6 +144,7 @@ function brnAutocompleteControlOptions(): BrnFormControlOptions<string> {
 				'alignOffset',
 				'collisionPadding',
 				'keepMounted',
+				'outsidePress',
 			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},

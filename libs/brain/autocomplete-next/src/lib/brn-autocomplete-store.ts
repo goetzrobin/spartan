@@ -28,7 +28,7 @@ import {
 	BRN_FINAL_FOCUS_TRIGGER,
 	BrnPopover,
 	type BrnPopoverAnnouncement,
-	brnDragOutsidePress,
+	brnSloppyMouseOutsidePress,
 } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
 import { brnAutocompleteFormBeside, brnAutocompleteSubmitForm } from './brn-autocomplete-form-beside';
@@ -139,7 +139,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 
 	constructor() {
 		this.popover.behavior.use({
-			outsidePress: brnDragOutsidePress,
+			outsidePress: brnSloppyMouseOutsidePress,
 			announces: () => true,
 			initialFocus: () => false,
 			finalFocus: () => (this.inputInsidePopup() ? BRN_FINAL_FOCUS_TRIGGER : { kind: 'none' }),

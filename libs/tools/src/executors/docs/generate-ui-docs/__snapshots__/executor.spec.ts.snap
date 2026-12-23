@@ -2216,6 +2216,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "outsidePress",
+            "required": false,
+            "type": "Setting<'outsidePress'>",
+          },
         ],
         "models": [],
         "outputs": [
@@ -2589,6 +2594,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "keepMounted",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "outsidePress",
+            "required": false,
+            "type": "Setting<'outsidePress'>",
           },
         ],
         "models": [],
@@ -7113,6 +7123,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "outsidePress",
+            "required": false,
+            "type": "Setting<'outsidePress'>",
+          },
         ],
         "models": [],
         "outputs": [
@@ -7582,6 +7597,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "keepMounted",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "outsidePress",
+            "required": false,
+            "type": "Setting<'outsidePress'>",
           },
         ],
         "models": [],

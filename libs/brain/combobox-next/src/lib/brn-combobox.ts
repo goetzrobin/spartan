@@ -211,6 +211,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 				'alignOffset',
 				'collisionPadding',
 				'keepMounted',
+				'outsidePress',
 			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},

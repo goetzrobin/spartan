@@ -396,6 +396,15 @@
 			"note": "2.0 has no separator part for the combobox.",
 			"step": "Use your own element between the groups, for example `<div aria-hidden=\"true\" class=\"spartan-combobox-separator\"></div>`.",
 			"aliases": ["hlmComboboxSeparator"]
+		},
+		{
+			"id": "outside-press-mouse",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "A mouse press outside the popup closes it on the click, when the button is released",
+			"to": "A mouse press outside the popup closes it at once, before the click; a touch still closes it on the tap",
+			"by": "notice",
+			"note": "As Base UI, whose combobox closes on the press of a mouse or pen. To close on the click as in 1.x, set `outsidePress=\"intentional\"` on the combobox root."
 		}
 	]
 }

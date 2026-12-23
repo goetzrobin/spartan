@@ -49,6 +49,11 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
   and trigger do not follow, and a plain root `id` that is on the page twice (built and tested, comes next); the two
   Tab tests and the two-trigger case, both possible since 205.
 
+- Outside press unit, branch `claude/helper33-press-policy` from main (not on top of the held branches). Combobox and
+  autocomplete name `brnSloppyMouseOutsidePress` (`model/brn-overlay-press-policy.ts` in popover-next): a mouse press
+  closes at once, a touch on the tap, as Base UI (AriaCombobox.tsx:1404-1410). Closes cbx-879 and cbx-892. Both roots
+  now take `outsidePress`; `'intentional'` is the click of 1.x (row `outside-press-mouse` in both migrations).
+
 ## Done in round 5 (since main's round 4)
 
 - cbx-581 bug fix: the root renders its hidden inputs through its `ViewContainerRef`, so they sit

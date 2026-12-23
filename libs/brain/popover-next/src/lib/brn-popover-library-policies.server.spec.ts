@@ -8,8 +8,8 @@ const NAMED = /\bbehavior\.use\(\{\s*outsidePress: (\w+),/g;
 
 const NAMES: Record<string, string> = {
 	'alert-dialog-next': 'brnDragOutsidePress',
-	'autocomplete-next': 'brnDragOutsidePress',
-	'combobox-next': 'brnDragOutsidePress',
+	'autocomplete-next': 'brnSloppyMouseOutsidePress',
+	'combobox-next': 'brnSloppyMouseOutsidePress',
 	'date-picker-next': 'brnDragOutsidePress',
 	'dialog-next': 'brnDragOutsidePress',
 	'hover-card-next': 'brnDragOutsidePress',

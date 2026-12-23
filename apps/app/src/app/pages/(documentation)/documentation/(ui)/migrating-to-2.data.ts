@@ -339,6 +339,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'As Base UI. Set keepHighlight on the root to keep it.',
 			},
 			{
+				id: 'outside-press-mouse',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'A mouse press outside the popup closes it on the click, when the button is released',
+				to: 'A mouse press outside the popup closes it at once, before the click; a touch still closes it on the tap',
+				by: 'notice',
+				note: 'As Base UI, whose autocomplete closes on the press of a mouse or pen. To close on the click as in 1.x, set `outsidePress="intentional"` on the autocomplete root.',
+			},
+			{
 				id: 'search-model',
 				kind: 'input',
 				lib: 'both',
@@ -1306,6 +1315,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'Tab closes the popup without selecting and moves focus to the element after the trigger; Shift+Tab moves focus to the trigger',
 				by: 'notice',
 				note: 'As Base UI, which moves focus on instead of back to the trigger.',
+			},
+			{
+				id: 'outside-press-mouse',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'A mouse press outside the popup closes it on the click, when the button is released',
+				to: 'A mouse press outside the popup closes it at once, before the click; a touch still closes it on the tap',
+				by: 'notice',
+				note: 'As Base UI, whose combobox closes on the press of a mouse or pen. To close on the click as in 1.x, set `outsidePress="intentional"` on the combobox root.',
 			},
 			{
 				id: 'close-on-trigger-click-removed',
