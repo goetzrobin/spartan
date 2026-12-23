@@ -3,7 +3,8 @@ import type { BrnBubbleCommand } from './model/brn-popover-decision';
 import type { BrnPopoverCommand } from './model/brn-popover-model';
 import type { BrnPopoverJob } from './model/brn-popover-work';
 
-const BUBBLE: BrnBubbleCommand = { type: 'bubble', event: { type: 'popup-tab', backward: false } };
+const TAB: BrnBubbleCommand = { type: 'bubble', event: { type: 'popup-tab', backward: false } };
+const ESCAPE: BrnBubbleCommand = { type: 'bubble', event: { type: 'escape-key' } };
 const run = (type: 'enter-tree' | 'leave-tree' | 'announce-hidden'): BrnPopoverJob => ({
 	type: 'run-command',
 	command: { type },
@@ -23,7 +24,9 @@ describe('BrnPopoverWork', () => {
 			},
 			animations: { watch: () => done.push('watched') },
 			popover: {
-				nesting: { run: () => done.push('bubbled') },
+				nesting: {
+					run: (command) => done.push(command.type === 'bubble' ? `told of ${command.event.type}` : command.type),
+				},
 				openChange: { emit: (open) => done.push(`open ${String(open)}`) },
 				hover: { stop: () => done.push('hover stopped') },
 			},
@@ -48,16 +51,31 @@ describe('BrnPopoverWork', () => {
 			throw failure;
 		});
 		expect(() => {
-			work.do([run('enter-tree'), run('announce-hidden')], [BUBBLE]);
+			work.do([run('enter-tree'), run('announce-hidden')], [TAB]);
 		}).toThrow(failure);
 		expect(done).toEqual(['enter-tree', 'leave-tree', 'destroyed', 'hover stopped']);
 	});
 
-	it('tells the popover around it when its own work is done, also the work that this work caused', () => {
+	it('tells the popover around it when its own work is done: first of the inner event, then of its own', () => {
 		const { work, done } = working((command) => {
-			if (command.type === 'enter-tree') work.do([run('leave-tree')], [BUBBLE]);
+			if (command.type === 'enter-tree') work.do([run('leave-tree')], [ESCAPE]);
 		});
-		work.do([run('enter-tree')], [BUBBLE]);
-		expect(done).toEqual(['enter-tree', 'leave-tree', 'bubbled', 'bubbled']);
+		work.do([run('enter-tree')], [TAB]);
+		expect(done).toEqual(['enter-tree', 'leave-tree', 'told of escape-key', 'told of popup-tab']);
+	});
+
+	it('known difference: a command that throws keeps the bubble of its event back, but not when that event waited', () => {
+		const { work, done } = working((command) => {
+			if (command.type === 'enter-tree') work.do([run('leave-tree')], [ESCAPE]);
+			if (command.type === 'leave-tree') throw new Error('leave-tree failed');
+		});
+		expect(() => {
+			work.do([run('leave-tree')], [TAB]);
+		}).toThrow('leave-tree failed');
+		expect(done).toEqual(['leave-tree']);
+		expect(() => {
+			work.do([run('enter-tree')], []);
+		}).toThrow('leave-tree failed');
+		expect(done).toEqual(['leave-tree', 'enter-tree', 'leave-tree', 'told of escape-key']);
 	});
 });

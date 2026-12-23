@@ -21,13 +21,16 @@ class ClosesOnMount implements OnInit {
 		<div brnPopover [open]="open()" (openChange)="changed($event)" (openChangeComplete)="completed.push($event)">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
 			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
-				<span brnClosesOnMount>Content</span>
+				@if (closes()) {
+					<span brnClosesOnMount>Content</span>
+				}
 			</div>
 		</div>
 	`,
 })
 class MountHost {
 	public readonly open = signal(false);
+	public readonly closes = signal(true);
 	public readonly changes: boolean[] = [];
 	public readonly completed: boolean[] = [];
 
@@ -64,5 +67,39 @@ describe.each(brnChangeDetectionModes)('a popover that its content closes as it 
 		await until(fixture, () => host.completed.at(-1) === false);
 		expect(find('popup')).toBeNull();
 		expect(host.changes).toEqual([true, false]);
+	});
+
+	describe('with a closing animation', () => {
+		let style: HTMLStyleElement;
+
+		beforeEach(() => {
+			style = document.head.appendChild(document.createElement('style'));
+			style.textContent = `
+				@keyframes brn-test-exit { from { opacity: 1; } to { opacity: 0; } }
+				[data-testid='popup'][data-ending-style] { animation: brn-test-exit 300ms !important; }
+			`;
+		});
+
+		afterEach(() => {
+			style.remove();
+		});
+
+		it.each([
+			{ closed: 'by its content as it mounts', closes: true },
+			{ closed: 'by the app later', closes: false },
+		])('waits for the animation before it says that the close is complete, $closed', async ({ closes }) => {
+			host.closes.set(closes);
+			await settle(fixture);
+			await userEvent.click(get('trigger'));
+			if (!closes) {
+				await until(fixture, () => host.completed.at(-1) === true);
+				host.open.set(false);
+			}
+			await until(fixture, () => find('popup')?.hasAttribute('data-ending-style') === true);
+			expect(get('popup').getAnimations()).toHaveLength(1);
+			expect(host.completed).not.toContain(false);
+			await until(fixture, () => host.completed.at(-1) === false);
+			expect(find('popup')).toBeNull();
+		});
 	});
 });
