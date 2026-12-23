@@ -65,12 +65,12 @@ The lead's rule: a story that writes it as the docs do is no story fault, becaus
 | avatar (1)          | do not use these colours                                                                                                                              | fixed               |
 | radio-group (2)     | `for` and `inputId` on every radio                                                                                                                    | fixed               |
 | sidebar, `list` (2) | the separator stands between groups, not in a list                                                                                                    | fixed               |
-| input-otp (2)       | `input-otp.preview`, `--alphanumeric` and `--disabled` have no name                                                                                   | open, fault of docs |
-| native-select (1)   | `native-select.preview`, `--rtl`, `--groups`, `--disabled` and `--invalid` have no name                                                               | open, fault of docs |
-| item (1)            | `item--image.preview` has the same `<a role="listitem">`                                                                                              | open, fault of docs |
-| tabs (1)            | `tabs--basic`, `--with-icons`, `--line` and `--icon-only`, `collapsible--file-tree` and `message-scroller--opening-position` have tabs without panels | open, fault of docs |
+| input-otp (2)       | `input-otp.preview`, `--alphanumeric` and `--disabled` have no name                                                                                   | fixed with the docs |
+| native-select (1)   | `native-select.preview`, `--rtl`, `--groups`, `--disabled` and `--invalid` have no name                                                               | fixed with the docs |
+| item (1)            | `item--image.preview` has the same `<a role="listitem">`                                                                                              | fixed with the docs |
+| tabs (1)            | `tabs--basic`, `--with-icons`, `--line` and `--icon-only`, `collapsible--file-tree` and `message-scroller--opening-position` have tabs without panels | fixed with the docs |
 
-The fixes are on `claude/helper37-story-names`. The report per mode is on `claude/helper37-violations-per-mode`.
+The fixes are on `claude/helper37-story-names` (PR 293) and, for the last four rows, on `claude/helper37-docs-names`. The report per mode is on `claude/helper37-violations-per-mode`.
 
 ## (c) The rule does not fit the test page: 4
 
@@ -154,3 +154,75 @@ the 2 that remain on each sidebar page are the two landmark rules of group (c), 
 - **Specs:** none targets the changed stories by name. The radio-group spec uses only `default` and `label-for`, both untouched. The generic page checks do load them, so screenshots will change.
 
 Not run: Playwright, or axe on the real pages.
+
+## Docs examples, `claude/helper37-docs-names` at `ace252432`
+
+axe on the docs pages themselves, before and after: 32 examples of input-otp, native-select, item, tabs, collapsible and message
+scroller. 21 had a fault, more than the table above names: also four more of input-otp, `item--group` (a button without a
+name) and `tabs--paginated` (a space in the ids). All 21 have none now. `tabs.preview` keeps a `heading-order` finding that it
+had before. No CLI template holds one of these examples, and no file under `libs` changed.
+
+Left, all in the docs site itself and not in an example: the copy buttons have no name, every Preview / Code tab pair has the
+same ids, and `/blocks` uses tabs without panels as its navigation.
+
+### Review of that branch at `33c768392`, unedited, from a fresh agent
+
+Its four findings are fixed in `720cbee5f` and `ace252432`, which were not reviewed again.
+
+**Verdict: OK to merge after small fixes.** No check is weakened. The baselined faults are really fixed, but the tabs docs page gets a new id clash and one named-button fault remains.
+
+"Ran" means axe 4.10 in jsdom on hand-written markup, or a node script. I did not render the Angular app.
+
+**Findings**
+
+1. **Medium: `tabs--basic.preview.ts:14`, `tabs--line.preview.ts:14`, `tabs--icon-only.preview.ts:24`.** All three use the values `home` and `settings`. Brain builds page-global ids from the value (`brn-tabs-content-home`), so the page now has three panels per id. "Line" and "Icons Only" tabs have `aria-controls` pointing at Basic's panel, and their panels take their label from Basic's tab.
+   - Scenario: select Settings in "Line" while Basic shows Home. The tab then references Basic's hidden panel.
+   - Ran: axe gives no violation, but `duplicate-id-aria` is "incomplete".
+   - The trigger ids already clashed, as do `account`/`password` in the older examples.
+   - Fix: distinct values per preview.
+
+2. **Medium, already there: `item--group.preview.ts:33`.** The icon-only plus button has no name, three times on the item page. The story has `aria-label="Add person"`, so the baseline cannot see it. Ran: axe `button-name`.
+
+3. **Low: `message-scroller--opening-position.preview.ts:92`.** The panel is a new tab stop (`tabindex="0"`) directly before the viewport, which is also `tabindex="0"`. Helm sets `outline-none`, so that stop shows no focus. Read only.
+
+4. **Low: tablists without `aria-label`** in basic, line, icon-only, with-icons, input-button, lazy, file-tree and opening-position. People copy these. Axe does not report it. Read only.
+
+**Checked, no finding**
+
+- **Message-scroller binding:** id, label and `hidden` follow `_position()` together. Old keys stay registered, but only the paginated list reads that map. The two inactive tabs reference missing panels, which axe accepts (ran).
+- **Input-otp and native-select:** ids are unique per page, labels reach the inner control, and both `defaultSkeleton` snippets are good.
+- **Translations:** الحالة and סטטוס are correct.
+- **Item image:** list > listitem > link passes axe; the old markup fails (ran).
+- **File tree:** Tailwind 4 preflight keeps the hidden `flex` panel hidden.
+- **Test pages:** changed markup matches the stories (ran; item up to the link's end).
+- **Baseline:** exactly five entries change, each 1 to 0 (ran).
+- **Playwright:** the `item--image` and `tabs--disabled` selectors still hold (read). No spec targets the input-otp or native-select pages beyond the generic page run.
+
+## Second review of `claude/helper37-violations-per-mode`, at `f90121652`, unedited, from a fresh agent
+
+Findings 1 to 4 are answered in `31a04fbaf`, which was not reviewed again. Finding 5: `claude/helper37-verify-tests-in-ci`.
+
+**Verdict: OK to merge after small fixes.** The core comparison is correct; partial runs and two test gaps remain.
+
+**Findings**
+
+1. **Medium: `violations.mjs:22-28`, partial run (ran).** Page `a` has `region` in zone.js. In zoneless, `a` is skipped or fails before its check, while `b` is checked and clean. The output is `1 with zone.js, 0 zoneless`, which reads as "zoneless is clean". `README.md:27` ("When the runs found different ones") is then untrue. The empty-mode filter only helps when the whole mode made no check.
+2. **Low: `violations.mjs:4`, check context ignored (ran).** Zone.js finds `region` in a test's closed check and zoneless finds it in the open check: `1 in each mode`. This fits your stated "same rules, same tests", but not the README's "violations that both … found". Different elements are hidden the same way.
+3. **Low: test gaps (ran, 19 mutations).** Two meaningful ones survive:
+   - Deduplicating rules in `findingsOf`: zone.js twice against zoneless once would then read `2 in each mode`.
+   - Removing the final `.sort()`: equal runs in another order then look different.
+
+   Three other survivors: two are equivalent in practice, one is an artificial parity condition.
+
+4. **Low: adjacent columns (read).** "Accessibility checks" still adds both modes, so a row reads `6 | 3 in each mode`. The README does not say so.
+5. **Info, not from this branch (read).** I found no CI step that runs `tools/verify/__tests__`, so these tests only protect local runs.
+
+**Checked, no finding**
+
+- `file` and `path` match between modes: ran `readRun` on a synthetic report for both projects. The mode is only in `key`, and no spec title depends on it (read).
+- The current code handles one mode only, the same rule twice, several checks and different order (ran).
+- Retries: `readRun` uses the last result; the config has 0 retries (read).
+- Table cells contain no pipes or newlines.
+- All 11 new tests pass. `tools/ratchet/lib/a11y.mjs` is identical to main, and no check is weakened.
+
+Not run: the real CI pipeline or real result files.
