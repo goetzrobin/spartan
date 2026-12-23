@@ -1,4 +1,5 @@
 import {
+	DestroyRef,
 	Directive,
 	ElementRef,
 	InjectionToken,
@@ -34,7 +35,7 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 import { brnAutocompleteExpanded } from './model/brn-autocomplete-derived';
 import type { BrnAutocompletePressResult } from './model/brn-autocomplete-model';
 
-export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true | null>('BrnAutocompleteInPopup');
+export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<HTMLElement | null>('BrnAutocompleteInPopup');
 
 @Directive({
 	selector: 'input[brnAutocompleteInput]',
@@ -92,8 +93,8 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 	protected readonly _store = inject(BrnAutocompleteStore);
 	protected readonly _options = inject(BRN_AUTOCOMPLETE_OPTIONS);
 	protected readonly _popover = inject(BrnPopover);
-	private readonly _placement: BrnComboboxInputPlacement =
-		inject(BRN_AUTOCOMPLETE_IN_POPUP, { optional: true }) === null ? 'beside-trigger' : 'in-popup';
+	private readonly _popup = inject(BRN_AUTOCOMPLETE_IN_POPUP, { optional: true });
+	private readonly _placement: BrnComboboxInputPlacement = this._popup === null ? 'beside-trigger' : 'in-popup';
 	private readonly _element: HTMLInputElement = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,
@@ -129,6 +130,11 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 		const highlighted = this._store.highlighted();
 		return highlighted === null || highlighted.element.id === '' ? null : highlighted.element.id;
 	});
+
+	constructor() {
+		if (this._popup === null) return;
+		inject(DestroyRef).onDestroy(this._store.control.focusRegions.register(this._popup));
+	}
 
 	ngOnChanges(changes: SimpleChanges<BrnAutocompleteInput>): void {
 		if (changes.disabled) this._store.send({ type: 'disabled-changed', disabled: untracked(this._disabled) });

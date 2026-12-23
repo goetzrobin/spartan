@@ -139,6 +139,11 @@ describe('a tap on the trigger, ComboboxTrigger.tsx onMouseDown', () => {
 			const host = await inPopup(keepMounted);
 			await pressed('touch');
 			expect(host.touched).toBe(0);
+			await userEvent.keyboard('{Escape}');
+			await closed();
+			await pressed('touch');
+			expect(document.activeElement).toBe(popup());
+			expect(host.touched).toBe(0);
 		});
 
 		it('hands the focus of the popup or the list on to the input, but not after a tap', async () => {
@@ -156,6 +161,9 @@ describe('a tap on the trigger, ComboboxTrigger.tsx onMouseDown', () => {
 			popup().focus();
 			await settle(fixture);
 			expect(document.activeElement).toBe(popup());
+			get('item').focus();
+			await settle(fixture);
+			expect(document.activeElement).toBe(get('item'));
 		});
 	});
 

@@ -24,7 +24,13 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 @Directive({
 	selector: '[brnAutocompletePopup]',
 	exportAs: 'brnAutocompletePopup',
-	providers: [provideBrnPopoverFamily('brnAutocomplete'), { provide: BRN_AUTOCOMPLETE_IN_POPUP, useValue: true }],
+	providers: [
+		provideBrnPopoverFamily('brnAutocomplete'),
+		{
+			provide: BRN_AUTOCOMPLETE_IN_POPUP,
+			useFactory: () => inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
+		},
+	],
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		tabindex: '-1',
@@ -57,9 +63,7 @@ export class BrnAutocompletePopup implements OnDestroy {
 	}
 
 	protected onFocusIn(event: FocusEvent): void {
-		const inList = event.target instanceof Element && event.target.closest('[role="listbox"]') !== null;
-		if (event.target !== this._element && !inList) return;
-		this._store.send({ type: 'popup-focused', openInput: this._store.openInput() });
+		if (event.target === this._element) this._store.send({ type: 'popup-focused', openInput: this._store.openInput() });
 	}
 
 	protected onMouseDown(event: MouseEvent): void {
@@ -73,13 +77,16 @@ export class BrnAutocompletePopup implements OnDestroy {
 	exportAs: 'brnAutocompleteList',
 	host: {
 		role: 'listbox',
+		tabindex: '-1',
 		'[id]': '_id()',
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.data-empty]': '_store.empty() ? "" : null',
 		'(keydown)': 'onKeyDown($event)',
+		'(focusin)': 'onFocusIn()',
 	},
 })
 export class BrnAutocompleteList {
+	private readonly _popup = inject(BRN_AUTOCOMPLETE_IN_POPUP, { optional: true });
 	protected readonly _store = inject(BrnAutocompleteStore);
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _id = computed(() => brnComboboxListId(this._popover.contentId()));
@@ -96,6 +103,10 @@ export class BrnAutocompleteList {
 				observer.disconnect();
 			});
 		});
+	}
+
+	protected onFocusIn(): void {
+		if (this._popup !== null) this._store.send({ type: 'popup-focused', openInput: this._store.openInput() });
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
