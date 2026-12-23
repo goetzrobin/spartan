@@ -1,8 +1,9 @@
 import { provideBrnDatePickerConfig } from '@spartan-ng/brain/date-picker-next';
 import { render, screen } from '@testing-library/angular';
 
+import { userEvent } from 'vitest/browser';
 import { HlmDatePickerImports, provideHlmDatePickerConfig } from '../index';
-import { inputGroup, shown, trigger } from './hlm-date-picker-host.test';
+import { inputGroup, popup, shown, trigger } from './hlm-date-picker-host.test';
 
 const june = new Date(2024, 5, 15);
 
@@ -20,6 +21,34 @@ describe('hlm-date-picker', () => {
 		const form = document.querySelector('form');
 		if (form === null) throw new Error('no form');
 		expect(new FormData(form).getAll('day')).toEqual(['2024-06-15']);
+	});
+
+	it.each([
+		['Pacific/Kiritimati', '2024-06-16'],
+		['Pacific/Pago_Pago', '2024-06-14'],
+	])('submits the day of its time zone (%s)', async (zone, day) => {
+		await shown(
+			`<form><hlm-date-picker name="day" [timeZone]="zone" [defaultValue]="instant">${trigger()}</hlm-date-picker></form>`,
+			{ zone, instant: new Date(Date.UTC(2024, 5, 15, day.endsWith('16') ? 12 : 9)) },
+		);
+		const form = document.querySelector('form');
+		if (form === null) throw new Error('no form');
+		expect(new FormData(form).getAll('day')).toEqual([day]);
+	});
+
+	it('offers the years of its first and last month, also those the calendar would leave out', async () => {
+		await shown(
+			`<hlm-date-picker [startMonth]="first" [endMonth]="last" [defaultValue]="june">
+				${trigger()}${popup('captionLayout="dropdown" [today]="june"')}
+			</hlm-date-picker>`,
+			{ june, first: new Date(1900, 0, 1), last: new Date(2030, 11, 1) },
+		);
+		await userEvent.click(screen.getByTestId('trigger'));
+		await screen.findByTestId('calendar');
+		const years = Array.from(document.querySelectorAll('hlm-calendar select'), (select) =>
+			Array.from(select.querySelectorAll('option'), (option) => option.textContent?.trim()),
+		).find((options) => options.includes('2024'));
+		expect([years?.at(0), years?.at(-1), years?.length]).toEqual(['1900', '2030', 131]);
 	});
 
 	it('takes its formats from the helm config, then the brain config', async () => {

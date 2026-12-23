@@ -27,6 +27,16 @@
 			"note": "1.x clamped the focused day and then showed its month, so the result was usually the same; 2.0 decides the shown month first and moves the focused day with it. 1.x did nothing when the day it aimed at was rejected by dateDisabled; 2.0 takes the nearest enabled day of the month, and does nothing only when the month has none."
 		},
 		{
+			"id": "calendar-range-value",
+			"kind": "input",
+			"lib": "both",
+			"from": "startDate and endDate on the range calendar, two models of one date each",
+			"to": "value on the calendar with mode=\"range\": { start, end }, or null for an empty range",
+			"by": "agent",
+			"step": "Bind value and valueChange in place of the two models. Read value?.start and value?.end, because the value is null while no date is selected.",
+			"note": "null is what Validators.required takes as empty. The calendar never gives { start: null, end: null }, but takes it from the app as an empty range. A range with a start and no end counts as filled. Start a required form control with null, because Angular counts { start: null, end: null } as filled."
+		},
+		{
 			"id": "calendar-range-one-day-clear",
 			"kind": "behaviour",
 			"lib": "both",
@@ -136,6 +146,16 @@
 			"by": "agent",
 			"step": "Add supportedDates() to an adapter with such limits, for example a Hijri one with a table. Return { first, last }, both at the start of the day. An adapter without limits can leave it out or return null. None of the methods may throw for a date outside them. A step of days goes on past the ends, because the calendar shows whole weeks. A step of months or years, set, startOfMonth and endOfMonth count from the nearest supported day when the date lies outside them, and return a supported day. A set of only a time keeps the day.",
 			"note": "The adapters of spartan have it. The calendar does not go before the month of first or after the month of last, also when startMonth or endMonth lies outside. It closes the other days of these two months, and a date picker refuses to take them as text. The year select lists yearsBefore and yearsAfter around today, as on every calendar, but no year that the adapter does not support; startMonth and endMonth replace these two settings, each on its side."
+		},
+		{
+			"id": "calendar-multiple-starts-with-list",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "date() of an untouched calendar of several dates is undefined",
+			"to": "value() is []",
+			"by": "agent",
+			"note": "A [value] and a value that a form or ngModel writes stay as they are, null included.",
+			"step": "Where code asks whether no date is picked, test for an empty list as well as null."
 		}
 	]
 }

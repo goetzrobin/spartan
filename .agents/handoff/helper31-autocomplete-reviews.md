@@ -1,12 +1,14 @@
 # Reviews of the autocomplete branch
 
+Paths: an absolute checkout prefix was removed from the review texts; nothing else was edited.
+
 The explicit-state reviews of `claude/helper31-autocomplete`, word for word. Each came from a fresh agent that saw only the diff from `4563d276`.
 
 ## Review 1, on `963358ed`
 
 explicit-state: changes needed
 
-Reviewed 4563d276..963358ed by reading only. No tests and no `pnpm ratchet` were run. Paths are relative to `/home/user/spartan/libs/brain/autocomplete-next/src/lib/` unless a full repo path is given.
+Reviewed 4563d276..963358ed by reading only. No tests and no `pnpm ratchet` were run. Paths are relative to `libs/brain/autocomplete-next/src/lib/` unless a full repo path is given.
 
 **Findings**
 
@@ -249,7 +251,7 @@ Reviewed 4563d276..f81dc948 by reading only. I ran no tests, no ratchet and no b
 
 explicit-state: changes needed
 
-I reviewed by reading only: `git diff 4563d276 a158158c` on the given paths, plus the full non-test sources of `libs/brain/autocomplete-next`. I ran no tests and no ratchet. "Confirmed by reading" means I traced the path through the code but did not reproduce it. Paths without a prefix are under `/home/user/spartan/libs/brain/autocomplete-next/src/lib/`.
+I reviewed by reading only: `git diff 4563d276 a158158c` on the given paths, plus the full non-test sources of `libs/brain/autocomplete-next`. I ran no tests and no ratchet. "Confirmed by reading" means I traced the path through the code but did not reproduce it. Paths without a prefix are under `libs/brain/autocomplete-next/src/lib/`.
 
 ## Findings
 
@@ -321,7 +323,7 @@ I reviewed by reading only: `git diff 4563d276 a158158c` on the given paths, plu
 - If the delegated path ever returns a state other than `open`, `backInline` silently drops both the new state and its commands. `model/brn-autocomplete-inline-delegation.spec.ts` shows this does not happen for the tabled pairs.
 - **Explicit form:** a narrower return type for the delegated path, so the branch cannot exist.
 
-**9. note: `/home/user/spartan/libs/brain/autocomplete/parity/autocomplete-traces.md:160` (test evidence)**
+**9. note: `libs/brain/autocomplete/parity/autocomplete-traces.md:160` (test evidence)**
 
 - `ac-41` says it "fails when the input never reports its focus, so the inline state stays `outside`". The model has no `outside` state and no focus event, so the recorded failure cannot be produced. Correct the text, or make it true by fixing finding 3.
 
@@ -411,7 +413,7 @@ All paths are under `libs/brain/autocomplete-next/src/lib/` unless stated.
 
 explicit-state: changes needed
 
-I reviewed `git diff 4563d276 a36dd93d` by reading only; I ran no tests and no ratchet. Paths are relative to `/home/user/spartan/libs/brain/autocomplete-next/src/lib/` unless stated.
+I reviewed `git diff 4563d276 a36dd93d` by reading only; I ran no tests and no ratchet. Paths are relative to `libs/brain/autocomplete-next/src/lib/` unless stated.
 
 ## Findings
 
@@ -711,4 +713,566 @@ Model files are in `libs/brain/autocomplete-next/src/lib/model/`, directives one
 5. **Undecided pairs:** none found. No new state kind, event type, `default:` or optional state field. The three changed table cells are right.
 6. **Coordination outside a model:** none found.
 7. **Ratchet:** none found. `tools/ratchet` is unchanged in this range, and I saw no new `eslint-disable`. I did not run the ratchet.
+```
+
+## The `id` of the root, first version (rename in the popover), at `6a257a713`
+
+Findings 1 to 4 are fixed by the second version. 5 to 7 are gone with the rename or covered by tests.
+
+```text
+explicit-state: changes needed
+
+Everything below is traced from source; nothing was run (read-only). Paths are under `libs/brain` unless noted.
+
+**1. Blocker (item 1): changing the root id while the popup is open from the trigger detaches the popup. New on this branch.**
+- Steps: `[id]="id()"` root with an input and a trigger, neither with its own id. Click the trigger, then change `id`.
+- `autocomplete-next/src/lib/brn-autocomplete.ts:193` renames both cells in one tick. `popover-next/src/lib/brn-popover-handle.ts:147-161` counts two changes and sends `trigger-recycled, kept: false` instead of `trigger-renamed`.
+- The owner becomes `programOwner(null, null, oldId)` (`model/brn-popover-rename.ts`, `brnRecycleTrigger`). The old id resolves to no element, so the positioner gets `data-anchor-hidden` (`brn-popover-positioning.ts:126-132`). Helm makes that `invisible` (`libs/helm/autocomplete-next/src/lib/hlm-autocomplete-content.ts:11`).
+- Main keeps the old ids, so its popup stays.
+- Hidden state: "one owner renamed its parts" versus "a list reused its elements", guessed from a count per microtask.
+
+**2. Blocker (item 1): after an id change, a popup opened by typing can anchor to the clear button. New on this branch.**
+- Steps: input, trigger, clear, in that order. Change the root id, then type.
+- `_rename` deletes and re-adds the map entry (`brn-popover-handle.ts:125-129`). `BrnAutocompleteClear` is never renamed (`brn-autocomplete-parts.ts:65`). The order becomes clear, input, trigger.
+- Typing opens with `trigger: null`, which anchors to the first map entry (`brn-popover-registry.ts:117-122`).
+- With `openOnInputClick` and an empty value, that clear button is `hidden`.
+- Similar case: a trigger with its own id also moves ahead of the input.
+
+Explicit form for 1 and 2, either:
+- Register each cell under a stable id and bind the host `[id]` to `_ownId`. No rename, content query or `renamed()` is then needed, and 3 and 5 go away too. Cost: `triggerId` in the open-change details would no longer be the DOM id.
+- Engine change needed: renames keep map order, and a root rename is its own event.
+
+**3. Should fix: the change does not reach helm.**
+- Steps: `<div hlmAutocomplete [id]="id()">`, change `id`.
+- `libs/helm/autocomplete-next/src/lib/hlm-autocomplete.ts:10-24` does not list `'id'`, so only `BrnFormControl.id` is set. `BrnAutocomplete` gets no `changes.id`, and input and trigger keep the old id.
+- Main has the same symptom. `hlm-select.ts` lists `'id'` and has a spec for the change; autocomplete needs both.
+- The plain-id half does work in helm.
+
+**4. Should fix: with the input inside the popup, the root id is on no element.**
+- The input gets `<id>-input`, the trigger `<id>-trigger`, and the root now has none.
+- Base UI gives the root id to the trigger there (`ComboboxTrigger.tsx:90`), as `combobox-next/src/lib/brn-combobox-trigger.ts:75` does.
+- Main has the wrong trigger id too, but a plain id was still on the root. The handoff line "the input alone has it" is untrue here.
+
+**5. Note: an input or trigger inside a child component's own template is not renamed.** `contentChildren` does not see it. Main has the same symptom, and so does select.
+
+**6. Note: test gaps.**
+- By trace, all three tests fail on main.
+- Removing the trigger's own `ngOnChanges` (`brn-autocomplete-trigger.ts:68`) would fail none of the new tests.
+- Not covered: a change while open, a clear button, an input in the popup, helm.
+
+**7. Note: `renamed()` is public on two exported directives.** Select and combobox do the same. It is a parent-to-child command; the stable-id form removes it.
+
+**Checked, no problem found**
+- Order: Angular sets both `id` inputs of the root before its hooks run, so `renamed()` reads the new id. A child id changing in the same pass settles in the child's own `ngOnChanges`.
+- First change: skipped; `ngOnInit` registers the current id.
+- Nested autocompletes: the outer query matches them, but each part recomputes its own id, so it is a no-op.
+- Portalled inputs: created from the declared template, so the query finds them.
+- Inputs added later register the current id; removed ones unregister.
+- ARIA: list and active-descendant ids do not derive from the root id.
+- Server and hydration: the constant `null` binding removes the attribute on the server too.
+
+**Checklist**
+1. Stored state outside the model: findings 1 and 2 (map order and a microtask count in existing engine code, newly reached). No new mutable fields.
+2. Re-derived modes: none found in the diff.
+3. Untrue events: `trigger-recycled` for a plain rename (finding 1), sent by the engine.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new kinds or events.
+6. Coordination outside a model: `brn-autocomplete.ts:193` loops over its parts (findings 1 and 7).
+7. Ratchet: no baseline, allowlist or disable in the diff. `pnpm ratchet` was not run.
+```
+
+## The `id` of the root, second version, at `a3969cf5f`
+
+Findings 1 and 3 are fixed after it. Of 2, the click tests are there; typing with the trigger first is open, on main too.
+4 and 5 are in the handoff as known limits.
+
+```text
+explicit-state: changes needed
+
+Everything below is traced from the code. Nothing was run and no file was changed.
+
+**1. Blocker: a trigger placed before a page input stops working.** Items 1 and 6. `libs/brain/autocomplete-next/src/lib/brn-autocomplete-trigger.ts:58-64`
+- **Steps:** render `<div brnAutocomplete><button brnAutocompleteTrigger>…</button><input brnAutocompleteInput /> …popup…</div>`, with or without an `id`, then click the button.
+- **Cause:**
+  - The model starts with `inputPlacement: 'in-popup'` (`model/brn-autocomplete-steps.ts:62`).
+  - The trigger's `ngOnInit` runs before the input's, so it registers the key `controlId`.
+  - The input then sends `beside-trigger` and registers the same `controlId` (`brn-autocomplete-input.ts:124-125`).
+  - `registerTrigger` does `Map.set`, so the input overwrites the trigger (`popover-next/src/lib/brn-popover-handle.ts:106-107`).
+- **Effect:**
+  - The trigger's click sends the shared key, whose press setting is now the input's `'ignored'`. `pressWhileClosed` leaves the popover closed, and only `focus-input` runs.
+  - The button is also missing from `triggerElements()` and `triggerAt()`, which outside-press and hover checks read.
+- **Same collision:** a page input that mounts later (`@if`), or replaces a popup input, after the trigger has registered.
+- **Page ids:** these correct themselves, so an id-only test would not catch this.
+- **On main:** no. There the key is always `<controlId>-trigger`. Combobox has the same initial placement, but its `rename-triggers` command moves the trigger's key before the input registers.
+- **Hidden state:** "which placement the model had when the trigger initialised", frozen into the key.
+- **Explicit form:** make the key independent of placement, `toBrnTriggerId(this.id() ?? `${controlId}-trigger`)`, and leave `triggerId` computed for the page only. No engine change is needed.
+
+**2. Should fix: the tests miss finding 1.** `brn-autocomplete-root-id.spec.ts:16-50`
+- Every page-input host puts the input first. The only trigger-first host has its input in the popup.
+- Add trigger-first with a page input: click opens at the trigger, a second click closes, and typing anchors to the input. Add an input that mounts late.
+- The static-id, changed-id, own-id and in-popup tests should fail on main. The two anchor tests ("stays open…", "opens at the input…") should pass on main, because they guard against the abandoned rename.
+
+**3. Should fix: one handoff sentence is false for this code.** `.agents/handoff/helper31-autocomplete.md`, "The `id` of the root"
+- It says `triggerId` differs from the page id "for the trigger when the input is inside the popup". At init both are `controlId`, so they match.
+- They differ in the opposite case, a trigger before a page input (finding 1). The fix above makes the sentence true.
+- The other claims about current behaviour match the code. I did not verify the history of the rename attempt.
+
+**4. Note: the root id can end up on no element, or on two.** `brn-autocomplete-trigger.ts:58-61`
+- **None:** remove a page input. `input-removed` leaves the placement at `beside-trigger`, so the trigger stays `<id>-trigger` and `<label for>` reaches nothing.
+- **Two:** use a page input and a popup input together. When the popup one registers, the trigger takes the root id the page input still has. Base UI's id rules give the same duplicate.
+- **On main:** the "none" case exists for a bound id. The "two" case is new.
+
+**5. Note: a field label does not name the trigger.** `brn-autocomplete-trigger.ts:23-37`
+- With the input in the popup, the trigger has no `aria-labelledby`. Base UI sets it (`ComboboxTrigger.tsx:167`).
+- `labelTarget: false` also means `brnFieldLabel` renders no `for`. A native `<label for="rootId">` does reach the trigger.
+- Main has this too.
+
+**Checked, no problem found**
+- **Key read as a DOM id, or the reverse:** none. The autocomplete popup sets no `aria-labelledby`. Anchor and focus return look elements up by key.
+- **First render and server:** by trace, host ids settle after the input registers, and `[attr.id]: null` removes a static root id. No spec covers root ids on the server or at hydration.
+
+**Checklist**
+1. Stored state outside the model: finding 1 (key frozen from init order); no new mutable fields.
+2. Re-derived modes: none found.
+3. Untrue events: none found in the diff; under finding 1 a `trigger-press` carries a key that now belongs to the input.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state kinds or events.
+6. Coordination outside a model: finding 1 (init order decides who owns the key).
+7. Ratchet: none found; no changes under `tools/`, no new disables. I did not run the ratchet report.
+```
+
+## The `id` of the root, third review, at `aa3778d4e`
+
+No source changed after it. 1 to 3 and 5 are in the handoff as known limits or open; the assertion of 4 is stricter now.
+
+```text
+explicit-state: changes needed
+
+Everything is traced from source; nothing was run. The ordinary layouts (input first, trigger first, late input, input in popup) register distinct keys. No blocker found. `L` = `libs/brain/autocomplete-next/src/lib`.
+
+**1. Should fix (item 1): keys can still collide while the ids in the page are unique.** `L/brn-autocomplete-trigger.ts:64`, `L/brn-autocomplete-input.ts:125`
+- **Steps:** root `id="city"`, a trigger without an id, and an input in the popup with `id="city-trigger"`. The page ids are `city` and `city-trigger`, but both keys are `city-trigger`.
+- **Effect:** click the trigger. The mounting input overwrites its entry (`libs/brain/popover-next/src/lib/brn-popover-handle.ts:104`), so:
+  - the popup anchors to its own input;
+  - a second click is `'ignored'`;
+  - unmounting the input deletes the key, so later clicks do nothing.
+- **Same class:** keys are frozen but ids move. Change the input's id from `a` to `b`, then mount a trigger with `id="a"`.
+- **On main:** the same keys collide, but there the page ids are duplicated too. The silent form is new. Unlikely in practice.
+- **Hidden state:** "which id this part had at init", sharing one namespace with user ids.
+- **Explicit form:** a generated key per part (`BrnIds`), never a user id.
+
+**2. Should fix: with the trigger before a page input, typing opens the popup at the trigger.** `L/brn-autocomplete-input.ts:179`
+- **Steps:** `TriggerFirstHost`, type `a` without having opened it before.
+- **Cause:** the open carries `trigger: null`, which resolves to the first registered part (`libs/brain/popover-next/src/lib/brn-popover-registry.ts:117-122`). Base UI uses the input group or input (`ComboboxPositioner.tsx`).
+- **On main:** yes. Combobox passes an explicit anchor; autocomplete does not.
+- **Handoff:** `helper31-autocomplete-reviews.md:784` says findings 1 to 3 are fixed. Finding 2 also asked for "typing anchors to the input" here (`:809`). That test is missing, and it would fail.
+
+**3. Note: two triggers without their own id share one key.** `L/brn-autocomplete-trigger.ts:64`
+- The second overwrites the first, so clicking the first opens at the second.
+- Main has this, with a duplicate `<id>-trigger`. With the input in the popup, both triggers now carry the root id. Not in the known limits.
+
+**4. Note: one weak assertion.** `L/brn-autocomplete-root-id.spec.ts:88`
+- The tolerance is the anchor's full width. By my estimate the trigger's centre is about 100px from the input's and the input is about 150px wide. "Opens at the input…" would then also pass at the trigger. It does catch the clear button.
+
+**5. Note: root ids have no server or hydration spec.** `L/brn-autocomplete.server.spec.ts` uses only an input id. By trace, `[attr.id]: null` removes the static id on the server and client.
+
+**Would the tests fail without the change?**
+- **Fail on main:** plain id, changed id, own input id, own trigger id, in-popup, both trigger-first id tests, helm.
+- **Pass on main:** "stays open…", "opens at the input…" and both trigger-first click tests. They guard against the two rejected designs, as the handoff says.
+
+**Handoff section:** its statements about current behaviour match the code and Base UI (`ComboboxTrigger.tsx:90`, `:167`). The known limits are accurate but omit findings 1 to 3. I did not verify the history of the rename attempt.
+
+**No problem found:** focus return and outside press with distinct keys; id changes while open; `<label for>`; helm forwarding. No autocomplete input or API method takes a trigger key.
+
+**Checklist**
+1. Stored state outside the model: finding 1; no new mutable fields.
+2. Re-derived modes: none found.
+3. Untrue events: none found in the diff; under findings 1 and 3 a `trigger-press` carries another part's key.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new kinds or events.
+6. Coordination outside a model: finding 2, registration order picks the anchor (already on main).
+7. Ratchet: none found; `tools/` is unchanged and there are no new disables. The ratchet was not run.
+```
+
+## The focus ring and the red box, at `d06901458`
+
+Fixed after it: findings 1, 3 (except the three `data-` attributes) and 5, and of 4 all but the group inside the popup.
+2, 6 and 7 are in the handoff. The review of the fixes is the next section.
+
+```text
+explicit-state: changes needed
+
+Everything below is traced from code; nothing was run. Reviewed through d06901458, which landed during the review and contains part 2.
+
+**1. should fix: a nested autocomplete loses its invalid state (items 2, 6).**
+- `libs/brain/autocomplete-next/src/lib/brn-autocomplete-input.ts:91,101`; missing provider at `brn-autocomplete.ts:118`.
+- Steps: put autocomplete B, with its input outside any popup of its own, inside the popup of A. B is required and touched.
+- B's input finds A's `BRN_AUTOCOMPLETE_IN_POPUP`, so it gets no `aria-invalid`, `data-invalid` or mark. They go to B's trigger; without a trigger, nothing is announced.
+- Main has the wrong placement, but still announced the error.
+- Hidden state: "which root the popup belongs to". Fix as combobox does (`provide: BRN_COMBOBOX_IN_POPUP, useValue: null` on its root), and add a test.
+
+**2. should fix: double red border.**
+- `brn-autocomplete-trigger.ts:37,66`.
+- Steps: `hlmAutocompleteInputGroup` > `button[hlmAutocompleteTrigger][hlmInputGroupButton]`, input in the popup, control invalid.
+- The mark matches both `.spartan-input-group:has(...)` and `.spartan-button`, so box and button both turn red, in all six styles. A trigger without button classes gives one border.
+- New: main draws no red.
+
+**3. should fix: the accessibility move is half done.**
+- `brn-autocomplete-input.ts:54,66`; the trigger has no `aria-describedby`.
+- With the input in the popup, the trigger announces "invalid" without the error text. The popup input has the description but no invalid state.
+- Base UI's `getValidationProps` puts both on the trigger and neither on the popup input.
+- The popup input also keeps `data-valid`, `data-touched` and `data-dirty`, which Base UI resets.
+- Main has the misplaced description; the split is new.
+
+**4. should fix: test gaps** in `brn-autocomplete-invalid.spec.ts`.
+- `:71` "has no mark again" also passes on main: it never asserts the mark was there first.
+- `:90` checks the trigger only after opening. Assert before the first open too (it should pass: the initial placement is `in-popup`).
+- `aria-invalid` set by the app on the trigger is untested, in brain and helm.
+- No test covers a group inside the popup.
+
+The other new "invalid" tests and the Playwright test would fail without their change. Both `hlm-autocomplete-input.spec.ts` tests pass on main; they guard against regressions.
+
+**5. should fix: handoff sentences** in `.agents/handoff/helper31-autocomplete.md`.
+- `:209` "disabled look of the box from that slot" is true only in nova. Lyra uses `has-disabled`; luma, maia, mira and vega have no disabled box look.
+- `:218` "one element per box" is true, but does not prevent finding 2.
+- `:220` "Same as combobox (pull request 231)": not verifiable; no local combobox ref has the mark.
+
+**6. note: focus.**
+- A group in an autocomplete popup has its ring clipped (`overflow-hidden`, `p-0`); the border colour still shows.
+- Inside a `combobox-content` popup, the theme removes the group's ring and the input now has no outline, so focus may be invisible. Main showed the browser outline.
+
+**7. note: app-set `aria-invalid`** does not turn the box red, as in 1.x and select-next; date-picker-next's input does.
+
+**Checked, no problem found**
+- Grouped classes and slot equal 1.x.
+- No test or consumer found that breaks on the slot change; `hlm-autocomplete-field.spec.ts:58` uses an ungrouped input.
+- Late-mounting input, and trigger before input: placement is a signal, so marks follow. Server render: no issue seen, hydration not run.
+
+**Checklist**
+1. Stored state outside the model: none found.
+2. Re-derived modes: finding 1 (input reads DI, trigger reads the model).
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state or event.
+6. Coordination outside a model: finding 1.
+7. Ratchet: no `tools/` change in the diff; report not run.
+```
+
+## The fixes of that review, at `5d80794f0`
+
+Findings 1 and 2 are fixed after it, 1 for the input too. 3 and 4 are in the handoff as known limits. The last fix has had
+no fresh review.
+
+```text
+explicit-state: changes needed
+
+Commit 5d80794f0. Everything is traced from code; nothing was run.
+
+**1. should fix: the trigger deletes the app's own `aria-describedby`** (outside the checklist).
+- `libs/brain/autocomplete-next/src/lib/brn-autocomplete-trigger.ts:32`
+- Steps: `<button brnAutocompleteTrigger aria-describedby="hint">`, with the input beside it, or in the popup without a field. The binding is null, so Angular removes the attribute. With a field, the field's ids replace it.
+- New: main's trigger has no such binding. Main's input already has this defect.
+- Fix: an `aria-describedby` input merged with `brnMergeDescribedBy`, as in `brn-select-trigger.ts:119`; expose it in `hlm-autocomplete-parts.ts`; add a test. Base UI merges too.
+
+**2. should fix: handoff sentences.**
+- `helm31-autocomplete-reviews.md:718` (`.agents/handoff/helper31-autocomplete-reviews.md`) says finding 5 is fixed. "Same as combobox (pull request 231)" is unchanged at `.agents/handoff/helper31-autocomplete.md:220`.
+- It also says only the group test is missing from finding 4. App-set `aria-invalid` on the helm trigger is still untested.
+- `helper31-autocomplete.md`, last known limit: Base UI also resets `data-filled` and `data-focused`.
+
+**3. note: the trigger lacks the field label.** With the input in the popup, it has no `aria-labelledby` or `aria-required`; Base UI sets both. Main too; not in the known limits.
+
+**4. note: popup input without a trigger** (controlled `open`): the description is now on no element. Main had it on the input. Base UI behaves the same.
+
+**No problem found**
+- Own popup input: the popup's `true` is nearer than the root's `null`, also through portals and helm host directives.
+- Nested, input beside: it now takes the control id and form name (the hidden input gives up the name), clearing the text closes its popup, and focus is not sent to a trigger. All correct. Escape and Tab do not read the token.
+- With a trigger and a registered input, the description is on exactly one.
+- Tests: the nested and description tests fail without the change. The trigger override test and the two added assertions pass without it; they fill gaps.
+
+**Checklist**
+1. Stored state: none found.
+2. Re-derived modes: none found; token and model now agree.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found.
+6. Coordination: none found.
+7. Ratchet: no `tools/` change; report not run.
+```
+
+## The whole ring branch after the merge, at `f2e08b3c5`
+
+Fixed: 1 and 2, each with a red test first. 3 is about a commit message and is left.
+
+```text
+explicit-state: changes needed
+
+There is no blocker and no stored state outside the model. I found one real accessibility error, in c232f9048, and one place where the look and the announcement disagree. I only read code and ran no tests or ratchet.
+
+## Findings
+
+**1. should fix: `libs/brain/autocomplete-next/src/lib/brn-autocomplete-trigger.ts:76-78` (with 69-71), checklist item 2**
+
+A read-only trigger is never announced as invalid.
+- **Hidden state:** "is this part disabled, or only read-only". The trigger's `_disabled` includes `control.readonly()`, because it also drives the native `disabled` attribute. c232f9048 reuses it to suppress `aria-invalid`.
+- **Steps:**
+  1. Put the trigger in the page and the input inside the popup.
+  2. Set `readOnly` and bind a required, empty `FormControl`.
+  3. The app calls `markAllAsTouched()`.
+- **Wrong result:** the trigger has `data-invalid` and `data-matches-spartan-invalid="true"`, but no `aria-invalid`. It is the only visible control. With the input beside the trigger, the input announces and the trigger does not.
+- **Upstream:** `ComboboxTrigger.tsx` passes `fieldDisabled || comboboxDisabled || disabledProp` to `getValidationProps`, without `readOnly`. So Base UI announces it.
+- **origin/main:** also has no `aria-invalid` on the trigger, in any state. 7b7729c64 did announce this case, so c232f9048 regressed it within the branch.
+- **Fix:** suppress only on `this.disabled() || this._store.control.disabled()`, as the input does. Keep the read-only term for the native attribute. Add a read-only case to `brn-autocomplete-invalid.spec.ts`; only disabled is tested now.
+
+**2. should fix, or record as a decision: `brn-autocomplete-input.ts:113-114`, `brn-autocomplete-trigger.ts:75-78`**
+
+The red box follows the form only, not what is announced. The theme reads `data-matches-spartan-invalid`, which comes from `_marked()`. shadcn's box follows `aria-invalid`.
+- **(a) Announced, but not red:** the app writes `<input hlmAutocompleteInput aria-invalid="true">` in a group, with no form error. Screen readers hear invalid and the box stays neutral. `brn-autocomplete-invalid.spec.ts:161` and `:185` pin this. `date-picker-next` does the opposite (`_shownInvalid = _wrong() || ariaInvalid() === true`).
+- **(b) Red, but not announced:** the control is invalid and touched, and the app sets `disabled` on the input part only. c232f9048 removes `aria-invalid`, but the box stays red.
+- **origin/main:** never shows a red box. In (a) it announces the same. In (b) it still announces `aria-invalid`.
+- **Fix:** derive the mark from one named "shown invalid" value: the form error on an enabled part, or `aria-invalid` true. Keep the "one element marks the box" rule. If an explicit `false` should leave the form's red box, as the spec and the date picker have it, keep that as a stated exception. `field-next` and `select-next` also mark from the form alone, so the owner may prefer one rule for all.
+
+**3. note: c232f9048 commit message**
+
+It says "the same as combobox". In this checkout neither `brn-combobox-trigger.ts` nor `brn-combobox-input.ts` binds `aria-invalid`, and the combobox trigger has no `aria-describedby`. Correct the claim if it is repeated in the pull request text.
+
+## Traced and sound
+
+- **Merge 3e119a880:** nothing is lost or doubled.
+  - Against main, the two files differ only by the branch's field-state changes.
+  - Against the branch, they differ only by main's id change: `_ownId` is gone, `inputId` and `triggerId` are computed directly, and the trigger keeps its separate registration key.
+  - The later merge f2e08b3c5 does not touch autocomplete.
+- **Root `id` with field state:** `triggerId`, `_marked` and the trigger's role all read `inputInsidePopup()`. With the input in the popup, the trigger gets the root id, description and mark, and the input gets `-input` and none of them. With the input beside the trigger, the input gets the root id and the mark.
+- **Before the first open:** the model starts at `in-popup`, so a closed popup's trigger is already marked.
+- **Nested autocomplete:** the `null` provider on the root makes an input inside another autocomplete's popup `beside-trigger`. It then gets its own root id and mark.
+- **7b7729c64:** the app's `aria-describedby` ids come first, then the field's, without duplicates; an empty result removes the attribute. Both helm parts forward the inputs. Leaving the in-popup input without the field description matches Base UI.
+- **Beside trigger:** its description and `data-invalid` match Base UI.
+- **Focus ring:** `input-group-control` matches the theme's focus selector. The input's own border and ring are zeroed in all six styles. The nearest box wins, so a popup inside a group is not treated as grouped.
+
+## Checklist
+
+1. Stored state outside the model: none found. The new class members are readonly inputs, computeds and constants.
+2. Re-derived modes: finding 1 (`brn-autocomplete-trigger.ts:69-78`); finding 2 is related.
+3. Untrue events: none found; no event was added or changed.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state kind or event type.
+6. Coordination outside a model: none found. Placement and box are fixed by injection.
+7. Ratchet: none found. `tools/ratchet/a11y-baseline.json:42` adds the new story at 0. No number rose, and there is no new disable or allowlist entry. Not run.
+```
+
+## The whole ring branch again, at `f1499033a`
+
+1 is fixed the other way round, with a red test first: the input keeps the mark of the invalid control when it is disabled.
+Its variant, 2 and 3 are known limits in the handoff.
+
+```text
+explicit-state: changes needed
+
+One small behaviour gap from 895201578, plus two notes. I read the code only and ran nothing.
+
+**1. Should fix: a trigger beside a disabled input is announced as invalid, but nothing is red**
+- **Where:** `libs/brain/autocomplete-next/src/lib/brn-autocomplete-trigger.ts:76-78` with `brn-autocomplete-input.ts:114,116` (item 2)
+- **Steps:**
+  1. Put `<input hlmAutocompleteInput [disabled]="true">` and an enabled `<button hlmAutocompleteTrigger>` in one input group. The control is required and empty, and the root is not disabled.
+  2. Call `control.markAsTouched()`.
+- **Wrong result:** the trigger has `aria-invalid="true"`, but neither part has `data-matches-spartan-invalid`, so the box is not red.
+  - The input drops its mark because it is disabled.
+  - The trigger only takes the mark over when the input is in the popup.
+- **Variant:** an `@if` removes the input beside the trigger. `input-removed` leaves `inputPlacement` at `beside-trigger`, so the trigger stays announced and unmarked.
+- **origin/main:** no. Its trigger has no `aria-invalid`, and nothing there is marked. Before 895201578 the disabled input kept its mark, so the first case is new in that commit; the variant is older in this branch.
+- **Upstream:** Base UI announces this trigger too. shadcn's group rule matches any `[data-slot][aria-invalid=true]`, so its box would be red.
+- **Hidden state:** "which part carries the one red mark". Each directive works it out alone, and the trigger cannot see that the input has given it up.
+- **Fix:** derive the carrier once from the model: `input` when a usable input is beside the trigger, otherwise `trigger`. The model then has to hold the input's own disabled state and its removal. Today `disabled-changed` only moves focus and is also sent for the control, so use a separate, true event with its table column.
+- **Test:** the existing test at `brn-autocomplete-invalid.spec.ts:227` disables both parts at once, so it misses this. Add input-only disabled.
+
+**2. Note: an input without a group is announced and marked, but not red**
+- **Where:** `libs/helm/autocomplete-next/src/lib/hlm-autocomplete-input.ts:41`
+- **Steps:** use `<input hlmAutocompleteInput aria-invalid="true">` without an input group.
+- **Wrong result:** the mark is set, but the only class is `w-auto`, and I found no theme rule that styles the mark there. A bare `hlmAutocompleteTrigger` has no classes either.
+- **origin/main:** not red there either.
+- **Fix:** the handoff notes the browser outline for this layout, but not the missing red. Add it to the known limits, or give the ungrouped input `spartan-input`.
+
+**3. Note: an input group inside the popup has its focus ring clipped**
+- **Where:** `libs/helm/autocomplete-next/src/lib/hlm-autocomplete-content.ts:21`
+- **Steps:** put `hlmAutocompleteInputGroup` with the input inside `hlmAutocompleteContent`, then focus the input.
+- **Wrong result:** the popup has `overflow-hidden` and `p-0`, so most of the ring is cut off and the border colour carries the focus.
+- **origin/main:** no ring there, because the input's slot did not match the group's rule. The handoff already lists this as a known limit.
+- **Fix:** in the theme, add a margin or remove the ring, as `.spartan-combobox-content` does.
+
+**Traced and found sound**
+- **App override:** `aria-invalid="true"` marks either part, also when disabled. `"false"` removes the announcement and keeps the form's red box. An empty value falls back to the form.
+- **Disabled and read-only:** a disabled part is neither announced nor marked. A read-only trigger is announced, as in `ComboboxTrigger.tsx` and `getValidationProps`.
+- **Input in the popup:** the trigger carries the state before the first open, because the initial placement is `in-popup`, and `input-removed` does not change it. The input takes neither the field's error nor its description, as in `ComboboxInput.tsx`.
+- **Nesting:** resetting `BRN_AUTOCOMPLETE_IN_POPUP` on the root gives a nested autocomplete its own placement. The nearest helm box decides the focus look.
+- **`aria-describedby`:** the app's ids stay first, the field's are added, and duplicates are removed.
+- **Theme:** the renamed slot matches the group's focus rule. In all six styles `spartan-input-group-input` comes after `spartan-input`, so the inner border and ring stay off. The input classes match `hlm-input`.
+
+I finished my findings before searching the review file. That search showed a few lines of earlier reviews and changed no finding.
+
+**Checklist**
+1. Stored state outside the model: none found. The new fields are readonly inputs, computeds or injected constants.
+2. Re-derived modes: finding 1, `brn-autocomplete-trigger.ts:76-78`.
+3. Untrue events: none found; the diff adds no event.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state kind or event type.
+6. Coordination outside a model: finding 1; the choice of the marked part is split over two directives.
+7. Ratchet: none found. `tools/ratchet/a11y-baseline.json:42` adds the new story at 0. No number went up, and no allowlist or lint disable was added.
+```
+
+## The last commit of the ring branch, at `da6a7b190`
+
+1 is a known limit in the handoff, 2 has a test now.
+
+```text
+explicit-state: pass
+
+The commit does what it says. I found no blocker, only two notes outside the checklist. I read the code and ran nothing.
+
+**1. Note: `aria-invalid="true"` from the app on a trigger beside the input adds a second mark**
+- **Where:** `libs/brain/autocomplete-next/src/lib/brn-autocomplete-trigger.ts:75-77`
+- **Steps:** put an input and a trigger with button classes in one input group. Touch the invalid control, and set `aria-invalid="true"` on the trigger.
+- **Wrong result:** input and trigger both have `data-matches-spartan-invalid`, against "one element per box". By the theme rules, the group and the button both get a red border. The known limit covers only an input in the popup.
+- **origin/main:** no, its trigger has no mark. Older in this branch than this commit.
+- **Fix:** record it as a known limit. Dropping the mark there would leave an app-invalid trigger beside a valid input announced but not red.
+
+**2. Note: a read-only input has no test in the invalid spec**
+- **Where:** `libs/brain/autocomplete-next/src/lib/brn-autocomplete-invalid.spec.ts:260`
+- **Steps:** make `_invalid` in `brn-autocomplete-input.ts:114` also exclude read-only.
+- **Wrong result:** no test in this spec would fail; only the trigger is covered. The code is correct today.
+- **origin/main:** it announces a read-only input too, and does not have this spec.
+- **Fix:** add `[readOnly]` to `BesideHost` and expect `INVALID` on the input.
+
+**Traced and sound**
+- **Input alone disabled:** the box stays red and the trigger is still announced.
+- **Trigger disabled, input in the popup:** marked, not announced.
+- **Whole control disabled:** neither, because `brnFieldInvalidShown` (`libs/brain/field-next/src/lib/model/brn-field-views.ts:167`) is false.
+- **App override:** `"false"` removes only the announcement; `"true"` also announces a disabled part, as the handoff says.
+- **Base UI:** `getValidationProps` also drops `aria-invalid` per disabled part and ignores read-only.
+
+I searched the earlier reviews only after reaching these findings.
+
+**Checklist**
+1. Stored state outside the model: none found; only readonly computeds changed (input `:114-115`, trigger `:74-77`).
+2. Re-derived modes: none found; the commit removes `_shownWrong` from both files.
+3. Untrue events: none found; no send changed.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state kind or event type.
+6. Coordination outside a model: none found; placement comes from the store.
+7. Ratchet: none found. The commit touches no `tools/` file. The branch only adds a new story at 0 (`tools/ratchet/a11y-baseline.json:42`). The two changed test expectations follow the new rule.
+```
+
+## The popup on the input group, at `3f837439a`
+
+All six are done, 1 with a red test first. Of 5, the role type is exported and the name stays, as agreed with its owner.
+Of 6, `inline` has no new test: a suspended popover is not positioned.
+
+```text
+explicit-state: changes needed
+
+I read the code and ran nothing. I found no blocker and no wrong anchor.
+
+**1. should fix: a press on the group closes the popup** (no checklist item, behaviour)
+- Where: `libs/brain/autocomplete-next/src/lib/brn-autocomplete-parts.ts:131`
+- Steps: type "o" so the popup opens, then press the search icon, the addon's padding or the group's padding.
+- Wrong result: this counts as an outside press and the popup closes. `insideElements` (`libs/brain/popover-next/src/lib/brn-popover.ts:174`) holds only the input, trigger and clear button.
+- References: Base UI excludes `inputGroupElement` (`AriaCombobox.tsx:1419`), combobox registers its group (`brn-combobox-input-area.ts:31`), and 1.x ignores presses in its origin (`brn-overlay-ref.ts`, `_isWithinOrigin`).
+- Base: has it too. It matters more now, because the group is the anchor and the migration tells apps to put addons there.
+- Fix: also call `onDestroy(this._popover.parts.registerInside(this.element))`, and test a press on the padding and on an addon.
+
+**2. should fix: 1.x anchor names have no migration row**
+- Where: `libs/cli/src/generators/healthcheck/migrations/autocomplete-1x.json`
+- Steps: an app has `brnAutocompleteAnchor` on its own box and `w-(--brn-autocomplete-width)` on the popup, and follows the migration.
+- Wrong result: no row covers either name. The import fails, and the width variable is never set. Combobox has rows for both.
+- Base: has it too.
+- Fix: add `BrnAutocompleteAnchor` → `brnAutocompleteInputGroup`, and `--brn-autocomplete-width` → `--anchor-width`.
+
+**3. note: the clear button snippet is incomplete**
+- Where: `autocomplete-1x.json:106`, `migrating-to-2.data.ts:381`
+- Wrong result: the snippet stops at the opening `<button …>`. Copied as written, it gives an empty button; 1.x drew `lucideX`. The text also omits that `showSearch` was on by default, so an app that never set it did show the icon.
+- Base: the old text did not mention the icon or the default either.
+- Fix: write the full markup with the icon, and name the default.
+
+**4. note: the placement rule is written twice** (item 2)
+- Where: `libs/brain/autocomplete-next/src/lib/brn-autocomplete.ts:207`
+- Hidden state: "which part is the anchor". The directive returns early for an input in the popup, then passes a fixed `'beside-trigger'`. `brnComboboxAnchorOf` already decides by placement.
+- Result: correct today. New in this diff.
+- Fix: pass the real placement, as `brn-combobox.ts:276` does.
+
+**5. note: the shared registry's name and export**
+- Where: `libs/brain/combobox-next/src/index.ts:16`
+- The class becomes public API, but its parameter type `BrnComboboxAnchorRole` is not exported.
+- Side effect: `brnComboboxAnchor` inside an autocomplete now silently sets that autocomplete's anchor. Before, it had no registry there.
+- Fix: export the role type. The owner should decide whether a neutral name in a shared place fits better, since AGENTS.md puts concepts two components need in `libs/brain/core`.
+
+**6. note: missing tests**
+- Where: `brn-autocomplete-anchor.spec.ts`
+- Not covered: a group added or removed while open, several triggers with the input in the popup, an autocomplete inside another's popup, and switching `inline`.
+
+**Traced and sound**
+- **Creation order:** the initial placement is `in-popup` (`brn-autocomplete-steps.ts:62`), so a group around a trigger is not used before the popup's input registers. The placement stays after the popup unmounts.
+- **Group comes or goes while open:** the registry and the trigger list are signals, so the position is recomputed. It falls back to the input; with two groups, the last registered wins.
+- **Several triggers:** with the input in the popup, the opening trigger is the anchor. With it beside, switching triggers keeps the anchor and does not replay the enter animation.
+- **Nesting:** each root has its own registry and resets the in-popup token. The anchor source is read with `self`.
+- **Inline:** the real placement is kept through inline steps, and a suspended popover is not positioned.
+- **Server:** no measuring happens there. The existing server spec opens by default, but without a group.
+- **Opening trigger:** focus return, `opener` and the press toggle still use the trigger, not the anchor.
+- **Helm defaults:** start and 6 px match 1.x and combobox.
+
+**Checklist**
+1. Stored state outside the model: none found; the registry is a `brnProgram`.
+2. Re-derived modes: finding 4.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state or event.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; the diff touches nothing under `tools/`. I did not run the ratchet.
+```
+
+## The popup on the input group again, at `ba26e5e81`
+
+Both are fixed, 1 with a test that fails with the button directive.
+
+```text
+explicit-state: changes needed
+
+No blocker. All seven checklist items are clean; the verdict rests on finding 1, a behaviour bug. I read the code and ran no repo tests. I reproduced finding 1 with a throwaway Angular 21.2 and jsdom script using minimal copies of the directives, not the real libraries. I opened the earlier reviews only after reaching both findings.
+
+**1. should fix: `hlmInputGroupButton` strips the clear button's `tabindex="-1"`, and can strip its `disabled`** (no checklist item)
+- **Where:**
+  - `apps/ui-stories/stories/autocomplete-next.stories.ts:45,117`
+  - `apps/app/src/test-pages/pages/test/autocomplete-next/default.page.ts:23`
+  - `apps/app/src/test-pages/pages/test/autocomplete-next/autocomplete-next.cases.ts:46`
+  - `libs/cli/src/generators/healthcheck/migrations/autocomplete-1x.json:106`
+- **Cause:** `hlmInputGroupButton` hosts `BrnButton`. It binds `[attr.tabindex]` to `undefined` and `[attr.disabled]` to `null` (`libs/brain/button/src/lib/brn-button.ts:11-12`). That removes what `BrnAutocompleteClear` sets (`brn-autocomplete-parts.ts:43,45`).
+- **Steps A:** in the Default story, type "a", then press Tab.
+  - Wrong result: focus lands on the clear button instead of leaving the autocomplete. Base UI keeps it at `tabIndex: -1` (`ComboboxClear.tsx:95`).
+- **Steps B:** render a root with a value that is disabled from the first render.
+  - Wrong result: the clear button has no `disabled`, so it looks active and takes focus. A click still does nothing. In my script this happened with the clear directive imported before the button, as in the stories; it depends on directive order.
+- **origin/main:** the autocomplete stories and row do not have it, as they used a plain button. The clash in `BrnButton` is older, and the date-picker stories use the same pairing.
+- **Fix:** give `HlmAutocompleteClear` the button classes itself and drop `hlmInputGroupButton` from the stories, test pages and row. Binding `[attr.tabindex]` in the clear part is not enough, because `BrnButton` can still remove it. Add a helm test of the documented markup for `tabindex` and initial `disabled`.
+
+**2. note: the `helm-input` row does not say where the icon comes from**
+- **Where:** `autocomplete-1x.json:106` and its copy in `migrating-to-2.data.ts`
+- **Steps:** an app replaces `hlm-autocomplete-input` with the snippet.
+- **Wrong result:** `<ng-icon name="lucideX">` needs the `NgIcon` import and `provideIcons({ lucideX })`, which the 1.x component supplied itself. Without the provider, ng-icons only logs a warning and the button is empty.
+- **origin/main:** no, its row had no icon markup.
+- **Fix:** name both in the step, and `lucideSearch` for the search icon.
+
+**Traced and sound**
+- **Anchor:** same order as `ComboboxPositioner.tsx:52`, and the same rule as combobox. Autocomplete has no `anchor` input, so omitting that branch is right.
+- **Before the input registers:** placement starts as `in-popup`, so a group around a trigger is never used too early. It survives the popup unmounting.
+- **Group added or removed while open:** the registry is a signal, so the position is recomputed.
+- **Nesting:** each root provides its own registry, and the anchor source is read with `self`.
+- **Press inside the group:** `registerInside` feeds the overlay's own elements, matching `AriaCombobox.tsx:1419`. Unregistering is tied to `DestroyRef`.
+- **Helm config:** input, then helm config, then popover config, then default. The layer is read with `self`, so popovers nested inside do not inherit it.
+- **Arrow row:** matches `allowEscape` and `loopFocus` in `brn-autocomplete-input.ts:174-175`; 1.x used `withWrap()`.
+- **Anchor and width rows:** match the 1.x sources.
+
+**Checklist**
+1. Stored state outside the model: none found; the registry is a `brnProgram`.
+2. Re-derived modes: none found; placement comes from the model (`brn-autocomplete.ts:209-211`).
+3. Untrue events: none found; no new popover send.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state kind or event type.
+6. Coordination outside a model: none found; the last registered group wins inside the registry model.
+7. Ratchet: none found; the three commits touch nothing under `tools/`. I did not run the ratchet, as instructed.
 ```

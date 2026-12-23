@@ -23,18 +23,17 @@ import {
 	brnTextDirectionOf,
 	type BrnUnset,
 } from '@spartan-ng/brain/core';
-import { type BrnDateAdapter, injectDateAdapter, injectDateAdapterInZone } from '@spartan-ng/brain/date-time';
-import { BRN_FORM_CONTROL_OPTIONS, BrnFormControl } from '@spartan-ng/brain/form-control-next';
+import { BrnFormControl } from '@spartan-ng/brain/form-control-next';
 import {
 	brnCalendarOptionalFirstWeek,
 	brnCalendarOptionalNumber,
 	injectBrnCalendarSettings,
 } from './brn-calendar-config';
-import { brnCalendarContextOf } from './brn-calendar-context';
+import { brnCalendarContextOf, brnCalendarLimitsOf } from './brn-calendar-context';
 import {
-	brnCalendarControlOptions,
 	type BrnCalendarDateDisabled,
 	type BrnCalendarDateHidden,
+	provideBrnCalendarControl,
 } from './brn-calendar-control';
 import { brnRunCalendarCommand } from './brn-calendar-runner';
 import {
@@ -44,6 +43,7 @@ import {
 	type BrnCalendarOwner,
 	type BrnCalendarRef,
 } from './brn-calendar-token';
+import { injectBrnCalendarZones } from './brn-calendar-zones';
 import { brnCalendarDayKey } from './model/brn-calendar-availability';
 import {
 	BRN_CALENDAR_INITIAL,
@@ -73,10 +73,7 @@ import { type BrnCalendarFirstWeekContainsDate, brnCalendarWeekNumber } from './
 @Directive({
 	selector: '[brnCalendarRoot]',
 	exportAs: 'brnCalendarRoot',
-	providers: [
-		{ provide: BRN_FORM_CONTROL_OPTIONS, useFactory: () => brnCalendarControlOptions(injectDateAdapter()) },
-		{ provide: BRN_CALENDAR, useExisting: forwardRef(() => BrnCalendarRoot) },
-	],
+	providers: [provideBrnCalendarControl(), { provide: BRN_CALENDAR, useExisting: forwardRef(() => BrnCalendarRoot) }],
 	hostDirectives: [
 		{
 			directive: BrnFormControl,
@@ -96,13 +93,12 @@ import { type BrnCalendarFirstWeekContainsDate, brnCalendarWeekNumber } from './
 export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	private readonly _control = inject<BrnFormControl<BrnCalendarValue<D>>>(BrnFormControl, { self: true });
 	private readonly _owner = inject(BRN_CALENDAR_OWNER, { self: true, optional: true }) as BrnCalendarOwner<D> | null;
-	private readonly _adapter = injectDateAdapter<D>();
-	private readonly _inZone = injectDateAdapterInZone<D>();
+	private readonly _zones = injectBrnCalendarZones<D>(() => this.timeZone(), this._owner);
 	private readonly _providedDirection = inject(BRN_TEXT_DIRECTION, { optional: true });
 	private readonly _injector = inject(Injector);
 	private readonly _ids = inject(BrnIds);
 	private readonly _generatedId = this._ids.next('brn-calendar-root-');
-	private readonly _now = this._adapter.now();
+	private readonly _now = this._zones.datesIn(undefined).now();
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	public readonly daysMark = this._ids.next('brn-calendar-days-');
 
@@ -217,6 +213,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 				afterRender: (callback) => {
 					afterNextRender(callback, { injector: this._injector });
 				},
+				takesFocus: () => untracked(() => this._owner?.takesFocus() ?? true),
 				shownDay: (key) => brnCalendarShownDay(untracked(this.context), untracked(this.place).month, key),
 				focusMissed: (date, focus) => this.send({ type: 'day-focus-missed', date, focus }),
 			});
@@ -231,7 +228,8 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly name = this._control.name;
 	public readonly form = this._control.form;
 	public readonly rootId = computed(() => this._control.id() ?? this._generatedId);
-	public readonly dates = computed(() => this._datesIn(this.timeZone()));
+	public readonly dates = this._zones.dates;
+	public readonly limits = computed(() => brnCalendarLimitsOf(this, this._owner));
 	public readonly context = computed<BrnCalendarContext<D>>(() =>
 		brnCalendarContextOf(this.dates(), this.today() ?? this._now, this._control.required(), this, this._owner),
 	);
@@ -250,13 +248,14 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly viewCells = computed(() => brnCalendarViewCells(this.state(), this.context()));
 	public readonly viewYears = computed(() => brnCalendarViewYears(this.state(), this.context(), this.place()));
 
-	private _datesIn(zone: string | undefined): BrnDateAdapter<D> {
-		return zone === undefined ? this._adapter : this._inZone(zone);
+	constructor() {
+		this._zones.watchOwner((previous) => this.send({ type: 'time-zone-input', previous }));
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnCalendarRoot<D>>): void {
+		if (changes.modeInput !== undefined && !changes.modeInput.firstChange) this._control.startChanged();
 		if (changes.timeZone !== undefined && !changes.timeZone.firstChange) {
-			this.send({ type: 'time-zone-input', previous: this._datesIn(changes.timeZone.previousValue) });
+			this.send({ type: 'time-zone-input', previous: this._zones.datesIn(changes.timeZone.previousValue) });
 		}
 		if (changes.month !== undefined && !changes.month.firstChange) this.send({ type: 'month-input' });
 	}

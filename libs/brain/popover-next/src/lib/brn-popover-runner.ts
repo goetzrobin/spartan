@@ -9,18 +9,8 @@ import { brnOpenPressPolicy } from './model/brn-overlay-press-policy';
 import { brnEscapeDecision } from './model/brn-popover-decision';
 import type { BrnPopoverCommand, BrnPopoverEvent } from './model/brn-popover-model';
 import { brnOutsidePressed } from './overlay-tree/brn-overlay-press';
-import type {
-	BrnOverlayMembership,
-	BrnOverlayOrigin,
-	BrnOverlayRegistration,
-} from './overlay-tree/brn-overlay-registration';
+import type { BrnOverlayOrigin, BrnOverlayRegistration, BrnTreePlace } from './overlay-tree/brn-overlay-registration';
 import { brnShadowRoots } from './overlay-tree/brn-overlay-shadow-roots';
-
-type BrnOriginWatch = { kind: 'none' } | { kind: 'following'; stop: () => void };
-
-type BrnTreePlace =
-	| { kind: 'outside'; origin: BrnOverlayOrigin | null }
-	| { kind: 'inside'; membership: BrnOverlayMembership; origin: BrnOriginWatch };
 
 export class BrnPopoverRunner {
 	private _tree: BrnTreePlace = { kind: 'outside', origin: null };
@@ -39,6 +29,7 @@ export class BrnPopoverRunner {
 		},
 		backdrop: () => this._page.backdrop,
 		popup: () => this._host.content(),
+		nesting: () => this._host.overlayNesting,
 		opener: () => {
 			const trigger = this._host.activeTrigger();
 			return trigger === null ? this._focus.beforeOpen() : this._host.triggerElement(trigger);

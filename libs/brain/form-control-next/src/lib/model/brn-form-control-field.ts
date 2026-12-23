@@ -3,6 +3,7 @@ import type {
 	BrnFormControlConfiguring,
 	BrnFormControlContext,
 	BrnFormControlFieldReport,
+	BrnFormControlLastTold,
 	BrnFormControlReady,
 	BrnFormControlResult,
 	BrnFormControlStep,
@@ -19,27 +20,31 @@ const IGNORED: BrnFormControlResult = { decision: 'ignored' };
 const NONE: BrnFormControlFieldReport = { kind: 'none' };
 const AWAITING: BrnFormControlFieldReport = { kind: 'awaiting-render' };
 
-export function brnValueRelayed<Value, Cause, Change, Touch>(
-	step: Step<Value, Cause, Change, Touch>,
-	state: Reporting<Value, Cause, Change, Touch>,
+export interface BrnFormControlRelayed<State, Value, Cause, Change, Touch> {
+	readonly state: State;
+	readonly commands: readonly Command<Value, Cause, Change, Touch>[];
+}
+
+export function brnValueRelayed<Value, Cause, Change, Touch, State extends Reporting<Value, Cause, Change, Touch>>(
+	state: State,
 	context: BrnFormControlContext<Value>,
 	source: BrnFormControlValueSource,
-): Step<Value, Cause, Change, Touch> {
+	commands: readonly Command<Value, Cause, Change, Touch>[],
+): BrnFormControlRelayed<State, Value, Cause, Change, Touch> {
 	const relay: Command<Value, Cause, Change, Touch> = { type: 'relay-value', value: state.value, source };
 	switch (context.governance.kind) {
 		case 'governed': {
-			return { ...step, commands: [...step.commands, relay] };
+			return { state, commands: [...commands, relay] };
 		}
 		case 'own': {
 			switch (state.fieldReport.kind) {
 				case 'awaiting-render': {
-					return { ...step, commands: [...step.commands, relay] };
+					return { state, commands: [...commands, relay] };
 				}
 				case 'none': {
 					return {
-						...step,
 						state: { ...state, fieldReport: AWAITING },
-						commands: [...step.commands, relay, { type: 'await-field-render' }],
+						commands: [{ type: 'await-field-render' }, ...commands, relay],
 					};
 				}
 			}
@@ -49,9 +54,9 @@ export function brnValueRelayed<Value, Cause, Change, Touch>(
 
 export function brnOwnDisabledReports<Value, Cause, Change, Touch>(
 	disabled: boolean,
-	context: BrnFormControlContext<Value>,
+	role: BrnFormControlLastTold['role'],
 ): readonly Command<Value, Cause, Change, Touch>[] {
-	switch (context.governance.kind) {
+	switch (role) {
 		case 'own': {
 			return [{ type: 'report-field-disabled', disabled }];
 		}
@@ -73,7 +78,11 @@ export function brnFieldRendered<Value, Cause, Change, Touch>(
 			const settled = { ...state, fieldReport: NONE };
 			switch (context.governance.kind) {
 				case 'own': {
-					return { state: settled, commands: [{ type: 'report-field-value', value: state.value }], result: ACCEPTED };
+					return {
+						state: settled,
+						commands: [{ type: 'report-field-value', value: state.value }],
+						result: ACCEPTED,
+					};
 				}
 				case 'governed': {
 					return { state: settled, commands: [], result: ACCEPTED };

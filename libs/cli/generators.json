@@ -50,6 +50,11 @@
 			"schema": "./src/generators/migrate-cn/schema.json",
 			"description": "Migrate clsx and tailwind-merge to cn and move the classes() logic to @spartan-ng/brain/core"
 		},
+		"migrate-button-type": {
+			"factory": "./src/generators/migrate-button-type/generator",
+			"schema": "./src/generators/migrate-button-type/schema.json",
+			"description": "Write type=\"submit\" on buttons without a type in a form, so they submit it as in 1.x"
+		},
 		"migrate-core": {
 			"factory": "./src/generators/migrate-core/generator",
 			"schema": "./src/generators/migrate-core/schema.json",
@@ -216,6 +221,11 @@
 			"factory": "./src/generators/migrate-cn/compat",
 			"schema": "./src/generators/migrate-cn/schema.json",
 			"description": "Migrate clsx and tailwind-merge to cn and move the classes() logic to @spartan-ng/brain/core"
+		},
+		"migrate-button-type": {
+			"factory": "./src/generators/migrate-button-type/compat",
+			"schema": "./src/generators/migrate-button-type/schema.json",
+			"description": "Write type=\"submit\" on buttons without a type in a form, so they submit it as in 1.x"
 		},
 		"migrate-core": {
 			"factory": "./src/generators/migrate-scroll-area/compat",

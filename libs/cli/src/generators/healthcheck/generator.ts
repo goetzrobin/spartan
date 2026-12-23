@@ -17,6 +17,7 @@ import { brnSwitchChangedEventRename } from './healthchecks/brn-switch-changed-e
 import { brainToggleHealthcheck } from './healthchecks/brn-toggle';
 import { brainToggleGroupHealthcheck } from './healthchecks/brn-toggle-group';
 import { brainToggleGroup2Healthcheck } from './healthchecks/brn-toggle-group-2';
+import { buttonType2Healthcheck } from './healthchecks/button-type-2';
 import { cnHealthcheck } from './healthchecks/cn';
 import { coreImportsHealthcheck } from './healthchecks/core-imports';
 import { dataState2Healthcheck } from './healthchecks/data-state-2';
@@ -88,6 +89,8 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		brainToggleHealthcheck,
 		brainToggleGroup2Healthcheck,
 		brainCollapsibleHealthcheck,
+		// before the fix of the tooltip: a button that is the trigger of a 2.0 tooltip is left to a person
+		buttonType2Healthcheck,
 		helmMenuHealthcheck,
 		helmDialogHealthcheck,
 		brainParts2Healthcheck,

@@ -1,9 +1,8 @@
-import { brnPx } from '@spartan-ng/brain/core';
+import { brnComposedContains, brnPx } from '@spartan-ng/brain/core';
 import type { BrnPxPoint } from '@spartan-ng/brain/core/pure';
 import {
 	brnDrawerActiveElement,
 	brnDrawerClosest,
-	brnDrawerContains,
 	brnDrawerEventTarget,
 	brnDrawerIsHTMLElement,
 	brnDrawerKeyboardField,
@@ -67,7 +66,7 @@ export function brnDrawerKeyboardTap(event: TouchEvent, root: HTMLElement): BrnD
 		kind: 'field',
 		focus: target.focus,
 		click: target.click,
-		contained: brnDrawerContains(root, target.focus) && brnDrawerContains(root, target.click),
+		contained: brnComposedContains(root, target.focus) && brnComposedContains(root, target.click),
 		point,
 		pinched: visual ? visual.scale !== 1 : false,
 		focused: brnDrawerActiveElement(target.focus.ownerDocument) === target.focus,

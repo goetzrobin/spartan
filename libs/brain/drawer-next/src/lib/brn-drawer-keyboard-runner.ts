@@ -1,9 +1,8 @@
-import { type BrnTimeCommand, type BrnTimeExecutor, brnPx } from '@spartan-ng/brain/core';
+import { brnComposedContains, brnPx, type BrnTimeCommand, type BrnTimeExecutor } from '@spartan-ng/brain/core';
 import {
 	brnDrawerActiveElement,
 	brnDrawerAnimateScroll,
 	brnDrawerContainedField,
-	brnDrawerContains,
 	brnDrawerDispatchKeyboardClick,
 	brnDrawerFocusWithoutScroll,
 	brnDrawerKeyboardScroller,
@@ -34,7 +33,7 @@ export interface BrnDrawerKeyboardRunTarget {
 function brnRunDrawerKeyboardMeasure(
 	command: Extract<
 		BrnDrawerKeyboardCommand<HTMLElement>,
-		{ type: 'read-session' | 'measure-page' | 'measure-alignment' | 'measure-scroll' }
+		{ type: 'read-session' | 'measure-page' | 'measure-viewport' | 'measure-scroller' | 'measure-scroll' }
 	>,
 	target: BrnDrawerKeyboardRunTarget,
 ): void {
@@ -52,16 +51,20 @@ function brnRunDrawerKeyboardMeasure(
 		case 'measure-page': {
 			target.send({
 				type: 'page-measured',
-				contained: brnDrawerContains(command.root, command.field),
+				contained: brnComposedContains(command.root, command.field),
 				scroll: brnDrawerPageScroll(view),
 				viewport: brnDrawerKeyboardViewport(view),
 			});
 			return;
 		}
-		case 'measure-alignment': {
+		case 'measure-viewport': {
+			target.send({ type: 'viewport-measured', viewport: brnDrawerKeyboardViewport(view) });
+			return;
+		}
+		case 'measure-scroller': {
 			target.send({
-				type: 'alignment-measured',
-				viewport: brnDrawerKeyboardViewport(view),
+				type: 'scroller-measured',
+				viewport: command.viewport,
 				scroller: brnDrawerKeyboardScroller(command.field, command.root),
 			});
 			return;
@@ -152,7 +155,8 @@ export function brnRunDrawerKeyboardCommand(
 		}
 		case 'read-session':
 		case 'measure-page':
-		case 'measure-alignment':
+		case 'measure-viewport':
+		case 'measure-scroller':
 		case 'measure-scroll': {
 			brnRunDrawerKeyboardMeasure(command, target);
 			return;

@@ -111,7 +111,13 @@
 		"name": "BrnFormControlOutcome",
 		"importFrom": "@spartan-ng/brain/form-control-next",
 		"home": "/libs/brain/form-control-next/src/lib/model/brn-form-control-model\\.ts$",
-		"members": ["emitted", "repeated", "equal", "refused"]
+		"members": ["emitted", "repeated", "equal", "refused", "failed", "destroyed"]
+	},
+	{
+		"name": "BrnFormControlWrite",
+		"importFrom": "@spartan-ng/brain/form-control-next",
+		"home": "/libs/brain/form-control-next/src/lib/model/brn-form-control-model\\.ts$",
+		"members": ["written", "failed"]
 	},
 	{
 		"name": "BrnFilterValueChangeReason",
@@ -136,5 +142,11 @@
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/pure/src/filter-model\\.ts$",
 		"members": ["position", "key"]
+	},
+	{
+		"name": "BrnViewCreation",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/pure/src/view-creation\\.ts$",
+		"members": ["absent", "queued", "created"]
 	}
 ]

@@ -98,6 +98,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/repeated': 'live | ignored | []',
 		'change-settled/equal': 'live | ignored | []',
 		'change-settled/refused': 'live | ignored | []',
+		'change-settled/failed': 'live | ignored | []',
+		'change-settled/destroyed': 'live | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/asking': {
@@ -182,6 +184,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/repeated': 'live/asking | ignored | []',
 		'change-settled/equal': 'live/asking | ignored | []',
 		'change-settled/refused': 'live/asking | ignored | []',
+		'change-settled/failed': 'live/asking | ignored | []',
+		'change-settled/destroyed': 'live/asking | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed': {
@@ -269,6 +273,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/repeated': 'live/pressed | ignored | []',
 		'change-settled/equal': 'live/pressed | ignored | []',
 		'change-settled/refused': 'live/pressed | ignored | []',
+		'change-settled/failed': 'live/pressed | accepted | []',
+		'change-settled/destroyed': 'live/pressed | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/asking': {
@@ -357,6 +363,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/repeated': 'live/pressed/asking | ignored | []',
 		'change-settled/equal': 'live/pressed/asking | ignored | []',
 		'change-settled/refused': 'live/pressed/asking | ignored | []',
+		'change-settled/failed': 'live/pressed/asking | accepted | []',
+		'change-settled/destroyed': 'live/pressed/asking | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-pending': {
@@ -446,6 +454,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/repeated': 'live/pressed/touch-pending | ignored | []',
 		'change-settled/equal': 'live/pressed/touch-pending | ignored | []',
 		'change-settled/refused': 'live/pressed/touch-pending | ignored | []',
+		'change-settled/failed': 'live/pressed/touch-pending | accepted | []',
+		'change-settled/destroyed': 'live/pressed/touch-pending | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-pending/asking': {
@@ -538,6 +548,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/repeated': 'live/pressed/touch-pending/asking | ignored | []',
 		'change-settled/equal': 'live/pressed/touch-pending/asking | ignored | []',
 		'change-settled/refused': 'live/pressed/touch-pending/asking | ignored | []',
+		'change-settled/failed': 'live/pressed/touch-pending/asking | accepted | []',
+		'change-settled/destroyed': 'live/pressed/touch-pending/asking | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-tracked': {
@@ -627,6 +639,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/repeated': 'live/pressed/touch-tracked | ignored | []',
 		'change-settled/equal': 'live/pressed/touch-tracked | ignored | []',
 		'change-settled/refused': 'live/pressed/touch-tracked | ignored | []',
+		'change-settled/failed': 'live/pressed/touch-tracked | accepted | []',
+		'change-settled/destroyed': 'live/pressed/touch-tracked | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	'live/pressed/touch-tracked/asking': {
@@ -718,6 +732,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/repeated': 'live/pressed/touch-tracked/asking | ignored | []',
 		'change-settled/equal': 'live/pressed/touch-tracked/asking | ignored | []',
 		'change-settled/refused': 'live/pressed/touch-tracked/asking | ignored | []',
+		'change-settled/failed': 'live/pressed/touch-tracked/asking | accepted | []',
+		'change-settled/destroyed': 'live/pressed/touch-tracked/asking | ignored | []',
 		destroyed: 'destroyed | accepted | []',
 	},
 	destroyed: {
@@ -782,6 +798,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'change-settled/repeated': 'destroyed | ignored | []',
 		'change-settled/equal': 'destroyed | ignored | []',
 		'change-settled/refused': 'destroyed | ignored | []',
+		'change-settled/failed': 'destroyed | ignored | []',
+		'change-settled/destroyed': 'destroyed | ignored | []',
 		destroyed: 'destroyed | ignored | []',
 	},
 };

@@ -1,5 +1,6 @@
 import type { BrnDecision } from '@spartan-ng/brain/core';
 import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
+import type { BrnFormControlStart } from './brn-form-control-start';
 
 export type BrnFormControlDecision = BrnDecision;
 export type BrnFormControlChangeReason =
@@ -34,7 +35,9 @@ export type BrnFormControlFocus =
 
 export type BrnFormControlPopup = 'closed' | 'open';
 
-export type BrnFormControlOutcome = 'emitted' | 'repeated' | 'equal' | 'refused';
+export type BrnFormControlOutcome = 'emitted' | 'repeated' | 'equal' | 'refused' | 'failed' | 'destroyed';
+
+export type BrnFormControlWrite = 'written' | 'failed';
 
 export type BrnFormControlSettle = (outcome: BrnFormControlOutcome) => void;
 
@@ -44,6 +47,27 @@ export interface BrnFormControlProposal<Value, Cause> {
 	readonly cause: Cause;
 	readonly settle: BrnFormControlSettle | null;
 }
+
+export interface BrnFormControlTold {
+	readonly disabled: boolean;
+	readonly readonly: boolean;
+	readonly own: boolean;
+}
+
+export interface BrnFormControlLastTold extends BrnFormControlTold {
+	readonly role: BrnFormControlGovernance<unknown>['kind'];
+}
+
+export type BrnFormControlReported =
+	{ readonly kind: 'change'; readonly changes: boolean; readonly touches: boolean } | { readonly kind: 'equal' };
+
+export type BrnFormControlHeldWrite<Value> =
+	{ readonly kind: 'none' } | { readonly kind: 'value'; readonly value: Value };
+
+export type BrnFormControlHeard =
+	{ readonly kind: 'everything' } | { readonly kind: 'only'; readonly told: BrnFormControlLastTold };
+
+export type BrnFormControlTurn = 'next' | 'answering';
 
 export type BrnFormControlPending<Value, Cause> =
 	| { readonly kind: 'none' }
@@ -61,6 +85,23 @@ export type BrnFormControlPending<Value, Cause> =
 			readonly id: number;
 			readonly value: Value;
 			readonly settle: BrnFormControlSettle | null;
+			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
+	  }
+	| {
+			readonly kind: 'reporting';
+			readonly id: number;
+			readonly value: Value;
+			readonly settle: BrnFormControlSettle | null;
+			readonly reported: BrnFormControlReported;
+			readonly told: BrnFormControlLastTold;
+			readonly held: BrnFormControlHeldWrite<Value>;
+			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
+	  }
+	| {
+			readonly kind: 'resuming';
+			readonly turn: BrnFormControlTurn;
+			readonly held: BrnFormControlHeldWrite<Value>;
+			readonly heard: BrnFormControlHeard;
 			readonly queued: readonly BrnFormControlProposal<Value, Cause>[];
 	  };
 
@@ -124,6 +165,7 @@ export interface BrnFormControlContext<Value> extends BrnFormControlEquality<Val
 	readonly touchesOnChange: boolean;
 	readonly equalProposal: BrnEqualProposal;
 	readonly governance: BrnFormControlGovernance<Value>;
+	readonly start: BrnFormControlStart<Value>;
 }
 
 export type BrnFormControlEvent<Value, Cause, Change, Touch> =
@@ -135,6 +177,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'readonly-input-changed'; readonly readonly: boolean }
 	| { readonly type: 'id-input-changed' }
 	| { readonly type: 'initialised' }
+	| { readonly type: 'start-changed' }
 	| { readonly type: 'rendered' }
 	| {
 			readonly type: 'label-resolved';
@@ -155,6 +198,10 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'change-canceled'; readonly id: number }
 	| { readonly type: 'change-announced'; readonly id: number }
 	| { readonly type: 'change-governed'; readonly id: number; readonly outcome: BrnFormControlOutcome }
+	| { readonly type: 'change-reported'; readonly id: number; readonly write: BrnFormControlWrite }
+	| { readonly type: 'held-write-released' }
+	| { readonly type: 'queue-resumed' }
+	| { readonly type: 'waiting-change-due' }
 	| { readonly type: 'program-value-set'; readonly value: Value }
 	| { readonly type: 'focused'; readonly visible: boolean }
 	| { readonly type: 'blurred' }
@@ -173,14 +220,10 @@ export type BrnFormControlOutsideEvent<Value, Cause, Change, Touch> = Extract<
 			| 'program-value-set'
 			| 'focus-lost'
 			| 'governor-disabled-changed'
+			| 'start-changed'
 			| 'popup-opened'
 			| 'popup-closed';
 	}
->;
-
-export type BrnFormControlPopupEvent = Extract<
-	BrnFormControlEvent<never, never, never, never>,
-	{ readonly type: 'popup-opened' | 'popup-closed' }
 >;
 
 export type BrnFormControlCommand<Value, Cause, Change, Touch> =
@@ -210,7 +253,10 @@ export type BrnFormControlCommand<Value, Cause, Change, Touch> =
 	| { readonly type: 'report-field-disabled'; readonly disabled: boolean }
 	| { readonly type: 'report-field-unfocused' }
 	| { readonly type: 'report-field-blurred' }
-	| { readonly type: 'report-change'; readonly listener: Change; readonly value: Value }
+	| { readonly type: 'report-change'; readonly id: number; readonly listener: Change; readonly value: Value }
+	| { readonly type: 'release-held-write' }
+	| { readonly type: 'resume-queue' }
+	| { readonly type: 'answer-waiting-change' }
 	| { readonly type: 'emit-touched' }
 	| { readonly type: 'report-touched'; readonly listener: Touch }
 	| { readonly type: 'resolve-label' }

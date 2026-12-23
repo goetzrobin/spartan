@@ -91,6 +91,8 @@ None known. The finding of `overlay-true-events` in `brn-autocomplete.ts` went a
   - Open, finding 2: with a controlled value, typing a first letter and pressing Escape before one render leaves the letter in the input while the value is empty. It needs a command that writes the shown text; same unit.
   - Open, finding 3, second part: focus that returns between a new query and its render keeps the item, not the index. Not checked in Base UI.
 - A canceled pick with `submitOnItemClick` does not submit (`brn-autocomplete-canceled-pick.spec.ts`). Recorded difference: Base UI requests the submit after every pick (`ComboboxItem.tsx:148-159`), also when `onValueChange` was canceled (`AriaCombobox.tsx:701`).
+- Open, from helper32's review: a plain `id` on the root is in the page twice, on the root and on the input. Select
+  fixed it in `6209d5e2c` (pull request 220) by giving it to the trigger alone. A small change of its own.
 - The full review texts are in `helper31-autocomplete-reviews.md`.
 
 ## Open review notes
@@ -202,3 +204,90 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
 - **Parity after a merge:** run `pnpm parity --all --update` and `pnpm parity --map`, then commit `PARITY.md`. Taking either side of a `PARITY.md` conflict can bring back a stale autocomplete row, and `pnpm parity --map --check` then fails.
 - **CLI templates from the commit hook:** when helm files change, the commit hook regenerates the CLI templates. Keep that regeneration out of autocomplete commits.
 - **Table cell format:** cells are `state | result | commands`. The fixture prints the reindex as `reordering@N` or `requeried@N`, and an automatic highlight origin as `~auto`.
+
+## The `id` of the root
+
+- `id` on `brnAutocomplete` names the text input. The input alone has it in the page, so `<label for>` reaches the input;
+  the root element has no `id`. Before, a plain `id` was in the page twice.
+- With the input inside the popup, the trigger has it, as in Base UI (`ComboboxTrigger.tsx:90`), and the input is
+  `<id>-input`. Otherwise the trigger is `<id>-trigger`.
+- All of them follow an `id` that changes. An `id` of the input or the trigger itself wins.
+- A query that looked for the root by that `id` now finds the input or the trigger.
+- The parts keep the key they registered with in the popover; only the `id` in the page changes. So `triggerId` in
+  `openChangeDetails` is that key, and can differ from the `id` in the page: after a change, and for the trigger when the
+  input is inside the popup. Two ways that do not work, each with a test:
+  - a rename in the popover: it took several parts of one owner for a reused list. An open popup lost its anchor, and
+    typing opened it at the clear button;
+  - the `id` in the page as the key of the trigger: a trigger that stands before the input registered under the key of
+    the input and did nothing when pressed.
+- Two parts can still share a key when an app gives one part the id that another part registered with, for example the
+  root `city` and an input inside the popup with the id `city-trigger`, or two triggers without an id. The last one
+  takes the key. Main has it too. A generated key would prevent it, but `triggerId` in `openChangeDetails` is that key,
+  and apps read it as the id of the trigger.
+- Open, on main too, found by reading: with the trigger before the input, typing opens the popup at the trigger. An
+  open that names no trigger takes the first part that registered. Combobox has a registry of anchors for this.
+- Known limits, found by reading. When a page input is removed, no element has the root's `id`. With a page input and a
+  popup input at once, the input and the trigger both have it, as Base UI's rules give too. With the input inside the
+  popup, the trigger has no `aria-labelledby`, unlike Base UI (`ComboboxTrigger.tsx:167`), and `brnFieldLabel` renders no
+  `for`; main has that too.
+- Select and combobox do rename. Whether an open one loses its anchor there too was not checked.
+- Specs: `brn-autocomplete-root-id.spec.ts`, `hlm-autocomplete-root-id.spec.ts`.
+
+## The look of the text input inside its group
+
+- Inside `hlmAutocompleteInputGroup` the input has the slot `input-group-control` and the classes of `hlmInputGroupInput`,
+  as in 1.x and in shadcn: its `ComboboxInput` renders `<InputGroupInput>`. The theme draws the focus ring of the box from
+  that slot, and in the nova style its disabled look. Before, the box showed no focus and the input had the outline of the browser.
+- `hlmInputGroupInput` itself cannot be a host directive here: it brings the 1.x `BrnInput`, a second form control.
+- The nearest box decides (`hlm-autocomplete-box.ts`): the group and the popup each name themselves. So an input in a
+  popup that is written inside the group of its trigger keeps its own outline.
+- Keep the two theme classes in two strings, each with its own utilities: the ratchet compares every theme class with
+  shadcn's list for it (`shadcnParity`).
+- An input without a group keeps the slot `autocomplete-input` and the outline of the browser, because no box shows the
+  focus. shadcn has no such layout.
+- The red look of an invalid box comes from `data-matches-spartan-invalid`, on one element per box: the input, or the
+  trigger when the input is inside the popup. A trigger beside the input has no mark, or button styles would draw a
+  second red border. Combobox gets the same rule in pull request 231.
+- Changed with it, as in Base UI (`ComboboxTrigger.tsx:259`, `ComboboxInput.tsx:131-133`): the trigger always has
+  `aria-invalid`, `data-invalid` and the `aria-describedby` of the field. The input has them too, except inside the
+  popup, where the trigger is the combobox. A disabled input or trigger is not announced as invalid, a read-only one
+  is. `aria-invalid` set by the app wins on both.
+- The red box follows the control, the announcement follows each part. So the box stays red when the input alone is
+  disabled, and the trigger beside it is still announced. `aria-invalid="true"` of the app marks the box too, as in shadcn;
+  `aria-invalid="false"` takes the announcement away and leaves the red box, as in the date picker input. Select still
+  marks from the form alone.
+- An `aria-describedby` of the app stays, and the
+  description of the field is added to it. Before, the input lost it.
+- An autocomplete inside the popup of another one belongs to itself: its root resets `BRN_AUTOCOMPLETE_IN_POPUP`.
+- Known limits, found by reading:
+  - an invalid input without a group has the mark, but no theme rule draws it red, as before;
+  - the model keeps the place of an input that is removed, so the trigger beside a removed input has no mark;
+  - a trigger with button classes inside an input group, with the input in the popup: the group and the button are both
+    red, because both theme rules match the one mark;
+  - an input group inside the popup: the popup clips its ring, and the border colour is what shows the focus. Inside the
+    popup of a combobox the theme removes that ring, and the input has no outline;
+  - an input inside the popup keeps `data-valid`, `data-touched`, `data-dirty`, `data-filled` and `data-focused`,
+    which Base UI resets; and the trigger has no `aria-labelledby` and no `aria-required`, which Base UI sets;
+  - an input inside the popup of an autocomplete without a trigger is not described by the field, as in Base UI.
+- Looked at in a browser: border, ring, radius and height of the red box are the same as in the 1.x autocomplete.
+- Tests: "autocomplete-next focus ring" and "autocomplete-next invalid" in `apps/ui-e2e`, `hlm-autocomplete.spec.ts`,
+  `hlm-autocomplete-input.spec.ts`, `brn-autocomplete-invalid.spec.ts`, `hlm-autocomplete-invalid.spec.ts`.
+
+## Where the popup stands
+
+- The popup is anchored on the input group, without a group on the input, and on the trigger when the input is inside the
+  popup, as in Base UI (`ComboboxPositioner.tsx:52`) and 1.x. Before, it was the part that opened it, so the popup stood
+  at the trigger after a press on it, and ended before the clear button after typing.
+- The registry is the one of combobox (`BrnComboboxAnchorRegistry`, exported for this). A group belongs to the nearest
+  root, so a nested autocomplete keeps its own.
+- A press on the padding or an icon of the group is a press inside, so the popup stays open, as in Base UI
+  (`AriaCombobox.tsx:1419`), combobox and 1.x. Open: Base UI also focuses the input on such a press, and opens with
+  `openOnInputClick` (`handleInputPress.ts`). Here the input loses the focus. That needs an event of its own in the model.
+- The helm default is `align: 'start'` and `sideOffset: 6`, as in 1.x, combobox and shadcn. `provideHlmAutocompleteConfig`
+  changes it for an app, and `[align]` and `[sideOffset]` for one autocomplete.
+- A clear button belongs into `<hlm-input-group-addon align="inline-end">`, as in 1.x and in shadcn's `ComboboxInput` (read
+  in its published source). The addon has the padding. The stories and the migration row `helm-input` say so now.
+- `HlmAutocompleteClear` has the look of that button itself (ghost, icon-xs), as shadcn's `ComboboxClear`. Do not add
+  `hlmInputGroupButton` or `hlmBtn` to it: `BrnButton` of 1.x takes away its `tabindex="-1"`, so Tab stops at it, and its
+  `disabled` on the first render. `hlm-autocomplete-clear.spec.ts` fails with either.
+- Known limit: `aria-invalid="true"` of the app on a trigger with button classes beside the input adds a second red border.

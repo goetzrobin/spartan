@@ -19,15 +19,15 @@ import {
 	untracked,
 } from '@angular/core';
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { BrnIds, brnOptional, brnOwnEvent, brnProgram, type BrnUnset } from '@spartan-ng/brain/core';
+import { BrnIds, brnOptional, brnOwnEvent, type BrnUnset } from '@spartan-ng/brain/core';
 import { BRN_FORM, BrnFieldBinding, type BrnFieldWatcher } from '@spartan-ng/brain/field-next';
 import { brnFocusIsVisible } from './brn-form-control-dom';
 import { BRN_REQUIRED_ATTRIBUTE, brnFormControlFieldState } from './brn-form-control-field';
 import { brnFormControlHandle } from './brn-form-control-handle';
 import { brnFormControlInputEvents } from './brn-form-control-input-events';
+import { brnFormControlProgram } from './brn-form-control-program';
 import { BrnFormControlRegions } from './brn-form-control-regions';
-import { brnRunFormControlCommand } from './brn-form-control-runner';
-import { brnFormControlContext, brnFormControlSignals } from './brn-form-control-signals';
+import { brnFormControlFilled, brnFormControlSignals, brnFormControlStarted } from './brn-form-control-signals';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -38,21 +38,12 @@ import {
 	type BrnFormControlGovernor,
 	brnFormControlInputValue,
 	type BrnFormControlOptions,
-	type BrnFormControlProgramCommand,
-	type BrnFormControlProgramEvent,
-	type BrnFormControlProgramState,
 	type BrnFormControlRef,
 	type BrnFormControlTouchFn,
 } from './brn-form-control-token';
 import { brnFormControlLabelRole } from './model/brn-form-control-label';
-import {
-	BRN_FORM_CONTROL_OWN,
-	type BrnFormControlGovernance,
-	type BrnFormControlPopupEvent,
-	type BrnFormControlResult,
-	brnInitialFormControlState,
-} from './model/brn-form-control-model';
-import { nextBrnFormControlState } from './model/brn-form-control-steps';
+import { BRN_FORM_CONTROL_OWN, type BrnFormControlGovernance } from './model/brn-form-control-model';
+import type { BrnFormControlPopupEvent } from './model/brn-form-control-popup';
 import { brnFormControlOwnDisabled } from './model/brn-form-control-views';
 
 const SELF = { self: true, optional: true } as const;
@@ -105,54 +96,40 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	public readonly valueChangeDetails = output<BrnFormControlChangeDetails<Value>>();
 	public readonly touchedChange = output({ alias: 'touched' });
 
-	protected readonly _program = brnProgram<
-		BrnFormControlProgramState<Value>,
-		BrnFormControlProgramEvent<Value>,
-		BrnFormControlProgramCommand<Value>,
-		BrnFormControlResult
-	>({
-		initial: brnInitialFormControlState(this._options.empty),
-		update: (state, event) =>
-			nextBrnFormControlState(
-				state,
-				event,
-				untracked(() => brnFormControlContext(this._options, this._governance())),
-			),
-		run: (command) => {
-			brnRunFormControlCommand(command, {
-				host: this._element,
-				document: this._document,
-				browser: this._browser,
-				valueChange: this.valueChange,
-				valueChangeDetails: this.valueChangeDetails,
-				touched: this.touchedChange,
-				controlId: () => this.controlId(),
-				fieldLabelId: () => untracked(this._binding.labelId),
-				governor: () => untracked(() => this._governor()),
-				fieldValueReported: (value) => {
-					const filled = this.filled(value);
-					this._binding.send({ type: 'control-value-changed', source: this._source, value, filled });
-				},
-				fieldDisabledReported: (disabled) => {
-					this._binding.send({ type: 'control-disabled-changed', source: this._source, disabled });
-				},
-				fieldUnfocused: () => {
-					const role = untracked(this._governance).kind;
-					this._binding.send({ type: 'control-focus-released', source: this._source, role });
-				},
-				fieldBlurred: () => {
-					const [role, value] = [untracked(this._governance).kind, untracked(this.value)];
-					this._binding.send({ type: 'control-blurred', source: this._source, role, value });
-				},
-				afterRender: (callback) => {
-					if (!this._destroyRef.destroyed) afterNextRender(callback, { injector: this._injector });
-				},
-				send: (event) => {
-					this._program.send(event);
-				},
-			});
-		},
-	});
+	protected readonly _program = brnFormControlProgram<Value>(
+		this._options,
+		() => this._governance(),
+		(send) => ({
+			host: this._element,
+			document: this._document,
+			browser: this._browser,
+			valueChange: this.valueChange,
+			valueChangeDetails: this.valueChangeDetails,
+			touched: this.touchedChange,
+			controlId: () => this.controlId(),
+			fieldLabelId: () => untracked(this._binding.labelId),
+			governor: () => untracked(() => this._governor()),
+			fieldValueReported: (value) => {
+				const filled = this.filled(value);
+				this._binding.send({ type: 'control-value-changed', source: this._source, value, filled });
+			},
+			fieldDisabledReported: (disabled) => {
+				this._binding.send({ type: 'control-disabled-changed', source: this._source, disabled });
+			},
+			fieldUnfocused: () => {
+				const role = untracked(this._governance).kind;
+				this._binding.send({ type: 'control-focus-released', source: this._source, role });
+			},
+			fieldBlurred: () => {
+				const [role, value] = [untracked(this._governance).kind, untracked(this.value)];
+				this._binding.send({ type: 'control-blurred', source: this._source, role, value });
+			},
+			afterRender: (callback) => {
+				if (!this._destroyRef.destroyed) afterNextRender(callback, { injector: this._injector });
+			},
+			send,
+		}),
+	);
 
 	private readonly _governor = computed(
 		() => this._injector.get(BRN_FORM_CONTROL_GOVERNOR, null, SELF) as BrnFormControlGovernor<Value> | null,
@@ -238,7 +215,7 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 	}
 
 	public filled(value: Value = untracked(this.value)): boolean {
-		return this._options.filled?.(value) ?? !this._options.equal(value, this._options.empty);
+		return brnFormControlFilled(this._options, value);
 	}
 
 	private _register(): void {
@@ -267,6 +244,11 @@ export class BrnFormControl<Value> implements BrnFormControlRef<Value>, ControlV
 
 	public forceInvalidChanged(invalid: boolean): void {
 		this._binding.send({ type: 'control-invalid-changed', source: this._source, invalid });
+	}
+
+	public startChanged(): Value {
+		this._program.send({ type: 'start-changed' });
+		return brnFormControlStarted(this._options, untracked(this.value));
 	}
 
 	public focusLost(): void {

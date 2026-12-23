@@ -190,6 +190,7 @@ export function fromClosing(
 		}
 		case 'hover-cross':
 		case 'hover-nested':
+		case 'nested-closed':
 		case 'hover-aim': {
 			return unchanged(state);
 		}

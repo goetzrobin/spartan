@@ -5,6 +5,7 @@ import {
 	BrnAutocompleteSeparator,
 	BrnAutocompleteTrigger,
 } from '@spartan-ng/brain/autocomplete-next';
+import { buttonVariants } from '@spartan-ng/helm/button';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
@@ -25,12 +26,22 @@ export class HlmAutocompleteEmpty {
 	hostDirectives: [{ directive: BrnAutocompleteClear, inputs: ['disabled'] }],
 	host: { 'data-slot': 'autocomplete-clear' },
 })
-export class HlmAutocompleteClear {}
+export class HlmAutocompleteClear {
+	constructor() {
+		classes(() => [
+			buttonVariants({ variant: 'ghost' }),
+			'spartan-input-group-button flex items-center shadow-none',
+			'spartan-input-group-button-size-icon-xs',
+		]);
+	}
+}
 
 @Directive({
 	selector: 'button[hlmAutocompleteTrigger]',
 	exportAs: 'hlmAutocompleteTrigger',
-	hostDirectives: [{ directive: BrnAutocompleteTrigger, inputs: ['id', 'disabled'] }],
+	hostDirectives: [
+		{ directive: BrnAutocompleteTrigger, inputs: ['id', 'disabled', 'aria-invalid', 'aria-describedby'] },
+	],
 	host: { 'data-slot': 'autocomplete-trigger' },
 })
 export class HlmAutocompleteTrigger {}

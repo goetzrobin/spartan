@@ -1,12 +1,7 @@
 import { afterNextRender, computed, inject, Injectable, Injector, type Provider, untracked } from '@angular/core';
-import {
-	brnCalendarIsoDay,
-	brnCalendarReachOf,
-	brnCalendarSupports,
-	brnCalendarUnavailable,
-} from '@spartan-ng/brain/calendar-next';
+import { type BrnCalendarValue } from '@spartan-ng/brain/calendar-next';
 import { BrnIds, brnProgram, type BrnProgramOutcome, brnRegistered } from '@spartan-ng/brain/core';
-import { injectDateAdapter } from '@spartan-ng/brain/date-time';
+import { injectDateAdapter, injectDateAdapterInZone } from '@spartan-ng/brain/date-time';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
@@ -22,9 +17,10 @@ import {
 	type BrnPopoverAnchorSource,
 	type BrnPopoverAnnouncement,
 } from '@spartan-ng/brain/popover-next';
-import { BRN_DATE_PICKER_DEFAULTS } from './brn-date-picker-config';
 import { BRN_DATE_PICKER_OPTIONS, type BrnDatePickerOptions } from './brn-date-picker-options';
 import { brnRunDatePickerCommand } from './brn-date-picker-runner';
+import { brnDatePickerEmptyValue } from './brn-date-picker-selection';
+import { BrnDatePickerValues } from './brn-date-picker-values';
 import {
 	BRN_DATE_PICKER_NO_PARTS,
 	type BrnDatePickerPart,
@@ -40,10 +36,8 @@ import {
 import {
 	BRN_DATE_PICKER_NO_REQUEST,
 	BRN_DATE_PICKER_TEXT_INITIAL,
-	type BrnDatePickerParsed,
 	type BrnDatePickerRequest,
 	type BrnDatePickerTextCommand,
-	type BrnDatePickerTextContext,
 	type BrnDatePickerTextEvent,
 	type BrnDatePickerTextResult,
 	type BrnDatePickerTextState,
@@ -55,6 +49,10 @@ export interface BrnDatePickerControlPart {
 	disabled(): boolean;
 }
 
+export interface BrnDatePickerZoned {
+	zoneChanged(previous: string | undefined): void;
+}
+
 export type BrnDatePickerTriggerRole = 'the-control' | 'beside-the-field';
 
 function usable(parts: readonly BrnDatePickerControlPart[]): readonly BrnDatePickerControlPart[] {
@@ -62,31 +60,37 @@ function usable(parts: readonly BrnDatePickerControlPart[]): readonly BrnDatePic
 }
 
 @Injectable()
-export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, BrnPopoverAnchorSource {
+export class BrnDatePickerStore<D> implements BrnFormControlGovernor<BrnCalendarValue<D>>, BrnPopoverAnchorSource {
 	public readonly popover = inject(BrnPopover);
-	public readonly control = inject(BRN_FORM_CONTROL) as BrnFormControlRef<D | null>;
+	public readonly control = inject(BRN_FORM_CONTROL) as BrnFormControlRef<BrnCalendarValue<D>>;
 	public readonly options = inject(BRN_DATE_PICKER_OPTIONS) as BrnDatePickerOptions<D>;
-	private readonly _dates = injectDateAdapter<D>();
+	public readonly values = new BrnDatePickerValues<D>(
+		this.control,
+		this.options,
+		injectDateAdapter<D>(),
+		injectDateAdapterInZone<D>(),
+	);
 	private readonly _injector = inject(Injector);
-	private readonly _reach = computed(() => brnCalendarReachOf(this._dates, null, null));
 	public readonly labelSource = inject(BrnIds).next('brn-date-picker-label-target-');
 	private readonly _parts = brnProgram<
-		BrnDatePickerPartsState<BrnDatePickerControlPart, HTMLElement>,
-		BrnDatePickerPartsEvent<BrnDatePickerControlPart, HTMLElement>,
+		BrnDatePickerPartsState<BrnDatePickerControlPart, HTMLElement, BrnDatePickerZoned>,
+		BrnDatePickerPartsEvent<BrnDatePickerControlPart, HTMLElement, BrnDatePickerZoned>,
 		never,
 		null
 	>({ initial: BRN_DATE_PICKER_NO_PARTS, update: nextBrnDatePickerParts, run: () => undefined });
 	private readonly _program = brnProgram<
 		BrnDatePickerTextState,
 		BrnDatePickerTextEvent<Event>,
-		BrnDatePickerTextCommand<D, Event>,
+		BrnDatePickerTextCommand<BrnCalendarValue<D>, Event>,
 		BrnDatePickerTextResult
 	>({
 		initial: BRN_DATE_PICKER_TEXT_INITIAL,
-		update: (state, event) => nextBrnDatePickerText(state, event, untracked(this._context)),
+		update: (state, event) => nextBrnDatePickerText(state, event, untracked(this.values.context)),
 		run: (command) => {
 			brnRunDatePickerCommand(command, {
-				propose: this.control.propose,
+				propose: (value, reason, cause, settle) => {
+					this.control.propose(value ?? brnDatePickerEmptyValue(untracked(this.options.mode)), reason, cause, settle);
+				},
 				send: (event) => {
 					this.send(event);
 				},
@@ -99,33 +103,11 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 			});
 		},
 	});
-	private readonly _context = computed<BrnDatePickerTextContext<D>>(() => {
-		const limits = {
-			dates: this._dates,
-			min: this.options.min() ?? null,
-			max: this.options.max() ?? null,
-			...this._reach(),
-			dateDisabled: this.options.dateDisabled() ?? false,
-			dateHidden: false,
-		};
-		return {
-			value: this.control.value(),
-			outOfRange: this.options.outOfRange(),
-			disabled: this.control.disabled(),
-			readOnly: this.control.readonly(),
-			openOnClick: this.options.openOnClick(),
-			closeOnSelect: this.options.closeOnSelect(),
-			parse: (text) => this._parsed(text),
-			inRange: (date) => !brnCalendarUnavailable(limits, date),
-			displayText: this.options.displayFormat(),
-			editText: this.options.editFormat(),
-		};
-	});
 
 	public readonly state = this._program.state;
-	public readonly text = computed(() => brnDatePickerText(this.state(), this._context()));
-	public readonly displayText = computed(() => brnDatePickerText(BRN_DATE_PICKER_TEXT_INITIAL, this._context()));
-	public readonly placeholder = computed(() => this.control.value() === null);
+	public readonly text = computed(() => brnDatePickerText(this.state(), this.values.context()));
+	public readonly displayText = computed(() => brnDatePickerText(BRN_DATE_PICKER_TEXT_INITIAL, this.values.context()));
+	public readonly placeholder = computed(() => this.values.context().value === null);
 	public readonly valueIds = computed(() => brnRegistered(this._parts.state().values));
 	private readonly _usableField = computed(() => usable(brnRegistered(this._parts.state().inputs)).at(-1) ?? null);
 	private readonly _usable = computed(() => {
@@ -137,9 +119,8 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 	public readonly triggerRole = computed<BrnDatePickerTriggerRole>(() =>
 		this._usableField() === null ? 'the-control' : 'beside-the-field',
 	);
-	public readonly locked = computed(() => brnDatePickerLocked(this._context()));
+	public readonly locked = computed(() => brnDatePickerLocked(this.values.context()));
 	public readonly rejected = computed(() => brnDatePickerTextRejected(this.state()));
-	public readonly submission = computed(() => brnCalendarIsoDay(this._dates, this.control.value()));
 	public readonly governance = computed(() => BRN_FORM_CONTROL_OWN);
 
 	constructor() {
@@ -161,7 +142,7 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 		return outcome.kind === 'stepped' ? outcome.result.request : BRN_DATE_PICKER_NO_REQUEST;
 	}
 
-	public attach(part: BrnDatePickerPart<BrnDatePickerControlPart, HTMLElement>): () => void {
+	public attach(part: BrnDatePickerPart<BrnDatePickerControlPart, HTMLElement, BrnDatePickerZoned>): () => void {
 		this._parts.send({ type: 'part-attached', part });
 		return () => {
 			this._parts.send({ type: 'part-detached', part });
@@ -196,7 +177,7 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 	}
 
 	public propose(
-		_value: D | null,
+		_value: BrnCalendarValue<D>,
 		_reason: BrnFormControlChangeReason,
 		_cause: Event,
 		settle: BrnFormControlSettle,
@@ -216,18 +197,8 @@ export class BrnDatePickerStore<D> implements BrnFormControlGovernor<D | null>, 
 		if (disabled) this.send({ type: 'field-disabled' });
 	}
 
-	public parses(): boolean {
-		return this.options.parse() !== BRN_DATE_PICKER_DEFAULTS.parse || this._dates.now() instanceof Date;
-	}
-
-	private _parsed(text: string): BrnDatePickerParsed<D> {
-		if (text === '') return { kind: 'empty' };
-		const value = this.options.parse()(text) ?? null;
-		if (value === null || Number.isNaN(this._dates.getTime(value))) return { kind: 'invalid' };
-		const { supported } = this._reach();
-		return brnCalendarSupports({ dates: this._dates, supported }, value)
-			? { kind: 'parsed', value }
-			: { kind: 'invalid' };
+	public zoneChanged(previous: string | undefined): void {
+		for (const calendar of brnRegistered(untracked(this._parts.state).calendars)) calendar.zoneChanged(previous);
 	}
 
 	private _awaitOwner(): void {

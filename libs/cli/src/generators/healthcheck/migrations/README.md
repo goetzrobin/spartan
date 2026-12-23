@@ -232,6 +232,13 @@ between the triggers with the arrow keys, Home, End, PageUp and PageDown. It wri
 migrated accordions behave as before. Like the tabs one it runs once per workspace, see "Rewrites that
 run once" below. The check for the brain part names reads `content-part`, see "The brain content parts are
 Popup and Panel" above.
+The health check in `../healthchecks/button-type-2.ts` (and the `migrate-button-type` generator) does what the
+`type-button` row of `button-1x.json` asks for. A 1.x button set no type, so in a form it submitted; the button of
+2.0 has the type button. It writes `type="submit"` on every `hlmBtn` and `brnButton` button without a type that is
+in a form of the same template or names one with `form`, unless a part on it set the type button in 1.x. A close
+button and a button in a template that can be shown outside of the form are reported. A button in a component used
+inside another template's form is not seen. Like the accordion one it runs once per workspace. A plain button with a
+tooltip or a close part changed the same way, and is handled as one with `hlmBtn`.
 `tabs-1x.json` lists every intended change from the 1.x tabs to tabs-next. Two rows are pointed at by
 1.x tests (`disabled-tab-focusable`, `activation-mode-default`); the others record changes that no 1.x
 test is closed by, and where a ported 1.x test asserts a changed attribute or needs a changed template
@@ -311,7 +318,7 @@ rewrite health check, and a new one gets the same behaviour by going through it.
     CLI does not generate in any style (`hasHelmOfEarlierRelease`).
 - A workspace that comes from 1.x has no `startedOn` (or a `components.json` without it, or none). Once
   its `@spartan-ng/brain` is 2.0 or later the health check flags the 1.x code and its fix rewrites it;
-  the rewrite is listed under `appliedMigrations` (`"accordion-arrow-keys"`, `"field-forms"`,
+  the rewrite is listed under `appliedMigrations` (`"accordion-arrow-keys"`, `"button-type"`, `"field-forms"`,
   `"resizable-sizes"`, `"sheet-side"`, `"tabs-activation"`) when nothing is left to do (also when there was nothing to do),
   creating a `components.json` that holds only the record if there is none. After that the health check
   skips the workspace for that rewrite, so code written later is taken as written for 2.0.
@@ -325,7 +332,7 @@ rewrite health check, and a new one gets the same behaviour by going through it.
   once none is left, or by `migrate-sheet-side` run by hand, which is how a person says the rest is
   dealt with.
 - `migrate-resizable-sizes`, `migrate-tabs-activation`, `migrate-sheet-side`,
-  `migrate-accordion-arrow-keys` and `migrate-field-forms` run when called by hand, whatever the record says, and add their
+  `migrate-accordion-arrow-keys`, `migrate-button-type` and `migrate-field-forms` run when called by hand, whatever the record says, and add their
   entry to `appliedMigrations`.
 
 A workspace on 2.0 that has no `components.json` and no record counts as coming from 1.x: there is

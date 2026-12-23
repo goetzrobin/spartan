@@ -1,0 +1,81 @@
+explicit-state: pass
+
+I reviewed 719675062 by reading only. The seven checklist items are clean, and it answers findings 1 and 2 of review-12. I found two LOW behaviour problems, both with closed runs longer than about ten years. One is a small regression. Neither depends on state outside the model, so the verdict stays `pass`.
+
+## Findings
+
+**1. LOW, regression in an unusual setup: a page key can jump over decades of open and closed days to the far end of the supported range.**
+- **Where:** `libs/brain/calendar-next/src/lib/model/brn-calendar-keys.ts:65-67` (`endedAt`), with `SEARCH_LIMIT = 3660` in `brn-calendar-availability.ts`.
+- **Confirmed:** by reading, not run.
+- **Cause:** `brnCalendarResolve(...) === null` is read as "every day up to the end is closed". It also returns null when the search gives up after 3660 days. The second search then starts at the end of the range, not at the target, so it finds the open day nearest the end.
+- **Sequence:**
+  - Setup: Hijri adapter, `dateDisabled = { from: 1927-01-01, to: 1950-12-31 }`, focus on 1951-01-10.
+  - PageUp targets a closed day in December 1950. The outward search stops after 3660 closed days and returns null.
+  - The inward search starts at the first date and finds 1924-08-01, which is before the origin, so focus jumps there: 26 years back, past the open days of 1925 and 1926.
+  - Before this commit, focus stayed on 1951-01-10.
+- The same happens with Shift+ArrowLeft, and with PageDown and Shift+ArrowRight towards 2077. The Shift year keys do it too when their target falls in such a run.
+- **Fix:** search back from the target instead of from the end: `brnCalendarResolve(context, missed ? end : target, step === 1 ? -1 : 1)`. Keep the check that the result lies on the pressed side of `from`. The nearest open day then wins, and the search is at most about a year long.
+
+**2. LOW, not a regression: the fix does not work when the closed run up to the end is longer than ten years.**
+- **Where:** the same lines.
+- **Confirmed:** by reading, not run.
+- **Sequence:**
+  - Setup: Hijri adapter, `dateDisabled = { after: 2026-12-22 }` ("no future dates"), focus on 2026-12-10.
+  - PageDown targets a closed day in January 2027. The outward search returns null.
+  - The inward search walks 3660 closed days back from 2077 and also returns null, so focus stays on 10 December although 11 to 22 December are open.
+  - With an `after` date less than ten years before 2077, the same key does reach the last open day.
+- `{ before: today }` with PageUp mirrors this. So the commit title is not true for the most common date matchers.
+- This case also now runs two full 3660-day scans per key press instead of one.
+- **Fix:** the same change as in finding 1. Add one test for each finding.
+
+**3. NOTE: a tighter `min` or `max` still leaves focus where it was, and the new test fixes that as expected behaviour.**
+- **Where:** `brn-calendar-supported-dates.spec.ts:158`.
+- **Sequence:** with `min` on 2 Muharram and the weekend closed, PageUp from 2 Safar stays put although 3 August is open. Without the `min` it goes to 3 August.
+- This is the old behaviour and matches a plain `min` on an adapter without a limit. Review-12 suggested covering `min` and `max` too, so record the choice.
+
+**4. NOTE: the commit message does not mention the import fix.** The missing type import in `brn-calendar-views.ts` broke the type check, but the message covers only the search.
+
+## Does it answer review-12?
+- **Finding 1 (missing `BrnCalendarDates` import): yes, by reading.** `brn-calendar-views.ts:17` now imports the type from `./brn-calendar-dates`, which exports it. I did not run the compiler.
+- **Finding 2 (closed days beside a closed end): yes for the reported cases.** PageUp from 2 Safar now reaches 1924-08-03. Shift+PageUp from 2 Muharram 1344 and the mirror at the last date follow the same code. Findings 1 and 2 above are what remains.
+
+## Page keys I traced for regressions
+
+| Case | Result |
+|---|---|
+| Hijri, end open, or closed for less than ten years | Same as before or better |
+| Hijri, step missed its month or year | Same result when an open day lies on the pressed side. Otherwise focus now stays instead of moving the wrong way |
+| Adapter that begins inside a month, clamping or not | Unchanged when the target is before the first date: it resolves to the earliest open day |
+| `min`/`max` or startMonth/endMonth inside the range | Unchanged |
+| `min`/`max` or startMonth/endMonth at or beyond the supported range | Treated as the adapter's own end, so they get the new search |
+| Adapter without a limit | Unchanged: `endedAt` returns early |
+| Plain arrows, Home and End | Not touched |
+
+`endedAt` can return a closed `from`. `keyPressed` then resolves it outward, and focus stays put if nothing is open. Closed days are natively disabled buttons, so this should be hard to reach in a browser.
+
+## Would the tests fail without the change?
+In the new test:
+- **Weekend closed, 2 Safar:** yes, the old code gives `none`.
+- **`before: secondOfNext`:** yes, but only at this level. The old code gives `none`, and `keyPressed` turns both results into "stay".
+- **Closed origin inside the first month:** yes, the old code moves forward to 1924-08-18.
+- **With a `min`:** no, it gives `none` before and after. It does guard the `ends` condition: without that condition it would give 1924-08-03.
+
+Not covered:
+- The new search towards the last date, with the Shift year keys, or with Shift and an arrow.
+- startMonth/endMonth combined with closed days.
+- A closed run longer than 3660 days.
+- The import: no unit test can catch it, only the type check or build.
+
+## Checklist
+1. Stored state outside the model: none found. The new code is pure functions over the context.
+2. Re-derived modes: none found. `!missed && (!ends || ...)` at `brn-calendar-keys.ts:65` compares dates, not state fields.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state kind, event type, optional field or `default:`.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The commit does not touch `tools/`, adds no disable or allowlist entry, and weakens no assertion.
+
+## What I did not check
+- I ran nothing: no type check, build, lint, ratchet, unit test or browser test. The dates above are worked out by hand.
+- I did not compare the behaviour with the upstream libraries or read the parity traces.
+- I read the changed files' relevant parts, the availability, dates, matchers, place and day-step model files, the day directive and the Hijri adapter. I did not re-review the rest of `calendar-next` or helm.

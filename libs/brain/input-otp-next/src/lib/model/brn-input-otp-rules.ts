@@ -41,6 +41,23 @@ function focusOf<Slot>(state: Live<Slot>): number {
 	}
 }
 
+export function brnInputOtpAnswered<Slot, Cause>(
+	state: Live<Slot>,
+	answer: Extract<BrnInputOtpEvent<Slot, Cause>, { readonly type: 'proposal-settled' }>,
+): BrnInputOtpStep<Slot, Cause> {
+	if (answer.taken) {
+		const { value, focus, complete } = answer;
+		return {
+			state: { ...state, pending: { kind: 'awaiting', value, focus, complete } },
+			commands: [],
+			result: BRN_INPUT_OTP_ACCEPTED,
+		};
+	}
+	const slot = brnInputOtpFocusedSlot(state);
+	if (slot === null) return brnInputOtpStay(state);
+	return { state, commands: [{ type: 'restore-slot', slot }], result: BRN_INPUT_OTP_ACCEPTED };
+}
+
 export function brnInputOtpSettled<Slot, Cause>(
 	state: Live<Slot>,
 	context: BrnInputOtpContext,

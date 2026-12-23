@@ -144,6 +144,10 @@ const LEFT: [string, string][] = [
 	['a reference named as the tooltip', '<b #hlmTooltip="hlmTooltip" hlmTooltip="Save">x</b>'],
 	['a second, bound text', '<b hlmTooltip="Save" [hlmTooltip]="label">x</b>'],
 	['a tag inside that cannot be read', '<div hlmTooltip="Save"><hlm-dialog [class.w-1/2]="a"></hlm-dialog></div>'],
+	[
+		'a tag inside with no space between two attributes',
+		'<div hlmTooltip="Save"><hlm-dialog id="a"class="b"></hlm-dialog></div>',
+	],
 	['a helm parent that selects its children', '<hlm-avatar><img hlmTooltip="Save" /></hlm-avatar>'],
 ];
 

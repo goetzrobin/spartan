@@ -8,6 +8,8 @@ import {
 	inject,
 	input,
 } from '@angular/core';
+import { type BrnUnset, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -27,10 +29,14 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 		'[attr.aria-haspopup]': '_store.inputInsidePopup() ? "dialog" : "listbox"',
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
+		'[attr.aria-invalid]': '_invalid() ? "true" : null',
+		'[attr.aria-describedby]': '_describedBy()',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-list-empty]': '_store.empty() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.data-readonly]': '_store.control.readonly() ? "" : null',
+		'[attr.data-invalid]': '_store.control.invalid() ? "" : null',
+		'[attr.data-matches-spartan-invalid]': '_marked() ? "true" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(mousedown)': 'onMouseDown($event)',
@@ -40,6 +46,14 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-describedby',
+		transform: brnOptional,
+	});
+	public readonly ariaInvalid = input<boolean | undefined, unknown>(undefined, {
+		alias: 'aria-invalid',
+		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
+	});
 
 	protected readonly _store = inject(BrnAutocompleteStore);
 	protected readonly _popover = inject(BrnPopover);
@@ -52,14 +66,23 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 		press: (): BrnTriggerPress => 'toggles',
 	});
 
-	protected readonly _disabled = computed(
-		() => this.disabled() || this._store.control.disabled() || this._store.control.readonly(),
+	private readonly _off = computed(() => this.disabled() || this._store.control.disabled());
+	protected readonly _disabled = computed(() => this._off() || this._store.control.readonly());
+	protected readonly _describedBy = computed(() =>
+		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._store.control.fieldDescribedBy()),
 	);
-	private readonly _ownId = computed(() => this.id() ?? `${this._store.control.controlId()}-trigger`);
-	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
+	protected readonly _invalid = computed(() => this.ariaInvalid() ?? (this._store.control.invalid() && !this._off()));
+	protected readonly _marked = computed(
+		() => (this._store.inputInsidePopup() && this._store.control.invalid()) || this.ariaInvalid() === true,
+	);
+	public readonly triggerId = computed(() => {
+		const controlId = this._store.control.controlId();
+		return this.id() ?? (this._store.inputInsidePopup() ? controlId : `${controlId}-trigger`);
+	});
 
 	ngOnInit(): void {
-		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));
+		const key = this.id() ?? `${this._store.control.controlId()}-trigger`;
+		this._cell.register(this._popover.owner(), toBrnTriggerId(key));
 	}
 
 	ngOnDestroy(): void {
