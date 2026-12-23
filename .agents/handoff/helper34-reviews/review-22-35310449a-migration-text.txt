@@ -1,0 +1,71 @@
+**CHANGES NEEDED**
+
+The new sentences are almost all true. The main problem is that an agent following `multi-component` together with `picker-members` turns a list of dates into one date. I reviewed by reading source at 70f1422ed; I ran no build, type check or test.
+
+Short paths:
+- JSON = `libs/cli/src/generators/healthcheck/migrations/date-picker-1x.json`
+- brain = `libs/brain/date-picker-next/src/lib/`
+- 1.x multi = `libs/helm/date-picker/src/lib/hlm-date-picker-multi.ts`
+
+## Findings (all verified in source)
+
+**1. Should fix: `multi-component` names the wrong exception, and the real one is missing**
+- Quoted: "The rows for hlm-date-picker hold for it too, with three exceptions: … read p.picker.dates().length > 0 in place of hasDate; …"
+- `hasDate` is not an exception. This commit put the same expression into `picker-members`, so the two rows now agree on it.
+- `value` is the exception. `picker-members` now says "read p.picker.dates()[0] ?? null in place of value".
+- In 1.x multi, `value` is the whole list or null (1.x multi:134). An agent that follows "the rows hold for it too" keeps only the first date. In a template this probably raises no type error.
+- Replace the exceptions with: "The rows for hlm-date-picker hold for it too, with three exceptions: (valueChange) gives an empty list for no date, as 1.x did, and not null; read p.picker.dates(), the whole list, in place of value, and not only its first date; and a press that adds no date never closes the popup."
+
+**2. Should fix: `picker-members` contradicts itself**
+- `to` still says "picker.value() for the date". The changed `step` says to read `p.picker.dates()[0] ?? null`, because `p.picker.value()` "is not only a date or null".
+- The step is right. `value` is the control's `BrnCalendarValue<D>`, which is `D | readonly D[] | BrnCalendarRange<D> | null` (brain `brn-date-picker.ts:128,133`; `brn-calendar-selection.ts`, type `BrnCalendarValue`).
+- `to` also writes `picker.api` where the step writes `p.picker`. `HlmDatePicker` has only the member `picker`, so someone whose template variable is called `picker` would write `picker.api`, which does not exist.
+- Proposed `to`: "with #p=\"hlmDatePicker\" on the picker: p.picker.api for the popover, <hlm-date-picker-value /> for the formatted date, p.picker.dates() for the date (a list, empty while there is none), and data-placeholder on the trigger while there is none"
+- Proposed start of `step`: "With mode=\"single\" (the default), read p.picker.dates()[0] ?? null in place of value. In every mode, read p.picker.dates().length > 0 in place of hasDate. In a class, read the same members from the queried HlmDatePicker: picker.dates()."
+
+**3. Should fix: `multi-selection-limits` says "no date can be taken away", which is too broad**
+- Quoted: "while the list has minSelected dates or fewer, no date can be taken away"
+- This holds only for a press on a selected day in the calendar (`libs/brain/calendar-next/src/lib/model/brn-calendar-selection.ts:66-70`).
+- The clear button and an emptied field still remove every date, with no check of the minimum (brain `model/brn-date-picker-text-steps.ts:28-30` and `201-208`).
+- An app that relies on this sentence would drop its own check for an empty list.
+- The comparison with 1.x is right: `selected?.length === minSelection` (`libs/brain/calendar/src/lib/mode/brn-calendar-multiple.ts:203-207`).
+- The replacement text is under finding 4.
+
+**4. Should fix: `multi-selection-limits` does not say what happens to a typed list of the wrong length**
+- Quoted: "They limit the typed dates too. In 1.x a typed list could be shorter or longer."
+- A typed list with too few or too many dates is refused as a whole, and the dates the picker already had are emptied. With `maxSelected="2"` and two dates set, typing a third gives `valueChange` with `[]`, and the text stays (brain `brn-date-picker-multiple.spec.ts:164-175`).
+- The row does not mention the way back to 1.x either. `outOfRange: 'accept'` lifts the limit on the number too (brain `model/brn-date-picker-text-derived.ts:38-44`, and the spec "takes any number of typed dates when the config accepts what is out of range"). `typed-out-of-range` describes that setting only for min, max and `dateDisabled`.
+- `required` also counts as a minimum of 1 for presses (`brn-calendar-selection.ts:152`).
+- Proposed full note, covering 3 and 4: "They limit the typed dates too. A typed list with too few or too many dates is refused as a whole: the text stays and the picker has no dates, also when it had some before. In 1.x such a list was taken; set outOfRange: 'accept' in provideHlmDatePickerConfig for that (it also accepts typed days outside min and max or rejected by dateDisabled). As in 1.x, a user who picks can stop below minSelected, and the clear button and an emptied field still remove every date, so validate the number where it matters. Two rules of the calendar differ from 1.x: while the list has minSelected dates or fewer, a press on a selected day does not take it away (1.x refused it only at exactly minSelection; required counts as a minimum of 1), and a pick into a list that has more than maxSelected dates leaves only the new date (1.x added it; at exactly maxSelected both leave only the new date)."
+
+**5. Minor: `multi-component` is hard to read without knowing the code**
+- Quoted: "the list of BrnDatePicker is never null: <hlm-date-picker #p=…"
+- The reader has not met `BrnDatePicker` here and cannot tell that it is `p.picker`. The statement itself is true.
+- "It is null until a date is given or picked" leaves out that a form reset to null makes it null again (`parse: (raw) => (raw ?? null)`, brain `brn-date-picker.ts`).
+- Replacement: "The value is a list of dates, as before. It is null until a date is given or picked, or after a form writes null, and an empty list after the last one is taken away. To read a list that is never null, use p.picker.dates(): <hlm-date-picker #p=\"hlmDatePicker\" mode=\"multiple\"> … {{ p.picker.dates().length }} days."
+
+**6. Minor: `multi-format-dates` loses the placeholder when followed literally**
+- Quoted: "write it in the trigger from p.picker.dates(), with #p=\"hlmDatePicker\" on the picker"
+- The placeholder comes from `<hlm-date-picker-value>`. If the count replaces that part, an empty picker shows "0 days". The 1.x trigger showed its placeholder content before the first date.
+- Add after that sentence: "Write the placeholder there too: @if (p.picker.dates().length; as count) { {{ count }} days } @else { Pick dates }."
+
+## What is right
+
+- **`picker-members`:** `p.picker.dates()[0] ?? null` and `p.picker.dates().length > 0` are correct for one date. `dates()` is `[]` for null (brain `brn-date-picker-selection.ts`, `brnDatePickerDates`). The export name `hlmDatePicker` and the public member `picker` exist.
+- **`multi-component`:**
+  - `(valueChange)` gives `[]` for no date (brain `brn-date-picker-store.ts:91`), and 1.x did too (1.x multi:169-170 and `reset()`).
+  - A press that adds no date never closes the popup (`brn-date-picker-selection.ts:187-190`). This is a real exception to `required-day`.
+  - The old class, export and accessor names are correct.
+- **`multi-selection-limits`:** both 1.x comparisons are correct for calendar presses.
+- **`multi-format-dates`:** the before/after example gives the same text. The default separators and both default edit formats are as stated, and `p.picker.dates()` is the right path.
+- **Generated page:** `migrating-to-2.data.ts` has the same four text changes as the JSON. Regenerate it after any fix.
+
+## Contradictions between rows
+
+- `multi-component` with `picker-members`, on `value` (finding 1).
+- `picker-members` with itself, `to` against `step` (finding 2).
+- I found no other contradiction involving the changed rows.
+
+## Suspected, not verified
+
+- That the mistake in finding 1 passes the template type check. I expect a template variable for the generic `HlmDatePicker` to be typed `HlmDatePicker<any>`, but I did not compile it.

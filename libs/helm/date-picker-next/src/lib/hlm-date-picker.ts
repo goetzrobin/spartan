@@ -15,6 +15,11 @@ import { provideHlmDatePickerConfigLayer } from './hlm-date-picker.token';
 			directive: BrnDatePicker,
 			inputs: [
 				'timeZone',
+				'mode',
+				'minSelected',
+				'maxSelected',
+				'displaySeparator',
+				'editSeparator',
 				'closeOnSelect',
 				'openOnClick',
 				'displayFormat',

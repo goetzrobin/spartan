@@ -710,6 +710,23 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'date-picker-next/multiple': {
+		description: 'Several dates: each press adds a day or takes it back.',
+		notes: {
+			try: 'Pick three days, press one of them again, then press Escape.',
+			expect: 'The button lists the picked days in the order of the presses, without the day that was pressed twice.',
+		},
+		args: [],
+	},
+	'date-picker-next/multiple-input': {
+		description: 'Several dates in a text field, at most two, with a popup that closes at the second one.',
+		notes: {
+			try: 'Type 15/06/2026, 17/06/2026 and leave the field. Type a third date behind them. Pick two days in the calendar.',
+			expect:
+				'Two dates are taken. Three are refused: the text stays, marked invalid. The calendar closes at the second pick.',
+		},
+		args: [],
+	},
 	'date-picker/default': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
 	'date-picker/input': { description: null, notes: null, args: [{ key: 'captionLayout', value: "'label'" }] },
 	'date-picker/preselected-end-of-month': {
