@@ -531,6 +531,17 @@ Cause, measured on main 23c26bca3 with zone.js: `pointerdown`, focus on the trig
   container with `tabindex="-1"` leaves it on the container. On main the trigger takes it.
 - Not checked: iOS, Android, Safari, Firefox. After a touchend a browser may send mousedown later than one frame.
 
+Known limits, from the two reviews in `helper30-engine-reviews/press-focus-review-*`:
+
+- A pen that the browser treats like a finger, and a `touchend` whose mousedown comes later than one frame: the focus is
+  lost, as on main with zone.js.
+- A service dialog without its own `finalFocus` counts as one with a custom target, because the service passes a function.
+  So a tap on a label that closes it gives the focus to the opener, not to the field.
+- A popover closes on the press, the focus is in a popover inside it, and the page prevents the mousedown: the focus is
+  not returned.
+- `enter-tree` withdraws the waiting return in the runner, not by a command of its own. A command would change the listed
+  outcome of every opening in the table.
+
 ## Item 40: a popup that the app opens on `mousedown` loses its first focus with zone.js
 
 On main too (tested on c704980e6). The initial focus runs between the listeners of `mousedown` and the browser's own
@@ -540,3 +551,9 @@ this is a question for him, not a change to make.
 ## Item 41: Tab out of a popup inside another popup
 
 Reported by helper35, taken by me. The focus goes to the first element of the page, and the outer popover is not asked.
+
+## Round limit: what the loop does (measured)
+
+`openChange(true)` closes and `openChange(false)` opens. On main 8c235d8fd: `RangeError: Maximum call stack size exceeded`
+after 748 calls (zone.js) and 1,266 (zoneless), reported to Angular's error handler, and the page goes on. With the queue
+prototype it runs until the test stops it at 20,000 calls. Test: `.agents/handoff/helper30-open-close-loop.spec.ts.txt`.
