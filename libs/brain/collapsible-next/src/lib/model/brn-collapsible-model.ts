@@ -59,13 +59,15 @@ export type BrnCollapsiblePanelSlot<Panel> =
 	  }
 	| { readonly kind: 'detached' };
 
+export type BrnCollapsibleView = BrnViewCreation | 'removing';
+
 export type BrnCollapsiblePresenceSlot<Presence> =
 	| { readonly kind: 'none' }
 	| {
 			readonly kind: 'attached';
 			readonly presence: Presence;
 			readonly keepMounted: boolean;
-			readonly view: BrnViewCreation;
+			readonly view: BrnCollapsibleView;
 	  };
 
 export type BrnCollapsibleProposal<Source> =
@@ -174,6 +176,7 @@ export type BrnCollapsibleEvent<Panel, Presence, Source> =
 	| { readonly type: 'presence-input-changed'; readonly presence: Presence; readonly keepMounted: boolean }
 	| { readonly type: 'presence-detached'; readonly presence: Presence }
 	| { readonly type: 'mount-due'; readonly presence: Presence }
+	| { readonly type: 'unmount-due'; readonly presence: Presence }
 	| {
 			readonly type: 'panel-measured';
 			readonly panel: Panel;
@@ -205,6 +208,7 @@ export type BrnCollapsibleCommand<Panel, Presence, Source> =
 			readonly source: Source;
 	  }
 	| { readonly type: 'queue-mount'; readonly presence: Presence }
+	| { readonly type: 'queue-unmount'; readonly presence: Presence }
 	| { readonly type: 'mount-panel'; readonly presence: Presence }
 	| { readonly type: 'unmount-panel'; readonly presence: Presence }
 	| { readonly type: 'measure-panel'; readonly change: number; readonly purpose: BrnCollapsibleMeasurePurpose }

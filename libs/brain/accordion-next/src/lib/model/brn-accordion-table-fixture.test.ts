@@ -47,10 +47,15 @@ const STALE = 9;
 function dueEvents(commands: readonly BrnAccordionCommand<TestRefs>[]): readonly TestEvent[] {
 	return commands.flatMap((command): readonly TestEvent[] => {
 		if (command.type === 'queue-lazy') return [{ type: 'lazy-due', item: command.item, lazy: command.lazy }];
-		if (command.type !== 'panel-command' || command.command.type !== 'queue-mount') return [];
-		return [
-			{ type: 'panel-event', item: command.item, event: { type: 'mount-due', presence: command.command.presence } },
-		];
+		if (command.type !== 'panel-command') return [];
+		const { item, command: inner } = command;
+		if (inner.type === 'queue-mount') {
+			return [{ type: 'panel-event', item, event: { type: 'mount-due', presence: inner.presence } }];
+		}
+		if (inner.type === 'queue-unmount') {
+			return [{ type: 'panel-event', item, event: { type: 'unmount-due', presence: inner.presence } }];
+		}
+		return [];
 	});
 }
 
@@ -85,10 +90,15 @@ const proposing = run(asking, [
 const opened: TestEvent = { type: 'value-input-changed', value: ['a'] };
 const due = nextBrnAccordionState(items, opened, context, panels).state;
 
+const keeping = run(items, [{ type: 'defaults-input-changed', hiddenUntilFound: false, keepMounted: true }]);
+const dropping: TestEvent = { type: 'defaults-input-changed', hiddenUntilFound: false, keepMounted: null };
+const removing = nextBrnAccordionState(keeping, dropping, context, panels).state;
+
 export const starts = {
 	settled: empty,
 	'settled/items': items,
 	'settled/queued': due,
+	'settled/removing': removing,
 	'settled/asking': asking,
 	proposing,
 	destroyed: { kind: 'destroyed' },
@@ -353,6 +363,9 @@ export const columns = {
 	},
 	'panel-event/mount-due-created': {
 		event: { type: 'panel-event', item: 'b', event: { type: 'mount-due', presence: 'rb' } },
+	},
+	'panel-event/unmount-due': {
+		event: { type: 'panel-event', item: 'a', event: { type: 'unmount-due', presence: 'ra' } },
 	},
 	'panel-event/match-found': {
 		event: { type: 'panel-event', item: 'a', event: { type: 'match-found', panel: 'pa', source: 'beforematch' } },
