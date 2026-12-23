@@ -11,11 +11,12 @@ export const APPLIED_MIGRATIONS_KEY = 'appliedMigrations';
 /**
  * The rewrites of 1.x code whose result reads like code written for 2.0: a bare accordion, bare tabs,
  * numeric resizable sizes and a sheet that names no side are valid in both, with a different meaning,
- * and so is a field without a validation mode in its application config. Whether one still has to run
+ * and so is a button without a type in a form, and a field without a validation mode in its application config. Whether one still has to run
  * is therefore recorded, never read off a template.
  */
 export const REWRITE_MIGRATIONS = [
 	'accordion-arrow-keys',
+	'button-type',
 	'field-forms',
 	'resizable-sizes',
 	'sheet-side',
