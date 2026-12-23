@@ -11,13 +11,16 @@ Pull request text, ready to paste: `claude-helper30-press-focus-pr-body.md` (als
 
 ## Gate
 
-- LAST FULL GATE: a365dfe32. All green but the known e2e failure `dropdown-menu-next.spec.ts:208`.
-- 5c4256519 (the final code): the gate was STOPPED half way, on the lead's word.
-  - Green: commitlint, parity, fence, map, ratchet and its tests, format, typecheck, lint, build brain,
-    story-to-test-pages; vitest of popover, tooltip, hover card (35,655), dialogs (2,500), menus (2,186 and 947).
-  - NOT RUN on it: select, combobox, autocomplete, command, core, calendar, date picker, filter, field, toast,
-    questionnaire, slider, helm, `nx test tools`, `nx test cli`, the eslint-rules tests, Playwright.
-- Between a365dfe32 and 5c4256519: main 256, 258, 260 merged, and the command `withdraw-owed-focus`.
+FULL GATE on dabca9429 (main a79e25842 merged in), 23 December, in two parts because of a time limit on background jobs. All
+green: commitlint, parity, fence, map, ratchet and its tests, format, typecheck, lint, build brain, story-to-test-pages, every
+vitest group, helm, tools, cli, eslint-rules. e2e: 186 passed, 2 failed, neither caused by this branch:
+
+- `dropdown-menu-next.spec.ts:208`, known: fails on main as often.
+- `context-menu-next.spec.ts:48`, "a second right click moves the open menu": the top edge 1.53 px off, 1 is allowed. The
+  test waits until the menu has its new x and then reads y, but the menu still slides down in its opening animation. Frames
+  recorded on main a79e25842 and on this branch, 8 runs each: in all 16, two or three frames have the right x and a y of
+  187.7 or 189.47 instead of 191; 189.47 is the 1.53 px of the failure. 80 plain runs on each passed. Fix for the test: wait
+  for y too, or for the end of the animation. Not changed here.
 
 ## Reviews (unedited in `helper30-engine-reviews/`)
 
@@ -31,8 +34,7 @@ Pull request text, ready to paste: `claude-helper30-press-focus-pr-body.md` (als
 - Question 14, with the owner: a limit of 100 rounds in `brnProgram`. The queue in `BrnPopover.send` waits for it.
 - Item 39, with the owner: does the e2e test wait for the menu's animation, or does the submenu follow in the same frame?
 
-## Next three steps
+## Next steps
 
-1. Run the checks listed above as not run, on the head of this branch.
-2. Open the pull request with the prepared text.
-3. Go on with `claude/helper30-inside-press`, stacked on 5c4256519; its handoff is on that branch.
+1. Open the pull request with the prepared text.
+2. Then `claude/helper30-inside-press`, stacked on this branch; its handoff is on that branch.
