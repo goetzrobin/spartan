@@ -95,12 +95,15 @@ warning and these notes).
   (`useTransitionStatus.ts:31`).
 - Who had it: zoneless apps, in tabs, accordion and collapsible, for 2 to 11 ms after the click. With zone.js, change
   detection ran in the same task already, when the change came from inside the zone.
+- The constructor writes it once; only the first check that gets through can take it away. So an entering panel stays at
+  its starting style while a binding of its content throws, and a tab panel that is left in the same handler keeps it
+  until the next check (`review-36`, a pass). Both have a test.
 - Tried and taken back: the attribute as a static host attribute. Resting panels had it as well until their first check,
   so one that is open from the start faded in when its content read styles or focused itself (`review-35`).
 - Tried and taken back: rendering the new view in the step that creates it. An app's effect that opened the panel then
   depended on the state of the primitive, a new tab panel was inert at first, content could not read a sibling that
   comes later, and the accordion lost changed inputs when a binding threw (`review-33`, `review-34`). Do not go back to
-  it. `*-panel-content.spec.ts` holds the cases.
+  it. `*-panel-content.spec.ts` holds the cases of its first version.
 - Open, on main too, accordion only: when content throws while it is created for a changed `value`, `ngOnChanges` stops
   before it sends `keepMounted` and `hiddenUntilFound` that changed in the same check, and they stay old.
 - Open, for the owner: a helm collapsible that is removed while closed never runs an enter TRANSITION, with zone.js and
