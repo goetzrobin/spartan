@@ -128,8 +128,12 @@ export function brnFieldFormsVerdict(facts: BrnFieldFormsFacts): BrnFieldVerdict
 	}
 }
 
+function nothingChosen(value: unknown): boolean {
+	return value === null || (Array.isArray(value) && value.length === 0);
+}
+
 export function brnFieldValuesEqual(a: unknown, b: unknown): boolean {
-	if (Object.is(a, b)) return true;
+	if (Object.is(a, b) || (nothingChosen(a) && nothingChosen(b))) return true;
 	if (!Array.isArray(a) || !Array.isArray(b)) return false;
 	return a.length === b.length && a.every((item, index) => Object.is(item, b[index]));
 }

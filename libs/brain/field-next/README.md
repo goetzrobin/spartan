@@ -1,0 +1,16 @@
+# @spartan-ng/brain/field-next
+
+The label, the description, the errors and the state of a form control: dirty, touched, filled, valid.
+
+## When a field is dirty
+
+A field without an Angular form is dirty while the value differs from the first one it saw. Two lists are the same when
+their items are the same, in the same order.
+
+`null` and an empty list count as the same value, because both mean that nothing is chosen. So a control that starts with
+`null` and ends with `[]` leaves its field clean. Nothing else counts as "nothing chosen": `undefined`, `''`, `0`, `false`
+and an empty object each differ from `null` and from `[]`.
+
+A `[validate]` function gets the value as the control has it, `null` or `[]`.
+
+With an Angular form, the form says what is dirty.
