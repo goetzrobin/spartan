@@ -78,7 +78,7 @@ into events for the model and bind the model to the host.
 - Never close a parity trace, add a feature or fix a behaviour by patching 1.x code in place. Do not
   ask whether a primitive should be rewritten or patched: it is rewritten. The 1.x library stays
   untouched until the owner removes it.
-- Inventory before you write. The rewrite is scored in `PARITY.md` against the upstream tests (Base
+- Inventory before you write. The rewrite is scored by `pnpm parity` against the upstream tests (Base
   UI first, then ng-primitives, then the third-party library shadcn builds on, such as
   react-resizable-panels for resizable) and against every 1.x test of the primitive.
 - A 1.x test is done only when a test of the rewrite covers it, or when it is an intentional breaking
