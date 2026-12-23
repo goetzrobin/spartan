@@ -56,6 +56,22 @@ A violation is one rule on one page, however many elements it hits.
 | `sidebar--default`, `sidebar--right-side`                     | list                  | `<hlm-sidebar-separator>` stands directly in a `<ul>`                                   |
 | `tabs--disabled`                                              | aria-valid-attr-value | the story has no panels, so `aria-controls` names an element that does not exist        |
 
+### Checked against the docs, 16:00 UTC
+
+The lead's rule: a story that writes it as the docs do is no story fault, because the docs tell people to write it this way.
+
+| Story               | Docs                                                                                                                                                  | Result              |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| avatar (1)          | do not use these colours                                                                                                                              | fixed               |
+| radio-group (2)     | `for` and `inputId` on every radio                                                                                                                    | fixed               |
+| sidebar, `list` (2) | the separator stands between groups, not in a list                                                                                                    | fixed               |
+| input-otp (2)       | `input-otp.preview`, `--alphanumeric` and `--disabled` have no name                                                                                   | open, fault of docs |
+| native-select (1)   | `native-select.preview`, `--rtl`, `--groups`, `--disabled` and `--invalid` have no name                                                               | open, fault of docs |
+| item (1)            | `item--image.preview` has the same `<a role="listitem">`                                                                                              | open, fault of docs |
+| tabs (1)            | `tabs--basic`, `--with-icons`, `--line` and `--icon-only`, `collapsible--file-tree` and `message-scroller--opening-position` have tabs without panels | open, fault of docs |
+
+The fixes are on `claude/helper37-story-names`. The report per mode is on `claude/helper37-violations-per-mode`.
+
 ## (c) The rule does not fit the test page: 4
 
 `landmark-main-is-top-level` and `landmark-no-duplicate-main`, each on `sidebar--default` and `sidebar--right-side`.
