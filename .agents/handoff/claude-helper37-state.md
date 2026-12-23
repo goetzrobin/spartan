@@ -18,12 +18,18 @@ Question 8 and the drawer test are settled (`state-2026-12-23.md`, old numbers 8
 - **Known limits:** Angular's own `Validators.required` sees the raw value of the form control, so an invalid Date passes
   it; our `data-filled` and our `required` rules do not count it. An invalid start of a range is as no start: the range
   is the end alone, as before for `start: null`.
-- **Next:** the drawer test (old number 15), then the migration row of old number 10.
+- **Next:** merge in this order: `claude/helper34-picker-months`, `claude/helper37-invalid-dates`. The other two
+  branches of helper37 stand on main alone and can merge at any time.
 
 Review: a fresh agent found two serious faults, one with the Luxon adapter and one with an undefined modifier, and two
 smaller ones. All four are fixed, each with a red test first. The text is at the end of
 `claude-helper37-invalid-dates-review.md`. Its fifth finding is left as a known limit: a time zone that changes while
-`month` or `defaultFocusedDate` is invalid is lost. Full gate: not finished at this commit.
+`month` or `defaultFocusedDate` is invalid is lost. Full gate on `43a3c694d`: 21 of 21 checks, and the
+browser tests of calendar and date picker, 120 of 120 in each mode. After it only handoff files changed.
+
+- **Drawer test (old number 15) is done** on `claude/helper37-drawer-keyboard-test`, proof in
+  `claude-helper37-drawer-keyboard-order.md` there.
+- **Migration row (old number 10) is done** on `claude/helper37-tab-row`: `tab-selects-the-date`.
 
 ## Done, on main
 
