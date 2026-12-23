@@ -339,6 +339,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'As Base UI. Set keepHighlight on the root to keep it.',
 			},
 			{
+				id: 'press-on-added-element',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'A press on an element that was added directly to `<body>` while the popup was open closes the popup',
+				to: 'A press on an element that was added directly to `<body>` while the popup was open leaves the popup open, unless the press moves focus to that element',
+				by: 'notice',
+				note: 'As Base UI, because such an element usually belongs to a widget that opened later and added its own container to `<body>`. An element that was added inside the app, or inside a container that `<body>` already had, still closes the popup. To close it on every press, call `close()` on the `api` of the autocomplete in a handler of the added element.',
+			},
+			{
 				id: 'search-model',
 				kind: 'input',
 				lib: 'both',

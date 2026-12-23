@@ -47,7 +47,8 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
 - The three open cases under cbx-297 stay recorded differences, behind the open traces. There is no model event for a
   removed input: Base UI keeps the last `inputInsidePopup` too (ComboboxInput.tsx, `setInputElement`).
 - Dismissal suite of Base UI (`popupDismissConformanceTests`), branch `claude/helper33-traces` on top of the input group:
-  16 traces closed; `ignoresAdded` is on, as Base UI's combobox has it (ComboboxRoot.test.tsx:279-283). Still open:
+  16 traces closed; `ignoresAdded` is on, as Base UI's combobox has it (ComboboxRoot.test.tsx:279-283). Autocomplete
+  has it too, in a commit of its own after main `01c7c18c5` was merged. Still open:
   - cbx-869, first case (a composition that ends right before the Escape): needs the engine, as sel-588 does.
     Red test: `helper33-combobox-tests/brn-combobox-dismiss-composition.spec.ts`.
   - cbx-874: it closes, but `triggerId` is null, because the input opens without a trigger. With the input as the
