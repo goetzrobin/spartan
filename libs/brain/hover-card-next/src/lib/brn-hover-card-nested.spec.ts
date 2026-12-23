@@ -147,17 +147,22 @@ describe('BrnHoverCard inside a hover card', () => {
 		expect(isOpen('inner')).toBe(true);
 	});
 
-	it('known difference from Base UI (useHoverPopupInteraction.mjs:61-80 waits for the inner card to close): closes both after the close delay of the outer card, though the inner one waits longer', async () => {
-		fixture.componentInstance.innerCloseDelay.set(5000);
+	it('waits for the inner card, whose close delay is longer, and then closes both', async () => {
+		fixture.componentInstance.innerCloseDelay.set(200);
 		await settle(fixture);
 		await openOuter();
 		await openInner();
 		await moveIntoInner();
-		expect(isOpen('inner')).toBe(true);
 		leaveInnerToThePage();
 		await settle(fixture, 80);
-		expect(find('outer')).toBeNull();
+		expect([isOpen('outer'), isOpen('inner')]).toEqual([true, true]);
+		await comeToInnerFromThePage();
+		await settle(fixture, 250);
+		expect([isOpen('outer'), isOpen('inner')]).toEqual([true, true]);
+		leaveInnerToThePage();
+		await settle(fixture, 320);
 		expect(find('inner')).toBeNull();
+		expect(find('outer')).toBeNull();
 	});
 
 	it('closes both when focus leaves the outer trigger, although the pointer reaches the inner card', async () => {

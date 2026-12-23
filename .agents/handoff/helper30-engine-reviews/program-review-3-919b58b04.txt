@@ -1,0 +1,80 @@
+explicit-state: pass
+
+"pass" covers the seven checklist items below. The change to `brnProgram` itself is sound. F1 and F2 are false sentences in the text this branch adds and should be corrected before the merge. F3 is a new risk to accept knowingly.
+Reviewed: 919b58b04 against merge base e67a57d2d.
+
+FINDINGS
+
+F1. should fix (outside the checklist). AGENTS.md:148, "Only `dispose` drops events", is not true of the code.
+- Sequence: an idle program gets event A. `update(A)` causes a `send(B)`, which returns `queued`, and then throws. The first step at brn-program.ts:76 is not guarded, so the error leaves `send` at once and `finally` (line 82) clears the queue. B is lost, although its sender was told `queued`.
+- The same `update` run for a queued event keeps B, because lines 56-60 catch the error. So the rule depends on whether the event was first or queued.
+- I ran both cases. Branch: first = B lost, queued = B stepped. Main: B lost in both.
+- Reach: small. A model's `update` is pure, but some callers build the context inside it from app functions. Examples are `matching` in autocomplete-next/src/lib/brn-autocomplete-store.ts `context()` and `equal` in form-control.
+- Fix: guard the first step too and still throw its error, or write "Only `dispose`, and an `update` that throws on the first event, drop events". No test covers this case.
+- Related, same as main: a queued event whose value is `undefined` ends the loop at line 55 and drops the rest. No program I saw uses such an event.
+
+F2. should fix (documentation). .agents/handoff/helper30-form-control-simulation/README.md:38-39 says that in the other 2,077 sequences "the throw had cut a command list short, on main too". That is not so for 585 of them.
+- I re-ran the RULE=1 comparison. All its totals reproduce: 2,040,696 sequences; 170,058 fewer, 75,413 as many, 4,802 more; 2,077 unexplained; no difference without a throw.
+- I then recorded whether main's throw had commands behind it in its list. It did in 1,492 of the 2,077 (pairs 32 of 32, seed 7 416 of 547, seed 11 136 of 327, seed 23 908 of 1,171).
+- In the example I traced from the rest, main cut nothing. It lost the queued event, and only the branch went on to a second throw: {"eq":"reported","touch":false,"owner":"form","limit":1,"first":["p:b"],"plan":{"asker":["throw","throw","en"],"details":["in:x","cancel","p:b"],"gValue":["dis","w:g"],"gDisabled":["w:k","throw","in:a"]}}
+- The README admits "Four were traced, not all", but states the cause for all.
+- The same README, line 5, names `../helper30-engine-reviews/joint-form-control-review-c0cb5350a.txt`, which is not on this branch.
+
+F3. note, new on this branch. A throw no longer ends a cycle.
+- Sequence: a command sends its own event again and then throws, every time. Main runs it once and throws. The branch never returns, and `errors` grows by one per round. I stopped it at 100,000 rounds with 99,999 errors held.
+- I found no runner in libs/brain that does this. An app callback could. Without the throw main loops as well, so the only loss is that a throw used to act as a brake.
+
+F4. note. After a throw the branch can end in a worse state than main, because it goes on where main lost the events.
+- Example with the real form control model: {"eq":"announced","touch":false,"owner":"form","plan":{"listener":["blur","throw"],"touched":["p:d","p:d"],"asker":["throw"]}}. The branch steps the blur, takes change d, the asker throws, and the control stays in `announcing`. Main lost the blur and is not stuck.
+- The cause is a model that breaks the new last rule (see below), not the loop. In the same runs, sequences with fewer faults than main outnumber those with more by about 35 to 1.
+
+F5. note. Stale text after the merge: .agents/handoff/README.md:367 says that `brnProgram` "on main drops every queued event" and that the new rule is on `claude/helper30-program`.
+
+USERS OF brnProgram
+- No code in libs/brain catches an error from `send` and depends on its type or on a dropped queue. I read every non-spec `catch` and `finally` in the -next libraries and core.
+- The DOMException checks (drawer, slider, scroll-area, resizable) wrap DOM calls only. The `finally` blocks in form-control (runner:55), slider (runner:75) and field-control:227 send from inside a command, so the event is queued. On main a throw there lost that event. Now it is stepped, which is the gain of this change.
+- What `send` returns is unchanged. Callers treat `queued` and `disposed` as "nothing", as before.
+- A caller can now get an AggregateError where main threw the first error. No non-spec code looks at it. The one spec I found that asserts an error coming out of a command (form-control owner-answer.spec.ts:105) has a single error and should still match; I did not run it.
+- Angular 21.2.26 `OutputEmitterRef.emit` catches listener errors and hands them to ErrorHandler. A throwing output handler therefore never reaches `brnProgram`, and the commands behind that emit still run. "write, then submit" protects a form listener or a raw callback, not a write made through an output.
+
+RE-ENTRANCY (run in plain node, branch and main)
+- `send` inside a command: queued, then stepped, also when that command throws.
+- `send` inside a computed: `update` runs, Angular refuses the signal write, the error is thrown, the state is unchanged and the next send works. Same as main. A computed read by a command that sends: queued and stepped, same as main.
+- Dispose in a queued event while errors are pending: the remaining events are dropped, and both errors are thrown in order.
+- Nested programs: the inner AggregateError sits inside the outer one. No error was lost or thrown twice.
+
+TESTS
+- No existing assertion was changed or removed. One title changed (spec:55, was "drops the queue when a step throws, so the next send steps again"); its body is the same.
+- I ran the spec through a small shim in plain node: branch 22 of 22, main 11 of 22.
+- I made 12 broken versions of the cell. Each one failed at least one test, and every new test failed for at least one of them, so all can fail.
+- Four new tests, and one row of the `it.each`, also pass on main: spec:208, 248, 257, 330 and the row [0,1,2,3]. They guard against wrong variants, not against main.
+- Missing: the case in F1.
+
+AGENTS.md:145-150, SENTENCE BY SENTENCE
+- A throwing command stops the commands behind it: true.
+- Waiting events are stepped, `send` throws at the end, one error as it is, several as one AggregateError: true. An `update` that throws on the first event throws at once.
+- "An event whose `update` throws changes nothing": true for the state.
+- "Only `dispose` drops events": false, see F1.
+- The last rule is sound advice, and models on this branch already break it. Main has all of these too:
+  a) form-control-next/src/lib/model/brn-form-control-changes.ts:121 with 204-210 and 238-244. `announce-change` for the next proposal, and `settle-proposal`, stand behind `report-change`. If the form's listener throws, the control stays in `announcing` and the asker gets no answer. Reproduced with the real model: propose b, propose c while b is announced, the listener throws.
+  b) checkbox-next/src/lib/model/brn-checkbox-group-steps.ts:30. `asked` waits for that settle. Reproduced with the real group model and a stubbed `propose` that throws: it stays `asked` and later toggles pile up in `waiting`. brn-checkbox-group-program.ts:113 reports no failure.
+  c) toast-next/src/lib/model/brn-toast-list.ts:170. The app's `onClose` runs raw (brn-toast-runner.ts:75) before `await-exit`. If it throws, the toast stays `ending`, and closing it again starts no exit (line 161). By reading.
+  d) select-next/src/lib/model/brn-select-keys.ts:107-111. `echoing` waits for `click-item`, which stands behind `propose-change`. By reading.
+  This list may not be complete.
+
+CHECKLIST
+1. Stored state outside the model: none found. `errors` (brn-program.ts:74) is a local array that lives for one `send`; the spec at 248 fails if it is kept longer. The queue and the signal are as on main.
+2. Re-derived modes: none found.
+3. Untrue events: none found. The diff sends no events.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No state kind, event type or switch was added.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. No file under tools/ changed. `pnpm ratchet --only explicitState --report` ended with "ok, no count is above its baseline". No test or rule was weakened.
+
+NOT CHECKED
+- No vitest, Playwright, type check, lint, format check or build, as instructed. So the effect on the component specs is judged by reading, and the spec was run only through my shim, not with the real TestBed.
+- I scanned the command lists of all -next models, but read in full only the ones named here.
+- helm, the docs app and the popover engine's own step loop (not part of this diff).
+- Of the README's sequences with more faults I traced a handful, not all.
+- Earlier reviews of this branch are stored in .agents/handoff. I did not open them, but a search showed me four single lines of them and a passage of the handoff README listing known waiting states (a, b and d are probably on that list). The findings rest on my own runs and reading.
+- Nothing in the checkout was changed. My scripts are in [local path replaced: the reviewer's scratch folder].

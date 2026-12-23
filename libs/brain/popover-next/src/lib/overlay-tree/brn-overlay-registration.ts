@@ -1,5 +1,6 @@
 import type { BrnOverlayPressPolicy } from '../model/brn-overlay-press-policy';
 import type { BrnEscapeDecision } from '../model/brn-popover-decision';
+import type { BrnNestedClosedBy, BrnNestedId } from '../model/brn-popover-leaving-model';
 import type { BrnOutsideTarget } from '../model/brn-popover-model';
 
 export interface BrnOutsidePress {
@@ -8,10 +9,20 @@ export interface BrnOutsidePress {
 	place: BrnOutsideTarget;
 }
 
+export interface BrnOverlayNesting {
+	id: BrnNestedId;
+	area: () => Element | null;
+	outerWaits: () => boolean;
+	waitsFor: (nested: BrnNestedId) => boolean;
+	closedBy: () => BrnNestedClosedBy;
+	onNestedClosed: (nested: BrnNestedId, by: BrnNestedClosedBy) => void;
+}
+
 export interface BrnOverlayRegistration {
 	elements: () => readonly Element[];
 	backdrop?: () => Element | null;
 	popup?: () => Element | null;
+	nesting?: () => BrnOverlayNesting;
 	opener: () => HTMLElement | null;
 	origin: () => BrnOverlayOrigin | null;
 	holdsFocus: () => boolean;
@@ -47,3 +58,9 @@ export interface BrnEscapeClaim {
 	element: Element;
 	handles: (event: KeyboardEvent) => boolean;
 }
+
+export type BrnOriginWatch = { kind: 'none' } | { kind: 'following'; stop: () => void };
+
+export type BrnTreePlace =
+	| { kind: 'outside'; origin: BrnOverlayOrigin | null }
+	| { kind: 'inside'; membership: BrnOverlayMembership; origin: BrnOriginWatch };

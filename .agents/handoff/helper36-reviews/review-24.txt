@@ -1,0 +1,77 @@
+explicit-state: pass
+
+Reviewed `git diff f4b0cf281 7280d48fc`. `7280d48fc` resolves and the diff is 5 files, +87/-16: three specs, one test helper, one parity note. No library file is touched. All files were read at the commit. This is a reading review; no test was run.
+
+## Did a test get weaker? No.
+
+No expected value changed, no assertion was dropped, and no test was removed. Paths are under `libs/brain/message-scroller-next/src/lib/`.
+
+**msc-34: not weaker, slightly stronger.**
+- The test body is unchanged. Only its opening helper changed (`brn-message-scroller-upstream-released-room.spec.ts:27-53`), with the old checks (140, 176, offset 64) kept and three `data-autoscrolling` checks added.
+- The room staying after the scroll to 150 is now decided by geometry (`not-reached`, `model/brn-message-scroller-released-room.ts:38`). With the timer running, it could be held for any position (`:36`).
+- No longer reached here: a turn that arrives, and a reader who scrolls away, while the opening scroll still counts as automatic. The new "keeps the room while..." test (`:105-124`) covers both.
+
+**msc-35: not weaker.** Same helper, unchanged body, same reasoning.
+
+**msc-37: not weaker, stronger.**
+- 140, 200 and `data-autoscrolling` present are all still asserted.
+- Old: `vi.waitFor` retried until 200 was seen, so a late or brief 200 passed. New: 200 must hold after four frames.
+- Old: the last assertion could be satisfied by the opening scroll alone. New: the attribute is proven off first (`brn-message-scroller-testing.test.ts:123-125`), so only the follow scroll can turn it on.
+- One path is no longer run: a follow scroll that starts while the opening's is still automatic. The old test ran it but could not detect a fault in it (finding 1).
+
+**msc-74: unchanged.** The inline fake-timer block moved into `holdTimers()` with the same options and cleanup. Every assertion is identical.
+
+**"scrolls partway into it": not weaker.** The body is unchanged. Its precondition, the automatic scroll being over, is now established instead of assumed.
+
+**"releasedRoom keep": not weaker, stronger.** The body is unchanged. While the scroll counts as automatic, a draining room is also held, so the old test could pass on a slow machine even if `keep` were ignored. With that time ended first, ignoring `keep` would drain the room and fail the test.
+
+## The other questions
+
+**Does each test prove its name?** Yes, including the new one.
+- At 165 the reader is 5 px into a 16 px room. The room stays 16 while the time runs, stays 16 when it ends, and is used up on the next scroll.
+- That agrees with the model spec (`model/brn-message-scroller-released-room.spec.ts:55-64`) and with upstream `drainReleasedSpacer` (`packages/react/src/message-scroller/use-message-scroller-controller.ts:525`).
+
+**Does any touched test still depend on machine speed?** I found no dependence on elapsed time. The 180 ms moves only by explicit advance. Resize, scroll and model frames still use real animation frames, which `settle` counts. See finding 3 for the frame margin.
+
+**Was holding `setTimeout` already used at `f4b0cf281`?** Yes, in this library: msc-74, `brn-message-scroller-upstream-browser.spec.ts:92-95` at that commit, with the same `toFake` list. Sibling `-next` specs also use it, for example menu-next and menubar-next.
+
+**Is the real clock still tested?** Yes. msc-42 and msc-43 still wait a real 300 ms (`brn-message-scroller-upstream-follow.spec.ts:112,126`). They fail if the automatic scroll never ends, because the reader would not be released.
+
+**Are the parity note's sentences true?** Yes (`parity/message-scroller-traces.md:32-36`).
+- msc-34 and msc-35 need the time to be over at the real bottom: true, `model/brn-message-scroller-released-room.ts:36` holds the room otherwise.
+- Shadcn's clock ends it around the reader's first scroll: true. Each flush is 4 x 20 ms, so the scroll comes at about 160 ms and the timer fires at 180 ms.
+- The follow scroll starts its own 180 ms: true, `model/brn-message-scroller-draft.ts:159-168`.
+
+## Findings
+
+None blocks, and none falls under a checklist item.
+
+1. **note** - `brn-message-scroller-upstream-follow.spec.ts:50-56`: no test asserts that a follow scroll restarts an automatic time that is already running.
+   - The code is the `previous.kind === 'on'` branch in `model/brn-message-scroller-draft.ts:161-165`. In the specs, `cancel-timer` is expected only on `destroyed`.
+   - Upstream's msc-37 does cover it. By my count its follow scroll comes at about 176 ms, before 180, and the attribute is read at about 240 ms.
+   - The gap existed before this diff, because the old port read the attribute too early to notice.
+   - Proposed: a small model case, or a test that grows the content before the 180 ms end, advances past the opening's end, and expects the attribute to still be there.
+
+2. **note** - message of commit `58cc5ee9c`: it says msc-37 ends the opening's scroll first "as the clock of shadcn's test does". By the count above, shadcn's clock does not end it; the follow scroll replaces the timer just before it would fire. The parity note does not repeat this claim, so only the commit message is off.
+
+3. **note, not verified by a run** - `brn-message-scroller-upstream-released-room.spec.ts:100-102`: "scrolls partway" may have little or no spare frame.
+   - The room goes 16, 11, 6, 1, 0: one scroll event, then three resize rounds of a frame each. `settle` waits exactly four frames.
+   - This is a frame count, not a clock, and the steps and assertions are the same as before the diff.
+   - If this test ever fails with the room still shown, look here first. The new test avoids it by ending at 168, which needs only two steps.
+
+## Checklist
+
+1. Stored state outside the model: none found (no library file changed).
+2. Re-derived modes: none found.
+3. Untrue events: none found. The tests use real wheel events, real scroll positions and the timer the runner itself started.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found (no new state kind or event type).
+6. Coordination outside a model: none found.
+7. Ratchet: none found. No baseline, allowlist, `eslint-disable`, rule or timeout is changed, and no test is weakened.
+
+## Not checked
+
+- I ran no test, type check, lint, format check or ratchet, as instructed. Whether the specs pass, and how they behave on a slow machine, is not confirmed here.
+- The mutation run's results.
+- Upstream times are counted from its test helpers, not measured.
+- Untouched specs were read only where they bear on these tests.

@@ -8,13 +8,14 @@ import type { BrnPopoverSizer } from './brn-popover-sizer';
 import type { BrnPopoverDecision } from './model/brn-popover-decision';
 import type { BrnHoverExitCommand, BrnPopoverEvent, BrnPopoverState, BrnTriggerId } from './model/brn-popover-model';
 import type { BrnOutsidePressSetting } from './model/brn-popover-outside-press';
-import type { BrnOverlayKind } from './overlay-tree/brn-overlay-registration';
+import type { BrnOverlayKind, BrnOverlayNesting } from './overlay-tree/brn-overlay-registration';
 import type { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 
 export interface BrnPopoverRunnerHost {
 	readonly injector: Injector;
 	readonly document: Document;
 	readonly tree: BrnOverlayTree;
+	readonly overlayNesting: BrnOverlayNesting;
 	content(): HTMLElement | null;
 	placed(): HTMLElement | null;
 	readonly size: BrnPopoverSizer;

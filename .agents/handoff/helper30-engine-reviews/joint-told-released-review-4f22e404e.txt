@@ -1,0 +1,131 @@
+explicit-state: changes needed
+
+The fix works for the case it names: the control's last disabled or read-only state always reaches the governor and the field, and never with an outdated value. "Exactly once" does not hold, though: there is a new duplicate (finding 1).
+
+How I checked: I read the code, and I ran the pure model of both commits (926839c19^ and 4f22e404e) in a plain node script. The script copies the queue rule of `brn-program.ts` and the program commands of the runner, with no Angular in it. No vitest, tsc, lint, ratchet or build was run. The script and the extracted models are in /tmp/claude-0/s/898061016637/scratchpad/sim-review. The checkout is untouched.
+
+Paths: `fc/` = /tmp/claude-0/s/898061016637/scratchpad/prog/libs/brain/form-control-next/src/lib/, `brain/` = .../prog/libs/brain/, `cli/` = .../prog/libs/cli/.
+
+## Findings
+
+**1. The news is told twice when a setting changes between `change-reported` and `told-released`**
+- Where: `fc/model/brn-form-control-relay.ts:19-31`, `fc/model/brn-form-control-reporting.ts:134-135`. Checklist item 1.
+- Severity: should fix. New in 926839c19. Verified by simulation.
+- Sequence:
+  1. The form's change listener moves focus away, for example `next.focus()` in `valueChanges`. This queues `blurred`.
+  2. The listener returns, and `change-reported` is queued behind it.
+  3. `blurred` is stepped. It runs `report-touched` and `emit-touched`, and an app handler disables the form control. `form-disabled-changed` is now queued behind `change-reported`.
+  4. `change-reported` is stepped. Pending becomes `none`, and `told-released{told: enabled}` is queued behind `form-disabled-changed`.
+  5. `form-disabled-changed` is stepped. Nothing in the state says news is still untold, so it relays.
+  6. `told-released` compares its old payload with the current state and relays again.
+- Result:
+  - Old: `emit b | settle | value b | GOV disabled true | FIELD disabled true`
+  - New: the same, followed by `GOV disabled true | FIELD disabled true` a second time.
+- The final value is always right, because `told-released` compares with the current state.
+- Impact is small today. The field ignores an equal report (`brain/field-next/src/lib/model/brn-field-control-steps.ts:163-176`). The checkbox group and toggle group notify their members again, and form-control members ignore an equal value. An app's own governor would see the duplicate.
+- Hidden state: "what the governor was last told", between the two events. It lives only in a queued event's payload.
+- Explicit form: keep it in the model, for example a ready-state field `untold: { kind: 'none' } | { kind: 'held', told }`.
+  - It is set when the report ends.
+  - `toldTo` reads it in every state.
+  - `told-released` clears it and needs no payload.
+  - Every step in between then relays nothing, and the release relays once.
+- The transition table cannot show this, because each cell is a single step. It needs a sequence test.
+
+**2. The same window lets an older held value overwrite a newer one**
+- Where: `fc/model/brn-form-control-reporting.ts:132-133`, `fc/model/brn-form-control-settings-changed.ts:51-61`.
+- Severity: should fix, and worse for users than finding 1. Older than this change. Verified by simulation, same result in both commits.
+- Sequence: the listener writes `x` (held) and moves focus. The touched handler writes `z`, queued behind `change-reported`. `z` is taken first, then `held-write-released{x}`.
+- Result: the control shows `x` while the form holds `z`.
+- The same remedy fits: keep the held value in the state until it is released, and let a later write replace it.
+
+**3. The corrected migration sentence is still not true for input and textarea**
+- Where: `cli/src/generators/healthcheck/migrations/forms-1x.json`, row `change-listener`, `to` and `note` (mirrored in `migrating-to-2.data.ts`).
+- Severity: should fix (docs). The claim is older; the new "(command still emits searchChange first)" now reads as the only exception. Verified by reading, not run.
+- `brnInput` and `brnTextarea` have a `valueChange` output (`brain/input-next/src/lib/brn-input.ts:11`, `brain/textarea-next/src/lib/brn-textarea.ts:11`).
+- It is emitted from `BrnFieldControl`'s own `(input)` host listener (`brain/field-next/src/lib/brn-field-control.ts:71, 218`). Angular's `DefaultValueAccessor` hears the same DOM event through a separate listener.
+- So nothing in our code puts the form first; the order follows directive matching order. For the same reason, "valueChange stays silent" when the form throws is not guaranteed there.
+- Fix: limit the row to the controls built on `BrnFormControl`, or name input and textarea as exceptions too.
+
+**4. The combobox test's title does not say that it pins a wrong result**
+- Where: `brain/combobox-next/src/lib/brn-combobox-failing-form-text.spec.ts:35`.
+- Severity: should fix (small). New.
+- "takes the picked value but keeps the typed text, until a failed change is told as taken" reads like expected behaviour, and "until" reads like a step inside the test.
+- The repo already has a form for this: `known gap: ...` (`brain/checkbox-next/src/lib/brn-checkbox-group-before-render.spec.ts:73`).
+- Suggestion: "known gap: a pick whose form throws leaves the bound text at what was typed, although the value is taken".
+- The pin itself is right. `failed` counts as not taken (`fc/model/brn-form-control-outcome.ts`), and `refused` and the later value change both skip the text when `inputValue` is bound (`brain/combobox-next/src/lib/model/brn-combobox-selection.ts:176, 187`).
+
+**5. The order changed for a change in which nothing throws**
+- Where: `fc/model/brn-form-control-reporting.ts:135`.
+- Severity: note. New. Verified by simulation.
+- It happens when the listener both disables the control and writes a value:
+  - Old: `value b proposed | disabled | value x written`
+  - New: `value b proposed | value x written | disabled`
+- The form and the user's outputs see no change. I read the governors and found none that depends on this order. No test pins it.
+- Without a held write, and outside the window of finding 1, the order is the same as before.
+
+**6. A governor that throws still costs the field its news**
+- Where: `fc/model/brn-form-control-relay.ts:63-67`.
+- Severity: note. Older. Verified by reading.
+- `relay-disabled`, `relay-readonly` and `report-field-disabled` share one list. A throw in `disabledChanged` skips the other two.
+
+**7. Missing tests**
+- Severity: note.
+- The new directive test looks only at the governor and only at disabled. The field and read-only are covered only by table cells.
+- Nothing covers finding 1's window or the order in finding 5.
+
+## Your six questions
+
+**1. Exactly once in every ending**
+
+| Ending | Told |
+|---|---|
+| Taken, equal, failed | Once, except in finding 1's window |
+| Asker throws | Once (old code: lost) |
+| Held write | Once, now after the written value |
+| Second change waiting | Once, before the queue resumes |
+| Refused or canceled before the form was told | Relayed at once, as before |
+| Destroyed during the listener | Not told; the control is gone |
+| Destroyed by a `valueChange` handler | Told once, before `destroyed` is stepped |
+| Destroyed in the window | Not told; harmless |
+
+Disabled and enabled again inside the listener correctly gives no news.
+
+**2. States and table.** Every state decides the event, and I found no wrong cell.
+- It can really arrive in `reporting`: a change proposed in the window reports an equal value at once. Comparing with that report's own `told` is right there, and the simulation told once.
+- The `reporting/disabled-since` cells are right.
+- `configuring` cannot be reached and is harmless. `destroyed` gives nothing.
+
+**3. Order.** See findings 1 and 5.
+
+**4. Tests**
+- The new listener test fails without the change: the old model never tells the governor.
+- The changed `change-reported` cells and the held-write test fail without `release-told`.
+- The `told-released` cells fail without the new event.
+- No assertion was weakened. `BETWEEN_STEPS` hides only the internal `release-told`; the relays it causes stay visible.
+- The combobox test pins existing behaviour and names no code change.
+
+**5. Migration text, sentence by sentence**
+
+| Sentence | Verdict | Evidence |
+|---|---|---|
+| Form hears before `valueChange` | True for `BrnFormControl`, not guaranteed for input and textarea | `fc/model/brn-form-control-reporting.ts:96`, finding 3 |
+| command emits `searchChange` first | True | `brain/command-next/src/lib/model/brn-command-steps.ts:113-117`, `brn-command-runner.ts:60-65` |
+| Finishes the change before taking the handler's value | True | `fc/model/brn-form-control-settings-changed.ts:57` |
+| Disabling takes effect at once | True in the sense of "before `valueChange`". Inside the handler `disabled()` is still false, because the event is queued; group members hear after `valueChange` | `fc/brn-form-control.ts`, `setDisabledState` |
+| `valueChange` emits the user's value, then the form's value is taken | True | `fc/model/brn-form-control-reporting.ts:133-135` |
+| Only the last of two values | True | `fc/model/brn-form-control-settings-changed.ts:57-60` |
+| A waiting change is refused when disabled | True | `fc/model/brn-form-control-changes.ts:57` |
+| Form throws: value kept, `valueChange` silent, nothing submitted, caller gets the error | True for `BrnFormControl` | `fc/model/brn-form-control-reporting.ts` (`failed` branch), `fc/brn-form-control-runner.ts` (`report-change` rethrows), `brain/autocomplete-next/src/lib/model/brn-autocomplete-answer.ts:17`, `brain/input-otp-next/src/lib/brn-input-otp-program.ts:138` |
+| `updateOn: 'blur'` | True | Angular `forms.mjs:1722-1728` only stores the value |
+
+**6. Combobox title.** No, it does not say so plainly. See finding 4.
+
+## Checklist
+
+1. Stored state outside the model: finding 1 (`fc/model/brn-form-control-relay.ts:28`); finding 2 is the older twin.
+2. Re-derived modes: none found.
+3. Untrue events: none found. `told-released` is sent only by the runner and is not in `BrnFormControlOutsideEvent`.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No `default:` and no optional state field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. This change touches no file under `tools/ratchet` and adds no `eslint-disable`. The ratchet command itself was not run.

@@ -2,7 +2,8 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, NgZone, inject } from '@angular/core';
 import { brnPx } from '@spartan-ng/brain/core';
 import type { BrnOverlayPressMoment } from '../model/brn-overlay-press-policy';
-import { brnWithinBranch } from './brn-overlay-branch';
+import type { BrnNestedId } from '../model/brn-popover-leaving-model';
+import { brnHeldWithin, brnTellNestedClosed, brnWithinBranch } from './brn-overlay-branch';
 import { brnFocusLeft } from './brn-overlay-focus-out';
 import { type BrnOverlayListeners, brnListenOn, brnUnlistenOn } from './brn-overlay-listeners';
 import {
@@ -168,6 +169,10 @@ export class BrnOverlayTree {
 		return brnWithinBranch(this._overlays(), popup, node);
 	}
 
+	heldWithin(area: Element): readonly BrnNestedId[] {
+		return brnHeldWithin(this._overlays(), area);
+	}
+
 	public originOf(opener: HTMLElement | null): BrnOverlayOrigin {
 		return brnOriginOf(this._stack, opener);
 	}
@@ -218,6 +223,7 @@ export class BrnOverlayTree {
 		if (this._open().length === 0) {
 			this._unlisten();
 		}
+		brnTellNestedClosed(this._overlays(), overlay);
 	}
 
 	private _close(event: MouseEvent, closes: readonly BrnOverlayRegistration[]): void {
@@ -243,8 +249,7 @@ export class BrnOverlayTree {
 	}
 
 	private _forgetLeft(): void {
-		const open = this._open();
-		this._stack.splice(0, this._stack.length, ...open);
+		this._stack.splice(0, this._stack.length, ...this._open());
 	}
 
 	private _handledInRoot(event: Event): boolean {

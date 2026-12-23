@@ -96,6 +96,7 @@ function pressOwnTrigger(state: OpenState, context: BrnPopoverContext, press: Tr
 		}
 		case 'hovering': {
 			switch (state.mode.phase) {
+				case 'away':
 				case 'leaving': {
 					return pressWhileLeaving(state, state.mode.returnsTo, press, close);
 				}

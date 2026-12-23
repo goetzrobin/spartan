@@ -1,8 +1,9 @@
 explicit-state: pass
+Paths: the local prefix of one path was removed; nothing else was edited
 
 Reviewed commit 1a71c52bf, judged from the diff and the files around it. No later commit on HEAD changes `libs/brain/drawer-next`. I ran no vitest, Playwright or nx. I did run the read-only `pnpm ratchet --only explicitState --report` that the skill prescribes. Everything below comes from reading the code; nothing was confirmed by running a test.
 
-Paths are relative to `/home/user/spartan/libs/brain/drawer-next/src/lib/`. "Upstream" is Base UI's `useSwipeDismiss.ts` and `DrawerSwipeArea.tsx`.
+Paths are relative to `libs/brain/drawer-next/src/lib/`. "Upstream" is Base UI's `useSwipeDismiss.ts` and `DrawerSwipeArea.tsx`.
 
 **The production change is correct against upstream. I found no behaviour bug introduced by the commit, only test gaps.**
 

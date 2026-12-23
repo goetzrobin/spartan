@@ -1,6 +1,6 @@
 import type { BrnMs } from '@spartan-ng/brain/core/pure';
 import { requestCloseFor, staying } from './brn-popover-close-request';
-import { brnReturnGivenUp } from './brn-popover-leaving';
+import { brnLeaveAway, brnReturnGivenUp } from './brn-popover-leaving';
 import type {
 	BrnCloseCause,
 	BrnPinnedSince,
@@ -16,6 +16,7 @@ import { pinCommands, pinned, unchanged, unpinCommands } from './brn-popover-ste
 
 type OpenState = Extract<BrnPopoverState, { kind: 'open' }>;
 type PinnedMode = Extract<OpenState['mode'], { kind: 'pinned' }>;
+type HoveringMode = Extract<OpenState['mode'], { kind: 'hovering' }>;
 type LeavingMode = Extract<OpenState['mode'], { phase: 'leaving' }>;
 type PinLeavingMode = Extract<LeavingMode, { returnsTo: BrnPinReturn }>;
 
@@ -87,6 +88,32 @@ function siblingHoveredWhilePinned(
 	}
 }
 
+function siblingHoveredInPhase(
+	state: OpenState,
+	mode: HoveringMode,
+	timing: BrnReleaseTiming,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	switch (mode.phase) {
+		case 'leaving': {
+			return unchanged(brnReturnGivenUp(state, mode));
+		}
+		case 'away': {
+			return timing.kind === 'now'
+				? closeNow(state, 'hover-ended', context)
+				: brnLeaveAway(state, mode, timing.closeDelay, 'sibling-open');
+		}
+		case 'impatient':
+		case 'held':
+		case 'patient':
+		case 'crossing':
+		case 'nested':
+		case 'interacted': {
+			return siblingHoveredWhileHovering(state, timing, context);
+		}
+	}
+}
+
 export function brnSiblingHoveredWhileOpen(
 	state: OpenState,
 	timing: BrnReleaseTiming,
@@ -95,9 +122,7 @@ export function brnSiblingHoveredWhileOpen(
 	const mode = state.mode;
 	switch (mode.kind) {
 		case 'hovering': {
-			return mode.phase === 'leaving'
-				? unchanged(brnReturnGivenUp(state, mode))
-				: siblingHoveredWhileHovering(state, timing, context);
+			return siblingHoveredInPhase(state, mode, timing, context);
 		}
 		case 'pinned': {
 			return siblingHoveredWhilePinned(state, mode, timing, context);
@@ -122,7 +147,10 @@ function pinOfReturn(returnsTo: BrnPinReturn): BrnPinnedSince {
 	}
 }
 
-export function brnBackToPin(state: OpenState, mode: PinLeavingMode): BrnPopoverStep {
+export function brnBackToPin(
+	state: OpenState,
+	mode: Pick<PinLeavingMode, 'returnsTo' | 'exit' | 'source'>,
+): BrnPopoverStep {
 	const back: PinnedMode = { ...pinned(pinOfReturn(mode.returnsTo), mode.source), exit: mode.exit };
 	return {
 		state: { ...state, mode: back },

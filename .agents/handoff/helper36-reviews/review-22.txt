@@ -1,0 +1,75 @@
+explicit-state: changes needed
+
+One `should fix` finding, checklist item 7. The library did not change, and no hidden state was added. `8fc7bde7b` resolves, and the diff has 5 files, +75/-18. All files were read at that commit. Nothing was run, so everything below comes from reading the code.
+
+## Did a test get weaker?
+
+No expected value was changed and no assertion was dropped. One assertion, in msc-37, can no longer fail for the reason it exists.
+
+| Test | Weaker? | Before and after |
+|---|---|---|
+| msc-34 | No | The body is identical: 150, room visible, 168, room hidden, 220, `end` false. Only the `anchoredTurn()` setup changed. It gained two assertions: `data-autoscrolling` is on after opening and off after the timer ends. |
+| msc-35 | No | The body is identical, with the same setup change. |
+| "scrolls partway into it" | No | The body is identical (room hidden, 160), with the same setup change. |
+| "releasedRoom keep" | No | The body is identical (room height unchanged, 176, 280, hidden). With `keep` the mode is `free-scrolling`, and reaching the end re-arms following whether or not the flag is on (`model/brn-message-scroller-follow.ts:15-33`). This test never depended on the timer, so holding it is harmless. |
+| msc-74 | No | `holdTimers()` contains the same three lines that were inline before. Nothing else changed. |
+| msc-37 | Position check: stronger. Attribute check: slightly weaker. | See below and finding 1. |
+
+**msc-37, position.** `vi.waitFor` accepted the first moment `scrollTop` was 200, for up to a second. The new test requires 200 after four frames, and requires that it stayed there. Replacing `waitFor` was also necessary: with fake timers, vitest's `waitFor` advances the fake clock by its interval on every poll, so the held clock would have moved by an amount that depends on machine speed.
+
+**msc-37, attribute.** See finding 1.
+
+**A path the held clock no longer reaches.** In the old `anchoredTurn()` tests the turn arrived while the opening scroll still counted as automatic, and the timer fired somewhere in the middle. In the new ones the timer has always ended before the turn arrives. The new "keeps the room while…" test covers the old order deterministically: turn added with the flag on, reader scrolls away, timer ends, next scroll. No coverage of that order is lost.
+
+## Findings
+
+**1. `libs/brain/message-scroller-next/src/lib/brn-message-scroller-upstream-follow.spec.ts:46-54` (item 7, should fix)**
+- **Problem:** the final `data-autoscrolling` assertion in msc-37 no longer says anything about the follow scroll. The opening scroll to the end already sets the flag. The clock is held from before the render and never advanced, so the flag is still on at line 54 even if the follow scroll never starts its own automatic period.
+- **Before:** the assertion could fail for that reason only when more than 180 ms had passed since the opening, so on a slow run. Now it never can.
+- **Upstream does prove it:** the shadcn test (`src/message-scroller/message-scroller.test.tsx:796-821`) flushes 80 ms after the render, 80 ms after the rerender and 80 ms after the resize. The assertion runs at about 240 ms, after the opening's 180 ms would have expired. It passes only because the follow scroll restarted the time.
+- **Unstated condition:** whether the flag belongs to the opening scroll or to the follow scroll.
+- **Fix:** after the check for 140, advance the clock by `BRN_MESSAGE_SCROLLER_AUTOSCROLLING_CLEAR_DELAY`, detect changes and expect the attribute to be absent. Then grow the message. The existing last line then proves the follow scroll set it. Following survives the end of the timer, because that commit sees the reader at the end and stays (`model/brn-message-scroller-follow.ts:18, 35-45`). `endTheAutomaticScroll` in the released-room spec already does this and could move to the test helper.
+
+**2. `libs/brain/message-scroller-next/parity/message-scroller-traces.md:37-39` (note)**
+- The sentence on msc-37 is true of the library: the follow scroll goes through `brnMessageScrollerToEnd` with `autoscrolling` true. It reads as if the port shows this, which it does not until finding 1 is fixed. Update the sentence with the fix.
+
+**3. `libs/brain/message-scroller-next/src/lib/brn-message-scroller-upstream-released-room.spec.ts:114, 119` (note)**
+- The new test says "keeps the room" but checks only that the spacer is not hidden. The "keep" test compares `offsetHeight`. A wrong drain would still be caught in practice: once started at 165 it runs down to hidden and 160 within `settle`, as the "partway" test shows. Comparing `offsetHeight` before and after would state the claim directly.
+
+**4. `libs/brain/message-scroller-next/src/lib/brn-message-scroller-upstream-released-room.spec.ts:38` (note)**
+- The clock is advanced by the library's own constant, so these tests would pass with any delay. The old ones failed by accident if the delay was much longer than about 200 ms. An upper bound remains, because msc-42 and msc-43 wait a real 300 ms and need the flag to be off. No spec I found pins the constant to shadcn's 180. This is not a reason to change these tests.
+
+## Other questions
+
+**Does the new test prove its name?** Yes, apart from finding 3.
+- With the flag on, a scroll to 165 leaves the room and the position alone.
+- Ending the timer alone does not drain the room. `waitEnded` only commits (`model/brn-message-scroller-update.ts:160-164`), and shadcn's timeout does the same.
+- The next scroll, to 168, uses the room up and ends at 160.
+- shadcn's `drainReleasedSpacer` has the same guard, so the behaviour matches upstream. The model spec `model/brn-message-scroller-released-room.spec.ts` already covers both steps in isolation.
+
+**Is any touched test still dependent on machine speed?** Not on elapsed time. The 180 ms timer is the only `setTimeout` the scroller's engine starts, and it is held in all of them. They still rely on four animation frames being enough for scroll, resize and drain, which counts frames and not milliseconds. The untouched msc-42 and msc-43 use a real 300 ms pause, but the 180 ms timer was started earlier, so a slow machine does not reverse the order.
+
+**Was holding `setTimeout` already used in this library's specs at `f4b0cf281`?** Yes, once: msc-74, with the same `toFake: ['setTimeout', 'clearTimeout']` and the same `onTestFinished` cleanup. The diff moves it into a helper and extends it to the released-room tests and msc-37.
+
+**Are the parity note's sentences true?**
+- "`msc-34` and `msc-35` need that time to be over once the reader reaches the real bottom": true. The room is held while the flag is on (`model/brn-message-scroller-released-room.ts:36`).
+- "their ports hold the timer and end it before the turn arrives": true.
+- "shadcn's clock ends it around the reader's first scroll": true. The first scroll is dispatched at about 160 ms and is followed by an 80 ms flush, so the timer ends just after it. This also means that upstream the turn arrives with the flag still on, while in the port it is off. The note says so, and the new test covers the upstream order.
+- "`msc-37` reads `data-autoscrolling` after the follow scroll, which starts its own 180 ms": true of the code, see finding 2.
+
+## Checklist
+
+1. Stored state outside the model: none found. The fake clock is test-only and is restored by `onTestFinished`.
+2. Re-derived modes: none found.
+3. Untrue events: none found. The specs use DOM events, scroll positions and the clock, and send no model events.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No state kind or event type was added.
+6. Coordination outside a model: none found.
+7. Ratchet: no baseline, allowlist, lint or CI file changed, and no disable comment was added. One assertion lost its remaining ability to fail (finding 1).
+
+## Not checked
+
+- No test, type check, lint, format, parity or ratchet command was run, as instructed. That the tests pass is not confirmed here.
+- The commit message's "about 212 ms" and the slow-runner failure were not reproduced, and no recording was seen.
+- Whether other untouched specs in this library, or in the helm library, depend on the 180 ms timer was only skimmed.
+- The mutation run's results were not looked at.
