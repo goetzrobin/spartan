@@ -47,7 +47,7 @@ describe('getWeek', () => {
 
 describe('startOfWeek', () => {
 	it('should return Monday when given a Monday [rdp-750]', async () => {
-		expect((await weekOf(new Date(2024, 2, 18))).firstDay).toBe('Monday, Megabit 9, 2016');
+		expect((await weekOf(new Date(2024, 2, 18))).firstDay).toBe('Today, Monday, Megabit 9, 2016');
 	});
 
 	it('should return previous Monday when given a Wednesday [rdp-751]', async () => {

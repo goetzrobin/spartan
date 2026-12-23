@@ -42,6 +42,10 @@ export interface HlmCalendarText {
 	readonly nextYearsLabel: string;
 	readonly monthSelectLabel: string;
 	readonly yearSelectLabel: string;
+	/** What the name of today's button begins with, before the date. Empty: nothing. */
+	readonly todayLabel: string;
+	/** What the name of the button of a selected day ends with, after the date. Empty: nothing. */
+	readonly selectedLabel: string;
 }
 
 export type HlmCalendarLabels = Pick<
@@ -55,6 +59,8 @@ export type HlmCalendarLabels = Pick<
 	| 'nextYearsLabel'
 	| 'monthSelectLabel'
 	| 'yearSelectLabel'
+	| 'todayLabel'
+	| 'selectedLabel'
 >;
 
 export type HlmCalendarConfig = Partial<BrnCalendarConfig> & Partial<HlmCalendarText>;
@@ -76,6 +82,8 @@ const HLM_CALENDAR_TEXT_DEFAULTS: HlmCalendarText = {
 	nextYearsLabel: 'Go to the next years',
 	monthSelectLabel: 'Choose the Month',
 	yearSelectLabel: 'Choose the Year',
+	todayLabel: 'Today',
+	selectedLabel: 'selected',
 };
 
 const calendarConfig = brnConfig<HlmCalendarConfig>('HlmCalendarNextConfig', HLM_CALENDAR_DEFAULTS);
@@ -118,6 +126,8 @@ export function injectHlmCalendarSettings(inputs: HlmCalendarTextInputs): HlmCal
 		nextYearsLabel: config.nextYearsLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.nextYearsLabel,
 		monthSelectLabel: config.monthSelectLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.monthSelectLabel,
 		yearSelectLabel: config.yearSelectLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.yearSelectLabel,
+		todayLabel: config.todayLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.todayLabel,
+		selectedLabel: config.selectedLabel ?? HLM_CALENDAR_TEXT_DEFAULTS.selectedLabel,
 	};
 	return {
 		captionLayout: computed(() => inputs.captionLayout() ?? text.captionLayout),
@@ -134,6 +144,8 @@ export function injectHlmCalendarSettings(inputs: HlmCalendarTextInputs): HlmCal
 		nextYearsLabel: computed(() => inputs.labels()?.nextYearsLabel ?? text.nextYearsLabel),
 		monthSelectLabel: computed(() => inputs.labels()?.monthSelectLabel ?? text.monthSelectLabel),
 		yearSelectLabel: computed(() => inputs.labels()?.yearSelectLabel ?? text.yearSelectLabel),
+		todayLabel: computed(() => inputs.labels()?.todayLabel ?? text.todayLabel),
+		selectedLabel: computed(() => inputs.labels()?.selectedLabel ?? text.selectedLabel),
 	};
 }
 

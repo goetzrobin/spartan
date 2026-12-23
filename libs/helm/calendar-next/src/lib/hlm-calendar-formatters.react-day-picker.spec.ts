@@ -48,7 +48,7 @@ describe('HlmCalendar (react-day-picker getFormatters)', () => {
 		});
 		expect(screen.getByRole('grid')).toHaveAccessibleName('November 2022');
 		expect(weekday('Monday').textContent?.trim()).toEqual('Mo');
-		expect(day('Monday, November 21, 2022').textContent?.trim()).toEqual('21');
+		expect(day('Today, Monday, November 21, 2022').textContent?.trim()).toEqual('21');
 		const month = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Month' });
 		expect(month.selectedOptions[0]?.textContent?.trim()).toEqual('Nov');
 		const year = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Choose the Year' });
@@ -175,10 +175,10 @@ describe('HlmCalendar (react-day-picker useSingle)', () => {
 			imports,
 			componentProperties: { initial: new Date(2023, 9, 1) },
 		});
-		expect(day('Sunday, October 1, 2023').closest('td')).toHaveAttribute('aria-selected', 'true');
+		expect(day('Sunday, October 1, 2023, selected').closest('td')).toHaveAttribute('aria-selected', 'true');
 		fireEvent.click(day('Monday, October 2, 2023'));
 		await vi.waitFor(() =>
-			expect(day('Monday, October 2, 2023').closest('td')).toHaveAttribute('aria-selected', 'true'),
+			expect(day('Monday, October 2, 2023, selected').closest('td')).toHaveAttribute('aria-selected', 'true'),
 		);
 		expect(day('Sunday, October 1, 2023').closest('td')).not.toHaveAttribute('aria-selected', 'true');
 	});

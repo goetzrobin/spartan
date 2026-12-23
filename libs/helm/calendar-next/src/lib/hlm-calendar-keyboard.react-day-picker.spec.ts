@@ -10,7 +10,7 @@ const last = new Date(2022, 5, 30);
 type Direction = 'ltr' | 'rtl';
 
 const dateButton = (date: Date): HTMLButtonElement =>
-	screen.getByRole<HTMLButtonElement>('button', { name: LABEL.format(date) });
+	screen.getByRole<HTMLButtonElement>('button', { name: new RegExp(LABEL.format(date)) });
 
 async function keyboard(dir: Direction): Promise<void> {
 	await render(`<hlm-calendar mode="single" [dir]="dir" [today]="today" />`, {

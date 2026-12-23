@@ -8,7 +8,7 @@ const LABEL = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long',
 const previousButton = (): HTMLElement => screen.getByRole('button', { name: 'Go to the previous month' });
 const nextButton = (): HTMLElement => screen.getByRole('button', { name: 'Go to the next month' });
 const dateButton = (date: Date): HTMLButtonElement =>
-	screen.getByRole<HTMLButtonElement>('button', { name: LABEL.format(date) });
+	screen.getByRole<HTMLButtonElement>('button', { name: new RegExp(LABEL.format(date)) });
 
 function gridcell(date: Date): HTMLElement {
 	const cell = dateButton(date).closest<HTMLElement>('[role="gridcell"]');
@@ -251,7 +251,7 @@ describe('HlmCalendar (react-day-picker example cases)', () => {
 			await userEvent.tab();
 			await userEvent.tab();
 			await userEvent.tab();
-			expect(document.activeElement).toHaveAttribute('aria-label', 'Sunday, September 25, 2022');
+			expect(document.activeElement).toHaveAttribute('aria-label', 'Sunday, September 25, 2022, selected');
 			await userEvent.tab();
 			expect(document.activeElement).toBe(screen.getByRole('button', { name: 'I should be focusable' }));
 		});

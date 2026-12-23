@@ -70,7 +70,7 @@ describe('Hebrew DayPicker', () => {
 
 	it('formats PPPP with weekday [rdp-797]', async () => {
 		await show('en-US');
-		expect(screen.getByRole('button', { name: 'Thursday, 1 Tishri 5785' })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Today, Thursday, 1 Tishri 5785' })).toBeInTheDocument();
 	});
 
 	it('formats ISO-like string: as a key with the month from 0 [rdp-798]', async () => {

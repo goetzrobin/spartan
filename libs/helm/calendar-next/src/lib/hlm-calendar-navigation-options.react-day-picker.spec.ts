@@ -8,7 +8,7 @@ const LABEL = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long',
 const previousButton = (): HTMLElement => screen.getByRole('button', { name: 'Go to the previous month' });
 const nextButton = (): HTMLElement => screen.getByRole('button', { name: 'Go to the next month' });
 const dateButton = (date: Date): HTMLButtonElement =>
-	screen.getByRole<HTMLButtonElement>('button', { name: LABEL.format(date) });
+	screen.getByRole<HTMLButtonElement>('button', { name: new RegExp(LABEL.format(date)) });
 const grids = (): (string | undefined)[] =>
 	screen
 		.getAllByRole('grid')

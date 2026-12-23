@@ -82,7 +82,7 @@ describe('HlmCalendar with a text field (react-day-picker Input example)', () =>
 		await typed(formatted(testDate));
 		expect(selectedCells()[0]).toHaveTextContent('31');
 		const picked = new Date(2022, 11, 9);
-		fireEvent.click(await screen.findByRole('button', { name: LABEL.format(picked) }));
+		fireEvent.click(await screen.findByRole('button', { name: new RegExp(LABEL.format(picked)) }));
 		expect(await screen.findByText(`Selected: ${picked.toDateString()}`)).toBeInTheDocument();
 		expect(textbox()).toHaveValue('12/09/2022');
 		expect(selectedCells()).toHaveLength(1);

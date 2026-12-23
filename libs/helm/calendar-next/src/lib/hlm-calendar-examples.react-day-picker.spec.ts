@@ -8,7 +8,7 @@ const previousButton = (): HTMLElement => screen.getByRole('button', { name: 'Go
 const nextButton = (): HTMLElement => screen.getByRole('button', { name: 'Go to the next month' });
 const grids = (): HTMLElement[] => screen.getAllByRole('grid');
 const dateButton = (date: Date): HTMLButtonElement =>
-	screen.getByRole<HTMLButtonElement>('button', { name: LABEL.format(date) });
+	screen.getByRole<HTMLButtonElement>('button', { name: new RegExp(LABEL.format(date)) });
 
 function gridcell(date: Date): HTMLElement {
 	const cell = dateButton(date).closest<HTMLElement>('[role="gridcell"]');

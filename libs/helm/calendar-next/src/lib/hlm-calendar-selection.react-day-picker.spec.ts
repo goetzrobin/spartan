@@ -10,7 +10,7 @@ interface Range {
 }
 
 const dateButton = (date: Date): HTMLButtonElement =>
-	screen.getByRole<HTMLButtonElement>('button', { name: LABEL.format(date) });
+	screen.getByRole<HTMLButtonElement>('button', { name: new RegExp(LABEL.format(date)) });
 
 function gridcell(date: Date): HTMLElement {
 	const cell = dateButton(date).closest<HTMLElement>('[role="gridcell"]');

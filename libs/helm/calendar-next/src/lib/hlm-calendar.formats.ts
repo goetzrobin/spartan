@@ -102,6 +102,12 @@ export function hlmCalendarFormats(settings: HlmCalendarTextSettings): Signal<Hl
 	});
 }
 
+function markedDay(settings: HlmCalendarTextSettings, marks: BrnCalendarDayMarks, day: string): string {
+	return [marks.today ? settings.todayLabel() : '', day, marks.selected ? settings.selectedLabel() : '']
+		.filter((part) => part !== '')
+		.join(', ');
+}
+
 export function hlmCalendarTexts<D>(sources: HlmCalendarTextSources<D>): HlmCalendarTexts<D> {
 	const { settings, dates } = sources;
 	const formats = hlmCalendarFormats(settings);
@@ -131,8 +137,12 @@ export function hlmCalendarTexts<D>(sources: HlmCalendarTextSources<D>): HlmCale
 		day: (date) => sources.formatters()?.formatDay?.(date, options(), dates()) ?? number(dates().getDate(date)),
 		dayLabel: (month, date) =>
 			sources.labels()?.labelDayButton?.(date, sources.marks(month, date), options(), dates()) ??
-			system()?.dayLabel(date) ??
-			formats().day.format(Date.UTC(dates().getYear(date), dates().getMonth(date), dates().getDate(date))),
+			markedDay(
+				settings,
+				sources.marks(month, date),
+				system()?.dayLabel(date) ??
+					formats().day.format(Date.UTC(dates().getYear(date), dates().getMonth(date), dates().getDate(date))),
+			),
 		number,
 		weekNumber: (weekNumber) => {
 			if (weekNumber === null) return '';

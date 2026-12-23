@@ -44,7 +44,7 @@ test.describe('calendar-next', () => {
 	test('selects a day with a press and with the keyboard', async ({ page }) => {
 		await gotoStory(page, 'calendar-next--default');
 		const grid = page.getByRole('grid', { name: 'June 2026' });
-		const day = (label: string) => grid.getByRole('button', { name: label, exact: true });
+		const day = (label: string) => grid.getByRole('button', { name: label });
 		await expect(day('Thursday, June 18, 2026')).toHaveAttribute('data-selected', '');
 		await expect(day('Thursday, June 18, 2026')).toHaveAttribute('tabindex', '0');
 		await day('Monday, June 22, 2026').click();
@@ -58,7 +58,7 @@ test.describe('calendar-next', () => {
 		await expect(day('Tuesday, June 30, 2026')).toHaveAttribute('data-selected', '');
 		await page.keyboard.press('PageDown');
 		await expect(page.getByRole('grid', { name: 'July 2026' })).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Thursday, July 30, 2026', exact: true })).toBeFocused();
+		await expect(page.getByRole('button', { name: 'Thursday, July 30, 2026' })).toBeFocused();
 	});
 
 	test('moves one month with the month buttons', async ({ page }) => {
@@ -72,7 +72,7 @@ test.describe('calendar-next', () => {
 
 	test('adds and removes days in the multiple mode', async ({ page }) => {
 		await gotoStory(page, 'calendar-next--multiple');
-		const day = (label: string) => page.getByRole('button', { name: label, exact: true });
+		const day = (label: string) => page.getByRole('button', { name: label });
 		await expect(page.locator('button[data-selected]')).toHaveCount(3);
 		await day('Tuesday, June 16, 2026').click();
 		await expect(page.locator('button[data-selected]')).toHaveCount(4);
@@ -84,10 +84,10 @@ test.describe('calendar-next', () => {
 	test('picks a day once when Shift and Space are held down and let go', async ({ page }) => {
 		await gotoStory(page, 'calendar-next--multiple');
 		const selected = page.locator('button[data-selected]');
-		await page.getByRole('button', { name: 'Tuesday, June 16, 2026', exact: true }).click();
+		await page.getByRole('button', { name: 'Tuesday, June 16, 2026' }).click();
 		await expect(selected).toHaveCount(4);
 		await page.keyboard.press('ArrowRight');
-		const day = page.getByRole('button', { name: 'Wednesday, June 17, 2026', exact: true });
+		const day = page.getByRole('button', { name: 'Wednesday, June 17, 2026' });
 		await expect(day).toBeFocused();
 		await page.evaluate(() => {
 			document.body.dataset['clicks'] = '0';
@@ -107,7 +107,7 @@ test.describe('calendar-next', () => {
 
 	test('moves the end of a complete range with each press', async ({ page }) => {
 		await gotoStory(page, 'calendar-next--range-extending');
-		const day = (label: string) => page.getByRole('button', { name: label, exact: true });
+		const day = (label: string) => page.getByRole('button', { name: label });
 		await day('Wednesday, June 17, 2026').click();
 		await expect(day('Wednesday, June 17, 2026')).toHaveAttribute('data-range-end', '');
 		await expect(day('Friday, June 12, 2026')).toHaveAttribute('data-range-middle', '');
@@ -123,7 +123,7 @@ test.describe('calendar-next', () => {
 		await gotoStory(page, 'calendar-next--range');
 		await expect(page.getByRole('grid')).toHaveCount(2);
 		const june = page.getByRole('grid', { name: 'June 2026' });
-		const day = (label: string) => june.getByRole('button', { name: label, exact: true });
+		const day = (label: string) => june.getByRole('button', { name: label });
 		await expect(day('Monday, June 22, 2026')).toHaveAttribute('data-range-start', '');
 		await expect(day('Tuesday, June 23, 2026')).toHaveAttribute('data-range-middle', '');
 		await day('Monday, June 8, 2026').click();
@@ -141,15 +141,12 @@ test.describe('calendar-next', () => {
 		await page.getByRole('combobox', { name: 'Choose the Year' }).selectOption('2024');
 		await expect(page.getByRole('grid', { name: 'February 2024' })).toBeVisible();
 		await expect(page.getByRole('combobox', { name: 'Choose the Year' })).toHaveValue('2024');
-		await expect(page.getByRole('button', { name: 'Thursday, February 15, 2024', exact: true })).toHaveAttribute(
-			'tabindex',
-			'0',
-		);
+		await expect(page.getByRole('button', { name: 'Thursday, February 15, 2024' })).toHaveAttribute('tabindex', '0');
 	});
 
 	test('skips disabled days with the keyboard and stops at the last allowed month', async ({ page }) => {
 		await gotoStory(page, 'calendar-next--disabled-dates');
-		const day = (label: string) => page.getByRole('button', { name: label, exact: true });
+		const day = (label: string) => page.getByRole('button', { name: label });
 		await expect(day('Saturday, June 20, 2026')).toBeDisabled();
 		await expect(day('Thursday, June 25, 2026')).toBeDisabled();
 		await expect(day('Wednesday, June 24, 2026')).toBeEnabled();
@@ -166,7 +163,7 @@ test.describe('calendar-next', () => {
 	test('hides days, names custom modifiers and stays between the first and the last month', async ({ page }) => {
 		await gotoStory(page, 'calendar-next--modifiers');
 		const calendar = page.locator('#modifiers');
-		const day = (label: string) => calendar.getByRole('button', { name: label, exact: true });
+		const day = (label: string) => calendar.getByRole('button', { name: label });
 		const hidden = calendar.locator('[role="gridcell"][data-hidden]');
 		await expect(hidden).toHaveCount(3);
 		await expect(hidden.first()).toHaveCSS('visibility', 'hidden');

@@ -84,7 +84,7 @@ describe('Hijri DayPicker', () => {
 		);
 		await show({ month: new Date(2029, 7, 11) });
 		expect(caption()).toHaveAccessibleName(`${monthName} 1451`);
-		const first = screen.getByRole('button', { name: `Saturday, ${monthName} 1, 1451 AH` });
+		const first = screen.getByRole('button', { name: `Today, Saturday, ${monthName} 1, 1451 AH` });
 		expect(first.textContent?.trim()).toBe('1');
 		expect(first).toBe(today());
 	});
@@ -137,10 +137,10 @@ describe('hijri format', () => {
 
 	it('keeps localized date order and padding at a month boundary: in the long date of a day [rdp-858]', async () => {
 		await show({ month: new Date(2029, 7, 11) });
-		expect(today()).toHaveAccessibleName(/^Saturday, .+ 1, 1451 AH$/);
+		expect(today()).toHaveAccessibleName(/^Today, Saturday, .+ 1, 1451 AH$/);
 		TestBed.resetTestingModule();
 		await show({ month: new Date(2029, 7, 11), locale: 'en-GB' });
-		expect(today()).toHaveAccessibleName(/^Saturday,? 1 .+ 1451 AH$/);
+		expect(today()).toHaveAccessibleName(/^Today, Saturday,? 1 .+ 1451 AH$/);
 	});
 
 	it('formats day token in range [rdp-859]', async () => {

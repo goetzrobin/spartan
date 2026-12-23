@@ -91,7 +91,7 @@ describe('HlmCalendar (react-day-picker DayPicker.test.tsx)', () => {
 			await userEvent.tab();
 			await userEvent.tab();
 			await userEvent.tab();
-			expect(document.activeElement).toBe(dateButton('Sunday, February 4, 2024'));
+			expect(document.activeElement).toBe(dateButton('Today, Sunday, February 4, 2024'));
 		});
 
 		describe('when the today’s date is disabled', () => {

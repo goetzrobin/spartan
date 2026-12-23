@@ -6,7 +6,7 @@ const LABEL = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long',
 
 const grid = (): HTMLElement => screen.getByRole('grid');
 const dateButton = (date: Date): HTMLButtonElement =>
-	screen.getByRole<HTMLButtonElement>('button', { name: LABEL.format(date) });
+	screen.getByRole<HTMLButtonElement>('button', { name: new RegExp(LABEL.format(date)) });
 const sameMonth = (a: Date, b: Date): boolean => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
 
 @Component({

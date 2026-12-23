@@ -1087,13 +1087,13 @@ Onto components: hlm-calendar day buttons have an aria-label with the full date 
 
 ### when the day is selected
 
-194. `rdp-194` **return the label** (browser; missing feature)
-     calendar-next: hlm-calendar day buttons have an aria-label with the full date (Intl dateStyle full, locale setting); it does not add "selected".
+194. `rdp-194` **return the label** (browser; covered)
+     hlm-calendar-day-labels.react-day-picker.spec.ts: "return the label". todayLabel and selectedLabel of hlm-calendar (English defaults) around the full date of Intl, "Monday, November 21, 2022", where date-fns writes "November 21st, 2022".
 
 ### when the day is today
 
-195. `rdp-195` **return the label** (browser; missing feature)
-     calendar-next: hlm-calendar day buttons have an aria-label with the full date (Intl dateStyle full, locale setting); it does not add "Today".
+195. `rdp-195` **return the label** (browser; covered)
+     hlm-calendar-day-labels.react-day-picker.spec.ts: "return the label". todayLabel and selectedLabel of hlm-calendar (English defaults) around the full date of Intl, "Monday, November 21, 2022", where date-fns writes "November 21st, 2022".
 196. `rdp-196` **should return the localized label** (browser; covered)
      hlm-calendar-locale.react-day-picker.spec.ts: "should return the localized label". locale es: the aria-label of the day button (Intl dateStyle full).
 

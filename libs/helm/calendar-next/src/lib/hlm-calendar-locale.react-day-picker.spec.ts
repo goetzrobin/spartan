@@ -99,7 +99,7 @@ describe('HlmCalendar (react-day-picker examples: Disabled)', () => {
 	};
 	const dayOf = (day: number): HTMLButtonElement =>
 		screen.getByRole<HTMLButtonElement>('button', {
-			name: new Intl.DateTimeFormat('en-US', { dateStyle: 'full' }).format(new Date(2022, 5, day)),
+			name: new RegExp(new Intl.DateTimeFormat('en-US', { dateStyle: 'full' }).format(new Date(2022, 5, day))),
 		});
 
 	it('should not display the previous button: like upstream, it shows a blocked one [rdp-455]', async () => {
@@ -171,7 +171,7 @@ describe('HlmCalendar (react-day-picker examples: Range)', () => {
 	const days = [0, 1, 2, 3, 4].map((offset) => new Date(2020, 5, 15 + offset));
 	const gridcell = (day: Date): HTMLElement => {
 		const button = screen.getByRole('button', {
-			name: new Intl.DateTimeFormat('en-US', { dateStyle: 'full' }).format(day),
+			name: new RegExp(new Intl.DateTimeFormat('en-US', { dateStyle: 'full' }).format(day)),
 		});
 		const cell = button.closest<HTMLElement>('[role="gridcell"]');
 		if (cell === null) throw new Error('the day button is not inside a grid cell');
