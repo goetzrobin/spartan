@@ -1,5 +1,5 @@
 import type { BrnTabsEvent } from './brn-tabs-events';
-import { type BrnTabsDraft, brnTabsSlotPresence } from './brn-tabs-lookup';
+import { type BrnTabsDraft, brnTabsInherits, brnTabsSlotPresence } from './brn-tabs-lookup';
 import type {
 	BrnTabsPanelEntry,
 	BrnTabsPanelLink,
@@ -151,17 +151,6 @@ export function brnTabsLazyAdded<P extends BrnTabsParts>(
 	return { shared: { ...shared, presences: [...shared.presences, placed.entry] }, commands: placed.commands };
 }
 
-function inherits<P extends BrnTabsParts>(entry: BrnTabsPanelEntry<P>, presence: P['presence']): boolean {
-	switch (entry.link.kind) {
-		case 'own': {
-			return false;
-		}
-		case 'presence': {
-			return entry.link.presence === presence;
-		}
-	}
-}
-
 function replaced<P extends BrnTabsParts>(
 	shared: BrnTabsShared<P>,
 	before: BrnTabsSlotPresenceEntry<P>,
@@ -174,7 +163,7 @@ function replaced<P extends BrnTabsParts>(
 		? { ...placed.entry, slot: before.slot, view: before.view }
 		: placed.entry;
 	const commands = kept ? [] : placed.commands;
-	const inheriting = shared.panels.filter((entry) => inherits(entry, before.presence) && entry.value !== value);
+	const inheriting = shared.panels.filter((entry) => brnTabsInherits(entry, before.presence) && entry.value !== value);
 	const draft: BrnTabsDraft<P> = {
 		shared: {
 			...shared,

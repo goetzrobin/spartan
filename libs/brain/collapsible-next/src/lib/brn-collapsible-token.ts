@@ -10,6 +10,7 @@ import type {
 
 export interface BrnCollapsiblePanelRef {
 	readonly element: HTMLElement;
+	readonly presence: BrnCollapsiblePresenceRef | null;
 }
 
 export interface BrnCollapsiblePresenceRef {

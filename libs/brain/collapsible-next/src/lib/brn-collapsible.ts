@@ -41,6 +41,7 @@ import {
 	brnCollapsibleControls,
 	brnCollapsibleEndingStyle,
 	brnCollapsibleExpanded,
+	brnCollapsiblePanels,
 	brnCollapsibleStartingStyle,
 	brnCollapsibleStatus,
 } from './model/brn-collapsible-derived';
@@ -106,6 +107,8 @@ export class BrnCollapsible implements OnChanges, OnInit {
 			const state = untracked(() => this.machine());
 			return state.kind !== 'destroyed' && state.panel.kind === 'attached' ? state.panel.panel : null;
 		},
+		panels: () => brnCollapsiblePanels(untracked(() => this.machine())),
+
 		send: (event) => {
 			this._program.send(event);
 		},

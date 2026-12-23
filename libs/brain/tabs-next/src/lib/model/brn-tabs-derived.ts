@@ -1,4 +1,10 @@
-import { brnTabsEntryOfTab, brnTabsEntryOfValue, brnTabsIndexOfTab, brnTabsSlotPresence } from './brn-tabs-lookup';
+import {
+	brnTabsEntryOfTab,
+	brnTabsEntryOfValue,
+	brnTabsIndexOfTab,
+	brnTabsInherits,
+	brnTabsSlotPresence,
+} from './brn-tabs-lookup';
 import {
 	BRN_TABS_CLOSED_SLOT,
 	type BrnTabsBox,
@@ -21,6 +27,13 @@ export function brnTabsRegistered<P extends BrnTabsParts>(state: BrnTabsState<P>
 
 export function brnTabsRegisteredPanels<P extends BrnTabsParts>(state: BrnTabsState<P>): readonly P['panel'][] {
 	return state.panels.map((entry) => entry.panel);
+}
+
+export function brnTabsPanelsOf<P extends BrnTabsParts>(
+	state: BrnTabsState<P>,
+	presence: P['presence'],
+): readonly P['panel'][] {
+	return state.panels.filter((entry) => brnTabsInherits(entry, presence)).map((entry) => entry.panel);
 }
 
 export function brnTabsActiveTab<P extends BrnTabsParts>(state: BrnTabsState<P>): P['tab'] | null {

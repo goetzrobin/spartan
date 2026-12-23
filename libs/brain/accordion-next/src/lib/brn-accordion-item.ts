@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import {
 	brnCollapsibleEndingStyle,
+	brnCollapsiblePanels,
 	type BrnCollapsibleRunTarget,
 	brnCollapsibleStartingStyle,
 	type BrnCollapsibleTimeCommand,
@@ -85,6 +86,7 @@ export class BrnAccordionItem implements BrnAccordionItemRef, OnChanges, OnInit 
 			const state = untracked(() => this.panel());
 			return state.kind !== 'destroyed' && state.panel.kind === 'attached' ? state.panel.panel : null;
 		},
+		panels: () => brnCollapsiblePanels(untracked(() => this.panel())),
 		send: (event) => {
 			if (event.type === 'panel-detached') {
 				this.accordion.send({ type: 'panel-detached', item: this, panel: event.panel });

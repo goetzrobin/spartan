@@ -24,6 +24,7 @@ import {
 	brnObserveCollapsiblePanel,
 } from '@spartan-ng/brain/collapsible-next';
 import { brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { BrnAccordionPresence } from './brn-accordion-presence';
 import { injectBrnAccordion, injectBrnAccordionItem } from './brn-accordion-token';
 
 function optionalId(value: string | null | undefined): string | undefined {
@@ -58,6 +59,7 @@ export class BrnAccordionPanel implements BrnCollapsiblePanelRef, OnChanges, OnI
 	protected readonly _item = injectBrnAccordionItem();
 	private readonly _accordion = injectBrnAccordion();
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	public readonly presence = inject(BrnAccordionPresence, { optional: true });
 	private readonly _destroyRef = inject(DestroyRef);
 
 	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: optionalId });

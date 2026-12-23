@@ -226,3 +226,8 @@ export function brnCollapsibleHeldStyles<P, R, S>(state: Live<P, R, S>): readonl
 		}
 	}
 }
+
+export function brnCollapsiblePanels<P, R, S>(state: State<P, R, S>): readonly P[] {
+	if (state.kind === 'destroyed' || state.panel.kind !== 'attached') return [];
+	return [state.panel.panel, ...state.panel.others.map((other) => other.panel)];
+}

@@ -38,7 +38,12 @@ import {
 	type BrnTabsMessage,
 	type BrnTabsRootRef,
 } from './brn-tabs-token';
-import { brnTabsRegistered, brnTabsRegisteredPanels, brnTabsUnsettled } from './model/brn-tabs-derived';
+import {
+	brnTabsPanelsOf,
+	brnTabsRegistered,
+	brnTabsRegisteredPanels,
+	brnTabsUnsettled,
+} from './model/brn-tabs-derived';
 import {
 	BRN_TABS_IMPLICIT_VALUE,
 	brnInitialTabsState,
@@ -91,7 +96,11 @@ export class BrnTabs<T = unknown> implements BrnTabsRootRef, OnChanges, OnInit, 
 		valueChange: this.valueChange,
 		valueChangeDetails: this.valueChangeDetails,
 		tabActivated: this.tabActivated,
-		panels: () => brnTabsRegisteredPanels(untracked(() => this.machine())),
+		panelsOf: (presence) =>
+			brnTabsPanelsOf(
+				untracked(() => this.machine()),
+				presence,
+			),
 		send: (event) => {
 			this._program.send(event);
 		},

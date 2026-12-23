@@ -39,34 +39,33 @@ function panels(): number {
 }
 
 describe.each([{ throws: false }, { throws: true }])(
-	'a panel that comes after one whose content threw while it was removed: $throws',
+	'the panel after a removal in which content throws: $throws',
 	({ throws }) => {
 		const style = document.createElement('style');
-		const errors: string[] = [];
 		const ends: string[] = [];
-		const failed = (event: ErrorEvent): void => {
-			event.preventDefault();
-			event.stopImmediatePropagation();
-			errors.push(event.message);
-		};
 		const ended = (event: TransitionEvent): void => {
 			ends.push(getComputedStyle(event.target as Element).opacity);
+		};
+		const leaving: number[] = [];
+		const ran = (event: TransitionEvent): void => {
+			if ((event.target as Element).hasAttribute('data-ending-style')) leaving.push(panels());
 		};
 
 		beforeEach(() => {
 			style.textContent = STYLE;
 			document.head.append(style);
-			errors.length = 0;
 			ends.length = 0;
-			window.addEventListener('error', failed, { capture: true });
+			leaving.length = 0;
 			document.addEventListener('transitionend', ended);
+			document.addEventListener('transitionrun', ran);
 		});
 
 		afterEach(() => {
 			broken.now = false;
 			style.remove();
-			window.removeEventListener('error', failed, { capture: true });
 			document.removeEventListener('transitionend', ended);
+			document.removeEventListener('transitionrun', ran);
+			vi.restoreAllMocks();
 		});
 
 		it('enters and leaves with its transitions, and nothing is reported', async () => {
@@ -77,22 +76,23 @@ describe.each([{ throws: false }, { throws: true }])(
 			await expect.poll(() => ends).toEqual(['1']);
 			await settle(fixture);
 			broken.now = throws;
+			const reported = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 			pressed('data-away');
 			await expect.poll(panels).toBe(0);
 			await settle(fixture);
+			expect(reported.mock.calls.map(String)).toEqual(throws ? ['Error: content failed'] : []);
+			reported.mockClear();
 			broken.now = false;
-			const reported = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
 			ends.length = 0;
 			pressed('data-press');
 			await expect.poll(() => ends).toEqual(['1']);
 			await settle(fixture);
+			leaving.length = 0;
 			pressed('data-away');
-			await new Promise((resolve) => setTimeout(resolve, 150));
-			expect(panels()).toBe(1);
+			await expect.poll(() => leaving).toEqual([1]);
 			await expect.poll(panels).toBe(0);
 			expect(reported.mock.calls).toEqual([]);
-			reported.mockRestore();
 		});
 	},
 );

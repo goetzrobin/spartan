@@ -2,6 +2,7 @@ import type {
 	BrnTabsActivationDirection,
 	BrnTabsCommand,
 	BrnTabsOrientation,
+	BrnTabsPanelEntry,
 	BrnTabsParts,
 	BrnTabsPlacement,
 	BrnTabsShared,
@@ -160,6 +161,17 @@ export function brnTabsSlotPresence<P extends BrnTabsParts>(
 		case 'while-selected':
 		case 'always': {
 			return entry;
+		}
+	}
+}
+
+export function brnTabsInherits<P extends BrnTabsParts>(entry: BrnTabsPanelEntry<P>, presence: P['presence']): boolean {
+	switch (entry.link.kind) {
+		case 'own': {
+			return false;
+		}
+		case 'presence': {
+			return entry.link.presence === presence;
 		}
 	}
 }

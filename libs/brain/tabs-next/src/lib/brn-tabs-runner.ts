@@ -14,6 +14,7 @@ import type {
 	BrnTabsEffect,
 	BrnTabsMessage,
 	BrnTabsPanelRef,
+	BrnTabsPresenceRef,
 } from './brn-tabs-token';
 import type { BrnTabsWait } from './model/brn-tabs-model';
 import { brnTabsWaitEndEvent } from './model/brn-tabs-steps';
@@ -34,7 +35,7 @@ export interface BrnTabsRunTarget {
 	readonly valueChange: OutputEmitterRef<unknown>;
 	readonly valueChangeDetails: OutputEmitterRef<BrnTabsChangeDetails>;
 	readonly tabActivated: OutputEmitterRef<unknown>;
-	panels(): readonly BrnTabsPanelRef[];
+	panelsOf(presence: BrnTabsPresenceRef): readonly BrnTabsPanelRef[];
 	send(event: BrnTabsMessage): void;
 	settle(): void;
 }
@@ -52,10 +53,8 @@ function reported(target: BrnTabsRunTarget, emit: () => void): void {
 	}
 }
 
-function lostPanelsReported(target: BrnTabsRunTarget): void {
-	for (const panel of target.panels()) {
-		if (!panel.element.isConnected) target.send({ type: 'panel-removed', panel });
-	}
+function lostPanelsReported(target: BrnTabsRunTarget, presence: BrnTabsPresenceRef): void {
+	for (const panel of target.panelsOf(presence)) target.send({ type: 'panel-removed', panel });
 }
 
 function ignored(): void {
@@ -159,7 +158,7 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 			try {
 				command.presence.unmount();
 			} catch (error) {
-				lostPanelsReported(target);
+				lostPanelsReported(target, command.presence);
 				throw error;
 			}
 			return;

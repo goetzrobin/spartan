@@ -12,6 +12,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { brnObserveCollapsiblePanel } from './brn-collapsible-dom';
+import { BrnCollapsiblePresence } from './brn-collapsible-presence';
 import { brnCollapsibleParent, type BrnCollapsiblePanelRef } from './brn-collapsible-token';
 import {
 	brnCollapsibleEndingStyle,
@@ -53,6 +54,7 @@ function optionalId(value: string | null | undefined): string | undefined {
 export class BrnCollapsiblePanel implements BrnCollapsiblePanelRef, OnChanges, OnInit {
 	protected readonly _collapsible = brnCollapsibleParent('panel');
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	public readonly presence = inject(BrnCollapsiblePresence, { optional: true });
 	private readonly _destroyRef = inject(DestroyRef);
 
 	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: optionalId });

@@ -15,6 +15,7 @@ import type {
 	BrnCollapsibleEffect,
 	BrnCollapsibleMessage,
 	BrnCollapsiblePanelRef,
+	BrnCollapsiblePresenceRef,
 } from './brn-collapsible-token';
 import type {
 	BrnCollapsibleAnimationsWait,
@@ -42,6 +43,7 @@ export interface BrnCollapsibleRunTarget {
 	readonly destroyRef: DestroyRef;
 	readonly time: BrnTimeExecutor<BrnCollapsibleTimeCommand>;
 	panel(): BrnCollapsiblePanelRef | null;
+	panels(): readonly BrnCollapsiblePanelRef[];
 	send(event: BrnCollapsibleMessage): void;
 	announce(details: BrnCollapsibleChangeDetails): void;
 	emit(expanded: boolean): void;
@@ -52,9 +54,10 @@ function rendered(target: BrnCollapsibleRunTarget, then: () => void): void {
 	afterNextRender({ mixedReadWrite: then }, { injector: target.injector });
 }
 
-function lostPanelReported(target: BrnCollapsibleRunTarget): void {
-	const panel = target.panel();
-	if (panel !== null && !panel.element.isConnected) target.send({ type: 'panel-detached', panel });
+function lostPanelsReported(target: BrnCollapsibleRunTarget, presence: BrnCollapsiblePresenceRef): void {
+	for (const panel of target.panels()) {
+		if (panel.presence === presence) target.send({ type: 'panel-detached', panel });
+	}
 }
 
 export function brnCollapsibleTimeEnded(
@@ -98,7 +101,7 @@ export function brnRunCollapsibleCommand(command: BrnCollapsibleEffect, target: 
 			try {
 				command.presence.unmount();
 			} catch (error) {
-				lostPanelReported(target);
+				lostPanelsReported(target, command.presence);
 				throw error;
 			}
 			return;
