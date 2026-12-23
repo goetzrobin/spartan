@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { onTestFinished } from 'vitest';
 import { BrnPopoverImports } from '../index';
 import { createBrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverTriggerCell } from './brn-popover-trigger-cell';
@@ -125,4 +126,28 @@ export function anchor(list: Rows): string | null {
 	return target === null ? null : brnPopoverAnchorTrigger(target.api.state());
 }
 
+/** Puts the buttons on the page, 200px apart. */
+export function onPage(list: Rows): void {
+	for (const [index, { element }] of list.buttons.entries()) {
+		element.style.cssText = `position: fixed; top: 0; left: ${100 + index * 200}px; width: 40px;`;
+		document.body.append(element);
+		onTestFinished(() => element.remove());
+	}
+}
+
+/** The button the open popup is placed at: the one whose left edge is less than 100px away. */
+export function placedAt(list: Rows): number {
+	const popup = [...document.querySelectorAll('[data-brn-popover-positioner]')].at(-1);
+	const left = popup?.getBoundingClientRect().left ?? Number.NaN;
+	return list.buttons.findIndex(({ element }) => Math.abs(element.getBoundingClientRect().left - left) < 100);
+}
+
 export const settled = () => new Promise<void>((resolve) => setTimeout(resolve));
+
+/** Three frames: enough for a popup that changes its place to show it. */
+export async function frames(): Promise<void> {
+	const next = () => new Promise((resolve) => requestAnimationFrame(resolve));
+	await next();
+	await next();
+	await next();
+}

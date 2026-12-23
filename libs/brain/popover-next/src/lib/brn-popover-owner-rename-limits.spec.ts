@@ -1,13 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { onTestFinished } from 'vitest';
 import type { BrnHandleTarget } from './brn-popover-handle';
-import { anchor, holder, opened, type Rows, settled } from './brn-popover-rows-testing.test';
-import { toBrnTriggerId } from './model/brn-popover-model';
+import { anchor, holder, onPage, opened, placedAt, type Rows, settled } from './brn-popover-rows-testing.test';
+import { type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
 
 function popoverOf(list: Rows): BrnHandleTarget {
 	const target = list.handle.target();
 	if (target === null) throw new Error('the handle has no popover');
 	return target;
+}
+
+function press(list: Rows, trigger: BrnTriggerId): void {
+	popoverOf(list).send(
+		{ type: 'trigger-press', trigger, input: 'mouse', action: 'activate', release: 'consumed' },
+		null,
+	);
 }
 
 const stateOf = (list: Rows) => popoverOf(list).api.state();
@@ -103,10 +110,7 @@ describe('known limits of two triggers with one id', () => {
 		await settled();
 		const pressed = list.buttons[0]?.id();
 		if (pressed === undefined || pressed === null) throw new Error('the first button has no id');
-		popoverOf(list).send(
-			{ type: 'trigger-press', trigger: pressed, input: 'mouse', action: 'activate', release: 'consumed' },
-			null,
-		);
+		press(list, pressed);
 		expect(list.handle.isOpen()).toBe(true);
 		expect(holder(list, anchor(list) ?? '')).toBe(list.buttons[1]?.element);
 	});
@@ -125,7 +129,7 @@ describe('known limits of two triggers with one id', () => {
 		list.handle.ownerRenamed((id) => (id === 'x-a' ? toBrnTriggerId('t') : id));
 	};
 
-	it('the trigger the owner renamed is not found when the other one leaves in a later pass', async () => {
+	it('known limit, worse than main: the trigger the owner renamed is not found when the other one leaves in a later pass', async () => {
 		const list = await named(false);
 		share(list);
 		await settled();
@@ -135,7 +139,7 @@ describe('known limits of two triggers with one id', () => {
 		expect(holder(list, 't')).toBeUndefined();
 	});
 
-	it('nor before the end of the pass in which the other one leaves', async () => {
+	it('known limit, worse than main: it is not found before the end of the pass in which the other one leaves', async () => {
 		const list = await named(false);
 		share(list);
 		list.buttons[1]?.take('u');
@@ -150,6 +154,71 @@ describe('known limits of two triggers with one id', () => {
 		list.buttons[0]?.remove();
 		await settled();
 		expect(holder(list, 't')).toBeUndefined();
+	});
+
+	it('nor when that popup is closing', async () => {
+		const list = await named(true);
+		list.handle.close();
+		share(list);
+		list.buttons[0]?.remove();
+		expect(stateOf(list).kind).toBe('closing');
+		await settled();
+		expect(holder(list, 't')).toBeUndefined();
+	});
+
+	it('known limit, worse than main: the popup was opened from the trigger that leaves in the pass, and closing it gives the focus to what had it before the opening, not to the trigger that has the id now', async () => {
+		const list = await named(false);
+		onPage(list);
+		const outside = document.body.appendChild(document.createElement('button'));
+		onTestFinished(() => outside.remove());
+		outside.focus();
+		press(list, toBrnTriggerId('t'));
+		await vi.waitFor(() => expect(document.activeElement).not.toBe(outside));
+		share(list);
+		list.buttons[1]?.remove();
+		await settled();
+		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
+		await vi.waitFor(() => expect(placedAt(list)).toBe(0));
+		popoverOf(list).send({ type: 'escape-key' }, null);
+		await vi.waitFor(() => expect(stateOf(list).kind).toBe('closed'));
+		expect(document.activeElement).toBe(outside);
+	});
+
+	it('a trigger that takes the new id by itself in the pass gets the popup, when the trigger of the popup leaves it', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		list.buttons[0]?.name('t');
+		list.handle.ownerRenamed((id) => (id === 'x-a' ? toBrnTriggerId('t') : id));
+		list.buttons[0]?.take('u');
+		list.buttons[1]?.take('t');
+		await settled();
+		expect(list.handle.triggerId()).toBe('t');
+		expect(holder(list, 't')).toBe(list.buttons[1]?.element);
+	});
+
+	it('the popup jumps when its trigger renames itself before the call, and the owner gives the old id to another one', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		list.buttons[1]?.take('t');
+		await settled();
+		list.handle.open('t');
+		list.buttons[1]?.take('u');
+		share(list);
+		await settled();
+		expect(list.handle.triggerId()).toBe('t');
+		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
+	});
+
+	it('the popup does not follow a row that is back under its new id before the call, nor any later call', async () => {
+		const list = await opened(['a', 'b'], 'a');
+		list.buttons[0]?.remove();
+		await settled();
+		list.buttons[1]?.take('y-a');
+		list.ownerRenamed('y');
+		await settled();
+		expect(holder(list, 'y-a')).toBe(list.buttons[1]?.element);
+		expect(anchor(list)).toBe('x-a');
+		list.ownerRenamed('z');
+		await settled();
+		expect(anchor(list)).toBe('x-a');
 	});
 });
 
@@ -206,7 +275,7 @@ describe('known limits of the call itself', () => {
 		box.remove();
 	});
 
-	it('`triggerRenamed` close: the popup closes, although the app already asked for another trigger', async () => {
+	it('known limit, worse than main: `triggerRenamed` close: the popup closes, although the app already asked for another trigger', async () => {
 		const list = await opened(['a', 'b'], 'a');
 		list.host.mode.set('close');
 		list.host.wanted.set('y-b');
@@ -253,20 +322,11 @@ describe('known limits of a list that reuses its triggers, as before the rename 
 	it('a popup without a trigger jumps when the first trigger renames itself', async () => {
 		const list = await opened(['a', 'b'], 'a');
 		await closed(list);
-		for (const [index, { element }] of list.buttons.entries()) {
-			element.style.cssText = `position: fixed; top: 0; left: ${100 + index * 200}px; width: 40px;`;
-			document.body.append(element);
-			onTestFinished(() => element.remove());
-		}
+		onPage(list);
 		list.handle.open(null);
-		const left = () => {
-			expect(stateOf(list)).toMatchObject({ kind: 'open', owner: { trigger: null } });
-			const popup = [...document.querySelectorAll('[data-brn-popover-positioner]')].at(-1);
-			return popup === undefined ? Number.NaN : popup.getBoundingClientRect().left;
-		};
-		await vi.waitFor(() => expect(left()).toBeGreaterThan(20));
-		await vi.waitFor(() => expect(left()).toBeLessThan(200));
+		await vi.waitFor(() => expect(placedAt(list)).toBe(0));
 		list.buttons[0]?.show('c');
-		await vi.waitFor(() => expect(left()).toBeGreaterThan(200));
+		await vi.waitFor(() => expect(placedAt(list)).toBe(1));
+		expect(stateOf(list)).toMatchObject({ kind: 'open', owner: { trigger: null } });
 	});
 });

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { anchor, holder, opened, type Rows, settled } from './brn-popover-rows-testing.test';
+import { anchor, frames, holder, onPage, opened, placedAt, type Rows, settled } from './brn-popover-rows-testing.test';
 import { brnPopoverAnchorTrigger } from './model/brn-popover-derived';
 import { toBrnTriggerId } from './model/brn-popover-model';
 
@@ -356,8 +356,9 @@ describe('two buttons that shared an id, after a rename by the owner', () => {
 		list.handle.close();
 		await settled();
 		list.buttons[1]?.remove();
+		onPage(list);
 		list.handle.open(null);
-		await settled();
+		await vi.waitFor(() => expect(placedAt(list)).toBe(2));
 		const first = () => [...list.handle.triggers().values()][0]?.element;
 		expect(first()).toBe(list.buttons[2]?.element);
 		if (by === 'itself') list.buttons[0]?.show('d');
@@ -365,6 +366,8 @@ describe('two buttons that shared an id, after a rename by the owner', () => {
 		await settled();
 		expect(list.handle.triggers().size).toBe(2);
 		expect(first()).toBe(list.buttons[2]?.element);
+		await frames();
+		expect(placedAt(list)).toBe(2);
 	});
 });
 
@@ -457,6 +460,8 @@ describe('the owner gives a trigger an id that another one gives up in the same 
 		list.buttons[2]?.remove();
 		await settled();
 		expect(holder(list, anchor(list) ?? '')).toBeUndefined();
+		expect(anchor(list)).toBe('t');
+		expect(holder(list, 'u')).toBe(list.buttons[0]?.element);
 	});
 
 	it('the trigger of the popup had left before: the same, and the other one is still found', async () => {
@@ -494,11 +499,15 @@ describe('the owner gives a trigger an id that another one gives up in the same 
 
 	it('the first trigger stays the first, also of an open popup without a trigger', async () => {
 		const list = await named('none');
+		onPage(list);
 		list.handle.open(null);
+		await vi.waitFor(() => expect(placedAt(list)).toBe(0));
 		ownerTakesT(list);
 		list.buttons[1]?.take('u');
 		await settled();
 		expect([...list.handle.triggers().keys()]).toEqual(['t', 'u']);
+		await frames();
+		expect(placedAt(list)).toBe(0);
 	});
 
 	it('the popover hears of it once the other changes of the pass are told', async () => {
