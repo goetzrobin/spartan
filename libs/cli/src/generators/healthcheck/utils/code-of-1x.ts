@@ -1,7 +1,7 @@
 import type { Tree } from '@nx/devkit';
 import { basename, dirname, join } from 'node:path/posix';
 import { brainMajorOfNewWorkspace, majorOfBrain, REWRITE_MAJOR } from '../../../utils/applied-migrations';
-import { componentOf } from './rewrite-files';
+import { componentOf, importsRewrite } from './rewrite-files';
 import { visitUserFiles } from './user-files';
 
 /**
@@ -11,6 +11,16 @@ import { visitUserFiles } from './user-files';
 export function mayBeOn2(tree: Tree): boolean {
 	const major = majorOfBrain(tree) ?? brainMajorOfNewWorkspace(tree);
 	return major === 'unknown' || (major !== null && major >= REWRITE_MAJOR);
+}
+
+/**
+ * Tells whether the code of a primitive in a file is that of 2.0: the workspace can be on 2.0, or the component of the
+ * file imports the `<primitive>-next` entry point. A fix of an early 1.x release leaves a name alone there that 2.0
+ * has too.
+ */
+export function codeOf2(tree: Tree): (file: string, primitive: string) => boolean {
+	const released = mayBeOn2(tree);
+	return (file, primitive) => released || importsRewrite(tree, file, primitive);
 }
 
 /** The template files of a TypeScript file: the ones it names, and the one beside it. */

@@ -1,0 +1,125 @@
+import { type Tree, workspaceRoot, writeJson } from '@nx/devkit';
+import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Healthcheck } from '../healthchecks';
+import { runHealthcheck } from '../utils/runner';
+import { fixable } from './fixable.test';
+import { hlmInputIdHealthcheck } from './hlm-input-id';
+
+const ALIAS = '@spartan-ng/helm';
+
+interface Code {
+	check: Healthcheck;
+	/** The names the component imports, by entry point. */
+	imports: Record<string, string>;
+	template: string;
+}
+
+/** Correct 2.0 code with names that an early 1.x release had too, with another meaning or for something it dropped. */
+const CODE_OF_2: Record<string, Code> = {
+	'ids of helm controls': {
+		check: hlmInputIdHealthcheck,
+		imports: {
+			'helm/checkbox': 'HlmCheckboxImports',
+			'helm/switch': 'HlmSwitchImports',
+			'helm/radio-group': 'HlmRadioGroupImports',
+		},
+		template:
+			'<hlm-checkbox id="a" /><hlm-switch [id]="name" /><hlm-radio-group><hlm-radio id="c" value="c" /></hlm-radio-group>',
+	},
+};
+const cases = Object.entries(CODE_OF_2).map(([name, code]) => ({ name, ...code }));
+
+const component = ({ imports, template }: Code, isNext: boolean, name = 'page') =>
+	[
+		"import { Component } from '@angular/core';",
+		...Object.entries(imports).map(
+			([entry, names]) => `import { ${names} } from '@spartan-ng/${entry}${isNext ? '-next' : ''}';`,
+		),
+		'',
+		`@Component({ selector: 'app-${name}', imports: [${Object.values(imports).join(', ')}], template: \`${template}\` })`,
+		"export class Page { protected readonly name = 'b'; protected readonly day = new Date(); }",
+		'',
+	].join('\n');
+
+describe('the fixes of early 1.x releases', () => {
+	let tree: Tree;
+
+	const leaves = async (check: Healthcheck, files: Record<string, string>) => {
+		for (const [file, content] of Object.entries(files)) tree.write(file, content);
+
+		expect((await runHealthcheck(tree, check, ALIAS)).issues ?? []).toEqual([]);
+		await fixable(check).fix(tree, { importAlias: ALIAS });
+
+		for (const [file, content] of Object.entries(files)) expect(tree.read(file, 'utf-8')).toBe(content);
+	};
+	const withBrain = (version: string) =>
+		writeJson(tree, 'package.json', { dependencies: { '@spartan-ng/brain': version } });
+
+	beforeEach(() => {
+		tree = createTreeWithEmptyWorkspace();
+	});
+
+	describe.each(cases)('leave $name alone', (code) => {
+		it.each(['^2.0.0', 'workspace:*'])('with brain %s', async (version) => {
+			withBrain(version);
+			await leaves(code.check, { 'app/page.ts': component(code, false) });
+		});
+
+		it('in a template file', async () => {
+			withBrain('^2.0.0');
+			await leaves(code.check, {
+				'app/page.html': code.template,
+				'app/page.ts': component(code, false).replace(/template: `.*`/, "templateUrl: './page.html'"),
+			});
+		});
+
+		it('on brain 1.x, in a component that imports the 2.0 library from its -next entry point', async () => {
+			withBrain('^1.11.3');
+			await leaves(code.check, { 'app/page.ts': component(code, true) });
+		});
+	});
+
+	const fixed = async (check: Healthcheck, content: string, file = 'app/page.ts') => {
+		tree.write(file, content);
+		expect((await runHealthcheck(tree, check, ALIAS)).fixable).toBe(true);
+		await fixable(check).fix(tree, { importAlias: ALIAS });
+		expect((await runHealthcheck(tree, check, ALIAS)).issues ?? []).toEqual([]);
+		return tree.read(file, 'utf-8');
+	};
+
+	describe.each(['^1.11.3', '^2.0.0'])('on brain %s', (version) => {
+		beforeEach(() => withBrain(version));
+
+		it('rename the id of a command input, which 2.0 calls inputId too', async () => {
+			expect(await fixed(hlmInputIdHealthcheck, '<hlm-command-input id="a" />', 'app/page.html')).toBe(
+				'<hlm-command-input inputId="a" />',
+			);
+		});
+	});
+
+	it('are tested here with code that compiles with strict templates against 2.0', async () => {
+		const { performCompilation, readConfiguration } = await import('@angular/compiler-cli');
+		mkdirSync(join(workspaceRoot, 'tmp'), { recursive: true });
+		const dir = mkdtempSync(join(workspaceRoot, 'tmp', 'early-'));
+		try {
+			const files = cases.map((code, index) => {
+				const file = join(dir, `page-${index}.ts`);
+				writeFileSync(file, component(code, true, `page-${index}`));
+				return file;
+			});
+			const { options } = readConfiguration(join(workspaceRoot, 'apps/app/tsconfig.json'));
+			const { diagnostics } = performCompilation({
+				rootNames: files,
+				options: { ...options, noEmit: true, composite: false, strictTemplates: true },
+			});
+
+			expect(
+				diagnostics.map(({ messageText }) => (typeof messageText === 'string' ? messageText : messageText.messageText)),
+			).toEqual([]);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	}, 60_000);
+});
