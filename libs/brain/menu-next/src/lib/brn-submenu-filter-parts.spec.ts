@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, type ElementRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type ElementRef, ErrorHandler, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { BrnMenuImports } from '../index';
 import { press } from './brn-menu-filter-testing.test';
 import { find, focused, get, settle, until } from './brn-menu-testing.test';
@@ -14,8 +15,8 @@ import { renderFilterParent } from './brn-submenu-filter-testing.test';
 			<div brnMenuPopup *brnMenuPortal>
 				<input brnMenuInput aria-label="Filter actions" />
 				<div brnMenuList>
-					<div brnSubmenu [defaultOpen]="true">
-						<div brnSubmenuTrigger>Move to</div>
+					<div brnSubmenu>
+						<div brnSubmenuTrigger data-testid="submenu-trigger">Move to</div>
 						<div brnMenuPopup *brnMenuPortal><input brnMenuInput aria-label="Filter folders" /></div>
 					</div>
 				</div>
@@ -100,10 +101,18 @@ class ShadowSubmenu {
 
 describe('the parts of a filter around submenus', () => {
 	it('need a provider on the submenu itself [menu-165]', async () => {
+		const handleError = vi.fn<(error: unknown) => void>();
+		TestBed.configureTestingModule({
+			providers: [{ provide: ErrorHandler, useValue: { handleError } }],
+			rethrowApplicationErrors: false,
+		});
 		const fixture = TestBed.createComponent(InputInPlainSubmenu);
-		await expect(settle(fixture)).rejects.toThrow(
-			'BrnMenu: brnMenuInput must be placed in the popup of a menu with brnMenuFilterProvider.',
-		);
+		await settle(fixture);
+		get('submenu-trigger').click();
+		await settle(fixture);
+		const message = 'BrnMenu: brnMenuInput must be placed in the popup of a menu with brnMenuFilterProvider.';
+		expect(handleError).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining(message) }));
+		fixture.destroy();
 	});
 
 	it('leave a plain submenu a plain menu [menu-166, menu-360]', async () => {
