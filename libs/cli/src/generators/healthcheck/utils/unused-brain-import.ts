@@ -112,6 +112,7 @@ function hasTemplateFromElsewhere(source: ts.SourceFile): boolean {
 	const used = new Set<string>();
 	const visit = (node: ts.Node, isInTemplate: boolean): void => {
 		if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) declared.add(node.name.text);
+		if (ts.isShorthandPropertyAssignment(node) && node.name.text === 'template') used.add('template');
 		if (isInTemplate && ts.isIdentifier(node)) used.add(node.text);
 		const isTemplate = ts.isPropertyAssignment(node) && node.name.getText() === 'template';
 		ts.forEachChild(node, (child) => visit(child, isInTemplate || (isTemplate && child === node.initializer)));

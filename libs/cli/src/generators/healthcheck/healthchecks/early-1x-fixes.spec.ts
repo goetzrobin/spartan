@@ -378,6 +378,17 @@ describe('the fixes of early 1.x releases', () => {
 			expect(tree.read('app/other.ts', 'utf-8')).toBe(code);
 		});
 
+		it('stays when the template of another file has the name of the property', async () => {
+			const code = `import { template } from './template';\n${separator('BrnSeparator', 'BrnSeparator')}`.replace(
+				`template: '${styled}'`,
+				'template',
+			);
+			tree.write('app/other.ts', code);
+			await fixed(brainSeparatorHealthcheck, styled, 'app/page.html');
+
+			expect(tree.read('app/other.ts', 'utf-8')).toBe(code);
+		});
+
 		it('stays in a module while a template of the workspace uses the brain separator', async () => {
 			const module =
 				"import { BrnSeparator } from '@spartan-ng/brain/separator';\n@NgModule({ imports: [BrnSeparator] }) class M {}\n";
@@ -415,6 +426,14 @@ describe('the fixes of early 1.x releases', () => {
 		withBrain('^1.11.3');
 
 		expect(await fixed(brainRadioHealthcheck, template, 'app/page.html')).toBe(expected);
+	});
+
+	it('rename a styled brain radio between two strings that hold the marks of a comment', async () => {
+		withBrain('^1.11.3');
+		const code =
+			"const open = '<!--';\n@Component({ template: '<brn-radio hlm>A</brn-radio>' }) class A {}\nconst close = '-->';\n";
+
+		expect(await fixed(brainRadioHealthcheck, code)).toContain('<hlm-radio>A</hlm-radio>');
 	});
 
 	it('leave the id of a radio group and of an indicator alone', async () => {
@@ -479,6 +498,16 @@ describe('the fixes of early 1.x releases', () => {
 					content.replaceAll('BrnContextMenuImports', 'HlmDropdownMenuImports').trim(),
 				);
 			}
+		});
+
+		it('of 2.0 stays where a file passes on everything, beside another that passes on the one of 1.x', async () => {
+			withBrain('^1.11.3');
+			tree.write('app/old.ts', passedOn('menu'));
+			tree.write('app/ui.ts', "export * from '@spartan-ng/brain/context-menu-next';\n");
+			tree.write('app/a.ts', user);
+			await fixable(moduleImportsHealthcheck).fix(tree, { importAlias: ALIAS });
+
+			expect(tree.read('app/a.ts', 'utf-8')).toBe(user);
 		});
 
 		it('of 1.x is renamed beside a file that has the one of 2.0', async () => {

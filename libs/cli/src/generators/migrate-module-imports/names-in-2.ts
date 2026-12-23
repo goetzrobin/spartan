@@ -35,6 +35,7 @@ function menusInUse(tree: Tree, name: string, entry: string): MenusInUse {
 		const names2 = new RegExp(of2).test(contents);
 		isOf1x ||= names1x;
 		isOf2 ||= names2;
+		isPassedOnFrom2 ||= new RegExp(String.raw`\bexport\s*\*[^;\n]*from\s*${of2}`).test(contents);
 		if (!passesOn.test(contents)) return;
 		isPassedOn ||= names1x;
 		isPassedOnFrom2 ||= names2;
