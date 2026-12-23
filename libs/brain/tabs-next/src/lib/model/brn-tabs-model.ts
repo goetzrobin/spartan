@@ -50,24 +50,28 @@ export interface BrnTabsPanelEntry<P extends BrnTabsParts> {
 	readonly link: BrnTabsPanelLink<P>;
 }
 
+export type BrnTabsRendered = 'no' | 'due' | 'yes';
+
 export type BrnTabsPresenceEntry<P extends BrnTabsParts> =
 	| {
 			readonly policy: 'once-selected';
 			readonly presence: P['presence'];
 			readonly panel: P['panel'];
-			readonly rendered: boolean;
+			readonly rendered: BrnTabsRendered;
 	  }
 	| {
 			readonly policy: 'while-selected';
 			readonly presence: P['presence'];
 			readonly value: P['value'];
 			readonly slot: BrnTabsSlot;
+			readonly rendered: BrnTabsRendered;
 	  }
 	| {
 			readonly policy: 'always';
 			readonly presence: P['presence'];
 			readonly value: P['value'];
 			readonly slot: BrnTabsSlot;
+			readonly rendered: BrnTabsRendered;
 	  };
 
 export type BrnTabsSlotPresenceEntry<P extends BrnTabsParts> = Exclude<
@@ -170,6 +174,7 @@ export type BrnTabsCommand<P extends BrnTabsParts> =
 	| { readonly type: 'settle-after-render' }
 	| { readonly type: 'warn-default-value-changed' }
 	| { readonly type: 'watch-pointer-end'; readonly press: number }
+	| { readonly type: 'queue-mount'; readonly presence: P['presence'] }
 	| { readonly type: 'mount-presence'; readonly presence: P['presence'] }
 	| { readonly type: 'unmount-presence'; readonly presence: P['presence'] }
 	| { readonly type: 'await-frame'; readonly wait: BrnTabsWait<P> }

@@ -10,7 +10,7 @@ import type {
 	BrnTabsSlotPolicy,
 	BrnTabsSlotPresenceEntry,
 } from './brn-tabs-model';
-import { brnTabsLazyShown, brnTabsPresencePlaced, brnTabsPresenceRendered, brnTabsRestingSlot } from './brn-tabs-slots';
+import { brnTabsLazyShown, brnTabsPresencePlaced, brnTabsRestingSlot } from './brn-tabs-slots';
 
 type Sent<P extends BrnTabsParts, Type extends BrnTabsEvent<P>['type']> = Extract<BrnTabsEvent<P>, { type: Type }>;
 type Lazy<P extends BrnTabsParts> = Extract<BrnTabsPresenceEntry<P>, { policy: 'once-selected' }>;
@@ -134,7 +134,7 @@ export function brnTabsPresenceAdded<P extends BrnTabsParts>(
 	event: Sent<P, 'presence-added'>,
 ): BrnTabsDraft<P> {
 	if (shared.presences.some((entry) => entry.presence === event.presence)) return { shared, commands: [] };
-	const placed = brnTabsPresencePlaced(event.presence, event.value, event.policy, false, shared);
+	const placed = brnTabsPresencePlaced(event.presence, event.value, event.policy, 'no', shared);
 	return { shared: { ...shared, presences: [...shared.presences, placed.entry] }, commands: placed.commands };
 }
 
@@ -145,7 +145,7 @@ export function brnTabsLazyAdded<P extends BrnTabsParts>(
 	const known = shared.presences.some((entry) => entry.presence === event.presence);
 	if (known || !shared.panels.some((entry) => entry.panel === event.panel)) return { shared, commands: [] };
 	const placed = brnTabsLazyShown(
-		{ policy: 'once-selected', presence: event.presence, panel: event.panel, rendered: false },
+		{ policy: 'once-selected', presence: event.presence, panel: event.panel, rendered: 'no' },
 		shared,
 	);
 	return { shared: { ...shared, presences: [...shared.presences, placed.entry] }, commands: placed.commands };
@@ -169,9 +169,11 @@ function replaced<P extends BrnTabsParts>(
 	policy: BrnTabsSlotPolicy,
 ): BrnTabsDraft<P> {
 	const kept = before.value === value && before.slot.kind !== 'closed';
-	const placed = brnTabsPresencePlaced(before.presence, value, policy, brnTabsPresenceRendered(before), shared);
-	const next: BrnTabsSlotPresenceEntry<P> = kept ? { ...placed.entry, slot: before.slot } : placed.entry;
-	const commands = kept ? placed.commands.filter((command) => command.type === 'mount-presence') : placed.commands;
+	const placed = brnTabsPresencePlaced(before.presence, value, policy, before.rendered, shared);
+	const next: BrnTabsSlotPresenceEntry<P> = kept
+		? { ...placed.entry, slot: before.slot, rendered: before.rendered }
+		: placed.entry;
+	const commands = kept ? [] : placed.commands;
 	const inheriting = shared.panels.filter((entry) => inherits(entry, before.presence) && entry.value !== value);
 	const draft: BrnTabsDraft<P> = {
 		shared: {
