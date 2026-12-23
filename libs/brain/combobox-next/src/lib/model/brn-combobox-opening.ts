@@ -24,6 +24,7 @@ function brnComboboxKeepsOpening<Key, Value, Cause>(event: BrnComboboxEvent<Key,
 		case 'item-changed':
 		case 'item-removed':
 		case 'matching-changed':
+		case 'auto-highlight-changed':
 		case 'collection-changed':
 		case 'labels-changed': {
 			return true;
@@ -92,6 +93,7 @@ function endsClearWait<Key, Value, Cause>(event: BrnComboboxEvent<Key, Value, Ca
 		case 'item-changed':
 		case 'item-removed':
 		case 'matching-changed':
+		case 'auto-highlight-changed':
 		case 'collection-changed':
 		case 'labels-changed':
 		case 'value-settled':

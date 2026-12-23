@@ -10,6 +10,11 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'item-removed': 'closing "Banana" value=Banana [a c d] untouched="" opening=first | - | report none@-1 none',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" opening=first | - | -',
+		'auto-highlight-changed': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" opening=first | - | -',
+		'auto-highlight-changed/when-filtered':
+			'closing "Banana" value=Banana [a b*@1/none c d] untouched="" opening=first | - | -',
+		'auto-highlight-changed/always':
+			'closing "Banana" value=Banana [a b*@1/none c d] untouched="" opening=first | - | -',
 		'labels-changed':
 			'closing "Blueberry" value=Banana [a b*@1/none c d] untouched="" opening=first | - | input "Blueberry" none',
 		'collection-changed': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" opening=first | - | -',
@@ -24,23 +29,25 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'mode-changed/single': 'closing "Cherry" value=Cherry [a b*@1/none c d] untouched="" | - | input "Cherry" none',
 		'value-settled': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'value-settled/refused': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
-		'input-value-changed': 'closing "ch" value=Banana [a b*@1/none c d] user-query untouched="" | - | -',
-		'input-value-changed/auto': 'closing "ch" value=Banana [a b*@1/none c d] user-query untouched="" | - | -',
+		'input-value-changed': 'closing "ch" value=Banana [a b*@1/none c d] user-query asks-highlight untouched="" | - | -',
+		'input-value-changed/auto':
+			'closing "ch" value=Banana [a b*@1/none c d] user-query asks-highlight untouched="" | - | -',
 		'input-value-changed/cleared': 'closing "" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'input-value-seeded': 'closing "an" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'input-value-input-changed': 'closing "Ch" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'input-value-input-changed/same': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [c] user-query released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query asks-highlight released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'input-edited/autofill': 'closing "ch" value=Banana [a b*@1/none c d] untouched="" | - | input "ch" input-change',
 		'input-edited/empty':
 			'closing "" value=Banana [a b*@1/none c d] pending=input-clear untouched="" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
 			'closing "" value=Banana [a b*@1/none c d] pending=input-clear untouched="" | - | input "" input-change, reset scroll, propose null input-clear by input',
-		'input-edited/composing': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | open input-change',
+		'input-edited/composing':
+			'closing "Banana" value=Banana [a b*@1/none c d] asks-highlight untouched="" | - | open input-change',
 		'input-edited/read-only': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [c] user-query released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query asks-highlight released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] untouched="" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -143,6 +150,8 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 			'open "Cherry" value=Banana [c*@0/keyboard] seeded pointer query-changed | - | report c@0 keyboard, scroll c',
 		'popup-opened/given-left':
 			'open "an" value=Banana [b*@0/none] seeded pointer query-changed | - | report b@0 none, scroll b',
+		'popup-opened/auto': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
+		'popup-opened/auto-pressed': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'open-granted': 'same | - | -',
 		'open-refused': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',

@@ -4,7 +4,7 @@ import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { type BrnComboboxHighlightDetails, BrnComboboxImports } from '../index';
-import { input, settle, until, visibleOptions } from './brn-combobox-testing.test';
+import { get, input, settle, until, visibleOptions } from './brn-combobox-testing.test';
 
 @Component({
 	imports: [BrnComboboxImports],
@@ -125,6 +125,18 @@ describe('ComboboxRoot.test.tsx › prop: autoHighlight › asynchronous items',
 		expect(highlighted()).toBe('32');
 	});
 
+	it('discards the request when a rejected typed open is followed by a controlled open [cbx-512]', async () => {
+		const host = await mount((setup) => {
+			setup.items.set(['32']);
+			setup.open.set(false);
+			setup.refuses.set(true);
+		});
+		await type('32');
+		await set(() => host.open.set(true));
+		await listed('32');
+		expect(highlighted()).toBeNull();
+	});
+
 	it('keeps a hovered item highlighted when individually rendered items arrive [cbx-513]', async () => {
 		const host = await mount((setup) => {
 			setup.source.set('rendered');
@@ -154,6 +166,39 @@ describe('ComboboxRoot.test.tsx › prop: autoHighlight › asynchronous items',
 		expect(highlighted()).toBe('blackberry');
 	});
 
+	it('discards the request when an ignored typed open is followed by another open [cbx-515]', async () => {
+		const host = await mount((setup) => {
+			setup.items.set(['32']);
+			setup.open.set(false);
+		});
+		await type('32');
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => {
+			expect(host.changes.at(-1)).toBe('true trigger-press');
+		});
+		await set(() => host.open.set(true));
+		await listed('32');
+		expect(highlighted()).toBeNull();
+	});
+
+	it.each(['Trigger', 'ArrowDown'] as const)(
+		'discards the request when a rejected typed open is followed by opening with %s [cbx-516]',
+		async (method) => {
+			await mount((setup) => {
+				setup.items.set(['32', '320']);
+				setup.refuses.set(true);
+			});
+			input().focus();
+			await userEvent.keyboard('32');
+			await settle(fixture);
+			expect(visibleOptions()).toEqual([]);
+			if (method === 'Trigger') await userEvent.click(get('trigger'));
+			else await userEvent.keyboard('{ArrowDown}');
+			await listed('32', '320');
+			expect(highlighted()).toBeNull();
+		},
+	);
+
 	it('discards the request when the controlled input is cleared [cbx-517]', async () => {
 		const host = await mount();
 		await type('32');
@@ -167,6 +212,25 @@ describe('ComboboxRoot.test.tsx › prop: autoHighlight › asynchronous items',
 		expect(host.values).toEqual([]);
 	});
 
+	it('discards the request when a controlled close is interrupted [cbx-518]', async () => {
+		style.textContent = `
+			@keyframes combobox-async-test { to { opacity: 0; } }
+			.combobox-async-test[data-ending-style] { animation: combobox-async-test 10s linear !important; }
+		`;
+		document.head.append(style);
+		const host = await mount((setup) => setup.open.set(true));
+		await type('32');
+		await set(() => {
+			host.open.set(false);
+			host.items.set(['32']);
+		});
+		expect(get('popup').hasAttribute('data-ending-style')).toBe(true);
+		await set(() => host.open.set(true));
+		await listed('32');
+		expect(input().value).toBe('32');
+		expect(highlighted()).toBeNull();
+	});
+
 	it('does not reset keyboard navigation when candidates change [cbx-519]', async () => {
 		const host = await mount();
 		await type('32');
@@ -178,5 +242,17 @@ describe('ComboboxRoot.test.tsx › prop: autoHighlight › asynchronous items',
 		await set(() => host.items.set(['321', '320']));
 		await listed('321', '320');
 		expect(highlighted()).toBe('320');
+	});
+
+	it('discards the request when autoHighlight is disabled [cbx-520]', async () => {
+		const host = await mount();
+		await type('32');
+		await set(() => host.autoHighlight.set(false));
+		await set(() => {
+			host.autoHighlight.set(true);
+			host.items.set(['32']);
+		});
+		await listed('32');
+		expect(highlighted()).toBeNull();
 	});
 });

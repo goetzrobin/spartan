@@ -13,7 +13,12 @@ import {
 	brnComboboxTriggerKeyPressed,
 } from './brn-combobox-input-area';
 import { brnComboboxInputRegistered, brnComboboxRestingInputMode } from './brn-combobox-input-mode';
-import { brnComboboxListEnterPressed, brnComboboxListed } from './brn-combobox-list';
+import {
+	BRN_COMBOBOX_LIST_SETTLE,
+	brnComboboxListEnterPressed,
+	brnComboboxListed,
+	brnComboboxSettled,
+} from './brn-combobox-list';
 import {
 	BRN_COMBOBOX_CONSUMED,
 	type BrnComboboxContext,
@@ -47,6 +52,7 @@ import {
 	brnComboboxValueChanged,
 	brnComboboxValueSettled,
 } from './brn-combobox-selection';
+import { brnComboboxTypingAnswered } from './brn-combobox-typing';
 
 type Live<Key, Value, Cause> = BrnComboboxLive<Key, Value, Cause>;
 type Open<Key, Value, Cause> = BrnComboboxOpen<Key, Value, Cause>;
@@ -63,6 +69,7 @@ export function brnInitialComboboxState<Key, Value, Cause>(
 		value,
 		inputValue: inputValue ?? '',
 		inputMode: brnComboboxRestingInputMode('in-popup', value, context),
+		typing: 'none',
 		pending: { kind: 'none' },
 		inputPlacement: 'in-popup',
 		mount: 'on-demand',
@@ -101,6 +108,9 @@ function live<Key, Value, Cause>(
 		case 'collection-changed':
 		case 'labels-changed': {
 			return brnComboboxListed(state, event, context);
+		}
+		case 'auto-highlight-changed': {
+			return brnComboboxSettled(state, state, context, BRN_COMBOBOX_LIST_SETTLE);
 		}
 		case 'value-changed': {
 			if (event.value.kind !== state.value.kind) return brnComboboxUnchanged(state);
@@ -249,7 +259,9 @@ export function nextBrnComboboxState<Key, Value, Cause>(
 		case 'closed':
 		case 'open':
 		case 'closing': {
-			const answered = brnComboboxPickDisarmed(brnComboboxOpeningAnswered(state, event));
+			const answered = brnComboboxPickDisarmed(
+				brnComboboxOpeningAnswered(brnComboboxTypingAnswered(state, event, context), event),
+			);
 			const step = live(answered, event, brnComboboxPickOf(state), context);
 			return inputApplied(brnComboboxAutofillSettled(step, event, context), context);
 		}

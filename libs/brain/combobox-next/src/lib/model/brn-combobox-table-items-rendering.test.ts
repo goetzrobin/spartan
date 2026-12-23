@@ -11,6 +11,9 @@ export const ITEMS_RENDERING_ROWS: Record<'closed/items-rendering', Record<Colum
 		'item-removed': 'closed "Banana" value=Banana [a c d] forced list-rendering autofill="elderberry" | - | -',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'same | - | -',
+		'auto-highlight-changed': 'same | - | -',
+		'auto-highlight-changed/when-filtered': 'same | - | -',
+		'auto-highlight-changed/always': 'same | - | -',
 		'labels-changed':
 			'closed "Blueberry" value=Banana [b] forced list-rendering autofill="elderberry" | - | input "Blueberry" none',
 		'collection-changed':
@@ -29,26 +32,27 @@ export const ITEMS_RENDERING_ROWS: Record<'closed/items-rendering', Record<Colum
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
 		'input-value-changed':
-			'closed "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" | - | -',
+			'closed "ch" value=Banana [c] user-query asks-highlight forced list-rendering autofill="elderberry" | - | -',
 		'input-value-changed/auto':
-			'closed "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" | - | -',
+			'closed "ch" value=Banana [c] user-query asks-highlight forced list-rendering autofill="elderberry" | - | -',
 		'input-value-changed/cleared':
 			'closed "" value=Banana [a b c d] forced list-rendering autofill="elderberry" | - | -',
 		'input-value-seeded': 'closed "an" value=Banana [b] forced list-rendering autofill="elderberry" | - | -',
 		'input-value-input-changed': 'closed "Ch" value=Banana [c] forced list-rendering autofill="elderberry" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closed "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=Banana [c] user-query asks-highlight forced list-rendering autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill':
 			'closed "ch" value=Banana [c] forced list-rendering autofill="elderberry" | - | input "ch" input-change',
 		'input-edited/empty':
 			'closed "" value=Banana [a b c d] pending=input-clear forced list-rendering autofill="elderberry" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
 			'closed "" value=Banana [a b c d] pending=input-clear forced list-rendering autofill="elderberry" | - | input "" input-change, reset scroll, propose null input-clear by input',
-		'input-edited/composing': 'same | - | open input-change',
+		'input-edited/composing':
+			'closed "Banana" value=Banana [a b c d] asks-highlight forced list-rendering autofill="elderberry" | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closed "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=Banana [c] user-query asks-highlight forced list-rendering autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closed "Banana" value=Banana [a b c d] forced list-rendering autofill="elderberry" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -150,6 +154,10 @@ export const ITEMS_RENDERING_ROWS: Record<'closed/items-rendering', Record<Colum
 			'open "Cherry" value=Banana [c] seeded forced list-rendering autofill="elderberry" pointer query-changed awaiting-items=none | - | -',
 		'popup-opened/given-left':
 			'open "an" value=Banana [b*@0/none] seeded forced list-rendering autofill="elderberry" pointer query-changed | - | report b@0 none, scroll b',
+		'popup-opened/auto':
+			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" pointer | - | report b@1 none, scroll b',
+		'popup-opened/auto-pressed':
+			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" pointer | - | report b@1 none, scroll b',
 		'open-granted': 'same | - | -',
 		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',

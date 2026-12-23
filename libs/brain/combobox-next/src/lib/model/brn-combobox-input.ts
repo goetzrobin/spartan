@@ -114,10 +114,16 @@ export function brnComboboxInputValueChanged<Key, Value, Cause>(
 	context: BrnComboboxContext<Key, Value>,
 ): Step<Key, Value, Cause> {
 	const inputMode = brnComboboxInputModeAfter(state, value, reason, typed, context);
+	const typing = context.normalizeQuery(value) === '' ? 'none' : state.typing;
 	if (state.kind !== 'open')
-		return brnComboboxSettled(state, { ...state, inputValue: value, inputMode }, context, BRN_COMBOBOX_LIST_SETTLE);
+		return brnComboboxSettled(
+			state,
+			{ ...state, inputValue: value, inputMode, typing },
+			context,
+			BRN_COMBOBOX_LIST_SETTLE,
+		);
 	const query = brnComboboxQueryAfter(state, value, context);
-	return brnComboboxSettled(state, { ...state, inputValue: value, inputMode, query }, context, {
+	return brnComboboxSettled(state, { ...state, inputValue: value, inputMode, typing, query }, context, {
 		cause: settleCause(reason, typed, context.normalizeQuery(value)),
 		opening: 'none',
 		clearedBy: 'none',

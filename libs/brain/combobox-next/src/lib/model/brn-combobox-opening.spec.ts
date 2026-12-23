@@ -13,7 +13,10 @@ const arrowDown = {
 
 describe('combobox opening highlight', () => {
 	it('highlights the first item when the popup opens right after an arrow key asked for it', () => {
-		const state = after(listed(single(null)), [arrowDown, { type: 'popup-opened', modality: 'keyboard' }]);
+		const state = after(listed(single(null)), [
+			arrowDown,
+			{ type: 'popup-opened', modality: 'keyboard', by: 'program' },
+		]);
 		expect(brnComboboxHighlighted(state)).toBe('a');
 	});
 
@@ -21,7 +24,7 @@ describe('combobox opening highlight', () => {
 		const state = after(listed(single(null)), [
 			arrowDown,
 			{ type: 'input-pressed', cause: 'click' },
-			{ type: 'popup-opened', modality: 'pointer' },
+			{ type: 'popup-opened', modality: 'pointer', by: 'program' },
 		]);
 		expect(brnComboboxHighlighted(state)).toBeNull();
 	});
@@ -30,7 +33,7 @@ describe('combobox opening highlight', () => {
 		const state = after(brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT), [
 			arrowDown,
 			...ENTRIES.map((item) => added(item)),
-			{ type: 'popup-opened', modality: 'keyboard' },
+			{ type: 'popup-opened', modality: 'keyboard', by: 'program' },
 		]);
 		expect(brnComboboxHighlighted(state)).toBe('a');
 	});
@@ -39,7 +42,7 @@ describe('combobox opening highlight', () => {
 		const state = after(listed(single(null)), [
 			arrowDown,
 			{ type: 'value-settled', taken: false },
-			{ type: 'popup-opened', modality: 'pointer' },
+			{ type: 'popup-opened', modality: 'pointer', by: 'program' },
 		]);
 		expect(brnComboboxHighlighted(state)).toBeNull();
 	});
@@ -47,7 +50,7 @@ describe('combobox opening highlight', () => {
 
 describe('combobox opening with an input value the parent owns', () => {
 	it('keeps the highlight an arrow key asked for', () => {
-		const opening = { type: 'popup-opened', modality: 'keyboard' } as const;
+		const opening = { type: 'popup-opened', modality: 'keyboard', by: 'program' } as const;
 		const state = after(listed(single(null)), [arrowDown, opening], given(''));
 		expect(brnComboboxHighlighted(state)).toBe('a');
 	});
@@ -59,7 +62,7 @@ describe('combobox items that register after the popup opened', () => {
 	it('highlights the first item an arrow key asked for once the items register', () => {
 		const state = after(brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT), [
 			arrowDown,
-			{ type: 'popup-opened', modality: 'keyboard' },
+			{ type: 'popup-opened', modality: 'keyboard', by: 'program' },
 			...late,
 		]);
 		expect(brnComboboxHighlighted(state)).toBe('a');
@@ -67,7 +70,7 @@ describe('combobox items that register after the popup opened', () => {
 
 	it('highlights the selected item once the items register', () => {
 		const state = after(brnInitialComboboxState<string, string, string>(single('Cherry'), null, CONTEXT), [
-			{ type: 'popup-opened', modality: 'pointer' },
+			{ type: 'popup-opened', modality: 'pointer', by: 'program' },
 			...late,
 		]);
 		expect(brnComboboxHighlighted(state)).toBe('c');
@@ -75,7 +78,7 @@ describe('combobox items that register after the popup opened', () => {
 
 	it('leaves a pointer opening without a selection unhighlighted once the items register', () => {
 		const state = after(brnInitialComboboxState<string, string, string>(single(null), null, CONTEXT), [
-			{ type: 'popup-opened', modality: 'pointer' },
+			{ type: 'popup-opened', modality: 'pointer', by: 'program' },
 			...late,
 		]);
 		expect(brnComboboxHighlighted(state)).toBeNull();
@@ -83,7 +86,7 @@ describe('combobox items that register after the popup opened', () => {
 
 	it('does not move a highlight the user placed after the first items registered', () => {
 		const state = after(brnInitialComboboxState<string, string, string>(single('Cherry'), null, CONTEXT), [
-			{ type: 'popup-opened', modality: 'pointer' },
+			{ type: 'popup-opened', modality: 'pointer', by: 'program' },
 			added(ENTRIES[0] ?? entry('a', 'Apple')),
 			{ type: 'item-hovered', key: 'a', pointerType: 'mouse', moved: true },
 			...late.slice(1),

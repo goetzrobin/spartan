@@ -249,8 +249,13 @@ export class BrnCombobox implements OnChanges, OnInit, BrnPopoverAnchorSource {
 		if (changes.inputValue?.firstChange === false && inputValue !== undefined) {
 			this._injector.get(BrnComboboxStore).inputValueInputChanged(inputValue);
 		}
+		if (changes.autoHighlight?.firstChange === false) {
+			this._injector.get(BrnComboboxStore).settingChanged('auto-highlight-changed');
+		}
 		const matching = changes.filter ?? changes.limit;
-		if (matching?.firstChange === false) this._injector.get(BrnComboboxStore).matchingChanged();
+		if (matching?.firstChange === false) {
+			this._injector.get(BrnComboboxStore).settingChanged('matching-changed');
+		}
 		if (changes.items?.firstChange === false) this._injector.get(BrnComboboxStore).collectionChanged();
 		if (changes.itemToStringLabel?.firstChange === false) this._injector.get(BrnComboboxStore).labelsChanged();
 	}

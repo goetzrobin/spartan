@@ -23,7 +23,7 @@ describe('combobox typing that asks a closing popup to open', () => {
 	const clear = { type: 'propose-input-value', value: '', reason: 'input-clear', typed: false, cause: null } as const;
 	const granted = { type: 'open-granted' } as const;
 	const refused = { type: 'open-refused' } as const;
-	const reopen = { type: 'popup-opened', modality: 'pointer' } as const;
+	const reopen = { type: 'popup-opened', modality: 'pointer', by: 'program' } as const;
 
 	function closing(value: string | null, text: string, placement = IN_POPUP): State {
 		return after(listed(single(value)), [

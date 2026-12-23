@@ -932,7 +932,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
     `libs/brain/combobox-next/src/lib/brn-combobox-selection-restore.spec.ts`: "emits onItemHighlighted for the selected item when the query is cleared [cbx-337]".
 29. `cbx-338` **restores the selected item through an externally virtualized list** (browser; missing feature)
     No virtualized lists: no `index` on items and no virtual scrolling (`allOptions`, a custom scroll function).
-30. `cbx-339` **consumes a query-clear restore when the selected item is absent** (browser; gap)
+30. `cbx-339` **consumes a query-clear restore when the selected item is absent** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-root-scenes.spec.ts`: "consumes a query-clear restore when the selected item is absent [cbx-339]".
+    Proof: fails when clearing the text keeps the highlight although a value is selected.
 31. `cbx-340` **clears selectedIndex when the value is cleared externally while closed (no items prop)** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-selection-external.spec.ts`: "clears selectedIndex when the value is cleared externally while closed (no items prop) [cbx-340]".
     Base UI also reads its internal `selectedIndex`; ours has no counterpart, so the test keeps the visible assertions (no highlight, no `aria-activedescendant` on reopen).
@@ -1416,25 +1418,33 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 2. `cbx-511` **waits for a controlled popup to open** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-async-highlight.spec.ts`: "waits for a controlled popup to open [cbx-511]".
    Proof: fails when `autoHighlights` in the model always answers false.
-3. `cbx-512` **discards the request when a rejected typed open is followed by a controlled open** (browser; missing feature)
-   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+3. `cbx-512` **discards the request when a rejected typed open is followed by a controlled open** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-async-highlight.spec.ts`: "discards the request when a rejected typed open is followed by a controlled open [cbx-512]".
+   Proof: fails when a refused open keeps the request of the typing.
 4. `cbx-513` **keeps a hovered item highlighted when individually rendered items arrive** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-async-highlight.spec.ts`: "keeps a hovered item highlighted when individually rendered items arrive [cbx-513]".
    Proof: fails when the context always turns `highlightItemOnHover` off.
 5. `cbx-514` **highlights the first result when typing filters out individually rendered items** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-async-highlight.spec.ts`: "highlights the first result when typing filters out individually rendered items [cbx-514]".
    Proof: fails when `autoHighlights` in the model always answers false.
-6. `cbx-515` **discards the request when an ignored typed open is followed by another open** (browser; gap)
-7. `cbx-516` **discards the request when a rejected typed open is followed by opening with %s** (browser; gap)
+6. `cbx-515` **discards the request when an ignored typed open is followed by another open** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-async-highlight.spec.ts`: "discards the request when an ignored typed open is followed by another open [cbx-515]".
+   Proof: fails when a press on the trigger, and a popup opened by a press, keep the request of the typing.
+7. `cbx-516` **discards the request when a rejected typed open is followed by opening with %s** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-async-highlight.spec.ts`: "discards the request when a rejected typed open is followed by opening with %s [cbx-516]".
+   Proof: fails when a refused open and a popup opened by a press keep the request of the typing (Trigger), and when an arrow key highlights an item for a typed text (ArrowDown).
 8. `cbx-517` **discards the request when the controlled input is cleared** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-async-highlight.spec.ts`: "discards the request when the controlled input is cleared [cbx-517]".
    Proof: fails when `autoHighlights` in the model always answers true.
-9. `cbx-518` **discards the request when a controlled close is interrupted** (browser; missing feature)
-   No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
+9. `cbx-518` **discards the request when a controlled close is interrupted** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-async-highlight.spec.ts`: "discards the request when a controlled close is interrupted [cbx-518]".
+   Proof: fails when closing keeps the request of the typing.
 10. `cbx-519` **does not reset keyboard navigation when candidates change** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-async-highlight.spec.ts`: "does not reset keyboard navigation when candidates change [cbx-519]".
     Proof: fails when a changed list always takes the first item.
-11. `cbx-520` **discards the request when autoHighlight is disabled** (browser; gap)
+11. `cbx-520` **discards the request when autoHighlight is disabled** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-async-highlight.spec.ts`: "discards the request when autoHighlight is disabled [cbx-520]".
+    Proof: fails when the model does not hear that `autoHighlight` changed.
 
 ### prop: autoHighlight
 

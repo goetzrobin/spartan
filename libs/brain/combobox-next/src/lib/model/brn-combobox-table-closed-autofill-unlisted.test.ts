@@ -10,6 +10,9 @@ export const CLOSED_AUTOFILL_UNLISTED_ROWS: Record<'closed/autofill-unlisted', R
 		'item-removed': 'closed "Banana" value=Banana [a c d] forced autofill="elderberry" | - | -',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'same | - | -',
+		'auto-highlight-changed': 'same | - | -',
+		'auto-highlight-changed/when-filtered': 'same | - | -',
+		'auto-highlight-changed/always': 'same | - | -',
 		'labels-changed': 'closed "Blueberry" value=Banana [b] forced autofill="elderberry" | - | input "Blueberry" none',
 		'collection-changed':
 			'closed "Banana" value=Banana [a b c d] pending=none forced | - | propose Elderberry none by none',
@@ -25,23 +28,26 @@ export const CLOSED_AUTOFILL_UNLISTED_ROWS: Record<'closed/autofill-unlisted', R
 			'closed "Cherry" value=Cherry [a b c d] forced autofill="elderberry" | - | input "Cherry" none',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
-		'input-value-changed': 'closed "ch" value=Banana [c] user-query forced autofill="elderberry" | - | -',
-		'input-value-changed/auto': 'closed "ch" value=Banana [c] user-query forced autofill="elderberry" | - | -',
+		'input-value-changed':
+			'closed "ch" value=Banana [c] user-query asks-highlight forced autofill="elderberry" | - | -',
+		'input-value-changed/auto':
+			'closed "ch" value=Banana [c] user-query asks-highlight forced autofill="elderberry" | - | -',
 		'input-value-changed/cleared': 'closed "" value=Banana [a b c d] forced autofill="elderberry" | - | -',
 		'input-value-seeded': 'closed "an" value=Banana [b] forced autofill="elderberry" | - | -',
 		'input-value-input-changed': 'closed "Ch" value=Banana [c] forced autofill="elderberry" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closed "ch" value=Banana [c] user-query forced autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=Banana [c] user-query asks-highlight forced autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill': 'closed "ch" value=Banana [c] forced autofill="elderberry" | - | input "ch" input-change',
 		'input-edited/empty':
 			'closed "" value=Banana [a b c d] pending=input-clear forced autofill="elderberry" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
 			'closed "" value=Banana [a b c d] pending=input-clear forced autofill="elderberry" | - | input "" input-change, reset scroll, propose null input-clear by input',
-		'input-edited/composing': 'same | - | open input-change',
+		'input-edited/composing':
+			'closed "Banana" value=Banana [a b c d] asks-highlight forced autofill="elderberry" | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closed "ch" value=Banana [c] user-query forced autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=Banana [c] user-query asks-highlight forced autofill="elderberry" | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closed "Banana" value=Banana [a b c d] forced autofill="elderberry" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -141,6 +147,10 @@ export const CLOSED_AUTOFILL_UNLISTED_ROWS: Record<'closed/autofill-unlisted', R
 			'open "Cherry" value=Banana [c] seeded forced autofill="elderberry" pointer query-changed awaiting-items=none | - | -',
 		'popup-opened/given-left':
 			'open "an" value=Banana [b*@0/none] seeded forced autofill="elderberry" pointer query-changed | - | report b@0 none, scroll b',
+		'popup-opened/auto':
+			'open "Banana" value=Banana [a b*@1/none c d] forced autofill="elderberry" pointer | - | report b@1 none, scroll b',
+		'popup-opened/auto-pressed':
+			'open "Banana" value=Banana [a b*@1/none c d] forced autofill="elderberry" pointer | - | report b@1 none, scroll b',
 		'open-granted': 'same | - | -',
 		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',

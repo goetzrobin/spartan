@@ -9,6 +9,11 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 		'item-removed': 'open "an" value=Banana [] user-query in-popup keyboard awaiting-clear=first | - | -',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'open "an" value=Banana [b] user-query in-popup keyboard awaiting-clear=first | - | -',
+		'auto-highlight-changed': 'open "an" value=Banana [b] user-query in-popup keyboard awaiting-clear=first | - | -',
+		'auto-highlight-changed/when-filtered':
+			'open "an" value=Banana [b] user-query in-popup keyboard awaiting-clear=first | - | -',
+		'auto-highlight-changed/always':
+			'open "an" value=Banana [b*@0/none] user-query in-popup keyboard awaiting-clear=first | - | report b@0 none, scroll b',
 		'labels-changed': 'open "an" value=Banana [] user-query in-popup keyboard awaiting-clear=first | - | -',
 		'collection-changed': 'open "an" value=Banana [] user-query in-popup keyboard awaiting-clear=first | - | -',
 		'value-changed': 'open "an" value=Cherry [b] user-query in-popup keyboard | - | -',
@@ -23,9 +28,10 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 		'mode-changed/single': 'open "an" value=Cherry [b] hidden-in-popup in-popup keyboard | - | -',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
-		'input-value-changed': 'open "ch" value=Banana [c] user-query in-popup keyboard query-changed | - | -',
+		'input-value-changed':
+			'open "ch" value=Banana [c] user-query in-popup asks-highlight keyboard query-changed | - | -',
 		'input-value-changed/auto':
-			'open "ch" value=Banana [c*@0/none] user-query in-popup keyboard query-changed | - | report c@0 none, scroll c',
+			'open "ch" value=Banana [c*@0/none] user-query in-popup asks-highlight keyboard query-changed | - | report c@0 none, scroll c',
 		'input-value-changed/cleared':
 			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup keyboard | - | report b@1 none, scroll b',
 		'input-value-seeded': 'open "an" value=Banana [b] user-query in-popup keyboard awaiting-clear=first | - | -',
@@ -34,17 +40,17 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 		'input-value-input-changed/same':
 			'open "Banana" value=Banana [a b*@1/none c d] hidden-in-popup in-popup keyboard query-changed | - | report b@1 none, scroll b',
 		'input-edited':
-			'open "ch" value=Banana [c] user-query in-popup keyboard query-changed | - | input "ch" input-change, reset scroll',
+			'open "ch" value=Banana [c] user-query in-popup asks-highlight keyboard query-changed | - | input "ch" input-change, reset scroll',
 		'input-edited/autofill':
 			'open "ch" value=Banana [c] user-query in-popup keyboard query-changed | - | input "ch" input-change',
 		'input-edited/empty':
 			'open "" value=Banana [a b*@1/none c d] user-query in-popup keyboard | - | input "" input-change, reset scroll, report b@1 none, scroll b',
 		'input-edited/empty-no-click-open':
 			'open "" value=Banana [a b*@1/none c d] user-query in-popup keyboard | - | input "" input-change, reset scroll, report b@1 none, scroll b',
-		'input-edited/composing': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
+		'input-edited/composing': 'open "an" value=Banana [b] user-query in-popup asks-highlight keyboard | - | -',
 		'input-edited/read-only': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
 		'composition-ended':
-			'open "ch" value=Banana [c] user-query in-popup keyboard query-changed | - | input "ch" input-change, reset scroll',
+			'open "ch" value=Banana [c] user-query in-popup asks-highlight keyboard query-changed | - | input "ch" input-change, reset scroll',
 		'key-pressed':
 			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard | handled | report b@0 keyboard, scroll b',
 		'key-pressed/up':
@@ -149,6 +155,8 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-opened/given': 'same | - | -',
 		'popup-opened/given-left': 'same | - | -',
+		'popup-opened/auto': 'same | - | -',
+		'popup-opened/auto-pressed': 'same | - | -',
 		'open-granted': 'same | - | -',
 		'open-refused': 'same | - | -',
 		'popup-closed': 'closing "an" value=Banana [b] user-query in-popup untouched="an" | - | -',

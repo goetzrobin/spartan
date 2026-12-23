@@ -1374,6 +1374,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'As Base UI. Set `keepHighlight` on the root to keep it.',
 			},
 			{
+				id: 'auto-highlight-typing',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'With `autoHighlight`, the first option is active in every open list with a search text',
+				to: 'With `autoHighlight`, the first option is active when the user typed the text and the typing opened the list or the list was open',
+				by: 'notice',
+				note: 'As Base UI. A text that the app sets, and a list that the trigger opens after a typed open was refused, start without an active option. With `autoHighlight="always"` the first option is active in every open list, also without a search text.',
+			},
+			{
 				id: 'arrows-past-the-ends',
 				kind: 'behaviour',
 				lib: 'both',

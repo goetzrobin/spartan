@@ -71,6 +71,7 @@ function reopened<Key, Value, Cause>(
 			value: state.value,
 			inputValue: cleared ? '' : held.inputValue,
 			inputMode: cleared ? brnComboboxRestingInputMode(state.inputPlacement, state.value, context) : held.inputMode,
+			typing: state.typing,
 			pending: state.pending,
 			inputPlacement: state.inputPlacement,
 			mount: state.mount,
@@ -99,6 +100,7 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 		}
 		case 'closed': {
 			const held = brnComboboxInputHeld(state, context);
+			const typed = held.inputMode === 'user-query' && context.normalizeQuery(held.inputValue) !== '';
 			return brnComboboxSettled(
 				state,
 				{
@@ -107,6 +109,7 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 					value: state.value,
 					inputValue: held.inputValue,
 					inputMode: held.inputMode,
+					typing: state.typing,
 					pending: state.pending,
 					inputPlacement: state.inputPlacement,
 					mount: state.mount,
@@ -119,7 +122,7 @@ export function brnComboboxPopupOpened<Key, Value, Cause>(
 					pick: BRN_COMBOBOX_NOT_PICKING,
 				},
 				context,
-				{ cause: 'opened', opening: state.opening, clearedBy: 'none' },
+				{ cause: 'opened', opening: typed ? 'none' : state.opening, clearedBy: 'none' },
 			);
 		}
 		case 'closing': {
@@ -158,6 +161,7 @@ export function brnComboboxPopupClosed<Key, Value, Cause>(
 					value: state.value,
 					inputValue: state.inputValue,
 					inputMode: state.inputMode,
+					typing: state.typing,
 					pending: state.pending,
 					inputPlacement: state.inputPlacement,
 					mount: state.mount,
@@ -208,6 +212,7 @@ export function brnComboboxPopupHidden<Key, Value, Cause>(
 					value: state.value,
 					inputValue: state.inputValue,
 					inputMode: brnComboboxRestingInputMode(state.inputPlacement, state.value, context),
+					typing: state.typing,
 					pending: state.pending,
 					inputPlacement: state.inputPlacement,
 					mount: state.mount,

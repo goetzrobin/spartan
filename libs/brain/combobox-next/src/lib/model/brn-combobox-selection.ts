@@ -46,10 +46,6 @@ export function brnComboboxSameValue<Key, Value>(
 	);
 }
 
-export function brnComboboxValueIsEmpty<Value>(value: BrnSelectedValue<Value>): boolean {
-	return value.kind === 'single' ? value.value === null : value.values.length === 0;
-}
-
 function filled<Key, Value, Cause>(
 	state: Live<Key, Value, Cause>,
 	reason: BrnComboboxChangeReason,

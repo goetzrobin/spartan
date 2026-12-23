@@ -8,6 +8,7 @@ import { CLOSED_MULTIPLE_ROWS } from './brn-combobox-table-closed-multiple.test'
 import { CLOSED_OTHER_ROWS } from './brn-combobox-table-closed-other.test';
 import { CLOSED_POPUP_ROWS } from './brn-combobox-table-closed-popup.test';
 import { CLOSED_PROPOSING_ROWS } from './brn-combobox-table-closed-proposing.test';
+import { CLOSED_TYPED_ROWS } from './brn-combobox-table-closed-typed.test';
 import { CLOSED_ROWS } from './brn-combobox-table-closed.test';
 import { CLOSING_ARROW_ROWS } from './brn-combobox-table-closing-arrow.test';
 import { CLOSING_IN_POPUP_ARROW_ROWS } from './brn-combobox-table-closing-in-popup-arrow.test';
@@ -41,6 +42,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 	...CLOSED_OTHER_ROWS,
 	...CLOSED_MULTIPLE_ROWS,
 	...CLOSED_POPUP_ROWS,
+	...CLOSED_TYPED_ROWS,
 	...OPEN_ROWS,
 	...OPEN_TYPED_ROWS,
 	...OPEN_MULTIPLE_ROWS,
@@ -76,6 +78,7 @@ const EXTRA_ROWS = [
 	'closed/proposing',
 	'closed/arrow-opening',
 	'closed/in-popup',
+	'closed/typed',
 	'closed/multiple',
 	'open/multiple',
 	'open/multiple-picking',

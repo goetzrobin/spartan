@@ -9,6 +9,9 @@ export const CLOSING_IN_POPUP_ROWS: Record<'closing/in-popup', Record<ColumnName
 		'item-removed': 'closing "an" value=Banana [] user-query in-popup left="an"/"an" | - | -',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
+		'auto-highlight-changed': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
+		'auto-highlight-changed/when-filtered': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
+		'auto-highlight-changed/always': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
 		'labels-changed': 'closing "an" value=Banana [] user-query in-popup left="an"/"an" | - | -',
 		'collection-changed': 'closing "an" value=Banana [] user-query in-popup left="an"/"an" | - | -',
 		'value-changed': 'closing "an" value=Cherry [b] user-query in-popup left="an"/"an" | - | -',
@@ -22,15 +25,16 @@ export const CLOSING_IN_POPUP_ROWS: Record<'closing/in-popup', Record<ColumnName
 		'mode-changed/single': 'closing "an" value=Cherry [b] hidden-in-popup in-popup left="an"/"an" | - | -',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
-		'input-value-changed': 'closing "ch" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
-		'input-value-changed/auto': 'closing "ch" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
+		'input-value-changed': 'closing "ch" value=Banana [b] user-query in-popup asks-highlight left="an"/"an" | - | -',
+		'input-value-changed/auto':
+			'closing "ch" value=Banana [b] user-query in-popup asks-highlight left="an"/"an" | - | -',
 		'input-value-changed/cleared': 'closing "" value=Banana [b] hidden-in-popup in-popup left="an"/"an" | - | -',
 		'input-value-seeded': 'same | - | -',
 		'input-value-input-changed': 'closing "Ch" value=Banana [b] hidden-in-popup in-popup left="an"/"an" | - | -',
 		'input-value-input-changed/same':
 			'closing "Banana" value=Banana [b] hidden-in-popup in-popup left="an"/"an" | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "ch" input-change, reset scroll, open input-change',
+			'closing "ch" value=Banana [b] user-query in-popup asks-highlight asking(left="an"/"an") | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [b] user-query in-popup left="an"/"an" | - | input "ch" input-change',
 		'input-edited/empty':
@@ -38,10 +42,10 @@ export const CLOSING_IN_POPUP_ROWS: Record<'closing/in-popup', Record<ColumnName
 		'input-edited/empty-no-click-open':
 			'closing "" value=Banana [b] user-query in-popup left="an"/"an" | - | input "" input-change, reset scroll',
 		'input-edited/composing':
-			'closing "an" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | open input-change',
+			'closing "an" value=Banana [b] user-query in-popup asks-highlight asking(left="an"/"an") | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [b] user-query in-popup asking(left="an"/"an") | - | input "ch" input-change, reset scroll, open input-change',
+			'closing "ch" value=Banana [b] user-query in-popup asks-highlight asking(left="an"/"an") | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closing "an" value=Banana [b] user-query in-popup left="an"/"an" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -138,6 +142,10 @@ export const CLOSING_IN_POPUP_ROWS: Record<'closing/in-popup', Record<ColumnName
 			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup keyboard | - | input "" input-clear, report b@1 none, scroll b',
 		'popup-opened/given': 'open "Cherry" value=Banana [c] seeded in-popup pointer query-changed | - | -',
 		'popup-opened/given-left': 'open "an" value=Banana [b] user-query in-popup pointer | - | input "" input-clear',
+		'popup-opened/auto':
+			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup pointer | - | input "" input-clear, report b@1 none, scroll b',
+		'popup-opened/auto-pressed':
+			'open "" value=Banana [a b*@1/none c d] hidden-in-popup in-popup pointer | - | input "" input-clear, report b@1 none, scroll b',
 		'open-granted': 'same | - | -',
 		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',

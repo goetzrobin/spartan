@@ -96,7 +96,7 @@ export function listed(value: BrnSelectedValue<Value>, context: Partial<Context>
 }
 
 export function opened(value: BrnSelectedValue<Value>, context: Partial<Context> = {}): State {
-	return after(listed(value, context), [{ type: 'popup-opened', modality: 'pointer' }], context);
+	return after(listed(value, context), [{ type: 'popup-opened', modality: 'pointer', by: 'program' }], context);
 }
 
 export const stateKinds = ['closed', 'open', 'closing', 'destroyed'] as const satisfies readonly State['kind'][];
@@ -140,6 +140,7 @@ export function describeState(state: State): string {
 	if (state.pending.kind === 'answered') parts.push(`pending=${proposalOf(state.pending.proposal)}/answered`);
 	if (state.inputMode !== 'mirrors-label') parts.push(state.inputMode);
 	if (state.inputPlacement === 'in-popup') parts.push('in-popup');
+	if (state.typing !== 'none') parts.push(state.typing);
 	if (state.mount === 'forced') parts.push('forced');
 	if (state.list !== 'absent') parts.push(`list-${state.list}`);
 	if (state.autofill.kind === 'awaiting') parts.push(`autofill="${state.autofill.value}"`);

@@ -12,6 +12,11 @@ export const LISTED_CLOSING_ROWS: Record<'closing/list-rendered', Record<ColumnN
 		'item-removed': 'closing "Banana" value=Banana [a c d] list-rendered untouched="" | - | report none@-1 none',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'closing "Banana" value=Banana [a b*@1/none c d] list-rendered untouched="" | - | -',
+		'auto-highlight-changed': 'closing "Banana" value=Banana [a b*@1/none c d] list-rendered untouched="" | - | -',
+		'auto-highlight-changed/when-filtered':
+			'closing "Banana" value=Banana [a b*@1/none c d] list-rendered untouched="" | - | -',
+		'auto-highlight-changed/always':
+			'closing "Banana" value=Banana [a b*@1/none c d] list-rendered untouched="" | - | -',
 		'labels-changed':
 			'closing "Blueberry" value=Banana [a b*@1/none c d] list-rendering untouched="" | - | input "Blueberry" none, await list render',
 		'collection-changed':
@@ -31,15 +36,16 @@ export const LISTED_CLOSING_ROWS: Record<'closing/list-rendered', Record<ColumnN
 			'closing "Cherry" value=Cherry [a b*@1/none c d] list-rendered untouched="" | - | input "Cherry" none',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
-		'input-value-changed': 'closing "ch" value=Banana [a b*@1/none c d] user-query list-rendered untouched="" | - | -',
+		'input-value-changed':
+			'closing "ch" value=Banana [a b*@1/none c d] user-query asks-highlight list-rendered untouched="" | - | -',
 		'input-value-changed/auto':
-			'closing "ch" value=Banana [a b*@1/none c d] user-query list-rendered untouched="" | - | -',
+			'closing "ch" value=Banana [a b*@1/none c d] user-query asks-highlight list-rendered untouched="" | - | -',
 		'input-value-changed/cleared': 'closing "" value=Banana [a b*@1/none c d] list-rendered untouched="" | - | -',
 		'input-value-seeded': 'closing "an" value=Banana [a b*@1/none c d] list-rendered untouched="" | - | -',
 		'input-value-input-changed': 'closing "Ch" value=Banana [a b*@1/none c d] list-rendered untouched="" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [c] user-query list-rendered released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query asks-highlight list-rendered released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [a b*@1/none c d] list-rendered untouched="" | - | input "ch" input-change',
 		'input-edited/empty':
@@ -47,10 +53,10 @@ export const LISTED_CLOSING_ROWS: Record<'closing/list-rendered', Record<ColumnN
 		'input-edited/empty-no-click-open':
 			'closing "" value=Banana [a b*@1/none c d] pending=input-clear list-rendered untouched="" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/composing':
-			'closing "Banana" value=Banana [a b*@1/none c d] list-rendered untouched="" | - | open input-change',
+			'closing "Banana" value=Banana [a b*@1/none c d] asks-highlight list-rendered untouched="" | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [c] user-query list-rendered released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query asks-highlight list-rendered released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] list-rendered untouched="" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -149,6 +155,8 @@ export const LISTED_CLOSING_ROWS: Record<'closing/list-rendered', Record<ColumnN
 			'open "Cherry" value=Banana [c] seeded list-rendered pointer query-changed | - | report none@-1 none',
 		'popup-opened/given-left':
 			'open "an" value=Banana [b*@0/none] seeded list-rendered pointer query-changed | - | report b@0 none, scroll b',
+		'popup-opened/auto': 'open "Banana" value=Banana [a b*@1/none c d] list-rendered pointer | - | -',
+		'popup-opened/auto-pressed': 'open "Banana" value=Banana [a b*@1/none c d] list-rendered pointer | - | -',
 		'open-granted': 'same | - | -',
 		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',

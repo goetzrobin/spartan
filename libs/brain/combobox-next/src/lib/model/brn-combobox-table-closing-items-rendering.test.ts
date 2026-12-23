@@ -14,6 +14,12 @@ export const CLOSING_ITEMS_RENDERING_ROWS: Record<'closing/items-rendering', Rec
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed':
 			'closing "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" untouched="" | - | -',
+		'auto-highlight-changed':
+			'closing "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" untouched="" | - | -',
+		'auto-highlight-changed/when-filtered':
+			'closing "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" untouched="" | - | -',
+		'auto-highlight-changed/always':
+			'closing "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" untouched="" | - | -',
 		'labels-changed':
 			'closing "Blueberry" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" untouched="" | - | input "Blueberry" none',
 		'collection-changed':
@@ -37,9 +43,9 @@ export const CLOSING_ITEMS_RENDERING_ROWS: Record<'closing/items-rendering', Rec
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
 		'input-value-changed':
-			'closing "ch" value=Banana [a b*@1/none c d] user-query forced list-rendering autofill="elderberry" untouched="" | - | -',
+			'closing "ch" value=Banana [a b*@1/none c d] user-query asks-highlight forced list-rendering autofill="elderberry" untouched="" | - | -',
 		'input-value-changed/auto':
-			'closing "ch" value=Banana [a b*@1/none c d] user-query forced list-rendering autofill="elderberry" untouched="" | - | -',
+			'closing "ch" value=Banana [a b*@1/none c d] user-query asks-highlight forced list-rendering autofill="elderberry" untouched="" | - | -',
 		'input-value-changed/cleared':
 			'closing "" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" untouched="" | - | -',
 		'input-value-seeded':
@@ -48,7 +54,7 @@ export const CLOSING_ITEMS_RENDERING_ROWS: Record<'closing/items-rendering', Rec
 			'closing "Ch" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" untouched="" | - | -',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'closing "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query asks-highlight forced list-rendering autofill="elderberry" released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'input-edited/autofill':
 			'closing "ch" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" untouched="" | - | input "ch" input-change',
 		'input-edited/empty':
@@ -56,10 +62,10 @@ export const CLOSING_ITEMS_RENDERING_ROWS: Record<'closing/items-rendering', Rec
 		'input-edited/empty-no-click-open':
 			'closing "" value=Banana [a b*@1/none c d] pending=input-clear forced list-rendering autofill="elderberry" untouched="" | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/composing':
-			'closing "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" untouched="" | - | open input-change',
+			'closing "Banana" value=Banana [a b*@1/none c d] asks-highlight forced list-rendering autofill="elderberry" untouched="" | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closing "ch" value=Banana [c] user-query forced list-rendering autofill="elderberry" released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
+			'closing "ch" value=Banana [c] user-query asks-highlight forced list-rendering autofill="elderberry" released-changed | - | input "ch" input-change, reset scroll, report none@-1 none, open input-change',
 		'key-pressed':
 			'closing "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" untouched="" opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -161,6 +167,10 @@ export const CLOSING_ITEMS_RENDERING_ROWS: Record<'closing/items-rendering', Rec
 			'open "Cherry" value=Banana [c] seeded forced list-rendering autofill="elderberry" pointer query-changed | - | report none@-1 none',
 		'popup-opened/given-left':
 			'open "an" value=Banana [b*@0/none] seeded forced list-rendering autofill="elderberry" pointer query-changed | - | report b@0 none, scroll b',
+		'popup-opened/auto':
+			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" pointer | - | -',
+		'popup-opened/auto-pressed':
+			'open "Banana" value=Banana [a b*@1/none c d] forced list-rendering autofill="elderberry" pointer | - | -',
 		'open-granted': 'same | - | -',
 		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',

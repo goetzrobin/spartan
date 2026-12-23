@@ -258,8 +258,8 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		this.send({ type: 'input-value-input-changed', value });
 	}
 
-	public matchingChanged(): void {
-		this.send({ type: 'matching-changed' });
+	public settingChanged(type: 'auto-highlight-changed' | 'matching-changed'): void {
+		this.send({ type });
 	}
 
 	public labelsChanged(): void {
@@ -279,7 +279,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		switch (announcement.type) {
 			case 'announce-opened': {
 				const modality = announcement.by === 'hover' ? 'pointer' : modalityOf(untracked(this._openInput));
-				this.send({ type: 'popup-opened', modality });
+				this.send({ type: 'popup-opened', modality, by: announcement.by });
 				return;
 			}
 			case 'announce-closed': {

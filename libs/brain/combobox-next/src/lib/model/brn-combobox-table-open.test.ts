@@ -9,6 +9,9 @@ export const OPEN_ROWS: Record<'open', Record<ColumnName, string>> = {
 		'item-removed': 'open "Banana" value=Banana [a c d] pointer | - | report none@-1 none',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
+		'auto-highlight-changed': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
+		'auto-highlight-changed/when-filtered': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
+		'auto-highlight-changed/always': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'labels-changed': 'open "Blueberry" value=Banana [b*@0/none] pointer | - | input "Blueberry" none',
 		'collection-changed': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'value-changed': 'open "Cherry" value=Cherry [a b c d] pointer | - | input "Cherry" none, report none@-1 none',
@@ -24,25 +27,26 @@ export const OPEN_ROWS: Record<'open', Record<ColumnName, string>> = {
 			'open "Cherry" value=Cherry [a b*@1/none c d] pointer | - | input "Cherry" none, report b@0 none, scroll b, report b@1 none, scroll b',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
-		'input-value-changed': 'open "ch" value=Banana [c] user-query pointer query-changed | - | report none@-1 none',
+		'input-value-changed':
+			'open "ch" value=Banana [c] user-query asks-highlight pointer query-changed | - | report none@-1 none',
 		'input-value-changed/auto':
-			'open "ch" value=Banana [c*@0/none] user-query pointer query-changed | - | report c@0 none, scroll c',
+			'open "ch" value=Banana [c*@0/none] user-query asks-highlight pointer query-changed | - | report c@0 none, scroll c',
 		'input-value-changed/cleared': 'open "" value=Banana [a b*@1/none c d] pointer | - | -',
 		'input-value-seeded': 'open "an" value=Banana [b*@0/none] pointer | - | report b@0 none, scroll b',
 		'input-value-input-changed': 'open "Ch" value=Banana [c] pointer query-changed | - | report none@-1 none',
 		'input-value-input-changed/same': 'same | - | -',
 		'input-edited':
-			'open "ch" value=Banana [c] user-query pointer query-changed | - | input "ch" input-change, reset scroll, report none@-1 none',
+			'open "ch" value=Banana [c] user-query asks-highlight pointer query-changed | - | input "ch" input-change, reset scroll, report none@-1 none',
 		'input-edited/autofill':
 			'open "ch" value=Banana [c] pointer query-changed | - | input "ch" input-change, report none@-1 none',
 		'input-edited/empty':
 			'open "" value=Banana [a b*@1/none c d] pending=input-clear pointer | - | input "" input-change, reset scroll, propose null input-clear by input',
 		'input-edited/empty-no-click-open':
 			'open "" value=Banana [a b*@1/none c d] pending=input-clear pointer | - | input "" input-change, reset scroll, propose null input-clear by input, close input-clear',
-		'input-edited/composing': 'open "Banana" value=Banana [a b c d] pointer | - | report none@-1 none',
+		'input-edited/composing': 'open "Banana" value=Banana [a b c d] asks-highlight pointer | - | report none@-1 none',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'open "ch" value=Banana [c] user-query pointer query-changed | - | input "ch" input-change, reset scroll, report none@-1 none',
+			'open "ch" value=Banana [c] user-query asks-highlight pointer query-changed | - | input "ch" input-change, reset scroll, report none@-1 none',
 		'key-pressed':
 			'open "Banana" value=Banana [a b c*@2/keyboard d] keyboard | handled | report c@2 keyboard, scroll c',
 		'key-pressed/up':
@@ -146,6 +150,8 @@ export const OPEN_ROWS: Record<'open', Record<ColumnName, string>> = {
 		'popup-opened/keyboard': 'same | - | -',
 		'popup-opened/given': 'same | - | -',
 		'popup-opened/given-left': 'same | - | -',
+		'popup-opened/auto': 'same | - | -',
+		'popup-opened/auto-pressed': 'same | - | -',
 		'open-granted': 'same | - | -',
 		'open-refused': 'same | - | -',
 		'popup-closed': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',

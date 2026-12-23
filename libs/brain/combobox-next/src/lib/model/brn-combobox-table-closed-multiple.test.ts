@@ -9,6 +9,9 @@ export const CLOSED_MULTIPLE_ROWS: Record<'closed/multiple', Record<ColumnName, 
 		'item-removed': 'closed "" value=[Banana Cherry] [a c d] user-query | - | -',
 		'item-removed/unknown': 'same | - | -',
 		'matching-changed': 'same | - | -',
+		'auto-highlight-changed': 'same | - | -',
+		'auto-highlight-changed/when-filtered': 'same | - | -',
+		'auto-highlight-changed/always': 'same | - | -',
 		'labels-changed': 'closed "" value=[Banana Cherry] [a b c d] user-query | - | -',
 		'collection-changed': 'closed "" value=[Banana Cherry] [a b c d] user-query | - | -',
 		'value-changed': 'same | - | -',
@@ -22,23 +25,24 @@ export const CLOSED_MULTIPLE_ROWS: Record<'closed/multiple', Record<ColumnName, 
 		'mode-changed/single': 'closed "Cherry" value=Cherry [a b c d] | - | input "Cherry" none',
 		'value-settled': 'same | - | -',
 		'value-settled/refused': 'same | - | -',
-		'input-value-changed': 'closed "ch" value=[Banana Cherry] [c] user-query | - | -',
-		'input-value-changed/auto': 'closed "ch" value=[Banana Cherry] [c] user-query | - | -',
+		'input-value-changed': 'closed "ch" value=[Banana Cherry] [c] user-query asks-highlight | - | -',
+		'input-value-changed/auto': 'closed "ch" value=[Banana Cherry] [c] user-query asks-highlight | - | -',
 		'input-value-changed/cleared': 'closed "" value=[Banana Cherry] [a b c d] user-query | - | -',
 		'input-value-seeded': 'closed "an" value=[Banana Cherry] [b] user-query | - | -',
 		'input-value-input-changed': 'closed "Ch" value=[Banana Cherry] [c] user-query | - | -',
 		'input-value-input-changed/same': 'closed "Banana" value=[Banana Cherry] [b] user-query | - | -',
 		'input-edited':
-			'closed "ch" value=[Banana Cherry] [c] user-query | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=[Banana Cherry] [c] user-query asks-highlight | - | input "ch" input-change, reset scroll, open input-change',
 		'input-edited/autofill': 'closed "ch" value=[Banana Cherry] [c] user-query | - | input "ch" input-change',
 		'input-edited/empty':
 			'closed "" value=[Banana Cherry] [a b c d] user-query | - | input "" input-change, reset scroll',
 		'input-edited/empty-no-click-open':
 			'closed "" value=[Banana Cherry] [a b c d] user-query | - | input "" input-change, reset scroll',
-		'input-edited/composing': 'same | - | open input-change',
+		'input-edited/composing':
+			'closed "" value=[Banana Cherry] [a b c d] user-query asks-highlight | - | open input-change',
 		'input-edited/read-only': 'same | - | -',
 		'composition-ended':
-			'closed "ch" value=[Banana Cherry] [c] user-query | - | input "ch" input-change, reset scroll, open input-change',
+			'closed "ch" value=[Banana Cherry] [c] user-query asks-highlight | - | input "ch" input-change, reset scroll, open input-change',
 		'key-pressed':
 			'closed "" value=[Banana Cherry] [a b c d] user-query opening=first | handled | open list-navigation',
 		'key-pressed/up':
@@ -139,6 +143,10 @@ export const CLOSED_MULTIPLE_ROWS: Record<'closed/multiple', Record<ColumnName, 
 			'open "Cherry" value=[Banana Cherry] [c] seeded pointer query-changed awaiting-items=none | - | -',
 		'popup-opened/given-left':
 			'open "an" value=[Banana Cherry] [b*@0/none] seeded pointer query-changed | - | report b@0 none, scroll b',
+		'popup-opened/auto':
+			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer | - | report b@1 none, scroll b',
+		'popup-opened/auto-pressed':
+			'open "" value=[Banana Cherry] [a b*@1/none c d] user-query pointer | - | report b@1 none, scroll b',
 		'open-granted': 'same | - | -',
 		'open-refused': 'same | - | -',
 		'popup-closed': 'same | - | -',

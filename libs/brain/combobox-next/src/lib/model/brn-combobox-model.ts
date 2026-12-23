@@ -17,10 +17,17 @@ import type {
 import type { BrnFormControlChangeReason } from '@spartan-ng/brain/form-control-next';
 import type {
 	BrnPopoverChangeReason,
+	BrnPopoverOpenedBy,
 	BrnPopoverOwnerCloseReason,
 	BrnPopoverOwnerOpenReason,
 } from '@spartan-ng/brain/popover-next';
 import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
+import type {
+	BrnComboboxClosingText,
+	BrnComboboxGivenInput,
+	BrnComboboxQueryEdit,
+	BrnComboboxTyping,
+} from './brn-combobox-text-model';
 
 export type BrnComboboxChangeReason = BrnPopoverChangeReason | 'clear-press' | 'chip-remove-press';
 
@@ -38,18 +45,6 @@ export type BrnComboboxPickOutcome = 'close' | 'clear-query' | 'keep';
 export type BrnComboboxInputPlacement = 'in-popup' | 'beside-trigger';
 export type BrnComboboxFocusTarget = 'trigger' | 'input-or-trigger';
 export type BrnComboboxLinkTarget = 'page' | 'hash';
-export type BrnComboboxQueryEdit = 'untouched' | 'changed';
-export interface BrnComboboxLeftText {
-	readonly kind: 'left';
-	readonly query: string;
-	readonly text: string;
-}
-export type BrnComboboxClosingText =
-	| { readonly kind: 'untouched'; readonly query: string }
-	| BrnComboboxLeftText
-	| { readonly kind: 'asking'; readonly left: BrnComboboxLeftText }
-	| { readonly kind: 'released'; readonly query: BrnComboboxQueryEdit };
-export type BrnComboboxGivenInput = { readonly kind: 'own' } | { readonly kind: 'given'; readonly value: string };
 export type BrnComboboxMount = 'on-demand' | 'forced';
 export type BrnComboboxAutofill = { readonly kind: 'none' } | { readonly kind: 'awaiting'; readonly value: string };
 
@@ -119,6 +114,7 @@ export interface BrnComboboxBase<Key, Value> {
 	readonly value: BrnSelectedValue<Value>;
 	readonly inputValue: string;
 	readonly inputMode: BrnComboboxInputMode;
+	readonly typing: BrnComboboxTyping;
 	readonly pending: BrnComboboxPending<Value>;
 	readonly inputPlacement: BrnComboboxInputPlacement;
 	readonly mount: BrnComboboxMount;
@@ -188,6 +184,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	  }
 	| { readonly type: 'item-removed'; readonly key: Key }
 	| { readonly type: 'matching-changed' }
+	| { readonly type: 'auto-highlight-changed' }
 	| { readonly type: 'labels-changed'; readonly entries: readonly BrnComboboxEntry<Key, Value>[] }
 	| { readonly type: 'collection-changed'; readonly entries: readonly BrnComboboxEntry<Key, Value>[] }
 	| { readonly type: 'value-changed'; readonly value: BrnSelectedValue<Value> }
@@ -256,7 +253,7 @@ export type BrnComboboxEvent<Key, Value, Cause> =
 	| { readonly type: 'list-rendered' }
 	| { readonly type: 'list-removed' }
 	| { readonly type: 'list-changes-rendered' }
-	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality }
+	| { readonly type: 'popup-opened'; readonly modality: BrnFilterModality; readonly by: BrnPopoverOpenedBy }
 	| { readonly type: 'open-granted' }
 	| { readonly type: 'open-refused' }
 	| { readonly type: 'popup-closed' }
@@ -297,3 +294,4 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 
 export * from './brn-combobox-key';
 export * from './brn-combobox-step';
+export * from './brn-combobox-text-model';

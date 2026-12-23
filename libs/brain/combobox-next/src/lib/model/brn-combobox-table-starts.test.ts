@@ -27,6 +27,7 @@ export type Row =
 	| 'closed/proposing'
 	| 'closed/arrow-opening'
 	| 'closed/in-popup'
+	| 'closed/typed'
 	| 'closed/multiple'
 	| 'open/multiple'
 	| 'open/multiple-picking'
@@ -75,7 +76,7 @@ export const starts: Record<Row, State> = {
 	open,
 	'open/awaiting-items': after(brnInitialComboboxState<Key, Value, Cause>(single('Banana'), null, CONTEXT), [
 		BESIDE,
-		{ type: 'popup-opened', modality: 'pointer' },
+		{ type: 'popup-opened', modality: 'pointer', by: 'program' },
 	]),
 	'open/picking': after(open, [ENTER]),
 	'open/typed': after(open, [{ type: 'input-value-changed', value: 'an', reason: 'input-change', typed: true }]),
@@ -85,6 +86,7 @@ export const starts: Record<Row, State> = {
 		{ type: 'item-pressed', key: 'a', cause: 'click' },
 	]),
 	'closed/arrow-opening': after(listed(single(null)), [ARROW_DOWN]),
+	'closed/typed': after(listed(single(null)), [TYPED]),
 	'closed/multiple': listed(multiple('Banana', 'Cherry')),
 	'closed/in-popup': after(
 		brnInitialComboboxState<Key, Value, Cause>(single('Banana'), null, CONTEXT),
@@ -105,7 +107,7 @@ export const starts: Record<Row, State> = {
 	'open/in-popup-changed': openInPopup,
 	'open/awaiting-clear': after(
 		after(closingInPopup, [ARROW_DOWN]),
-		[{ type: 'popup-opened', modality: 'keyboard' }],
+		[{ type: 'popup-opened', modality: 'keyboard', by: 'program' }],
 		given('an'),
 	),
 	'closing/in-popup-arrow': after(closingInPopup, [ARROW_DOWN]),
@@ -159,6 +161,7 @@ export function rowOf(state: State): Row {
 	if (state.kind === 'closed' && state.inputPlacement === 'in-popup') return 'closed/in-popup';
 	if (state.kind === 'closed' && state.pending.kind === 'proposed') return 'closed/proposing';
 	if (state.kind === 'closed' && state.opening !== 'none') return 'closed/arrow-opening';
+	if (state.kind === 'closed' && state.typing !== 'none') return 'closed/typed';
 	if (state.kind === 'closing' && state.opening !== 'none') return 'closing/arrow-opening';
 	if (state.kind === 'closing' && state.pending.kind === 'proposed') return 'closing/proposing';
 	return state.kind;

@@ -1,8 +1,7 @@
 import type { BrnFilterGroupKey } from '@spartan-ng/brain/filter-next';
 import { brnComboboxHighlightOf } from './brn-combobox-list';
 import type { BrnComboboxContext, BrnComboboxState } from './brn-combobox-model';
-import { brnComboboxSelectedKeys, brnComboboxVisibleEntries } from './brn-combobox-query';
-import { brnComboboxValueIsEmpty } from './brn-combobox-selection';
+import { brnComboboxSelectedKeys, brnComboboxValueIsEmpty, brnComboboxVisibleEntries } from './brn-combobox-query';
 
 export function brnComboboxHighlighted<Key, Value, Cause>(state: BrnComboboxState<Key, Value, Cause>): Key | null {
 	const highlight = brnComboboxHighlightOf(state);

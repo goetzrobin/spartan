@@ -9,6 +9,10 @@ import type {
 	BrnComboboxState,
 } from './brn-combobox-model';
 
+export function brnComboboxValueIsEmpty<Value>(value: BrnSelectedValue<Value>): boolean {
+	return value.kind === 'single' ? value.value === null : value.values.length === 0;
+}
+
 export function brnComboboxLabelOf<Key, Value>(
 	value: BrnSelectedValue<Value>,
 	context: BrnComboboxContext<Key, Value>,

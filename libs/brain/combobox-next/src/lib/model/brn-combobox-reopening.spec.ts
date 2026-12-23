@@ -23,7 +23,7 @@ const arrowDown = {
 
 describe('combobox reopening before the popup has hidden', () => {
 	const clear = { type: 'propose-input-value', value: '', reason: 'input-clear', typed: false, cause: null } as const;
-	const reopen = { type: 'popup-opened', modality: 'pointer' } as const;
+	const reopen = { type: 'popup-opened', modality: 'pointer', by: 'program' } as const;
 
 	function closing(value: string | null, text: string, placement = IN_POPUP): State {
 		return after(listed(single(value)), [
@@ -151,7 +151,7 @@ describe('combobox reopening before the popup has hidden', () => {
 			] as const) {
 				const arrow = { ...arrowDown, press: { ...arrowDown.press, key } };
 				const asked = step(after(closing(null, 'an'), [arrow], given('an')), reopen, { ...given('an'), autoHighlight });
-				expect(brnComboboxHighlighted(asked.state)).toBe('b');
+				expect(brnComboboxHighlighted(asked.state)).toBe(autoHighlight === 'always' ? 'b' : null);
 				const emptied = { type: 'input-value-input-changed', value: '' } as const;
 				const answered = step(asked.state, emptied, { ...given(''), autoHighlight });
 				expect(brnComboboxHighlighted(answered.state)).toBe(expected);

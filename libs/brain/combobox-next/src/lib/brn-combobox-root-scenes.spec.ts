@@ -1,9 +1,13 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { BrnComboboxImports, type BrnComboboxInputValueChangeDetails } from '../index';
+import {
+	type BrnComboboxHighlightDetails,
+	BrnComboboxImports,
+	type BrnComboboxInputValueChangeDetails,
+} from '../index';
 import { get, input, settle, shownOnPage, until, visibleOptions } from './brn-combobox-testing.test';
 
 const MANY = Array.from({ length: 200 }, (_, index) => `item-${String(index).padStart(3, '0')}`);
@@ -72,7 +76,13 @@ class ObjectHost {
 	imports: [BrnComboboxImports, BrnPopoverImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnCombobox [multiple]="multiple()" [autoHighlight]="autoHighlight()" [defaultValue]="initial()">
+		<div
+			brnCombobox
+			[multiple]="multiple()"
+			[autoHighlight]="autoHighlight()"
+			[defaultValue]="initial()"
+			(itemHighlighted)="highlights.push($event)"
+		>
 			<button brnComboboxTrigger data-testid="trigger">Open</button>
 			<div brnComboboxPopup *brnComboboxPortal data-testid="popup">
 				<input brnComboboxInput data-testid="input" />
@@ -83,7 +93,7 @@ class ObjectHost {
 					</div>
 				</div>
 				<div brnComboboxList data-testid="list" style="max-height: 100px; overflow: auto">
-					@for (item of items(); track item) {
+					@for (item of rendered(); track item) {
 						<div brnComboboxItem [value]="item">{{ item }}</div>
 					}
 				</div>
@@ -96,6 +106,11 @@ class InsideHost {
 	public readonly multiple = signal(false);
 	public readonly autoHighlight = signal(false);
 	public readonly initial = signal<unknown>(undefined);
+	public readonly withSelected = signal(true);
+	public readonly rendered = computed(() =>
+		this.withSelected() ? this.items() : this.items().filter((item) => item !== 'banana'),
+	);
+	public readonly highlights: BrnComboboxHighlightDetails[] = [];
 }
 
 function option(name: string): HTMLElement {
@@ -198,6 +213,25 @@ describe('ComboboxRoot.test.tsx scenes on the rewrite', () => {
 			expect(own.top).toBeGreaterThanOrEqual(around.top);
 			expect(own.bottom).toBeLessThanOrEqual(around.bottom);
 		});
+	});
+
+	it('consumes a query-clear restore when the selected item is absent [cbx-339]', async () => {
+		const host = await inside((setup) => {
+			setup.initial.set('banana');
+			setup.autoHighlight.set(true);
+		});
+		await userEvent.type(input(), 'ap');
+		await until(fixture, () => {
+			expect(option('apple').hasAttribute('data-highlighted')).toBe(true);
+		});
+		host.withSelected.set(false);
+		await settle(fixture);
+		host.highlights.length = 0;
+		await userEvent.clear(input());
+		await settle(fixture);
+		expect(visibleOptions()).toHaveLength(2);
+		expect(visibleOptions().some((element) => element.hasAttribute('data-highlighted'))).toBe(false);
+		expect(host.highlights.map(({ value }) => value)).not.toContain('banana');
 	});
 
 	it('shows all options on reopen after selecting an object item whose label has surrounding spaces [cbx-852]', async () => {
