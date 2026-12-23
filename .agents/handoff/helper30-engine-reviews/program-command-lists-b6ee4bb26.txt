@@ -1,4 +1,6 @@
-STATIC READING ONLY. Nothing was changed, committed or run. Paths are under /tmp/claude-0/s/898061016637/scratchpad/prog/libs/brain.
+STATIC READING ONLY. Nothing was changed, committed or run. Paths are under libs/brain.
+
+Replaced later: 1 machine path by a path relative to the repository. Nothing else was edited.
 
 **The tree moved while I read.** HEAD is now b6ee4bb26, "skip the rest of a step when one of its commands throws, but keep the queue". So HEAD already implements your third rule. Rule names below:
 - **MAIN** = the rest of the list and the queue are dropped.

@@ -1,5 +1,7 @@
 # Handoff: a 1.x brain combobox or autocomplete content on a popover template (helper38)
 
+Replaced later: 3 machine paths by paths relative to the repository. Nothing else was edited.
+
 Branch `claude/helper38-popover-content-of-others`, from main at `75fbc4212`.
 
 - In 1.x the brain content of a combobox and of an autocomplete stood on `*brnPopoverContent`. In 2.0 each has a portal and
@@ -25,7 +27,7 @@ For this branch: 1, 2, 3, 6 and 7 are fixed after it; 4 and 5 are in "Open".
 ```text
 # Review of two small CLI fixes
 
-Both commits sit directly on 75fbc4212. File paths below are under `/home/user/spartan/libs/cli/src/generators/healthcheck/` unless given in full.
+Both commits sit directly on 75fbc4212. File paths below are under `libs/cli/src/generators/healthcheck/` unless given in full.
 
 ## Commit 1: 2615a1d17, "keep the popover parts off a 1.x combobox and autocomplete content"
 
@@ -43,7 +45,7 @@ Cause: `utils/brain-parts.ts:98-103`. `ownPortalOf` reads only the attributes of
 - `<ng-container *brnPopoverContent>` around the content gets the same rewrite.
 
 Why it matters:
-- The ng-template form is the only pairing of these two parts I found in the repo outside the CLI: `/home/user/spartan/libs/brain/autocomplete/src/lib/brn-autocomplete.spec.ts:26-27`.
+- The ng-template form is the only pairing of these two parts I found in the repo outside the CLI: `libs/brain/autocomplete/src/lib/brn-autocomplete.spec.ts:26-27`.
 - The wrapper output compiles with strict templates and no diagnostic (compiled against the -next libraries).
 - No check in the probe then names `brnComboboxPopup`.
 
@@ -336,7 +338,7 @@ Lint, format, typecheck, build, commitlint, and any real app migration.
 
 ## Side effects to know about
 - **Browser rule:** my first attempt at that proof ran `npx vitest` in `libs/brain`, which I had not noticed uses Playwright. It tried to start Chromium and failed because the browser is not installed. No browser ran, and I did not retry it.
-- **Main checkout cache:** through the `node_modules` symlink, that run wrote to the Vite cache in `/home/user/spartan/node_modules/.vitest/brain`. I deleted the one temp folder it created. It also refreshed `results.json` and two `deps___vitest_vm__` folders, which I left; they are generated cache.
+- **Main checkout cache:** through the `node_modules` symlink, that run wrote to the Vite cache in `node_modules/.vitest/brain`. I deleted the one temp folder it created. It also refreshed `results.json` and two `deps___vitest_vm__` folders, which I left; they are generated cache.
 - **Clean-up:** the worktree, the symlink and my scratch files are removed.
 - **Not mine:** at the end the main checkout showed a modified `libs/cli/src/generators/healthcheck/healthchecks/brn-select-of-2.spec.ts`. I did not touch that file, and it was not listed as modified at 11:51.
 ```
