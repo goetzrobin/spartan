@@ -10176,6 +10176,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "brnDatePicker",
         "inputs": [
           {
+            "name": "timeZone",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
             "name": "closeOnSelect",
             "required": false,
             "type": "boolean | undefined",
@@ -10452,6 +10457,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       "HlmDatePicker": {
         "exportAs": "hlmDatePicker",
         "inputs": [
+          {
+            "name": "timeZone",
+            "required": false,
+            "type": "string | undefined",
+          },
           {
             "name": "closeOnSelect",
             "required": false,

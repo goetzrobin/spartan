@@ -8,6 +8,7 @@ export * from './helpers/brn-ids';
 export * from './helpers/brn-pointer-type-of';
 export * from './helpers/brn-program';
 export * from './helpers/brn-typed-input';
+export * from './helpers/composed-contains';
 export * from './helpers/computed-previous';
 export * from './helpers/create-hover-observable';
 export * from './helpers/create-injection-token';

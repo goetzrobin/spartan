@@ -1,0 +1,72 @@
+explicit-state: changes needed
+
+I reviewed 38f0e2be2 and 410d17a30 by reading only. There is one blocker, a missing type import. The state model itself is clean. Of the three LOW findings, 2 and 3 are resolved. Finding 1 is resolved for the exact case it described, but the same symptom remains one day further in.
+
+## Findings
+
+**1. BLOCKER: `BrnCalendarDates` is used but never imported, so the type check and the library build should fail.**
+- **Where:** `libs/brain/calendar-next/src/lib/model/brn-calendar-views.ts:245`. The import block is lines 14-26. This is outside the state checklist; it is a CI failure.
+- **Confirmed:** by reading. `git grep` finds the name once in that file at 38f0e2be2, 410d17a30 and HEAD (81e1dabca), at the use on line 245. I found no ambient declaration of it. I did not run the compiler.
+- **What goes wrong:** the new exported `brnCalendarMonthsOfYear<D>(dates: BrnCalendarDates<D>, ...)` gives "Cannot find name 'BrnCalendarDates'" in `pnpm typecheck` and `pnpm run build`. Vitest strips types, so the specs can still be green.
+- **Fix:** add `type BrnCalendarDates` to the import from `./brn-calendar-dates`, then run the type check and build.
+
+**2. LOW: a page key that lands beside a closed first or last date still leaves focus where it was.**
+- **Where:** `model/brn-calendar-keys.ts:45-54` (`endedAt`), together with `brnCalendarResolve` and `brnCalendarFindEnabled` in `brn-calendar-availability.ts`.
+- **Confirmed:** by reading. Not a regression, and a plain `min` or `max` behaves the same way. It does fall short of the commit title, "reach the open days beside a closed end".
+- **Cause:** `endedAt` searches inward only when the target is exactly `supported.first` or `supported.last`, or when the step missed its month or year.
+- **Sequence with the shipped Hijri adapter:**
+  - Setup: `dateDisabled = { dayOfWeek: [5, 6] }`.
+  - From 1 Safar 1343 (Sunday 1924-08-31), PageUp now reaches 1924-08-03.
+  - From 2 Safar (Monday 1924-09-01), PageUp targets 2 Muharram (Saturday 1924-08-02), which is closed. The outward search tries Friday 1 August, also closed, and passes the first date. It returns null, so focus stays on 2 Safar.
+  - Shift+PageUp from 2 Muharram 1344 has the same target and the same result. The last date mirrors this.
+- **Fix:** in `keyPressed` (`brn-calendar-day-steps.ts`), retry in the other direction when the outward search returns null. Accept the result only if it lies on the pressed side of the origin. That also covers `min` and `max`, and could replace the equality test in `endedAt`. Add the 2 Safar case to the spec.
+
+**3. NOTE: leaving out months moves the remaining months to other columns, and the commit does not mention it.**
+- **Where:** `model/brn-calendar-view-cells.ts:64-82`, rendered by `libs/helm/calendar-next/src/lib/hlm-calendar.ts:110-111` in `grid grid-cols-4`.
+- **Confirmed:** by reading. Only a custom adapter whose range begins inside a year is affected.
+- **Sequence:** the adapter begins on 15 July 2025. The 2025 view now starts with July in the first column, so November is also in the first column. ArrowDown (four months on) goes to March 2026, which is in the third column, so focus moves diagonally. Before, both were in the third column.
+- Within one year the arrows still move straight. This follows from the fix the earlier review proposed, so accept it or record it; no code change is required.
+
+**4. NOTE: the browser test does not guard the held-key branch.**
+- **Where:** `apps/ui-e2e/src/calendar-next/calendar-next.spec.ts:84-106`
+- **Status:** suspected from reading, not run.
+- If the `repeat` branch in `keyPressed` were removed, Shift+Space would be ignored without `prevent-default`. The native button should still click once on release, so this test should still pass. Only the new table column would catch the removal.
+- The test is still the outcome check the earlier review asked for. The commit's "A held Space with Shift picks once" describes existing behaviour: no production code for it changed.
+
+## Are the three earlier LOW findings resolved?
+1. **Closed end from the neighbouring month or year: partly.** The reported case is fixed for both ends, and for the month and year steps. See finding 2 for the rest.
+2. **Missing months labelled as another month: yes, once finding 1 is fixed.**
+   - Missing months are left out of the cells and the select options, so helm no longer prints repeated names and the cell keys are unique.
+   - `withTabStop` now matches by `value` instead of index, which is right for months and unchanged for years.
+   - Months outside `min` and `max` are still listed as disabled.
+   - The year view still lists missing years as disabled, but labels them from `cell.value`, so their text is correct.
+3. **Held Shift+Space: yes.** There is a table column for every state and one browser check.
+
+## Other behaviour I checked
+- When the first or last date is open, or a `min` or `max` is tighter, `endedAt` gives the same result as before.
+- Adapters without a limit return early and are unchanged.
+- The shipped Hijri range covers whole years, so its month list does not change. The other shipped adapters keep their full month lists, including the 13-month Hebrew and Ethiopic years.
+
+## Would the tests fail without the change?
+- **Closed first date from the next month or year, with the weekend closed:** yes, both would give `none`. The open-date assertion just above it passes either way.
+- **Closed last date:** yes.
+- **"offers only the months it has":** yes, the old code returned twelve entries.
+- **"keeps the tab stop on the month of the cursor":** yes. It would also fail if months were filtered but the tab stop still used the index.
+- **`space-held-with-shift` column and the browser test:** no. They cover behaviour that already existed.
+- **Helm:** there is no helm test for the shortened month view or select. The proof is at model level only.
+- **Date picker test (410d17a30):** test only, and a real improvement. `asked` called once shows that the canceled case reached the owner; before, a click that did nothing would also have passed. I found no problem in it.
+
+## Checklist
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found. `missed || same day as the end` compares dates; it is not a mode built from state fields.
+3. Untrue events: none found.
+4. Intercepted outputs: none found. The `cancel()` in the date picker test plays an app cancelling its own change.
+5. Undecided pairs: none found. There is no new state kind or event type, and the new column has an entry in all 15 states.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. Neither commit touches `tools/ratchet`, adds a disable or an allowlist entry, or weakens an assertion. The two reworked month assertions are stricter than before.
+
+## What I did not check
+- I ran nothing: no type check, build, lint, ratchet, unit test or browser test.
+- I did not check real browser handling of a held Space in Firefox or Safari.
+- I did not check how a screen reader or an open native select reacts when month options are removed as the year changes.
+- I read the changed production files, the runner, the cell and select directives, the two helm components and the Hijri adapter. I did not read the parity traces beyond a text search.
