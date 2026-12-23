@@ -396,6 +396,16 @@
 			"note": "2.0 has no separator part for the combobox.",
 			"step": "Use your own element between the groups, for example `<div aria-hidden=\"true\" class=\"spartan-combobox-separator\"></div>`.",
 			"aliases": ["hlmComboboxSeparator"]
+		},
+		{
+			"id": "multiple-starts-with-list",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "value() of an untouched multiple combobox is null",
+			"to": "the value of its form control, inject(BRN_FORM_CONTROL).value(), is []",
+			"by": "agent",
+			"note": "As in Base UI. A [value] and a value that a form or ngModel writes stay as they are, null included. A [validate] of brnField gets [] for all of them when nothing is chosen, unless an Angular form is used.",
+			"step": "Where code asks whether nothing is chosen, test for an empty list as well as null, for example value === null || (Array.isArray(value) && value.length === 0). BRN_FORM_CONTROL gives its value as unknown, so narrow it first."
 		}
 	]
 }
