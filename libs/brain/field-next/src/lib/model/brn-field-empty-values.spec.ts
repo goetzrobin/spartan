@@ -53,12 +53,31 @@ describe('a value that turns from null into an empty list', () => {
 		expect(nextBrnFieldState(listed, changed([]), context).result.decision).toBe('ignored');
 	});
 
-	it('is validated after a blur that saw null, unless it is the very value the field started with', () => {
+	it('makes a required value count as missing, although the field stays clean, as Base UI does', () => {
+		const required = (state: TestLive, value: unknown) => {
+			const { state: next } = nextBrnFieldState(state, changed(value), context);
+			if (next.kind === 'destroyed') throw new Error('the field is gone');
+			return { required: next.required, dirty: next.dirty };
+		};
+		const listed: TestLive = { ...starts.idle, seen: LIST, initialValue: { kind: 'captured', value: LIST } };
+		expect(required(over(starts.idle), LIST)).toEqual({ required: 'enforced', dirty: false });
+		expect(required(listed, null)).toEqual({ required: 'enforced', dirty: false });
+		expect(required(listed, [])).toEqual({ required: 'suppressed', dirty: false });
+	});
+
+	describe('after a blur that saw null', () => {
 		const settling: TestLive = { ...starts['idle/settling'], blur: { kind: 'settling', value: null } };
-		const passed: TestEvent = { type: 'render-passed', value: LIST };
-		const from = (value: unknown) => outcome({ ...settling, initialValue: { kind: 'captured', value } }, passed);
-		expect(from(['a']).commands).toContain('read-validity');
-		expect(from(null).commands).toContain('read-validity');
-		expect(from([]).commands).toEqual([]);
+		const commandsFrom = (value: unknown) =>
+			outcome({ ...settling, initialValue: { kind: 'captured', value } }, { type: 'render-passed', value: LIST })
+				.commands;
+
+		it('is validated, also when the field started with null', () => {
+			expect(commandsFrom(['a'])).toContain('read-validity');
+			expect(commandsFrom(null)).toContain('read-validity');
+		});
+
+		it('limit: is not validated when it is the very list the field started with, as Base UI does for a text', () => {
+			expect(commandsFrom([])).toEqual([]);
+		});
 	});
 });

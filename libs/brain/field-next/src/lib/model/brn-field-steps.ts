@@ -77,13 +77,15 @@ function valueChanged<Handle>(
 		}
 		case 'native': {
 			if (state.filled === event.filled && brnFieldValuesEqual(state.seen, event.value)) return stay(state);
-			const dirty = state.initialValue.kind === 'captured' && !brnFieldIsInitial(event.value, state.initialValue.value);
+			const initial = state.initialValue;
+			const moves = initial.kind === 'captured' && !brnFieldValuesEqual(event.value, initial.value);
+			const dirty = initial.kind === 'captured' && !brnFieldIsInitial(event.value, initial.value);
 			const next = {
 				...state,
 				seen: event.value,
 				filled: event.filled,
 				dirty,
-				required: dirty ? 'enforced' : state.required,
+				required: moves ? 'enforced' : state.required,
 			};
 			if (next.kind === 'committing') return moved(next, errorCleared(state));
 			return after(errorCleared(state), brnFieldChanged(next, event.value, context));

@@ -61,10 +61,11 @@ Autocomplete stays in `typing: 'typed'` after a typed change that the parent doe
 - A bound value that turns from `undefined` into `null` is a change from `[]` to `null`, so a field in `onChange` mode
   validates, as in Base UI. On main nothing changed there. Has a test.
 - Limit: in `onBlur` mode, a `touched` handler that sets the value back to the very one the field started with is not
-  validated (`brn-field-control-steps.ts:224`, the same line as on main). New is only the way through `undefined`, because
+  validated (`brn-field-control-steps.ts:224`, the same line as on main). It is Base UI's own rule (`useFieldControl.ts:186`,
+  a reset), and its test `fld-11` needs it. Has a test with "limit" in its title. New is only the way through `undefined`, because
   the field starts with `[]` then.
-- `required` counts as missing only in a dirty field, after a submit or after `validate()`. So a required control whose bound
-  `null` turns into `[]` can show as valid until then. On main it said missing, because it was dirty.
+- `required` counts as missing once the value moved away from the first one by the strict comparison, not by dirty. So a
+  required control whose bound `null` turns into `[]` is missing in a clean field, as on main and in Base UI.
 - Limit: `setValue(null)` on an untouched control counts as "nobody gave a value". When the mode changes twice after it,
   the value is `[]`.
 - Different from 1.x: `value()` of an untouched multiple select or combobox was `null` there, checked by a run. The date
@@ -1576,8 +1577,8 @@ I traced everything by reading. I ran no tests and no ratchet. I read the handof
 
 ### Review of the two last commits of the value a multiple control starts with, at `93a775b98`
 
-Both are named above and in the README of field-next. The code did not change after it, only two table cells that still
-expected the translated value.
+1 stays, because Base UI's test `fld-11` needs that line; it is named above and has a test. 2 is fixed, red test first, as the
+lead decided: `required` uses the strict comparison. Two table cells that still expected the translated value changed too.
 
 ```text
 explicit-state: changes needed

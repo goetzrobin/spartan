@@ -161,6 +161,22 @@ class ModeInAHandlerHost {
 	}
 }
 
+@Component({
+	imports,
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnField data-testid="field" validationMode="onChange">
+			<div brnSelect multiple required name="choice" [value]="value()">
+				<button brnSelectTrigger data-testid="trigger">open</button>
+				<brn-select-inputs />
+			</div>
+		</div>
+	`,
+})
+class RequiredHost {
+	public readonly value = signal<readonly string[] | null>(null);
+}
+
 async function create<Host>(type: new () => Host) {
 	const fixture = TestBed.createComponent(type);
 	await fixture.whenStable();
@@ -240,6 +256,16 @@ describe('an untouched multiple select', () => {
 		host.multiple.set(false);
 		await rendered();
 		expect(screen.getByTestId('trigger')).toHaveTextContent(/^$/);
+	});
+
+	it('is missing when it is required and its null turns into an empty list, and its field stays clean', async () => {
+		const { host, rendered } = await create(RequiredHost);
+		expect(screen.getByTestId('field')).not.toHaveAttribute('data-invalid');
+		host.value.set([]);
+		await rendered();
+		expect(screen.getByTestId('field')).toHaveAttribute('data-invalid');
+		expect(screen.getByTestId('field')).not.toHaveAttribute('data-valid');
+		expect(marks()).toEqual([]);
 	});
 
 	it('leaves a single select alone whose item stands for an empty list', async () => {

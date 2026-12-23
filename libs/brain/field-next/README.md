@@ -16,9 +16,10 @@ change for it, so it runs again where the validation mode says so.
 These cases are left out:
 
 - a control that changes between one choice and several while nothing is chosen;
-- in `onBlur` mode, a value that a `touched` handler sets back to the very one the field started with.
+- in `onBlur` mode, a value that a `touched` handler sets back to the very one the field started with. That is a reset, as
+  in Base UI.
 
-A field that is not dirty does not say that a required value is missing before a submit or `validate()`. So a required
-control whose `null` turns into `[]` can count as valid until then.
+A required value counts as missing once the value moved away from the first one, or after a submit or `validate()`. Here
+`null` and `[]` are two values: a required control whose `null` turns into `[]` is missing, although its field is clean.
 
 With an Angular form, the form says what is dirty.
