@@ -46,6 +46,9 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
   trigger and its answer still goes to `brnComboboxHearAnswer`; `trigger-press` carries `release: 'consumed'`.
 - The three open cases under cbx-297 stay recorded differences, behind the open traces. There is no model event for a
   removed input: Base UI keeps the last `inputInsidePopup` too (ComboboxInput.tsx, `setInputElement`).
+- `brn-combobox-parts-conformance.spec.ts` closes cbx-268 and cbx-658. Waiting for an engine option that exempts an element from
+  the outside press only: cbx-8, 9, 14, 15, 16, 28 (red test for cbx-9: `helper33-combobox-tests/brn-combobox-chip-press.spec.ts`).
+  cbx-654 to 656 need a public filter helper (`useFilter`), which needs a design first.
 - Popup, positioner, focus and portal suites of Base UI, same branch: 23 traces closed. Two of them were gaps in the code:
   Tab on the trigger jumped past the open popup (cbx-909), and the list ignored its `id` (cbx-773; the row `list-id` is gone).
   Shift+Tab on the trigger stays with the browser: the engine only asks to close there, so a refused close would trap it.

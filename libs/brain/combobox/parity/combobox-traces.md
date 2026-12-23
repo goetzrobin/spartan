@@ -70,6 +70,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 3. `cbx-8` **should keep the popup open while removing a chip** (browser; gap)
    Blocked (engine): Base UI exempts the chips container from outside press only (AriaCombobox.tsx:1415-1419); focus moving to a chip still closes the popup (cbx-29). `parts.registerInside` makes an element inside for both outside press and focus-out, so registering the chips breaks cbx-29. Needs an inside-for-press-only registration.
 4. `cbx-9` **keeps a popup input focused when removing a chip rendered outside the popup** (browser; gap)
+   Blocked (engine) as cbx-8: the press on the chip closes the popup. Red test: `.agents/handoff/helper33-combobox-tests/brn-combobox-chip-press.spec.ts`.
 5. `cbx-10` **should prevent event propagation** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chips.spec.ts`: "should prevent event propagation [cbx-10]".
 6. `cbx-11` **allows click and keyboard events to propagate when requested** (browser; gap)
@@ -757,7 +758,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 ## ComboboxPositioner.test.tsx
 
 1. `cbx-267` **should not lock body scroll when controlled value={[]} triggers a re-render** (react-only: React re-render counts)
-2. `cbx-268` **keeps the popup on the preferred side when its capped height fits below tall content** (browser; gap)
+2. `cbx-268` **keeps the popup on the preferred side when its capped height fits below tall content** (browser; covered)
+   `brn-combobox-parts-conformance.spec.ts`. Fails when the positioning does not write `--available-height`.
 
 ### default anchor
 
@@ -1817,7 +1819,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ## ComboboxStatus.test.tsx
 
-1. `cbx-658` **renders only when open** (browser; gap)
+1. `cbx-658` **renders only when open** (browser; covered)
+   `brn-combobox-parts-conformance.spec.ts`. Fails when the engine keeps the closed popup mounted.
 
 ### a11y
 
