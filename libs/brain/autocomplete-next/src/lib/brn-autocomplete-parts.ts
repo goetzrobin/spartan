@@ -1,16 +1,18 @@
 import {
+	type AfterViewChecked,
+	booleanAttribute,
 	ChangeDetectionStrategy,
 	Component,
+	computed,
 	Directive,
 	ElementRef,
-	type OnDestroy,
-	type OnInit,
-	booleanAttribute,
-	computed,
+	HostAttributeToken,
 	inject,
 	input,
+	type OnDestroy,
+	type OnInit,
 } from '@angular/core';
-import type { BrnOrientation } from '@spartan-ng/brain/core';
+import { brnKeepAttributes, type BrnOrientation } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -47,14 +49,16 @@ export class BrnAutocompleteEmpty {
 		'(click)': 'onClick($event)',
 	},
 })
-export class BrnAutocompleteClear implements OnInit, OnDestroy {
+export class BrnAutocompleteClear implements OnInit, AfterViewChecked, OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _store = inject(BrnAutocompleteStore);
 	protected readonly _popover = inject(BrnPopover);
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
+	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+	private readonly _ownTabindex = inject(new HostAttributeToken('tabindex'), { optional: true });
 	private readonly _cell = new BrnPopoverTriggerCell({
-		element: inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
+		element: this._element,
 		disabled: () => this._disabled(),
 		payload: () => undefined,
 		closeDelay: () => 0,
@@ -63,6 +67,12 @@ export class BrnAutocompleteClear implements OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(`${this._store.control.controlId()}-clear`));
+	}
+
+	ngAfterViewChecked(): void {
+		const disabled = this._disabled() ? '' : null;
+		const tabindex = this._element.getAttribute('tabindex') ?? this._ownTabindex ?? '-1';
+		brnKeepAttributes(this._element, { disabled, 'data-disabled': disabled, tabindex });
 	}
 
 	ngOnDestroy(): void {

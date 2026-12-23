@@ -1,4 +1,5 @@
 import {
+	type AfterViewChecked,
 	Directive,
 	ElementRef,
 	type OnDestroy,
@@ -8,7 +9,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnUnset, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { type BrnUnset, brnKeepAttributes, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
@@ -24,7 +25,7 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 	exportAs: 'brnAutocompleteTrigger',
 	host: {
 		type: 'button',
-		'[attr.tabindex]': '_store.inputInsidePopup() ? 0 : -1',
+		'[attr.tabindex]': '_tabindex()',
 		'[attr.role]': '_store.inputInsidePopup() ? "combobox" : null',
 		'[attr.aria-haspopup]': '_store.inputInsidePopup() ? "dialog" : "listbox"',
 		'[id]': 'triggerId()',
@@ -43,7 +44,7 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 		'(click)': 'onClick($event)',
 	},
 })
-export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
+export class BrnAutocompleteTrigger implements OnInit, AfterViewChecked, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(undefined, {
@@ -71,6 +72,7 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 	protected readonly _describedBy = computed(() =>
 		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._store.control.fieldDescribedBy()),
 	);
+	protected readonly _tabindex = computed(() => (this._store.inputInsidePopup() ? '0' : '-1'));
 	protected readonly _invalid = computed(() => this.ariaInvalid() ?? (this._store.control.invalid() && !this._off()));
 	protected readonly _marked = computed(
 		() => (this._store.inputInsidePopup() && this._store.control.invalid()) || this.ariaInvalid() === true,
@@ -83,6 +85,11 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 	ngOnInit(): void {
 		const key = this.id() ?? `${this._store.control.controlId()}-trigger`;
 		this._cell.register(this._popover.owner(), toBrnTriggerId(key));
+	}
+
+	ngAfterViewChecked(): void {
+		const disabled = this._disabled() ? '' : null;
+		brnKeepAttributes(this.element, { disabled, 'data-disabled': disabled, tabindex: this._tabindex() });
 	}
 
 	ngOnDestroy(): void {
