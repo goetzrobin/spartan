@@ -1,0 +1,109 @@
+explicit-state: pass
+
+## Summary
+The diff opens `mode="range"` in the date picker, gives an empty range out as `null`, and keeps the trailing space of word separators. I found no regression for one date, several dates or the calendar on its own. I would merge after finding 1 is fixed: it is a migration example that throws on Clear. Findings 2 to 5 are worth fixing here because they are small. All findings come from reading source; I ran nothing.
+
+## Findings
+
+### 1. HIGH · 95% · verified · new · the `range-transform-dates` example throws when the range is cleared
+- **Where:** `libs/cli/src/generators/healthcheck/migrations/date-picker-1x.json`, row `range-transform-dates`, and the same row in `migrating-to-2.data.ts`.
+- **Example given:** `(valueChange)="stay = { start: $event.start, end: $event.end && endOfDay($event.end) }"`.
+- **Case:** Clear, an emptied field, a refused text over a set range, or a second press on a one-day range. Each now emits `null` (`brn-date-picker-store.ts:98`, `brn-calendar-selection.ts:48`), so `$event.start` is a TypeError and `stay` is never set. With `[value]="stay"` the user cannot clear the picker.
+- It also contradicts the row `range-component`, which says to read `value?.start`.
+- **Fix:** `(valueChange)="stay = $event && { start: $event.start, end: $event.end && endOfDay($event.end) }"`, in both files.
+
+### 2. MEDIUM · 95% · verified · new text · `range-auto-close` says something the code does not do
+- **Where:** `date-picker-1x.json`, row `range-auto-close`: "one press moves an end of it and closes at once".
+- `brnDatePickerCompletes` (`brn-date-picker-selection.ts`, last function) closes on a complete range only when the end changes. With 15–20 set:
+
+| Press | Result | Popup |
+| --- | --- | --- |
+| 17 | 15–17 | closes |
+| 10 | 10–20 | stays open (pinned in `brn-date-picker-selection.spec.ts:203`) |
+| 15 | 15–15 | closes |
+| 20 | 20–20 | stays open |
+
+- `range-first-press` (3), "moves one end", also leaves out that a press on an end makes a one-day range.
+- **Fix:** "A press that changes the end closes at once. A press before the start moves the start and stays open. A press on the first or last day leaves only that day."
+
+### 3. MEDIUM · 90% · verified · new text · "act when the popup closes" misses typed and cleared ranges
+- **Where:** `date-picker-1x.json`, row `range-first-press`, step.
+- **Case:** a picker with a text field. The user types `15/06/2024 - 20/06/2024` and leaves the field, or presses Clear. `valueChange` fires but no popup was open, so `(openChange)` gives nothing. An app that follows the step never sees that range. In 1.x `dateChange` reported it.
+- **Fix:** add that typed and cleared ranges come only through `(valueChange)`. With a text field, the app has to act on `(valueChange)` while the popup is closed as well.
+
+### 4. MEDIUM · 85% · verified · `{ start: null, end: null }` from the app passes `Validators.required`, and no text says so
+- **Case:** `new FormControl({ start: null, end: null }, Validators.required)`.
+  - The picker shows its placeholder and native `required` blocks (`brnCalendarValueFilled` is false).
+  - The control is valid, because Angular's `isEmptyInputValue` treats only `null`, or an empty string, array or Set, as empty.
+- A refused text does not repair it. `context.value` is already null, so nothing is proposed. A direct proposal of `null` would be refused as equal.
+- Treating the two as equal is right for change events (see "The change to null"). Only the documentation is missing. `calendar-range-value` says the calendar "takes it from the app as an empty range", which reads as safe.
+- **Fix:** one sentence in both READMEs and in the rows `calendar-range-value` and `range-component`: "Start a required form control with `null`; Angular counts `{ start: null, end: null }` as filled."
+
+### 5. MEDIUM · 85% · verified in source, crash not run · older in the calendar, newly reachable in the picker · a range with `undefined` ends is taken as complete
+- **Where:** `brnCalendarRangeSelectionOf`, `brn-calendar-range.ts:36`; `brnCalendarValueFilled` in `brn-calendar-selection.ts`; `parse` in `brn-date-picker.ts` and `brn-calendar-control.ts`.
+- **Case:** the 1.x calendar models are `model<T>()`, so empty is `undefined`. An app that follows `calendar-range-value` may write `[value]="{ start: from(), end: to() }"`. The `value` input takes `unknown`, so the compiler does not object.
+- `{ start: undefined, end: undefined }` passes every `=== null` check and becomes `{ kind: 'complete', start: undefined, end: undefined }`. The calendar then calls the date adapter with `undefined`. The picker counts two dates and formats `undefined`.
+- **Fix:** turn `undefined` ends into `null` in the two `parse` / `parseInput` functions, with a test.
+
+### 6. LOW · 95% · verified · new text · the README line about a value of your own is not true for a lone end
+- **Where:** `libs/brain/date-picker-next/README.md`, "A value of your own is shown and submitted as you give it".
+- `{ start: null, end: 13 June }` shows "Thu Jun 13 2024 - Thu Jun 13 2024" and submits the day twice. The new test pins this under a title that also says "as it is given" (`brn-date-picker-range.spec.ts:119`).
+- **Fix:** add "a range with only an end counts as the range of that day", and change the test title.
+
+### 7. LOW · 80% · verified · older code, newly reachable · typed ends on one day with swapped times are not put in order
+- **Where:** `valueOf`, range branch, `brn-date-picker-selection.ts`. It compares with `brnCalendarCompareDays`.
+- **Case:** a `parse` that keeps the time and the text `15/06/2024 18:00 - 15/06/2024 09:00`. The result starts at 18:00 and ends at 09:00. The README says typed ends are put in order.
+- **Fix:** compare with `dates.compare`, or write "by day".
+
+### 8. LOW · 85% · verified · undocumented and untested · with `required` and `closeOnSelect`, a second press on a one-day range closes the popup
+- **Path:** the press is "kept", so `selectionKept` asks `completes(control.value())`. Before and after are the same one-day range, and `brnCalendarSameDay(start, end)` makes the answer true.
+- This is sensible: it finishes a range of one day, as in 1.x and as one date does. But `range-first-press` (2) says "With required it changes nothing", and no range test covers it.
+- **Fix:** add "but closes the popup with closeOnSelect", and a test.
+
+### 9. LOW · 90% · verified · stale text · the roadmap still calls the range open
+- `tools/parity/roadmap.json:116` says "date-picker-next with one date; several dates, a range and the month-year picker are open". The parity score did move, from 936 to 942.
+- **Fix:** update the sentence.
+
+## 1. Regressions against 20cc53037
+- **One date:** none found. The empty value, equality, text split and submission take the same branches as before.
+- **Several dates:** none found in values or events. `withoutEmptyRange` leaves lists alone. The only change is the split at a separator that ends in a letter, digit or mark: `1 and2` no longer splits with `" and "`. That is intended and documented.
+- **Calendar alone, one date and several:** no code path changed.
+- **Calendar alone, range:** only the value given out for an empty range changed. Presses, `resetOnSelect`, `excludeDisabled`, marks and submission are untouched.
+
+## 2. The range paths
+- **Traced and correct:** first and second press, press before the start, same day twice, clear, one typed date, three typed dates, `minSelected` / `maxSelected`, `min` / `max` / `dateDisabled` on typed ends, native `required`, hidden inputs (two texts, `['', '']` when empty), both time zones, `resetOnSelect`, `excludeDisabled`.
+- **No range test:** an owner that refuses or changes the value, a `mode` that changes, native `required`, and `outOfRange: 'accept'`. The code is shared with the other modes and I found no fault in it.
+
+## 3. The change to null
+- **Places that give a value out:** `brnCalendarSelectionValue` and `brnDatePickerEmptyValue`. Both give `null`. A value the app wrote as `{ start: null, end: null }` stays in the form control as written.
+- **Missed or extra events from the new equality:** none found. `null` against an empty range is refused as equal, so nothing is emitted, and nothing visible changed. A write from one to the other sends no `value-changed`, which is right. The control also no longer counts as dirty between the two.
+- **Consumers:** I found no code in libs, apps or stories that reads `.start` of an emitted range without a null check. The migration example in finding 1 is the only place.
+
+## 5. Tests
+- **The six ports** (`old-dp-27` to `31` and `39`) keep the assertions of the originals. `27` is stricter, because it checks both dates in the trigger. `28` runs, while its 1.x original is skipped. `31` types "not a range" where the original types "not a date", which makes no difference.
+- **New tests:** I found none that cannot fail.
+- **Existing assertions:** two were changed, both to the new `null` (`brn-calendar-selection.spec.ts`, `brn-date-picker-selection.spec.ts`). They match the stated breaking change and are as strict as before. The e2e story list only grew. Nothing was removed.
+
+## 6. Migration rows and README
+- **Checked against 1.x and 2.x source and true:** `range-input-component`, `range-number-of-months`, `range-format-dates`, `range-parse-date` (including the 1.x wrong-end case), `range-config`, `range-component`, and points (1), (2) and (4) of `range-first-press`. The exceptions are in findings 1 to 4, 6 and 8.
+- **Same text in both places:** the row texts in the JSON and in the docs data match.
+- **Would the examples compile:** I expect so, because `$event` should be `any` there. I did not compile them.
+
+## Checklist
+1. **Stored state outside the model:** none found. `WORD_END` is a constant regex without the global flag, so it holds no position.
+2. **Re-derived modes:** none found.
+3. **Untrue events:** none found.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. There is no new state or event, every `switch` over the mode lists `range`, and there is no `default:` or optional state field.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. The two new stories start at 0, no baseline was loosened, and parity rose by the six ported traces.
+
+## Not checked
+- I ran no test, build, type check, lint, ratchet, generator or browser.
+- I did not check screen reader output, the look of the two-month popup, or a range with a non-Gregorian adapter.
+- I read the time zone conversion and its new test only; I did not work through clock changes.
+- I did not compare the press rules with the react-day-picker source. I compared them only with this repository's model and tests.
+- After writing findings 1 to 8 I read one earlier review, `review-23`. It says the `$event.start` example "should compile", which does not cover the `null` at run time. Finding 9 repeats the roadmap half of its finding 7, which is still open. I did not read the other reviews.
+
+## Merge
+Yes, once finding 1 is fixed in both files. I would take findings 2 to 5 in the same round. Findings 6 to 9 can follow.
