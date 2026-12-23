@@ -1,6 +1,6 @@
 # claude/helper36-unmount-steps
 
-Taking panels of accordion-next, collapsible-next and tabs-next away in a step of their own. From main `482e2bdd0`, independent of
+Taking panels of accordion-next, collapsible-next and tabs-next away in a step of their own. From main, independent of
 `claude/helper36-starting-style`. State of 2026-12-23. No pull request is open.
 
 ## Done
@@ -24,21 +24,26 @@ Taking panels of accordion-next, collapsible-next and tabs-next away in a step o
   while it is destroyed by the first automatic selection. The app never heard of the selection (`valueChange` came zero
   times) and a second presence of 0 stayed in the page. Red test: `brn-tabs-failing-unmount.spec.ts`.
 - The same steps as in the collapsible. `removing` is now in one shared type, `BrnRemovableView` in
-  `core/pure/src/view-creation.ts` and in `tools/ratchet/shared-vocabulary.json` (the lead said yes). All three models use
-  it. Lazy content is never removed, so it keeps the narrower `BrnViewCreation`.
+  `core/pure/src/view-creation.ts` and in `tools/ratchet/shared-vocabulary.json` (the lead said yes). The collapsible and
+  the tabs model name it, the accordion gets it through the collapsible model. Lazy content is never removed, so it keeps the narrower `BrnViewCreation`.
 - Table: 2 existing cells changed, the same swap. New row `resting/removing`, new columns `unmount-due`, `/lazy`,
   `/unknown`. Changed assertion, before -> after: the coverage test of the views expected absent, queued and created, now
   `removing` too; the list of event types has `unmount-due` too.
 
 ## Open, on main too
 
-- After such an error the model still holds the panel that is gone (`review-37`, note 2): Angular skips the `DestroyRef`
-  callbacks when `ngOnDestroy` throws, so `panel-detached` never comes. By reading, the next panel is taken for a second
-  one and does not animate. A way out: the runner reports a removal that failed as an event.
-- Without a test: the order of a removal behind a command of another item (note 3), two contents that both throw (note 4).
+- In the first automatic selection the app now hears `valueChange` before the old panel is gone, still in the same
+  `send`. On main the removal ran first. The creation already came after `valueChange`. Removals run before creations.
+- After such an error the model still holds the panel that is gone (`review-37`, note 2; `review-38`, note 2): Angular skips the `DestroyRef`
+  callbacks when `ngOnDestroy` throws, so `panel-detached` (tabs: `panel-removed`) never comes. By reading: in the collapsible and
+  the accordion the next panel is taken for a second one and does not animate; in tabs `data-index` of later panels is
+  too high and the next exit of that panel does not animate. A way out: the runner reports a removal that failed as an event.
+- Not done (`review-38`, note 6): `unmount()` has no `DestroyRef` check, unlike `mount()`. By reading it does no harm; a
+  panel with `animate.leave` was not looked at.
 
 ## Checks
 
 - Passed on the last code commit: typecheck of brain, ratchet, the tables, both new specs, the brain suite of tabs.
-- `review-37` is a pass for the first part (accordion and collapsible).
-- NOT RUN after the tabs part: the whole gate, the helm suites, the e2e specs, a fresh review of the tabs part.
+- `review-37` is a pass for the first part, `review-38` a pass for the whole branch at `7e217c6b4`. After it came only: the
+  order (removals before creations) with its test, the test of two contents that throw, a renamed function, these notes.
+- NOT RUN after the tabs part: the whole gate, the helm suites, the e2e specs.

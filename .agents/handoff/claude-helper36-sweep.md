@@ -84,6 +84,11 @@ warning and these notes).
   and `review-32` (a pass, on the step after it).
 - Turning the root `keepMounted` of an accordion off could take several panels away in one step and leave some behind
   (`review-30`, finding 1). Fixed on `claude/helper36-unmount-steps`, see `claude-helper36-unmount-steps.md`.
+- Open, on main too: `tab-49` fails about one time in some hundred runs. A new tab panel is in the page before its
+  `data-starting-style` is rendered, at opacity 1. When the attribute comes after a style was computed, the panel fades
+  out for 1 ms, and the test passes on the end of that transition. If the attribute goes before the fade has moved, the
+  browser cancels it, and there is no enter animation. To see it: click a tab and read `getComputedStyle(panel).opacity`
+  in the same task. Fixed on `claude/helper36-starting-style`, not on this branch.
 
 ## Gotchas
 
