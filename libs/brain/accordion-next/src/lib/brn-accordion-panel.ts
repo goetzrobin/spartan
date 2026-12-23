@@ -9,6 +9,7 @@ import {
 	type OnChanges,
 	type OnInit,
 	type SimpleChanges,
+	untracked,
 } from '@angular/core';
 import {
 	brnCollapsibleEndingStyle,
@@ -43,7 +44,6 @@ function optionalId(value: string | null | undefined): string | undefined {
 		'[attr.data-disabled]': '_item.isDisabled() ? "" : null',
 		'[attr.data-orientation]': '_item.accordion.orientation()',
 		'[attr.data-index]': '_item.index()',
-		'data-starting-style': '',
 		'[attr.data-starting-style]': '_startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_endingStyle() ? "" : null',
 		'[attr.data-enter]': '_entering() ? "" : null',
@@ -75,6 +75,7 @@ export class BrnAccordionPanel implements BrnCollapsiblePanelRef, OnChanges, OnI
 	protected readonly _naturalWidth = computed(() => brnCollapsibleNaturalWidth(this._item.panel()));
 
 	constructor() {
+		if (untracked(this._startingStyle)) this.element.setAttribute('data-starting-style', '');
 		this._destroyRef.onDestroy(() => {
 			this._accordion.send({ type: 'panel-detached', item: this._item, panel: this });
 		});

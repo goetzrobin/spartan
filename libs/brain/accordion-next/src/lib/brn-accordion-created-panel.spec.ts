@@ -1,11 +1,15 @@
 import {
+	type AfterViewInit,
 	ChangeDetectionStrategy,
 	Component,
+	Directive,
+	ElementRef,
+	inject,
 	provideZoneChangeDetection,
 	provideZonelessChangeDetection,
 	signal,
 } from '@angular/core';
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, ComponentFixtureAutoDetect, TestBed } from '@angular/core/testing';
 import { BrnAccordionImports } from '../index';
 import { settle } from './brn-accordion-testing.test';
 
@@ -79,9 +83,62 @@ class Controlled {
 })
 class OpenFromTheStart {}
 
+@Directive({ selector: 'input[brnTestFocus]' })
+class FocusItself implements AfterViewInit {
+	private readonly _element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+
+	ngAfterViewInit(): void {
+		this._element.focus();
+	}
+}
+
+@Component({
+	imports: [BrnAccordionImports, FocusItself],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnAccordion [defaultValue]="['a']">
+			<div brnAccordionItem value="a">
+				<h3 brnAccordionHeader><button brnAccordionTrigger data-press>T</button></h3>
+				<div *brnAccordionPresence brnAccordionPanel class="enters">
+					@if (true) {
+						<input brnTestFocus />
+					}
+					{{ text() }}
+				</div>
+			</div>
+		</div>
+	`,
+})
+class OpenWithFocus {
+	public readonly fails = signal(false);
+
+	public text(): string {
+		if (this.fails()) throw new Error('binding failed');
+		return 'Panel';
+	}
+}
+
+@Component({
+	imports: [BrnAccordionImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnAccordion [defaultValue]="['a']">
+			<div brnAccordionItem value="a">
+				<h3 brnAccordionHeader><button brnAccordionTrigger data-press>T</button></h3>
+				<div brnAccordionPanel class="enters">Panel</div>
+			</div>
+		</div>
+	`,
+})
+class AlwaysThere {}
+
 describe('a panel that is created', () => {
 	const style = document.createElement('style');
 	const errors: string[] = [];
+	const runs: string[] = [];
+	const ran = (event: TransitionEvent): void => {
+		runs.push(event.propertyName);
+	};
 	const failed = (event: ErrorEvent): void => {
 		event.preventDefault();
 		event.stopImmediatePropagation();
@@ -92,17 +149,24 @@ describe('a panel that is created', () => {
 		style.textContent = STYLE;
 		document.head.append(style);
 		errors.length = 0;
+		runs.length = 0;
+		document.addEventListener('transitionrun', ran);
 		window.addEventListener('error', failed, { capture: true });
 	});
 
 	afterEach(() => {
 		style.remove();
+		document.removeEventListener('transitionrun', ran);
 		window.removeEventListener('error', failed, { capture: true });
+		expect(errors).toEqual([]);
 	});
 
 	it.each([
 		{ detection: 'zoneless', providers: [provideZonelessChangeDetection()] },
-		{ detection: 'zone.js', providers: [provideZoneChangeDetection()] },
+		{
+			detection: 'zone.js',
+			providers: [provideZoneChangeDetection(), { provide: ComponentFixtureAutoDetect, useValue: true }],
+		},
 	])('has its starting style in the task that creates it, with $detection change detection', async ({ providers }) => {
 		TestBed.configureTestingModule({ providers });
 		const fixture = TestBed.createComponent(Uncontrolled);
@@ -115,11 +179,6 @@ describe('a panel that is created', () => {
 	});
 
 	it('does not enter when it is open from the start', async () => {
-		const runs: string[] = [];
-		const ran = (event: TransitionEvent): void => {
-			runs.push(event.propertyName);
-		};
-		document.addEventListener('transitionrun', ran);
 		const fixture = TestBed.createComponent(OpenFromTheStart);
 		fixture.detectChanges();
 		const created = panel();
@@ -128,8 +187,31 @@ describe('a panel that is created', () => {
 		expect(created === null ? null : getComputedStyle(created).opacity).toBe('1');
 		await settle(fixture);
 		await settle(fixture);
-		document.removeEventListener('transitionrun', ran);
 		expect(runs).toEqual([]);
+	});
+
+	it('does not enter when it is open from the start and its content reads styles before its first check', async () => {
+		const fixture = TestBed.createComponent(OpenWithFocus);
+		await settle(fixture);
+		await settle(fixture);
+		expect(panel()?.contains(document.activeElement)).toBe(true);
+		expect(runs).toEqual([]);
+	});
+
+	it('is not at its starting style when it is open from the start and a binding of its content fails', () => {
+		const fixture = TestBed.createComponent(OpenWithFocus);
+		fixture.componentInstance.fails.set(true);
+		expect(() => {
+			fixture.detectChanges();
+		}).toThrow('binding failed');
+		expect(panel()).not.toBeNull();
+		expect(panel()).not.toHaveAttribute('data-starting-style');
+	});
+
+	it('has no starting style before its first check when it is always there', () => {
+		TestBed.createComponent(AlwaysThere);
+		expect(panel()).not.toBeNull();
+		expect(panel()).not.toHaveAttribute('data-starting-style');
 	});
 
 	it('lets the error of its bindings out, and skips nothing else', async () => {
