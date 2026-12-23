@@ -1,6 +1,6 @@
 # Handoff: claude/helper30-round-limit
 
-Branch from main 482e2bdd0. The owner approved a round limit (question 14), then 10,000 rounds, and asked to make it
+The owner approved a round limit (question 14), then 10,000 rounds, and asked to make it
 configurable.
 
 ## Done
@@ -68,5 +68,10 @@ form control and the checkbox group. The error says so. A real recovery needs an
 
 ## Checks
 
-Green on the final code (a9e7fbade and later): 48 tests, `brn-program.spec.ts` and the two tests with long lists;
-typecheck of all projects; eslint. The ratchet ran before the event limit. NOT RUN: the full gate.
+FULL GATE on 9529b2004 (main f03388bb0 merged in), 23 December. All green: commitlint, parity, fence, map, ratchet and its
+tests, format, typecheck, lint, build brain, story-to-test-pages, every vitest group, helm, tools, cli, eslint-rules. e2e: 186
+passed, 2 failed, both known and not from this branch: `dropdown-menu-next.spec.ts:208` (fails on main as often) and
+`context-menu-next.spec.ts:48` (the test measures the menu while it still slides in; fix on
+`claude/helper30-context-menu-test`).
+
+Pull request text: `claude-helper30-round-limit-pr-body.md`.
