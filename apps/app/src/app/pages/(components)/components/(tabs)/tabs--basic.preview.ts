@@ -7,7 +7,7 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<hlm-tabs tab="home">
-			<hlm-tabs-list>
+			<hlm-tabs-list aria-label="Pages">
 				<button hlmTabsTrigger="home">Home</button>
 				<button hlmTabsTrigger="settings">Settings</button>
 			</hlm-tabs-list>

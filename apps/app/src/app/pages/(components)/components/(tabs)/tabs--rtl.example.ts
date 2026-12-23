@@ -16,12 +16,12 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 		'[dir]': '_dir()',
 	},
 	template: `
-		<hlm-tabs tab="account" class="w-full">
+		<hlm-tabs tab="rtl-account" class="w-full">
 			<hlm-tabs-list [attr.aria-label]="_t()['tabsLabel']">
-				<button hlmTabsTrigger="account">{{ _t()['accountTab'] }}</button>
-				<button hlmTabsTrigger="password">{{ _t()['passwordTab'] }}</button>
+				<button hlmTabsTrigger="rtl-account">{{ _t()['accountTab'] }}</button>
+				<button hlmTabsTrigger="rtl-password">{{ _t()['passwordTab'] }}</button>
 			</hlm-tabs-list>
-			<div hlmTabsContent="account">
+			<div hlmTabsContent="rtl-account">
 				<section hlmCard>
 					<div hlmCardHeader>
 						<h3 hlmCardTitle>{{ _t()['accountTab'] }}</h3>
@@ -42,7 +42,7 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 					</div>
 				</section>
 			</div>
-			<div hlmTabsContent="password">
+			<div hlmTabsContent="rtl-password">
 				<section hlmCard>
 					<div hlmCardHeader>
 						<h3 hlmCardTitle>{{ _t()['passwordTab'] }}</h3>

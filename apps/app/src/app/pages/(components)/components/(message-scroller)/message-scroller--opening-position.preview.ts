@@ -88,7 +88,7 @@ export class MessageScrollerOpeningPositionScroller {
 					<p hlmCardDescription>Choose where a saved transcript opens.</p>
 				</hlm-card-header>
 
-				<div hlmCardContent [hlmTabsContent]="_position()" class="min-h-0 flex-1 overflow-hidden p-0">
+				<div hlmCardContent [hlmTabsContent]="_position()" tabindex="-1" class="min-h-0 flex-1 overflow-hidden p-0">
 					<div hlmMessageScrollerProvider>
 						<spartan-message-scroller-opening-position-scroller
 							[position]="_position()"
@@ -98,7 +98,7 @@ export class MessageScrollerOpeningPositionScroller {
 				</div>
 
 				<hlm-card-footer class="flex items-center justify-center border-t">
-					<hlm-tabs-list class="w-full">
+					<hlm-tabs-list class="w-full" aria-label="Opening position">
 						<button hlmTabsTrigger="start">start</button>
 						<button hlmTabsTrigger="end">end</button>
 						<button hlmTabsTrigger="last-anchor">last-anchor</button>

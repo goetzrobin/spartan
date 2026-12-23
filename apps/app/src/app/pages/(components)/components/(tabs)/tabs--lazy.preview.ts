@@ -10,12 +10,12 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 		class: 'block w-full max-w-lg',
 	},
 	template: `
-		<hlm-tabs tab="account" class="w-full">
-			<hlm-tabs-list>
-				<button hlmTabsTrigger="account">Account</button>
-				<button hlmTabsTrigger="password">Password</button>
+		<hlm-tabs tab="lazy-account" class="w-full">
+			<hlm-tabs-list aria-label="Settings">
+				<button hlmTabsTrigger="lazy-account">Account</button>
+				<button hlmTabsTrigger="lazy-password">Password</button>
 			</hlm-tabs-list>
-			<div hlmTabsContent="account">
+			<div hlmTabsContent="lazy-account">
 				<ng-template hlmTabsContentLazy>
 					<section hlmCard>
 						<div hlmCardHeader>
@@ -26,7 +26,7 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 					</section>
 				</ng-template>
 			</div>
-			<div hlmTabsContent="password">
+			<div hlmTabsContent="lazy-password">
 				<ng-template hlmTabsContentLazy>
 					<section hlmCard>
 						<div hlmCardHeader>

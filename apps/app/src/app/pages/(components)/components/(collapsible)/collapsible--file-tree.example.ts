@@ -98,7 +98,7 @@ export class FileTreeNode {
 		<hlm-tabs tab="explorer">
 			<hlm-card size="sm">
 				<hlm-card-header>
-					<hlm-tabs-list class="w-full">
+					<hlm-tabs-list class="w-full" aria-label="Views">
 						<button hlmTabsTrigger="explorer">Explorer</button>
 						<button hlmTabsTrigger="outline">Outline</button>
 					</hlm-tabs-list>

@@ -9,21 +9,21 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 	providers: [provideIcons({ lucideHome, lucideSearch, lucideSettings })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-tabs tab="home">
-			<hlm-tabs-list>
-				<button hlmTabsTrigger="home" aria-label="Home">
+		<hlm-tabs tab="icon-home">
+			<hlm-tabs-list aria-label="Pages">
+				<button hlmTabsTrigger="icon-home" aria-label="Home">
 					<ng-icon name="lucideHome" />
 				</button>
-				<button hlmTabsTrigger="search" aria-label="Search">
+				<button hlmTabsTrigger="icon-search" aria-label="Search">
 					<ng-icon name="lucideSearch" />
 				</button>
-				<button hlmTabsTrigger="settings" aria-label="Settings">
+				<button hlmTabsTrigger="icon-settings" aria-label="Settings">
 					<ng-icon name="lucideSettings" />
 				</button>
 			</hlm-tabs-list>
-			<div hlmTabsContent="home">Your latest activity.</div>
-			<div hlmTabsContent="search">Search your projects.</div>
-			<div hlmTabsContent="settings">Your account and preferences.</div>
+			<div hlmTabsContent="icon-home">Your latest activity.</div>
+			<div hlmTabsContent="icon-search">Search your projects.</div>
+			<div hlmTabsContent="icon-settings">Your account and preferences.</div>
 		</hlm-tabs>
 	`,
 })

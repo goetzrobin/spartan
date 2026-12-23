@@ -10,7 +10,7 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<hlm-tabs tab="preview">
-			<hlm-tabs-list>
+			<hlm-tabs-list aria-label="Views">
 				<button hlmTabsTrigger="preview">
 					<ng-icon name="lucideAppWindow" />
 					Preview

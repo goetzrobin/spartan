@@ -10,7 +10,7 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 	template: `
 		<hlm-tabs tab="overview">
 			<div class="flex items-center gap-4">
-				<hlm-tabs-list>
+				<hlm-tabs-list aria-label="Dashboard">
 					<button hlmTabsTrigger="overview">Overview</button>
 					<button hlmTabsTrigger="analytics">Settings</button>
 				</hlm-tabs-list>

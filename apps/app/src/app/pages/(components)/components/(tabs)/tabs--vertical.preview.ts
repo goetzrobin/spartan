@@ -12,13 +12,13 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 		class: 'block w-full max-w-lg min-h-[400px]',
 	},
 	template: `
-		<hlm-tabs tab="account" class="mx-auto flex max-w-3xl flex-row space-x-2" orientation="vertical">
+		<hlm-tabs tab="vertical-account" class="mx-auto flex max-w-3xl flex-row space-x-2" orientation="vertical">
 			<hlm-tabs-list aria-label="tabs example">
-				<button class="w-full" hlmTabsTrigger="account">Account</button>
-				<button class="w-full" hlmTabsTrigger="password">Password</button>
-				<button class="w-full" hlmTabsTrigger="danger">Danger Zone</button>
+				<button class="w-full" hlmTabsTrigger="vertical-account">Account</button>
+				<button class="w-full" hlmTabsTrigger="vertical-password">Password</button>
+				<button class="w-full" hlmTabsTrigger="vertical-danger">Danger Zone</button>
 			</hlm-tabs-list>
-			<div hlmTabsContent="account">
+			<div hlmTabsContent="vertical-account">
 				<section hlmCard>
 					<div hlmCardHeader>
 						<h3 hlmCardTitle>Account</h3>
@@ -39,7 +39,7 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 					</div>
 				</section>
 			</div>
-			<div hlmTabsContent="password">
+			<div hlmTabsContent="vertical-password">
 				<section hlmCard>
 					<div hlmCardHeader>
 						<h3 hlmCardTitle>Password</h3>
@@ -60,7 +60,7 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 					</div>
 				</section>
 			</div>
-			<div hlmTabsContent="danger">
+			<div hlmTabsContent="vertical-danger">
 				<section hlmCard>
 					<div hlmCardHeader>
 						<h3 hlmCardTitle>Delete Account</h3>

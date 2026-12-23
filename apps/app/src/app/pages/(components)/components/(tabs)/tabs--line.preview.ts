@@ -6,13 +6,13 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 	imports: [HlmTabsImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-tabs tab="home">
-			<hlm-tabs-list variant="line">
-				<button hlmTabsTrigger="home">Home</button>
-				<button hlmTabsTrigger="settings">Settings</button>
+		<hlm-tabs tab="line-home">
+			<hlm-tabs-list variant="line" aria-label="Pages">
+				<button hlmTabsTrigger="line-home">Home</button>
+				<button hlmTabsTrigger="line-settings">Settings</button>
 			</hlm-tabs-list>
-			<div hlmTabsContent="home">Your latest activity.</div>
-			<div hlmTabsContent="settings">Your account and preferences.</div>
+			<div hlmTabsContent="line-home">Your latest activity.</div>
+			<div hlmTabsContent="line-settings">Your account and preferences.</div>
 		</hlm-tabs>
 	`,
 })

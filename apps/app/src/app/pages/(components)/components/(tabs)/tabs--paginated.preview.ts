@@ -10,20 +10,20 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 	template: `
 		<hlm-tabs [tab]="activeTab()" class="w-full">
 			<hlm-paginated-tabs-list>
-				@for (tab of lotsOfTabs; track tab) {
-					<button [hlmTabsTrigger]="tab">{{ tab }}</button>
+				@for (tab of lotsOfTabs; track tab.value) {
+					<button [hlmTabsTrigger]="tab.value">{{ tab.label }}</button>
 				}
 			</hlm-paginated-tabs-list>
-			@for (tab of lotsOfTabs; track tab) {
-				<div [hlmTabsContent]="tab">{{ tab }}</div>
+			@for (tab of lotsOfTabs; track tab.value) {
+				<div [hlmTabsContent]="tab.value">{{ tab.label }}</div>
 			}
 		</hlm-tabs>
 	`,
 })
 export class TabsPaginatedPreview {
-	public readonly activeTab = input('Tab 0');
+	public readonly activeTab = input('tab-0');
 
 	public readonly lotsOfTabs = Array.from({ length: 30 })
 		.fill(0)
-		.map((_, index) => `Tab ${index}`);
+		.map((_, index) => ({ value: `tab-${index}`, label: `Tab ${index}` }));
 }
