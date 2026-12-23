@@ -42,28 +42,34 @@ Tabs and accordion: zoneless apps only. A new panel was in the page at its end s
 
 A helm collapsible that is removed while closed never runs an enter transition, with zone.js and zoneless, on main too.
 `brnClasses` (`libs/brain/core/src/helpers/brn-classes.ts:122-130`) puts `transition: none !important` on a new element
-until the next frame, and the collapsible measures its panel before that and finds no motion. The owner decides:
+until the next frame, and the collapsible measures its panel before that and finds no motion.
 
-- A: change core, so that only elements that come from the server get it. Core is shared with the 1.x helm components,
-  and `brn-classes.spec.ts` pins today's behaviour.
-- B: the collapsible measures one frame later.
+The owner chose: suppress transitions only when `element.isConnected` is true at the first styling. Nothing in the
+helper may change until the owner has found the earlier "~hlm" work. `brn-classes.ts` and its spec are untouched. The
+choice was tried on a copy of the helper (one condition added, line 125) with a parked spec,
+`helper36-engine-tests/brn-classes-connected.spec.ts.txt` (put it in `libs/brain/collapsible-next/src/lib`):
 
-The red test is parked in `helper36-engine-tests/hlm-collapsible-enter-transition.spec.ts.txt`.
+| Test                                                                        | Today  | Owner's choice | No suppression |
+| --------------------------------------------------------------------------- | ------ | -------------- | -------------- |
+| an element that is in the page already does not flash                       | passes | passes         | fails          |
+| a collapsible panel plays its enter transition                              | FAILS  | passes         | not settled    |
+| a new element whose styles are read before its first check does not animate | passes | FAILS          | not run        |
 
-## Not started: several panels taken away in one step
+- The last row is a price of the choice that the owner should know: a new element is in the page without its classes until
+  its first check. When something reads its styles in that time, it then goes from unstyled to styled with a transition.
+- "In the page already" stands for a hydrated element. No page from the server was hydrated in this test.
+- Five tests of `brn-classes.spec.ts` would change, because they style an element that is not in the page: "should
+  suppress transitions during initial class application", "should restore pre-existing inline transition after
+  suppression", "should suppress transitions even on elements without existing classes", "should restore transition
+  immediately when destroyed before first effect runs", "should restore all suppressed transitions in one frame and right
+  away for a destroyed source". The other 33 pass on the copy.
+- The older red test with helm is `helper36-engine-tests/hlm-collapsible-enter-transition.spec.ts.txt`.
 
-On main too (`review-30`, finding 1). Turning the root `keepMounted` of an accordion off puts `unmount-panel` for several
-items in one command list. If the content of one throws while it is destroyed, the later panels stay, and the next open
-creates a second one beside each. Seen on the models, not in a browser. No code is written.
+## Several panels taken away in one step
 
-Plan: queue each unmount as an event of its own, the way `queue-mount` and `mount-due` work. The command is in the
-collapsible model (`brn-collapsible-moves.ts`, `unwantedMount`), which the accordion runs too. Check whether tabs
-(`unmount-presence`) can take two presences away in one step.
+Done on its own branch, `claude/helper36-unmount-steps`, for accordion, collapsible and tabs.
 
-## Next three steps
+## Next
 
-1. Open the pull request for this branch, after any check that is named as not run above. Its text starts with "Who is
-   affected" and carries `review-36` unedited.
-2. The unmount fix on its own branch from main: a red browser test first, then the event, the table cells, a fresh
-   review and the gate.
-3. The owner's answer on `brnClasses`, then the parked red test and the fix that is chosen.
+1. Open the pull request for this branch. Its text starts with "Who is affected" and carries `review-36` unedited.
+2. The owner's word on `brnClasses`, then the change in core with the parked spec and the five pinned tests.
