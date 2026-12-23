@@ -229,15 +229,15 @@ I did not run lint, builds, the full suites or the docs snapshot test. The one-t
 
 ## To continue from here
 
-- **Last gated sha:** `3871b6d8d`: lint, typecheck, format, commitlint, cli 2269, brain tabs, button and type specs 3288, tools with the docs snapshot, helm baseline, ratchet, ratchet tests 88, fence 654, migration tests, migration docs, stories, parity. The commit with this section changes only this file.
-- **Waits on:** `claude/helper38-part-type`, which waits on PR 264. Waiting on this one: static-type.
+- **Last gated sha:** `ec74168f4`, with main `482e2bdd0` in it: lint, typecheck, format, commitlint, cli 2269, tools with the docs snapshot, helm baseline, ratchet, ratchet tests 88, fence 654, migration tests, migration docs, stories, parity, and the brain button, toggle and button type specs (384). Only handoff files changed since.
+- **Waits on:** `claude/helper38-part-type`. Waiting on this one: static-type.
 - **Review:** pass and ready, twice, the second time with no new findings. Both texts are above.
 - **Checks not run:** the other brain suites and the full helm suite in the last round, builds, e2e.
 
 ### Next three steps
 
-1. Wait until part-type is merged, then merge main (it was `468b22019`, and this branch holds `4a891ff40`).
-2. Run the gate again and open the pull request with the body below.
+1. Wait until part-type is merged.
+2. Merge main, run the gate again and open the pull request with the body below.
 3. Go on with `claude/helper38-static-type`.
 
 ### Open with the owner
