@@ -21,7 +21,8 @@ import {
 	brnComboboxListId,
 	brnComboboxPressHighlighted,
 } from '@spartan-ng/brain/combobox-next';
-import { brnOptionalBoolean, brnTypedInput } from '@spartan-ng/brain/core';
+import { type BrnUnset, brnOptional, brnOptionalBoolean, brnTypedInput } from '@spartan-ng/brain/core';
+import { brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -33,7 +34,7 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 import { brnAutocompleteExpanded } from './model/brn-autocomplete-derived';
 import type { BrnAutocompletePressResult } from './model/brn-autocomplete-model';
 
-export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocompleteInPopup');
+export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true | null>('BrnAutocompleteInPopup');
 
 @Directive({
 	selector: 'input[brnAutocompleteInput]',
@@ -51,7 +52,7 @@ export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocomple
 		'[attr.aria-activedescendant]': '_activeDescendant()',
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.aria-labelledby]': '_store.control.labelId()',
-		'[attr.aria-describedby]': '_store.control.fieldDescribedBy()',
+		'[attr.aria-describedby]': '_describedBy()',
 		'[attr.aria-invalid]': '_invalid() ? "true" : null',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-list-empty]': '_store.empty() ? "" : null',
@@ -61,7 +62,8 @@ export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true>('BrnAutocomple
 		'[attr.data-dirty]': '_store.control.dirty() ? "" : null',
 		'[attr.data-filled]': '_store.inputValue() === "" ? null : ""',
 		'[attr.data-focused]': '_store.control.focused() ? "" : null',
-		'[attr.data-invalid]': '_store.control.invalid() ? "" : null',
+		'[attr.data-invalid]': '_wrong() ? "" : null',
+		'[attr.data-matches-spartan-invalid]': '_marked() ? "true" : null',
 		'[attr.data-valid]': '_store.control.valid() === true ? "" : null',
 		'[disabled]': '_disabled()',
 		'[readOnly]': '_store.control.readonly()',
@@ -78,6 +80,10 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly autocomplete = input<string>('off');
+	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-describedby',
+		transform: brnOptional,
+	});
 	public readonly ariaInvalid = input<boolean | undefined, unknown>(undefined, {
 		alias: 'aria-invalid',
 		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
@@ -97,8 +103,16 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 		press: (): BrnTriggerPress => 'ignored',
 	});
 
-	protected readonly _invalid = computed(() => this.ariaInvalid() ?? this._store.control.invalid());
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
+	protected readonly _describedBy = computed(() =>
+		brnMergeDescribedBy(
+			this.ariaDescribedby() ?? null,
+			this._placement === 'beside-trigger' ? this._store.control.fieldDescribedBy() : null,
+		),
+	);
+	protected readonly _wrong = computed(() => this._placement === 'beside-trigger' && this._store.control.invalid());
+	protected readonly _invalid = computed(() => this.ariaInvalid() ?? (this._wrong() && !this._disabled()));
+	protected readonly _marked = computed(() => this._wrong() || this.ariaInvalid() === true);
 	public readonly inputId = computed(() => {
 		const controlId = this._store.control.controlId();
 		return this.id() ?? (this._placement === 'in-popup' ? `${controlId}-input` : controlId);

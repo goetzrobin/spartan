@@ -69,6 +69,7 @@ The CLI ships with a suite of generators that automate breaking changes between 
 | `migrate-brain-imports`              | Move brain imports to their secondary entry points.                                                    |
 | `migrate-brn-checkbox-changed-event` | Rename `changed` to `checkedChange` on `brn-checkbox`.                                                 |
 | `migrate-brn-switch-changed-event`   | Rename `changed` to `checkedChange` on `brn-switch`.                                                   |
+| `migrate-button-type`                | Write `type="submit"` on buttons without a type in a form (they submitted it in 1.x).                  |
 | `migrate-core`                       | Migrate the legacy `core` library to the `@spartan-ng/brain/core` entry point.                         |
 | `migrate-date-picker`                | Rename `changed` to `dateChange` on `hlm-date-picker`.                                                 |
 | `migrate-date-picker-min-max`        | Rename `min`/`max` inputs to `minDate`/`maxDate` on helm date pickers.                                 |

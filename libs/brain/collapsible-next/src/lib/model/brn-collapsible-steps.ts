@@ -12,7 +12,7 @@ import {
 	brnCollapsibleWaitEnded,
 	brnCollapsibleWaitInterrupted,
 } from './brn-collapsible-motion';
-import { brnCollapsiblePresenceReconciled } from './brn-collapsible-moves';
+import { brnCollapsibleMountDue, brnCollapsiblePresenceReconciled } from './brn-collapsible-moves';
 import {
 	brnCollapsibleAnimationSuppressed,
 	brnCollapsiblePanelAttached,
@@ -82,6 +82,9 @@ function stepped<P, R, S>(
 		}
 		case 'presence-detached': {
 			return brnCollapsiblePresenceDetached(state, event.presence);
+		}
+		case 'mount-due': {
+			return brnCollapsibleMountDue(state, event.presence);
 		}
 		case 'panel-measured': {
 			return brnCollapsiblePanelMeasured(state, event.panel, event.change, event.measurement);

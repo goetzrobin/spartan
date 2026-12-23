@@ -1,0 +1,81 @@
+explicit-state: changes needed
+
+No blocker, and no regression against 23c26bca3 in any supported use. I could not break the main claim. Three "should fix" findings (one model rule, one untrue statement in the parity notes, one duplicated concept) and three notes.
+
+## Findings
+
+1. **should fix**: `libs/brain/tabs-next/src/lib/model/brn-tabs-selection.ts:47` (a state that waits for a later command of the same list; rule in the `brnProgram` paragraph of AGENTS.md)
+   - **Problem:** `selected()` returns `[...marks, ...slots.commands, ...measured.commands]`. The model already says `rendered: 'due'`, but `queue-mount` runs after every `mark-active` and `reveal-tab`. If one of those throws, `mount-due` never comes. `'due'` then counts as "already asked" (`brn-tabs-rendering.ts`, `wantedRendering`), so nothing asks again while the tab stays selected.
+   - **Seen with the real directives:** I made one `markActive` throw. The presence stayed `rendered: 'due'` and slot `starting`, with no content. Leaving the tab and selecting it again repaired it. In the random runs where any command may throw, tabs was the only one of the three with a `due` left at rest.
+   - **Why it matters here:** `brnAccordionCreationsQueued` in the accordion and `brnCollapsiblePresenceReconciled` in the collapsible put the queue commands first. Tabs is the exception.
+   - **Hidden state:** "the creation was asked for, but the request was lost".
+   - **Proposed form:** put the `queue-mount` commands in front of the marks, as the accordion does, with a test like its "queued before any command that runs code of the app".
+   - **Regression:** no. The old model lost the mount in the same place, and for lazy content it lost it for good. I had to inject the throw and know of no normal browser path to it.
+
+2. **should fix**: `libs/brain/accordion-next/parity/accordion-next-traces.md:135-136` and `libs/brain/tabs-next/parity/tabs-next-traces.md:438-439` (untrue statement; the claim in the task text has the same fault)
+   - **The text says:** after a failed creation "a presence is [tried again], the next time its item opens / its tab is selected".
+   - **Not true for a presence that is kept mounted.** That covers `keepMounted`, and by the code also `hiddenUntilFound` and the accordion's root default. I let the content of a `keepMounted` presence fail once, then opened it four times with healthy content. It was never created, in the collapsible or in tabs.
+   - **Not true for a quick reopen.** If the panel closes and opens again before the close has finished, it is not tried again. I saw this in all three libraries.
+   - **Cause:** `'yes'` is set before the view is created (`brn-collapsible-moves.ts:68`, `brn-tabs-rendering.ts:91`, `brn-accordion-entries.ts:244`), and nothing reports a failure. So `'yes'` really means "creation was attempted".
+   - **A second consequence:** "an unmount happens only for a view that was created" is not strictly true. After a failed creation the close still sends `unmount-panel` / `unmount-presence`, which clears an empty container and does no harm.
+   - **Proposed form:** either report the failure as an event (for example `mount-failed`, which leads to an explicit state), or correct the sentence: "tried again only after it has been fully closed; a kept-mounted presence is not tried again".
+   - **Regression:** the behaviour is not (23c26bca3 does the same). The sentence is new.
+   - The collapsible notes (`libs/brain/collapsible-next/parity/collapsible-next-traces.md`) say nothing about failed content, although that library got the same change.
+
+3. **should fix**: `libs/brain/tabs-next/src/lib/model/brn-tabs-model.ts:53` and `libs/brain/collapsible-next/src/lib/model/brn-collapsible-model.ts:62` (one concept, one definition)
+   - `BrnTabsRendered` and `BrnCollapsibleMounted` are the same new union `'no' | 'due' | 'yes'` for the same concept. The accordion uses the collapsible's type under the field name `rendered`.
+   - AGENTS.md asks for a concept that two components need to go into `libs/brain/core` and `tools/ratchet/shared-vocabulary.json` in the same change. Neither was touched.
+   - The members would also read better as what they mean, for example `absent` / `queued` / `created`.
+   - **Regression:** no behaviour change; the duplication is new.
+
+4. **note**: `mount()` / `render()` in `brn-collapsible-presence.ts:47`, `brn-accordion-presence.ts:59`, `brn-accordion-panel-lazy.ts:34`, `brn-tabs-presence.ts:57`, `brn-tabs-panel-lazy.ts:35`
+   - The `destroyed` check runs before `createEmbeddedView`. If the content removes the surrounding view from its own constructor, the content still ends up in a destroyed view and is never destroyed (one instance left alive, all five directives).
+   - A second check after the creation that destroys the new view would close this.
+   - **Regression:** no, 23c26bca3 leaves the same instance behind.
+
+5. **note**: behaviour that differs beyond the order
+   - Lazy content whose item or tab is left before it is created is now created only on the next selection. The old code created it and kept it. The commit messages say so. It needs events that were already queued; closing or selecting something else inside a handler did not trigger it in the directive probes.
+   - If a second presence attaches to the same collapsible while the first is still `due`, the first is not created; before, both were. Two presences in one collapsible were never tracked by the model, so I do not count this as a regression in a supported use.
+
+6. **note**: `.agents/handoff/README.md:426-428` still lists O6 (accordion), O7 (tabs) and the collapsible part of O8 as "Open, not assigned". These commits fix them.
+
+## What held
+
+**Model comparison** (old and new models, the real `brnProgram`, random event sequences)
+- No handlers and no errors, 20,000 sequences per library: the same states, the same live views, and the same order within the outputs and within the other commands.
+- Nested sends from the handlers, 60,000 per library: the only differences are the two in finding 5.
+- Content that throws, 20,000 per library: no double creation, no creation that is no longer wanted, and no `due` left at rest.
+- New model with failing content against new model with healthy content, 8,000 per library: the same states, outputs and other commands. So a failed view skips nothing else.
+
+**Real directives in jsdom** (352 cases per version)
+- They cover every named output, ten handler actions (including destroy, close or select another, destroy only the part, cancel, throw, run a tick), and content that is healthy or broken.
+- The new version left no content behind and never had two instances alive.
+- 23c26bca3 left one instance behind when an accordion was destroyed in `valueChange` or in the item's `openChange`. That is fixed.
+- With broken content, the change is now announced and the panel that was left goes away.
+
+**Transition tables**
+- All 4,019 old cells (collapsible 1,152, accordion 545, tabs 2,322) map one to one to the new ones once `true` becomes `due` / `yes` and mount becomes queue-mount. The one other difference is that tabs presences now carry the `rendered` field. No cell was dropped.
+- The changed assertions keep their meaning. Most gained a second step that checks the creation itself.
+
+**Texts**
+- The commit messages match the behaviour, and commitlint passes on all six.
+- The migration rows and docs pages I searched say nothing about the order, so none became untrue.
+
+## Checklist
+
+1. Stored state outside the model: none found. The new `_destroyRef` fields are readonly, and the `destroyed` check only reads Angular's own state.
+2. Re-derived modes: none found. `rendered` for tabs presences used to be worked out from policy and slot and is now a field, which is better.
+3. Untrue events: none found. `mount-due` and `lazy-due` are sent only by the runner to its own program. All three `Outside` types are still `never`.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. Both new events have table columns and the `due` state has rows. Every `switch` over the three-value field lists all three values, with no `default:` and no optional field. The waiting state of finding 1 is reported under the `brnProgram` rule.
+6. Coordination outside a model: none found.
+7. Ratchet: no baseline, allowlist or rule changed, and no new `eslint-disable`, `@ts-` comment or `as any` in the changed files. The duplicated union is finding 3.
+
+## Not checked
+
+- vitest, Playwright, nx, lint, `pnpm ratchet` and the repo's type check were not run, as instructed. I did compile the three libraries with the Angular compiler in strict template mode.
+- No real browser: CSS transitions and animations, `beforematch`, focus and layout were not exercised.
+- Server rendering and hydration with the new step were read, not run.
+- The helm wrappers were not exercised. The diff does not touch them.
+- The new specs were read, not run. I did not check that each one fails without its fix.
+- `hiddenUntilFound` in finding 2 comes from the code; I ran only `keepMounted`.

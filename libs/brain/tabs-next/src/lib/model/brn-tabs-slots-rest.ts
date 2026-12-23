@@ -6,7 +6,7 @@ import type {
 	BrnTabsPresenceEntry,
 	BrnTabsShared,
 } from './brn-tabs-model';
-import { brnTabsLazyShown, brnTabsPresencePlaced, brnTabsPresenceRendered, brnTabsRestingSlot } from './brn-tabs-slots';
+import { brnTabsLazyShown, brnTabsPresencePlaced, brnTabsRestingSlot } from './brn-tabs-slots';
 
 interface Rested<P extends BrnTabsParts> {
 	readonly entry: BrnTabsPresenceEntry<P>;
@@ -20,7 +20,7 @@ function presenceRested<P extends BrnTabsParts>(entry: BrnTabsPresenceEntry<P>, 
 		}
 		case 'while-selected':
 		case 'always': {
-			return brnTabsPresencePlaced(entry.presence, entry.value, entry.policy, brnTabsPresenceRendered(entry), shared);
+			return brnTabsPresencePlaced(entry.presence, entry.value, entry.policy, entry.view, shared);
 		}
 	}
 }
