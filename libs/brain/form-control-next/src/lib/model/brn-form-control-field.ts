@@ -78,7 +78,11 @@ export function brnFieldRendered<Value, Cause, Change, Touch>(
 			const settled = { ...state, fieldReport: NONE };
 			switch (context.governance.kind) {
 				case 'own': {
-					return { state: settled, commands: [{ type: 'report-field-value', value: state.value }], result: ACCEPTED };
+					return {
+						state: settled,
+						commands: [{ type: 'report-field-value', value: state.value }],
+						result: ACCEPTED,
+					};
 				}
 				case 'governed': {
 					return { state: settled, commands: [], result: ACCEPTED };
