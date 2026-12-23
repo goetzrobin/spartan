@@ -89,15 +89,20 @@ warning and these notes).
 ## The starting style of a panel that is created
 
 - `tab-49` failed about one time in some hundred runs: a new panel was in the page before its `data-starting-style` was
-  rendered, at opacity 1. The panel now has `data-starting-style` as a static host attribute too, so Angular writes it
-  when it creates the element, and the binding takes it away in the first check unless the panel enters. Base UI has it
-  from the first render as well (`useTransitionStatus.ts:31`).
+  rendered, at opacity 1. The panel now also writes `data-starting-style` in its constructor when the model says that it is
+  starting (in tabs the slot of the presence around it, because the panel registers later). The constructor runs before
+  the view is in the page. The binding is unchanged. Base UI has it from the first render of an entering panel too
+  (`useTransitionStatus.ts:31`).
 - Who had it: zoneless apps, in tabs, accordion and collapsible, for 2 to 11 ms after the click. With zone.js, change
   detection ran in the same task already, when the change came from inside the zone.
+- Tried and taken back: the attribute as a static host attribute. Resting panels had it as well until their first check,
+  so one that is open from the start faded in when its content read styles or focused itself (`review-35`).
 - Tried and taken back: rendering the new view in the step that creates it. An app's effect that opened the panel then
   depended on the state of the primitive, a new tab panel was inert at first, content could not read a sibling that
   comes later, and the accordion lost changed inputs when a binding threw (`review-33`, `review-34`). Do not go back to
   it. `*-panel-content.spec.ts` holds the cases.
+- Open, on main too, accordion only: when content throws while it is created for a changed `value`, `ngOnChanges` stops
+  before it sends `keepMounted` and `hiddenUntilFound` that changed in the same check, and they stay old.
 - Open, for the owner: a helm collapsible that is removed while closed never runs an enter TRANSITION, with zone.js and
   without. `brnClasses` (core, `brn-classes.ts:122-130`) puts `transition: none !important` on every element it styles
   first, until the next frame. The collapsible measures its new panel before that and finds no motion. Red test:

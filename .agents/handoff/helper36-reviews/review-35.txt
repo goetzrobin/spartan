@@ -1,0 +1,186 @@
+explicit-state: changes needed
+
+Reviewed: `git diff 9256d279b 084c8a402`, the overall diff. Line numbers are those of `084c8a402`. Everything below comes from reading the code, the installed Angular 21.2.26 source and a local copy of the Base UI source. I ran no tests.
+
+There is no blocker. The attribute is the right idea: it is much smaller than the approach that was taken back, and it closes the gap for a panel that enters. One thing should be fixed or accepted by the owner: the attribute is also written on panels that do not enter. A style read before the first host-binding pass can then give a panel that is open from the start an enter transition (finding 1). The other findings are about tests and wording.
+
+## The questions
+
+### 1. Is the static `data-starting-style` next to the bound one hidden state or a hidden command channel?
+
+**No, neither.**
+- It is a constant. Nothing in the code writes it later, reads it back or decides from it. The model does not know about it.
+- No event, signal, effect, timer or field was added.
+- It is not always a true output of the model, though. Until the first host-binding pass it says "starting" whatever the model says, and CSS acts on it. That is finding 1.
+
+### 2. Does it ever tell something untrue for longer than the task that creates the element?
+
+**Yes, in some cases.** The binding removes it only when the host bindings of the panel's view run for the first time.
+
+| Case | Untrue past the creating task? | Why |
+|---|---|---|
+| Open from the start, created during a check | No | Created and corrected in the same pass. It is still untrue inside that pass, and a style read there makes it visible (finding 1). |
+| Open from the start without a presence, in a component created outside a check | **Yes** | Zoneless example: a router outlet calls `createComponent` and `markForCheck`, and the check is scheduled for a later task. |
+| Persistent closed panel (no presence) | **Yes**, in that same situation | It has no `hidden` yet in that window either, as before this change. |
+| Kept mounted | No, when a presence creates it | That happens in `ngOnInit` / `ngOnChanges`, so inside a check. |
+| Hidden-until-found | No, when a presence creates it | With a transition, or while the motion is not known yet, the closed panel keeps the attribute on purpose (`brn-collapsible-derived.ts:97-104`), so it is true. With a keyframe animation the binding removes it. |
+| Created outside a check while not entering | **Yes**, but only in a corner case for a presence | Tabs: select b and then a in one handler. The panel of b is created, its slot is already `ending`, and it says "starting" until the next check. The collapsible says `starting` itself in that case (`closing` with `starting: true`). |
+| Server rendering | No, if the render succeeds | The binding removes it before the page is serialised. The committed accordion hydration page, which a server spec compares, has an open panel without the attribute. |
+| Hydration | No for a root component | Angular writes static attributes on adopted elements too, so a served open panel gets the attribute back for a moment. `_loadComponent` runs `tick()` in the same task. I did not check `@defer` blocks that hydrate later. |
+| A binding that throws | **Yes** | See below. |
+
+**A binding that throws:** the host bindings run after the template, the init hooks and the nested views. An error in any of those skips them. So does an error earlier in a parent's pass.
+- The panel then keeps the attribute until a check succeeds, even after the model has moved on.
+- With `[data-starting-style] { opacity: 0 }`, a half-rendered open panel used to be visible and is now invisible for that time.
+- An error in a child component of the panel comes after the host bindings and does not have this effect.
+
+### 3. Is it still rendering anything inside the creation step?
+
+**No.** `mount()` is `createEmbeddedView` plus `markForCheck()` in all three presences. The presence, runner and model files have no difference from `9256d279b`. `createEmbeddedView` runs the creation pass only: elements, static attributes and constructors. No binding, `ngOnInit` or view hook runs there, and it clears the active reactive consumer itself.
+
+## How Angular orders the two
+
+- **Creation:** `elementLikeStartShared` calls `setupStaticAttributes` before the directives are constructed. The nodes of an embedded view go into the page after its creation pass, so nobody sees a presence panel without the attribute.
+- **First check:** `ɵɵattribute` compares with `NO_CHANGE`, so a first value of `null` counts as a change and calls `removeAttribute`. A first value of `""` writes the same value again.
+- **Can the static one win over or survive the binding?** No, once the binding has run. The static one is never written again on that element. It survives only while the binding has not run.
+- **Helm:** the panels are host directives. Their static attributes are merged the same way, and no helm panel sets this attribute itself.
+- **Order in `refreshView`:** template, init hooks, effects, **all nested embedded views including their view hooks**, content hooks, and only then the host bindings of the view. Finding 1 depends on this.
+
+## What reads the attribute or styles between creation and the first check
+
+- **In these three libraries: nothing found.** `brnMeasureCollapsiblePanel`, `brnMeasureCollapsibleNatural`, the tabs indicator measurement and the animation waits run after a render. The accordion reads `direction` on a key press only.
+- `brnRevealCollapsiblePanel` and `brnRehideCollapsiblePanel` write the attribute, but only on a found panel that is already attached.
+- **App code can:** any `focus()`, `getComputedStyle()` or size read in a constructor, an init hook or a nested view. See finding 1.
+
+## Findings
+
+### 1. A panel that is open from the start can now play an enter transition. Severity: should fix (item 1)
+
+**Where:** `libs/brain/accordion-next/src/lib/brn-accordion-panel.ts:46`, `libs/brain/collapsible-next/src/lib/brn-collapsible-panel.ts:42`, `libs/brain/tabs-next/src/lib/brn-tabs-panel.ts:38`
+
+**Hidden state:** "the first host-binding pass of this view has not run yet". Whether a resting panel animates depends on it, and on the order of hooks.
+
+**Example:**
+```html
+<div brnCollapsible defaultOpen>
+  <button brnCollapsibleTrigger>T</button>
+  <div *brnCollapsiblePresence brnCollapsiblePanel class="fades">
+    @if (true) { <input focusesItselfInNgAfterViewInit /> }
+  </div>
+</div>
+```
+- The `@if` view runs its `ngAfterViewInit` before the host bindings of the panel. `focus()` makes the browser compute styles while the panel has the attribute, so its first style is opacity 0.
+- The binding then removes the attribute in the same pass, and the browser starts a transition from 0 to 1.
+- Before this change the panel had opacity 1 at both moments, so nothing ran.
+- For a panel without a presence, the `@if` or `@for` can be anywhere in the same component template.
+- A served page that hydrates can dip in the same way: the visible open panel gets the attribute back, and a style read in that window starts a transition.
+- Helm panels are mostly protected, because `brnClasses` turns transitions off on a new element until an animation frame. Brain users with their own CSS are not.
+- Base UI does not do this. A panel that is open on the first render never gets `starting` (`useTransitionStatus.ts`: `mounted` starts as `open`, and the comment on `animateInitialOpen` says so).
+
+**Explicit form:** write the initial attribute from the model instead of as a constant. In the panel's constructor, untracked, set it only if the model already says the panel is starting.
+- For the collapsible and the accordion the state is already `opening` when `mount()` runs, and `closed` for a panel that was not initialized yet.
+- Tabs need the slot of the presence around the panel, because the panel has not registered yet. `brnTabsSlotPresence` finds it.
+- The constructor runs before the view is in the page, so the gap of `tab-49` stays closed. The existing binding stays as it is.
+- This also corrects every "Yes" in the table above for a panel that does not enter.
+- If the owner prefers the constant, record the difference from Base UI and the case above in the handoff and the parity notes.
+
+**Test to add and run** in the three `*-created-panel.spec.ts` files: the template above with the existing `STYLE`, `defaultOpen` (or the matching default value) and the `transitionrun` listener of "does not enter when it is open from the start". Expect no run. I expect it to be red now and green on `9256d279b`.
+
+### 2. The zone.js case does not test zone.js change detection. Severity: should fix
+
+**Where:** `brn-accordion-created-panel.spec.ts:105`, `brn-collapsible-created-panel.spec.ts:99`, `brn-tabs-created-panel.spec.ts:108`
+
+- With `provideZoneChangeDetection()` a fixture does not detect changes by itself unless `ComponentFixtureAutoDetect` is provided. The click therefore does not check the fixture, and the test reads the same unchecked panel as the zoneless case.
+- In a real zone.js app the check has run by then, as the handoff says. The test name says something it does not show.
+- **Fix:** add `{ provide: ComponentFixtureAutoDetect, useValue: true }`, as `popover-next/src/lib/brn-popover-test-modes.ts:10` does. The case then passes without the source lines too, so it guards a regression and does not prove the fix.
+
+### 3. The created-panel specs swallow uncaught errors. Severity: should fix
+
+**Where:** `brn-accordion-created-panel.spec.ts:84-99`, `brn-collapsible-created-panel.spec.ts:78-93`, `brn-tabs-created-panel.spec.ts:87-102`
+
+- A capturing listener calls `preventDefault()` and `stopImmediatePropagation()` and pushes the message into `errors`. No test reads `errors`.
+- An unexpected uncaught error in any of these tests is therefore hidden.
+- **Fix:** expect `errors` to be empty in `afterEach`, with the expected messages stated in the test that throws, or remove the listener.
+
+### 4. No test covers the cases in which the attribute could be untrue. Severity: should fix
+
+- Not covered: a persistent panel (open and closed), a kept mounted panel, a hidden-until-found panel with a keyframe animation, and a panel whose binding is still failing.
+- The error test looks at the panel only after it has recovered. It does not say what the attribute is while the binding fails.
+- Server output is covered for the accordion only, through the compared hydration page. That comparison would catch an attribute that stays. The tabs hydration page has no panel in it, and the collapsible server spec does not look at the attribute.
+
+### 5. Handoff wording. Severity: should fix for the first point, notes for the rest
+
+**Where:** `.agents/handoff/claude-helper36-sweep.md`, section "The starting style of a panel that is created"
+
+- "the binding takes it away in the first check unless the panel enters" is not exact. A check that throws before the host bindings leaves it there. A closed hidden-until-found panel keeps it on purpose.
+- "Base UI has it from the first render as well" is true only for a panel that enters. Base UI never sets it on a panel that is open from the start, which is the difference in finding 1.
+- The section does not say that resting panels carry the attribute for a moment too.
+- "`*-panel-content.spec.ts` holds the cases" is true for the four cases named before it. It does not hold the two cases of `review-34`, finding 1: a presence attached while the panel is entering, and content that reads a changed input once when a controlled root opens it.
+
+### 6. An older accordion problem remains and is not written down. Severity: note
+
+`review-33`, finding 4, says that on main an error while the content is **created** can already make the accordion skip its second send, so changed defaults are lost. `brn-accordion.ts` is unchanged from the base, so that is still so. It is not caused by this diff. It belongs in the "Open, on main too" list.
+
+## Would each new test fail if the three source lines were removed?
+
+The answers are the same for all three libraries, by reading.
+
+| Test | Fails without the static line? |
+|---|---|
+| has its starting style in the task that creates it, zoneless | **Yes.** This is the real proof. |
+| the same, zone.js | Yes, but only because the fixture is not checked (finding 2). |
+| does not enter when it is open from the start | No. It guards against an attribute that stays. Its panel has plain text, so it cannot see finding 1. |
+| lets the error of its bindings out, and skips nothing else | No. |
+| shows what its parent shows when it is created while the parent is checked | No. The binding alone is enough. |
+| comes after the change is emitted, once the controlled value is back | No. It guards the order. |
+| all tests of `*-panel-content.spec.ts` (four per library, and "follows both inputs that change together" in the accordion) | No. They guard against going back to the early render, as the handoff says. |
+
+The parked helm test (`hlm-collapsible-enter-transition.spec.ts.txt`) is about another problem and does not run.
+
+## Handoff claims the code supports
+
+- `brnClasses` sets `transition: none !important` inline (`brn-classes.ts:122-130`) and removes it in an animation frame. The collapsible measures after the next render, so finding no motion is plausible.
+- The references to `brn-collapsible-dom.ts:35-39`, `brn-float-place.ts:30`, `brn-field-error.ts:203`, and the radio, select and core indicator files point to the right code. The five programs named as waiting for running animations do have such a wait.
+- With zone.js, a change from inside the zone is checked in the same task.
+
+## Do the findings of the two earlier reviews still apply?
+
+I read both only after forming the view above.
+
+**`review-33`**
+1. The caller's effect is tied to the state: no longer applies. There is no render call, and a test per library guards it.
+2. A new tab panel is inert at first: no longer applies. The panel registers in its `ngOnInit`, before its host bindings.
+3. The render before later siblings: no longer applies.
+4. Errors on a different path: no longer applies for bindings. The creation error on main remains (finding 6).
+5. Two equal test cases: partly. They now have different providers, but both still read an unchecked fixture (finding 2).
+6. `hidden=""` before `until-found`: no longer applies.
+7. Handoff wording: the old sentences are gone. See finding 5 for the new ones.
+
+**`review-34`**
+1. The render in the middle of the parent's check: no longer applies.
+2. The accordion loses an error through `finally`: no longer applies. That code is gone.
+3. Where an error comes out: no longer applies. The sentence is gone.
+4. `closing` / `leaving` can ask for a render: no longer applies. The command is gone.
+5. Smaller points: no longer apply. The unused `render()`, the extra arguments and `get(0)` are gone.
+
+Its remark that "skips nothing else" is hardly tested is still true.
+
+## Checklist
+
+1. Stored state outside the model: no new field, container, timer or flag. The starting style before the first host-binding pass does not come from the model (finding 1).
+2. Re-derived modes: none found.
+3. Untrue events: none found. No event was added or changed.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kind or event type, no `default:`, no optional field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The diff changes nothing under `tools/` and adds no suppression. The `effect()` calls in the new specs have the required reason comment.
+
+## Not verified
+
+- I ran no vitest, Playwright, typecheck, lint, format check, build, commitlint or `pnpm ratchet`.
+- Finding 1 follows from Angular's order of work and the CSS rules for transitions. I have not seen it in a browser. The test named there settles it.
+- The "fails without the line" answers are by reading. To confirm them, run the three `*-created-panel.spec.ts` and three `*-panel-content.spec.ts` files with the static line removed.
+- Finding 2 is by reading `ComponentFixture`. To confirm it, run the zone.js case with `ComponentFixtureAutoDetect` and without the static line. It should pass.
+- These claims cannot be checked by reading: the failure rate of `tab-49`, the 2 to 11 ms, that the parked helm test is red, and that it turns green when the inline style is blocked. To check that `tab-49` is stable now, run `brn-tabs-base-ui-panel.spec.ts` some hundred times.
+- I did not check `@defer` blocks that hydrate later, or browsers other than by the CSS rules.
+- I did not check which version the local Base UI copy is.
