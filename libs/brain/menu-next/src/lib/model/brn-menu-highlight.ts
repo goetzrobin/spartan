@@ -71,10 +71,13 @@ export function brnMenuHighlightReason<Item, Input>(
 		case 'filter': {
 			return brnMenuFilterHighlightReason(event.event);
 		}
-		case 'submenu-entered':
+		case 'submenu-activated':
 		case 'submenu-left': {
 			return event.reason;
 		}
+		case 'submenu-entered':
+		case 'focused-submenu-closed':
+		case 'focused-submenu-trigger-pointed':
 		case 'item-registered':
 		case 'item-unregistered':
 		case 'opening':

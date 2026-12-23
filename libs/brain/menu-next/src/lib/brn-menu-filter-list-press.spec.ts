@@ -8,11 +8,11 @@ import { focused, get, pointer, settle, until } from './brn-menu-testing.test';
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnMenu brnMenuFilterProvider [defaultOpen]="true" [modal]="false">
+		<div brnMenu brnMenuFilterProvider [open]="true" [modal]="false">
 			<button brnMenuTrigger>Actions</button>
 			<div brnMenuPopup *brnMenuPortal data-testid="popup" style="padding: 20px">
 				<input brnMenuInput aria-label="Filter actions" data-testid="input" />
-				<div brnMenuList data-testid="list">
+				<div brnMenuList data-testid="list" style="padding: 20px">
 					<div brnMenuGroup>
 						<div brnMenuGroupLabel data-testid="label">Fruit</div>
 						<div brnMenuItem>Apple</div>
@@ -21,6 +21,7 @@ import { focused, get, pointer, settle, until } from './brn-menu-testing.test';
 				</div>
 			</div>
 		</div>
+		<button data-testid="outside">Outside</button>
 	`,
 })
 class ListHost {}
@@ -54,9 +55,21 @@ describe('the focus after a press in the popup of a filterable menu', () => {
 		expect(focused()).toBe('input');
 	});
 
-	it('stays in the input for a press on the edge of the popup', async () => {
+	it('stays in the input for a press on the list and on the edge of the popup [menu-761]', async () => {
+		await userEvent.click(get('list'), { position: { x: 5, y: 5 } });
+		expect(focused()).toBe('input');
 		await userEvent.click(get('popup'), { position: { x: 5, y: 5 } });
 		await settle(fixture);
+		expect(focused()).toBe('input');
+	});
+
+	it('goes to the input when the mouse enters the popup, or the popup itself gets it [menu-762]', async () => {
+		get('outside').focus();
+		await userEvent.hover(get('popup'), { position: { x: 5, y: 5 } });
+		await settle(fixture);
+		expect(focused()).toBe('input');
+		get('outside').focus();
+		get('popup').focus();
 		expect(focused()).toBe('input');
 	});
 

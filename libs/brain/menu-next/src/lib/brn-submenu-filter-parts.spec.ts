@@ -133,10 +133,14 @@ describe('the parts of a filter around submenus', () => {
 	});
 
 	it('keep a filterable submenu in the accessibility tree [menu-193]', async () => {
-		const fixture = await renderFilterParent();
+		const fixture = await renderFilterParent((host) => {
+			host.modal.set(true);
+		});
 		await press(fixture, '{ArrowDown}{ArrowRight}');
 		await until(fixture, () => expect(focused()).toBe('folder-input'));
-		expect(get('folder-popup').closest('[inert], [aria-hidden="true"]')).toBeNull();
+		for (const popup of ['folder-popup', 'popup']) {
+			expect(get(popup).closest('[inert], [aria-hidden="true"]')).toBeNull();
+		}
 	});
 });
 
@@ -170,5 +174,6 @@ describe('a submenu in a shadow root', () => {
 		await press(fixture, '{ArrowLeft}');
 		await until(fixture, () => expect(submenu()).toBeNull());
 		await until(fixture, () => expect(get('first').hasAttribute('data-highlighted')).toBe(true));
+		expect(focused()).toBe('input');
 	});
 });

@@ -278,6 +278,22 @@ describe('filterable popup conformance', () => {
 			field().focus();
 		}
 
+		it('highlights nothing when a press on the trigger closes it [menu-215]', async () => {
+			await render((created) => {
+				created.exits.set(true);
+			});
+			await open();
+			get('trigger').focus();
+			await settle(fixture);
+			expect(activeItem()).toBeNull();
+			await userEvent.click(get('trigger'));
+			await until(fixture, () => expect(get('popup').hasAttribute('data-ending-style')).toBe(true));
+			expect(activeItem()).toBeNull();
+			await settle(fixture, 50);
+			expect(get('popup').hasAttribute('data-ending-style')).toBe(true);
+			expect(activeItem()).toBeNull();
+		});
+
 		for (const key of ['ArrowDown', 'ArrowUp', 'Enter', 'End']) {
 			it(`ignores ${key} in the input [menu-695]`, async () => {
 				await openWithKeyboardAndClose();

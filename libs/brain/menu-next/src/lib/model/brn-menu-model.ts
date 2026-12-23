@@ -20,6 +20,7 @@ import {
 	type BrnMenuFilterCommand,
 	type BrnMenuFilterEvent,
 	type BrnMenuFocus,
+	type BrnMenuSubmenuReason,
 	brnMenuFocusHighlighted,
 	brnMenuFocusItems,
 	brnMenuFocusReason,
@@ -83,9 +84,6 @@ export type BrnMenuLive<Item, Input = never> = Exclude<BrnMenuState<Item, Input>
 
 export type BrnMenuBrowsing<Item, Input = never> = Extract<BrnMenuState<Item, Input>, { readonly kind: 'browsing' }>;
 
-/** Why the focus went into a submenu, or left it: `keyboard` when an arrow key or Escape moved it. */
-export type BrnMenuSubmenuReason = Exclude<BrnHighlightReason, 'pointer'>;
-
 export type BrnMenuOpenedBy = 'keyboard' | 'pointer' | 'program';
 
 export type BrnMenuEvent<Item, Input = never> =
@@ -134,8 +132,11 @@ export type BrnMenuEvent<Item, Input = never> =
 	| { readonly type: 'popup-pointer-moved'; readonly point: BrnPoint; readonly rows: readonly BrnBox[] }
 	| { readonly type: 'popup-pointer-left' }
 	| { readonly type: 'submenu-pointer-entered'; readonly item: Item | null }
-	| { readonly type: 'submenu-entered'; readonly item: Item; readonly reason: BrnMenuSubmenuReason }
+	| { readonly type: 'submenu-activated'; readonly item: Item; readonly reason: BrnMenuSubmenuReason }
+	| { readonly type: 'submenu-entered'; readonly item: Item }
 	| { readonly type: 'submenu-left'; readonly item: Item; readonly reason: BrnMenuSubmenuReason }
+	| { readonly type: 'focused-submenu-closed'; readonly item: Item }
+	| { readonly type: 'focused-submenu-trigger-pointed'; readonly item: Item }
 	| { readonly type: 'popup-unmounted' }
 	| { readonly type: 'rest-elapsed'; readonly item: Item | null }
 	| { readonly type: 'idle-elapsed' }

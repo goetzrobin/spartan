@@ -87,7 +87,7 @@ describe('focus in a filterable menu', () => {
 			get('trigger').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
 			await until(fixture, () => expect(find('input')).not.toBeNull());
 			await settle(fixture);
-			expect(focused()).toBe('popup');
+			expect(focused()).toBe('list');
 
 			tap('pointerdown', get('item-1'));
 			tap('pointerup', get('item-1'));

@@ -73,7 +73,7 @@ describe.each([
 		await until(fixture, () => expect(focused()).toBe('folder-input'));
 	});
 
-	it('focuses the input after the press of a screen reader [menu-155]', async () => {
+	it('focuses the input after the press of a screen reader [menu-155, menu-523]', async () => {
 		const fixture = await withoutHover();
 		await pressTrigger(fixture, 'touch', SCREEN_READER);
 		await until(fixture, () => expect(focused()).toBe('folder-input'));

@@ -17,7 +17,14 @@ const EXIT = `
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div [attr.dir]="dir()">
-			<div brnMenu brnMenuFilterProvider [defaultOpen]="true" [modal]="false" (itemHighlighted)="highlighted($event)">
+			<div
+				brnMenu
+				brnMenuFilterProvider
+				[autoHighlight]="parentAutoHighlight()"
+				[defaultOpen]="true"
+				[modal]="modal()"
+				(itemHighlighted)="highlighted($event)"
+			>
 				<button brnMenuTrigger data-testid="trigger">Actions</button>
 				<div brnMenuPopup *brnMenuPortal data-testid="popup">
 					<input brnMenuInput aria-label="Filter actions" data-testid="input" />
@@ -59,7 +66,7 @@ const EXIT = `
 								<div brnMenuItem data-testid="copy">Copy link</div>
 							</div>
 						</div>
-						<div brnMenuItem data-testid="rename">Rename</div>
+						<div brnMenuItem data-testid="rename">{{ renameText() }}</div>
 					</div>
 				</div>
 			</div>
@@ -70,6 +77,9 @@ const EXIT = `
 export class FilterParentHost {
 	public readonly dir = signal<'ltr' | 'rtl'>('ltr');
 	public readonly autoHighlight = signal<BrnMenuAutoHighlight>(false);
+	public readonly parentAutoHighlight = signal<BrnMenuAutoHighlight>(false);
+	public readonly modal = signal(false);
+	public readonly renameText = signal('Rename');
 	public readonly exiting = signal('');
 	public readonly controlled = signal(false);
 	public readonly folderOpen = signal<boolean | undefined>(undefined);

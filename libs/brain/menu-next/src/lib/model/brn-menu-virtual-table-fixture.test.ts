@@ -104,6 +104,11 @@ export const starts = {
 	}),
 	'browsing/none/open/pending': virtually(...registered, ...opened, ...browsing, { type: 'items-changed' }),
 	'browsing/none/open/returning': virtually(...registered, ...opened, ...browsing, { type: 'input-focus-asked' }),
+	'browsing/none/open/in-submenu': virtually(...registered, ...opened, ...browsing, {
+		type: 'submenu-activated',
+		item: 'c',
+		reason: 'keyboard',
+	}),
 	'browsing/none/open/unhighlighted': virtually(...registered, { type: 'opened', by: 'program' }, ...browsing),
 	'browsing/none/open/composing': virtually(
 		...registered,
@@ -139,6 +144,11 @@ export type VirtualRow = keyof typeof starts;
 export const columns = {
 	...menuColumns,
 	'rendered/auto-highlight': sent(rendered, { autoHighlight: 'always' }),
+	'items-settled/auto-highlight': sent({ type: 'items-settled' }, { autoHighlight: 'always' }),
+	'filter/item-changed/auto-highlight': sent(filtered({ type: 'item-changed', entry: entryOf('c', 'Cherries') }), {
+		autoHighlight: 'always',
+	}),
+	'item-unregistered/auto-highlight': sent({ type: 'item-unregistered', item: 'b' }, { autoHighlight: 'always' }),
 	'opened/pointer': sent({ type: 'opened', by: 'pointer' }),
 	'opened/program': sent({ type: 'opened', by: 'program' }),
 	'opened/auto-highlight': sent({ type: 'opened', by: 'keyboard' }, { autoHighlight: 'always' }),

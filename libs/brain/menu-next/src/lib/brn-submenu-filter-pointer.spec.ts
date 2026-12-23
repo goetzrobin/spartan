@@ -142,7 +142,7 @@ describe('the pointer in a filterable menu with submenus', () => {
 		});
 	});
 
-	it('moves the focus into the input of a submenu once it is over its popup [menu-326]', async () => {
+	it('moves the focus into the input of a submenu once it is over its popup [menu-326, menu-763]', async () => {
 		const fixture = await renderFilterParent();
 		await openByHover(fixture, 'folder');
 		await settle(fixture, 50);

@@ -25,7 +25,7 @@ import {
 	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
-import { brnMenuPressFocuses } from './brn-menu-dom';
+import { brnMenuFocusedElement, brnMenuPopupFocused, brnMenuPressFocuses } from './brn-menu-dom';
 import { brnMenuComposing, brnMenuControlIn } from './brn-menu-item-dom';
 import { injectBrnMenuLabelledBy } from './brn-menu-label';
 import { BRN_MENU_KEY_RELAY, BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
@@ -120,7 +120,7 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	private _filterInitialFocus(byHand: boolean): HTMLElement {
-		return (byHand ? null : this._menu.input()?.element) ?? this._element;
+		return (byHand ? this._list()?.element : this._menu.input()?.element) ?? this._element;
 	}
 
 	ngOnDestroy(): void {
@@ -135,10 +135,15 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	protected onFocusIn(event: FocusEvent): void {
+		if (this._menu.filter !== null) {
+			if (event.target !== this._element || this._list() === null || !this._popover.isOpen()) return;
+			this._menu.send({ type: 'input-focus-asked' }, event);
+			return;
+		}
 		const parent = this._menu.parent;
-		if (parent === null || this._menu.filter !== null || brnFocusStaysInside(this._element, event)) return;
+		if (parent === null || brnFocusStaysInside(this._element, event)) return;
 		const item = parent.itemOpening(this._menu);
-		if (item !== null) parent.send({ type: 'submenu-entered', item, reason: 'none' }, event);
+		if (item !== null) parent.send({ type: 'submenu-entered', item }, event);
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
@@ -165,7 +170,8 @@ export class BrnMenuPopup implements OnDestroy {
 
 	private _focusIsElsewhere(): boolean {
 		if (this._menu.filter === null || !this._popover.isOpen() || this._menu.disabled()) return false;
-		const focused = this._element.ownerDocument.activeElement;
+		if (brnMenuPopupFocused(this._element)) return false;
+		const focused = brnMenuFocusedElement(this._element.ownerDocument);
 		return focused === null || !this._tree.within(this._element, focused);
 	}
 
@@ -211,7 +217,7 @@ export class BrnMenuPopup implements OnDestroy {
 		if (parent === null || this._popover.isOpen()) return;
 		const move = brnMenuMoveAfterClose(event.key, parent.orientation(), parent.direction() === 'rtl');
 		if (move === null) return;
-		parent.itemOpening(this._menu)?.element.focus({ preventScroll: true });
+		if (brnMenuPopupFocused(this._element)) parent.itemOpening(this._menu)?.element.focus({ preventScroll: true });
 		parent.send({ type: 'key-moved', move, entries: parent.entries() }, event);
 	}
 

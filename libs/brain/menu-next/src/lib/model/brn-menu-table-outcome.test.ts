@@ -130,7 +130,8 @@ function focusOf(state: Exclude<TestState, { kind: 'destroyed' }>): string {
 					? ''
 					: ` ${focus.draft.kind === 'composing' ? 'draft' : 'composed'}=${focus.draft.text}`;
 			const hidden = focus.hidden.length === 0 ? '' : ` hidden=${focus.hidden.join('')}`;
-			return ` filter=${filterOf(focus.filter)} in=${input}${draft}${hidden}${focus.rendering === 'pending' ? ' pending' : ''}`;
+			const submenu = focus.inSubmenu === null ? '' : ` sub=${focus.inSubmenu}`;
+			return ` filter=${filterOf(focus.filter)} in=${input}${submenu}${draft}${hidden}${focus.rendering === 'pending' ? ' pending' : ''}`;
 		}
 	}
 }

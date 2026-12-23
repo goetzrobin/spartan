@@ -1,12 +1,12 @@
 import type { BrnPressInput } from '@spartan-ng/brain/core';
 import { type BrnFilterState, type BrnHighlightReason, brnFilterInputValue } from '@spartan-ng/brain/core/pure';
 import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
+import type { BrnMenuSubmenuReason } from './brn-menu-focus-state';
 import { brnMenuHighlightReason } from './brn-menu-highlight';
 import {
 	type BrnMenuEvent,
 	type BrnMenuOpenedBy,
 	type BrnMenuState,
-	type BrnMenuSubmenuReason,
 	brnMenuHighlightReasonOf,
 	brnMenuHighlighted,
 } from './brn-menu-model';

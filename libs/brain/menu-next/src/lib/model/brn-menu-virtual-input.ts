@@ -143,7 +143,9 @@ export function brnMenuInputStepped<Item, Input>(
 		case 'input-focus-asked': {
 			return focusReturned(focus);
 		}
-		case 'submenu-left': {
+		case 'submenu-left':
+		case 'focused-submenu-closed':
+		case 'focused-submenu-trigger-pointed': {
 			return focus.filter.kind === 'open' ? focusReturned(focus) : { focus, commands: [] };
 		}
 		case 'input-focus-returned': {
@@ -188,6 +190,7 @@ export function brnMenuInputStepped<Item, Input>(
 		case 'popup-pointer-moved':
 		case 'popup-pointer-left':
 		case 'submenu-pointer-entered':
+		case 'submenu-activated':
 		case 'submenu-entered':
 		case 'popup-unmounted':
 		case 'rest-elapsed':

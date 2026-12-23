@@ -31,7 +31,7 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { injectBrnMenuSettings } from './brn-menu-config';
-import { brnMenuPopupHolds } from './brn-menu-dom';
+import { brnMenuPopupFocused, brnMenuPopupHolds } from './brn-menu-dom';
 import { BrnMenuItem } from './brn-menu-item';
 import {
 	BRN_MENU_ITEM_KIND,
@@ -192,8 +192,8 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			event,
 		);
 		if (this._parent.filter === null || event.pointerType !== 'mouse') return;
-		if (!brnMenuPopupHolds(this._submenu.content(), this._element.ownerDocument.activeElement)) return;
-		this._parent.send({ type: 'submenu-left', item: this._item.ref, reason: 'none' }, event);
+		if (!brnMenuPopupFocused(this._submenu.content())) return;
+		this._parent.send({ type: 'focused-submenu-trigger-pointed', item: this._item.ref }, event);
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
@@ -293,6 +293,6 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	private _entered(action: BrnPressAction, cause: Event): void {
 		const reason = action === 'list-navigation' ? 'keyboard' : 'none';
-		this._parent.send({ type: 'submenu-entered', item: this._item.ref, reason }, cause);
+		this._parent.send({ type: 'submenu-activated', item: this._item.ref, reason }, cause);
 	}
 }

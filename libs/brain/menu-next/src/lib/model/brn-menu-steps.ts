@@ -222,8 +222,11 @@ export function brnMenuStepped<Item, Input>(
 		case 'idle-elapsed': {
 			return timed(state, brnMenuGraceIdled);
 		}
+		case 'submenu-activated':
 		case 'submenu-entered':
 		case 'submenu-left':
+		case 'focused-submenu-closed':
+		case 'focused-submenu-trigger-pointed':
 		case 'opened':
 		case 'hidden':
 		case 'filter':

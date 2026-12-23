@@ -107,11 +107,17 @@ describe('a filterable menu in WebKit', () => {
 
 	it('marks the item again once an input that replaced the focused one has the focus [menu-341]', async () => {
 		await render();
+		await press(fixture, '{ArrowDown}');
 		fixture.componentInstance.inputs.set(['second']);
 		await settle(fixture);
+		get('input').blur();
+		await settle(fixture);
+		expect(selected()).toEqual([]);
 		get('input').focus();
-		await press(fixture, '{ArrowDown}');
+		await settle(fixture);
 		expect(selected()).toEqual(['apple']);
+		await press(fixture, '{ArrowDown}');
+		expect(selected()).toEqual(['checkbox']);
 	});
 
 	it('marks nothing while an input that replaced the focused one has no focus [menu-342]', async () => {
@@ -122,7 +128,8 @@ describe('a filterable menu in WebKit', () => {
 		fixture.componentInstance.inputs.set(['second']);
 		await settle(fixture);
 		expect(get('input')).not.toBe(input);
-		expect(selected()).toEqual(focused() === 'input' ? ['apple'] : []);
+		expect(focused()).not.toBe('input');
+		expect(selected()).toEqual([]);
 	});
 
 	it('marks nothing once the input is gone [menu-343]', async () => {
@@ -187,9 +194,13 @@ describe('a filterable menu in WebKit', () => {
 		await render();
 		await press(fixture, '{ArrowDown}');
 		const passed: (string | undefined)[] = [];
-		get('popup').addEventListener('focusin', (event) => {
-			passed.push(event.target instanceof HTMLElement ? event.target.dataset['testid'] : undefined);
-		});
+		get('popup').addEventListener(
+			'focusin',
+			(event) => {
+				passed.push(event.target instanceof HTMLElement ? event.target.dataset['testid'] : undefined);
+			},
+			true,
+		);
 		await press(fixture, '{ArrowUp}');
 		expect(get('input').hasAttribute('aria-activedescendant')).toBe(false);
 		expect(passed).toEqual(['popup', 'input']);
