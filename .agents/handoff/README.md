@@ -360,9 +360,16 @@ Numbered for this file. The recommended option is marked.
   `claude/helper34-caret-test`.
 - 4: the combobox `parity/specs.json` lists the helm and story folders as select's does (PR 231). A
   (recommended): accept. B: refuse.
-- 5: CI cancels a running build of main when a newer merge arrives, so the reference screenshots
-  (`ci-proof/baseline/main`) went stale for five hours on 22 December and every proof showed about 36
-  unrelated changes. A (recommended): let main builds finish. B: space out merges by hand.
+- 5: the browser tests of main are skipped when merges follow each other.
+  - A newer merge cancels the running build of main (`.github/workflows/ci.yml:12-14`), mostly before `verify` starts.
+  - The next build tests only what its own merge changed (`.github/workflows/verify.yml:39-45`, `github.event.before`).
+    So the pages of a cancelled push get no browser test on main, and no later build makes up for it.
+  - The reference screenshots (`ci-proof/baseline/main`) are written only when pages were tested
+    (`verify.yml:135` and `201-209`). They were stale for five hours on 22 December, and every proof showed about 36
+    unrelated changes. They stopped again after PR 238.
+  - A green build of main after a docs merge proves nothing about the merges before it.
+  - A: runs of main are not cancelled. B: a push to main is compared with the last commit whose `verify` ran. C
+    (recommended): both.
 - 6: a hover-opened menu with an open hover-opened submenu, pointer away. A (recommended): it stays
   open as Base UI (`menu/positioner/MenuPositioner.mjs:100-103`), which changes one assertion in
   `brn-menu-nested-return.spec.ts`. B: it closes as today.
@@ -388,9 +395,13 @@ Numbered for this file. The recommended option is marked.
 - 10: a migration row for the date field: "Tab into a filled field selects the date and typing
   replaces it; in 1.x the caret went to the end and typing added to the date" (PR 244). A
   (recommended): add it. B: leave it out because it is a bug fix.
+- 11: `dropdown-menu-next.spec.ts:208` fails in about 1 of 10 runs on main (2 of 20 measured). A submenu is one pixel off
+  its trigger, 691 against 690.819, for a frame 33 ms after the key, while the menu around it still plays its opening
+  animation. A (recommended): the test measures after the animation has ended, and the lag of one frame is recorded as an
+  open bug. B: first make the submenu follow in the same frame, with the test unchanged.
 - 12: `cbx-880` to `cbx-890`: upstream never runs these eleven tests for the combobox. They are registered only when the
   mouse press is not `sloppy` (`packages/react/test/popupDismissConformanceTests.tsx:602-613`), and the combobox passes
-  `sloppy` (`packages/react/src/combobox/root/ComboboxRoot.test.tsx:279-283`). A: label them "skipped upstream", which
+  `sloppy` (`packages/react/src/combobox/root/ComboboxRoot.test.tsx:279-283`). A (recommended): label them "skipped upstream", which
   takes them out of the total. B: leave them open.
 - Not yet a question with options: no lint rule stops the next copy of a helper such as
   `brnComposedContains` (a reviewer's point on PR 238).
@@ -470,6 +481,8 @@ Older, still open:
 - An outside press of the kind `sloppy` in a zone.js app leaves the focus on the body: the popover closes and focuses its
   trigger on `pointerdown`, and the browser then moves the focus away on `mousedown`. Reproduced on main in Chromium.
   Zoneless apps are right. The fix is designed and has a red test, both on `claude/helper30-engine`.
+- Main with PRs 244, 245, 247, 248, 250, 251 and 252 together has had no `verify` run (question 5). A manual run is in
+  progress.
 - CLI: seven older checks offer a fix that breaks correct 2.0 code, for example `<hlm-checkbox id>` becomes `inputId`.
   The list is in `.agents/handoff/helper38-cli-coverage.md` (PR 255).
 - Open issues 9, 11, 12, 18, 19, 29, 140, 168 (release workflow) and 169 (Firefox and WebKit) in
