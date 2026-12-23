@@ -12,6 +12,9 @@ card, and the popover tests that need no engine change. Popover source is off li
 - For helper30, red tests: `helper35-nested-tab-out.spec.ts.txt` (Tab out of a popover in the popup of another goes to
   the first element of the page, and the outer popover is not asked) and `helper35-menu-code-tab.spec.ts.txt` (a menu
   that code opened keeps the focus on Tab when the close is cancelled). Both faults are older than the Tab unit.
+- An app that closes later: the popover makes the move of the Tab again only when the focus would be lost. Open and older
+  than the unit: Shift+Tab in a controlled menu with a trapped focus loses it at such a close, and a trapped menu whose
+  trigger is the last element of the page may choose an item of its own submenu.
 - Later: an inline navigation menu refuses every close that is not its owner's, as in Base UI. Step B needs the input
   `outsidePress` on the root of each group in brain and helm, today only the brain popover has it.
 - The review texts, unedited: `.agents/handoff/helper35-reviews/`.
