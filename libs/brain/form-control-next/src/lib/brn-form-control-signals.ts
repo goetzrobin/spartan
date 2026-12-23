@@ -1,4 +1,4 @@
-import { computed, type Signal } from '@angular/core';
+import { computed, type Signal, untracked } from '@angular/core';
 import type { BrnFieldBinding } from '@spartan-ng/brain/field-next';
 import type { BrnFormControlOptions, BrnFormControlProgramState } from './brn-form-control-token';
 import type { BrnFormControlContext, BrnFormControlGovernance } from './model/brn-form-control-model';
@@ -53,13 +53,15 @@ export function brnFormControlSignals<Value>(
 
 export function brnFormControlContext<Value>(
 	options: BrnFormControlOptions<Value>,
-	governance: BrnFormControlGovernance<Value>,
+	governance: Signal<BrnFormControlGovernance<Value>>,
 ): BrnFormControlContext<Value> {
 	const { equalProposal } = options;
 	return {
 		touchesOnChange: options.touchesOnChange ?? false,
 		equalProposal: typeof equalProposal === 'function' ? equalProposal() : equalProposal,
 		equal: options.equal,
-		governance,
+		get governance() {
+			return untracked(governance);
+		},
 	};
 }
