@@ -110,3 +110,44 @@ node tools/verify/verify.mjs --all --prebuilt -- --grep "test pages render"
 `pnpm verify _pages` does not work: `_pages` is not a component. All 534 pages ran with zone.js on a build of `f03388bb0`. The 24
 pages with violations ran again zoneless, on a build of `claude/helper37-invalid-dates` (`78875587e`), which has the same
 main and changes only the 2.x calendar and date picker.
+
+## Review of the two branches, unedited, from a fresh agent
+
+It read `claude/helper37-story-names` at `c89714699` and `claude/helper37-violations-per-mode` at `8d77e0ccb`. Findings B1 to B4
+are fixed in `f90121652`, each with a test, except the last sentence of B4: no workflow runs `tools/verify/__tests__`. That is
+for the lead to decide. `f90121652` was not reviewed again.
+
+**A (story-names): approve, no findings.**
+**B (violations-per-mode): fix finding 1 first; the rest is minor.**
+
+**B findings**
+
+1. **Medium, `tools/verify/lib/violations.mjs:17` and `tools/verify/README.md:26` (ran).** Only totals are compared. One violation on page a in zone.js only, plus one on page b in zoneless only, prints "1 in each mode, on 2 pages". The README says that means both runs found it. The gate skips zoneless, so this hides a zoneless-only fault from the summary. Compare counts per page (ideally rule ids too) before saying "in each mode", and add that test.
+
+2. **Low, `violations.mjs:9-16` (ran).** Missing results look like real numbers.
+   - Zoneless tests all skipped: "3 with zone.js, 0 zoneless".
+   - One lost shard: a lower count for that mode.
+   - A whole mode missing: a bare "2 on 1 page", without naming the mode.
+
+3. **Low, `violations.mjs:13` (ran).** The place key omits `file`. Two spec files in one component with the same describe path and title count as "1 test"; the violation total stays right. A scan of 796 literal test titles found no such collision today.
+
+4. **Low, `violations.test.mjs` (ran mutations).** A wrong total is caught, but these mutants survive: counting only a test's first check, dropping component and path from the key, removing the `mode` default, and `every` → `some`. No workflow runs `tools/verify/__tests__` (already so before this branch).
+
+**B, no finding**
+
+- Several checks in one test are summed, as before. Missing `mode` counts as zone.js.
+- Missing `path` throws, but `readRun` always sets it.
+- Nothing parses the table cells as numbers (read).
+- `tools/ratchet/lib/a11y.mjs` is unchanged, and the gate still uses `pageViolations`.
+- The verify story tests and the ratchet a11y test pass.
+
+**A, no finding**
+
+- **Avatar:** contrast rises from about 3.8 to 7.5 (calculated).
+- **Radio and sidebar:** I ran axe in jsdom on simplified template markup, not the real pages. `label` (3 nodes) and `list` (1 node) are gone, with no rule disabled. The sidebar's unnamed buttons remain, matching its baseline of 2.
+- **Ids:** no duplicates in the radio or sidebar templates.
+- **Generated pages:** the generator's `--all --check` exits 0.
+- **Baseline:** exactly five entries changed, all down, all for these pages.
+- **Specs:** none targets the changed stories by name. The radio-group spec uses only `default` and `label-for`, both untouched. The generic page checks do load them, so screenshots will change.
+
+Not run: Playwright, or axe on the real pages.
