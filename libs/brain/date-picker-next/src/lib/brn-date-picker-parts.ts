@@ -4,14 +4,13 @@ import {
 	computed,
 	Directive,
 	ElementRef,
-	HostAttributeToken,
 	inject,
 	input,
 	type OnDestroy,
 	type OnInit,
 } from '@angular/core';
 import { BRN_CALENDAR_OWNER, type BrnCalendarOwner, type BrnCalendarValue } from '@spartan-ng/brain/calendar-next';
-import { brnComposedContains } from '@spartan-ng/brain/core';
+import { brnComposedContains, type BrnUnset } from '@spartan-ng/brain/core';
 import { BRN_FIELD, BRN_FIELD_ITEM, BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -157,8 +156,12 @@ export class BrnDatePickerClear implements OnInit, AfterViewChecked, OnDestroy {
 	protected readonly _store = inject(BrnDatePickerStore);
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _disabled = computed(() => this.disabled() || this._store.locked());
-	private readonly _ownTabindex = inject(new HostAttributeToken('tabindex'), { optional: true });
-	protected readonly _tabindex = computed(() => this._ownTabindex ?? (this._store.hasField() ? '-1' : null));
+	public readonly tabindex = input<string | undefined, BrnUnset<string | number>>(undefined, {
+		transform: (value) => (value === null || value === undefined || value === '' ? undefined : String(value)),
+	});
+	protected readonly _tabindex = computed(
+		() => this.tabindex() ?? (this._store.triggerRole() === 'beside-the-field' ? '-1' : null),
+	);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,

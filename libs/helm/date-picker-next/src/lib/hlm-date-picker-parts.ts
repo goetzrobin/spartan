@@ -84,7 +84,7 @@ export class HlmDatePickerInput {
 @Directive({
 	selector: 'button[hlmDatePickerClear]',
 	exportAs: 'hlmDatePickerClear',
-	hostDirectives: [{ directive: BrnDatePickerClear, inputs: ['disabled'] }],
+	hostDirectives: [{ directive: BrnDatePickerClear, inputs: ['disabled', 'tabindex'] }],
 	host: { 'data-slot': 'date-picker-clear' },
 })
 export class HlmDatePickerClear {
