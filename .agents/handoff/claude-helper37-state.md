@@ -11,6 +11,7 @@ Question 8 and the drawer test are settled (`state-2026-12-23.md`, old numbers 8
   merged first. The parked tests are real specs now: `hlm-calendar-invalid.spec.ts`, `hlm-date-picker-invalid.spec.ts`,
   `brn-calendar-invalid.spec.ts` and `brn-calendar-valid.spec.ts`. State of the gate and the review: see the end of this
   section.
+- **Pull request body:** `claude-helper37-invalid-dates-pr-body.md`, in the layout of the template.
 - **How it works:** `model/brn-calendar-valid.ts` leaves invalid dates out where the calendar and the date picker build
   their context, so the model never sees one. `brnRequireCalendarDate` throws the named error for `month` and
   `defaultFocusedDate`, also for the `month` of the grid, the label and the two selects.
