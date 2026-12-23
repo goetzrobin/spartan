@@ -13,6 +13,7 @@ import { provideHlmComboboxConfigLayer } from './hlm-combobox.token';
 			inputs: [
 				'autoComplete',
 				'hiddenInputFocusable',
+				'forceInvalid',
 				'multiple',
 				'inputValue',
 				'defaultInputValue',
