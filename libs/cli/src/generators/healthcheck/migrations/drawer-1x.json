@@ -93,6 +93,16 @@
 			"to": "A drag is measured from the first move after the press, so a flick needs at least two moves to close the drawer. A touch drag that takes over from a scroller at its edge is still measured from the press",
 			"by": "notice",
 			"note": "As Base UI's Drawer.Popup, so the popup does not jump when the first move arrives far from the press. A test that swipes with one synthetic pointermove needs a second one: the first sets the start of the drag."
+		},
+		{
+			"id": "close-button-type",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a plain close button has the browser default, submit",
+			"to": "the close part gives a native button the type button, unless it has a type",
+			"by": "agent",
+			"note": "As Base UI. A close button in a form no longer submits it, which is most likely what was wanted.",
+			"step": "Add type=\"submit\" to a close button that should also submit the form around it."
 		}
 	]
 }
