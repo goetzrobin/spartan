@@ -36,7 +36,7 @@ class FocusableHost {
 }
 
 describe('BrnButton, Angular traces', () => {
-	it('defaults the type of a native button to button and takes the type input [ng-btn-8]', async () => {
+	it('defaults the type of a native button to button and keeps the type of the app [ng-btn-8]', async () => {
 		const { fixture } = await render(FormHost);
 		const plain = screen.getByTestId('plain');
 		expect(plain).toHaveAttribute('type', 'button');
@@ -63,6 +63,17 @@ describe('BrnButton, Angular traces', () => {
 		expect(custom).toHaveAttribute('role', 'button');
 		expect(custom).toHaveAttribute('tabindex', '0');
 		expect(custom).not.toHaveAttribute('type');
+	});
+
+	it('gives a native button the type button with nativeButton false too', async () => {
+		await render(
+			`<button brnButton [nativeButton]="false">Plain</button>
+			<button brnButton [nativeButton]="false" type="submit">Submit</button>`,
+			{ imports: [BrnButton] },
+		);
+
+		expect(screen.getByText('Plain')).toHaveAttribute('type', 'button');
+		expect(screen.getByText('Submit')).toHaveAttribute('type', 'submit');
 	});
 
 	it('lets Tab leave a focusable-when-disabled button [ng-btn-10]', async () => {

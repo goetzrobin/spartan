@@ -323,6 +323,17 @@ test.describe('drawer-next virtual keyboard', () => {
 		await expect.poll(inset).toBe('300px');
 		await checkA11y(page, undefined, a11yRules);
 
+		const fieldOffset = () =>
+			page.evaluate((keyboardHeight) => {
+				const form = document.querySelector('#keyboard-form')?.getBoundingClientRect();
+				const field = document.querySelector('#postal-code')?.getBoundingClientRect();
+				if (!form || !field) return null;
+				const bottom = Math.min(form.bottom, window.innerHeight - keyboardHeight);
+				return Math.round((field.top + field.bottom - form.top - bottom) / 2);
+			}, 300);
+		await expect.poll(async () => Math.abs((await fieldOffset()) ?? Infinity)).toBeLessThanOrEqual(1);
+		await expect(page.locator('#postal-code')).toBeInViewport({ ratio: 1 });
+
 		await page.locator('#keyboard-close').focus();
 		await expect.poll(inset).toBe('0px');
 	});
