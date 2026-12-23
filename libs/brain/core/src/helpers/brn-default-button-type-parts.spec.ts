@@ -1,5 +1,7 @@
-import { Component, Directive, type Type } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { BrnSelect, BrnSelectTrigger } from '@spartan-ng/brain/select-next';
+import { userEvent } from 'vitest/browser';
 
 type Entry = Record<string, unknown>;
 
@@ -46,8 +48,8 @@ interface Place {
 	/** The template around the part. A button in it with the test id `start` is pressed first. */
 	around: (part: string) => string;
 	attributes?: string;
-	/** The submits of a click with the type `submit`: 1, or 0 for a part that prevents the default of the click. */
-	submits?: 0;
+	/** Pressed with a real pointer, for a part that takes a click from code as a key press. */
+	pressed?: 'pointer';
 }
 
 /** Where each part without a static type stands in a form. */
@@ -77,7 +79,7 @@ const PLACES = new Map<string, Place>(
 		BrnComboboxChipRemove: {
 			around: (part) =>
 				`<form><div brnCombobox multiple [defaultValue]="['a']"><div brnComboboxChips><div brnComboboxChip>a ${part}</div></div></div></form>`,
-			submits: 0,
+			pressed: 'pointer',
 		},
 		BrnComboboxClear: { around: root('Combobox') },
 		BrnComboboxItem: { around: listItem('Combobox'), attributes: 'value="a"' },
@@ -187,6 +189,19 @@ const imports = [
 @Directive({ selector: '[brnTestSubmits]', host: { type: 'submit' } })
 class Submits {}
 
+@Directive({ selector: 'a[brnTestTriggerLink]', hostDirectives: [BrnSelectTrigger] })
+class TriggerLink {}
+
+@Component({
+	selector: 'brn-test-trigger-link',
+	imports: [BrnSelect, TriggerLink],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnSelect><a brnTestTriggerLink data-testid="part">x</a></div>
+	`,
+})
+class LinkHost {}
+
 describe('a part of 2.0 on a button in a form', () => {
 	const submitted = vi.fn((event: Event) => {
 		event.preventDefault();
@@ -238,9 +253,11 @@ describe('a part of 2.0 on a button in a form', () => {
 	});
 
 	it.each([...PLACES.keys()])('%s submits it with the type submit', async (name) => {
-		(await show(name, 'button', 'type="submit"')).click();
+		const part = await show(name, 'button', 'type="submit"');
+		if (PLACES.get(name)?.pressed === 'pointer') await userEvent.click(part);
+		else part.click();
 
-		expect(submitted).toHaveBeenCalledTimes(PLACES.get(name)?.submits ?? 1);
+		expect(submitted).toHaveBeenCalledTimes(1);
 	});
 
 	it.each([...PLACES.keys()])('%s keeps the type of a directive of the user', async (name) => {
@@ -257,4 +274,12 @@ describe('a part of 2.0 on a button in a form', () => {
 			expect((await show(name, 'a', '')).getAttribute('type')).toBeNull();
 		},
 	);
+
+	it('sets no type on a link that takes a part as a host directive', async () => {
+		await TestBed.createComponent(LinkHost).whenStable();
+
+		const link = document.querySelector('[data-testid="part"]');
+		expect(link?.getAttribute('role')).toBe('combobox');
+		expect(link?.hasAttribute('type')).toBe(false);
+	});
 });
