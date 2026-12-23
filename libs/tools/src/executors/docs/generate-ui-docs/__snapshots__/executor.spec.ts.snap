@@ -6959,6 +6959,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean | undefined",
           },
           {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
+          },
+          {
             "name": "multiple",
             "required": false,
             "type": "boolean",
@@ -7293,6 +7298,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "string | undefined",
           },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -7408,6 +7418,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -7427,6 +7442,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "hiddenInputFocusable",
             "required": false,
             "type": "boolean | undefined",
+          },
+          {
+            "name": "forceInvalid",
+            "required": false,
+            "type": "boolean",
           },
           {
             "name": "multiple",
@@ -7716,6 +7736,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -7811,6 +7836,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "disabled",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "aria-invalid",
+            "required": false,
+            "type": "boolean | undefined",
           },
         ],
         "models": [],

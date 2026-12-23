@@ -1139,3 +1139,449 @@ No blockers.
 - I ran no tests, type check, lint, ratchet or parity script, as instructed. Compilation and behaviour are judged from reading only.
 - I did not check whether each `covered` trace is backed by a real test.
 - I did not review main's engine work (hover-nested, press policy, drawer) beyond what touches these events.
+
+# Review of 39693969b and e185c7682 (fresh agent, unedited)
+
+explicit-state: changes needed
+
+I read the code only and ran nothing. Closed comboboxes look correct. An open popup breaks when the root id changes.
+
+## Findings
+
+**1. BLOCKER: changing the root `[id]` while the popup is open detaches the popup from its trigger** (item 3, untrue event)
+`libs/brain/combobox-next/src/lib/brn-combobox.ts:260-263`
+
+The new loop renames the input and the trigger in one synchronous pass. Both are registered as triggers with the same popover handle. The handle collects renames until a microtask. It sends `trigger-renamed` only when `changes === 1` (`popover-next/src/lib/brn-popover-handle.ts:145-162`). Here there are two changes, so it sends `trigger-recycled, kept: false`, although no element was reused for another row. `brnRecycleTrigger` (`model/brn-popover-rename.ts:127`) then replaces the owner with `programOwner(null, null, <old id>)`.
+
+- **Input inside the popup, opened by its trigger, no `[anchor]` or registered anchor part** (the shape of `PopupInputHost`):
+  - **The popup hides.** `positioningAnchor()` returns null and the old trigger id is no longer registered, so `brn-popover-positioning.ts:126-132` sets `data-anchor-hidden`. Helm maps that to `invisible` (`hlm-combobox-content.ts:11`). `aria-expanded` stays `true`.
+  - **Tab goes to the wrong place.** The owner's trigger is now null, so `triggerElement(null)` returns the first registered trigger (`brn-popover-registry.ts:117-121`). Inputs are renamed first, so that is the popup's own input. Tab out is therefore computed from the input, not the trigger, which undoes what the test commit pins.
+- **Input beside the trigger, opened by clicking the trigger:** the popup stays placed, because it anchors to the input. The next trigger click does not close it. The removed id differs from the new trigger id, so `model/brn-popover-press.ts:109-131` treats the press as a handover and requests `open: true`. The in-popup case takes the same path.
+- **Same failure when the input's and the trigger's own `[id]` change in one pass** (`PartIdHost`, if open). It does not happen when only one id changes, for example when the input has its own fixed id.
+
+Before this commit the ids went stale, but the open popup kept its owner.
+
+_Hidden state:_ whether several renames are one combobox being renamed or a list reusing its elements. The handle guesses this from a count.
+_Explicit form:_ engine change needed. The handle needs a rename that states its meaning, such as one batch of `{from, to}` pairs for the same elements, which sends a true `trigger-renamed` for the active one. Do not work around it with rename order or delays.
+
+**2. SHOULD FIX: the open-popup test passes with finding 1 present**
+`libs/brain/combobox-next/src/lib/brn-combobox-root-id.spec.ts:106-121`
+
+"…and stays open" checks only the ids and `aria-expanded`, which reads `isOpen()`. Also assert:
+
+- the positioner has no `data-anchor-hidden`;
+- a trigger click closes the popup;
+- Tab lands after the trigger.
+
+Add the beside-trigger case, opened by its trigger. No test covers an id that is unset (`undefined`).
+
+**3. NOTE: the last sentence of the migration step is loose for helm**
+`libs/cli/src/generators/healthcheck/migrations/combobox-1x.json:84`
+
+"An `id` on the input itself keeps working" holds for the brain inputs and `hlmComboboxChipInput`. In 1.x, `<hlm-combobox-input>` takes `inputId`; a plain `id` stays on the wrapper. The existing `<hlm-combobox-input>` row says this, so point to it or limit the sentence.
+
+The rest of the row is accurate. No 1.x root, single or multiple, brain or helm, declares an `id` input, so the id stays on the root. The generated docs row matches the JSON.
+
+## Cases checked by reading, no fault found
+
+- **Lifecycle:** inputs are set before `ngOnChanges`, so `controlId()` is current when the loop runs. A rename before registration is a no-op, and `ngOnInit` then registers the current id.
+- **Static id:** the null `attr.id` host binding removes the root's copy. Helm forwards `id` to `BrnCombobox`.
+- **Unset id:** falls back to the generated or derived id.
+- **Other id holders:** the hidden input's id is computed from `controlId()`. List and popup ids do not depend on the root id. Chips hold none.
+- **Labels and fields:** the form control re-registers its id and resolves its label again after render.
+
+## Checklist
+
+1. Stored state outside the model: none found. The new `inputs` list uses `brnProgram`.
+2. Re-derived modes: none found in the diff. The count in `brn-popover-handle.ts:150-161` is existing code this change now reaches.
+3. Untrue events: finding 1.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state kind or event type.
+6. Coordination outside a model: none found beyond finding 1.
+7. Ratchet: none found. No file under `tools/` changed, and no disable, allowlist or weakened test was added.
+
+## Not verified
+
+- Finding 1 is traced through source, not reproduced in a browser.
+- Tests, lint, types, `pnpm ratchet` and the migration-docs check were not run, as instructed.
+- Server rendering of the removed root id, and Base UI parity against its source.
+
+## Answer (helper33)
+
+Finding 1 is reproduced in a browser (three red tests). The next commit takes the changed `[id]` out; the engine case is
+with helper30. Finding 2: the tests are parked in `helper33-combobox-tests/`. Finding 3: fixed.
+
+# Review of the net diff ab3aa2a62..9514bf115 (fresh agent, unedited)
+
+explicit-state: pass
+
+I read the code and ran nothing. The one source change, `'[attr.id]': 'null'` in `brn-combobox.ts:219`, is correct for a plain or first-bound root id. That holds in both input placements and through helm. No blockers; the findings are about migration text, handoff notes and one test.
+
+## Findings
+
+**1. SHOULD FIX: the `root-id` row hides that ids are fixed after the first render** (`combobox-1x.json:77`, generated docs too)
+
+- The row says the root id "becomes the id of the control", without limits.
+- The input and trigger register their id once, in `ngOnInit` (`brn-combobox-input.ts:143`, `brn-combobox-trigger.ts:83`). After that they show the registered cell id.
+- **Scenario:** `<label [for]="id()">` with `[id]="id()"` on the root. When `id` changes, the label points at the new id and the control keeps the old one.
+- 1.x `[inputId]` did follow changes, and the `helm-input` row (`:186`) tells readers to move it to `id`.
+- Only the handoff records the limit. Add it to the migration text.
+
+**2. SHOULD FIX: the handoff contradicts itself and the code** (`helper33-combobox.md`)
+
+- **Lines 201-205** say `owner-open` carries no trigger and that `_focusBeside` reads a missing index as -1. Both are done: `brn-combobox-trigger.ts` passes `this._cell.id()`, and `brn-popover-tabbables.ts` uses document position.
+- **Lines 181-183** still queue the two Tab tests this diff commits.
+- **Line 52** limits the open problem to a changed root id, or input and trigger changing together. A changed `[id]` on the input or trigger alone is not followed either.
+
+**3. NOTE: the `root-id` target is untrue when the control has its own id** (`combobox-1x.json:77`)
+
+- Both parts use `this.id() ?? …controlId`.
+- **Scenario:** `<hlm-combobox id="box"><hlm-combobox-input inputId="country">`, migrated as the rows say. `box` is then on no element. Say "unless the control has its own `id`".
+
+**4. NOTE: the new config steps say less than the old ones** (`combobox-1x.json:56`, `:94`)
+
+- Every 1.x config key does have its own row, so the removed pointer was true.
+- "Check each key against the keys of the new type" does not list those keys. It also passes `filter`, whose name stays but whose arguments changed (`config-filter`, `:125`).
+- Name the changed keys: `filter`, `filterOptions`, `itemToString`, `closeOnSelect`, `isSingleValuePresent`.
+
+**5. NOTE: half of the helm test passes without the change** (`hlm-combobox-root-id.spec.ts:36`)
+
+- `[id]="bound"` is a directive input, so it never reached the root element. Only the `plain` assertion guards the fix.
+- Helm has no root-id case with the input inside the popup; brain does.
+
+## Tests that hold
+
+- Both brain root-id tests fail without the host binding, because the root would also own `fruit`.
+- Both ArrowDown Tab tests depend on the trigger id. Without it, the engine falls back to the first registered cell, which is the clear button.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state kind or event.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; nothing under `tools/` changed, and no disable or weakened test was added.
+
+## Not verified
+
+- Any test, lint, type, ratchet or migration-docs result, including the handoff's "three were run red".
+- The open-popup failure after a rename, in a browser. The count logic in `_reportRenames` matches the handoff's description.
+- Server rendering of the removed id, and Base UI's own source.
+- Whether tooling picks up the parked spec under `.agents/`.
+
+## Answer (helper33)
+
+Findings 1 to 4: texts corrected. Finding 5: the helm test is split, and the second title says what it checks; no helm case
+with the input inside the popup, because brain covers that rule.
+
+# Review of the migration rows of c9387dc81 (fresh agent, unedited)
+
+**Verdict: changes needed.** Every `from` is a real 1.x form and every `to` exists in 2.0. But five steps lose behaviour or fail to compile when followed alone, and some brain changes still have no row. This is from reading the code; I ran nothing.
+
+Paths: `1x` = `libs/brain/combobox/src/lib`, `next` = `libs/brain/combobox-next/src/lib`.
+
+## Findings
+
+**1. High: no row for `data-hidden` becoming `hidden` on items and groups.**
+
+- 1.x sets `data-hidden` (`1x/brn-combobox-item.ts`, `brn-combobox-group.ts`). 2.0 sets only `hidden` (`next/brn-combobox-item.ts`, `brn-combobox-group.ts`).
+- Before: `.item{display:flex} .item[data-hidden]{display:none}`.
+- After: the second rule never matches and `display:flex` beats the browser's `[hidden]` style, so filtered-out items stay visible.
+- Fix: a row saying to use `.item[hidden]{display:none}`.
+- `data-state` on the content has no row either (2.0: `data-open`/`data-closed`).
+
+**2. High: `sym-base` loses the close after `select`.**
+
+- 1.x `select()` sets the value and closes when `closeOnSelect` is on, the default (`1x/brn-combobox.ts`). In multiple mode it toggles the item, and closes only if there is a search text.
+- The step says only to write to your own binding.
+- Before: `combobox.select(v)`. After: `value.set(v)`, and the popup stays open.
+- Fix: add `combobox.api.close()`, and mention the toggle for multiple.
+- `keyManager` was also used to move the highlight (`setActiveItem`). `(itemHighlighted)` only reports it.
+
+**3. High: `forceInvalid` and automatic `aria-invalid` have no row.**
+
+- `forceInvalid` is an input on brain `BrnComboboxInput` and `BrnComboboxTrigger`, and on helm input, trigger and chips. No 2.0 combobox part has it, so `<input brnComboboxInput [forceInvalid]="bad()">` no longer compiles.
+- 1.x also sets `aria-invalid` from the form state on both inputs and the trigger. `aria-invalid` appears nowhere in `combobox-next` (brain or helm); the parts set only `data-invalid`. An invalid control silently loses it.
+- This also affects `brain-chip-input`, whose step is only a rename.
+
+**4. Medium: the `sym-filters` step changes matching and may not compile.**
+
+- 1.x `comboboxStartsWithFilter` and `comboboxEndsWithFilter` compare with a collator (`sensitivity: 'base'`, `ignorePunctuation: true`). The example uses `toLowerCase()`.
+- Before: "e" finds "Émile". After: it does not.
+- As a class field, `filter = (item, search, itemToString) => …` has implicit `any` parameters, an error under `strict`. It is typed only when written inline in `provideBrnComboboxConfig`.
+- The note "as `comboboxContainsFilter` did" contradicts `input-filter-options`, which correctly says 2.0 does not ignore punctuation.
+- "Remove `comboboxContainsFilter`" does not help code that calls it inside its own filter.
+- Fix: a typed example using `Intl.Collator`.
+
+**5. Medium: the `brain-popover-trigger` step loses the press on a wrapper.**
+
+- The 1.x selector matches any element. 1.x helm puts it on the chips box.
+- Before: `<div brnComboboxAnchor brnComboboxPopoverTrigger>` opens on a click anywhere in the box.
+- After "Remove the attribute", a click on the empty area does nothing: the 2.0 anchor has no press handler.
+- Fix: use `brnComboboxChips` or `brnComboboxInputGroup` there. Both open on press (`next/brn-combobox-chips.ts`, `brn-combobox-input-area.ts`).
+
+**6. Medium: `sym-item-token` omits renamed members.**
+
+- `active()` is now `selected()`, and `getLabel()` is `label()`.
+- `disabled` was a boolean getter and is now a method. `items().filter((i) => !i.disabled)` returns nothing after the swap.
+- `value()` now returns `unknown`.
+
+**7. Medium: `brain-multiple` omits the template reference name.**
+
+- 1.x exports `brnComboboxMultiple` (`1x/brn-combobox-multiple.ts:48`); 2.0 exports only `brnCombobox`.
+- `#c="brnComboboxMultiple"` fails to compile. Add: change it to `#c="brnCombobox"`.
+
+**8. Low: `chip-value` leaves an empty helm button.**
+
+- The 1.x helm chip rendered `<ng-icon name="lucideX" />` inside the button. The 2.0 directive adds only classes.
+- The step's bare `<button hlmComboboxChipRemove>` shows no icon. Mention the icon, as `helm-trigger` does for its chevron.
+
+**9. Low: `sym-types` misses a 1.x export.**
+
+- 1.x also exports a type named `BrnComboboxFilter`, generic and with a collator (`1x/brn-combobox-filter.ts`). 2.0 reuses the name for a different signature, with no row.
+
+**10. Low: `id` on the list has no row.**
+
+- 1.x brain and helm lists take an `id` input. The 2.0 list derives its id from the popup and has no such input.
+
+**11. Low: README.**
+
+- It describes the file as covering config keys and helm parts, without the new brain rows. It also says no health check reads it, and I found none that does.
+
+## Checked and right
+
+`helm-chip-show-remove`, `brain-chip-input` (rename itself; Backspace still removes the last value outside `brnComboboxChips`), `brain-content`, `brain-label`, `brain-separator`, `brain-status`, `brain-value`, `brain-placeholder`, `brain-value-templates`, `brain-clear`, `sym-value-accessors`.
+
+## Not verified
+
+- Compile and run-time results: I inferred them from selectors, inputs and types.
+- Whether popup placement matches 1.x when `brnPopover` is removed and no `align` is set.
+- `migrating-to-2.data.ts`: I did not compare it row by row with the JSON.
+
+## Answer (helper33)
+
+Finding 3 was a bug, not only a missing row: an invalid combobox was neither announced nor drawn as invalid. Fixed with
+`brn-combobox-invalid.spec.ts` and `hlm-combobox-invalid.spec.ts`. The other findings: rows corrected or added
+(`force-invalid`, `attr-data-hidden`, `attr-data-state`, `list-id`), README corrected.
+
+# Review of 317e1e4a4..3df3079ba, the invalid state (fresh agent, unedited)
+
+explicit-state: pass
+
+**Overall: changes needed.** There is no hidden state. Two attribute or migration gaps, one trace that is only partly covered, and some migration steps need fixing. I read the code and ran nothing.
+
+## Findings
+
+**1. MEDIUM: `brnComboboxInputGroup` has no invalid mark** (`libs/brain/combobox-next/src/lib/brn-combobox-input-area.ts:13-22`)
+
+- Base UI's `ComboboxInputGroup` spreads the field state and maps validity, so it renders `data-invalid` and `data-valid`. `BrnAutocompleteInputGroup` has both too.
+- The change marks the input, the trigger and the chips box, but skips this box.
+- Scenario: a brain user puts the border on the group, as the edited `brain-popover-trigger` row now suggests. `[data-invalid]` on the group never matches.
+- Fix: bind the field-state attributes as autocomplete-next does. The helm input group is not affected: its theme rule looks for a marked descendant.
+
+**2. MEDIUM: no migration row for the changed `data-invalid`** (`combobox-1x.json`)
+
+- 1.x set `data-invalid="true"` on the input and trigger as soon as the control was invalid, even untouched. 2.0 sets `data-invalid=""`, and only once the error shows.
+- Scenario: `[data-invalid="true"]` silently stops matching. `data-touched` and `data-dirty` also lost their `"true"`.
+- `field-1x.json` and `checkbox-1x.json` have such rows. The handoff knows the timing difference (`old-cbx-1`, `-20` and `-46` stay open), but users are not told.
+
+**3. MEDIUM: `[old-cbx-45]` does not assert all of the 1.x test** (`hlm-combobox-invalid.spec.ts:56`)
+
+- The 1.x test (`combobox-form.spec.ts`) puts the combobox in an `hlmField` with `formControlName`. It expects `aria-invalid="true"` and `data-touched` on the input.
+- The port has no field and never checks `data-touched`, yet the trace counts as done.
+- Fix: add the field and the assertion, or reopen the trace.
+
+**4. LOW: `attr-data-hidden` has an unreliable last sentence and an overbroad note**
+
+- `[hidden] { display: none }` has the same specificity as `.item { display: flex }`, so source order decides. A global rule loses to a component-scoped `.item[_ngcontent-x]`, and filtered items stay visible.
+- Suggest `.item[hidden] { display: none }`. The first sentence of the step, replacing an existing `[data-hidden]` rule, works.
+- The row says `lib: both`, but the note is not true with Tailwind 4 preflight, which hides `[hidden]` with `!important`.
+
+**5. LOW: steps incomplete when followed alone**
+
+- `sym-item-token`: 1.x `item.id()` was public. In 2.0 the input is `idInput` and `_id` is protected, so `item.id()` no longer compiles. The step does not mention it.
+- `sym-filters`: it gives code only for "starts with". "Ends with" and "contains, ignoring punctuation" are left to the reader.
+- `sym-base`: in multiple mode, 1.x `select()` cleared the search and closed only when there was search text and `closeOnSelect` was on. The step covers only the array.
+
+**6. LOW: helm marks draw nothing, or twice, depending on composition**
+
+- `hlmComboboxInput` adds only `w-auto`, and `spartan-combobox-trigger` has no invalid rule. The single combobox in the story, with no input group or button class, shows no error border.
+- An `hlmComboboxTrigger` with `hlmInputGroupButton` inside an `hlmInputGroup` matches both the group rule and the `spartan-button` rule, so both get a red border and ring. The 1.x inner button had no mark.
+- Please check in a browser.
+
+**Note: disabled parts differ between siblings.** The combobox drops `aria-invalid` when disabled, as Base UI does. `BrnSelectTrigger` and `BrnAutocompleteInput` do not. With `forceInvalid`, a disabled select announces the error and a disabled combobox does not. The combobox is right; record the difference.
+
+## Checked and right
+
+- **Input and trigger:** they match `getValidationProps`. An input in the popup gets no automatic mark, a consumer's `aria-invalid` wins, and the disabled part, root and field are all considered. Read-only does not suppress the mark, as in Base UI.
+- **`forceInvalid`:** the root input goes through the form-control binding, as in select-next, and reaches a `brnField`.
+- **Theme:** the chips box matches five themes through its own mark. Luma matches through the marked input inside it, as in 1.x.
+- **Traces:** `old-cbx-2`, `3`, `4`, `21`–`24`, `30`, `31`, `47`, `48` and `49` assert what their 1.x tests assert.
+- **Rows:** `force-invalid`, `attr-data-state`, `list-id`, `brain-multiple`, `chip-value`, `brain-popover-trigger` and `sym-types` are true. The `note`, `step` and `from` texts match `migrating-to-2.data.ts`.
+
+## Checklist
+
+1. Stored state outside the model: none found; only inputs and `computed`.
+2. Re-derived modes: none found.
+3. Untrue events: none found; `control-invalid-changed` is sent when the input changes.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state or event.
+6. Coordination outside a model: none found.
+7. Ratchet: `tools/ratchet` untouched. The parity baseline rose 507→520 (more is better), matching the 13 new ids, one of them disputed in finding 3.
+
+## Not verified
+
+- Test, type-check, lint and ratchet results.
+- Rendered appearance (finding 6 comes from CSS rules).
+- Whether the tests fail without the change.
+- Host-binding order when `hlmInputGroupInput` and `hlmComboboxInput` share one element.
+
+## Answer (helper33)
+
+1: fixed, the input group has the states of the field. 2: rows `data-invalid-shown` and `data-attribute-presence`;
+`old-cbx-1`, `-20` and `-46` point at the first. 3: the port has a field and checks `data-touched`. 4 and 5: texts corrected.
+6: a trigger beside the input no longer has the theme mark, so it draws no second border. A single input
+without an input group has no error border in the theme; the 1.x helm input always brought its own group.
+The note on disabled parts is in the handoff.
+
+# Review of the net diff at 37d1e99b3 (fresh agent, unedited)
+
+explicit-state: pass
+
+**Overall: changes needed, in the migration rows only.** I found no code defect. I read the code and ran nothing.
+
+## Findings
+
+Rows are in `libs/cli/src/generators/healthcheck/migrations/combobox-1x.json`.
+
+**1. MEDIUM: the `helm-input` step (`:186`) loses the field box and the error border.**
+
+- 1.x `hlm-combobox-input` hosts `HlmInputGroup`, which draws the border and the error border. The step replaces it with a bare `<input hlmComboboxInput>` plus sibling buttons. No combobox row mentions a group.
+- The input's only class is `w-auto`, and `.spartan-combobox-trigger` has no invalid rule.
+- Scenario: a required single combobox is migrated by this row alone. After touch, the input has `data-matches-spartan-invalid`, but nothing draws an error.
+- The answer to the last review states this fact; the row does not. This row predates the branch.
+- Fix: tell the reader to wrap the parts in `hlmInputGroup`.
+
+**2. MEDIUM: `data-invalid-shown` (`:621`) is incomplete about `data-matches-spartan-invalid`.**
+
+- It says the attribute "stays on" the input, or on the trigger when the input is in the popup.
+- 1.x `BrnComboboxTrigger` always set it. A trigger beside the input now lacks it (`brn-combobox-trigger.ts:49`), and no row says so. A brain user's `[data-matches-spartan-invalid]` style on that trigger silently stops matching.
+- The chips box also carries it (`brn-combobox-chips.ts:17`), but the row omits that. `force-invalid` does say the chips are marked.
+
+**3. LOW: in a field, "once the error shows" hides a timing change.**
+
+- In a 2.0 field, errors show only after submit by default. 1.x showed them on touch.
+- The `[old-cbx-45]` port sets `validationMode="onBlur"` (`hlm-combobox-invalid.spec.ts:32`). The 1.x test used a default `hlmField`, so the port proves the 1.x timing only with that option.
+- `field-1x:error-timing` documents this, and other helm ports set the mode too. The trace can stay done.
+- Fix: link that row from `data-invalid-shown`, as `input-1x` links its field row.
+
+**4. LOW: no row for disabled controls.**
+
+- 1.x announced `aria-invalid="true"` with `forceInvalid` on a disabled combobox. 2.0 omits it (`brn-combobox-input.ts:139`, `brn-combobox-trigger.ts:81-83`) but keeps `data-invalid`.
+- So "together with aria-invalid" in `data-invalid-shown` is not always true. Only the handoff records the difference.
+
+**5. LOW: `data-attribute-presence` (`:630`) omits `data-disabled`.**
+
+- The 1.x trigger rendered `data-disabled="true"`; 2.0 renders it empty. `[data-disabled="true"]` stops matching, and no row says so.
+
+## Previous findings
+
+1. Input group states: closed. They match `BrnAutocompleteInputGroup` and are tested.
+2. `data-invalid` rows: added; gaps are findings 2 to 5.
+3. `[old-cbx-45]`: closed. It has a field and checks `data-touched`; see finding 3.
+4. `attr-data-hidden`: closed.
+5. Incomplete steps: closed.
+6. Double border: closed by reading the CSS. The unbordered single input remains as finding 1.
+
+## Checked and right
+
+- **Placements:**
+  - Input beside the trigger: all three attributes.
+  - Trigger beside it: `aria-invalid` and `data-invalid`.
+  - Input in the popup: none by default; its trigger has all three, also before the first open.
+- **Theme:** five themes match the chips box's own mark. Luma matches the marked input inside it. The input-group rule matches the input through its `data-slot`.
+- **Breaking traces** `old-cbx-1`, `-20`, `-46`: justified. All three 1.x tests expect raw `data-invalid` on an unshown error. The new brain test asserts its absence on an untouched, invalid input beside the trigger.
+- **Other invalid-state ids** (`2`–`4`, `21`–`24`, `30`, `31`, `47`–`49`): they assert what their 1.x tests assert.
+- **Docs page:** `from`, `to`, `note` and `step` match `migrating-to-2.data.ts`.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found; `control-invalid-changed` follows the `forceInvalid` input.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state or event.
+6. Coordination outside a model: none found.
+7. Ratchet: `tools/ratchet` untouched. Parity `done` rose 507→523, where higher is better. `specs.json` now also counts helm and e2e tests, as select does.
+
+## Not verified
+
+- Tests, types, lint, ratchet and parity results, and whether the tests fail without the change.
+- Rendered appearance.
+- `hlmInputGroupInput` and `hlmComboboxInput` on one element. The former hosts 1.x `BrnInput`, which also binds `id`, `aria-invalid`, `data-invalid` and `data-matches-spartan-invalid`, with 1.x rules. Which binding wins needs a browser test before finding 1's fix recommends that pairing.
+- Base UI's source; I relied on the repo's descriptions.
+
+## Answer (helper33)
+
+1: the row names `hlmInputGroup`; a helm input group for the combobox is queued. 2: row `spartan-invalid-trigger`. 3 and 4:
+in `data-invalid-shown`. 5: in `data-attribute-presence`.
+
+# Review of 242d0e3f2 and b177220a0 (fresh agent, unedited)
+
+explicit-state: pass (no library code in either commit)
+
+- **242d0e3f2: changes needed**, in three row texts.
+- **b177220a0: pass.**
+
+Rows are in `libs/cli/src/generators/healthcheck/migrations/combobox-1x.json`. I only read files at b177220a0; nothing was run or rendered.
+
+## Findings
+
+**1. MEDIUM: the `helm-input` step (`:193`) loses the popup's anchor and width.**
+
+- 1.x `hlm-combobox-input` hosted `BrnComboboxAnchor` together with `HlmInputGroup`, so the popup took the box's width.
+- `hlmInputGroup` registers no anchor, so `positioningAnchor()` falls back to the input (`brn-combobox.ts:283`).
+- Scenario: following the row alone, the popup (`w-(--anchor-width)`) aligns to the input, not the bordered box around input and buttons.
+- Fix: `<div hlmInputGroup brnComboboxInputGroup>`. The latter is exported by brain, registers the anchor and opens on a press in its free area.
+
+**2. MEDIUM: the `focus-within:ring-3` example in the same step does not restore the 1.x ring.**
+
+- It sets a width but no colour. Tailwind 4.3.5 defaults to `currentcolor`, so a valid focused field gets a solid text-coloured ring. 1.x used `border-ring` and `ring-ring/50` (`/30` in mira and luma); lyra's ring is 1px, mira's 2px.
+- `hlmComboboxInput` only adds `w-auto`. It lacks the `outline-none` that 1.x got from `HlmInput`, so the browser outline can show inside the ring.
+- Fix: `focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50`, plus `outline-none` on the input.
+
+**3. LOW: `data-invalid-shown` (`:627`) is too narrow about timing.**
+
+- It says a field shows errors after submit "unless the field has another `validationMode`". The form's mode, `showErrors` and `provideBrnFieldConfig` also change this (`brn-field-trigger.ts:10`, `brn-field-config.ts`).
+- Scenario: the `field-1x:error-timing` migration provides `validationMode: 'onBlur'` app-wide. The sentence is then wrong for that app.
+- Fix: name the config and link that row.
+
+**4. LOW: the `spartan-invalid-trigger` note (`:645`) overstates the theme.**
+
+- "The theme draws an error border on each element with it" is false for a bare `hlmComboboxInput` and for a trigger without button styles. The rules sit on classes such as `.spartan-button`, `.spartan-input-group` and `.spartan-combobox-chips`.
+- Scenario: a reader expects an error border on an input without a group.
+- Fix: "Button styles draw an error border on it, so…". The step itself works.
+
+## Checked and right
+
+- **`helm-input`:** the group draws the border, and its error rule matches the input in all six themes.
+- **`data-attribute-presence`:** matches both versions, including the trigger's 1.x `data-disabled="true"`.
+- **`aria-invalid` when disabled:** as the row says.
+- **`spartan-invalid-trigger`:** `from` and `to` are true.
+- **Docs data:** the four rows' texts equal the JSON.
+- **Snapshot:** 30 added lines, none removed: six entries, each matching a real input.
+  - `forceInvalid`: `BrnCombobox`, `HlmCombobox`.
+  - `aria-invalid`: `BrnComboboxInput`, `BrnComboboxTrigger`, `HlmComboboxInput`, `HlmComboboxTrigger`.
+
+## Not verified
+
+- Rendered appearance, including findings 1 and 2.
+- That the generators reproduce the docs data and snapshot, including entry order.
+- "Without a field it shows on touch, as before" beyond the reactive-forms spec.
+- The handoff's quoted review against its original.
+
+## Answer (helper33)
+
+All four texts corrected as proposed.

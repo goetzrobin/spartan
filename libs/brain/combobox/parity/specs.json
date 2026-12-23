@@ -1,1 +1,1 @@
-["libs/brain/combobox-next/src"]
+["libs/brain/combobox-next/src", "libs/helm/combobox-next/src", "apps/ui-e2e/src/combobox-next"]
