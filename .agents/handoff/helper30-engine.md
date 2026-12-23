@@ -452,3 +452,56 @@ the same frame.
    many rounds normal use needs, propose the number and the error text.
 4. Renames, on top of `ownerRenamed(newId)` of helper32. Every known limit is a test there, in
    `brn-popover-owner-rename-limits.spec.ts` and `brn-popover-rename.spec.ts`.
+
+## Design: the order of commands in `BrnPopover.send` (item 37, no code yet)
+
+### What is wrong
+
+`send` stores the new state, then runs the commands of the step. A command can send again: `mount-view` renders the
+content, and the content may close its popover in ngOnInit. The inner `send` runs its commands in the middle of the
+outer list. `leave-tree`, `unlock-scroll` and `hide-backdrop` run first, then the outer list goes on with `enter-tree`,
+`lock-scroll` and `show-backdrop`. The popover is closed, but its backdrop, scroll lock and place in the tree remain.
+
+### What Base UI does (v1.10.0, packages/react/src)
+
+- The request is decided and stored at once: `utils/popups/store.ts:443-513`. `onOpenChange` is asked at 482, the new
+  state is stored at 499. The effects of a state (scroll lock, inert, focus, listeners) run after React has rendered it.
+- The opening focus is dropped if the popup has closed: `utils/popups/focus/FloatingFocusManager.tsx:754-758`.
+- Tests: `popover/root/PopoverRoot.test.tsx:48,94,126`, `menu/root/MenuRoot.test.tsx:52,82`,
+  `select/root/SelectRoot.test.tsx:43,80`, `combobox/root/ComboboxRoot.test.tsx:165,202` and
+  `dialog/root/DialogRoot.detached-triggers.test.tsx:455` (closed by a child, the closest one).
+- No upstream test changes the popup from inside `onOpenChange`.
+
+### Proposal
+
+1. `send` decides and stores at once, as today, and returns the same answer as today. Only the work waits: the
+   commands, `openChange`, the animation watch and the bubbles of one `send` are one list. A list that arrives while
+   another one runs waits for the end of that one.
+2. The queue is `brnProgram`: an event is a list of work, a command is one piece of it. So the rule for a throw is the
+   one of `brnProgram`, not a second one.
+3. One queue for the page, not one per popover: with one per popover, a popover that the content of another opens in
+   ngOnInit still enters the tree before the one around it (the fifth test of helper35).
+4. `ngOnDestroy` puts its clean-up in the same queue, so that nothing runs after it.
+5. `cancel-focus-frame` also stops a focus that waits for a render. Own commit: the fault is there without the queue.
+
+Red test of point 5, red in both modes on f270a9a54: `.agents/handoff/helper30-open-close-focus.spec.ts.txt`.
+Measurements and the list of callers follow once the suites have run on the prototype.
+
+## Design: the final focus after a close on the press (ahead of the queue, no code yet)
+
+Red test: `.agents/handoff/helper30-press-focus.spec.ts.txt`. Copy it to `libs/brain/popover-next/src/lib/`.
+
+Measured in Chromium on main 23c26bca3, `outsidePress="sloppy"`, real mouse press on plain text, zone.js:
+`pointerdown`, `focusin` trigger, `mousedown`, `focusout` trigger, body. Left, right and a touch tap fail (a tap
+closes on `mousedown`). Zoneless and a pressed button are right. `outsidePress="intentional"` is right with the left
+button; the right button does not close there.
+
+- Base UI returns the focus when the popup unmounts (`FloatingFocusManager.tsx`, the effect cleanup), at least one
+  frame after the close (`internals/useAnimationsFinished.ts:173,194`).
+- `outside-press` says when it closes: `moment: 'pressing' | 'released'`. The tree knows it.
+- For `pressing` the final focus waits for a frame: `when: 'next-frame'`, run by `BrnTimeExecutor`, as
+  `next-frame-if-dropped` is today. For the rule `lost`: the same wait, then its own condition.
+- `focus-final` (custom `finalFocus`) gets `when` too.
+- A newer focus command drops a waiting one, so a popup that opens within that frame keeps its focus.
+- Tried and refuted: to focus on the observed `mousedown`. Its listeners run before the browser moves the focus.
+- Prototype: 16 of 16 for the frame and the zoneless runs, 6 zone.js runs red without it or with `mousedown`.
