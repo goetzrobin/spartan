@@ -1,8 +1,8 @@
 import { BrnTabsImports, BrnTabsList } from '@spartan-ng/brain/tabs-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmCardImports } from '@spartan-ng/helm/card';
-import { HlmInput } from '@spartan-ng/helm/input';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmInput } from '@spartan-ng/helm/input-next';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
 import { argsToTemplate, defineStories, type Story } from '../src/story';
 

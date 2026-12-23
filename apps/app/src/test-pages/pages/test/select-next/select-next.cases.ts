@@ -3,8 +3,8 @@
 // Components and helpers the test pages in this folder share.
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmButton } from '@spartan-ng/helm/button-next';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { HlmSelectImports } from '@spartan-ng/helm/select-next';
 
 export const FRUITS = {

@@ -11,10 +11,10 @@ import {
 	lucideSettings,
 } from '@ng-icons/lucide';
 import { createBrnTooltipHandle } from '@spartan-ng/brain/tooltip-next';
-import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmAvatarImports } from '@spartan-ng/helm/avatar-next';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu-next';
-import { HlmSeparator } from '@spartan-ng/helm/separator';
+import { HlmSeparator } from '@spartan-ng/helm/separator-next';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip-next';
 import { ExplorerStore } from './explorer-store';
 

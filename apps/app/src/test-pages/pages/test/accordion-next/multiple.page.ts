@@ -3,8 +3,8 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { HlmAccordionImports } from '@spartan-ng/helm/accordion-next';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmInput } from '@spartan-ng/helm/input';
+import { HlmButtonImports } from '@spartan-ng/helm/button-next';
+import { HlmInput } from '@spartan-ng/helm/input-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {

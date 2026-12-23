@@ -3,7 +3,7 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { BrnToastPortal, BrnToastProvider } from '@spartan-ng/brain/toast-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmToastImports } from '@spartan-ng/helm/toast-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 

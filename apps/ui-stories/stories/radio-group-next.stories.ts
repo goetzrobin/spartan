@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
 import type { BrnRadioGroup } from '@spartan-ng/brain/radio-group-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmFieldImports } from '@spartan-ng/helm/field-next';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { HlmRadioGroup, HlmRadioGroupImports } from '@spartan-ng/helm/radio-group-next';
 import { HlmCode, HlmSmall } from '@spartan-ng/helm/typography';
 import { defineStories, type Story } from '../src/story';

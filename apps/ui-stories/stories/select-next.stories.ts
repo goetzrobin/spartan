@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { BrnSelect } from '@spartan-ng/brain/select-next';
-import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmButton } from '@spartan-ng/helm/button-next';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { HlmSelect, HlmSelectImports } from '@spartan-ng/helm/select-next';
 import { defineStories, type Story } from '../src/story';
 

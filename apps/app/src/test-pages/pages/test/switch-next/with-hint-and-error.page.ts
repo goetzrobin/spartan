@@ -3,7 +3,7 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import {

@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLaptop, lucideMaximize, lucideSmartphone, lucideTablet, lucideTrash2 } from '@ng-icons/lucide';
-import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmInput } from '@spartan-ng/helm/input';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmButton } from '@spartan-ng/helm/button-next';
+import { HlmInput } from '@spartan-ng/helm/input-next';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
-import { HlmSwitchImports } from '@spartan-ng/helm/switch';
-import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch-next';
+import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group-next';
 import { ExplorerEventLog } from './explorer-event-log';
 import type { ExplorerArg } from './explorer-manifest';
 import type { ExplorerLogScope, ExplorerPreviewTheme, ExplorerViewport } from './explorer-state';
@@ -52,16 +52,15 @@ const SCOPES: readonly ExplorerLogScope[] = ['changes', 'all'];
 					<hlm-sidebar-group class="gap-3 border-b">
 						<div hlmSidebarGroupLabel>Controls</div>
 						<div class="flex flex-col gap-1.5 px-2">
-							<span hlmLabel class="text-muted-foreground text-xs">Viewport</span>
+							<span hlmLabel [nativeLabel]="false" class="text-muted-foreground text-xs">Viewport</span>
 							<hlm-toggle-group
-								type="single"
 								variant="outline"
 								size="sm"
 								class="w-full"
 								aria-label="Viewport"
 								data-explorer="viewport"
 								[nullable]="false"
-								[value]="_store.state().viewport"
+								[value]="[_store.state().viewport]"
 								(valueChange)="_viewport($event)"
 							>
 								<button hlmToggleGroupItem class="flex-1" value="mobile" aria-label="Mobile, 375px">
@@ -79,16 +78,15 @@ const SCOPES: readonly ExplorerLogScope[] = ['changes', 'all'];
 							</hlm-toggle-group>
 						</div>
 						<div class="flex flex-col gap-1.5 px-2">
-							<span hlmLabel class="text-muted-foreground text-xs">Theme</span>
+							<span hlmLabel [nativeLabel]="false" class="text-muted-foreground text-xs">Theme</span>
 							<hlm-toggle-group
-								type="single"
 								variant="outline"
 								size="sm"
 								class="w-full"
 								aria-label="Preview theme"
 								data-explorer="theme"
 								[nullable]="false"
-								[value]="_store.state().previewTheme"
+								[value]="[_store.state().previewTheme]"
 								(valueChange)="_theme($event)"
 							>
 								<button hlmToggleGroupItem class="flex-1" value="app">Auto</button>
@@ -139,11 +137,10 @@ const SCOPES: readonly ExplorerLogScope[] = ['changes', 'all'];
 						<span>Event log</span>
 						<span class="flex items-center gap-1">
 							<hlm-toggle-group
-								type="single"
 								size="sm"
 								aria-label="Log scope"
 								[nullable]="false"
-								[value]="_store.state().logScope"
+								[value]="[_store.state().logScope]"
 								(valueChange)="_scope($event)"
 							>
 								<button hlmToggleGroupItem class="h-6 px-2 text-[11px]" value="changes">Open/close</button>
@@ -186,18 +183,18 @@ export class ExplorerInspector {
 		this._store.setArg(key, value === '' ? null : value);
 	}
 
-	protected _viewport(value: unknown): void {
-		const viewport = VIEWPORTS.find((candidate) => candidate === value);
+	protected _viewport(value: readonly unknown[]): void {
+		const viewport = VIEWPORTS.find((candidate) => candidate === value[0]);
 		if (viewport !== undefined) this._store.dispatch({ type: 'viewport-selected', viewport });
 	}
 
-	protected _theme(value: unknown): void {
-		const theme = THEMES.find((candidate) => candidate === value);
+	protected _theme(value: readonly unknown[]): void {
+		const theme = THEMES.find((candidate) => candidate === value[0]);
 		if (theme !== undefined) this._store.dispatch({ type: 'preview-theme-selected', theme });
 	}
 
-	protected _scope(value: unknown): void {
-		const scope = SCOPES.find((candidate) => candidate === value);
+	protected _scope(value: readonly unknown[]): void {
+		const scope = SCOPES.find((candidate) => candidate === value[0]);
 		if (scope !== undefined) this._store.dispatch({ type: 'log-scope-selected', scope });
 	}
 }

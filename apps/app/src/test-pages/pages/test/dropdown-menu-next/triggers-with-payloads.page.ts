@@ -3,7 +3,7 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { createBrnMenuHandle } from '@spartan-ng/brain/menu-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog-next';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';

@@ -4,7 +4,7 @@
 import { Component } from '@angular/core';
 import type { BrnSide } from '@spartan-ng/brain/popover-next';
 import { createBrnSheetHandle } from '@spartan-ng/brain/sheet-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet-next';
 
 @Component({

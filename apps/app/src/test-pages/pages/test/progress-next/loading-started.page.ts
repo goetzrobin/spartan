@@ -2,7 +2,7 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { HlmMeterImports, HlmProgressImports } from '@spartan-ng/helm/progress-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
@@ -16,7 +16,7 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, HlmProgressImports, HlmMeterImports, HlmLabel],
 	template: `
 		<spartan-test-shell>
-			<h2 hlmLabel id="loading">Loading (started)</h2>
+			<h2 hlmLabel [nativeLabel]="false" id="loading">Loading (started)</h2>
 			<hlm-progress class="mt-2 mb-8 w-80" aria-labelledby="loading" [value]="30">
 				<hlm-progress-track><hlm-progress-indicator /></hlm-progress-track>
 			</hlm-progress>
