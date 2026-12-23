@@ -81,28 +81,31 @@ export class MessageScrollerOpeningPositionScroller {
 		class: 'relative flex w-full max-w-sm flex-col gap-4',
 	},
 	template: `
-		<hlm-card class="mx-auto h-[35rem] w-full max-w-sm gap-0">
-			<hlm-card-header class="gap-1 border-b">
-				<h3 hlmCardTitle>Opening Position</h3>
-				<p hlmCardDescription>Choose where a saved transcript opens.</p>
-			</hlm-card-header>
+		<hlm-tabs [tab]="_position()" class="w-full" (tabActivated)="onPositionChange($event)">
+			<hlm-card class="mx-auto h-[35rem] w-full max-w-sm gap-0">
+				<hlm-card-header class="gap-1 border-b">
+					<h3 hlmCardTitle>Opening Position</h3>
+					<p hlmCardDescription>Choose where a saved transcript opens.</p>
+				</hlm-card-header>
 
-			<div hlmCardContent class="min-h-0 flex-1 overflow-hidden p-0">
-				<div hlmMessageScrollerProvider>
-					<spartan-message-scroller-opening-position-scroller [position]="_position()" [positionKey]="_positionKey()" />
+				<div hlmCardContent [hlmTabsContent]="_position()" class="min-h-0 flex-1 overflow-hidden p-0">
+					<div hlmMessageScrollerProvider>
+						<spartan-message-scroller-opening-position-scroller
+							[position]="_position()"
+							[positionKey]="_positionKey()"
+						/>
+					</div>
 				</div>
-			</div>
 
-			<hlm-card-footer class="flex items-center justify-center border-t">
-				<hlm-tabs [tab]="_position()" class="w-full" (tabActivated)="onPositionChange($event)">
+				<hlm-card-footer class="flex items-center justify-center border-t">
 					<hlm-tabs-list class="w-full">
 						<button hlmTabsTrigger="start">start</button>
 						<button hlmTabsTrigger="end">end</button>
 						<button hlmTabsTrigger="last-anchor">last-anchor</button>
 					</hlm-tabs-list>
-				</hlm-tabs>
-			</hlm-card-footer>
-		</hlm-card>
+				</hlm-card-footer>
+			</hlm-card>
+		</hlm-tabs>
 
 		<div class="text-muted-foreground mx-auto max-w-sm px-0.5 text-center text-xs">
 			Toggle the defaultScrollPosition to see where the transcript starts when you open the thread

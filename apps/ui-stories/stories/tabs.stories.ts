@@ -271,6 +271,8 @@ export const Disabled: Story<BrnTabs & { disabled: boolean }> = {
 					<button [disabled]="isDisabled" hlmTabsTrigger="account">Account</button>
 					<button [disabled]="isDisabled" hlmTabsTrigger="password">Password</button>
 				</hlm-tabs-list>
+				<div hlmTabsContent="account">Make changes to your account here.</div>
+				<div hlmTabsContent="password">Change your password here.</div>
 			</hlm-tabs>
 
 			<div class="mt-6 flex justify-center">

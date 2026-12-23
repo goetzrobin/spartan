@@ -20,6 +20,8 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 					Code
 				</button>
 			</hlm-tabs-list>
+			<div hlmTabsContent="preview">The component as it looks in the app.</div>
+			<div hlmTabsContent="code">The code of the component.</div>
 		</hlm-tabs>
 	`,
 })

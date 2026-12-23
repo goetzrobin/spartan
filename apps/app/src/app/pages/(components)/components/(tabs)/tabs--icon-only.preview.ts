@@ -11,16 +11,19 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 	template: `
 		<hlm-tabs tab="home">
 			<hlm-tabs-list>
-				<button hlmTabsTrigger="home">
+				<button hlmTabsTrigger="home" aria-label="Home">
 					<ng-icon name="lucideHome" />
 				</button>
-				<button hlmTabsTrigger="search">
+				<button hlmTabsTrigger="search" aria-label="Search">
 					<ng-icon name="lucideSearch" />
 				</button>
-				<button hlmTabsTrigger="settings">
+				<button hlmTabsTrigger="settings" aria-label="Settings">
 					<ng-icon name="lucideSettings" />
 				</button>
 			</hlm-tabs-list>
+			<div hlmTabsContent="home">Your latest activity.</div>
+			<div hlmTabsContent="search">Search your projects.</div>
+			<div hlmTabsContent="settings">Your account and preferences.</div>
 		</hlm-tabs>
 	`,
 })

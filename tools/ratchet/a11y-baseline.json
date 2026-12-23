@@ -467,7 +467,7 @@
 	"table--default": 0,
 	"tabs--brn-only": 0,
 	"tabs--default": 0,
-	"tabs--disabled": 1,
+	"tabs--disabled": 0,
 	"tabs--lazy-loading": 0,
 	"tabs--paginated": 0,
 	"tabs--vertical": 0,

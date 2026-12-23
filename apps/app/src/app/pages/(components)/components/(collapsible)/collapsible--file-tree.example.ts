@@ -95,23 +95,24 @@ export class FileTreeNode {
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { class: 'mx-auto w-full max-w-xs' },
 	template: `
-		<hlm-card size="sm">
-			<hlm-card-header>
-				<hlm-tabs tab="explorer">
+		<hlm-tabs tab="explorer">
+			<hlm-card size="sm">
+				<hlm-card-header>
 					<hlm-tabs-list class="w-full">
 						<button hlmTabsTrigger="explorer">Explorer</button>
 						<button hlmTabsTrigger="outline">Outline</button>
 					</hlm-tabs-list>
-				</hlm-tabs>
-			</hlm-card-header>
-			<div hlmCardContent>
-				<div class="flex flex-col gap-1">
-					@for (item of fileTree; track item.name) {
-						<spartan-file-tree-node [item]="item" />
-					}
+				</hlm-card-header>
+				<div hlmCardContent>
+					<div hlmTabsContent="explorer" class="flex flex-col gap-1">
+						@for (item of fileTree; track item.name) {
+							<spartan-file-tree-node [item]="item" />
+						}
+					</div>
+					<div hlmTabsContent="outline">No symbols in this file.</div>
 				</div>
-			</div>
-		</hlm-card>
+			</hlm-card>
+		</hlm-tabs>
 	`,
 })
 export class CollapsibleFileTree {

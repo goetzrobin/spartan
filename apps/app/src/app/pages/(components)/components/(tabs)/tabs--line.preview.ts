@@ -11,6 +11,8 @@ import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 				<button hlmTabsTrigger="home">Home</button>
 				<button hlmTabsTrigger="settings">Settings</button>
 			</hlm-tabs-list>
+			<div hlmTabsContent="home">Your latest activity.</div>
+			<div hlmTabsContent="settings">Your account and preferences.</div>
 		</hlm-tabs>
 	`,
 })
