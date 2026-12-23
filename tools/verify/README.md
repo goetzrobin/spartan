@@ -23,6 +23,9 @@ The docs dev server is started for you, or reused if `TEST_PAGES=1 pnpm nx serve
 `node tools/verify/proof.mjs --results <run.json> --baseline <base.json>` puts each test next to
 the same test run on the base commit and says what changed.
 
+The tables give accessibility violations per change detection mode: "28 in each mode, on 24 pages" is 28 violations that both
+the zone.js and the zoneless run found, not 56.
+
 ## Frame sheets: read a recording frame by frame
 
 A final screenshot shows where a test ended, and a video has to be watched. A frame sheet is the
