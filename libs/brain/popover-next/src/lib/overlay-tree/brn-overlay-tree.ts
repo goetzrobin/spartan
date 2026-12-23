@@ -136,13 +136,9 @@ export class BrnOverlayTree {
 
 	private readonly _onFocusIn = (event: FocusEvent) => {
 		const path = brnPathElements(event);
-		if (this._handledInRoot(event) || path.length === 0) {
-			return;
-		}
+		if (this._handledInRoot(event) || path.length === 0) return;
 		this._hold(path);
-		if (this._pressOnClickTrigger()) {
-			return;
-		}
+		if (this._pressOnClickTrigger()) return;
 		const leaving = brnFocusLeft(this._overlays(), path, event.relatedTarget);
 		for (const overlay of leaving.reverse()) overlay.onFocusOut(event);
 	};
