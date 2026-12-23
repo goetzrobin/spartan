@@ -63,7 +63,8 @@ export function nextBrnDrawerKeyboardInactive<N>(
 		case 'frame-elapsed':
 		case 'realign-elapsed':
 		case 'page-measured':
-		case 'alignment-measured':
+		case 'viewport-measured':
+		case 'scroller-measured':
 		case 'scroll-measured':
 		case 'touch-started':
 		case 'touch-moved':
@@ -132,7 +133,8 @@ export function nextBrnDrawerKeyboardStarting<N>(
 		case 'frame-elapsed':
 		case 'realign-elapsed':
 		case 'page-measured':
-		case 'alignment-measured':
+		case 'viewport-measured':
+		case 'scroller-measured':
 		case 'scroll-measured':
 		case 'touch-started':
 		case 'touch-moved':
