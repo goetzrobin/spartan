@@ -46,7 +46,7 @@ export class BrnCollapsiblePresence implements BrnCollapsiblePresenceRef, OnChan
 
 	public mount(): void {
 		if (this._destroyRef.destroyed) return;
-		this._viewContainer.createEmbeddedView(this._template);
+		this._viewContainer.createEmbeddedView(this._template).detectChanges();
 		this._changes.markForCheck();
 	}
 
