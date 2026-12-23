@@ -1,5 +1,6 @@
 import type { BrnDecision } from '@spartan-ng/brain/core';
 import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
+import type { BrnFormControlStart } from './brn-form-control-start';
 
 export type BrnFormControlDecision = BrnDecision;
 export type BrnFormControlChangeReason =
@@ -164,6 +165,7 @@ export interface BrnFormControlContext<Value> extends BrnFormControlEquality<Val
 	readonly touchesOnChange: boolean;
 	readonly equalProposal: BrnEqualProposal;
 	readonly governance: BrnFormControlGovernance<Value>;
+	readonly start: BrnFormControlStart<Value>;
 }
 
 export type BrnFormControlEvent<Value, Cause, Change, Touch> =
@@ -175,6 +177,7 @@ export type BrnFormControlEvent<Value, Cause, Change, Touch> =
 	| { readonly type: 'readonly-input-changed'; readonly readonly: boolean }
 	| { readonly type: 'id-input-changed' }
 	| { readonly type: 'initialised' }
+	| { readonly type: 'start-changed' }
 	| { readonly type: 'rendered' }
 	| {
 			readonly type: 'label-resolved';
@@ -217,14 +220,10 @@ export type BrnFormControlOutsideEvent<Value, Cause, Change, Touch> = Extract<
 			| 'program-value-set'
 			| 'focus-lost'
 			| 'governor-disabled-changed'
+			| 'start-changed'
 			| 'popup-opened'
 			| 'popup-closed';
 	}
->;
-
-export type BrnFormControlPopupEvent = Extract<
-	BrnFormControlEvent<never, never, never, never>,
-	{ readonly type: 'popup-opened' | 'popup-closed' }
 >;
 
 export type BrnFormControlCommand<Value, Cause, Change, Touch> =

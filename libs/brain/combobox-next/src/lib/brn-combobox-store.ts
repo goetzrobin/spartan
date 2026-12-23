@@ -246,7 +246,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	}
 
 	public modeChanged(): void {
-		const value = untracked(this.control.value);
+		const value = this.control.startChanged();
 		this.send({ type: 'mode-changed', value: brnSelectedValueOf(value, untracked(this._options.multiple)) });
 	}
 
