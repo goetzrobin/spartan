@@ -213,6 +213,16 @@
 			"to": "nullable set to null means not set, so it takes the value of provideBrnToggleGroupConfig, or true without a config",
 			"by": "notice",
 			"note": "A binding such as options()?.nullable gives null while options() is null. Bind false to turn it off."
+		},
+		{
+			"id": "item-type-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "type = input<'button' | 'submit' | 'reset'>('button') on the item",
+			"to": null,
+			"by": "agent",
+			"note": "Removed as an input, so that a type the app writes wins, as in Base UI. type, [type] and [attr.type] in a template keep working on the button, and [type] is no longer checked against button, submit and reset.",
+			"step": "Take type out of the inputs of a hostDirectives entry and out of an inputBinding, and write the attribute on the button."
 		}
 	]
 }

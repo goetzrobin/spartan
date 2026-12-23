@@ -123,6 +123,16 @@
 			"note": "As Collapsible.Panel in Base UI. Helm keeps its Content names, and the generated ids and the CSS variables keep theirs.",
 			"step": "Rename brnCollapsibleContent to brnCollapsiblePanel in templates and classes.",
 			"example": "brain-parts"
+		},
+		{
+			"id": "trigger-type-input",
+			"kind": "input",
+			"lib": "both",
+			"from": "type = input<'button' | 'submit' | 'reset'>('button') on the trigger",
+			"to": null,
+			"by": "agent",
+			"note": "Removed as an input, so that a type the app writes wins, as in Base UI. type, [type] and [attr.type] in a template keep working on the button, and [type] is no longer checked against button, submit and reset.",
+			"step": "Take type out of the inputs of a hostDirectives entry and out of an inputBinding, and write the attribute on the button."
 		}
 	]
 }

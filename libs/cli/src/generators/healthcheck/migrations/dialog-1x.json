@@ -233,6 +233,16 @@
 			"by": "agent",
 			"note": "As Base UI. A close button in a form no longer submits it, which is most likely what was wanted.",
 			"step": "Add type=\"submit\" to a close button that should also submit the form around it."
+		},
+		{
+			"id": "alert-action-type-input",
+			"kind": "input",
+			"lib": "helm",
+			"from": "type = input<'button' | 'submit' | 'reset'>('button') on hlmAlertDialogAction and hlmAlertDialogCancel",
+			"to": null,
+			"by": "agent",
+			"note": "Removed as an input, so that a type the app writes wins, as in Base UI. type, [type] and [attr.type] in a template keep working on the button, and [type] is no longer checked against button, submit and reset.",
+			"step": "Take type out of the inputs of a hostDirectives entry and out of an inputBinding, and write the attribute on the button."
 		}
 	]
 }
