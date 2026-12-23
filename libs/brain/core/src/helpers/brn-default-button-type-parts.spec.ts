@@ -60,7 +60,9 @@ const PLACES = new Map<string, Place>(
 		},
 		BrnAlertDialogClose: { around: popup('AlertDialog') },
 		BrnAlertDialogTrigger: { around: root('AlertDialog') },
+		BrnAutocompleteClear: { around: root('Autocomplete') },
 		BrnAutocompleteItem: { around: listItem('Autocomplete'), attributes: 'value="a"' },
+		BrnAutocompleteTrigger: { around: root('Autocomplete') },
 		BrnButton: { around: (part) => `<form>${part}</form>` },
 		BrnCalendarDay: {
 			around: (part) =>
