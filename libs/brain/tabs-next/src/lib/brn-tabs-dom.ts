@@ -199,10 +199,6 @@ export function brnWatchTabsPointerEnd(document: Document, destroyRef: DestroyRe
 	document.addEventListener('mouseup', end, { signal: controller.signal });
 }
 
-export function brnTabsNativeButton(element: HTMLElement): boolean {
-	return element instanceof HTMLButtonElement;
-}
-
 export type BrnTabsNativeClickKeys = 'enter-and-space' | 'enter' | 'none';
 
 const INPUT_BUTTON_TYPES: readonly string[] = ['button', 'submit', 'reset', 'image'];
