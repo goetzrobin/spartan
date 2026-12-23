@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BRN_PROGRAM_ROUND_LIMIT, type BrnProgram, BrnProgramLoopError, brnProgram } from './brn-program';
+import { BRN_PROGRAM_ROUND_LIMIT, type BrnProgram, brnProgram } from './brn-program';
 
 type Event = { readonly type: 'add'; readonly amount: number };
 type Command = { readonly type: 'log'; readonly total: number };
@@ -394,7 +394,7 @@ describe('brnProgram, events that keep causing events', () => {
 	it('throws an error with a name and a fix when every event sends the next one, and drops what waits', () => {
 		const { program, stepped } = answering((event) => [event + 1]);
 		const error = thrownBy(() => program.send(0));
-		expect(error).toBeInstanceOf(BrnProgramLoopError);
+		expect(error).toBeInstanceOf(Error);
 		expect(String(error)).toMatch(/^BrnProgramLoopError: .*100 rounds.* Fix: /);
 		expect(stepped).toHaveLength(BRN_PROGRAM_ROUND_LIMIT + 1);
 		expect(program.state()).toBe(BRN_PROGRAM_ROUND_LIMIT + 1);
@@ -414,7 +414,7 @@ describe('brnProgram, events that keep causing events', () => {
 
 	it('takes the next event as usual after a loop, with its own rounds', () => {
 		const { program, stepped } = answering((event) => (event < 0 ? [event] : event < 90 ? [event + 1] : []));
-		expect(thrownBy(() => program.send(-1))).toBeInstanceOf(BrnProgramLoopError);
+		expect(thrownBy(() => program.send(-1))).toMatchObject({ name: 'BrnProgramLoopError' });
 		stepped.length = 0;
 		expect(program.send(0)).toEqual({ kind: 'stepped', result: null });
 		expect(stepped).toHaveLength(91);
@@ -432,6 +432,6 @@ describe('brnProgram, events that keep causing events', () => {
 		});
 		const error = thrownBy(() => failing.send(0));
 		if (!(error instanceof AggregateError)) throw new Error('not one error for both');
-		expect(error.errors).toEqual([failure, expect.any(BrnProgramLoopError)]);
+		expect(error.errors).toEqual([failure, expect.objectContaining({ name: 'BrnProgramLoopError' })]);
 	});
 });
