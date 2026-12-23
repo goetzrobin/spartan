@@ -1155,11 +1155,11 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 
 ### IME dismissal
 
-1. `sel-424` **dismisses after a composition is dropped without compositionend** (browser; gap)
-   Reading: the CDK overlay closes on any Escape keydown; nothing checks for a composition.
+1. `sel-424` **dismisses after a composition is dropped without compositionend** (browser; covered)
+   rewrite brn-select-dismiss-press.spec.ts: "dismisses after a composition is dropped without compositionend". Fails when an open composition stops Escape.
    Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition, which SelectRoot.test.tsx calls.
-2. `sel-425` **preserves the popup for an IME Escape identified by $name** (browser; gap)
-   Reading: the CDK overlay closes on any Escape keydown; nothing checks for a composition.
+2. `sel-425` **preserves the popup for an IME Escape identified by $name** (browser; covered)
+   rewrite brn-select-dismiss-press.spec.ts: "preserves the popup for an IME Escape identified by $name". Fails when Escape is not checked for a composition.
    Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition, which SelectRoot.test.tsx calls.
 
 ### controlled mode
@@ -1351,8 +1351,8 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 3. `sel-501` **closes on Shift+Tab without committing, and moves focus to the element before the popup** (browser)
 4. `sel-502` **closes on an outside press without committing** (browser; covered)
    rewrite brn-select-popup-conformance.spec.ts: "closes on an outside press without committing".
-5. `sel-503` **closes on a real outside click that the page underneath does not receive** (browser; gap)
-   Open: tried; the ported test passes, but it also passes with the select made non-modal (`BRN_POPOVER_MODAL` false), where Base UI's page does receive the click, so no mutation shows it fails without the modal backdrop. Something in the engine keeps the click from the page either way; engine question, reported to the owner.
+5. `sel-503` **closes on a real outside click that the page underneath does not receive** (browser; covered)
+   rewrite brn-select-outside-click.spec.ts: "closes on a real outside click $name". A second case, not modal, shows that the page gets the click there. The modal case fails with `[modal]="false"`.
 6. `sel-504` **closes when the trigger is clicked again** (browser; covered)
    rewrite brn-select-popup-conformance.spec.ts: "closes when the trigger is clicked again".
 7. `sel-505` **closes only itself on Escape inside a dialog** (browser; covered)
@@ -1547,6 +1547,7 @@ Called from SelectRoot.test.tsx since v1.10.0 (#6488), with the popupConformance
 2. `sel-588` **$name** (browser; gap)
    New upstream since c89b313.
    Two cases: "preserves a reopened popup when the composition ends right before the Escape" and "dismisses a reopened popup when the composition ended while it was closed".
+   Open: the second case passes (brn-select-dismiss-press.spec.ts: "dismisses a reopened popup when the composition ended while it was closed"). The first does not: the engine does not keep a composition pending for the 5 ms after its end. Engine question.
 
 ### outside press
 
@@ -1556,28 +1557,28 @@ Called from SelectRoot.test.tsx since v1.10.0 (#6488), with the popupConformance
    rewrite brn-select-dismiss-conformance.spec.ts: "stays open on a click inside the popup". New upstream since c89b313. Fails when every click calls the outside press of every open overlay.
 3. `sel-591` **closes on an outside press that a listener on its target stops** (browser; covered)
    rewrite brn-select-dismiss-conformance.spec.ts: "closes on an outside press that a listener on its target stops". New upstream since c89b313. Fails with the overlay tree's click listener returning early.
-4. `sel-592` **$name on a press on $on of a scrolling outside element** (browser; gap)
-   New upstream since c89b313.
-5. `sel-593` **closes on a press on $name when rendered in a shadow root** (browser; gap)
-   New upstream since c89b313.
-6. `sel-594` **registers its document touch listeners as passive** (browser; gap)
-   New upstream since c89b313.
+4. `sel-592` **$name on a press on $on of a scrolling outside element** (browser; covered)
+   rewrite brn-select-dismiss-press.spec.ts: "closes $closes on a press on $on of a scrolling outside element". Fails when the scrollbar counts as outside content.
+5. `sel-593` **closes on a press on $name when rendered in a shadow root** (browser; covered)
+   rewrite brn-select-dismiss-press.spec.ts: "closes on a press on %s when rendered in a shadow root". Fails when the tree does not listen across the shadow root.
+6. `sel-594` **registers its document touch listeners as passive** (browser; covered)
+   rewrite brn-select-dismiss-press.spec.ts: "registers its document touch listeners as passive". Fails with the touch listeners registered non-passive.
 7. `sel-595` **does not cancel the default action of an outside touchmove** (browser; covered)
    rewrite brn-select-dismiss-conformance.spec.ts: "does not cancel the default action of an outside touchmove". New upstream since c89b313. Fails with the overlay tree's touchmove listener registered non-passive and calling preventDefault.
-8. `sel-596` **stays open on a click on an element added to the page while open** (browser; gap)
-   New upstream since c89b313. Open: tried; a click on an element added to the page while the popup is open closes it (with and without `modal`). Base UI ignores it: its modal select marks the outside elements when it opens, and an element added later is not marked. Engine (overlay tree) question, reported to the owner.
-9. `sel-597` **closes on the outside $pointerType press, before its click** (browser; gap)
-   New upstream since c89b313.
-10. `sel-598` **closes as soon as an outside touch moves more than 10px** (browser; gap)
-    New upstream since c89b313. Open: tried; the modal select does not close on an outside touch that moves more than 10px (it does with `[modal]="false"`). Base UI's select is modal and closes (`outsidePressEvent: { touch: 'sloppy' }`). Engine (overlay tree, modal press) question, reported to the owner.
-11. `sel-599` **$name when an outside touch that moved $distance px ends** (browser; gap)
-    New upstream since c89b313.
-12. `sel-600` **ignores a touch that began before the popup reopened and moves $distance px** (browser; gap)
-    New upstream since c89b313. Open: tried; as sel-598, the modal select never closes on the outside touch drag, so the second half fails (passes with `[modal]="false"`). Engine question, reported to the owner.
-13. `sel-601` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; gap)
-    New upstream since c89b313.
-14. `sel-602` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; gap)
-    New upstream since c89b313.
+8. `sel-596` **stays open on a click on an element added to the page while open** (browser; covered)
+   rewrite brn-select-dismiss-press.spec.ts: "stays open on a click on an element added to the page while open". Was red before the select ignored added elements (`ignoresAdded`).
+9. `sel-597` **closes on the outside $pointerType press, before its click** (browser; covered)
+   rewrite brn-select-dismiss-press.spec.ts: "closes on the outside %s press, before its click". Fails with the outside press policy of the other components (`brnDragOutsidePress`).
+10. `sel-598` **closes as soon as an outside touch moves more than 10px** (browser; covered)
+    rewrite brn-select-dismiss-press.spec.ts: "closes as soon as an outside touch moves more than 10px". Fails with the outside press policy of the other components (`brnDragOutsidePress`).
+11. `sel-599` **$name when an outside touch that moved $distance px ends** (browser; covered)
+    rewrite brn-select-dismiss-press.spec.ts: "$name when an outside touch that moved $distance px ends". Fails with the outside press policy of the other components (`brnDragOutsidePress`).
+12. `sel-600` **ignores a touch that began before the popup reopened and moves $distance px** (browser; covered)
+    rewrite brn-select-dismiss-press.spec.ts: "ignores a touch that began before the popup reopened and moves %s px". Fails with the outside press policy of the other components (`brnDragOutsidePress`).
+13. `sel-601` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; covered)
+    rewrite brn-select-dismiss-press.spec.ts: "closes on the mouse event that follows an outside tap, not on its pointerdown". Fails with the outside press policy of the other components (`brnDragOutsidePress`).
+14. `sel-602` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; covered)
+    rewrite brn-select-dismiss-press.spec.ts: "$name on a mouse event $heldFor ms into an outside touch that has not ended". Fails with the outside press policy of the other components (`brnDragOutsidePress`).
 15. `sel-603` **stays open when a touch that starts inside the popup moves away** (browser; covered)
     rewrite brn-select-dismiss-conformance.spec.ts: "stays open when a touch that starts inside the popup moves away". New upstream since c89b313. Fails when a touch drag counts every open overlay as pressed outside.
 

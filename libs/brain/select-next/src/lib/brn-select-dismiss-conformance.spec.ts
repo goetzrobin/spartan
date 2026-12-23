@@ -1,81 +1,16 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
-import { BrnSelectImports } from '../index';
-import { find, get, settle, until } from './brn-select-testing.test';
-
-@Component({
-	imports: [BrnSelectImports],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<div brnSelect [open]="open()" (openChangeDetails)="changed($event)">
-			<button brnSelectTrigger data-testid="trigger"><brn-select-value /></button>
-			<div brnSelectPopup *brnSelectPortal data-testid="popup">
-				<div brnSelectItem value="a">a</div>
-			</div>
-		</div>
-		<div data-testid="outside" style="overflow-y: auto">Outside</div>
-	`,
-})
-class DismissHost {
-	public readonly open = signal(true);
-	public readonly cancels = signal(false);
-	public readonly changes: BrnPopoverChangeDetails[] = [];
-
-	protected changed(details: BrnPopoverChangeDetails): void {
-		this.changes.push(details);
-		if (this.cancels()) {
-			details.cancel();
-			return;
-		}
-		this.open.set(details.open);
-	}
-}
-
-function shown(): boolean {
-	return find('popup')?.hasAttribute('data-open') ?? false;
-}
-
-function escapeOn(init: KeyboardEventInit = {}): KeyboardEvent {
-	return new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, ...init });
-}
-
-function focusedTarget(): Element {
-	return document.activeElement ?? document.body;
-}
-
-function pressEscape(): boolean {
-	return focusedTarget().dispatchEvent(escapeOn());
-}
-
-function fire(target: Element, type: string, init: PointerEventInit = {}): boolean {
-	const options = { bubbles: true, cancelable: true, composed: true, ...init };
-	return target.dispatchEvent(
-		type.startsWith('pointer') ? new PointerEvent(type, options) : new MouseEvent(type, options),
-	);
-}
-
-function clickMouse(target: Element): void {
-	fire(target, 'pointerdown', { pointerType: 'mouse', button: 0 });
-	fire(target, 'mousedown', { button: 0 });
-	fire(target, 'pointerup', { pointerType: 'mouse' });
-	fire(target, 'mouseup');
-	fire(target, 'click', { detail: 1 });
-}
-
-function touchAt(target: Element, clientX: number): Touch {
-	return new Touch({ identifier: 1, target, clientX, clientY: 0 });
-}
-
-function touch(target: Element, type: string, point: Touch, ended = false): boolean {
-	return target.dispatchEvent(
-		new TouchEvent(type, { bubbles: true, cancelable: true, touches: ended ? [] : [point], changedTouches: [point] }),
-	);
-}
-
-function reasons(changes: readonly BrnPopoverChangeDetails[]): { open: boolean; reason: string }[] {
-	return changes.map(({ open, reason }) => ({ open, reason }));
-}
+import {
+	clickMouse,
+	DismissHost,
+	escapeOn,
+	focusedTarget,
+	pressEscape,
+	reasons,
+	shown,
+	touch,
+	touchAt,
+} from './brn-select-dismiss-testing.test';
+import { get, settle, until } from './brn-select-testing.test';
 
 describe('SelectRoot.test.tsx › popupDismissConformanceTests on the rewrite', () => {
 	let fixture: ComponentFixture<DismissHost>;

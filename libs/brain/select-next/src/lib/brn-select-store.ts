@@ -4,8 +4,8 @@ import { BRN_FORM_CONTROL } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
 	type BrnPopoverAnnouncement,
-	brnDragOutsidePress,
 	brnPopoverPlacedBy,
+	brnSloppyOutsidePress,
 } from '@spartan-ng/brain/popover-next';
 import {
 	brnSelectSerializedFilled,
@@ -135,7 +135,8 @@ export class BrnSelectStore {
 
 	constructor() {
 		this.popover.behavior.use({
-			outsidePress: brnDragOutsidePress,
+			outsidePress: brnSloppyOutsidePress,
+			ignoresAdded: () => true,
 			announces: () => true,
 			keepsMounted: () => brnSelectKeepsItemsMounted(untracked(this._program.state), this.context()),
 			announced: (announcement) => {

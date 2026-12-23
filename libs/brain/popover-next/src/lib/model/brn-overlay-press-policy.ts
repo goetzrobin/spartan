@@ -37,6 +37,11 @@ export function brnDragOutsidePress(scene: BrnOutsidePressScene): BrnOverlayPres
 	return brnDragPressPolicy(scene.cover);
 }
 
+/** Closes on the press of a mouse, and once a touch moves or lifts: the select of Base UI. */
+export function brnSloppyOutsidePress(): BrnOverlayPressPolicy {
+	return { mouse: 'sloppy', touch: 'sloppy' };
+}
+
 export const brnPopoverOutsidePress = brnDragOutsidePress;
 
 export function brnRegisteredPressPolicy(
