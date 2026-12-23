@@ -1,3 +1,4 @@
+import type { BrnViewCreation } from '@spartan-ng/brain/core';
 import {
 	brnCollapsibleExtentOf,
 	brnCollapsibleHeldStyles,
@@ -11,7 +12,6 @@ import type {
 	BrnCollapsibleInlineStyle,
 	BrnCollapsibleKnownMotion,
 	BrnCollapsibleLive,
-	BrnCollapsibleMounted,
 	BrnCollapsiblePresenceSlot,
 	BrnCollapsibleStep,
 } from './brn-collapsible-model';
@@ -27,30 +27,30 @@ export function brnCollapsibleKept<P, R, S>(state: Live<P, R, S>): Step<P, R, S>
 type Attached<R> = Extract<BrnCollapsiblePresenceSlot<R>, { readonly kind: 'attached' }>;
 
 interface MovedMount<P, R, S> {
-	readonly mounted: BrnCollapsibleMounted;
+	readonly view: BrnViewCreation;
 	readonly commands: readonly Command<P, R, S>[];
 }
 
-function wantedMount<P, R, S>({ mounted, presence }: Attached<R>): MovedMount<P, R, S> {
-	switch (mounted) {
-		case 'no': {
-			return { mounted: 'due', commands: [{ type: 'queue-mount', presence }] };
+function wantedMount<P, R, S>({ view, presence }: Attached<R>): MovedMount<P, R, S> {
+	switch (view) {
+		case 'absent': {
+			return { view: 'queued', commands: [{ type: 'queue-mount', presence }] };
 		}
-		case 'due':
-		case 'yes': {
-			return { mounted, commands: [] };
+		case 'queued':
+		case 'created': {
+			return { view, commands: [] };
 		}
 	}
 }
 
-function unwantedMount<P, R, S>({ mounted, presence }: Attached<R>): MovedMount<P, R, S> {
-	switch (mounted) {
-		case 'no':
-		case 'due': {
-			return { mounted: 'no', commands: [] };
+function unwantedMount<P, R, S>({ view, presence }: Attached<R>): MovedMount<P, R, S> {
+	switch (view) {
+		case 'absent':
+		case 'queued': {
+			return { view: 'absent', commands: [] };
 		}
-		case 'yes': {
-			return { mounted: 'no', commands: [{ type: 'unmount-panel', presence }] };
+		case 'created': {
+			return { view: 'absent', commands: [{ type: 'unmount-panel', presence }] };
 		}
 	}
 }
@@ -58,14 +58,14 @@ function unwantedMount<P, R, S>({ mounted, presence }: Attached<R>): MovedMount<
 export function brnCollapsibleMountDue<P, R, S>(state: Live<P, R, S>, presence: R): Step<P, R, S> {
 	const slot = state.presence;
 	if (slot.kind !== 'attached' || slot.presence !== presence) return brnCollapsibleKept(state);
-	switch (slot.mounted) {
-		case 'no':
-		case 'yes': {
+	switch (slot.view) {
+		case 'absent':
+		case 'created': {
 			return brnCollapsibleKept(state);
 		}
-		case 'due': {
+		case 'queued': {
 			return {
-				state: { ...state, presence: { ...slot, mounted: 'yes' } },
+				state: { ...state, presence: { ...slot, view: 'created' } },
 				commands: [{ type: 'mount-panel', presence }],
 			};
 		}
@@ -77,9 +77,9 @@ export function brnCollapsiblePresenceReconciled<P, R, S>(step: Step<P, R, S>): 
 	if (state.kind === 'destroyed' || state.presence.kind !== 'attached') return step;
 	const wanted = brnCollapsibleMounted(state) || brnCollapsibleKeepsMounted(state);
 	const moved = wanted ? wantedMount<P, R, S>(state.presence) : unwantedMount<P, R, S>(state.presence);
-	if (moved.mounted === state.presence.mounted) return step;
+	if (moved.view === state.presence.view) return step;
 	return {
-		state: { ...state, presence: { ...state.presence, mounted: moved.mounted } },
+		state: { ...state, presence: { ...state.presence, view: moved.view } },
 		commands: [...moved.commands, ...step.commands],
 	};
 }

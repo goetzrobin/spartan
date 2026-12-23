@@ -106,7 +106,7 @@ export function brnCollapsiblePresenceAttached<P, R, S>(
 	presence: R,
 	keepMounted: boolean,
 ): Step<P, R, S> {
-	return { state: { ...state, presence: { kind: 'attached', presence, keepMounted, mounted: 'no' } }, commands: [] };
+	return { state: { ...state, presence: { kind: 'attached', presence, keepMounted, view: 'absent' } }, commands: [] };
 }
 
 export function brnCollapsiblePresenceInputChanged<P, R, S>(
