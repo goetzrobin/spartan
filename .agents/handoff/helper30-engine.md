@@ -516,15 +516,20 @@ Tests: `brn-popover-press-focus.spec.ts` (real mouse and touch), `model/brn-popo
 
 Cause, measured on main 23c26bca3 with zone.js: `pointerdown`, focus on the trigger, `mousedown`, focus on the body.
 
-- `outside-press` has `moment: 'pressing' | 'released'`. The tree says at which moment of the press an overlay closes,
-  `brnOutsidePressMoment` maps it. `lift` (touchend) is `pressing`: the browser sends a mousedown after it.
-- `pressing` with the default focus: `when: 'next-frame-if-lost'`. With a custom `finalFocus`:
-  `focus-final-after-press`, which waits for the frame and then always moves the focus. As in Base UI
-  (`FloatingFocusManager.tsx`, `hasExplicitReturnFocus`; the unmount waits a frame,
-  `internals/useAnimationsFinished.ts:173,194`).
-- A newer focus command, a close and the end of the component drop a waiting final focus.
+- `outside-press` has `moment: 'focus-to-come' | 'focus-settled'`: whether the browser's own focus move of this press is
+  still to come. The tree says at which moment an overlay closes, `brnOutsidePressMoment` maps it. After `lift`
+  (touchend) the browser still sends a mousedown; after a `drag` none comes.
+- `focus-to-come` with the default focus: `when: 'next-frame-if-lost'`, also where the component's rule is `always`.
+  With a custom `finalFocus`: `focus-final-after-press`, which always moves the focus. Both as in Base UI:
+  `FloatingFocusManager.tsx:930-948`, whose cleanup runs at the unmount (`disabled={!mounted}`), at least one frame after
+  the close (`internals/useAnimationsFinished.ts:173,194`).
+- `BrnPopoverOwedFocus` holds the waiting returns of the page (model `brn-popover-owed-focus.ts`). So a popover that its
+  owner removes at `openChangeComplete(false)`, as `BrnDialogService` does, still returns the focus.
+- A newer focus command, a close and an opening (`enter-tree`) of the same popover withdraw its waiting return.
 - Refuted: to focus on the observed `mousedown`. Its listeners run before the browser moves the focus.
-- Zoneless changes in one case: a short click on a label. The field keeps the focus; before, the trigger took it.
+- Changed against main without zone.js: a short click on a label leaves the focus on the field, and a press on text in a
+  container with `tabindex="-1"` leaves it on the container. On main the trigger takes it.
+- Not checked: iOS, Android, Safari, Firefox. After a touchend a browser may send mousedown later than one frame.
 
 ## Item 40: a popup that the app opens on `mousedown` loses its first focus with zone.js
 
