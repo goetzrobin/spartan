@@ -1,0 +1,73 @@
+explicit-state: changes needed
+
+I only read code; no test, lint or ratchet was run. Paths are under `libs/brain/` unless they start with `base-ui`, which means `<Base UI clone, path replaced>/packages/react/src/`.
+
+## Findings
+
+**1. blocker: Escape is swallowed when an inline menu opened after its outer menu** (checklist 6; disproves claim 3 for Escape)
+- **Where:** `popover-next/src/lib/overlay-tree/brn-overlay-tree.ts:127-140`, reached through `navigation-menu-next/src/lib/brn-navigation-menu.ts:160`.
+- **Cause:** `_onKeyDown` asks only the top overlay (`_open().at(-1)`). An inline menu still joins that stack (`enter-tree`, `popover-next/src/lib/model/brn-popover-steps.ts:233`). It now answers "no request" (`model/brn-popover-nested.ts:28`), and nothing asks the overlay below it.
+- **User actions that show it** (each leaves the stack as [outer, inner], so Escape closes nothing):
+  - The inner menu has no `defaultValue`. Open the outer menu, click or hover an inner trigger, press Escape.
+  - The outer menu is open on item 2. Hover to item 1, whose content holds an inline menu with a `defaultValue`, and press Escape.
+  - Press the open inner trigger twice (close, reopen), then press Escape.
+  - Open an inline menu inside an already open dialog or popover, then press Escape. The dialog stays open.
+- **Regression:** before this diff, the first Escape closed the inner menu and the second closed the outer one.
+- **Base UI:** the inner `useDismiss` is off and blocks nothing, so the outer one closes.
+- **Hidden state:** the order in which the menus joined the tree decides whether Escape works.
+- **Explicit form:** engine change needed. Add a `takesEscape()` to the registration, like `takesOutsidePress()`, and have the tree ask the topmost overlay that takes Escape.
+- **Outside press is fine:** `brnClickedOutside` plus `brnTakesPress` check every overlay, so it reaches the outer menu in either order.
+
+**2. blocker: Shift+Tab from the open trigger still closes a root inline menu** (checklist 2; disproves claim 1)
+- **Where:** `navigation-menu-next/src/lib/brn-navigation-menu-trigger.ts:159` sends `focus-guard: before-trigger`. `popover-next/src/lib/model/brn-popover-guard.ts:36-38` then requests a `focus-out` close without checking `closeOnFocusOut`. The `after-popup` guard at line 62 does check it.
+- **User action:** root inline menu opened by a press or by `defaultValue`. Focus the open trigger and press Shift+Tab. It closes with reason `focus-out`.
+- **Base UI:** stays open. Both guards render after the trigger (`navigation-menu/trigger/NavigationMenuTrigger.tsx`), and `useFocusOutClose` needs a positioner.
+- **Explicit form:** `triggerGuard` honours `closeOnFocusOut` and only moves focus when it is false.
+
+**3. should fix: a press on the open trigger closes here, but not in Base UI** (disproves claim 2)
+- **Where:** `navigation-menu-next/parity/navigation-menu-traces.md:32` says "The Base UI behaviour is the one here. A press on its open trigger still closes it."
+- **Base UI:** with a value set and no positioner, `interactionsEnabled` is false, so `useClick` is off and `handleOpenChange` returns early. Its own tests assert the menu stays open after a second click: "handles click interactions on inline nested menu triggers" (`NavigationMenuRoot.test.tsx:3220`) and "treats a falsy value…" (`:3290`).
+- **Traces:** those are `nav-94` and `nav-96`. Both are marked covered by local tests that assert the opposite (`brn-navigation-menu-nested.spec.ts`).
+- **User action:** click the open inline trigger.
+- **Status:** the behaviour predates the diff, but the new note hides it. Either follow Base UI or record a justified difference and correct the note and both traces.
+
+**4. should fix: an inline menu still closes when the pointer leaves its trigger** (claim 2)
+- **Where:** nothing gates hover closes for the inline shape. The end of the `nav-90` test in `brn-navigation-menu-pointer-lock.spec.ts` asserts the close after `CLOSE_DELAY`.
+- **Base UI:** the hover close goes through the same `handleOpenChange` and is dropped.
+- **User action:** hover "One" in an inline menu (or have it open by `defaultValue`), then move the mouse to the page to press there. It closes after 50ms, before or regardless of the press. So "stays open on a press elsewhere" holds only while no hover is being tracked.
+- **Status:** predates the diff and is not recorded.
+
+**5. should fix: Tab can get stuck on the open trigger of a root inline menu**
+- **Where:** `brn-navigation-menu-trigger.ts:158-167` calls `preventDefault()`, then `_enterPanel()`. For an inline menu `parts.content()` is null, and `tabTarget` only knows `brnNavigationMenuLink` and trigger stops. With neither in the panel, nothing gets focus.
+- **User action:** root inline menu whose content holds only a plain `<button>`, or with no viewport at all. Open it by a press and press Tab. Focus does not move.
+- **Base UI:** its guard moves focus on. With no viewport, it closes with `focusOut` if the next tabbable element is outside the root.
+- **Status:** predates the diff, but Escape used to be a way out and no longer is.
+
+**6. should fix: the new spec misses these cases** (claim 5)
+- **Escape in a nested menu:** `brn-navigation-menu-inline-dismiss.spec.ts:214` uses an inner `defaultValue`. The inner menu opens while the outer view is mounting, before the outer `enter-tree`, so the outer menu ends up on top. The test passes because of that order and misses finding 1.
+- **Focus leaving:** `focusFromTo` calls `.focus()` and never sends Tab or Shift+Tab, so it misses finding 2.
+- **Vacuous case:** "stays open when the focus leaves its button" passes even with the rule wrong. An inline overlay's elements are only its triggers, so focus leaving a content button is never seen as leaving (`overlay-tree/brn-overlay-focus-out.ts:49-61`). The `trigger` case does test the rule.
+- **What does work:** flipping any one of the three settings back for the inline shape would fail at least one test.
+
+**7. note: Base UI has a second focus-out path that the parity note omits**
+- `NavigationMenuTrigger.tsx`, `afterOutsideRef` guard: a root menu without a positioner calls `setValue(null, focusOut)` when the next tabbable element is outside the root.
+- **User action:** Tab past the last panel item where the viewport comes before the list in the DOM. By reading, Base UI closes and ours stays open. Confirm in a browser before recording it.
+
+**8. note: "inline" is defined twice** (checklist 2)
+- `brn-navigation-menu.ts:160` uses "no positioner registered"; `brn-navigation-menu-popup.ts:105` uses "no popup parent". No user action shows a difference today. One named shape (`floating` / `inline`) would be clearer.
+
+## Claims
+1. **Partly false.** Plain Escape, an outside press and programmatic focus moves behave as claimed. A popup menu closes on all three, and a press on the open inline trigger closes it. Findings 2 and 4 break the rest.
+2. **False** (findings 2 to 5, possibly 7). I found no difference while a popup is mounting, closing or kept mounted, or while a value is set before the portal registers.
+3. **False for Escape** (finding 1), true for an outside press.
+4. **Holds.** `brnNavigationMenuTowards` has the same logic, element and null checks, is not exported from the index, and adds only type imports.
+5. **Partly true** (finding 6).
+
+## Checklist
+1. Stored state outside the model: none found in the diff.
+2. Re-derived modes: findings 2 and 8.
+3. Untrue events: none found.
+4. Intercepted outputs: none new. The `openChange.subscribe` in `brn-navigation-menu.ts` predates the diff.
+5. Undecided pairs: none found; no new state kind or event type.
+6. Coordination outside a model: finding 1.
+7. Ratchet: none found. `tools/ratchet` is unchanged between the two commits. I did not run the ratchet.

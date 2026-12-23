@@ -5,13 +5,25 @@ engine gaps are in `helper35-engine-users.md`. Review texts, unedited: `helper35
 
 ## Branches
 
-| Branch                                   | Sha         | State                                                          |
-| ---------------------------------------- | ----------- | -------------------------------------------------------------- |
-| `claude/helper35-tab-out`                | `6d642eee4` | Tab unit, code complete. After it only this handoff, review 25 |
-| `claude/helper35-inline-navigation-menu` | `60881c60a` | Half done, 11 tests red on purpose                             |
-| `claude/helper35-button-on-trigger`      | `bf7d72155` | Only red tests, red on purpose                                 |
-| `claude/helper35-engine-users`           | `b2f9e1d1e` | Do not land: its inline menu fix swallows Escape               |
-| `claude/helper35-modal-field`            | `5c5aa7d01` | Merged, pull request 254                                       |
+| Branch                                      | Sha            | State                                                          |
+| ------------------------------------------- | -------------- | -------------------------------------------------------------- |
+| `claude/helper35-tab-out`                   | `6d642eee4`    | Tab unit, code complete. After it only this handoff, review 25 |
+| `helper35-inline-navigation-menu.patch.txt` | on `281fc2b5c` | Not a branch on GitHub. Half done, 11 tests red on purpose     |
+| `helper35-button-on-trigger.patch.txt`      | on `e67a57d2d` | Not a branch on GitHub. Only red tests, red on purpose         |
+| `claude/helper35-engine-users`              | `b2f9e1d1e`    | Do not land: its inline menu fix swallows Escape               |
+| `claude/helper35-modal-field`               | `5c5aa7d01`    | Merged, pull request 254                                       |
+
+The two patches are in this folder. The pre-push lint refused their branches, and the hook was not bypassed. To use one:
+`git checkout -b <name> <base sha>`, then `git apply .agents/handoff/<file>` with the file taken from this branch, then
+merge main. To fix before a push:
+
+- Inline navigation menu: `brn-navigation-menu-inline-interactions.spec.ts` lines 41, 53 and 65, "Parsing error" of the
+  template: the Angular parser cannot read a template with `${...}` in it.
+- Button on a trigger: the same error in `hlm-button-on-trigger-keys.spec.ts` line 28, and both specs import
+  `@spartan-ng/helm/button-next` where a relative import is asked. The keys spec also has an `as unknown as`, which the
+  rules of this repo do not allow: write out one host component per case instead.
+
+`helper35-close-on-init.spec.ts.txt` holds red tests for a popover that its content closes while it opens.
 
 ## Gate
 
@@ -69,8 +81,8 @@ beyond what is decided or recorded". None of its five findings is worked in yet:
 
 ## Half done: inline navigation menu
 
-Decided by the lead: fully as Base UI (option A). On the branch: the red tests, and the fix for Tab into a panel without
-a link (`eb70fe9d9`). It is far behind main; merge main first. The 11 red tests wait for this design, which helper30
+Decided by the lead: fully as Base UI (option A). In the patch: the red tests, and the fix for Tab into a panel without
+a link (case 5). Its base is far behind main. The 11 red tests wait for this design, which helper30
 approved:
 
 - The behavior declares `refusesClose(): readonly BrnPopoverChangeReason[]`, passed in the context. One model file

@@ -1,0 +1,229 @@
+diff --git a/libs/helm/button-next/src/lib/hlm-button-on-trigger-keys.spec.ts b/libs/helm/button-next/src/lib/hlm-button-on-trigger-keys.spec.ts
+new file mode 100644
+index 000000000..610c4c06d
+--- /dev/null
++++ b/libs/helm/button-next/src/lib/hlm-button-on-trigger-keys.spec.ts
+@@ -0,0 +1,42 @@
++import { ChangeDetectionStrategy, Component, signal, type Type } from '@angular/core';
++import { TestBed } from '@angular/core/testing';
++import { HlmButtonImports } from '@spartan-ng/helm/button-next';
++import { HlmDialogImports } from '@spartan-ng/helm/dialog-next';
++import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu-next';
++import { HlmPopoverImports } from '@spartan-ng/helm/popover-next';
++import { userEvent } from 'vitest/browser';
++
++const CASES = [
++	{ name: 'popover', parts: HlmPopoverImports, root: 'hlm-popover', trigger: 'hlmPopoverTrigger' },
++	{ name: 'dialog', parts: HlmDialogImports, root: 'hlm-dialog', trigger: 'hlmDialogTrigger' },
++	{
++		name: 'dropdown menu',
++		parts: HlmDropdownMenuImports,
++		root: 'div hlmDropdownMenu',
++		trigger: 'hlmDropdownMenuTrigger',
++	},
++] as const;
++
++describe('one key press on a trigger that is not a button', () => {
++	for (const { name, parts, root, trigger } of CASES)
++		for (const button of ['', 'hlmBtn'])
++			for (const key of ['Enter', ' '])
++				it(`${name}, ${button || 'no hlmBtn'}, key "${key}"`, async () => {
++					@Component({
++						imports: [parts, HlmButtonImports] as unknown as Type<unknown>[],
++						changeDetection: ChangeDetectionStrategy.OnPush,
++						template: `<${root} (openChange)="opens.push($event)"><div ${trigger} ${button} data-testid="it">T</div></${root.split(' ')[0]}>`,
++					})
++					class Host {
++						public readonly opens: unknown[] = [];
++						public readonly unused = signal(0);
++					}
++					const fixture = TestBed.createComponent(Host);
++					fixture.detectChanges();
++					await fixture.whenStable();
++					(fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-testid="it"]')?.focus();
++					await userEvent.keyboard(key === ' ' ? ' ' : '{Enter}');
++					await fixture.whenStable();
++					expect(fixture.componentInstance.opens).toEqual([true]);
++				});
++});
+diff --git a/libs/helm/button-next/src/lib/hlm-button-on-trigger.spec.ts b/libs/helm/button-next/src/lib/hlm-button-on-trigger.spec.ts
+new file mode 100644
+index 000000000..88f2a4ec8
+--- /dev/null
++++ b/libs/helm/button-next/src/lib/hlm-button-on-trigger.spec.ts
+@@ -0,0 +1,175 @@
++import { ChangeDetectionStrategy, Component, signal, type Type } from '@angular/core';
++import { type ComponentFixture, TestBed } from '@angular/core/testing';
++import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog-next';
++import { HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete-next';
++import { HlmButtonImports as HlmButton1xImports } from '@spartan-ng/helm/button';
++import { HlmButtonImports } from '@spartan-ng/helm/button-next';
++import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible-next';
++import { HlmComboboxImports } from '@spartan-ng/helm/combobox-next';
++import { HlmContextMenuImports } from '@spartan-ng/helm/context-menu-next';
++import { HlmDialogImports } from '@spartan-ng/helm/dialog-next';
++import { HlmDrawerImports } from '@spartan-ng/helm/drawer-next';
++import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu-next';
++import { HlmHoverCardImports } from '@spartan-ng/helm/hover-card-next';
++import { HlmMenubarImports } from '@spartan-ng/helm/menubar-next';
++import { HlmNavigationMenuImports } from '@spartan-ng/helm/navigation-menu-next';
++import { HlmPopoverImports } from '@spartan-ng/helm/popover-next';
++import { HlmSelectImports } from '@spartan-ng/helm/select-next';
++import { HlmSheetImports } from '@spartan-ng/helm/sheet-next';
++import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
++import { HlmTooltipImports } from '@spartan-ng/helm/tooltip-next';
++
++type Parts = readonly unknown[];
++type Source = 'nothing' | 'the trigger' | 'the root';
++
++interface TriggerCase {
++	readonly name: string;
++	readonly parts: Parts;
++	readonly sources: readonly Source[];
++	template(trigger: string, root: string): string;
++}
++
++const OWN: readonly Source[] = ['nothing', 'the trigger'];
++const BOTH: readonly Source[] = ['nothing', 'the trigger', 'the root'];
++
++function simple(name: string, parts: Parts, root: string, attribute: string, sources: readonly Source[]): TriggerCase {
++	return {
++		name,
++		parts,
++		sources,
++		template: (trigger, onRoot) => `<${root} ${onRoot}><button ${attribute} ${trigger}>T</button></${root}>`,
++	};
++}
++
++const CASES: readonly TriggerCase[] = [
++	simple('popover', HlmPopoverImports, 'hlm-popover', 'hlmPopoverTrigger', OWN),
++	simple('dialog', HlmDialogImports, 'hlm-dialog', 'hlmDialogTrigger', OWN),
++	simple('alert dialog', HlmAlertDialogImports, 'hlm-alert-dialog', 'hlmAlertDialogTrigger', OWN),
++	simple('sheet', HlmSheetImports, 'hlm-sheet', 'hlmSheetTrigger', OWN),
++	simple('drawer', HlmDrawerImports, 'hlm-drawer', 'hlmDrawerTrigger', OWN),
++	simple('tooltip', HlmTooltipImports, 'div hlmTooltip', 'hlmTooltipTrigger', BOTH),
++	simple('hover card', HlmHoverCardImports, 'hlm-hover-card', 'hlmHoverCardTrigger', OWN),
++	simple('dropdown menu', HlmDropdownMenuImports, 'div hlmDropdownMenu', 'hlmDropdownMenuTrigger', BOTH),
++	simple('context menu', HlmContextMenuImports, 'div hlmContextMenu', 'hlmContextMenuTrigger', OWN),
++	{
++		name: 'menubar',
++		parts: HlmMenubarImports,
++		sources: BOTH,
++		template: (trigger, root) =>
++			`<div hlmMenubar ${root}><div hlmMenubarMenu><button hlmMenubarTrigger ${trigger}>T</button></div></div>`,
++	},
++	{
++		name: 'navigation menu',
++		parts: HlmNavigationMenuImports,
++		sources: OWN,
++		template: (trigger) =>
++			`<nav hlmNavigationMenu><ul hlmNavigationMenuList><li hlmNavigationMenuItem>
++				<button hlmNavigationMenuTrigger ${trigger}>T</button></li></ul></nav>`,
++	},
++	simple('select', HlmSelectImports, 'hlm-select', 'hlmSelectTrigger', BOTH),
++	simple('combobox', HlmComboboxImports, 'div hlmCombobox', 'hlmComboboxTrigger', BOTH),
++	{
++		name: 'combobox beside an input',
++		parts: HlmComboboxImports,
++		sources: BOTH,
++		template: (trigger, root) =>
++			`<div hlmCombobox ${root}><input hlmComboboxInput /><button hlmComboboxTrigger ${trigger}>T</button></div>`,
++	},
++	{
++		name: 'autocomplete',
++		parts: HlmAutocompleteImports,
++		sources: BOTH,
++		template: (trigger, root) =>
++			`<div hlmAutocomplete ${root}><input hlmAutocompleteInput /><button hlmAutocompleteTrigger ${trigger}>T</button></div>`,
++	},
++	simple('collapsible', HlmCollapsibleImports, 'hlm-collapsible', 'hlmCollapsibleTrigger', BOTH),
++	{
++		name: 'tabs',
++		parts: HlmTabsImports,
++		sources: OWN,
++		template: (trigger) =>
++			`<hlm-tabs value="a"><hlm-tabs-list><button hlmTabsTrigger value="a">A</button>
++				<button hlmTabsTrigger value="b" ${trigger}>T</button></hlm-tabs-list></hlm-tabs>`,
++	},
++];
++
++const ATTRIBUTES = ['disabled', 'aria-disabled', 'data-disabled', 'tabindex', 'role', 'type'] as const;
++
++type When = 'from the start' | 'later' | 'on, then off';
++
++type Shown = Partial<Record<(typeof ATTRIBUTES)[number], string>>;
++
++function hostOf(testCase: TriggerCase, source: Source, button: Parts | null, order: 'button first' | 'button last') {
++	const own = source === 'the trigger' ? '[disabled]="off()"' : '';
++	const onRoot = source === 'the root' ? '[disabled]="off()"' : '';
++	const template = testCase.template(`${button === null ? '' : 'hlmBtn'} data-testid="it" ${own}`, onRoot);
++	const parts = button === null ? [] : [button];
++	@Component({
++		imports: (order === 'button first' ? [...parts, testCase.parts] : [testCase.parts, ...parts]) as Type<unknown>[],
++		changeDetection: ChangeDetectionStrategy.OnPush,
++		template: template.replace(/<\/(\w+) [^>]*>/g, '</$1>'),
++	})
++	class Host {
++		public readonly off = signal(true);
++	}
++	return Host;
++}
++
++async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
++	for (let pass = 0; pass < 3; pass++) {
++		fixture.detectChanges();
++		await fixture.whenStable();
++	}
++}
++
++async function shown(host: ReturnType<typeof hostOf>, when: When): Promise<Shown> {
++	const fixture = TestBed.createComponent(host);
++	fixture.componentInstance.off.set(when !== 'later');
++	await settle(fixture);
++	fixture.componentInstance.off.set(when !== 'on, then off');
++	await settle(fixture);
++	const element = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="it"]');
++	if (element === null) throw new Error('the trigger is not rendered');
++	const result: Shown = {};
++	for (const name of ATTRIBUTES) {
++		const value = element.getAttribute(name);
++		if (value !== null) result[name] = name === 'disabled' || name === 'data-disabled' ? 'set' : value;
++	}
++	fixture.destroy();
++	return result;
++}
++
++const BUTTONS = [
++	{ version: 'button (1.x)', button: HlmButton1xImports },
++	{ version: 'button-next', button: HlmButtonImports },
++] as const;
++
++describe('hlmBtn on the element of a trigger', () => {
++	const rows = CASES.flatMap((testCase) =>
++		testCase.sources.flatMap((source) =>
++			(source === 'nothing'
++				? (['from the start'] as const)
++				: (['from the start', 'later', 'on, then off'] as const)
++			).flatMap((when) =>
++				BUTTONS.flatMap(({ version, button }) =>
++					(['button first', 'button last'] as const).map((order) => ({
++						testCase,
++						source,
++						when,
++						version,
++						button,
++						order,
++					})),
++				),
++			),
++		),
++	);
++	for (const { testCase, source, when, version, button, order } of rows) {
++		it(`${testCase.name} | disabled by ${source} | ${when} | ${version} | ${order}`, async () => {
++			const alone = await shown(hostOf(testCase, source, null, order), when);
++			const together = await shown(hostOf(testCase, source, button, order), when);
++			const kept = Object.fromEntries(Object.keys(alone).map((name) => [name, together[name as keyof Shown]]));
++			expect(kept).toEqual(alone);
++		});
++	}
++});

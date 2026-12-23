@@ -1,0 +1,621 @@
+diff --git a/libs/brain/navigation-menu-next/parity/navigation-menu-traces.md b/libs/brain/navigation-menu-next/parity/navigation-menu-traces.md
+index e735fa39a..f4db077d0 100644
+--- a/libs/brain/navigation-menu-next/parity/navigation-menu-traces.md
++++ b/libs/brain/navigation-menu-next/parity/navigation-menu-traces.md
+@@ -29,6 +29,7 @@ Where the two libraries differ, and what was chosen:
+ - `data-instant`. ng-primitives sets it when another trigger takes over within its cooldown. Base UI sets it on the positioner only until a 0ms timeout after a positioner mounted open, and while the window resizes (until it has not resized for 100ms), listening for resizes only while open. The Base UI behaviour is the one here, from the menu's own model (an instant state with a 0ms mount timeout and a 100ms resize timeout as commands). Base UI's popup has no `data-instant`; the portal's positioner here carries the content's own instant (the popover's rule), so the menu's attribute stays on the popup. Before, the popup's `data-instant` came from the popover's own instant reasons (a click, a dismissal, focus or a trigger change); the menu no longer reads those. Base UI's comment speaks of a menu that is open initially, but its portal unmounts while closed, so a positioner mounts open, and is instant until the 0ms timeout, on every open unless the portal is kept mounted; that is what is done here.
+ - Focus on open. Base UI leaves focus on the trigger when the keyboard opens the content. ng-primitives moves focus to the first item. The Base UI behaviour is the one here: a keyboard open keeps focus on the trigger, and ArrowDown or Tab on the open trigger then enters the panel. Opening on hover never moves focus in either library, nor here.
+ - Focus on close. Base UI's root returns focus to the trigger after a close unless the reason is a hover close, a press outside or focus leaving the menu (`blockedReturnFocusReasons`), and only when focus is on the body or inside the popup. That is the rule here: the menu gives the popover a `finalFocus` of kind `trigger` with the blocked reasons (`blockedBy`) and `when: 'lost'`. One difference: the engine also closes with `trigger-focus` when a hover that focus opened ends; Base UI has no such reason, and it is blocked here with the hover close.
++- An inline menu, a viewport without a popup. In Base UI a press elsewhere, a press in its content, Escape and focus leaving it do not close it: `useDismiss` is off while a value is set and no positioner is registered (`navigation-menu/list/NavigationMenuList.tsx:40,49-51`), and the blur handler acts only with a positioner (`navigation-menu/utils/useFocusOutClose.ts:23-31`). The Base UI behaviour is the one here. A press on its open trigger still closes it. Tests: `brn-navigation-menu-inline-dismiss.spec.ts`.
+ - Value. Both libraries let the consumer set the open item. Here `value` and `defaultValue` are inputs of the root and `valueChange` reports the changes the user makes; a change of the `value` input is not reported back. Binding `value`, even to null, makes the root controlled and `defaultValue` is then ignored; user interaction still opens and closes the popup, because the engine's controlled mode is set only by the popover's own `open` input, which the root cannot pass (engine change needed in popover-next). `close()` on the root is the Base UI `actionsRef` close action, and `api.unmount()` its unmount action (nav-60 to nav-67).
+ 
+ Where we differ from both on purpose:
+diff --git a/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-inline-dismiss.spec.ts b/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-inline-dismiss.spec.ts
+new file mode 100644
+index 000000000..54ddc8e24
+--- /dev/null
++++ b/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-inline-dismiss.spec.ts
+@@ -0,0 +1,231 @@
++import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
++import { type ComponentFixture, TestBed } from '@angular/core/testing';
++import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
++import { userEvent } from 'vitest/browser';
++import { BrnNavigationMenuImports } from '../index';
++import { find, get, settle } from './brn-navigation-menu-testing.test';
++
++@Component({
++	selector: 'brn-test-menu-content',
++	imports: [BrnNavigationMenuImports, BrnPopoverImports],
++	changeDetection: ChangeDetectionStrategy.OnPush,
++	template: `
++		<div data-testid="content" style="padding: 8px; width: 200px">
++			<p data-testid="text">Text</p>
++			<button data-testid="button">Button</button>
++			<a brnNavigationMenuLink href="#link" data-testid="link">Link</a>
++			<div brnPopover [modal]="false">
++				<button brnPopoverTrigger data-testid="popover-trigger">More</button>
++				<div *brnPopoverPortal brnPopoverPopup data-testid="popover">Popover</div>
++			</div>
++		</div>
++	`,
++})
++class MenuContent {}
++
++@Component({
++	imports: [BrnNavigationMenuImports, MenuContent],
++	changeDetection: ChangeDetectionStrategy.OnPush,
++	template: `
++		<nav brnNavigationMenu [defaultValue]="opens()" (valueChange)="values.push($event)">
++			<ul brnNavigationMenuList style="list-style: none">
++				<li brnNavigationMenuItem value="one">
++					<button brnNavigationMenuTrigger data-testid="trigger">One</button>
++					<ng-template brnNavigationMenuContent><brn-test-menu-content /></ng-template>
++				</li>
++			</ul>
++			@if (inline()) {
++				<brn-navigation-menu-viewport />
++			} @else {
++				<div *brnNavigationMenuPortal brnNavigationMenuPopup><brn-navigation-menu-viewport /></div>
++			}
++		</nav>
++		<p data-testid="elsewhere" style="position: fixed; right: 0; bottom: 40px">Elsewhere</p>
++		<button data-testid="other-button" style="position: fixed; right: 0; bottom: 0">Other</button>
++	`,
++})
++class MenuHost {
++	public readonly inline = signal(true);
++	public readonly opens = signal<string | null>('one');
++	public readonly values: unknown[] = [];
++}
++
++@Component({
++	imports: [BrnNavigationMenuImports, MenuContent],
++	changeDetection: ChangeDetectionStrategy.OnPush,
++	template: `
++		<nav brnNavigationMenu>
++			<ul brnNavigationMenuList style="list-style: none">
++				<li brnNavigationMenuItem value="outer">
++					<button brnNavigationMenuTrigger data-testid="outer-trigger">Outer</button>
++					<ng-template brnNavigationMenuContent>
++						<div data-testid="outer-content" style="padding: 8px; width: 300px">
++							<div brnNavigationMenu defaultValue="one" (valueChange)="inner.push($event)">
++								<ul brnNavigationMenuList style="list-style: none">
++									<li brnNavigationMenuItem value="one">
++										<button brnNavigationMenuTrigger data-testid="trigger">One</button>
++										<ng-template brnNavigationMenuContent><brn-test-menu-content /></ng-template>
++									</li>
++								</ul>
++								<brn-navigation-menu-viewport />
++							</div>
++						</div>
++					</ng-template>
++				</li>
++			</ul>
++			<div *brnNavigationMenuPortal brnNavigationMenuPopup><brn-navigation-menu-viewport /></div>
++		</nav>
++		<p data-testid="elsewhere" style="position: fixed; right: 0; bottom: 0">Elsewhere</p>
++	`,
++})
++class NestedHost {
++	public readonly inner: unknown[] = [];
++}
++
++describe('BrnNavigationMenu, what dismisses it with and without a popup', () => {
++	let fixture: ComponentFixture<unknown>;
++
++	afterEach(async () => {
++		await userEvent.unhover(document.body);
++		fixture.destroy();
++	});
++
++	async function open(inline: boolean): Promise<MenuHost> {
++		const menu = TestBed.createComponent(MenuHost);
++		fixture = menu;
++		menu.componentInstance.inline.set(inline);
++		menu.componentInstance.opens.set(inline ? 'one' : null);
++		await settle(fixture);
++		if (!inline) await click('trigger');
++		expect(find('content')).not.toBeNull();
++		menu.componentInstance.values.length = 0;
++		return menu.componentInstance;
++	}
++
++	async function click(id: string): Promise<void> {
++		await userEvent.click(get(id));
++		await settle(fixture, 100);
++	}
++
++	async function focusFromTo(from: string, to: string): Promise<void> {
++		for (const id of [from, to]) {
++			get(id).focus();
++			await settle(fixture, 100);
++		}
++	}
++
++	it.each(['text', 'button', 'link', 'elsewhere', 'other-button'])(
++		'an inline menu stays open on a press on %s',
++		async (target) => {
++			const host = await open(true);
++			await click(target);
++			expect(find('content')).not.toBeNull();
++			expect(host.values).toEqual([]);
++		},
++	);
++
++	it('an inline menu that opened on hover stays open on a press on a button in its content', async () => {
++		const menu = TestBed.createComponent(MenuHost);
++		fixture = menu;
++		const host = menu.componentInstance;
++		host.opens.set(null);
++		await settle(fixture);
++		expect(find('content')).toBeNull();
++		await userEvent.hover(get('trigger'));
++		await settle(fixture, 100);
++		expect(find('content')).not.toBeNull();
++		host.values.length = 0;
++		await click('button');
++		expect(find('content')).not.toBeNull();
++		expect(host.values).toEqual([]);
++	});
++
++	it.each([true, false])(
++		'a press that opens a popover in its content keeps the menu open, inline: %s',
++		async (inline) => {
++			const host = await open(inline);
++			await click('popover-trigger');
++			expect(find('popover')).not.toBeNull();
++			expect(find('content')).not.toBeNull();
++			expect(host.values).toEqual([]);
++		},
++	);
++
++	it.each(['trigger', 'button'])('an inline menu stays open on Escape from its %s', async (from) => {
++		const host = await open(true);
++		get(from).focus();
++		await userEvent.keyboard('{Escape}');
++		await settle(fixture, 100);
++		expect(find('content')).not.toBeNull();
++		expect(host.values).toEqual([]);
++	});
++
++	it.each(['trigger', 'button'])('an inline menu stays open when the focus leaves its %s', async (from) => {
++		const host = await open(true);
++		await focusFromTo(from, 'other-button');
++		expect(find('content')).not.toBeNull();
++		expect(host.values).toEqual([]);
++	});
++
++	it.each(['trigger', 'button'])('a menu with a popup closes when the focus leaves its %s', async (from) => {
++		const host = await open(false);
++		await focusFromTo(from, 'other-button');
++		expect(find('content')).toBeNull();
++		expect(host.values).toEqual([null]);
++	});
++
++	it.each(['elsewhere', 'other-button'])('a menu with a popup closes on a press on %s', async (target) => {
++		const host = await open(false);
++		await click(target);
++		expect(find('content')).toBeNull();
++		expect(host.values).toEqual([null]);
++	});
++
++	it.each(['text', 'button'])('a menu with a popup stays open on a press on %s in its content', async (target) => {
++		await open(false);
++		await click(target);
++		expect(find('content')).not.toBeNull();
++	});
++
++	it('a menu with a popup closes on Escape', async () => {
++		const host = await open(false);
++		await userEvent.keyboard('{Escape}');
++		await settle(fixture, 100);
++		expect(find('content')).toBeNull();
++		expect(host.values).toEqual([null]);
++	});
++
++	describe('for an inline menu in the popup of another', () => {
++		let inner: readonly unknown[];
++
++		beforeEach(async () => {
++			const nested = TestBed.createComponent(NestedHost);
++			fixture = nested;
++			inner = nested.componentInstance.inner;
++			await settle(fixture);
++			await click('outer-trigger');
++			expect(find('content')).not.toBeNull();
++		});
++
++		it('the first Escape in the inner content closes the outer menu and not the inner one', async () => {
++			get('button').focus();
++			await userEvent.keyboard('{Escape}');
++			await settle(fixture, 100);
++			expect(find('outer-content')).toBeNull();
++			expect(inner).toEqual([]);
++		});
++
++		it.each(['text', 'button'])('a press on %s in the inner content closes neither', async (target) => {
++			await click(target);
++			expect(find('content')).not.toBeNull();
++			expect(find('outer-content')).not.toBeNull();
++			expect(inner).toEqual([]);
++		});
++
++		it('a press elsewhere closes the outer menu and not the inner one', async () => {
++			await click('elsewhere');
++			expect(find('outer-content')).toBeNull();
++			expect(inner).toEqual([]);
++		});
++	});
++});
+diff --git a/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-inline-interactions.spec.ts b/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-inline-interactions.spec.ts
+new file mode 100644
+index 000000000..166f696a5
+--- /dev/null
++++ b/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-inline-interactions.spec.ts
+@@ -0,0 +1,147 @@
++import { ChangeDetectionStrategy, Component } from '@angular/core';
++import { type ComponentFixture, TestBed } from '@angular/core/testing';
++import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
++import { userEvent } from 'vitest/browser';
++import { BrnNavigationMenuImports } from '../index';
++import { find, get, settle } from './brn-navigation-menu-testing.test';
++
++const inner = (extra = '', more = '') => `
++	<div brnNavigationMenu ${extra}>
++		<ul brnNavigationMenuList style="list-style: none">
++			<li brnNavigationMenuItem value="one">
++				<button brnNavigationMenuTrigger data-testid="trigger">One</button>
++				<ng-template brnNavigationMenuContent><div data-testid="content" style="padding: 8px"><button data-testid="button">Button</button></div></ng-template>
++			</li>
++			${more}
++		</ul>
++		<brn-navigation-menu-viewport />
++	</div>`;
++
++const secondItem = `
++	<li brnNavigationMenuItem value="two">
++		<button brnNavigationMenuTrigger data-testid="second-trigger">Two</button>
++		<ng-template brnNavigationMenuContent>Two</ng-template>
++	</li>`;
++
++@Component({
++	imports: [BrnNavigationMenuImports],
++	changeDetection: ChangeDetectionStrategy.OnPush,
++	template: `
++		<nav brnNavigationMenu>
++			<ul brnNavigationMenuList style="list-style: none">
++				<li brnNavigationMenuItem value="outer">
++					<button brnNavigationMenuTrigger data-testid="outer-trigger">Outer</button>
++					<ng-template brnNavigationMenuContent>
++						<div data-testid="outer-content" style="width: 300px">${inner('', secondItem)}</div>
++					</ng-template>
++				</li>
++			</ul>
++			<div *brnNavigationMenuPortal brnNavigationMenuPopup><brn-navigation-menu-viewport /></div>
++		</nav>
++	`,
++})
++class Nested {}
++
++@Component({
++	imports: [BrnNavigationMenuImports, BrnPopoverImports],
++	changeDetection: ChangeDetectionStrategy.OnPush,
++	template: `
++		<div brnPopover>
++			<button brnPopoverTrigger data-testid="popover-trigger">Open</button>
++			<div *brnPopoverPortal brnPopoverPopup data-testid="popover">${inner()}</div>
++		</div>
++	`,
++})
++class InPopover {}
++
++@Component({
++	imports: [BrnNavigationMenuImports],
++	changeDetection: ChangeDetectionStrategy.OnPush,
++	template: `
++		<button data-testid="before">Before</button>
++		${inner('defaultValue="one"')}
++		<button data-testid="after">After</button>
++		<p data-testid="elsewhere" style="position: fixed; right: 0; bottom: 0">Elsewhere</p>
++	`,
++})
++class Root {}
++
++describe('BrnNavigationMenu, an inline menu and the keys, presses and pointer moves on it', () => {
++	let fixture: ComponentFixture<unknown>;
++	const click = async (id: string) => {
++		await userEvent.click(get(id));
++		await settle(fixture, 100);
++	};
++	const key = async (keys: string) => {
++		await userEvent.keyboard(keys);
++		await settle(fixture, 150);
++	};
++	const start = async (host: new () => unknown) => {
++		fixture = TestBed.createComponent(host);
++		await settle(fixture);
++	};
++	afterEach(async () => {
++		await userEvent.unhover(document.body);
++		fixture.destroy();
++	});
++
++	it('Escape in an inline menu that opened after the menu around it closes the outer menu', async () => {
++		await start(Nested);
++		await click('outer-trigger');
++		await click('trigger');
++		expect(find('content')).not.toBeNull();
++		await key('{Escape}');
++		expect(find('outer-content')).toBeNull();
++	});
++	it('Escape in an inline menu that opened in a popover closes the popover', async () => {
++		await start(InPopover);
++		await click('popover-trigger');
++		await click('trigger');
++		expect(find('content')).not.toBeNull();
++		await key('{Escape}');
++		expect(find('popover')).toBeNull();
++	});
++	it('Shift+Tab from the open trigger moves on and keeps the menu open', async () => {
++		await start(Root);
++		get('trigger').focus();
++		await key('{Shift>}{Tab}{/Shift}');
++		expect([find('content') !== null, document.activeElement?.getAttribute('data-testid')]).toEqual([true, 'before']);
++	});
++	it('a press on the open trigger keeps the menu open', async () => {
++		await start(Root);
++		await click('trigger');
++		expect(find('content')).not.toBeNull();
++	});
++	it('the pointer leaving the trigger keeps the menu open', async () => {
++		await start(Root);
++		await userEvent.hover(get('trigger'));
++		await settle(fixture, 100);
++		await userEvent.hover(get('elsewhere'));
++		await settle(fixture, 400);
++		expect(find('content')).not.toBeNull();
++	});
++	it('Tab from the open trigger moves on when the content holds nothing to focus', async () => {
++		await start(Root);
++		get('button').remove();
++		get('trigger').focus();
++		await key('{Tab}');
++		expect(document.activeElement?.getAttribute('data-testid')).toBe('after');
++		expect(find('content')).not.toBeNull();
++	});
++
++	it('Tab from the open trigger of a nested menu reaches a plain button in its content', async () => {
++		await start(Nested);
++		await click('outer-trigger');
++		await click('trigger');
++		get('trigger').focus();
++		await key('{Tab}');
++		expect(document.activeElement?.getAttribute('data-testid')).toBe('button');
++	});
++
++	it('Tab from the open trigger reaches a plain button in the content', async () => {
++		await start(Root);
++		get('trigger').focus();
++		await key('{Tab}');
++		expect(document.activeElement?.getAttribute('data-testid')).toBe('button');
++	});
++});
+diff --git a/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-nested.spec.ts b/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-nested.spec.ts
+index 76f640d6e..a0288aeb0 100644
+--- a/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-nested.spec.ts
++++ b/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-nested.spec.ts
+@@ -380,35 +380,42 @@ describe('BrnNavigationMenu with an inline nested menu', () => {
+ 		expect(find('popup-1')).not.toBeNull();
+ 	});
+ 
+-	it('opens and closes the nested content with presses on the nested triggers [nav-94, old-nav-20]', async () => {
+-		host.nestedDefault.set(null);
+-		await settle(fixture);
+-		await click('trigger-1');
+-		expect(expanded('nested-trigger-1')).toBe('false');
+-		await click('nested-trigger-1');
+-		expect(find('nested-popup-1')).not.toBeNull();
+-		expect(expanded('nested-trigger-1')).toBe('true');
+-		await click('nested-trigger-2');
+-		expect(find('nested-popup-2')).not.toBeNull();
+-		expect(expanded('nested-trigger-1')).toBe('false');
+-		await click('nested-trigger-2');
+-		expect(find('nested-popup-2')).toBeNull();
+-		expect(find('popup-1')).not.toBeNull();
+-	});
++	it.each([
++		{ start: 'the default item', value: 'nested-item-1' },
++		{ start: 'nothing', value: null },
++	])(
++		'a press on a nested trigger opens its content, a second one keeps it, from $start [nav-94, old-nav-20]',
++		async ({ value }) => {
++			host.nestedDefault.set(value);
++			await settle(fixture);
++			await click('trigger-1');
++			expect(expanded('nested-trigger-1')).toBe(String(value !== null));
++			if (value === null) await click('nested-trigger-1');
++			expect(find('nested-popup-1')).not.toBeNull();
++			expect(expanded('nested-trigger-1')).toBe('true');
++			for (const press of ['first', 'second']) {
++				await click('nested-trigger-2');
++				expect([press, expanded('nested-trigger-2'), expanded('nested-trigger-1')]).toEqual([press, 'true', 'false']);
++				expect(find('nested-popup-2')).not.toBeNull();
++				expect(find('nested-popup-1')).toBeNull();
++			}
++			expect(find('popup-1')).not.toBeNull();
++		},
++	);
+ 
+ 	for (const falsy of [0, '', false]) {
+ 		it(`treats the falsy value ${JSON.stringify(falsy)} as open for nested trigger presses [nav-96]`, async () => {
+-			host.nestedDefault.set(null);
++			host.nestedDefault.set(falsy);
+ 			host.nestedItemValue.set(falsy);
+ 			await settle(fixture);
+ 			await click('trigger-1');
+-			await click('nested-trigger-1');
+ 			expect(expanded('nested-trigger-1')).toBe('true');
+ 			expect(find('nested-popup-1')).not.toBeNull();
+-			expect(host.nestedValues).toEqual([falsy]);
++			host.nestedValues.length = 0;
+ 			await click('nested-trigger-1');
+-			expect(expanded('nested-trigger-1')).toBe('false');
+-			expect(host.nestedValues).toEqual([falsy, null]);
++			expect(expanded('nested-trigger-1')).toBe('true');
++			expect(find('nested-popup-1')).not.toBeNull();
++			expect(host.nestedValues).toEqual([]);
+ 		});
+ 	}
+ 
+diff --git a/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-placement.ts b/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-placement.ts
+index 10dee7d69..5a85631f8 100644
+--- a/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-placement.ts
++++ b/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-placement.ts
+@@ -1,3 +1,7 @@
++import type { BrnPopoverBehavior } from '@spartan-ng/brain/popover-next';
++import type { BrnNavigationMenuOrientation } from './brn-navigation-menu-config';
++import type { BrnNavigationMenuDirection } from './brn-navigation-menu-refs';
++
+ export type BrnNavigationMenuLevel = 'root' | 'nested';
+ 
+ export type BrnNavigationMenuLandmark = 'own' | 'host-nav' | 'none';
+@@ -13,3 +17,19 @@ export function brnNavigationMenuLandmark(
+ 	if (level === 'nested') return 'none';
+ 	return element.localName === 'nav' ? 'host-nav' : 'own';
+ }
++
++export function brnNavigationMenuDismissal(
++	floats: () => boolean,
++): Pick<BrnPopoverBehavior, 'closeOnEscape' | 'closeOnOutsidePress' | 'closeOnFocusOut'> {
++	return { closeOnEscape: floats, closeOnOutsidePress: floats, closeOnFocusOut: floats };
++}
++
++export function brnNavigationMenuTowards(
++	element: HTMLElement,
++	orientation: BrnNavigationMenuOrientation,
++	forward: boolean,
++): BrnNavigationMenuDirection {
++	if (orientation === 'vertical') return forward ? 'down' : 'up';
++	const rtl = getComputedStyle(element).direction === 'rtl';
++	return forward === rtl ? 'left' : 'right';
++}
+diff --git a/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-pointer-lock.spec.ts b/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-pointer-lock.spec.ts
+index f225b3ac4..03bae4fb6 100644
+--- a/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-pointer-lock.spec.ts
++++ b/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-pointer-lock.spec.ts
+@@ -425,12 +425,10 @@ describe('BrnNavigationMenu pointer lock on the way to the popup', () => {
+ 			expect(get('nested-list').style.pointerEvents).toBe('');
+ 			expect(get('nested-trigger-1').getAttribute('aria-expanded')).toBe('true');
+ 			expect(find('nested-popup-1')).not.toBeNull();
+-			vi.advanceTimersByTime(CLOSE_DELAY - 1);
++			vi.advanceTimersByTime(CLOSE_DELAY * 4);
+ 			await settle(fixture);
+ 			expect(get('nested-trigger-1').getAttribute('aria-expanded')).toBe('true');
+-			vi.advanceTimersByTime(1);
+-			await settle(fixture);
+-			expect(get('nested-trigger-1').getAttribute('aria-expanded')).toBe('false');
++			expect(find('nested-popup-1')).not.toBeNull();
+ 		});
+ 
+ 		it('keeps inline safePolygon pointer events when returning to the original trigger before traversing again [nav-91]', async () => {
+diff --git a/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-trigger.ts b/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-trigger.ts
+index c3179eb9f..4a9d1c0d4 100644
+--- a/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-trigger.ts
++++ b/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-trigger.ts
+@@ -133,7 +133,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
+ 		) {
+ 			event.preventDefault();
+ 			event.stopPropagation();
+-			if (this._active()) this._enterPanel();
++			if (this._active()) this._panelEntry()?.focus();
+ 			else this._press('keyboard', event);
+ 			return;
+ 		}
+@@ -150,19 +150,27 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
+ 		}
+ 		if (state.kind !== 'open') return;
+ 		if (state.mode.kind === 'hovering') return;
++		if (!event.shiftKey) {
++			this._focusOn(this._panelEntry(), event);
++			return;
++		}
+ 		event.preventDefault();
+-		if (event.shiftKey) this._menu.popover.send({ type: 'focus-guard', guard: 'before-trigger' });
+-		else this._enterPanel();
++		this._menu.popover.send({ type: 'focus-guard', guard: 'before-trigger' });
++	}
++
++	private _nestedTab(event: KeyboardEvent): void {
++		const into = this._active() && !event.shiftKey;
++		this._focusOn(into ? this._panelEntry() : this._menu.tabTarget(this._element, event.shiftKey), event);
+ 	}
+ 
+-	private _enterPanel(): void {
+-		const content = this._menu.popover.parts.content();
+-		const first = content === null ? null : (brnTabbables(content)[0] ?? content);
+-		(this._menu.tabTarget(this._element, false) ?? first)?.focus();
++	private _panelEntry(): HTMLElement | null {
++		const parts = this._menu.popover.parts;
++		const area = parts.hoverArea();
++		const first = area === null ? null : (brnTabbables(area)[0] ?? parts.content());
++		return this._menu.tabTarget(this._element, false) ?? first;
+ 	}
+ 
+-	private _nestedTab(event: KeyboardEvent): void {
+-		const target = this._menu.tabTarget(this._element, event.shiftKey);
++	private _focusOn(target: HTMLElement | null, event: KeyboardEvent): void {
+ 		if (target === null) return;
+ 		event.preventDefault();
+ 		target.focus();
+diff --git a/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.ts b/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.ts
+index 2e1f998be..b9d1f5025 100644
+--- a/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.ts
++++ b/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu.ts
+@@ -31,15 +31,13 @@ import { BrnNavigationMenuMotion } from './brn-navigation-menu-motion';
+ import {
+ 	type BrnNavigationMenuLandmark,
+ 	type BrnNavigationMenuLevel,
++	brnNavigationMenuDismissal,
+ 	brnNavigationMenuLandmark,
++	brnNavigationMenuTowards,
+ 	brnNavigationMenuFollows as follows,
+ } from './brn-navigation-menu-placement';
+ import { BrnNavigationMenuPointerLock } from './brn-navigation-menu-pointer-lock';
+-import type {
+-	BrnNavigationMenuDirection,
+-	BrnNavigationMenuItemRef,
+-	BrnNavigationMenuStop,
+-} from './brn-navigation-menu-refs';
++import type { BrnNavigationMenuItemRef, BrnNavigationMenuStop } from './brn-navigation-menu-refs';
+ import { BrnNavigationMenuRegistry } from './brn-navigation-menu-registry';
+ import { BRN_NAVIGATION_MENU_FINAL_FOCUS } from './model/brn-navigation-menu-final-focus';
+ import { brnNavigationMenuIsInstant } from './model/brn-navigation-menu-instant';
+@@ -148,7 +146,8 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
+ 		if (state.kind !== 'open' || state.switchedFrom === null) return null;
+ 		const from = this._itemOf(state.switchedFrom);
+ 		const to = this.active();
+-		return from === null || to === null ? null : this._towards(follows(from.element, to.element));
++		if (from === null || to === null) return null;
++		return brnNavigationMenuTowards(this.element, this.settings.orientation(), follows(from.element, to.element));
+ 	});
+ 
+ 	constructor() {
+@@ -158,6 +157,7 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
+ 		);
+ 		this.popover.behavior.use({
+ 			outsidePress: brnDragOutsidePress,
++			...brnNavigationMenuDismissal(() => this.popover.parts.positioner() !== null),
+ 			initialFocus: () => (input) => input !== null && input !== 'keyboard',
+ 			popupPress: () => 'keeps-hover',
+ 			finalFocus: () => BRN_NAVIGATION_MENU_FINAL_FOCUS,
+@@ -290,10 +290,4 @@ export class BrnNavigationMenu implements OnChanges, AfterContentInit {
+ 		if (trigger === null) return null;
+ 		return this.registry.items().find((item) => item.trigger() === trigger) ?? null;
+ 	}
+-
+-	private _towards(forward: boolean): BrnNavigationMenuDirection {
+-		if (this.settings.orientation() === 'vertical') return forward ? 'down' : 'up';
+-		const rtl = getComputedStyle(this.element).direction === 'rtl';
+-		return forward === rtl ? 'left' : 'right';
+-	}
+ }
