@@ -190,8 +190,8 @@ A family (`it.each`, `describe.each`) is one line. The Base UI keyboard tests ru
 2. `sld-47` **sets the data-orientation attribute** (browser; covered)
    root.
 3. `sld-48` **does not set the orientation via appearance for WebKit browsers** (browser; covered)
-   root. Upstream runs it only in WebKit. The library has no branch for an engine, and Chromium accepts `slider-vertical`
-   too, so the same assertion can fail there; the test checks that the browser still accepts the value.
+   root. Upstream's guard matches `WebKit` in the user agent, so upstream runs it in Chromium too. Chromium accepts
+   `slider-vertical`, so the assertion can fail there; the test checks that the browser still accepts the value.
 4. `sld-49` **should report the right position** (browser; covered)
    root.
 
