@@ -10,6 +10,12 @@ else at the trigger that opened it. It is never placed at the clear button.
 A picker without a text field gives its own `id` to its first trigger. A trigger that is added later keeps the id it
 got, also when the first one is removed. Set `id` on a trigger that a `<label for>` of yours points at.
 
+## Limits
+
+Set `min`, `max`, `dateDisabled`, `minSelected`, `maxSelected` and `excludeDisabled` on the date picker, not on its
+calendar. They hold for presses and for typed text. On the calendar each one is an error in dev mode, because typed text
+could not follow it. In production the calendar ignores its own and follows the date picker.
+
 ## Several dates
 
 With `mode="multiple"` the value is a list of dates. `null` is taken as an empty list, and a clear gives `[]`.

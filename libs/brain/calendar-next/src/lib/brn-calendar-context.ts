@@ -1,3 +1,4 @@
+import { isDevMode } from '@angular/core';
 import type { BrnCalendarSettings } from './brn-calendar-config';
 import { BRN_CALENDAR_NEVER, type BrnCalendarDateDisabled, type BrnCalendarDateHidden } from './brn-calendar-control';
 import type { BrnCalendarOwner } from './brn-calendar-token';
@@ -32,6 +33,20 @@ export interface BrnCalendarContextSource<D> {
 
 const NO_MODIFIERS = Object.freeze({});
 
+const LIMITS = ['min', 'max', 'dateDisabled', 'minSelected', 'maxSelected', 'excludeDisabled'] as const;
+
+type BrnCalendarLimitSource<D> = Pick<BrnCalendarContextSource<D>, (typeof LIMITS)[number]>;
+
+function limitsOf<D>(source: BrnCalendarLimitSource<D>, owner: BrnCalendarOwner<D> | null): BrnCalendarLimitSource<D> {
+	if (owner === null) return source;
+	const own = isDevMode() ? LIMITS.find((name) => source[name]() !== undefined) : undefined;
+	if (own === undefined) return owner;
+	throw new Error(
+		`The calendar of a date picker has its own ${own}. The date picker could take a typed date that its calendar refuses. ` +
+			`Fix: set \`${own}\` on the date picker, not on its calendar.`,
+	);
+}
+
 export function brnCalendarContextOf<D>(
 	dates: BrnCalendarDates<D>,
 	today: D,
@@ -39,15 +54,16 @@ export function brnCalendarContextOf<D>(
 	source: BrnCalendarContextSource<D>,
 	owner: BrnCalendarOwner<D> | null = null,
 ): BrnCalendarContext<D> {
+	const limits = limitsOf(source, owner);
 	return {
 		dates,
 		today,
 		defaultFocused: source.defaultFocusedDate() ?? null,
 		month: source.month() ?? null,
-		min: source.min() ?? owner?.min() ?? null,
-		max: source.max() ?? owner?.max() ?? null,
+		min: limits.min() ?? null,
+		max: limits.max() ?? null,
 		...brnCalendarReachOf(dates, source.startMonth() ?? null, source.endMonth() ?? null),
-		dateDisabled: source.dateDisabled() ?? owner?.dateDisabled() ?? BRN_CALENDAR_NEVER,
+		dateDisabled: limits.dateDisabled() ?? BRN_CALENDAR_NEVER,
 		dateHidden: source.dateHidden() ?? BRN_CALENDAR_NEVER,
 		showOutsideDays: source.showOutsideDays() ?? true,
 		modifiers: source.modifiers() ?? NO_MODIFIERS,
@@ -67,9 +83,9 @@ export function brnCalendarContextOf<D>(
 			{
 				mode: source.settings.mode(),
 				required: required || (owner?.required() ?? false),
-				min: source.minSelected() ?? owner?.minSelected() ?? 0,
-				max: source.maxSelected() ?? owner?.maxSelected() ?? null,
-				excludeDisabled: source.excludeDisabled() ?? owner?.excludeDisabled() ?? false,
+				min: limits.minSelected() ?? 0,
+				max: limits.maxSelected() ?? null,
+				excludeDisabled: limits.excludeDisabled() ?? false,
 				resetOnSelect: source.settings.resetOnSelect(),
 			},
 			source.value(),
