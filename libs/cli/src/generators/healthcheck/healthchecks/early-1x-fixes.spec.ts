@@ -9,6 +9,7 @@ import { brainSeparatorHealthcheck } from './brn-separator';
 import { fixable } from './fixable.test';
 import { datePickerMinMaxHealthcheck } from './hlm-date-picker-min-max';
 import { hlmInputIdHealthcheck } from './hlm-input-id';
+import { scrollAreaHealthcheck } from './hlm-scroll-area';
 
 const ALIAS = '@spartan-ng/helm';
 
@@ -45,6 +46,11 @@ const CODE_OF_2: Record<string, Code> = {
 		check: brainSeparatorHealthcheck,
 		imports: { 'brain/separator': 'BrnSeparator' },
 		template: '<brn-separator></brn-separator><div brnSeparator></div>',
+	},
+	'a helm scroll area': {
+		check: scrollAreaHealthcheck,
+		imports: { 'helm/scroll-area': 'HlmScrollAreaImports' },
+		template: '<hlm-scroll-area class="h-10">Long</hlm-scroll-area>',
 	},
 };
 const cases = Object.entries(CODE_OF_2).map(([name, code]) => ({ name, ...code }));
@@ -162,6 +168,14 @@ describe('the fixes of early 1.x releases', () => {
 				'<hlm-command-input inputId="a" />',
 			);
 		});
+	});
+
+	it('still replace the helm scroll area of an early release on brain 1.x', async () => {
+		withBrain('^1.11.3');
+
+		expect(await fixed(scrollAreaHealthcheck, '<hlm-scroll-area class="a">A</hlm-scroll-area>', 'app/page.html')).toBe(
+			'<ng-scrollbar hlm class="a">A</ng-scrollbar>',
+		);
 	});
 
 	it('are tested here with code that compiles with strict templates against 2.0', async () => {
