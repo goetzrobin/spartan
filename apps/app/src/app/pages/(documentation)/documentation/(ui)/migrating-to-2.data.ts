@@ -436,7 +436,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'BrnAutocompleteConfig',
 				to: 'BrnAutocompleteConfig',
 				by: 'agent',
-				note: 'Same name, other keys: the 2.0 config holds only announceEqualValue.',
+				note: 'Same name, other keys: the 2.0 config holds announceEqualValue, skipDisabledItems and jumpKeys.',
 				step: 'Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.',
 			},
 			{
@@ -446,7 +446,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'provideBrnAutocompleteConfig',
 				to: 'provideBrnAutocompleteConfig',
 				by: 'agent',
-				note: 'Same name, other keys: the 2.0 config holds only announceEqualValue.',
+				note: 'Same name, other keys: the 2.0 config holds announceEqualValue, skipDisabledItems and jumpKeys.',
 				step: 'Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.',
 			},
 			{
@@ -456,7 +456,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'injectBrnAutocompleteConfig',
 				to: 'injectBrnAutocompleteConfig',
 				by: 'agent',
-				note: 'Same name, other keys: the 2.0 config holds only announceEqualValue.',
+				note: 'Same name, other keys: the 2.0 config holds announceEqualValue, skipDisabledItems and jumpKeys.',
 				step: 'Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.',
 			},
 			{

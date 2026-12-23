@@ -1,5 +1,5 @@
 import type { Provider } from '@angular/core';
-import { brnConfig } from '@spartan-ng/brain/core';
+import { type BrnConfigLayer, brnLayeredConfig } from '@spartan-ng/brain/core';
 
 export interface BrnAutocompleteConfig {
 	readonly announceEqualValue: boolean;
@@ -13,10 +13,14 @@ export const BRN_AUTOCOMPLETE_DEFAULTS: BrnAutocompleteConfig = {
 	jumpKeys: false,
 };
 
-const autocompleteConfig = brnConfig<BrnAutocompleteConfig>('BrnAutocompleteConfig', BRN_AUTOCOMPLETE_DEFAULTS);
+const autocompleteConfig = brnLayeredConfig<BrnAutocompleteConfig>('BrnAutocompleteConfig', BRN_AUTOCOMPLETE_DEFAULTS);
 
 export function provideBrnAutocompleteConfig(config: Partial<BrnAutocompleteConfig>): Provider {
 	return autocompleteConfig.provide(config);
+}
+
+export function provideBrnAutocompleteConfigLayer(layer: () => BrnConfigLayer<BrnAutocompleteConfig>): Provider {
+	return autocompleteConfig.provideLayer(layer);
 }
 
 export function injectBrnAutocompleteConfig(): BrnAutocompleteConfig {

@@ -198,7 +198,7 @@
 			"to": "BrnAutocompleteConfig",
 			"by": "agent",
 			"step": "Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.",
-			"note": "Same name, other keys: the 2.0 config holds only announceEqualValue."
+			"note": "Same name, other keys: the 2.0 config holds announceEqualValue, skipDisabledItems and jumpKeys."
 		},
 		{
 			"id": "sym-provide-config",
@@ -208,7 +208,7 @@
 			"to": "provideBrnAutocompleteConfig",
 			"by": "agent",
 			"step": "Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.",
-			"note": "Same name, other keys: the 2.0 config holds only announceEqualValue."
+			"note": "Same name, other keys: the 2.0 config holds announceEqualValue, skipDisabledItems and jumpKeys."
 		},
 		{
 			"id": "sym-inject-config",
@@ -218,7 +218,7 @@
 			"to": "injectBrnAutocompleteConfig",
 			"by": "agent",
 			"step": "Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.",
-			"note": "Same name, other keys: the 2.0 config holds only announceEqualValue."
+			"note": "Same name, other keys: the 2.0 config holds announceEqualValue, skipDisabledItems and jumpKeys."
 		},
 		{
 			"id": "sym-anchor",
