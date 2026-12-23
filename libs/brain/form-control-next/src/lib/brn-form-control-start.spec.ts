@@ -187,6 +187,27 @@ describe('the value a multiple control starts with', () => {
 		expect(validate).toHaveBeenCalledWith(null, expect.anything());
 	});
 
+	it('validates again when a bound null turns into an empty list, as Base UI does', async () => {
+		const validate = vi.fn((value: unknown) => (value === null ? 'Choose' : null));
+		const view = await render<{ value: Choice; validate: typeof validate }>(
+			`<div brnField data-testid="field" validationMode="onChange" [validate]="validate">
+				<brn-test-choices [multiple]="true" [value]="value" />
+			</div>`,
+			{ imports: [TestChoices, ...BrnFieldImports], componentProperties: { value: ['a'], validate } },
+		);
+		await view.fixture.whenStable();
+		const bind = async (value: Choice): Promise<void> => {
+			view.fixture.componentInstance.value = value;
+			view.fixture.changeDetectorRef.markForCheck();
+			await view.fixture.whenStable();
+		};
+		await bind(null);
+		expect(screen.getByTestId('field')).toHaveAttribute('data-invalid');
+		await bind([]);
+		expect(validate).toHaveBeenLastCalledWith([], expect.anything());
+		expect(screen.getByTestId('field')).not.toHaveAttribute('data-invalid');
+	});
+
 	it('counts no value as given before the first choice', async () => {
 		const untouched = await choices('[multiple]="true"');
 		expect(untouched.control.valueGiven()).toBe(false);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { brnFieldValuesEqual } from './brn-field-validity';
+import { brnFieldIsInitial, brnFieldValuesEqual } from './brn-field-validity';
 
-describe('brnFieldValuesEqual', () => {
+describe('brnFieldIsInitial', () => {
 	it.each([
 		[null, null, true],
 		[[], [], true],
@@ -17,6 +17,18 @@ describe('brnFieldValuesEqual', () => {
 		[undefined, [], false],
 		['', [], false],
 		[0, [], false],
+	])('compares %j with %j', (a, b, expected) => {
+		expect(brnFieldIsInitial(a, b)).toBe(expected);
+	});
+});
+
+describe('brnFieldValuesEqual', () => {
+	it.each([
+		[null, [], false],
+		[[], null, false],
+		[[], [], true],
+		[['a'], ['a'], true],
+		[['a'], ['b'], false],
 	])('compares %j with %j', (a, b, expected) => {
 		expect(brnFieldValuesEqual(a, b)).toBe(expected);
 	});

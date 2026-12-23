@@ -128,14 +128,18 @@ export function brnFieldFormsVerdict(facts: BrnFieldFormsFacts): BrnFieldVerdict
 	}
 }
 
+export function brnFieldValuesEqual(a: unknown, b: unknown): boolean {
+	if (Object.is(a, b)) return true;
+	if (!Array.isArray(a) || !Array.isArray(b)) return false;
+	return a.length === b.length && a.every((item, index) => Object.is(item, b[index]));
+}
+
 function nothingChosen(value: unknown): boolean {
 	return value === null || (Array.isArray(value) && value.length === 0);
 }
 
-export function brnFieldValuesEqual(a: unknown, b: unknown): boolean {
-	if (Object.is(a, b) || (nothingChosen(a) && nothingChosen(b))) return true;
-	if (!Array.isArray(a) || !Array.isArray(b)) return false;
-	return a.length === b.length && a.every((item, index) => Object.is(item, b[index]));
+export function brnFieldIsInitial(value: unknown, initial: unknown): boolean {
+	return (nothingChosen(value) && nothingChosen(initial)) || brnFieldValuesEqual(value, initial);
 }
 
 export function brnFieldErrorsEqual(a: readonly BrnFieldIssue[], b: readonly BrnFieldIssue[]): boolean {

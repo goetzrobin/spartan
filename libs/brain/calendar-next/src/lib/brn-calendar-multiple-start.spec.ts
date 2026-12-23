@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, signal, viewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild, viewChildren } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { BRN_FORM_CONTROL, type BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
 import { screen } from '@testing-library/angular';
 import { describe, expect, it } from 'vitest';
-import { BrnCalendarRoot, type BrnCalendarMode, type BrnCalendarValue } from '../index';
+import { BrnCalendarRoot, provideBrnCalendarConfig, type BrnCalendarMode, type BrnCalendarValue } from '../index';
 
 type Value = BrnCalendarValue<Date>;
 
@@ -82,5 +82,24 @@ describe('an untouched calendar of several dates', () => {
 		expect(control(0).value()).toEqual([]);
 		await turn('single');
 		expect(control(0).value()).toBeNull();
+	});
+
+	it('starts with an empty list when the config gives the mode', async () => {
+		@Component({
+			imports: [BrnCalendarRoot],
+			providers: [provideBrnCalendarConfig({ mode: 'multiple' })],
+			changeDetection: ChangeDetectionStrategy.OnPush,
+			template: `
+				<div brnCalendarRoot></div>
+			`,
+		})
+		class ConfigHost {
+			public readonly control = viewChild.required<BrnCalendarRoot<Date>, BrnFormControlRef<unknown>>(BrnCalendarRoot, {
+				read: BRN_FORM_CONTROL,
+			});
+		}
+		const fixture = TestBed.createComponent(ConfigHost);
+		await fixture.whenStable();
+		expect(fixture.componentInstance.control().value()).toEqual([]);
 	});
 });

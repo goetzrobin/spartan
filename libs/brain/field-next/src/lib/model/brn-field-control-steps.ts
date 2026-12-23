@@ -17,7 +17,7 @@ import {
 	brnFieldEarlierWithout,
 	brnFieldSourceRole,
 } from './brn-field-registrations';
-import { brnFieldValuesEqual } from './brn-field-validity';
+import { brnFieldIsInitial, brnFieldValuesEqual } from './brn-field-validity';
 import { brnFieldValidatesOnBlur } from './brn-field-views';
 
 type Live<Handle> = BrnFieldLive<Handle>;
@@ -221,7 +221,7 @@ function renderPassed<Handle>(state: Live<Handle>, value: unknown, context: BrnF
 	const settled = { ...state, blur: { kind: 'none' as const } };
 	if (state.source.kind === 'forms' || !brnFieldValidatesOnBlur(state, context)) return moved(settled);
 	if (brnFieldValuesEqual(value, blurredValue)) return moved(settled);
-	if (state.initialValue.kind === 'captured' && brnFieldValuesEqual(value, state.initialValue.value)) {
+	if (state.initialValue.kind === 'captured' && brnFieldIsInitial(value, state.initialValue.value)) {
 		return moved(settled);
 	}
 	return brnFieldCommitted(settled, value, false, context);

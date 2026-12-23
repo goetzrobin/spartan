@@ -36,8 +36,10 @@ Autocomplete stays in `typing: 'typed'` after a typed change that the parent doe
   (`brnStartValue`), before the field hears of the control. `brnMultipleStart(multiple)` is the helper for a mode.
 - It counts only when nobody gave a value. A `[value]` and a value that a form or `ngModel` writes stay as they are, `null`
   included. A `[defaultValue]` of `null` counts as no value, as in Base UI.
-- `null` and `[]` both mean that nothing is chosen. The field knows that itself: `brnFieldValuesEqual` in field-next calls
-  them equal, and nothing else (`undefined`, `''`, `0` and an empty object differ; see its README). The form control gives
+- `null` and `[]` both mean that nothing is chosen. The field knows that itself, for one question only, "is this what
+  it started with?": `brnFieldIsInitial` in field-next calls them equal, and nothing else (`undefined`, `''`, `0` and an
+  empty object differ; see its README). "Did the value change?" stays `brnFieldValuesEqual`, where they differ, so a
+  validator runs again when `null` turns into `[]`. The form control gives
   the field the value as it is, so a validator of the field gets what `value()` says, as in Base UI. An earlier version
   translated the value for the field. That gave a validator `[]` for a bound `null`, and it compared with the empty value of
   the old mode after a mode change.
@@ -50,6 +52,9 @@ Autocomplete stays in `typing: 'typed'` after a typed change that the parent doe
 - Different from Base UI, each with a test that says so in its title:
   - over a bound `null`, a choice that is made and taken away leaves the field clean. Base UI compares `[]` with `null`;
   - a single select with an item whose value is `[]`: picking it from `null` leaves the field clean.
+- Limit, as on main: a list that the user picked and emptied is not an unused start. When the control turns into a single
+  one after it, the value stays `[]`, and a single select shows and submits it as `[]`. New is only that the field is clean
+  then, while the control is dirty.
 - Limit: `setValue(null)` on an untouched control counts as "nobody gave a value". When the mode changes twice after it,
   the value is `[]`.
 - Different from 1.x: `value()` of an untouched multiple select or combobox was `null` there, checked by a run. The date
@@ -1415,4 +1420,81 @@ I found nothing that a library, form or field misses because of it.
 5. Undecided pairs: findings 1 and 2. `start-changed` is listed in every switch and has table rows. No new `default:`, no optional field on a state type.
 6. Coordination outside a model: none found.
 7. Ratchet: none found. `tools/` is unchanged, with no new disable or suppression. I did not run the ratchet.
+```
+
+### Review of the value a multiple control starts with, sixth version, at `881726597`
+
+1 is fixed with red tests first: two comparisons instead of one. 2 is named as a limit above. 3: both tests are added.
+
+```text
+explicit-state: changes needed
+
+Everything below was traced by reading. No tests or ratchet were run.
+
+## Findings
+
+**1. should fix (item 5): `null` ↔ `[]` never reaches the field's validator, so an old verdict stays. Regression, narrow.**
+`libs/brain/field-next/src/lib/model/brn-field-validity.ts:135`, used at `brn-field-steps.ts:75,79` and `brn-field-control-steps.ts:223`.
+
+Hidden state: "the verdict belongs to another value than the control has". One equality now answers two questions: "is it dirty?" and "did the value change since the last look?".
+
+- **On change:**
+  1. A `brnField` has `validationMode="onChange"` and `[validate]="v => v === null ? 'Choose' : null"`. It holds a multiple select with `[value]="['a']"`.
+  2. The app binds `null`. The validator gets `null` and the error shows.
+  3. The app binds `[]`. The control reports `[]`, but `valueChanged` returns `stay`.
+  - Wrong result: `value()` is `[]`, the error for `null` stays, and the field's `value` and `seen` stay `null`. It lasts until a submit, a `validate()` call, a validating blur or another value.
+- **Debounce:** if step 3 falls inside the wait, `awaited` stays `null` and the validator gets `null` while the control has `[]`.
+- **On blur:** `null` is committed at blur, and a `touched` handler then binds `[]`. `renderPassed` sees "equal" and does not validate again.
+
+`origin/main` validates again in all three. So does Base UI: `useValueChanged` compares by identity, then calls `validation.change`. The handoff and the field README both say the validator gets the value as the control has it, so this is not one of the named limits.
+
+Explicit fix:
+- Keep `brnFieldValuesEqual` for the comparisons with `initialValue` (`brn-field-steps.ts:81`, `brn-field-control-steps.ts:224`).
+- Give the `seen` and `blurredValue` comparisons a strict one (main's version).
+- An untouched control whose `[value]` goes from `undefined` to `null` would then validate at once in `onChange` mode. If that is unwanted, decide it in the model: always store the new `seen`. Validate only if the field is `debouncing` or `validating`, or its validity is not `unchecked`.
+- Add transition-table cells for `null` → `[]` in each live state. Today only the helper has a test.
+
+**2. note (item 1): a list the user emptied survives the change to single. Also on main, except the last point.**
+`libs/brain/form-control-next/src/lib/model/brn-form-control-start.ts:18`.
+
+Steps: an unbound multiple select, pick `a`, unpick `a`, then set `multiple` to false.
+
+- The value is a new `[]`, not the shared frozen list, so it stays.
+- The single select then has `[]` as its value. `brnSelectStringValue` makes that `"[]"`, so it shows that text instead of the placeholder and submits it.
+- `control.dirty()` is true. New: the field says clean, so the two disagree.
+- The other direction (single, pick, clear, multiple) does become `[]`.
+
+The handoff says only an unused start value is replaced, but does not name this result.
+
+Explicit fix: carry in the model whether the value is a choice or "nothing chosen", and convert the latter on `start-changed`. Otherwise name the limit.
+
+**3. note: test gaps.** No spec covers a calendar whose `multiple` comes from `provideBrnCalendarConfig`, or a `null` ↔ `[]` change with `onChange`, debounce or blur.
+
+## Traced and found sound
+
+- **Calendar, reading the mode through the injector:**
+  - `start()` runs only on a sent event or a signal read, never while `BrnFormControl` is constructed, so there is no cycle.
+  - `BRN_CALENDAR` sits on the same node, so a nested calendar finds its own.
+  - Inputs are set before the first hook, so `initialised` sees the right mode.
+- **Mode from the config:** it is a fixed value at injection, so no `start-changed` is needed. `[mode]` going to `undefined` falls back to it and does send one.
+- **Calendar owned by a date picker:** the owner's mode wins. No `start-changed` is sent when the picker's mode changes. That is harmless: the calendar is always governed, so its value comes from the picker, its `dirty` is false and it is cut off from the field.
+- **Date picker:** the control's own hooks run before `ngOnChanges` of the picker, so a value and a mode bound together are handled in order. Text, placeholder and submission go through `dates()`, so `null` and `[]` look the same.
+- **Field:**
+  - Dirty is right in both directions.
+  - Reset captures the current value.
+  - Submit and `validate()` read the live value.
+  - Native inputs only give strings, so nothing changes for them.
+  - Stacked controls fall back correctly. With Angular forms, `seen` has no visible effect.
+- **Queued `start-changed`:** `startChanged()` returns the converted value, so select and combobox do not read the old one.
+- **Given values:** a bound `null` and a form's `null` survive mode changes.
+
+## Checklist
+
+1. Stored state outside the model: no new mutable field, timer or effect. "Unused" is told by array identity (`brn-form-control-start.ts:18`), which the handoff names; its effect is finding 2.
+2. Re-derived modes: none found.
+3. Untrue events: none found. `start-changed` is sent by the directive that saw the mode change, and is in `BrnFormControlOutsideEvent`.
+4. Intercepted outputs: none found.
+5. Undecided pairs: `start-changed` has table cells; no `default:` and no optional state field. The field's `null` ↔ `[]` pairs are missing (finding 1).
+6. Coordination outside a model: none found.
+7. Ratchet: nothing under `tools/` changed. No new `eslint-disable` or weakened test seen in the parts I read; I did not read every spec hunk in full.
 ```

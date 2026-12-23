@@ -25,7 +25,7 @@ import { brnFieldNameOf } from './brn-field-reads';
 import { brnFieldEarlierObserved, brnFieldEarlierOf, brnFieldSourceRole } from './brn-field-registrations';
 import { brnFieldRevealedBy } from './brn-field-reveal';
 import { brnFieldSettingsAfter } from './brn-field-settings';
-import { brnFieldValuesEqual } from './brn-field-validity';
+import { brnFieldIsInitial, brnFieldValuesEqual } from './brn-field-validity';
 
 type Live<Handle> = BrnFieldLive<Handle>;
 type Step<Handle> = BrnFieldStep<Handle>;
@@ -77,8 +77,7 @@ function valueChanged<Handle>(
 		}
 		case 'native': {
 			if (state.filled === event.filled && brnFieldValuesEqual(state.seen, event.value)) return stay(state);
-			const dirty =
-				state.initialValue.kind === 'captured' && !brnFieldValuesEqual(event.value, state.initialValue.value);
+			const dirty = state.initialValue.kind === 'captured' && !brnFieldIsInitial(event.value, state.initialValue.value);
 			const next = {
 				...state,
 				seen: event.value,
