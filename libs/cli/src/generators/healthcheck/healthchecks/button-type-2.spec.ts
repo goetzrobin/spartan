@@ -1,0 +1,263 @@
+import { readJson, type Tree, workspaceRoot, writeJson } from '@nx/devkit';
+import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { HealthcheckStatus } from '../healthchecks';
+import { runHealthcheck } from '../utils/runner';
+import { buttonType2Healthcheck, migrateButtonType, TYPED_IN_1X, TYPED_IN_2_ONLY } from './button-type-2';
+import { fixable } from './fixable.test';
+
+const ALIAS = '@spartan-ng/helm';
+const PAGE = 'app/page.html';
+
+/** What the fix does, by the text of the template. */
+const REWRITTEN: [name: string, before: string, after: string][] = [
+	['a button', '<form><button hlmBtn>Save</button></form>', '<form><button type="submit" hlmBtn>Save</button></form>'],
+	[
+		'a brain button',
+		'<form><button brnButton>Save</button></form>',
+		'<form><button type="submit" brnButton>Save</button></form>',
+	],
+	[
+		'a button deep in the form and in the blocks of Angular',
+		'<form [formGroup]="f"><div>@if (a) {<p *ngIf="b"><ng-template [ngIf]="c"><button hlmBtn>x</button></ng-template></p>}</div></form>',
+		'<form [formGroup]="f"><div>@if (a) {<p *ngIf="b"><ng-template [ngIf]="c"><button type="submit" hlmBtn>x</button></ng-template></p>}</div></form>',
+	],
+	[
+		'a button that names its form',
+		'<form id="f"></form><button hlmBtn form="f">Save</button>',
+		'<form id="f"></form><button type="submit" hlmBtn form="f">Save</button>',
+	],
+	[
+		'a button with a click of its own',
+		'<form><button hlmBtn (click)="save()">Save</button></form>',
+		'<form><button type="submit" hlmBtn (click)="save()">Save</button></form>',
+	],
+	[
+		'a button in a form of a portal',
+		'<ng-template hlmDialogPortal><form><button hlmBtn>Save</button></form></ng-template>',
+		'<ng-template hlmDialogPortal><form><button type="submit" hlmBtn>Save</button></form></ng-template>',
+	],
+	[
+		'each of two buttons, over several lines',
+		'<form>\n\t<button\n\t\thlmBtn\n\t>A</button>\n\t<button hlmBtn>B</button>\n</form>',
+		'<form>\n\t<button type="submit"\n\t\thlmBtn\n\t>A</button>\n\t<button type="submit" hlmBtn>B</button>\n</form>',
+	],
+];
+
+const UNTOUCHED: [name: string, template: string][] = [
+	['a button outside of a form', '<form></form><button hlmBtn>x</button>'],
+	['a button with a type', '<form><button hlmBtn type="button">x</button></form>'],
+	[
+		'a button with a bound type',
+		'<form><button hlmBtn [type]="t">x</button><button hlmBtn [attr.type]="t">x</button></form>',
+	],
+	['a link', '<form><a hlmBtn href="/">x</a></form>'],
+	['a button of the browser, which still submits', '<form><button>x</button></form>'],
+	['a button in a comment', '<form><!-- <button hlmBtn>x</button> --></form>'],
+	['the trigger of a dialog', '<form><button hlmBtn hlmDialogTrigger>x</button></form>'],
+	['the trigger of a dropdown menu', '<form><button hlmBtn [hlmDropdownMenuTrigger]="menu">x</button></form>'],
+	['a toggle', '<form><button hlmBtn brnToggle>x</button></form>'],
+];
+
+const REPORTED: [name: string, reason: string, template: string][] = [
+	['a close button', 'hlmDialogClose', '<form><button hlmBtn hlmDialogClose>Cancel</button></form>'],
+	[
+		'a button in a portal in the form',
+		'hlmPopoverPortal',
+		'<form><hlm-popover-content *hlmPopoverPortal="let ctx"><button hlmBtn>x</button></hlm-popover-content></form>',
+	],
+	[
+		'a button in a template that is shown elsewhere',
+		'ng-template',
+		'<form><ng-template #menu><button hlmBtn>x</button></ng-template></form>',
+	],
+];
+
+describe('the type of a 1.x button in a form', () => {
+	let tree: Tree;
+	const withBrain = (version: string) =>
+		writeJson(tree, 'package.json', { dependencies: { '@spartan-ng/brain': version } });
+	const run = () => runHealthcheck(tree, buttonType2Healthcheck, ALIAS);
+	const details = async () => ((await run()).issues ?? []).map((issue) => issue.details);
+	const fix = async () => {
+		await fixable(buttonType2Healthcheck).fix(tree, { importAlias: ALIAS });
+	};
+	const applied = () =>
+		tree.exists('components.json') ? readJson(tree, 'components.json')['appliedMigrations'] : undefined;
+
+	beforeEach(() => {
+		tree = createTreeWithEmptyWorkspace();
+		withBrain('^2.0.0');
+	});
+
+	it.each(REWRITTEN)('is written on %s, once', async (_, before, after) => {
+		tree.write(PAGE, before);
+		expect((await run()).fixable).toBe(true);
+		await fix();
+		expect(tree.read(PAGE, 'utf-8')).toBe(after);
+		expect(applied()).toEqual(['button-type']);
+		expect((await run()).status).toBe(HealthcheckStatus.Skipped);
+		await fix();
+		expect(tree.read(PAGE, 'utf-8')).toBe(after);
+	});
+
+	it.each(UNTOUCHED)('is not written on %s', async (_, template) => {
+		tree.write(PAGE, template);
+		expect(await details()).toEqual([]);
+		await fix();
+		expect(tree.read(PAGE, 'utf-8')).toBe(template);
+		expect(applied()).toEqual(['button-type']);
+	});
+
+	it.each(REPORTED)('is left to a person on %s, until it has one', async (_, reason, template) => {
+		tree.write(PAGE, template);
+		const { issues, fixable: canFix } = await run();
+		expect(canFix).toBe(false);
+		expect(issues).toHaveLength(1);
+		expect(issues?.[0].details).toContain(reason);
+		await fix();
+		expect(tree.read(PAGE, 'utf-8')).toBe(template);
+		expect(applied()).toBeUndefined();
+
+		tree.write(PAGE, template.replace('<button ', '<button type="button" '));
+		expect(await details()).toEqual([]);
+		expect(applied()).toEqual(['button-type']);
+	});
+
+	it('names each button with a click of its own, and says once what it does not see', async () => {
+		tree.write(PAGE, '<form>\n<button hlmBtn (click)="a()">A</button>\n<button hlmBtn>B</button>\n</form>');
+		const [first, second] = await details();
+
+		expect(first).toContain(`${PAGE}:2`);
+		expect(first).toContain('(click)');
+		expect(first).not.toContain('not seen');
+		expect(second).toContain(`${PAGE}:3`);
+		expect(second).not.toContain('(click)');
+		expect(second).toContain("a button in a component used inside another template's form is not seen");
+	});
+
+	it.each(["'", '"', '`'])('keeps an inline template in %s a string', async (quote) => {
+		const component = (button: string) =>
+			`@Component({ template: ${quote}<form>${button}</form>${quote} })\nclass A {}\n`;
+		tree.write('app/a.ts', component('<button hlmBtn>x</button>'));
+		await fix();
+
+		const type = quote === '"' ? "type='submit'" : 'type="submit"';
+		expect(tree.read('app/a.ts', 'utf-8')).toBe(component(`<button ${type} hlmBtn>x</button>`));
+	});
+
+	it('is not written in the strings of a story or a test, nor over two components', async () => {
+		const code =
+			"@Component({ template: '<form>' }) class A {}\n@Component({ template: '<button hlmBtn>x</button>' }) class B {}\nconst text = '<form><button hlmBtn>x</button></form>';\n";
+		tree.write('app/a.ts', code);
+		await fix();
+
+		expect(tree.read('app/a.ts', 'utf-8')).toBe(code);
+	});
+
+	describe('runs once', () => {
+		const template = '<form><button hlmBtn>x</button></form>';
+		beforeEach(() => tree.write(PAGE, template));
+
+		it('and not in a workspace that started on 2.0', async () => {
+			writeJson(tree, 'components.json', { startedOn: '2' });
+			expect((await run()).status).toBe(HealthcheckStatus.Skipped);
+			await fix();
+			expect(tree.read(PAGE, 'utf-8')).toBe(template);
+		});
+
+		it('and not on brain 1.x, where the button still submits', async () => {
+			withBrain('^1.11.3');
+			expect((await run()).status).toBe(HealthcheckStatus.Skipped);
+			await fix();
+			expect(tree.read(PAGE, 'utf-8')).toBe(template);
+			expect(applied()).toBeUndefined();
+		});
+
+		it('but on 1.x in a component that imports the 2.0 button, without a record', async () => {
+			withBrain('^1.11.3');
+			tree.write('app/page.ts', "import { HlmButtonImports } from '@spartan-ng/helm/button-next';\n");
+			await fix();
+			expect(tree.read(PAGE, 'utf-8')).toContain('type="submit"');
+			expect(applied()).toBeUndefined();
+		});
+
+		it('and again when a person asks for it', () => {
+			writeJson(tree, 'components.json', { appliedMigrations: ['button-type'] });
+			expect(migrateButtonType(tree)).toEqual({ changed: [], left: [] });
+			expect(migrateButtonType(tree, true)).toEqual({ changed: [PAGE], left: [] });
+		});
+	});
+});
+
+interface Part {
+	attributes: string[];
+	setsType: boolean;
+	uses: string[];
+}
+
+/** The directives of the brain and helm libraries by class, with the attributes that apply each to a button. */
+function partsOf(isNext: boolean): Map<string, Part> {
+	const parts = new Map<string, Part>();
+	for (const kind of ['brain', 'helm']) {
+		const libraries = readdirSync(join(workspaceRoot, 'libs', kind)).filter(
+			(library) => library.endsWith('-next') === isNext,
+		);
+		for (const library of libraries) {
+			const source = join(workspaceRoot, 'libs', kind, library, 'src');
+			if (!existsSync(source)) continue;
+			const files = readdirSync(source, { recursive: true, encoding: 'utf-8' });
+			for (const file of files.filter((path) => /(?<!\.spec|\.test)\.ts$/.test(path))) {
+				const code = readFileSync(join(source, file), 'utf-8');
+				for (const [, config, name, parent] of code.matchAll(
+					/@(?:Directive|Component)\(\{([\s\S]*?)\n\}\)\s*export (?:abstract )?class (\w+)(?:<[^{]*?>)?(?:\s+extends (\w+))?/g,
+				)) {
+					const selector = /selector:\s*(['"`])([\s\S]*?)\1/.exec(config)?.[2] ?? '';
+					const hosted = /hostDirectives:\s*\[([\s\S]*?)\n?\t?\],?\n/.exec(`${config}\n`)?.[1] ?? '';
+					parts.set(name, {
+						attributes: selector.split(',').flatMap((one) => {
+							const [, element, attribute] = /^\s*([\w-]*)\[(\w+)\]/.exec(one) ?? [];
+							return attribute !== undefined && (element === '' || element === 'button') ? [attribute] : [];
+						}),
+						setsType: /(?:^|[\s{,])(?:type: 'button'|'\[(?:attr\.)?type\]':)/.test(config),
+						uses: [...(hosted.match(/\b(?:Brn|Hlm|Cdk)\w+/g) ?? []), ...(parent ? [parent] : [])],
+					});
+				}
+			}
+		}
+	}
+	return parts;
+}
+
+/** The attributes of the parts that set `type="button"` on a button, themselves or through a directive they use. */
+function typedAttributes(parts: Map<string, Part>): Set<string> {
+	const setsType = (name: string): boolean => {
+		// `_setType` of the CDK, on the trigger of a menu and on its items
+		if (/^Cdk(?:MenuTrigger|MenuItem\w*)$/.test(name)) return true;
+		const part = parts.get(name);
+		return part !== undefined && (part.setsType || part.uses.some(setsType));
+	};
+	return new Set([...parts].flatMap(([name, { attributes }]) => (setsType(name) ? attributes : [])));
+}
+
+describe('the parts that set the type of a button', () => {
+	const old = partsOf(false);
+	const next = partsOf(true);
+	const BUTTONS = ['hlmBtn', 'hlmButton', 'brnButton'];
+
+	it('are those of the 1.x libraries', () => {
+		expect([...typedAttributes(old)].sort()).toEqual([...TYPED_IN_1X].sort());
+	});
+
+	it('and those only 2.0 has', () => {
+		const known = new Set([...old.values()].flatMap(({ attributes }) => attributes));
+		expect([...typedAttributes(next)].filter((name) => !known.has(name) && !BUTTONS.includes(name)).sort()).toEqual(
+			[...TYPED_IN_2_ONLY].sort(),
+		);
+	});
+
+	it('are not the buttons themselves in 1.x', () => {
+		for (const name of ['HlmButton', 'BrnButton']) expect(old.get(name)?.setsType).toBe(false);
+	});
+});

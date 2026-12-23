@@ -17,6 +17,7 @@ import { brnSwitchChangedEventRename } from './healthchecks/brn-switch-changed-e
 import { brainToggleHealthcheck } from './healthchecks/brn-toggle';
 import { brainToggleGroupHealthcheck } from './healthchecks/brn-toggle-group';
 import { brainToggleGroup2Healthcheck } from './healthchecks/brn-toggle-group-2';
+import { buttonType2Healthcheck } from './healthchecks/button-type-2';
 import { cnHealthcheck } from './healthchecks/cn';
 import { coreImportsHealthcheck } from './healthchecks/core-imports';
 import { dataState2Healthcheck } from './healthchecks/data-state-2';
@@ -90,6 +91,8 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		brainCollapsibleHealthcheck,
 		helmMenuHealthcheck,
 		helmDialogHealthcheck,
+		// before the fixes that give the triggers of 1.x their names of 2.0
+		buttonType2Healthcheck,
 		brainParts2Healthcheck,
 		helmDialogPortalHealthcheck,
 		helmFormFieldHealthcheck,
