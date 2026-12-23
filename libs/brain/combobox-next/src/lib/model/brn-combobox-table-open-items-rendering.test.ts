@@ -71,6 +71,17 @@ export const OPEN_ITEMS_RENDERING_ROWS: Record<'open/items-rendering', Record<Co
 		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
+		'key-pressed/page-down': 'same | - | -',
+		'key-pressed/skip-disabled':
+			'open "Banana" value=Banana [a b c*@2/keyboard d] forced list-rendering autofill="elderberry" keyboard | handled | report c@2 keyboard, scroll c',
+		'key-pressed/jump-home':
+			'open "Banana" value=Banana [a*@0/keyboard b c d] forced list-rendering autofill="elderberry" keyboard | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-end':
+			'open "Banana" value=Banana [a b c*@2/keyboard d] forced list-rendering autofill="elderberry" keyboard | handled | report c@2 keyboard, scroll c',
+		'key-pressed/jump-page-up':
+			'open "Banana" value=Banana [a*@0/keyboard b c d] forced list-rendering autofill="elderberry" keyboard | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-page-down':
+			'open "Banana" value=Banana [a b c d*@3/keyboard] forced list-rendering autofill="elderberry" keyboard | handled | report d@3 keyboard, scroll d',
 		'key-pressed/character': 'same | - | -',
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',

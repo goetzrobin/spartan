@@ -137,6 +137,8 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		highlightItemOnHover: () => combobox.highlightItemOnHover() ?? config.highlightItemOnHover,
 		keepHighlight: () => combobox.keepHighlight() ?? config.keepHighlight,
 		loopFocus: () => combobox.loopFocus() ?? config.loopFocus,
+		skipDisabledItems: () => combobox.skipDisabledItems() ?? config.skipDisabledItems,
+		jumpKeys: () => combobox.jumpKeys() ?? config.jumpKeys,
 		openOnInputClick: () => combobox.openOnInputClick() ?? config.openOnInputClick,
 		limit: () => {
 			const limit = combobox.limit();
@@ -241,6 +243,8 @@ export class BrnCombobox implements OnChanges, OnInit, BrnPopoverAnchorSource {
 	});
 	public readonly keepHighlight = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly loopFocus = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly skipDisabledItems = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly jumpKeys = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly openOnInputClick = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly limit = input<number | null | undefined>(undefined);
 	public readonly filter = input<BrnComboboxFilter | null | undefined>(undefined);

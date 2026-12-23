@@ -54,6 +54,13 @@ export const CLOSING_IN_POPUP_ROWS: Record<'closing/in-popup', Record<ColumnName
 		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
+		'key-pressed/page-down': 'same | - | -',
+		'key-pressed/skip-disabled':
+			'closing "an" value=Banana [b] user-query in-popup left="an"/"an" opening=first | handled | open list-navigation',
+		'key-pressed/jump-home': 'same | consumed | caret start',
+		'key-pressed/jump-end': 'same | consumed | caret end',
+		'key-pressed/jump-page-up': 'same | - | -',
+		'key-pressed/jump-page-down': 'same | - | -',
 		'key-pressed/character': 'same | - | -',
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',

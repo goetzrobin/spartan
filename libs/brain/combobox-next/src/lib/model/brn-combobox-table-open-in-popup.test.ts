@@ -62,6 +62,17 @@ export const OPEN_IN_POPUP_ROWS: Record<'open/in-popup' | 'open/in-popup-changed
 		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
+		'key-pressed/page-down': 'same | - | -',
+		'key-pressed/skip-disabled':
+			'open "" value=Banana [a b c*@2/keyboard d] hidden-in-popup in-popup keyboard | handled | report c@2 keyboard, scroll c',
+		'key-pressed/jump-home':
+			'open "" value=Banana [a*@0/keyboard b c d] hidden-in-popup in-popup keyboard | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-end':
+			'open "" value=Banana [a b c*@2/keyboard d] hidden-in-popup in-popup keyboard | handled | report c@2 keyboard, scroll c',
+		'key-pressed/jump-page-up':
+			'open "" value=Banana [a*@0/keyboard b c d] hidden-in-popup in-popup keyboard | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-page-down':
+			'open "" value=Banana [a b c d*@3/keyboard] hidden-in-popup in-popup keyboard | handled | report d@3 keyboard, scroll d',
 		'key-pressed/character': 'same | - | -',
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',
@@ -196,6 +207,17 @@ export const OPEN_IN_POPUP_ROWS: Record<'open/in-popup' | 'open/in-popup-changed
 		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
+		'key-pressed/page-down': 'same | - | -',
+		'key-pressed/skip-disabled':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard query-changed | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-home':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard query-changed | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-end':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard query-changed | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-page-up':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard query-changed | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-page-down':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard query-changed | handled | report b@0 keyboard, scroll b',
 		'key-pressed/character': 'same | - | -',
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',

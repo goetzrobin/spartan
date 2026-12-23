@@ -19,6 +19,8 @@ export interface BrnComboboxOptions {
 	highlightItemOnHover(): boolean;
 	keepHighlight(): boolean;
 	loopFocus(): boolean;
+	skipDisabledItems(): boolean;
+	jumpKeys(): boolean;
 	openOnInputClick(): boolean;
 	limit(): number | null;
 	matching(): BrnComboboxMatching;

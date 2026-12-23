@@ -56,6 +56,17 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
+		'key-pressed/page-down': 'same | - | -',
+		'key-pressed/skip-disabled':
+			'open "Banana" value=Banana [a b c*@2/keyboard d] keyboard | handled | report c@2 keyboard, scroll c',
+		'key-pressed/jump-home':
+			'open "Banana" value=Banana [a*@0/keyboard b c d] keyboard | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-end':
+			'open "Banana" value=Banana [a b c*@2/keyboard d] keyboard | handled | report c@2 keyboard, scroll c',
+		'key-pressed/jump-page-up':
+			'open "Banana" value=Banana [a*@0/keyboard b c d] keyboard | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-page-down':
+			'open "Banana" value=Banana [a b c d*@3/keyboard] keyboard | handled | report d@3 keyboard, scroll d',
 		'key-pressed/character': 'same | - | -',
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',
@@ -189,6 +200,17 @@ export const OPEN_ROWS: Record<'open' | 'open/typed', Record<ColumnName, string>
 		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
+		'key-pressed/page-down': 'same | - | -',
+		'key-pressed/skip-disabled':
+			'open "an" value=Banana [b*@0/keyboard] user-query keyboard query-changed | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-home':
+			'open "an" value=Banana [b*@0/keyboard] user-query keyboard query-changed | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-end':
+			'open "an" value=Banana [b*@0/keyboard] user-query keyboard query-changed | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-page-up':
+			'open "an" value=Banana [b*@0/keyboard] user-query keyboard query-changed | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-page-down':
+			'open "an" value=Banana [b*@0/keyboard] user-query keyboard query-changed | handled | report b@0 keyboard, scroll b',
 		'key-pressed/character': 'same | - | -',
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',

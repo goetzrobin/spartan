@@ -57,6 +57,17 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 		'key-pressed/backspace-stale-chips': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
 		'key-pressed/home': 'open "an" value=Banana [b] user-query in-popup keyboard | consumed | caret start',
 		'key-pressed/end': 'open "an" value=Banana [b] user-query in-popup keyboard | consumed | caret end',
+		'key-pressed/page-down': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
+		'key-pressed/skip-disabled':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-home':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-end':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-page-up':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard | handled | report b@0 keyboard, scroll b',
+		'key-pressed/jump-page-down':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard | handled | report b@0 keyboard, scroll b',
 		'key-pressed/character': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
 		'key-pressed/shift-arrow': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
 		'key-pressed/composing': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',

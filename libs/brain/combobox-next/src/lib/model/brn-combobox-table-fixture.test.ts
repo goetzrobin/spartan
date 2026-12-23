@@ -36,6 +36,8 @@ export const CONTEXT: Context = {
 	highlightItemOnHover: true,
 	keepHighlight: false,
 	loopFocus: true,
+	skipDisabledItems: false,
+	jumpKeys: false,
 	openOnInputClick: true,
 	inputValue: { kind: 'own' },
 	inputValueSeeded: false,

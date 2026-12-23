@@ -8,6 +8,8 @@ export interface BrnComboboxConfig {
 	readonly highlightItemOnHover: boolean;
 	readonly keepHighlight: boolean;
 	readonly loopFocus: boolean;
+	readonly skipDisabledItems: boolean;
+	readonly jumpKeys: boolean;
 	readonly openOnInputClick: boolean;
 	readonly hiddenInputFocusable: boolean;
 	readonly filter: BrnComboboxFilter | null | undefined;
@@ -19,6 +21,8 @@ export const BRN_COMBOBOX_DEFAULTS: BrnComboboxConfig = {
 	highlightItemOnHover: true,
 	keepHighlight: false,
 	loopFocus: true,
+	skipDisabledItems: false,
+	jumpKeys: false,
 	openOnInputClick: true,
 	hiddenInputFocusable: false,
 	filter: undefined,

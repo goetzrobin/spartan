@@ -108,6 +108,18 @@ export function brnListNextIndex<Key>(
 	}
 }
 
+export function brnListPageIndex<Key>(
+	rendered: readonly BrnListStop<Key>[],
+	current: number,
+	by: number,
+	skipDisabled: boolean,
+): number {
+	const stops = reachable(rendered, skipDisabled);
+	const target = Math.min(Math.max(current + by, 0), rendered.length - 1);
+	const inward = by > 0 ? stops.filter((index) => index <= target).at(-1) : stops.find((index) => index >= target);
+	return inward ?? (by > 0 ? stops[0] : stops.at(-1)) ?? -1;
+}
+
 export function brnListAnchored<Key>(
 	rendered: readonly BrnListStop<Key>[],
 	anchor: BrnListAnchor<Key>,

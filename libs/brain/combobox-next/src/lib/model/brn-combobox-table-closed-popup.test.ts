@@ -52,6 +52,13 @@ export const CLOSED_POPUP_ROWS: Record<'closed/in-popup', Record<ColumnName, str
 		'key-pressed/backspace-stale-chips': 'same | - | -',
 		'key-pressed/home': 'same | consumed | caret start',
 		'key-pressed/end': 'same | consumed | caret end',
+		'key-pressed/page-down': 'same | - | -',
+		'key-pressed/skip-disabled':
+			'closed "" value=Banana [a b c d] hidden-in-popup in-popup opening=first | handled | open list-navigation',
+		'key-pressed/jump-home': 'same | consumed | caret start',
+		'key-pressed/jump-end': 'same | consumed | caret end',
+		'key-pressed/jump-page-up': 'same | - | -',
+		'key-pressed/jump-page-down': 'same | - | -',
 		'key-pressed/character': 'same | - | -',
 		'key-pressed/shift-arrow': 'same | - | -',
 		'key-pressed/composing': 'same | - | -',

@@ -22,6 +22,8 @@ import { provideHlmComboboxConfigLayer } from './hlm-combobox.token';
 				'highlightItemOnHover',
 				'keepHighlight',
 				'loopFocus',
+				'skipDisabledItems',
+				'jumpKeys',
 				'openOnInputClick',
 				'limit',
 				'filter',

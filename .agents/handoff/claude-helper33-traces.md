@@ -9,12 +9,10 @@ Main `a7ea5c2da` is merged in. It cannot land before PR 231 and the input group.
 ## Gates
 
 - Last FULL gate (static, all suites, build, tools, stories against main): `1ef91581c`, green.
-- After it, at `5a6a99574`: the static gate is green (ratchet, parity, format, lint, type check, commitlint).
-  NOT RUN there: the full suites of combobox, autocomplete and helm, the drawer's combobox spec, the build, the tools tests and the
-  story images. The run was stopped when access ended. Only the scroll reset spec (15 tests) ran on the final code; the model
-  tables (3,581 tests) ran green one step earlier, at the code of `db0a8ef33`.
-- RISK to check first: `8d883856f` moves EVERY scroll to the highlighted item behind the next render. Specs that expect
-  `scrollIntoView` at once can be red (cbx-319, cbx-362 and others that spy on it). Nobody has run them yet.
+- Main `482e2bdd0` is merged in (`bc5ca100a`). There, all 67 tests of the specs that touch `scrollIntoView` or `scrollTop` are green, so the
+  scroll that waits for the render broke none of them.
+- Every later commit: its own specs, the model tables, light and ratchet stages. The section "Log" names what ran.
+- NOT RUN since `1ef91581c`: the whole suites of combobox and autocomplete, the drawer's combobox spec, the build and the stories.
 
 ## Done (combobox parity 523 -> 610 of 1,127)
 
@@ -59,18 +57,22 @@ Main `a7ea5c2da` is merged in. It cannot land before PR 231 and the input group.
 
 ## Open decisions (owner, through the lead)
 
-- Question 4, parity config: the counting change in `specs.json` (commit `cc21a8af1`, manifest `c46fb7ed9`). Traces old-cbx-45,
-  47, 48 and 49 count only through it. If it is refused, take those two commits' effect out and lower the baseline by 4.
-  PR 231 (`claude/combobox-invalid`) and every branch stacked on it wait for this answer.
+- ANSWERED by the owner: the two folders in the parity specs are accepted (they land with PR 231).
+- ANSWERED by the owner: two options that bring 1.x keys back, both off by default. Built for combobox, see the log.
 - Thirteen traces that upstream never runs for a combobox; they stay plain gaps until the owner decides:
   cbx-880 to cbx-890 (popupDismissConformanceTests.tsx:602-613, the `else` of `mouse === 'sloppy'`; ComboboxRoot.test.tsx:279-283
   passes `sloppy`), cbx-861 (`skipIf(combobox)`, popupConformanceTests.tsx:541), cbx-862 (`skipIf(!modal)`, :553).
 - cbx-917 and cbx-919 (portalConformanceTests.tsx:248 and :287): closed as react-only for select, open here.
-- Whether `disabled-options-highlight` and `home-end-page-keys` need an option that brings 1.x back. Base UI has none
-  (AriaCombobox.tsx:1439; ComboboxInput.tsx:314 and :322; the page keys are used by its slider only).
+
+## Log after the owner said to go on (23 December, from 10:45 UTC)
+
+- Options `skipDisabledItems` and `jumpKeys` on the combobox root, in `provideBrnComboboxConfig` and `provideHlmComboboxConfig`. Shared
+  `brnListPageIndex` in core/pure. New model file `brn-combobox-move.ts`; 186 new table cells (6 key columns, 31 rows). Rows
+  `disabled-options-highlight` and `home-end-page-keys` name them. Ran: 3,812 brain tests (keys spec, model, config, core list), 46 helm,
+  tools. Autocomplete needs the same two inputs: offered to helper31.
 
 ## Next three steps
 
 1. Run the full suites, build, tools and stories on this branch, beginning with every combobox spec that spies on `scrollIntoView`.
-2. When the owner has answered question 4: land PR 231, then the input group, then merge main here once and gate again.
+2. Land PR 231, then the input group, then merge main here and gate again.
 3. Build the filter helper on a branch on top of this one, red test first.

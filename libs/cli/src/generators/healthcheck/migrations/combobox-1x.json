@@ -669,7 +669,7 @@
 			"from": "The arrow keys skip disabled options",
 			"to": "The arrow keys highlight disabled options, and Enter does not pick them",
 			"by": "notice",
-			"note": "As Base UI, so that a screen reader can announce them. An opening arrow key still starts on an enabled option."
+			"note": "As Base UI, so that a screen reader can announce them. An opening arrow key still starts on an enabled option. To skip disabled options as before, set `skipDisabledItems` on the root, or in `provideBrnComboboxConfig` or `provideHlmComboboxConfig` for a whole app."
 		},
 		{
 			"id": "home-end-page-keys",
@@ -678,7 +678,7 @@
 			"from": "Home, End, PageUp and PageDown move the active option",
 			"to": "Home and End move the caret in the text; PageUp and PageDown do nothing in the list",
 			"by": "notice",
-			"note": "As Base UI. ArrowDown and ArrowUp move through the options."
+			"note": "As Base UI. ArrowDown and ArrowUp move through the options. To move the highlight with all four keys in an open list as before, set `jumpKeys` on the root, or in `provideBrnComboboxConfig` or `provideHlmComboboxConfig` for a whole app. PageUp and PageDown then move by ten options."
 		},
 		{
 			"id": "typing-resets-scroll",

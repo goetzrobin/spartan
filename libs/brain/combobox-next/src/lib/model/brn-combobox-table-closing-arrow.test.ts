@@ -53,6 +53,13 @@ export const CLOSING_ARROW_ROWS: Record<'closing/arrow-opening', Record<ColumnNa
 		'key-pressed/backspace-stale-chips': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'key-pressed/home': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | consumed | caret start',
 		'key-pressed/end': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | consumed | caret end',
+		'key-pressed/page-down': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
+		'key-pressed/skip-disabled':
+			'closing "Banana" value=Banana [a b*@1/none c d] untouched="" opening=first | handled | open list-navigation',
+		'key-pressed/jump-home': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | consumed | caret start',
+		'key-pressed/jump-end': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | consumed | caret end',
+		'key-pressed/jump-page-up': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
+		'key-pressed/jump-page-down': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'key-pressed/character': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'key-pressed/shift-arrow': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
 		'key-pressed/composing': 'closing "Banana" value=Banana [a b*@1/none c d] untouched="" | - | -',
