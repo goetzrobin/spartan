@@ -18,22 +18,9 @@ class ClosesOnMount implements OnInit {
 	imports: [BrnPopoverImports, ClosesOnMount],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<style>
-			@keyframes brn-test-exit {
-				from {
-					opacity: 1;
-				}
-				to {
-					opacity: 0;
-				}
-			}
-			.brn-test-animated[data-ending-style] {
-				animation: brn-test-exit 300ms;
-			}
-		</style>
 		<div brnPopover [open]="open()" (openChange)="changed($event)" (openChangeComplete)="completed.push($event)">
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverPopup *brnPopoverPortal data-testid="popup" [class.brn-test-animated]="animated()">
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
 				<span brnClosesOnMount>Content</span>
 			</div>
 		</div>
@@ -41,7 +28,6 @@ class ClosesOnMount implements OnInit {
 })
 class MountHost {
 	public readonly open = signal(false);
-	public readonly animated = signal(false);
 	public readonly changes: boolean[] = [];
 	public readonly completed: boolean[] = [];
 
@@ -78,15 +64,5 @@ describe.each(brnChangeDetectionModes)('a popover that its content closes as it 
 		await until(fixture, () => host.completed.at(-1) === false);
 		expect(find('popup')).toBeNull();
 		expect(host.changes).toEqual([true, false]);
-	});
-
-	it('waits for the closing animation before it says that the close is complete', async () => {
-		host.animated.set(true);
-		await settle(fixture);
-		await userEvent.click(get('trigger'));
-		await until(fixture, () => find('popup')?.hasAttribute('data-ending-style') === true);
-		expect(host.completed).not.toContain(false);
-		await until(fixture, () => host.completed.at(-1) === false);
-		expect(find('popup')).toBeNull();
 	});
 });

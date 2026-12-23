@@ -2,6 +2,7 @@ import { brnProgram } from '@spartan-ng/brain/core';
 import type { BrnPopoverAnimations } from './brn-popover-animations';
 import type { BrnPopoverNesting } from './brn-popover-nesting';
 import type { BrnPopoverRunner } from './brn-popover-runner';
+import type { BrnBubbleCommand } from './model/brn-popover-decision';
 import { type BrnPopoverJob, type BrnPopoverWorkEvent, nextBrnPopoverWork } from './model/brn-popover-work';
 
 export interface BrnPopoverWorkers {
@@ -51,7 +52,11 @@ export class BrnPopoverWork {
 
 	constructor(private readonly _workers: BrnPopoverWorkers) {}
 
-	public do(jobs: readonly BrnPopoverJob[]): void {
-		this._program.send({ type: 'work-decided', jobs });
+	public do(jobs: readonly BrnPopoverJob[], bubbles: readonly BrnBubbleCommand[]): void {
+		const outcome = this._program.send({ type: 'work-decided', jobs });
+		for (const bubble of bubbles) {
+			if (outcome.kind === 'queued') this._program.send({ type: 'work-decided', jobs: [{ type: 'bubble', bubble }] });
+			else this._workers.popover.nesting.run(bubble);
+		}
 	}
 }

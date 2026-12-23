@@ -1,6 +1,7 @@
-import { type Injector, NgZone, afterNextRender } from '@angular/core';
+import { type Injector, NgZone } from '@angular/core';
 import { autoUpdate } from '@floating-ui/dom';
 import { brnFiniteAnimations } from '@spartan-ng/brain/core';
+import { BrnPopoverAfterRender } from './brn-popover-after-render';
 import { brnCutoutPath } from './brn-popover-cutout';
 import { brnBlockOutside, brnLockPageScroll, brnUnblockOutside, brnUnlockPageScroll } from './brn-popover-page-state';
 import { BRN_POPOVER_SURFACE } from './brn-popover-positioning';
@@ -14,6 +15,7 @@ function topLevel(element: Element, body: HTMLElement): Element {
 }
 
 export class BrnPageBlock {
+	private readonly _render: BrnPopoverAfterRender;
 	private _scrollLocked = false;
 	private _backdrop: HTMLElement | null = null;
 	private _lockWanted = false;
@@ -23,7 +25,9 @@ export class BrnPageBlock {
 		private readonly _document: Document,
 		private readonly _injector: Injector,
 		private readonly _content: () => HTMLElement | null,
-	) {}
+	) {
+		this._render = new BrnPopoverAfterRender(_injector);
+	}
 
 	public get backdrop(): HTMLElement | null {
 		return this._backdrop;
@@ -37,14 +41,9 @@ export class BrnPageBlock {
 				return;
 			}
 			case 'when-covering': {
-				afterNextRender(
-					{
-						read: () => {
-							this._lockWhenCovering();
-						},
-					},
-					{ injector: this._injector },
-				);
+				this._render.read(() => {
+					this._lockWhenCovering();
+				});
 				return;
 			}
 		}
@@ -71,14 +70,9 @@ export class BrnPageBlock {
 			backdrop.setAttribute('data-open', '');
 		}
 		this._backdrop = backdrop;
-		afterNextRender(
-			{
-				write: () => {
-					this._placeBackdrop(backdrop, surface === null ? cutout : null);
-				},
-			},
-			{ injector: this._injector },
-		);
+		this._render.write(() => {
+			this._placeBackdrop(backdrop, surface === null ? cutout : null);
+		});
 	}
 
 	hideBackdrop(): void {

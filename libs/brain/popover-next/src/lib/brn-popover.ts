@@ -241,7 +241,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	ngOnDestroy(): void {
 		this._relations.unlink();
 		this.send({ type: 'destroyed' });
-		this._work.do([{ type: 'tear-down' }]);
+		this._work.do([{ type: 'tear-down' }], []);
 	}
 
 	send(event: BrnPopoverEvent, cause: Event | null = null): BrnPopoverDecision {
@@ -264,8 +264,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 			emit: (open) => jobs.push({ type: 'emit-open-change', open }),
 			settle: (after) => jobs.push({ type: 'watch-animations', before, after }),
 		});
-		jobs.push(...brnDecisionBubbles(decision).map((bubble) => ({ type: 'bubble', bubble }) as const));
-		this._work.do(jobs);
+		this._work.do(jobs, brnDecisionBubbles(decision));
 		return decision;
 	}
 

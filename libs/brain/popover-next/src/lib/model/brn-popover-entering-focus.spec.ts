@@ -23,6 +23,13 @@ describe('a focus into the popup that waits for the render', () => {
 		{ name: 'none, popup-closed', state: none, event: closed, waiting: [], commands: [] },
 		{ name: 'waiting, focus-asked', state: one, event: asked, waiting: ['a', 'b'], commands: [wait] },
 		{ name: 'waiting, popup-rendered', state: one, event: rendered, waiting: [], commands: [move] },
+		{
+			name: 'another one waiting, popup-rendered',
+			state: { waiting: ['b'] },
+			event: rendered,
+			waiting: ['b'],
+			commands: [],
+		},
 		{ name: 'waiting, popup-closed', state: one, event: closed, waiting: [], commands: [] },
 		{ name: 'two waiting, popup-rendered', state: two, event: rendered, waiting: ['b'], commands: [move] },
 		{ name: 'two waiting, popup-closed', state: two, event: closed, waiting: [], commands: [] },

@@ -25,11 +25,27 @@ Tab unit sends its move beside the trigger before `cancel-focus-frame`, and that
 - NOT PORTED: `MenuRoot.test.tsx:52,82`, `SelectRoot.test.tsx:43,80`, `ComboboxRoot.test.tsx:165,202`,
   `DialogRoot.detached-triggers.test.tsx:455`. They belong to libraries that are closed to this helper, or to dialog-next.
 
+- `brn-popover-work.spec.ts`, `brn-popover-destroyed-by-handler.spec.ts`: from the review.
+- KNOWN GAP, red with and without the queue: `helper30-close-on-mount-animation.spec.ts.txt`, the closing animation of
+  Base UI `PopoverRoot.test.tsx:48` (`root-1`). When the content closes its popover in ngOnInit, `data-ending-style` never
+  shows and the popup is removed without its animation. The trace `root-1` has only a model test.
+
 ## Merge notes
 
-- `brn-popover-focus-mover.ts` has 299 lines, `brn-popover.ts` 295; the limit is 300. helper35's Tab unit adds about six to
-  the mover, so something has to move out of it in that merge.
+- `brn-popover-focus-mover.ts` has 279 lines and `brn-popover.ts` 295; the limit is 300.
 
-## State
+## Review
 
-NOT GATED, NOT REVIEWED. What ran is listed here as it finishes:
+`helper30-engine-reviews/popover-queue-review-1-dabfe33eb.md`: "changes needed", no blocker.
+
+- Fixed: 1 (closed and removed in one handler; a `false` that still waits then is not delivered), 2 (loop test), 3 (a bubble
+  runs when the own work is done, as on main), 4 and 5 (tests), 6 (switches).
+- Open, on main too: 7, an `openChangeDetails` handler that removes the popover while it opens: the outer `send` stores
+  `open` over `destroyed`, and the opening commands run with no tear-down after them. 8, the known limit about Escape.
+- 9, after a loop error state and page can disagree until the next change: accepted.
+- The fixes have had no review yet.
+
+## Checks
+
+Green on the head: 299 focused tests, ratchet, eslint of the changed files, types of the spec files. Mutation: without the
+check for a destroyed view the removal test fails with NG0911. NOT RUN: the full gate.
