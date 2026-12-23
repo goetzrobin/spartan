@@ -66,15 +66,15 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 		press: (): BrnTriggerPress => 'toggles',
 	});
 
-	protected readonly _disabled = computed(
-		() => this.disabled() || this._store.control.disabled() || this._store.control.readonly(),
-	);
+	private readonly _off = computed(() => this.disabled() || this._store.control.disabled());
+	protected readonly _disabled = computed(() => this._off() || this._store.control.readonly());
 	protected readonly _describedBy = computed(() =>
 		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._store.control.fieldDescribedBy()),
 	);
-	protected readonly _marked = computed(() => this._store.inputInsidePopup() && this._store.control.invalid());
-	protected readonly _invalid = computed(
-		() => this.ariaInvalid() ?? (this._store.control.invalid() && !this._disabled()),
+	private readonly _shownWrong = computed(() => this._store.control.invalid() && !this._off());
+	protected readonly _invalid = computed(() => this.ariaInvalid() ?? this._shownWrong());
+	protected readonly _marked = computed(
+		() => (this._store.inputInsidePopup() && this._shownWrong()) || this.ariaInvalid() === true,
 	);
 	public readonly triggerId = computed(() => {
 		const controlId = this._store.control.controlId();

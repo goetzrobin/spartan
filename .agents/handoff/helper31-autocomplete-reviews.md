@@ -998,3 +998,63 @@ Commit 5d80794f0. Everything is traced from code; nothing was run.
 6. Coordination: none found.
 7. Ratchet: no `tools/` change; report not run.
 ```
+
+## The whole ring branch after the merge, at `f2e08b3c5`
+
+Fixed: 1 and 2, each with a red test first. 3 is about a commit message and is left.
+
+```text
+explicit-state: changes needed
+
+There is no blocker and no stored state outside the model. I found one real accessibility error, in c232f9048, and one place where the look and the announcement disagree. I only read code and ran no tests or ratchet.
+
+## Findings
+
+**1. should fix: `libs/brain/autocomplete-next/src/lib/brn-autocomplete-trigger.ts:76-78` (with 69-71), checklist item 2**
+
+A read-only trigger is never announced as invalid.
+- **Hidden state:** "is this part disabled, or only read-only". The trigger's `_disabled` includes `control.readonly()`, because it also drives the native `disabled` attribute. c232f9048 reuses it to suppress `aria-invalid`.
+- **Steps:**
+  1. Put the trigger in the page and the input inside the popup.
+  2. Set `readOnly` and bind a required, empty `FormControl`.
+  3. The app calls `markAllAsTouched()`.
+- **Wrong result:** the trigger has `data-invalid` and `data-matches-spartan-invalid="true"`, but no `aria-invalid`. It is the only visible control. With the input beside the trigger, the input announces and the trigger does not.
+- **Upstream:** `ComboboxTrigger.tsx` passes `fieldDisabled || comboboxDisabled || disabledProp` to `getValidationProps`, without `readOnly`. So Base UI announces it.
+- **origin/main:** also has no `aria-invalid` on the trigger, in any state. 7b7729c64 did announce this case, so c232f9048 regressed it within the branch.
+- **Fix:** suppress only on `this.disabled() || this._store.control.disabled()`, as the input does. Keep the read-only term for the native attribute. Add a read-only case to `brn-autocomplete-invalid.spec.ts`; only disabled is tested now.
+
+**2. should fix, or record as a decision: `brn-autocomplete-input.ts:113-114`, `brn-autocomplete-trigger.ts:75-78`**
+
+The red box follows the form only, not what is announced. The theme reads `data-matches-spartan-invalid`, which comes from `_marked()`. shadcn's box follows `aria-invalid`.
+- **(a) Announced, but not red:** the app writes `<input hlmAutocompleteInput aria-invalid="true">` in a group, with no form error. Screen readers hear invalid and the box stays neutral. `brn-autocomplete-invalid.spec.ts:161` and `:185` pin this. `date-picker-next` does the opposite (`_shownInvalid = _wrong() || ariaInvalid() === true`).
+- **(b) Red, but not announced:** the control is invalid and touched, and the app sets `disabled` on the input part only. c232f9048 removes `aria-invalid`, but the box stays red.
+- **origin/main:** never shows a red box. In (a) it announces the same. In (b) it still announces `aria-invalid`.
+- **Fix:** derive the mark from one named "shown invalid" value: the form error on an enabled part, or `aria-invalid` true. Keep the "one element marks the box" rule. If an explicit `false` should leave the form's red box, as the spec and the date picker have it, keep that as a stated exception. `field-next` and `select-next` also mark from the form alone, so the owner may prefer one rule for all.
+
+**3. note: c232f9048 commit message**
+
+It says "the same as combobox". In this checkout neither `brn-combobox-trigger.ts` nor `brn-combobox-input.ts` binds `aria-invalid`, and the combobox trigger has no `aria-describedby`. Correct the claim if it is repeated in the pull request text.
+
+## Traced and sound
+
+- **Merge 3e119a880:** nothing is lost or doubled.
+  - Against main, the two files differ only by the branch's field-state changes.
+  - Against the branch, they differ only by main's id change: `_ownId` is gone, `inputId` and `triggerId` are computed directly, and the trigger keeps its separate registration key.
+  - The later merge f2e08b3c5 does not touch autocomplete.
+- **Root `id` with field state:** `triggerId`, `_marked` and the trigger's role all read `inputInsidePopup()`. With the input in the popup, the trigger gets the root id, description and mark, and the input gets `-input` and none of them. With the input beside the trigger, the input gets the root id and the mark.
+- **Before the first open:** the model starts at `in-popup`, so a closed popup's trigger is already marked.
+- **Nested autocomplete:** the `null` provider on the root makes an input inside another autocomplete's popup `beside-trigger`. It then gets its own root id and mark.
+- **7b7729c64:** the app's `aria-describedby` ids come first, then the field's, without duplicates; an empty result removes the attribute. Both helm parts forward the inputs. Leaving the in-popup input without the field description matches Base UI.
+- **Beside trigger:** its description and `data-invalid` match Base UI.
+- **Focus ring:** `input-group-control` matches the theme's focus selector. The input's own border and ring are zeroed in all six styles. The nearest box wins, so a popup inside a group is not treated as grouped.
+
+## Checklist
+
+1. Stored state outside the model: none found. The new class members are readonly inputs, computeds and constants.
+2. Re-derived modes: finding 1 (`brn-autocomplete-trigger.ts:69-78`); finding 2 is related.
+3. Untrue events: none found; no event was added or changed.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state kind or event type.
+6. Coordination outside a model: none found. Placement and box are fixed by injection.
+7. Ratchet: none found. `tools/ratchet/a11y-baseline.json:42` adds the new story at 0. No number rose, and there is no new disable or allowlist entry. Not run.
+```

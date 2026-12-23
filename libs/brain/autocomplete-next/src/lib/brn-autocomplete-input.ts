@@ -62,7 +62,7 @@ export const BRN_AUTOCOMPLETE_IN_POPUP = new InjectionToken<true | null>('BrnAut
 		'[attr.data-dirty]': '_store.control.dirty() ? "" : null',
 		'[attr.data-filled]': '_store.inputValue() === "" ? null : ""',
 		'[attr.data-focused]': '_store.control.focused() ? "" : null',
-		'[attr.data-invalid]': '_marked() ? "" : null',
+		'[attr.data-invalid]': '_wrong() ? "" : null',
 		'[attr.data-matches-spartan-invalid]': '_marked() ? "true" : null',
 		'[attr.data-valid]': '_store.control.valid() === true ? "" : null',
 		'[disabled]': '_disabled()',
@@ -110,8 +110,10 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 			this._placement === 'beside-trigger' ? this._store.control.fieldDescribedBy() : null,
 		),
 	);
-	protected readonly _marked = computed(() => this._placement === 'beside-trigger' && this._store.control.invalid());
-	protected readonly _invalid = computed(() => this.ariaInvalid() ?? (this._marked() && !this._disabled()));
+	protected readonly _wrong = computed(() => this._placement === 'beside-trigger' && this._store.control.invalid());
+	private readonly _shownWrong = computed(() => this._wrong() && !this._disabled());
+	protected readonly _invalid = computed(() => this.ariaInvalid() ?? this._shownWrong());
+	protected readonly _marked = computed(() => this._shownWrong() || this.ariaInvalid() === true);
 	public readonly inputId = computed(() => {
 		const controlId = this._store.control.controlId();
 		return this.id() ?? (this._placement === 'in-popup' ? `${controlId}-input` : controlId);

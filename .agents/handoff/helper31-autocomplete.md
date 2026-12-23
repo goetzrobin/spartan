@@ -250,8 +250,12 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   second red border. Combobox gets the same rule in pull request 231.
 - Changed with it, as in Base UI (`ComboboxTrigger.tsx:259`, `ComboboxInput.tsx:131-133`): the trigger always has
   `aria-invalid`, `data-invalid` and the `aria-describedby` of the field. The input has them too, except inside the
-  popup, where the trigger is the combobox. A disabled input or trigger is not announced as invalid. `aria-invalid` set
-  by the app wins on both, but does not turn the box red, as in select. An `aria-describedby` of the app stays, and the
+  popup, where the trigger is the combobox. A disabled input or trigger is not announced as invalid, a read-only one
+  is. `aria-invalid` set by the app wins on both.
+- What is announced as invalid is also red, as in shadcn: `aria-invalid="true"` of the app marks the box, and a disabled
+  part has no mark. One exception, as in the date picker input: `aria-invalid="false"` of the app takes the announcement
+  away and leaves the red box of the form. Select still marks from the form alone.
+- An `aria-describedby` of the app stays, and the
   description of the field is added to it. Before, the input lost it.
 - An autocomplete inside the popup of another one belongs to itself: its root resets `BRN_AUTOCOMPLETE_IN_POPUP`.
 - Known limits, found by reading:
