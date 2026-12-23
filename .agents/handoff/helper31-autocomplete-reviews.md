@@ -1642,3 +1642,86 @@ Reviewed `git diff origin/main...HEAD -- libs apps tools` at 343bbac62. I only r
 - The trigger is natively disabled when read-only.
 - `combobox-next` has neither the focus hand-off nor `tabindex="-1"` on its popup and list.
 ```
+
+## The popup as a focus region, at `4182d6ed7`
+
+Pass. The notes are listed as open in `helper31-autocomplete.md`.
+
+```text
+`pass` (open notes; nothing must be fixed before merge)
+
+explicit-state: every checklist item is "none found" for this diff.
+
+Reviewed `git diff 343bbac62...HEAD -- libs` by reading only; I ran nothing. Statements about what a browser does when a focused element is removed are from general knowledge and marked "suspected".
+
+## Findings
+
+**1. Should fix or record, low (new for an input beside the popup): the control can stay "focused" and never become touched when the popup unmounts while it holds the focus**
+- **Where:** `libs/brain/autocomplete-next/src/lib/brn-autocomplete-popup.ts:54`, together with `libs/brain/form-control-next/src/lib/model/brn-form-control-region-focus.ts:44-48`. In `host` scope, `region-removed` on a held region returns no command.
+- **Scenario:**
+  1. The input is beside the popup. The focus goes from the input to an app button or text field in the popup, then Escape is pressed.
+  2. `finalFocus` is `none` for this placement (`brn-autocomplete-store.ts`, `behavior.use`), so nothing moves the focus before the popup is removed.
+  3. If the browser fires no `focusout` for a removed element, no `blurred` is sent. The field keeps `data-focused`, `(touched)` does not fire, and `validationMode="onBlur"` does not validate until the next focus and blur.
+- **Before the diff:** `blurred` was sent as soon as the focus went from the input into the popup.
+- **Verified:** the code path. **Suspected:** Firefox and Safari fire no `focusout` on removal. Chromium does, and Angular removes the DOM before `ngOnDestroy`, so the listener still hears it there and the control is touched.
+- **Smallest fix:** record it as a limit next to the recorded difference in the handoff file. The real fix belongs in `form-control-next`: `region-removed` on a held region also returns `lose-focus` in `host` scope. That clears "focused" but does not mark touched.
+- The same gap predates the diff for an input inside the popup when the trigger cannot take the focus back, for example read-only, where it is natively disabled.
+
+**2. Note: the commit claims slightly too much about a swapped input**
+- **Where:** `brn-autocomplete-popup-focus.spec.ts:210-223`. The test moves the focus to the trigger before it swaps the inputs.
+- **Scenario:** the user is typing in the input inside the popup and the app swaps it. The removed input fires `focusout` with `relatedTarget: null`. `brnFocusStaysInside` is then false for every region (`brn-form-control-regions.ts:139-143`), so the control is touched and an `onBlur` field validates. The popover then puts the focus back into the popup.
+- **Verified:** the code path for a null `relatedTarget`. **Suspected:** the browser event (Chromium). Behaviour is unchanged by the diff.
+- **Smallest fix:** limit the claim to "an input swapped while it does not hold the focus".
+
+**3. Note: a blur is reported twice when the portal container is inside the autocomplete; the diff widens this**
+- **Where:** `brn-form-control-regions.ts` (`_listen` and `hostFocusedOut`). Both the region listener and the host listener hear the event.
+- **Effect:** `(touched)` fires once, but the second `blurred` still returns `report-field-blurred` (`brn-form-control-steps.ts:137-140`), so an `onBlur` validator runs twice.
+- **New here:** an input beside the popup, and a popup without an input, now reach this too. The double path itself predates the diff and was already open.
+- **Smallest fix:** in `host` scope, ignore a region's event when the host contains the region, checked at event time.
+- Verified by reading.
+
+**4. Note: test gaps**
+- The recorded difference (input beside the popup, focus goes into the popup, not touched) has no test. `BesideHost` does not count `(touched)`.
+- No test covers `validationMode="onBlur"` with the focus passing through the popup.
+- No test covers the popup being unmounted while it holds the focus.
+
+**5. Note, suspected: removing `outline-none` may show a browser outline on the popup**
+- **Where:** `libs/helm/autocomplete-next/src/lib/hlm-autocomplete-content.ts:21`.
+- The popup has `tabindex="-1"` and takes the focus itself after a tap, or when it has no input. If the browser matches `:focus-visible` there, it draws an outline around the popup. The keyboard case without an input is the most likely one.
+- `HlmComboboxContent` has no outline class either, so this is consistent. A look in the browser is enough.
+
+## The cases you asked about (verified by reading)
+
+- **Destroy order:** sound. `_leaveControl()` removes the listeners first, then sends `unregistered` and `region-removed` to the regions' own programs, which are never disposed. In `host` scope neither runs a command, so nothing is emitted. When the whole root goes, the control's program is `destroyed` and ignores a late `blurred`.
+- **Outside press:** the focus leaves both parts, so the control is touched once. An existing test covers it.
+- **Escape and item pick, input in the popup:** the focus moves to the trigger inside the host, so the control is not touched. It is touched when the focus later leaves.
+- **Escape, input beside the popup:** the focus normally stays in the input, so nothing changes. The exception is finding 1.
+- **keepMounted:** one registration for the popup's whole life, so closing and reopening adds or loses nothing. If the popup is hidden while it holds the focus with the input beside it, finding 1 may apply (suspected).
+- **Inline without a popup:** no region is registered, and only the host counts. Unchanged.
+- **Nested autocomplete:** the popup injects the nearest store, so it registers with its own control only. The root still resets the token to `null`.
+- **`validationMode="onBlur"`:** validates when the focus leaves the trigger, input and popup together, apart from findings 1 to 3.
+- **Token change from element to `true`:** both readers only compare with `null`. It now matches `BRN_COMBOBOX_IN_POPUP`.
+- **New tests:** both should fail on the old code. With no input there was no region, and the old input's cleanup removed the new input's region.
+
+## Against Base UI
+
+- `ComboboxTrigger.tsx` `onBlur` ignores a move into the positioner whether or not there is an input. The diff now matches that.
+- `ComboboxInput.tsx` `onBlur` always marks touched. For an input beside the popup the old code matched this and the new code does not. It is recorded in `.agents/handoff/helper31-autocomplete.md`.
+
+## Explicit-state checklist
+
+1. Stored state outside the model: none found. `_leaveControl` is a readonly cleanup function.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state or event.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The diff changes nothing under `tools/`; I did not run the ratchet.
+
+## Predates the diff
+
+- `host` scope gives no command for a held region that is removed (behind finding 1).
+- Touched when the focused input itself is removed (finding 2).
+- The double blur path (finding 3).
+- `combobox-next` does not register its popup as a region at all.
+```

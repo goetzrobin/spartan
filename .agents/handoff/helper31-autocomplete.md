@@ -293,6 +293,10 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   difference: Base UI's input also counts as touched when the focus goes from it into the popup (`ComboboxInput.tsx` `onBlur`).
 - Known limit, as in Base UI: a button or a link inside our own list hands its focus back to the input, so Tab cannot pass it.
   Put it beside the list, in the popup.
+- Open, for `form-control-next`: a focus region that is removed while it holds the focus gives no command in the `host` scope, so
+  with the input beside the popup the field can stay focused in browsers that fire no `focusout` then. And a region inside the
+  host is heard twice, so an `onBlur` validator runs twice when the portal container is inside the autocomplete.
+- Open, tests: `validationMode="onBlur"` with the focus in the popup, and a read-only popup that closes.
 - Recorded difference: with the input inside the popup the default of `mousedown` on the trigger is always prevented. Base UI
   does not prevent it there. The popup or the input takes the focus, and closing returns it to the trigger, as there.
 - Known limit, as in Base UI and combobox: an autocomplete whose group stands in the DOM inside the group of another one. A press
