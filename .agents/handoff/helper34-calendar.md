@@ -102,7 +102,7 @@ the month the calendar is on NOW, because a handler that closes the picked day m
 has, the pick tells nothing, because it is no longer true. What it tells, it also stores: a day told but not stored would
 stay the parent's last word when the closed day opens again (`review-38`, finding 1). For the same reason `day-focused`,
 `day-pressed` and `view-opened` tell the place they store when the limits have moved the calendar since (`placing`), also
-without a pick. The event carries the `dates` the pick was made with, so a changed time zone does not look like another
+without a pick, and also after `startMonth`, `endMonth`, `dateHidden` or `numberOfMonths` moved it. The event carries the `dates` the pick was made with, so a changed time zone does not look like another
 month. A `valueChange` handler that moves the calendar on hears less than on main (accepted by the lead on 2026-12-23):
 
 | in the handler of the pick of 1 July | main                                                                         | now                                                  |
@@ -120,7 +120,9 @@ calendar is on, does ask for July: the press leaves `arriving-asking`, not `rest
 
 Limits; main tells the place in none of them either. With a controlled `[month]`, a day that closes is stored without a
 word when the focus leaves the days before the calendar answers (`days-blurred`, `review-37`, finding 1, case C): a general
-rule for every event changes about 150 decided cells of the table. While a controlled month is still asked for, the day is
+rule for every event changes about 150 decided cells of the table. A handler that closes the picked day and then picks a month or a
+year, or sends a key, stores the new place without a word (`review-39`, finding 1); the same cells of the table stand
+against it. While a controlled month is still asked for, the day is
 the one the calendar holds, also when it is closed. A handler that picks another day and changes the time zone steps the
 queued pick with the dates of the new zone (`review-37`, finding 6, suspected). When the handler closes the day AND changes
 the time zone, the picked day is told in the new zone first, then the open day.

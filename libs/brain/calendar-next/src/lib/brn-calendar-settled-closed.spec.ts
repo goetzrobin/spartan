@@ -1,6 +1,8 @@
 import { BrnZonedDateAdapter } from '@spartan-ng/brain/date-time';
 import { at, press, settle } from './brn-calendar-host.test';
 import { type SettledHost, shownDay, shownSettledHost } from './brn-calendar-settled-host.test';
+import { nextBrnCalendarState } from './model/brn-calendar-steps';
+import { calendarContext, calendarTold, day } from './model/brn-calendar-table-fixture.test';
 
 describe('what a calendar tells when a day closes under it', () => {
 	const errors: string[] = [];
@@ -167,5 +169,14 @@ describe('what a calendar tells when a day closes under it', () => {
 		await settle(fixture);
 		expect(host.told.slice(2)).toEqual(['day 2025-6-16']);
 		expect(errors).toEqual([]);
+	});
+
+	it('is the month too when fewer months are shown and the focus moves inside the month that is left', () => {
+		const step = nextBrnCalendarState<Date, string>(
+			{ kind: 'active', focused: day('2026-06-15'), month: day('2026-05-01') },
+			{ type: 'day-focused', date: day('2026-06-16') },
+			calendarContext({ numberOfMonths: 1 }),
+		);
+		expect(calendarTold(step.commands)).toEqual(['focused 2026-06-16', 'month 2026-06-01']);
 	});
 });
