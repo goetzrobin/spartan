@@ -1,6 +1,8 @@
 explicit-state: changes needed
 
-Reviewed e16581289 against 4db780fdc by reading only. I ran no tests, so every order of events below is traced through the code, not reproduced. Paths are relative to `/home/user/spartan`. `hover.ts` is `libs/brain/popover-next/src/lib/brn-popover-hover.ts`. `model/` is `libs/brain/popover-next/src/lib/model/`.
+Replaced later: 1 machine path by a path relative to the repository. Nothing else was edited.
+
+Reviewed e16581289 against 4db780fdc by reading only. I ran no tests, so every order of events below is traced through the code, not reproduced. Paths are relative to the repository root. `hover.ts` is `libs/brain/popover-next/src/lib/brn-popover-hover.ts`. `model/` is `libs/brain/popover-next/src/lib/model/`.
 
 ## Findings
 

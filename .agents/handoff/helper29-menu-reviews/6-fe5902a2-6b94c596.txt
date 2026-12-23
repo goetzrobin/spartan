@@ -1,6 +1,8 @@
 explicit-state: changes needed
 
-Reviewed `git diff fe5902a2 claude/helper29-menu -- libs` (branch head 6b94c596) from source only. No test, build or ratchet was run. Paths are relative to `/home/user/spartan/libs/brain/menu-next/src/lib/`; line numbers are those of the branch.
+Replaced later: 1 machine path by a path relative to the repository. Nothing else was edited.
+
+Reviewed `git diff fe5902a2 claude/helper29-menu -- libs` (branch head 6b94c596) from source only. No test, build or ratchet was run. Paths are relative to `libs/brain/menu-next/src/lib/`; line numbers are those of the branch.
 
 ## Findings
 

@@ -1,5 +1,7 @@
 # Handoff: what the migration leaves by hand in a real 1.x app (helper38)
 
+Replaced later: 1 machine path by a path relative to the repository. Nothing else was edited.
+
 Lessify/localess at `3994da77f9de686577453b55ab1369ee21ed63d8`, brain `^1.4.1`, Angular 21.2. Measured with main `939419f2d` and
 pull request 211 (`c5597e08a`). Local copies only: nothing of the app is in this repository.
 
@@ -109,7 +111,7 @@ Open:
 
 I reviewed 85b695cfd only. The main checkout's branch had moved to 89b8f49d9 by the time I finished; I did not look at that.
 
-Unless a path is given, line numbers are in `/home/user/spartan/libs/cli/src/generators/healthcheck/healthchecks/helm-copies.ts` at 85b695cfd and may be off by a line or two.
+Unless a path is given, line numbers are in `libs/cli/src/generators/healthcheck/healthchecks/helm-copies.ts` at 85b695cfd and may be off by a line or two.
 
 ## Findings
 
