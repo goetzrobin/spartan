@@ -1,0 +1,75 @@
+explicit-state: pass
+
+Reviewed: `git diff f4b0cf281 claude/helper36-scroller-room`. The branch resolves to `2a769d798e129d44ccb0c70e8f8594551ae9b0c4`, subject "test(message-scroller): read msc-37's attribute after the opening's time, as shadcn does". It is the top of 4 commits on f4b0cf281. The diff touches 5 files, all specs, the test helper or the parity note. It contains no library source, ratchet, baseline or lint file.
+
+This is a review by reading. No test was run.
+
+## Did a test get weaker?
+
+**No test lost an expected value or an assertion. msc-37 and the released-room set are stronger overall. Two narrow situations are no longer reached by the individual tests (findings 1 and 2, both notes).**
+
+- **msc-34: not weaker.**
+  - All expected values are unchanged: 140, 176, 64, 150, room shown, 168, room hidden, 220, `end` false.
+  - It gains checks that `data-autoscrolling` is on after the opening, still on at 179 ms and off at 180 ms.
+  - The old test passed only if more than 180 real ms had gone by before the scroll to the bottom. That dependence is gone.
+  - The turn now arrives after the automatic time instead of during it (finding 2).
+- **msc-35: not weaker.** Its assertions are unchanged, and it has the same gains and the same finding 2.
+- **"scrolls partway into it": not weaker.** Room hidden and `scrollTop` 160 are unchanged. The drain is still reached, because the timer is really ended through the library's own `setTimeout` callback and is not merely frozen.
+- **"releasedRoom keep": not weaker.** The values (room unchanged, 176, 280, room hidden) are unchanged. In `keep` mode the reader is in `free-scrolling`, whose drain path never reads the automatic flag (`model/brn-message-scroller-released-room.ts:18-34`). The held clock therefore hides nothing here.
+- **msc-74: identical.** The inline `useFakeTimers` / `onTestFinished` pair moved into `holdTimers()` with the same `toFake` list and the same cleanup. No assertion changed.
+- **msc-37: stronger where it matters, with one small loss.**
+  - `scrollTop` 200 and `data-autoscrolling` present are both still asserted.
+  - Before, the attribute was read about 120 ms after the opening on a normal machine (4 frames plus one 50 ms `waitFor` interval). The opening's own 180 ms could keep it on, so the assertion could not catch a follow scroll that failed to start its own time.
+  - Now the follow scroll starts at 170 and the read is at 230. The opening's timer would have ended at 180, so only a restarted timer (due at 350) keeps the attribute on. If the restart in `brnMessageScrollerStartAutoscrolling` were removed, the test would fail.
+  - Replacing `vi.waitFor` was necessary. Under fake timers vitest's `waitFor` advances the held clock by 50 ms on each check, so the clock would have depended on the number of retries.
+  - The small loss is finding 1.
+
+## Other questions
+
+- **Does the new test prove its name?** Yes ("keeps the room while the opening scroll still counts as automatic...", `brn-message-scroller-upstream-released-room.spec.ts:105`).
+  - At 165 the reader is 5 px into the 16 px room, and the room stays 16 while the flag is on. Without the `autoscrolling` check in the model it would drain, as the "partway" test shows.
+  - The end of the time alone does not drain the room (still 16, still 165).
+  - The next scroll, to 168, uses it up and ends at 160.
+  - This matches upstream: `drainReleasedSpacer` returns early while `autoscrollingRef` is set, and the timer callback only commits state (`src/message-scroller/use-message-scroller-controller.ts:525-535`, `use-message-scroller-commands.ts:62-66`).
+- **Does the helper pin the 180 ms?** Yes. `endTheAutomaticScroll` uses the literals 179 and 1, not the library constant, so changing the constant fails the tests. In the new test it also shows that neither placing the turn nor the reader's scrolls restart the time.
+- **Is any touched test still dependent on the machine's speed?** I found none.
+  - The only `setTimeout` in the scroller's path is the 180 ms one, and it is now held.
+  - What remains real is `requestAnimationFrame`, `ResizeObserver` and scroll events. `settle` waits for actual frames, so a slow machine delays the test without changing the order. The follow scroll needs about 2 of the 4 frames.
+- **Was holding `setTimeout` already a means here at f4b0cf281?** Yes, in one spec of this library: msc-74, `brn-message-scroller-upstream-browser.spec.ts:92` at that commit, with the same `['setTimeout', 'clearTimeout']` list. The same call is in other brain `-next` libraries (menu, menubar, scroll-area, select, field, context-menu). Using it in the released-room and follow specs is new, but the technique is not.
+- **Are the parity note's sentences true?** Yes, with one imprecise phrase (finding 3).
+  - msc-34 and msc-35 do need the time to be over at the real bottom.
+  - The ports do end it before the turn arrives.
+  - Shadcn's clock does end it around the first scroll: 80 ms per flush puts the reader's scroll at 160 and the timer at 180.
+  - msc-37's last sentence is correct.
+
+## Findings
+
+1. **note** - `libs/brain/message-scroller-next/src/lib/brn-message-scroller-upstream-follow.spec.ts:52`. The old msc-37 ran one `detectChanges()` and then only waited, so it also showed that the follow scroll needs no further change detection. `settle` runs change detection before every frame, so a regression that needed a second pass would now go unseen here.
+   - The risk is low. The path is `ResizeObserver`, then `after-frame`, then a direct `scrollTop` write, with no change detection in it. Shadcn's test does not claim this property either.
+   - To keep it, call `view.detectChanges()` once, then await `frame()` four times.
+
+2. **note** - `libs/brain/message-scroller-next/src/lib/brn-message-scroller-upstream-released-room.spec.ts:48-52`. In msc-34, msc-35, "partway" and "keep", the turn used to arrive while the opening scroll still counted as automatic, as it does in shadcn (turn at about 80 ms, time over at 180). It now always arrives after.
+   - The combination is not lost from the suite. The new test at line 105 and msc-74 both add the turn while the flag is on, and placing a turn does not read the flag. The parity note states the difference.
+   - Ending the time after the first `scrollAway` would sit closer to shadcn's clock, as msc-37 now does. This is optional.
+
+3. **note** - `libs/brain/message-scroller-next/parity/message-scroller-traces.md:35-36`, and the body of commit 2a769d798. They say shadcn's clock "grows the content" just before the time ends (about 176 ms). In shadcn the content grows at about 80 ms (`rerender`), the resize is reported at about 160, and the follow scroll runs at about 176 (`src/message-scroller/message-scroller.test.tsx:809-820`, `components.tsx:297-300`). What happens just before 180 is the follow scroll, not the growth. The conclusion and the port's timing are right. "lets the follow scroll start just before that time ends" would be exact.
+
+No blocker and no "should fix".
+
+## Checklist
+
+1. Stored state outside the model: none found (no library change; `holdTimers` registers its own cleanup and keeps no state).
+2. Re-derived modes: none found.
+3. Untrue events: none found (the tests send DOM events and scrolls; the timer ends through the library's own callback).
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found (no new state kind or event type).
+6. Coordination outside a model: none found.
+7. Ratchet: none found (no baseline, allowlist, `eslint-disable` or tooling change; no test skipped, deleted or loosened).
+
+## Not checked
+
+- I ran nothing: no vitest, Playwright, nx, lint, format, type check, commitlint, `pnpm ratchet` or parity check. That the specs pass, and that they fail under the mutations described above, is reasoned from the code.
+- The old tests' real-time figures (about 120 ms for msc-37) are estimates from frame counts at 60 Hz, not measurements.
+- I did not audit untouched specs for speed dependence. For example, msc-42 and msc-43 still use a real `pause(300)`.
+- I did not check that the upstream copy is the exact version the parity file was written against.
+- Every repo file was read from git, not from the working tree.

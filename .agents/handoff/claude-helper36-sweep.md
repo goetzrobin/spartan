@@ -81,5 +81,8 @@ read) and `review-21` (its third, a pass at `2e9e9ee82`).
 - shadcn's drain formula shrinks the room again on the resize it causes, so a scroll partway into the room ends at
   the live edge. Ported as it is.
 - `msc-74` depends on the 180 ms automatic-scroll timer, as in shadcn; its port stops `setTimeout`.
+- The released-room specs and `msc-37` depend on it too and hold it with `holdTimers()`. CI failed on f4b0cf281 because
+  the scroll to 165 came about 212 ms after the opening on a real clock. `settle` counts frames, and "scrolls partway
+  into it" needs all four of them: if it ever fails again, count its frames first. Reviews: `review-22` to `review-25`.
 - `sa-95`: plain objects are collected in the browser project (`drw-51`), so its note about a detached `<div>` never
   being collected is worth a second look.
