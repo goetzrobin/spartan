@@ -140,17 +140,17 @@ The code change is sound and I found no regression in it. Fix finding 1 in the s
 
 ## To continue from here
 
-- **Last gated sha:** none yet for this branch. The last gated state below it is `3871b6d8d` of type-binding, without the merge of main `482e2bdd0`.
+- **Last gated sha:** `18bdb2e76`, with main `482e2bdd0` in it: lint, typecheck, format, commitlint, cli 2269, tools with the docs snapshot, helm baseline, ratchet, ratchet tests 88, fence 654, migration tests, migration docs, stories, parity, and the brain suites named below. Only handoff files changed since.
 - **Waits on:** `claude/helper38-type-binding`, then `claude/helper31-autocomplete-anchor` for the two autocomplete parts.
 - **Review:** pass. Finding 1 is fixed as it asks, 2 is in the wording, 3 has a test.
-- **Checks not run:** lint and the type check outside the push hook, ratchet after the change (before it: every count at its baseline), calendar and combobox suites (running), form control and field suites, helm, cli, docs snapshot, parity, builds, e2e.
+- **Checks not run:** form control and field suites, the full helm suite, builds, e2e.
 
-Run, passed: tabs 3262, date picker 886, questionnaire 508, `brn-default-button-type` 217 with all 21, select 6684, checkbox 702, radio group 762, switch 199, message scroller 476, toast 943. The three stored server pages of the questionnaire changed only in the order of the attributes.
+Run, passed: combobox 4187, calendar 4168, tabs 3262, date picker 886, questionnaire 508, `brn-default-button-type` 217 with all 21, select 6684, checkbox 702, radio group 762, switch 199, message scroller 476, toast 943. The three stored server pages of the questionnaire changed only in the order of the attributes.
 
 ### Next three steps
 
-1. Run the gate on this branch, after the gates of part-type and type-binding.
-2. Open the pull request after type-binding.
+1. Merge main when type-binding is merged, and run the gate again.
+2. Open the pull request with the body below.
 3. Move the two autocomplete parts when the anchor branch is merged.
 
 ### Open with the owner
