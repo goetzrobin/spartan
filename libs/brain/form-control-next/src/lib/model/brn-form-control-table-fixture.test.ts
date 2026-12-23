@@ -21,6 +21,7 @@ export const context: BrnFormControlContext<boolean> = {
 	equalProposal: 'refused',
 	equal: (a, b) => a === b,
 	governance: { kind: 'own' },
+	start: { kind: 'empty' },
 };
 export const touching: BrnFormControlContext<boolean> = { ...context, touchesOnChange: true };
 export const announcingEqual: BrnFormControlContext<boolean> = { ...context, equalProposal: 'announced' };
@@ -339,6 +340,9 @@ export const columns = {
 	'readonly-input-changed/off': { type: 'readonly-input-changed', readonly: false },
 	'id-input-changed': { type: 'id-input-changed' },
 	initialised: { type: 'initialised' },
+	'initialised/start': { type: 'initialised' },
+	'start-changed': { type: 'start-changed' },
+	'start-changed/start': { type: 'start-changed' },
 	rendered: { type: 'rendered' },
 	'label-resolved': {
 		type: 'label-resolved',
@@ -447,6 +451,7 @@ export const columns = {
 	'popup-closed/outside-press': { type: 'popup-closed', reason: 'outside-press' },
 	'popup-closed/focus-out': { type: 'popup-closed', reason: 'focus-out' },
 	'field-render-passed': { type: 'field-render-passed' },
+	'field-render-passed/start': { type: 'field-render-passed' },
 	'owner-render-passed': { type: 'owner-render-passed', id: AWAITED_ID },
 	'owner-render-passed/stale': { type: 'owner-render-passed', id: STALE_ID },
 	destroyed: { type: 'destroyed' },
@@ -532,6 +537,9 @@ function changes(before: TestState, after: TestState): Record<string, unknown> {
 
 function columnContext(column: ColumnName, under: BrnFormControlContext<boolean>): BrnFormControlContext<boolean> {
 	if (column === 'change-proposed/same-announced') return { ...under, equalProposal: 'announced' };
+	if (column.endsWith('/start')) {
+		return { ...under, start: { kind: 'instead-of-empty', empty: false, value: true } };
+	}
 	return column === 'change-proposed/same-reported' ? { ...under, equalProposal: 'reported' } : under;
 }
 
