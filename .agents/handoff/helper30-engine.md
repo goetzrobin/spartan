@@ -432,9 +432,10 @@ the first frame it shows") fails now and then by one pixel. Measured on 22 Dec w
 key the submenu stood at 691 and the right edge of its trigger at 690.819, while the opening animation of the menu
 still ran. In every other frame of 40 runs both edges were equal. The test waits until `data-starting-style` is gone,
 which is the start of that animation and not its end, and it rounds both edges, so a fraction can read as one pixel.
-Measured again on 23 Dec, 80 runs each with two workers of this one test: main 5b9714a07 59 of 80 failed, main merged
-into the press focus unit (d1e5c63f4) 56 of 80. Always the frames after ArrowRight, the submenu 1 to 3 pixels left of
-the right edge of its trigger. Not measured: whether main got worse since 987b72e4d or the load of the machine differs.
+Measured again on 23 Dec with two workers, only this test, 80 runs each, in turns: main 987b72e4d 49 failed, main
+5b9714a07 52 failed; so main did not get worse, and the 2 of 20 above is no base to compare with. Always the frames
+after ArrowRight, the submenu 1 to 3 pixels left of the right edge of its trigger, nearly always 1. This container has
+Chrome 158.0.8127.88. CI installs 159.0.8154.6 and passes. Whether the browser or the machine decides is not known.
 Two answers, not decided: the test waits for the animations of the menu, or the submenu follows a trigger that moves in
 the same frame.
 
@@ -528,7 +529,9 @@ Cause, measured on main 23c26bca3 with zone.js: `pointerdown`, focus on the trig
   the close (`internals/useAnimationsFinished.ts:173,194`).
 - `BrnPopoverOwedFocus` holds the waiting returns of the page (model `brn-popover-owed-focus.ts`). So a popover that its
   owner removes at `openChangeComplete(false)`, as `BrnDialogService` does, still returns the focus.
-- A newer focus command, a close and an opening (`enter-tree`) of the same popover withdraw its waiting return.
+- A newer focus command and a close of the same popover withdraw its waiting return. An opening does it with a command
+  of its own, `withdraw-owed-focus`, directly before `enter-tree` (the lead's decision, 23 Dec). 61 table cells gained it:
+  `helper30-withdraw-owed-focus-cells.md`. The explorer spec reports an opening that still owes a focus.
 - Refuted: to focus on the observed `mousedown`. Its listeners run before the browser moves the focus.
 - Changed against main without zone.js: a short click on a label leaves the focus on the field, and a press on text in a
   container with `tabindex="-1"` leaves it on the container. On main the trigger takes it.
@@ -546,8 +549,6 @@ Known limits, from the three reviews in `helper30-engine-reviews/press-focus-rev
   So a tap on a label that closes it gives the focus to the opener, not to the field.
 - A popover closes on the press, the focus is in a popover inside it, and the page prevents the mousedown: the focus is
   not returned.
-- `enter-tree` withdraws the waiting return in the runner, not by a command of its own. A command would change the listed
-  outcome of every opening in the table. Review 2 and review 3 both ask for the command; for the lead to decide.
 - An overlay that the app opens between the press and the frame remembers the body, so it has nothing of its own to return
   to when it closes.
 
