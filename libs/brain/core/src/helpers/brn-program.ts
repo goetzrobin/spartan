@@ -27,6 +27,18 @@ export interface BrnProgramDefinition<State, Event, Command, Result> {
 	run(command: Command): void;
 }
 
+export const BRN_PROGRAM_ROUND_LIMIT = 100;
+
+export class BrnProgramLoopError extends Error {
+	public override readonly name = 'BrnProgramLoopError';
+
+	constructor() {
+		super(
+			`A program did not come to rest after ${BRN_PROGRAM_ROUND_LIMIT} rounds of events that followed from one event. The answer to each event sends the next one, for example a handler that opens on close and closes on open. Fix: stop sending an event from the handler of the change that it causes.`,
+		);
+	}
+}
+
 type BrnProgramAttempt<Result> = { kind: 'stepped'; result: Result } | { kind: 'failed'; error: unknown };
 
 function thrownTogether(errors: readonly unknown[]): unknown {
@@ -59,11 +71,21 @@ export function brnProgram<State, Event, Command, Result>(
 			return { kind: 'failed', error };
 		}
 	};
-	const stepQueued = (errors: unknown[]): void => {
-		for (let queued = queue[0]; queued !== undefined && !untracked(cell).disposed; queued = queue[0]) {
+	const stepRound = (errors: unknown[]): void => {
+		for (const queued of [...queue]) {
+			if (untracked(cell).disposed) return;
 			const next = attempt(queued, errors);
 			if (next.kind === 'failed') errors.push(next.error);
 			queue.shift();
+		}
+	};
+	const stepQueued = (errors: unknown[]): void => {
+		for (let round = 1; queue.length > 0 && !untracked(cell).disposed; round++) {
+			if (round > BRN_PROGRAM_ROUND_LIMIT) {
+				errors.push(new BrnProgramLoopError());
+				return;
+			}
+			stepRound(errors);
 		}
 	};
 	return {
