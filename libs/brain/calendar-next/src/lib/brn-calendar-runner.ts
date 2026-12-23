@@ -1,5 +1,5 @@
-import type { OutputEmitterRef } from '@angular/core';
-import type { BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
+import { type OutputEmitterRef, type Signal, untracked } from '@angular/core';
+import type { BrnFormControlOutcome, BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
 import {
 	BRN_CALENDAR_CELL_MARK,
 	BRN_CALENDAR_DAY_MARK,
@@ -8,7 +8,8 @@ import {
 	BRN_CALENDAR_VIEW_MARK,
 	brnCalendarHeldDay,
 } from './brn-calendar-token';
-import type { BrnCalendarCommand, BrnCalendarFocusSeen } from './model/brn-calendar-model';
+import type { BrnCalendarDates } from './model/brn-calendar-dates';
+import type { BrnCalendarCommand, BrnCalendarFocusSeen, BrnCalendarMoveTold } from './model/brn-calendar-model';
 import { brnCalendarSelectionValue, type BrnCalendarValue } from './model/brn-calendar-selection';
 
 const DAYS = `[${BRN_CALENDAR_DAY_MARK}]`;
@@ -25,13 +26,23 @@ export interface BrnCalendarFocusContext<D> {
 	readonly focusMissed: (date: D, focus: BrnCalendarFocusSeen<D>) => void;
 }
 
-export interface BrnCalendarRunnerContext<D> extends BrnCalendarFocusContext<D> {
-	readonly control: BrnFormControlRef<BrnCalendarValue<D>>;
-	readonly selectionKept: (cause: Event) => void;
+export interface BrnCalendarTelling<D> {
+	readonly dates: Signal<BrnCalendarDates<D>>;
 	readonly focusedDateChange: OutputEmitterRef<D>;
 	readonly monthChange: OutputEmitterRef<D>;
 	readonly nextClick: OutputEmitterRef<D>;
 	readonly prevClick: OutputEmitterRef<D>;
+}
+
+export interface BrnCalendarRunnerContext<D> extends BrnCalendarFocusContext<D> {
+	readonly control: BrnFormControlRef<BrnCalendarValue<D>>;
+	readonly selectionKept: (cause: Event) => void;
+	readonly changeSettled: (
+		outcome: BrnFormControlOutcome,
+		moved: BrnCalendarMoveTold<D>,
+		previous: BrnCalendarDates<D>,
+	) => void;
+	readonly calendar: BrnCalendarTelling<D>;
 }
 
 function holdsFocus(root: Node): root is Document | ShadowRoot {
@@ -92,10 +103,14 @@ export function brnRunCalendarCommand<D>(
 			return;
 		}
 		case 'propose-change': {
+			const previous = untracked(context.calendar.dates);
 			context.control.propose(
 				brnCalendarSelectionValue(command.selection),
 				command.reason === 'keyboard' ? 'keyboard' : 'none',
 				command.cause,
+				(outcome) => {
+					context.changeSettled(outcome, command.moved, previous);
+				},
 			);
 			return;
 		}
@@ -108,15 +123,15 @@ export function brnRunCalendarCommand<D>(
 			return;
 		}
 		case 'emit-focused-change': {
-			context.focusedDateChange.emit(command.date);
+			context.calendar.focusedDateChange.emit(command.date);
 			return;
 		}
 		case 'emit-month-change': {
-			context.monthChange.emit(command.month);
+			context.calendar.monthChange.emit(command.month);
 			return;
 		}
 		case 'emit-nav-click': {
-			(command.step < 0 ? context.prevClick : context.nextClick).emit(command.month);
+			(command.step < 0 ? context.calendar.prevClick : context.calendar.nextClick).emit(command.month);
 			return;
 		}
 	}

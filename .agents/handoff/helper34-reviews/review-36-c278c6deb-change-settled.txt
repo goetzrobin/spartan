@@ -1,0 +1,167 @@
+explicit-state: changes needed
+
+Commit c278c6deb. Read in source only. Nothing was run except a read-only script that compared the table cells. My findings were written before I opened review-35. "Verified" means traced through the source, not observed in a test or browser.
+
+## Summary
+The main path is right:
+- A form that throws no longer hides the day and month.
+- Every outcome is answered, and the order of a plain pick is unchanged.
+- The two cases of review-35 finding 1 no longer end on a stale report.
+
+The new filter relies on "what is no longer true was told by the newer move" (handoff line 105). That does not hold in three cases, where the parent hears nothing. Finding 1 is a loss against the parent commit in a case the handoff table claims to describe.
+
+## Findings
+
+### 1. HIGH (should fix) · 90% · new · verified
+**A time zone change in the value handler loses the month**
+
+`model/brn-calendar-settling.ts:80-82`, `model/brn-calendar-zone.ts:23-30`. Checklist item 2. The hidden state is "whether the parent has heard about this pick's month". It is guessed by comparing instants.
+
+**Case, uncontrolled month.** June is shown and the user presses 1 July. The `valueChange` handler changes `[timeZone]` and runs change detection synchronously, as the commit's own test does.
+- `time-zone-input` runs first. It rewrites the stored month to 1 July in the new zone, but emits only `emit-focused-change`.
+- `change-settled` then compares the old zone's 1 July with the new zone's 1 July. They are different instants, so the month is not told.
+- The calendar shows July. The parent never hears a `monthChange` and still believes June.
+
+**Case, controlled `[month]`.** `asked` is converted in the same way and the comparison fails in the same way. The parent is never asked for July, so the calendar stays on June and keeps waiting in an `-asking` state.
+
+| | told |
+|---|---|
+| parent commit | value, day (old zone), **month July (old zone)**, day (new zone) |
+| this commit | value, day (new zone) |
+
+- The calendar has not left July, so this is not "what it has left again".
+- The handoff table row (line 113) shows no month in either column. The loss is therefore not visible in what the lead accepted.
+
+**Fix, either of:**
+- a) `brnCalendarZoneChanged` also tells the month, or the asked month in the `-asking` states, as an instant of the new zone. A plain zone change then also tells the month.
+- b) `moved` carries the `dates` it was made with. `change-settled` compares the month by its calendar fields and tells the instant the calendar holds now.
+
+Add a test for both the free and the controlled month, and correct the table row.
+
+### 2. MEDIUM (should fix) · 85% · new · verified
+**A picked day that the handler closes is not told, and nothing else is told**
+
+`model/brn-calendar-settling.ts:81-82`, with `brnCalendarSettle` in `model/brn-calendar-availability.ts:169-173`.
+
+`stillTrue` compares with the derived place, which moves off a closed day. A change of limits is not an event, so no newer move tells the new place. This needs no synchronous change detection: `dateDisabled` is an app function and is called live.
+
+**Case.** A booking calendar has `[dateDisabled]="isBooked"`, and `isBooked` reads a list or signal. The `valueChange` handler, or a form listener, adds the picked day to that list.
+- Pick 1 July: the place becomes 2 July. The month July is told, but no day is.
+- Pick 31 July: the place becomes 1 August and the calendar shows August. Neither the day nor the month is told, so the parent stays on June.
+
+The parent commit told 1 July, or 31 July and July. That was not exact either, but the parent did hear that the calendar moved. `min`, `max` and `startMonth` do the same when they change synchronously in the handler.
+
+**Fix:** separate "has a newer event moved the calendar" from "where is it now".
+- Compare `moved.focused` with the stored `state.focused`. If they are equal, no event has moved the calendar since, so tell `brnCalendarPlace(...).focused`.
+- Do the same for the month, with the window of the stored day or of `asked`.
+- This needs no new state field. Add one test for each case.
+
+### 3. MEDIUM (should fix, or accept with a row) · 80% · new effect of an older transition · verified
+**With a controlled month, a handler that only moves the focus cancels the request before the parent hears it**
+
+`model/brn-calendar-asking.ts:41-51` and `:186`, `model/brn-calendar-settling.ts:50-72`.
+
+**Case.** `[month]` is June, the tab stop is 15 June, and no day has the focus. That is a `.click()`, or a browser that does not focus a pressed button.
+- The user presses 1 July. The state becomes `resting-asking`, asked 1 July.
+- The handler focuses the calendar's own tab stop, 15 June. `arriving()` returns null for `resting-asking`, so `pending()` steps the plain `resting` state and returns `active` without `asked`.
+- `change-settled` then finds June held, and July is not told. No other report goes out either.
+
+Before this commit the month was told ahead of the queued focus event, so the parent was asked. Now the value is 1 July, June stays shown, and the parent was never asked.
+
+Opening the months or years view in the handler drops the request in the same way, with a controlled month only (`brnCalendarViewOpened`, `model/brn-calendar-view-steps.ts:194`). There one can argue that the calendar moved on, but the handoff table does not list it.
+
+**Fix:** a `day-focused` on the day that is already the focused day keeps the request: `resting-asking` becomes `active-asking`. For the views, and for a focus on another day, either keep the request or add a row to the handoff table. Test each one.
+
+### 4. MEDIUM · 90% · new · verified
+**The time zone test cannot see what this commit changed**
+
+`brn-calendar-settled.spec.ts:149-170`.
+- It checks only the last `focusedDateChange`. The parent commit also ended with the new zone's instant, so the test passes on both.
+- It does not check that the old instant is no longer told, and it does not look at `host.told`, where the missing month of finding 1 would show.
+- The handoff says this spec "has each case". This one is not pinned.
+
+**Fix:** compare the complete list of days and months.
+
+### 5. MEDIUM · 95% · new · verified
+**The handoff contradicts itself**
+
+`.agents/handoff/helper34-calendar.md:66-68` still says that with a controlled `[month]` the parent "is never asked for that month", that `brn-calendar-failing-form.spec.ts` pins this, and that the fix is still to come. This commit makes the fix, and that spec now pins the opposite (`told` equals `['month 2025-7-1']`).
+
+**Fix:** delete the paragraph, or keep only the part about the focus on the old day. Line 105 ("What a newer move replaced was told by that move") also needs correcting after findings 1 to 3.
+
+### 6. LOW · 85% · new · verified
+**The migration row is true for single mode only**
+
+`calendar-1x.json:30-35` and its copy in `migrating-to-2.data.ts`.
+- For the single calendar the text now matches the 1.x source: `selectDate` sets the date and then calls `_setFocusedDate`, so the outer call finishes last.
+- The 1.x multiple calendar also has `dateChange`, but its `selectDate` (`libs/brain/calendar/src/lib/mode/brn-calendar-multiple.ts:200-220`) never moves the focused day or emits `focusedDateChange`. The range calendar's `selectDate` does not either.
+
+**Fix:** begin the "from" text with "in the single calendar, ...".
+
+### 7. LOW (note) · older · verified as a rule breach, no harm found
+**`report-kept` stands before the two reports**
+
+`model/brn-calendar-day-steps.ts:118` and `pickedAndMoved` at `:122`. It calls the date picker's program, so rule 1 is not kept by its own wording. The handoff states this openly at line 117.
+
+**Fix:** put it last. No event is needed, because nothing depends on its result.
+
+## Answers to the six checks
+
+**1. Not told although needed:** yes, findings 1, 2 and 3. These cases are fine:
+- a view opened with an uncontrolled month
+- a parent that has already answered
+- a parent that wrote another month (`month-input` tells the day)
+- a focus on another day with an uncontrolled month
+- an answer that arrives after later events
+
+**2. Told something not shown, or twice:**
+- I found no case where the last report names a place the calendar does not hold.
+- Picking 20 June and then 1 July again, inside the handler of a pick of 1 July, tells 1 July and July twice. This is harmless.
+- A parent that answers the month inside `valueChange` still gets the month once more. The parent commit did the same.
+
+**3. Exact instant in a normal pick:** no difference found. Both sides go through `startOfDay`, or `startOfDay(startOfMonth)`, of the same adapter.
+- Zoned: the adapter's `startOfDay` is computed from the wall date, so it is stable when midnight is skipped or repeated.
+- Non-Gregorian: I reasoned from the shared helpers and did not read each adapter.
+- `preserveTime` changes only the value, not the focused day.
+- Several months shown: the window of the origin month and the asked day equals the month that was told.
+- Only a change of zone in between breaks the comparison (finding 1).
+
+**4. The five rules:**
+- Rules 2, 3 and 5 are kept. The form control reports a listener that throws before the error goes on.
+- Rule 1 is kept for `propose-change` and open for `report-kept` (finding 7).
+- Rule 4 is not fully kept: the answer is wrong after a zone change, a limit change or a dropped request.
+
+**5. Dispose, consumers, API, date picker:**
+- Dispose is safe as far as I can see. A late blur or answer gets `disposed`, and state stays readable.
+- Dispose stops events, not the rest of a running list. If the `focusedDateChange` handler removes the calendar, the month emit still runs and Angular logs NG0953. This is older and harmless.
+- The date picker calls `settle` before it closes, so the answer is queued in time.
+- Public types change: `change-settled` is new, `propose-change` gains the required `moved`, and `BrnCalendarMoveTold` is new. The event is correctly not in `BrnCalendarOutsideEvent`. I found no other user in the repository that breaks.
+
+**6. Tables and tests:**
+- I compared 12 regenerated table files by script. 451 cells changed. All of them differ only by the two reports moving into `moved`, with the proposal last. State, result and the other commands are equal. No cell was added or removed.
+- The new cells are right for each state. No column has another zone, a changed limit or a controlled month, so findings 1 to 3 are not visible there.
+- The changed assertions in `brn-calendar-failing-form.spec.ts` are stronger, not weaker.
+- The new tests can fail for the right reason, except the time zone test (finding 4).
+- The handoff rows "nothing", "picks 20 June" and "opens September" match both sources. The time zone row does not (finding 1).
+
+## Explicit-state checklist
+1. Stored state outside the model: none found. The report owed travels in the command, the settle callback and the event, and the model decides.
+2. Re-derived modes: findings 1 to 3, `brn-calendar-settling.ts:80-82`. "Already told by a newer move" is inferred from a comparison.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. All 15 states have all 10 new columns, with no `default:` and no optional state field.
+6. Coordination outside a model: none found.
+7. Ratchet: no baseline, allowlist or lint-disable change in the diff. `brn-calendar-root.ts` is at 300 lines, exactly the limit.
+
+## Not checked
+- Tests, type check, lint, ratchet, format, commitlint, build, and any browser behaviour.
+- The handoff's "1.x (run)" line, beyond reading that its order matches the source.
+- Every popover close command, and the individual non-Gregorian adapters.
+
+## Merge?
+Not yet. I would merge after:
+- finding 1 is fixed and tested
+- findings 2 and 3 are fixed, or accepted by the lead with their own rows
+- findings 4 and 5 are corrected
+
+Findings 6 and 7 need not block.

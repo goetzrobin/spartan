@@ -1,0 +1,130 @@
+explicit-state: changes needed
+
+The core is sound: the proposal is last in its list, every outcome is answered, and nothing is told after destroy. What fails is the question "has a newer event moved the calendar on since the pick?". It is worked out by comparing dates, and it answers wrongly when limits change and another event follows in the same handler. I ran no tests. "Verified" below means traced line by line through the source.
+
+Paths are relative to `libs/brain/calendar-next/src/lib/` unless given in full.
+
+## Findings
+
+**1. Should fix. New. Verified in source. Checklist item 2 (re-derived mode).**
+The handler closes the picked day, then a second event stores the substitute day without telling it. The pick then tells nothing either.
+- **Where:** `model/brn-calendar-settling.ts:52-76` (`isAt`) and `:78-108` (`monthStill`). The silent writers are:
+  - `model/brn-calendar-day-focus.ts`, `brnCalendarDayFocused`
+  - `model/brn-calendar-view-steps.ts`, `brnCalendarViewOpened`
+  - `model/brn-calendar-place.ts`, `brnCalendarAdopted`
+- **Hidden state:** "the parent has not been told where the calendar is".
+- **Case A, own month.** June is shown and the parent last heard 15 June.
+  - `day(1 July).click()`; the handler closes 1 July and focuses the 2 July button, which is in the June grid as an outside day.
+  - The pick leaves `arriving`, focused 1 July. `day-focused` then compares with the derived place, which is already 2 July. It emits nothing and stores `active`, focused 2 July.
+  - `change-settled` compares the told 1 July with 2 July twice, so no day is told.
+  - Told now: value 1 July, month July. The calendar is on 2 July, and `focusedDateChange` never says so. Main told 1 July.
+- **Case B, own month.** The handler closes all of July and opens the months view.
+  - `view-opened` stores 1 August and August. Neither `isAt` nor `monthStill` matches.
+  - The parent hears neither day nor month and stays on June. Main told 1 July and July.
+- **Case C, controlled month, a pick inside the month that moves the focused day.** The handler closes the picked day and blurs the days.
+  - `days-blurred` goes through `brnCalendarAdopted`, which stores the substitute day. Nothing tells it.
+- **Fix:** an accepted event that writes a day or month other than the one the state held must tell it.
+  - Compare with `state.focused` and `state.month`, not with the derived place. `announced` in `model/brn-calendar-steps.ts` already does this for `month-input` (`placing`).
+  - `isAt` may then stay as it is.
+  - Add cases A and B to `brn-calendar-settled.spec.ts`. The present spec closes a day, or sends an event, but never both.
+
+**2. Should fix, or record as a limit. Older behaviour, but it contradicts the rule this commit adds. Verified in source.**
+A pick of the day that already has the focus carries `moved: { focused: null, month: null }`, so a handler that closes that day is never answered.
+- **Where:** `model/brn-calendar-settling.ts:111-129` (`stillTrue`) and the `change-settled/not-moved` cells.
+- **Case:** arrow to 20 June (told), press Enter, and the handler closes 20 June as booked. The calendar is on 21 June and the last day told is 20 June.
+- **It is the common path:**
+  - Every Enter or Space on the focused day of the shown month.
+  - Every real mouse press on such a day where the browser focuses buttons on mousedown. `day-focused` tells the day first, so the pick itself does not move.
+- **Month:** if the whole month closes, the new month is not told either.
+- **Why the tests miss it:** they use `button.click()` without focus, on a day of the next month.
+- **The handoff is too wide:** it says "a handler that closes the picked day moves the calendar without an event, so the pick is the only thing that can tell it". That holds only for a pick that moved the calendar.
+- **Fix:** let the event also carry the place right after the pick, and tell the day or month when the place now differs and no newer event did it. Otherwise, write the limit into the handoff and add a test with a focused day.
+
+**3. Should fix, small. The wrong emission is older; the unmet promise is new. Verified in source.**
+A time zone change together with a closed day ends on a day the calendar is not on.
+- **Where:** `model/brn-calendar-zone.ts:27-34` (`accepted`) with `isAt`.
+- **Case:** the handler of the pick of 1 July closes 1 July (in the new zone too), changes the zone and runs change detection.
+  - `time-zone-input` tells the raw `state.focused`, 1 July in the new zone.
+  - `isAt` compares the old instant with new ones, so it tells nothing.
+  - The last day told is 1 July; the calendar is on 2 July. If all of July closes, the pair is 1 July with August.
+- **Main** also ended on 1 July here, so this is not a regression.
+- **Fix:** tell `brnCalendarPlace(state, context).focused` in `accepted`, or read the told day through `previous`, as `monthStill` already does for the month.
+
+**4. Note. Older. The rule break is verified; whether it can fail is suspected.**
+`report-kept` still stands before the two emits.
+- **Where:** `model/brn-calendar-day-steps.ts`, `pickedAndMoved`. Example cell: `day-pressed/required`.
+- It calls the date picker's program and then `popover.send`. Rule 1 of the new handoff section counts "another program" as a command that can throw, so the rule is not kept. The handoff says this was not checked.
+- I found no concrete throwing path.
+- **Fix:** put `report-kept` last too. Its emits need no answer, so reordering is enough.
+
+**5. Note. New. Verified in source.**
+The migration row's "to" text says that `focusedDateChange` "tells that day only".
+- **Where:** `libs/cli/src/generators/healthcheck/migrations/calendar-1x.json`, and the same text in `migrating-to-2.data.ts`.
+- If the outer day is in the shown month and gets focus on mousedown, or by the keyboard, it was already told by its focus before the pick.
+- **Fix:** "the pick of the outer day no longer tells its day". The note "tells its value, then its day, then its month" needs "if it moves the calendar".
+
+**6. Note. Older. Suspected.**
+The handler picks another day and then changes the zone, both synchronously. The queued pick is stepped with the new zone's dates while the state is still in the old zone. The queued `time-zone-input` then converts it again.
+- With a move from New York to Kiritimati, the focus can end on 19 June with 20 June selected.
+- The queue order is the same on main. I would not hold this commit for it.
+
+## Checklist
+
+1. Stored state outside the model: none found. `previous` is a constant captured per proposal.
+2. Re-derived modes: `model/brn-calendar-settling.ts:52-108`, see findings 1 to 3.
+3. Untrue events: none found. `change-settled` is sent only from the settle callback, to its own program, and is not in `BrnCalendarOutsideEvent`.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. All 15 states have all 13 new columns, with no `default:` and no optional state field.
+6. Coordination outside a model: none found.
+7. Ratchet: no file under `tools/` changed, and there is no new disable comment or cast. I did not run the ratchet.
+
+## The other questions
+
+**Question 1, last told and told twice**
+- Apart from findings 1 to 3, I found no wrong last word.
+- Harmless repeats exist:
+  - The handler leaves and comes back to the picked day.
+  - Two nested picks ask for the same controlled month.
+  - The parent already set the controlled month inside the handler.
+- A nested pick in the same new month tells the month before the inner day. That is harmless.
+- Dropping the request when the handler focuses another day or opens a view is as the handoff says.
+
+**Question 2, a normal pick**
+- `isAt` and `monthStill` are right for a normal pick.
+- Several months: both sides use the same window calculation.
+- `disableNavigation`: nothing is carried.
+- `preserveTime`: only the value is affected.
+- Hidden days: they cannot be picked.
+- Daylight saving and non-Gregorian adapters: both sides are the same start of day, and months are compared by the adapter's own year and month. I read this only and tried no adapter.
+
+**Question 3, `previous`**
+- It is always the dates the step used. Only `prevent-default` and the deferred `focus-day` can run before it.
+- Finding 6 is the one case where those are not the dates of the pressed button.
+
+**Question 4, the five rules**
+- Rule 1 is broken by `report-kept` (finding 4). Rules 2 to 5 are kept.
+- The handoff table matches the parent commit's order of commands.
+- The 1.x statement is true: `selectDate` sets `date`, which runs the handler, and only then sets and tells the outer focused day.
+- The two copies of the migration row have the same text.
+
+**Question 5, tables and tests**
+- I compared the changed table files with the parent by script: 2491 cells, 451 changed. In every changed cell the state and result are the same, and the removed emits equal the new `moved`. Nothing is weakened.
+- The settled cells follow from the rule. The `*-asking` rows run with no controlled month, so their `day-closed` and `month-closed` cells show combinations that do not occur in use.
+- The failing-form tests turn two recorded limits into positive assertions.
+- The "value handler throws" case would also pass on main, because an output catches the error. Only the "form listener" case tests the fix.
+
+**Question 6, destroy, API and date picker**
+- `dispose` drops the queued answer, and `destroyed` is ignored as well.
+- The public API gains the event variant, `BrnCalendarMoveTold` and the `moved` field. No selector, input or output changed.
+- In the date picker the settle callback runs before the popup closes. A failed outcome reaches the calendar, and the new test covers it.
+
+## Not checked
+
+- No tests, build, type check, lint or ratchet were run.
+- I tried no real browser and no custom date adapter.
+- I did not follow popover code for errors thrown on close.
+- I did not read review-35 or review-36, so findings may repeat theirs.
+
+## Merge?
+
+Not yet. I would merge once finding 1 is fixed with a test, because there the parent hears less than on main while the calendar has moved. Findings 2 and 3 can be fixed in the same place or recorded as limits. Findings 4 to 6 do not block.

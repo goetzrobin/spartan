@@ -1,0 +1,125 @@
+explicit-state: changes needed
+
+Commit 9ce0f2628. Everything below was read in source; nothing was run except read-only scripts over the files.
+
+## Summary
+The main fix is right. A form that throws no longer hides the day and month. The proposal is last in every step, every outcome is answered, and disposing on destroy looks safe. Two things should change before merge:
+- The answer can now overtake a later event, so the parent's last-heard month or day is wrong (finding 1, a regression).
+- The migration row says something about 1.x that its source contradicts (finding 2).
+
+## Findings
+
+### 1. HIGH (skill severity: should fix) · 90% · new · verified in source, not run
+**A move made inside the value handler is told before the pick it follows, so the parent ends on a stale month or day**
+
+`model/brn-calendar-settling.ts:47-71`, `brn-calendar-runner.ts:98-108`. Checklist item 1, state in a closure. The hidden state is "which day and month the calendar still owes the parent".
+
+After `propose-change` runs, the owed report exists only in the `settle` callback (`command.moved`). The model does not know about it. An event sent inside `valueChange` is queued before `change-settled`, so its reports go out first. `brnCalendarChangeSettled` then emits the old report without looking at the state.
+
+**Case A, navigation.** The month is not controlled and June is shown. The user presses 1 July. The `valueChange` handler moves the calendar on, with a click on the next button, `monthSelect.pick(...)`, or `send({ type: 'month-picked' })`, which is a declared outside event.
+
+| | order told |
+|---|---|
+| before | value, day 1 July, month July, day 1 August, month August, nextClick |
+| now | value, day 1 August, month August, nextClick, day 1 July, month July |
+
+The calendar shows August, but the parent last heard July.
+
+**Case B, time zone.** The `valueChange` handler changes `[timeZone]` from UTC to New York and runs change detection synchronously.
+- `time-zone-input` tells 1 July in New York.
+- `change-settled` then tells 1 July 00:00 UTC, which is 30 June in New York. The month is also a June instant there.
+- Before, the converted day came last.
+
+The accepted table in the handoff and the migration row cover only a pick inside a pick. That case ends correctly because the inner pick is also answered later. Rule 4 ("right in every state, because an answer can come later") is not kept for these two cases. The new table cells pin the unconditional answer in all 15 states.
+
+**Fix, either of:**
+- a) Put the owed reports in the model. While a proposal is unanswered, later day, month and nav reports are appended behind it, and `change-settled` releases them in order. This keeps the accepted pick-inside-a-pick order and restores the old order for A and B.
+- b) In `change-settled`, tell only what the state still holds: the same focused day, and the shown or asked month. This is smaller, but it drops the outer pick's day and month, so it changes the accepted table and needs the lead.
+
+Add a test for each case.
+
+### 2. MEDIUM · 90% · new · verified in source, not run
+**The migration row is wrong about what 1.x shows**
+
+`libs/cli/src/generators/healthcheck/migrations/calendar-1x.json`, row `calendar-pick-inside-a-pick`, and its copy in `migrating-to-2.data.ts:755`.
+
+The row says 1.x tells the outer day last "though the calendar shows the inner one". In 1.x, `selectDate` (`libs/brain/calendar/src/lib/brn-calendar.ts`) calls `_setFocusedDate(date)` after `date.set(date)`. That call sets `focusedDate` and emits. The outer call finishes last, so `focusedDate` ends on the outer day.
+
+`days` and the tab stop come from `focusedDate`. So 1.x shows July with the tab stop on 1 July, while the selected value is 20 June. The last report matched the shown month; only the selection was the inner day.
+
+The order of events in the row and in the handoff's 1.x line is correct.
+
+**Fix:** say that 1.x ended on the month and focused day of the outer pick while the inner day was selected, and that 2.0 ends on the inner day. That is also a visible change the row does not mention now. After finding 1, check the last sentence of the note ("Only code that picks a second day ... sees a difference"). Today navigation inside the handler differs too, compared with 2.x before this commit.
+
+### 3. LOW (note) · older · rule breach verified, harm not shown
+**`report-kept` still stands before the two reports**
+
+`model/brn-calendar-day-steps.ts:117-119` and `pickedAndMoved`. It calls the date picker's program and the popover (`brn-date-picker-parts.ts`, `selectionKept`), so by the wording of rule 1 the rule is not kept. The handoff says this is unchecked.
+
+I looked for a way it can throw and found none. `pick-kept` returns no commands, and closing with `item-press` does not call the form's touch listener (`brnPopupCloseLeavesControl`). I did not read every popover close command.
+
+**Fix:** put `report-kept` last too. Nothing depends on its result, so it needs no event. The popup would then close after the day and month are told.
+
+### 4. LOW (note) · older · verified in source
+**"Tells nothing more" does not hold for the `focusedDateChange` handler**
+
+If that handler removes the calendar, `emit-month-change` is the next command of the same list and still runs. Dispose stops events, not the rest of a running list. Angular 21.2 then logs NG0953 and tells nobody. This is harmless, but the new test covers only the value handler and the form listener.
+
+**Fix:** narrow the claim, or add the case and decide on it.
+
+## Answers to the six checks
+
+**1. The five rules**
+- Rule 1 is kept for `propose-change`, and is open for `report-kept` (finding 3).
+- Rules 2, 3 and 5 are kept. The outcome is queued before the error goes on, there is one proposal per step, and no state waits for a later command.
+- Rule 4 is not kept (finding 1).
+- `moved` is right:
+  - With a controlled month it carries only the month asked for, as before.
+  - By my reading, `brnCalendarReaching` can add a day report only when the target day is closed. With a proposal that needs a shown month with no open day, and then no day is told. Two reports of one kind therefore cannot occur next to a proposal. If they did, the later one would win, which is right.
+
+**2. Answer in every state**
+- Right for a controlled month, an open months or years view, `refused`, `failed`, `equal`, `repeated` and `destroyed`, as long as nothing else moved first.
+- An older pick is told in the accepted order.
+- Wrong after a navigation or a zone change that came first (finding 1).
+
+**3. Table cells**
+- I compared old and new by script in the 13 existing table files. All 451 cells with a proposal differ only by the two reports moving into `moved`; state, result and other commands are equal.
+- The 2,037 cells without a proposal are identical. No cell was added or removed there, and none had two reports of one kind.
+
+**4. Dispose on destroy**
+- I found nothing that needs the program afterwards. State stays readable, and a late blur gets `disposed`, which no caller reads.
+- `focus-day` registers its render callback before the proposal, with the calendar's injector.
+- A calendar that is only hidden or moved in the DOM is not destroyed.
+- The form control's own destroy event is queued while it runs, so its answer reaches a disposed calendar.
+
+**5. Consumers and API**
+- The date picker calls `settle(outcome)` before it closes, so the answer is queued in time. Helm only forwards the outputs.
+- `BrnCalendarRunnerContext` is not exported.
+- The public types change:
+  - `BrnCalendarEvent` gains `change-settled`, correctly not in `BrnCalendarOutsideEvent`.
+  - The `propose-change` command gains the required field `moved`.
+  - `BrnCalendarMoveTold` is new.
+- No other user of these types in the repository is affected.
+
+**6. Tests**
+- The new tests can fail for the right reason. Without dispose, the "value handler" case fails on the NG0953 warning. The "form listener" case would pass without dispose, because it exercises the `destroyed` outcome.
+- The changed assertions in `brn-calendar-failing-form.spec.ts` are stronger, not weaker.
+- Missing: the two cases of finding 1, and a proposal together with a focus that cannot be reached (no table column has both).
+- The handoff's 1.x order matches the source.
+
+## Explicit-state checklist
+1. Stored state outside the model: finding 1 (`brn-calendar-runner.ts:98-108`).
+2. Re-derived modes: none found.
+3. Untrue events: none found. `change-settled` is sent by the calendar that observed it, to its own program.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. All 15 states have all 9 new columns, with no `default:` and no optional state field.
+6. Coordination outside a model: none found.
+7. Ratchet: no baseline, allowlist or lint-disable change in the diff. The ratchet itself was not run.
+
+## Not checked
+- No tests, type check, lint, ratchet, format or build were run, and no browser behaviour was observed.
+- I did not re-run the handoff's "1.x (run)" line.
+- I did not read all popover close commands, or the range and multiple calendars of 1.x.
+
+## Merge?
+Not yet. I would merge after finding 2 is corrected and finding 1 is either fixed or explicitly accepted by the lead with its own row and test. Findings 3 and 4 need not block.

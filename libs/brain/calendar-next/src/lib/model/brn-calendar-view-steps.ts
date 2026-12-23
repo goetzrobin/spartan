@@ -21,6 +21,7 @@ import {
 	brnCalendarSameCell,
 } from './brn-calendar-picking';
 import { brnCalendarAdopted, type BrnCalendarPlace, brnCalendarPlace, brnCalendarWindow } from './brn-calendar-place';
+import { brnCalendarChangeSettled } from './brn-calendar-settling';
 import { brnCalendarViewCells } from './brn-calendar-view-cells';
 import { brnCalendarViewKeyTarget, brnCalendarViewStepTarget } from './brn-calendar-view-keys';
 import { brnCalendarNavigationLocked, brnCalendarStepTarget, brnCalendarYearOutOfRange } from './brn-calendar-views';
@@ -215,6 +216,9 @@ export function brnCalendarPickingStep<D, Cause>(
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
 	switch (event.type) {
+		case 'change-settled': {
+			return brnCalendarChangeSettled(state, event, context);
+		}
 		case 'time-zone-input': {
 			return brnCalendarZoneChanged(state, event.previous, context);
 		}

@@ -7,7 +7,7 @@ function sameDay<D>(previous: BrnCalendarDates<D>, dates: BrnCalendarDates<D>, d
 	return dates.startOfDay(dates.set(dates.startOfDay(date), values));
 }
 
-function sameMonth<D>(previous: BrnCalendarDates<D>, dates: BrnCalendarDates<D>, date: D): D {
+export function brnCalendarMonthInZone<D>(previous: BrnCalendarDates<D>, dates: BrnCalendarDates<D>, date: D): D {
 	return dates.startOfMonth(sameDay(previous, dates, date));
 }
 
@@ -17,7 +17,10 @@ function placed<D>(
 	context: BrnCalendarContext<D>,
 ): { readonly focused: D; readonly month: D } {
 	const focused = sameDay(previous, context.dates, state.focused);
-	return { focused, month: brnCalendarWindow(context, sameMonth(previous, context.dates, state.month), focused) };
+	return {
+		focused,
+		month: brnCalendarWindow(context, brnCalendarMonthInZone(previous, context.dates, state.month), focused),
+	};
 }
 
 function accepted<D, Cause>(
@@ -26,7 +29,11 @@ function accepted<D, Cause>(
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
 	const moved = context.dates.compare(before.focused, state.focused) !== 0;
-	return { state, commands: moved ? [{ type: 'emit-focused-change', date: state.focused }] : [], result: 'accepted' };
+	return {
+		state,
+		commands: moved ? [{ type: 'emit-focused-change', date: state.focused }] : [],
+		result: 'accepted',
+	};
 }
 
 export function brnCalendarZoneChanged<D, Cause>(
@@ -98,7 +105,7 @@ export function brnCalendarZoneChanged<D, Cause>(
 				{
 					...state,
 					...placed(state, previous, context),
-					cursor: sameMonth(previous, dates, state.cursor),
+					cursor: brnCalendarMonthInZone(previous, dates, state.cursor),
 				},
 				context,
 			);
@@ -110,8 +117,8 @@ export function brnCalendarZoneChanged<D, Cause>(
 				{
 					...state,
 					...placed(state, previous, context),
-					cursor: sameMonth(previous, dates, state.cursor),
-					from: sameMonth(previous, dates, state.from),
+					cursor: brnCalendarMonthInZone(previous, dates, state.cursor),
+					from: brnCalendarMonthInZone(previous, dates, state.from),
 				},
 				context,
 			);

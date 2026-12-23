@@ -63,10 +63,6 @@ than the next year (finding 3 of `review-12-410d17a30.txt`). Accepted; only a cu
 A closed day at the calendar's own `min` or `max` still stops a page key, as in react-day-picker; only the ends of a
 date adapter are searched inward (finding 3 of `review-13-719675062.txt`).
 
-A form control that throws while it takes a picked day of another month, with a controlled `[month]`: the parent is
-never asked for that month, and the focus goes to the old day. `brn-calendar-failing-form.spec.ts` pins this. The fix
-waits for the `failed` outcome of the form control: the calendar hears it and then asks for the month (lead).
-
 `min`, `max`, `dateDisabled`, `today` and the value are instants, read in the zone. A format with a time can not show a
 time that the browser's own zone skips (daylight saving): it shows the next hour.
 
@@ -83,10 +79,55 @@ finds only adapters that are more than a year apart. An invalid date throws in t
 A `brnDatePickerCalendar` outside the popup moves the focus as any calendar does (`brn-date-picker-inline.spec.ts`). It
 once took no focus while the popup was closed, a regression of the `closeOnSelect` fix that `review-24` found.
 
-Open, from `review-24-f9aa38a7c-whole-diff.txt` (read in source, not run): when the validator of a date picker's form
-throws, the control of the calendar never hears the outcome, so later picks in that popup wait for ever and
-`closeOnSelect` does not close. Main has it too. Fix it with helper31's `failed` outcome, together with the month a
-throwing form keeps from the parent (`brn-calendar-failing-form.spec.ts` pins both cases of the month).
+## A command that can throw app code
+
+One pattern for every model, agreed by helper31, helper34 and helper36 and accepted by the lead on 2026-12-23. The owner
+decides whether it goes into `AGENTS.md`; until then cite it from here.
+
+1. Nothing that must happen stands behind a command that can throw, in the same list. "Can throw" means: it calls a form
+   listener, an app function (`compareWith`, `parse`, `dateDisabled`, the constructors of the app's content) or another
+   program. An Angular `output()` is not one: it hands errors to the `ErrorHandler`.
+2. If something depends on its result, the runner reports the outcome as an event of the library's own model, also when
+   it throws, and before the error goes on. If nothing depends on it, there is no event.
+3. If one step has several such commands, each gets a step of its own: the list only queues them, and the event that
+   comes back runs one.
+4. What must follow is the model's answer to that event, with the data it needs. The event says what happened; only the
+   model decides what follows. It must be right in every state, because an answer can come later.
+5. No state waits for a later command of the same list. It may wait for the event.
+
+In the calendar: `propose-change` stands last (`brnCalendarProposedLast`) and carries the day and month it moved to. The
+runner answers every outcome with `change-settled`, and the model then tells `focusedDateChange` and `monthChange`.
+When the answer comes, the model asks whether a newer event has moved the calendar on. If none has, it tells the day and
+the month the calendar is on NOW, because a handler that closes the picked day moves the calendar without an event. If one
+has, the pick tells nothing, because it is no longer true. What it tells, it also stores: a day told but not stored would
+stay the parent's last word when the closed day opens again (`review-38`, finding 1). For the same reason `day-focused`,
+`day-pressed` and `view-opened` tell the place they store when the limits have moved the calendar since (`placing`), also
+without a pick. The event carries the `dates` the pick was made with, so a changed time zone does not look like another
+month. A `valueChange` handler that moves the calendar on hears less than on main (accepted by the lead on 2026-12-23):
+
+| in the handler of the pick of 1 July | main                                                                         | now                                                  |
+| ------------------------------------ | ---------------------------------------------------------------------------- | ---------------------------------------------------- |
+| nothing                              | value, day, month                                                            | the same                                             |
+| picks 20 June                        | value 1 July, day 1 July, month July, value 20 June, day 20 June, month June | value 1 July, value 20 June, day 20 June, month June |
+| opens September                      | value, day 1 July, month July, day 1 September, month September              | value, day 1 September, month September              |
+| changes the time zone                | value, day and month as instants of the old zone, day of the new zone        | value, day and month as instants of the new zone     |
+| closes 1 July                        | value, day 1 July, month July                                                | value, day 2 July, month July                        |
+
+`brn-calendar-settled.spec.ts` has each of these. Two more, with a controlled `[month]` and read from the source only
+(`review-36`, finding 3): when the handler focuses another day, or opens the months or years view, the request for July is
+dropped and `monthChange` does not tell it; main told July first. The review's own case, a handler that focuses the day the
+calendar is on, does ask for July: the press leaves `arriving-asking`, not `resting-asking` (the spec has it).
+
+Limits; main tells the place in none of them either. With a controlled `[month]`, a day that closes is stored without a
+word when the focus leaves the days before the calendar answers (`days-blurred`, `review-37`, finding 1, case C): a general
+rule for every event changes about 150 decided cells of the table. While a controlled month is still asked for, the day is
+the one the calendar holds, also when it is closed. A handler that picks another day and changes the time zone steps the
+queued pick with the dates of the new zone (`review-37`, finding 6, suspected). When the handler closes the day AND changes
+the time zone, the picked day is told in the new zone first, then the open day.
+
+1.x, the single calendar (run): value 1 July, value 20 June, day 20 June, day 1 July. It ends on 1 July with 20 June selected.
+
+Not in line with rule 1: `report-kept` stands before the two emits and calls the date picker's program.
 
 Limit of a typed day: one that the BROWSER's zone skipped is lost inside `parse` (`review-25`, finding 2). In a browser in
 Samoa, 30/12/2011 is taken as the 31st with `timeZone="UTC"` and without a time zone.
