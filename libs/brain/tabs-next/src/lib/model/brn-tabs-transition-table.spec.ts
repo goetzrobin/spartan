@@ -3866,6 +3866,29 @@ describe('the automatic selection', () => {
 		expect(nextBrnTabsState<Parts>(settled.state, settle).commands).toEqual([]);
 	});
 
+	it('removes the panel of the old value before it creates the new one and before the app hears of it', () => {
+		const present = (state: BrnTabsState<Parts>, presence: string, value: Parts['value']): BrnTabsState<Parts> => {
+			const step = nextBrnTabsState<Parts>(state, {
+				type: 'presence-added',
+				presence,
+				value,
+				policy: 'while-selected',
+			});
+			return step.commands.some((command) => command.type === 'queue-mount')
+				? nextBrnTabsState<Parts>(step.state, { type: 'mount-due', presence }).state
+				: step.state;
+		};
+		const bound = nextBrnTabsState<Parts>(rows.unbound, { type: 'inputs-bound' }).state;
+		const empty = present({ ...bound, presences: [] }, 'presence-b', 'b');
+		const shown = present(empty, 'presence-0', 0);
+		const settled = nextBrnTabsState<Parts>(added(added(shown, 'tab-0', '0', true), 'tab-b', 'b', false), settle);
+		expect(settled.commands.slice(0, 2)).toEqual([
+			{ type: 'queue-unmount', presence: 'presence-0' },
+			{ type: 'queue-mount', presence: 'presence-b' },
+		]);
+		expect(types(settled.commands)).toContain('announce-change');
+	});
+
 	it('honours an explicit default on a disabled tab until that tab has been enabled once', () => {
 		const seeded = nextBrnTabsState<Parts>(rows.unbound, { type: 'default-value-input-changed', value: 'a' }).state;
 		const bound = nextBrnTabsState<Parts>(seeded, { type: 'inputs-bound' }).state;

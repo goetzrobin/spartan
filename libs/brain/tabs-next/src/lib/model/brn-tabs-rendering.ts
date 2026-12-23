@@ -121,13 +121,9 @@ export function brnTabsUnmountDue<P extends BrnTabsParts>(
 	}
 }
 
-function queues<P extends BrnTabsParts>(command: BrnTabsCommand<P>): boolean {
-	return command.type === 'queue-mount' || command.type === 'queue-unmount';
-}
-
 export function brnTabsQueuedFirst<P extends BrnTabsParts>(step: BrnTabsStep<P>): BrnTabsStep<P> {
-	return {
-		state: step.state,
-		commands: [...step.commands.filter(queues), ...step.commands.filter((command) => !queues(command))],
-	};
+	const removals = step.commands.filter((command) => command.type === 'queue-unmount');
+	const creations = step.commands.filter((command) => command.type === 'queue-mount');
+	const others = step.commands.filter((command) => command.type !== 'queue-unmount' && command.type !== 'queue-mount');
+	return { state: step.state, commands: [...removals, ...creations, ...others] };
 }
