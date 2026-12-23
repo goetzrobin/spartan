@@ -24,6 +24,8 @@ class SubmenuHost {}
 
 const element = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 
+const left = (id: string) => element(id)?.getBoundingClientRect().left ?? Number.NaN;
+
 async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 	for (let pass = 0; pass < 3; pass++) {
 		fixture.detectChanges();
@@ -47,8 +49,10 @@ describe('a context menu whose area is pressed again while a submenu is open', (
 		await userEvent.keyboard('{ArrowRight}');
 		await settle(fixture);
 		expect(element('submenu')?.contains(document.activeElement)).toBe(true);
+		const before = left('menu');
 		openAt(40);
 		await settle(fixture);
+		await expect.poll(() => left('menu') - before).toBeCloseTo(20, 0);
 		expect(element('submenu')).not.toBeNull();
 		expect(element('submenu')?.contains(document.activeElement)).toBe(true);
 		fixture.destroy();

@@ -1,0 +1,59 @@
+Red test for finding 1 of review 25, to apply on libs/brain/popover-next/src/lib/brn-popover-tab-owed.spec.ts (main has the same fault).
+diff --git a/libs/brain/popover-next/src/lib/brn-popover-tab-owed.spec.ts b/libs/brain/popover-next/src/lib/brn-popover-tab-owed.spec.ts
+index b470800b8..24157141a 100644
+--- a/libs/brain/popover-next/src/lib/brn-popover-tab-owed.spec.ts
++++ b/libs/brain/popover-next/src/lib/brn-popover-tab-owed.spec.ts
+@@ -1,7 +1,7 @@
+ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+ import { type ComponentFixture, TestBed } from '@angular/core/testing';
+ import { userEvent } from 'vitest/browser';
+-import { BrnPopoverImports } from '../index';
++import { BrnPopoverImports, createBrnPopoverHandle } from '../index';
+ import { find, get, settle } from './brn-popover-dismiss-testing.test';
+ 
+ @Component({
+@@ -13,18 +13,24 @@ import { find, get, settle } from './brn-popover-dismiss-testing.test';
+ 			<button brnPopoverTrigger data-testid="trigger">Trigger</button>
+ 			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
+ 				<button data-testid="inside">Inside</button>
++				<button brnPopoverTrigger [handle]="separate" tabindex="-1" data-testid="separate-trigger">Separate</button>
+ 				<div brnPopover [modal]="false">
+ 					<button brnPopoverTrigger data-testid="inner-trigger">Inner</button>
+ 					<div brnPopoverPopup *brnPopoverPortal data-testid="inner"><button data-testid="deep">Deep</button></div>
+ 				</div>
+ 			</div>
+ 		</div>
++		<div brnPopover [handle]="separate" [modal]="separateModal()" triggerRemoved="keep">
++			<div brnPopoverPopup *brnPopoverPortal data-testid="separate"><input data-testid="typing" /></div>
++		</div>
+ 		<div tabindex="0" data-testid="wrapper" (focus)="passOn(field)"><input #field data-testid="field" /></div>
+ 		<button data-testid="other">Other</button>
+ 	`,
+ })
+ class PassingHost {
+ 	public readonly open = signal(true);
++	public readonly separate = createBrnPopoverHandle();
++	public readonly separateModal = signal(false);
+ 	public closesInHandler = false;
+ 	public passed = 0;
+ 
+@@ -83,6 +89,19 @@ describe('the focus a popover owes after a Tab', () => {
+ 		expect(fixture.componentInstance.passed).toBe(1);
+ 	});
+ 
++	it.each([false, true])('leaves the focus in a separate popover that stays open, with modal %s', async (modal) => {
++		fixture.componentInstance.separateModal.set(modal);
++		await tabOut();
++		await userEvent.click(get('separate-trigger'));
++		await settle(fixture);
++		get('typing').focus();
++		await settle(fixture);
++		await close();
++		expect(find('separate')).not.toBeNull();
++		expect(focused()).toBe('typing');
++		expect(fixture.componentInstance.passed).toBe(1);
++	});
++
+ 	it('takes the focus along from a popover inside, which closes too', async () => {
+ 		await tabOut();
+ 		await userEvent.click(get('inner-trigger'));
