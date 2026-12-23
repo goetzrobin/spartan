@@ -17,6 +17,6 @@ export function legacyIdTags(tree: Tree): (file: string) => RegExp {
 			([, primitive]) => primitive === null || !isCodeOf2(file, primitive),
 		);
 		const names = elements.map(([element]) => element).join('|');
-		return new RegExp(`<(?:${names})\\b[^>]*(?:\\sid\\s*=|\\s\\[id\\]\\s*=|\\sbind-id\\s*=)[^>]*>`, 'g');
+		return new RegExp(`<(?:${names})(?![\\w-])[^>]*(?:\\sid\\s*=|\\s\\[id\\]\\s*=|\\sbind-id\\s*=)[^>]*>`, 'g');
 	};
 }
