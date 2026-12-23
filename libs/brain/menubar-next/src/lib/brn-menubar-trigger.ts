@@ -8,7 +8,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import type { BrnMs } from '@spartan-ng/brain/core';
+import { type BrnMs, brnDefaultButtonType } from '@spartan-ng/brain/core';
 import { BrnMenuStore } from '@spartan-ng/brain/menu-next';
 import {
 	BrnPopover,
@@ -82,6 +82,10 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 		},
 	};
 	protected readonly _tabStop = computed(() => this._menubar.tabStop() === this._entry);
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngOnInit(): void {
 		this._menubar.send({ type: 'trigger-registered', entry: this._entry });

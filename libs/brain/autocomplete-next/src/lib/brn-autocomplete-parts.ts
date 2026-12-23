@@ -1,6 +1,7 @@
 import {
 	ChangeDetectionStrategy,
 	Component,
+	DestroyRef,
 	Directive,
 	ElementRef,
 	type OnDestroy,
@@ -10,6 +11,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
+import { BrnComboboxAnchorRegistry } from '@spartan-ng/brain/combobox-next';
 import type { BrnOrientation } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
@@ -122,6 +124,13 @@ export class BrnAutocompleteSeparator {
 	},
 })
 export class BrnAutocompleteInputGroup {
+	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _store = inject(BrnAutocompleteStore);
 	protected readonly _popover = inject(BrnPopover);
+
+	constructor() {
+		const destroyRef = inject(DestroyRef);
+		destroyRef.onDestroy(this._popover.parts.registerInside(this.element));
+		destroyRef.onDestroy(inject(BrnComboboxAnchorRegistry).register(this.element, 'input-group'));
+	}
 }
