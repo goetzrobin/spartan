@@ -1,5 +1,7 @@
 explicit-state: changes needed
 
+Replaced later: 1 machine path by a path relative to the repository. Nothing else was edited.
+
 Read-only review of 132813aaf, f52a784df and ee8d7e6e5 against 95850a3c3. All findings come from reading the code; I ran nothing.
 
 **Main answer**
@@ -7,7 +9,7 @@ Read-only review of 132813aaf, f52a784df and ee8d7e6e5 against 95850a3c3. All fi
 - For the third commit I found no order of library events that behaves worse. A stored `pending` does no harm today, because nothing sends a release event to a select or tooltip popover.
 - One of the third commit's sender values is untrue (finding 1), and three stored-`pending` paths need solving before release events are sent (findings 4 and 5).
 
-Paths below are under `/home/user/spartan/libs/brain/`, with line numbers as at ee8d7e6e5.
+Paths below are under `libs/brain/`, with line numbers as at ee8d7e6e5.
 
 ## Findings
 

@@ -1,8 +1,10 @@
 explicit-state: changes needed
 
+Replaced later: 3 machine paths by paths relative to the repository. Nothing else was edited.
+
 I found no blocker and no regression that a shipped component can reach. The core fix holds: the pointer goes nested overlay -> page -> back within the delay, having come from the popup. It covers only part of what the message claims, and its browser test does not prove the new listener. I judged everything by reading code; nothing was run. "Verified" means I followed the code path.
 
-Paths are relative to /home/user/spartan/libs/brain/popover-next/src/lib unless given in full.
+Paths are relative to libs/brain/popover-next/src/lib unless given in full.
 
 ## Findings, most severe first
 
@@ -29,7 +31,7 @@ Paths are relative to /home/user/spartan/libs/brain/popover-next/src/lib unless 
 - The message says "comes back to an overlay in it", so a reader may think this case is covered.
 
 **3. The new hover card test passes without the new listener.** Should fix (test). New. Verified.
-- Where: `/home/user/spartan/libs/brain/hover-card-next/src/lib/brn-hover-card-nested.spec.ts:100-113`, helper `moveIntoInner`.
+- Where: `libs/brain/hover-card-next/src/lib/brn-hover-card-nested.spec.ts:100-113`, helper `moveIntoInner`.
 - On the way back, the helper dispatches `pointerleave` on the **outer** card with `relatedTarget` inner. The pointer was on the page, so a browser would not send that event.
 - `popupLeft` turns it into `hover-nested` by itself. With `_awaitNestedReturn` empty, or `track-nested-return` not routed in the runner, the test would still be green.
 - The listener is covered only by the glue unit test (`brn-popover-hover.spec.ts:321`) and the command only by model tests. Nothing tests model, runner and glue together.
@@ -47,7 +49,7 @@ Paths are relative to /home/user/spartan/libs/brain/popover-next/src/lib unless 
 - Decide the cells on purpose, or name them in the message.
 
 **6. The navigation menu's pointer lock can last longer in one narrow case.** Note. New. Read, not reproduced.
-- Where: `/home/user/spartan/libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-pointer-lock.ts:69-71`.
+- Where: `libs/brain/navigation-menu-next/src/lib/brn-navigation-menu-pointer-lock.ts:69-71`.
 - It releases the lock only on `stop-hover-exit-tracking`. That command used to come at the start of the leave from `nested`; now it comes at the close or the return.
 - It needs a nested overlay reached from the trigger, the popup never entered, and then the pointer leaving the window. The lock then stays for up to the close delay. In every other path `popup-entered` or the crossing has already released it.
 

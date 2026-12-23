@@ -1,5 +1,7 @@
 # Handoff: the 1.x to 2.x migration on real apps (helper38, branch `claude/helper38-migration`)
 
+Replaced later: 1 machine path by a path relative to the repository. Nothing else was edited.
+
 ## State
 
 - Lessify/localess: done (built, migrated, built, tested). Table below.
@@ -547,7 +549,7 @@ I found no damage from the Floating UI check, the input otp change, the collapsi
 - Angular CLI mode beyond the existing spec, and buildable or npm-workspace setups.
 - The claims in the handoff file, and the pull request body.
 
-The review worktree is removed, and nothing in `/home/user/spartan` was changed.
+The review worktree is removed, and nothing in the main checkout was changed.
 ```
 
 ## Independent review of 65b09f24, unedited
