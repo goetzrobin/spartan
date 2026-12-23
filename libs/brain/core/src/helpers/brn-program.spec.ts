@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BRN_PROGRAM_ROUND_LIMIT, type BrnProgram, brnProgram } from './brn-program';
+import { type BrnProgram, brnProgram } from './brn-program';
 
 type Event = { readonly type: 'add'; readonly amount: number };
 type Command = { readonly type: 'log'; readonly total: number };
@@ -367,6 +367,8 @@ describe('brnProgram', () => {
 });
 
 describe('brnProgram, events that keep causing events', () => {
+	const ROUNDS = 100;
+
 	type Answer = (event: number) => readonly number[];
 
 	function answering(answer: Answer): { program: BrnProgram<number, number, null>; stepped: number[] } {
@@ -396,14 +398,14 @@ describe('brnProgram, events that keep causing events', () => {
 		const error = thrownBy(() => program.send(0));
 		expect(error).toBeInstanceOf(Error);
 		expect(String(error)).toMatch(/^BrnProgramLoopError: .*100 rounds.* Fix: /);
-		expect(stepped).toHaveLength(BRN_PROGRAM_ROUND_LIMIT + 1);
-		expect(program.state()).toBe(BRN_PROGRAM_ROUND_LIMIT + 1);
+		expect(stepped).toHaveLength(ROUNDS + 1);
+		expect(program.state()).toBe(ROUNDS + 1);
 	});
 
 	it('steps an event that needs every round it may have', () => {
-		const { program, stepped } = answering((event) => (event < BRN_PROGRAM_ROUND_LIMIT ? [event + 1] : []));
+		const { program, stepped } = answering((event) => (event < ROUNDS ? [event + 1] : []));
 		expect(program.send(0)).toEqual({ kind: 'stepped', result: null });
-		expect(stepped).toHaveLength(BRN_PROGRAM_ROUND_LIMIT + 1);
+		expect(stepped).toHaveLength(ROUNDS + 1);
 	});
 
 	it('counts many events sent in one step as one round', () => {
@@ -412,7 +414,7 @@ describe('brnProgram, events that keep causing events', () => {
 		expect(stepped).toHaveLength(501);
 	});
 
-	it('takes the next event as usual after a loop, with its own rounds', () => {
+	it('counts the rounds of the next event from the start after a loop', () => {
 		const { program, stepped } = answering((event) => (event < 0 ? [event] : event < 90 ? [event + 1] : []));
 		expect(thrownBy(() => program.send(-1))).toMatchObject({ name: 'BrnProgramLoopError' });
 		stepped.length = 0;

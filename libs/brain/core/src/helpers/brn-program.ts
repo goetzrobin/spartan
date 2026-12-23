@@ -27,10 +27,10 @@ export interface BrnProgramDefinition<State, Event, Command, Result> {
 	run(command: Command): void;
 }
 
-export const BRN_PROGRAM_ROUND_LIMIT = 100;
+const BRN_PROGRAM_ROUND_LIMIT = 100;
 
 function loopError(): Error {
-	const message = `A program did not come to rest after ${BRN_PROGRAM_ROUND_LIMIT} rounds of events that followed from one event. The answer to each event sends the next one, for example a handler that opens on close and closes on open. Fix: stop sending an event from the handler of the change that it causes.`;
+	const message = `A program did not come to rest after ${BRN_PROGRAM_ROUND_LIMIT} rounds of events that followed from one event. The answer to each event sends the next one, for example a handler that opens on close and closes on open, or a long list is worked off one entry per round. The events that still waited were dropped. Fix: stop sending an event from the handler of the change that it causes, or send the entries of the list in one step.`;
 	return Object.assign(new Error(message), { name: 'BrnProgramLoopError' });
 }
 
@@ -40,7 +40,7 @@ function thrownTogether(errors: readonly unknown[]): unknown {
 	if (errors.length === 1) return errors[0];
 	return new AggregateError(
 		errors,
-		`${errors.length} errors were thrown while a program handled one event. An error stops the commands behind it in the same step, not the events that wait. Fix: read each error in the \`errors\` property.`,
+		`${errors.length} errors were thrown while a program handled one event. An error stops the commands behind it in the same step. The events that wait are still handled, unless one of the errors is a BrnProgramLoopError. Fix: read each error in the \`errors\` property.`,
 	);
 }
 
