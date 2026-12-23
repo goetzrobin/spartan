@@ -58,7 +58,7 @@ export class BrnAccordionPresence implements BrnCollapsiblePresenceRef, OnChange
 
 	public mount(): void {
 		if (this._destroyRef.destroyed) return;
-		this._viewContainer.createEmbeddedView(this._template);
+		this._viewContainer.createEmbeddedView(this._template).detectChanges();
 		this._changes.markForCheck();
 	}
 
