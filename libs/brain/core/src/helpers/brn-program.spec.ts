@@ -1,3 +1,4 @@
+import { ChangeDetectionStrategy, Component, Directive, Injectable, inject, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { type BrnProgram, brnProgram } from './brn-program';
 import { type BrnProgramConfig, provideBrnProgramConfig } from './brn-program-config';
@@ -481,6 +482,36 @@ describe('brnProgram, events that keep causing events', () => {
 		const short = answeringWithLimits({ eventLimit: 6 }, answer);
 		expect(String(thrownBy(() => short.program.send(0)))).toMatch(/ after 6 events /);
 		expect(short.stepped).toEqual([0, 1, 1, 2, 2, 2]);
+	});
+
+	it('takes the setting of the component around it for a directive, and that of the app for a root service', () => {
+		@Injectable({ providedIn: 'root' })
+		class RootProgram {
+			public readonly looping = answering((event) => [event + 1]);
+		}
+
+		@Directive({ selector: '[brnTestLooping]' })
+		class Looping {
+			public readonly looping = answering((event) => [event + 1]);
+			public readonly root = inject(RootProgram);
+		}
+
+		@Component({
+			imports: [Looping],
+			providers: [provideBrnProgramConfig({ roundLimit: 3 })],
+			changeDetection: ChangeDetectionStrategy.OnPush,
+			template: '<div brnTestLooping></div>',
+		})
+		class Host {
+			public readonly child = viewChild.required(Looping);
+		}
+
+		TestBed.configureTestingModule({ providers: [provideBrnProgramConfig({ roundLimit: 7 })] });
+		const fixture = TestBed.createComponent(Host);
+		fixture.detectChanges();
+		const { looping, root } = fixture.componentInstance.child();
+		expect(String(thrownBy(() => looping.program.send(0)))).toMatch(/ after 3 rounds /);
+		expect(String(thrownBy(() => root.looping.program.send(0)))).toMatch(/ after 7 rounds /);
 	});
 
 	it.each(

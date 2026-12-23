@@ -50,7 +50,12 @@ does not go through a program. That test is part of the queue unit, `claude/help
 
 ## Reviews
 
-`helper30-engine-reviews/round-limit-review-1-9a15a030c.md` (limit 100): "changes needed"; led to the number above. The
-review of the present code: see the end of this file.
+- `round-limit-review-1-9a15a030c.md` (limit of 100): "changes needed"; led to 10,000.
+- `round-limit-review-2-8e5c46838.md` (configurable round limit, before the event limit): PASS. Notes 2 and 3 are in the
+  error text now, note 6 is a test, note 1 is the proposed sentence above.
+- The final code, with the event limit: NOT REVIEWED YET.
+
+After the limit a component can stay in the middle of a change, because the event it waits for was dropped. Traced for the
+form control and the checkbox group. The error says so. A real recovery needs an event "loop stopped" in each model.
 
 ## Checks
