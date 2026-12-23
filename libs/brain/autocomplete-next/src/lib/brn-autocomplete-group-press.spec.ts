@@ -135,6 +135,8 @@ describe('a press on the input group, handleInputPress.ts', () => {
 		await until(fixture, () => {
 			expect(document.activeElement).toBe(get('input'));
 		});
+		get('input').blur();
+		expect(document.activeElement).toBe(document.body);
 		await pressed('inner', { position: { x: 4, y: 4 } });
 		expect(document.activeElement).toBe(get('input'));
 		expect(listbox()).not.toBeNull();
@@ -148,6 +150,7 @@ describe('a press on the input group, handleInputPress.ts', () => {
 		await pressed('group', { position: { x: 4, y: 4 } });
 		await until(fixture, () => {
 			expect(listbox()).not.toBeNull();
+			expect(document.activeElement).toBe(get('input'));
 		});
 	});
 });

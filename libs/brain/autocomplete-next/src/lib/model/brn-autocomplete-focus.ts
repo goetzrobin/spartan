@@ -175,6 +175,7 @@ export function brnAutocompleteInlineArmed<Key, Value, Cause>(
 		case 'input-pressed':
 		case 'input-area-pressed':
 		case 'trigger-pressed':
+		case 'popup-focused':
 		case 'item-hovered':
 		case 'items-left':
 		case 'item-pressed':

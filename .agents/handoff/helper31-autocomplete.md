@@ -284,8 +284,21 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   (`AriaCombobox.tsx:1419`), combobox and 1.x. The press also
   focuses the input, or keeps the focus there, and opens the popup with `openOnInputClick` (`handleInputPress.ts`): the event
   `input-area-pressed`. A button, a link or a field of the app in the group is left alone (`brnComboboxInputAreaTarget`).
-- With the input inside the popup, the popup focuses it when it opens (`initialFocus`, as combobox has it). A tap on
-  the trigger still focuses the input, as on main, and Base UI does not: open, see the last review. Before, only a press on the trigger did. A press on a disabled group changes nothing.
+- With the input inside the popup, the popup focuses it when it opens (`initialFocus`, as combobox has it; on touch the popup
+  itself, so that no keyboard comes up). Before, only a press on the trigger did. A press on a disabled group changes nothing.
+- After a tap on the trigger the popup itself has the focus (`trigger-pressed` carries the press input). Otherwise the popup and
+  our own list hand their focus on to the input (`popup-focused`), as Base UI's `ComboboxPopup` does. Both have `tabindex="-1"`;
+  without it a list that scrolls is a tab stop and Tab never leaves the popup.
+- The popup is a focus region of the form control: the field is touched when the focus leaves all parts together. Recorded
+  difference: Base UI's input also counts as touched when the focus goes from it into the popup (`ComboboxInput.tsx` `onBlur`).
+- Known limit, as in Base UI: a button or a link inside our own list hands its focus back to the input, so Tab cannot pass it.
+  Put it beside the list, in the popup.
+- Open, for `form-control-next`: a focus region that is removed while it holds the focus gives no command in the `host` scope, so
+  with the input beside the popup the field can stay focused in browsers that fire no `focusout` then. And a region inside the
+  host is heard twice, so an `onBlur` validator runs twice when the portal container is inside the autocomplete.
+- Open, tests: `validationMode="onBlur"` with the focus in the popup, and a read-only popup that closes.
+- Recorded difference: with the input inside the popup the default of `mousedown` on the trigger is always prevented. Base UI
+  does not prevent it there. The popup or the input takes the focus, and closing returns it to the trigger, as there.
 - Known limit, as in Base UI and combobox: an autocomplete whose group stands in the DOM inside the group of another one. A press
   on the inner group reaches the outer one too, which takes the focus.
 - The helm default is `align: 'start'` and `sideOffset: 6`, as in 1.x, combobox and shadcn. `provideHlmAutocompleteConfig`

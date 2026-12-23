@@ -211,6 +211,7 @@ export function brnAutocompleteInlineNext<Key, Value, Cause>(
 		case 'submit-rendered':
 		case 'list-enter-pressed':
 		case 'trigger-pressed':
+		case 'popup-focused':
 		case 'clear-pressed': {
 			return delegated(state, event, context, open);
 		}

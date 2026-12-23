@@ -189,7 +189,10 @@ function live<Key, Value, Cause>(
 		}
 		case 'trigger-pressed': {
 			if (context.disabled || context.readOnly) return brnAutocompleteStepped(state);
-			return brnAutocompleteStepped(state, [{ type: 'focus-input' }]);
+			return brnAutocompleteStepped(state, event.input === 'touch' ? [] : [{ type: 'focus-input' }]);
+		}
+		case 'popup-focused': {
+			return brnAutocompleteStepped(state, event.openInput === 'touch' ? [] : [{ type: 'focus-input' }]);
 		}
 		case 'item-hovered': {
 			return brnAutocompletePointed(

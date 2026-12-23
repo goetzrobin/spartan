@@ -22,6 +22,7 @@ export function brnAutocompleteOpeningAnswered<Key, Value, Cause>(
 		case 'input-focused':
 		case 'input-blurred':
 		case 'input-removed':
+		case 'popup-focused':
 		case 'disabled-changed': {
 			return state;
 		}
