@@ -133,6 +133,10 @@ The fifth review read `5c1a33135..7aec9c1e2` (`filterable-menu-7aec9c1e2.txt`): 
 after it: a value the app empties ends `composed`, and a composition that ends while the filter is not open
 stores nothing. A value the app rewrites does not end it, because the browser may still repeat the text.
 
+The rule for `brnProgram` that came with main (a command that throws stops the commands behind it) needed one
+change: a filter event now runs `await-items` before it proposes the value. Before, an app whose error handler
+throws again left the menu waiting for a render that nobody had asked for (`brn-menu-filter-errors.spec.ts`).
+
 Left from them:
 
 - After a composition, a paste of the same text by mouse is lost once when the app itself set another, not empty,

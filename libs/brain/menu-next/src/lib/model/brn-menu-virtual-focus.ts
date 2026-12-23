@@ -195,9 +195,9 @@ export function brnMenuVirtualStepped<Item, Input>(
 	const filtered = keyStepped(before.filter, filterEvent, unreachable, context);
 	const present = before.input === null ? 'missing' : 'present';
 	const commands = [
+		...input.commands,
 		...step.commands,
 		...filtered.commands.flatMap((command) => menuCommandOf(command, present)),
-		...input.commands,
 	];
 	const returns = commands.some((command) => command.type === 'return-focus');
 	const focus: BrnMenuVirtualFocus<Item, Input> = {
