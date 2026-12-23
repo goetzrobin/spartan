@@ -487,21 +487,29 @@ outer list. `leave-tree`, `unlock-scroll` and `hide-backdrop` run first, then th
 Red test of point 5, red in both modes on f270a9a54: `.agents/handoff/helper30-open-close-focus.spec.ts.txt`.
 Measurements and the list of callers follow once the suites have run on the prototype.
 
-## Design: the final focus after a close on the press (ahead of the queue, no code yet)
+## The final focus after a close on the press (built)
 
-Red test: `.agents/handoff/helper30-press-focus.spec.ts.txt`. Copy it to `libs/brain/popover-next/src/lib/`.
+Tests: `brn-popover-press-focus.spec.ts` (real mouse and touch), `model/brn-popover-final-focus.spec.ts`,
+`overlay-tree/brn-overlay-press-policy.dom.spec.ts`.
 
-Measured in Chromium on main 23c26bca3, `outsidePress="sloppy"`, real mouse press on plain text, zone.js:
-`pointerdown`, `focusin` trigger, `mousedown`, `focusout` trigger, body. Left, right and a touch tap fail (a tap
-closes on `mousedown`). Zoneless and a pressed button are right. `outsidePress="intentional"` is right with the left
-button; the right button does not close there.
+Cause, measured on main 23c26bca3 with zone.js: `pointerdown`, focus on the trigger, `mousedown`, focus on the body.
 
-- Base UI returns the focus when the popup unmounts (`FloatingFocusManager.tsx`, the effect cleanup), at least one
-  frame after the close (`internals/useAnimationsFinished.ts:173,194`).
-- `outside-press` says when it closes: `moment: 'pressing' | 'released'`. The tree knows it.
-- For `pressing` the final focus waits for a frame: `when: 'next-frame'`, run by `BrnTimeExecutor`, as
-  `next-frame-if-dropped` is today. For the rule `lost`: the same wait, then its own condition.
-- `focus-final` (custom `finalFocus`) gets `when` too.
-- A newer focus command drops a waiting one, so a popup that opens within that frame keeps its focus.
-- Tried and refuted: to focus on the observed `mousedown`. Its listeners run before the browser moves the focus.
-- Prototype: 16 of 16 for the frame and the zoneless runs, 6 zone.js runs red without it or with `mousedown`.
+- `outside-press` has `moment: 'pressing' | 'released'`. The tree says at which moment of the press an overlay closes,
+  `brnOutsidePressMoment` maps it. `lift` (touchend) is `pressing`: the browser sends a mousedown after it.
+- `pressing` with the default focus: `when: 'next-frame-if-lost'`. With a custom `finalFocus`:
+  `focus-final-after-press`, which waits for the frame and then always moves the focus. As in Base UI
+  (`FloatingFocusManager.tsx`, `hasExplicitReturnFocus`; the unmount waits a frame,
+  `internals/useAnimationsFinished.ts:173,194`).
+- A newer focus command, a close and the end of the component drop a waiting final focus.
+- Refuted: to focus on the observed `mousedown`. Its listeners run before the browser moves the focus.
+- Zoneless changes in one case: a short click on a label. The field keeps the focus; before, the trigger took it.
+
+## Item 40: a popup that the app opens on `mousedown` loses its first focus with zone.js
+
+On main too (tested on c704980e6). The initial focus runs between the listeners of `mousedown` and the browser's own
+move of the focus. Base UI waits a frame for the first focus. The owner decided that the first focus is immediate, so
+this is a question for him, not a change to make.
+
+## Item 41: Tab out of a popup inside another popup
+
+Reported by helper35, taken by me. The focus goes to the first element of the page, and the outer popover is not asked.
