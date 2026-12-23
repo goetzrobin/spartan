@@ -1,6 +1,7 @@
 import { InjectionToken, type Signal } from '@angular/core';
 import type { BrnDecision, BrnProgramOutcome, BrnTextDirection } from '@spartan-ng/brain/core';
-import type { BrnCalendarDateDisabled } from './brn-calendar-control';
+import type { BrnCalendarLimitSource } from './brn-calendar-context';
+import type { BrnCalendarDateDisabled, BrnCalendarDateHidden } from './brn-calendar-control';
 import type {
 	BrnCalendarContext,
 	BrnCalendarEvent,
@@ -16,8 +17,7 @@ export interface BrnCalendarRef<D> {
 	readonly state: Signal<BrnCalendarState<D>>;
 	readonly context: Signal<BrnCalendarContext<D>>;
 	readonly place: Signal<BrnCalendarPlace<D>>;
-	readonly startMonth: Signal<D | undefined>;
-	readonly endMonth: Signal<D | undefined>;
+	readonly limits: Signal<BrnCalendarLimitSource<D>>;
 	readonly months: Signal<readonly D[]>;
 	readonly rootId: Signal<string>;
 	readonly daysMark: string;
@@ -52,7 +52,10 @@ export interface BrnCalendarOwner<D> {
 	excludeDisabled(): boolean;
 	min(): D | undefined;
 	max(): D | undefined;
+	startMonth(): D | undefined;
+	endMonth(): D | undefined;
 	dateDisabled(): BrnCalendarDateDisabled<D> | undefined;
+	dateHidden(): BrnCalendarDateHidden<D> | undefined;
 	disabled(): boolean;
 	readOnly(): boolean;
 	required(): boolean;

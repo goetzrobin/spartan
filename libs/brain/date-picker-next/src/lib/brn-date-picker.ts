@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import {
 	type BrnCalendarDateDisabled,
+	type BrnCalendarDateHidden,
 	brnCalendarOptionalNumber,
 	type BrnCalendarValue,
 	brnCalendarValueFilled,
@@ -69,7 +70,10 @@ function brnDatePickerOptions<D>(): BrnDatePickerOptions<D> {
 		parse: () => picker.parse() ?? picker.config.parse,
 		min: picker.min,
 		max: picker.max,
+		startMonth: picker.startMonth,
+		endMonth: picker.endMonth,
 		dateDisabled: picker.dateDisabled,
+		dateHidden: picker.dateHidden,
 	};
 }
 
@@ -130,7 +134,13 @@ export class BrnDatePicker<D> implements OnChanges {
 	});
 	public readonly min = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
 	public readonly max = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
+	public readonly startMonth = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
+	public readonly endMonth = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
 	public readonly dateDisabled = input<BrnCalendarDateDisabled<D> | undefined, BrnUnset<BrnCalendarDateDisabled<D>>>(
+		undefined,
+		{ transform: brnOptional },
+	);
+	public readonly dateHidden = input<BrnCalendarDateHidden<D> | undefined, BrnUnset<BrnCalendarDateHidden<D>>>(
 		undefined,
 		{ transform: brnOptional },
 	);
