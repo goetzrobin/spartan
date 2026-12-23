@@ -2622,6 +2622,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'Set sideOffset="5" on hlm-date-picker, or sideOffset in provideHlmPopoverConfig, for the old distance.',
 			},
 			{
+				id: 'tab-selects-the-date',
+				kind: 'behaviour',
+				lib: 'helm',
+				from: 'Tab into a filled date field puts the caret at the end, so typing adds to the date (20/06/2024 and 1 give 20/06/20241)',
+				to: 'Tab into a filled date field selects the date, so typing replaces it, as in any text field',
+				by: 'notice',
+				note: 'A click still puts the caret where the user clicked.',
+			},
+			{
 				id: 'clear-focuses-field',
 				kind: 'behaviour',
 				lib: 'helm',
