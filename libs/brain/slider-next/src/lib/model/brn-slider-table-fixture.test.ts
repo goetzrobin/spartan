@@ -1115,6 +1115,24 @@ export const BRN_SLIDER_TABLE_COLUMNS = {
 		thumbIndex: 0,
 		swapped: false,
 	},
+	'change-settled/failed': {
+		type: 'change-settled',
+		cause: 'move',
+		outcome: 'failed',
+		value: [40, 60],
+		reason: 'drag',
+		thumbIndex: 0,
+		swapped: false,
+	},
+	'change-settled/destroyed': {
+		type: 'change-settled',
+		cause: 'move',
+		outcome: 'destroyed',
+		value: [40, 60],
+		reason: 'drag',
+		thumbIndex: 0,
+		swapped: false,
+	},
 	destroyed: { type: 'destroyed' },
 } satisfies Record<string, BrnSliderEvent<string>>;
 

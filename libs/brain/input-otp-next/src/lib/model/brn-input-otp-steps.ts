@@ -17,6 +17,7 @@ import type {
 	BrnInputOtpStep,
 } from './brn-input-otp-model';
 import {
+	brnInputOtpAnswered,
 	brnInputOtpChecks,
 	brnInputOtpEntryLocked,
 	brnInputOtpHiddenChanged,
@@ -226,9 +227,7 @@ function live<Slot, Cause>(
 			return hiddenTyped(state, event.text, event.prevented, event.cause, context);
 		}
 		case 'proposal-settled': {
-			if (!event.taken) return brnInputOtpStay(state);
-			const { value, focus, complete } = event;
-			return moved({ ...state, pending: { kind: 'awaiting', value, focus, complete } });
+			return brnInputOtpAnswered(state, event);
 		}
 		case 'value-changed': {
 			return brnInputOtpSettled(state, context);

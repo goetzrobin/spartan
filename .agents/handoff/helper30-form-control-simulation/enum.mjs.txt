@@ -1,0 +1,44 @@
+import {play,cutLists} from './sim.mjs';
+const mode=process.argv[2], N=+(process.argv[3]||0);
+const A={ listener:['w:x','w:y','w:a','w:b','dis','en','ro','rw','p:c','p:b','throw','destroy','blur'],
+ touched:['w:z','w:b','w:a','dis','en','ro','rw','p:d','throw','destroy'],
+ asker:['w:m','dis','en','ro','p:e','throw','destroy'],
+ valueChange:['w:n','w:a','dis','en','ro','p:f','throw','destroy'],
+ details:['p:c','p:b','w:q','cancel','dis','destroy','throw'],
+ gValue:['w:g','dis','p:h','throw','destroy'], gDisabled:['en','w:k','throw','p:i'] };
+const lists=(as,n)=>{ let out=[[]],cur=[[]]; for(let i=0;i<n;i++){ cur=cur.flatMap(l=>as.map(a=>[...l,a])); out=out.concat(cur);} return out; };
+const stats={n:0,new:{},main:{},reg:{}}; 
+const size=(sc)=>Object.values(sc.plan).flat().length+(sc.first?.length||1)*.5+(sc.limit>1?.4:0)+(sc.emitThrows?.3:0)+(sc.owner!=='form'?.1:0);
+const thr=(sc)=>JSON.stringify(sc.plan).includes('throw');
+const t=(sc)=>thr(sc)?'/throw':'';
+// the same sequence with one or all of its throws left out: does main show the fault there?
+function explain(sc,extra,cut){ const spots=[]; for(const p in sc.plan) sc.plan[p].forEach((a,i)=>{ if(a==='throw') spots.push([p,i]); });
+ const without=(drop)=>({...sc,plan:Object.fromEntries(Object.entries(sc.plan).map(([p,l])=>[p,l.filter((_,i)=>!drop.some(([q,j])=>q===p&&j===i))]))});
+ const seen=new Set([without(spots),...spots.map((s)=>without([s]))].flatMap((v)=>play(false,v).bad));
+ if(extra.some((x)=>!seen.has(x))) { stats.unexplained=(stats.unexplained??0)+1; if(cut) stats.cut=(stats.cut??0)+1; }
+ for(const x of extra){ const e=(stats.why??={})[x+(seen.has(x)?' also on main without a throw':' ONLY HERE')]??={c:0,s:1e9}; e.c++; const z=size(sc); if(z<e.s){e.s=z;e.sc=JSON.stringify(sc);} } }
+function check(sc){ stats.n++; const a=play(true,sc); cutLists.count=0; const b=play(false,sc), cut=cutLists.count>0; if(a.end!==b.end){ const k=(thr(sc)?'with':'without')+' a throw, '+(a.bad.length<b.bad.length?'fewer':a.bad.length>b.bad.length?'more':'as many')+' faults'; const e=(stats.diff??={})[k]??={c:0,s:1e9}; e.c++; const z=size(sc); if(z<e.s){e.s=z;e.sc=JSON.stringify(sc);} const gained=a.bad.filter((x)=>!b.bad.includes(x)); if(gained.length){ stats.gained=(stats.gained??0)+1; if(!k.includes('more')){ stats.gainedOther=(stats.gainedOther??0)+1; const u=stats.unexplained??0, c=stats.cut??0, w=stats.why; stats.why={}; explain(sc,gained,cut); if((stats.unexplained??0)>u) stats.gainedNew=(stats.gainedNew??0)+1; stats.unexplained=u; stats.cut=c; stats.why=w; } } if(k.includes('more')) explain(sc,a.bad.filter((x)=>!b.bad.includes(x)),cut); } for(const x of b.bad) if(!a.bad.includes(x)) { const e=(stats.fixed??={})[x+t(sc)]??={c:0}; e.c++; } 
+ for(const x of b.bad) (stats.main[x+t(sc)]??={c:0}).c++;
+ for(const x of a.bad){ for(const [k,ok] of [['new',true],['reg',!b.bad.includes(x)]]) if(ok){ const e=stats[k][x+t(sc)]??={c:0,s:1e9}; e.c++; const z=size(sc); if(z<e.s){e.s=z;e.sc=JSON.stringify(sc);} } } }
+const ctxs=[]; for(const eq of ['reported','refused','announced']) for(const touch of [false,true]) ctxs.push({eq,touch,owner:'form'});
+if(mode==='single'){ const P=['listener','touched','asker','valueChange','details']; const o=P.map(p=>lists(A[p],1));
+ for(const c of ctxs.slice(0,3)) for(const l of o[0]) for(const t of o[1]) for(const s of o[2]) for(const v of o[3]) for(const d of o[4]) check({...c,plan:{listener:t.length?['blur',...l]:l,touched:t,asker:s,valueChange:v,details:d}}); }
+if(mode==='pairs'){ const LL=lists(A.listener,2);
+ for(const c of ctxs) for(const l of LL) for(const p of ['touched','asker','valueChange','details']) for(const q of lists(A[p],2)) check({...c,plan:{listener:p==='touched'?[...l,'blur']:l,[p]:q}});
+ for(const c of ctxs) for(const l of lists(A.listener,3)) check({...c,plan:{listener:l,touched:['w:z']}}); 
+ for(const c of ctxs) for(const l of lists(A.listener,1)) for(const t of lists(A.touched,2)) for (const p of ['asker','valueChange','details']) for(const q of lists(A[p],1)) check({...c,plan:{listener:['blur',...l],touched:t,[p]:q}}); }
+if(mode==='fuzz'){ let seed=+(process.argv[4]||1); const r=()=>{ seed=(seed+0x6D2B79F5)|0; let t=Math.imul(seed^(seed>>>15),1|seed); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; const pick=a=>a[Math.floor(r()*a.length)];
+ const extra=(process.argv[5]==='inputs')?['in:u','in:b','in:a','in:x','set:s','set:b','fdis']:[];
+ for(let i=0;i<N;i++){ const plan={}; for(const p in A) if(r()<.55){ const n=1+Math.floor(r()*3); plan[p]=Array.from({length:n},()=>extra.length&&r()<.25?pick(extra):pick(A[p])); }
+  if(plan.touched&&plan.listener&&!plan.listener.includes('blur')) plan.listener.splice(Math.floor(r()*(plan.listener.length+1)),0,'blur');
+  if(r()<.7) for(const p in plan) plan[p]=plan[p].filter(a=>a!=='throw');
+  if(r()<.6) for(const p in plan) plan[p]=plan[p].filter(a=>a!=='destroy');
+  const sc={eq:pick(['reported','refused','announced']),touch:r()<.5,owner:pick(extra.length?['form','input-form','input','self']:['form']),limit:pick([1,1,2,3]),emitThrows:r()<.2,first:r()<.7?['p:b']:['p:b',pick(['p:c','p:b','w:r','dis','en','p:a','blur']),pick(['p:c','p:b','w:r','en','p:a'])],plan};
+  if(process.argv[5]==='governed') sc.governed=pick(['sync','async']);
+  check(sc);} }
+console.log(mode,'n=',stats.n); console.log('MAIN',Object.entries(stats.main).map(([k,v])=>k+':'+v.c).join(' ')); for(const k of ['new','reg']){ console.log(k.toUpperCase()); for(const [x,e] of Object.entries(stats[k])) console.log('  ',x,e.c,e.sc); }
+
+console.log('DIFFERENT', JSON.stringify(stats.diff??{},null,1)); console.log('FIXED', Object.entries(stats.fixed??{}).map(([k,v])=>k+':'+v.c).join(' '));
+console.log('WHY', JSON.stringify(stats.why??{},null,1));
+console.log('UNEXPLAINED', stats.unexplained??0, 'of them with a list cut short on main', stats.cut??0);
+console.log('GAINED a kind of fault', stats.gained??0, 'of them not counted as more', stats.gainedOther??0, 'of those not on main without the throw', stats.gainedNew??0);

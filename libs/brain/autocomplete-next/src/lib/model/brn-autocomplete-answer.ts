@@ -13,7 +13,9 @@ export function brnAutocompleteAnswer(outcome: BrnFormControlOutcome, value: str
 		case 'equal': {
 			return { type: 'value-taken', value };
 		}
-		case 'refused': {
+		case 'refused':
+		case 'failed':
+		case 'destroyed': {
 			return { type: 'value-refused' };
 		}
 	}

@@ -91,6 +91,8 @@ None known. The finding of `overlay-true-events` in `brn-autocomplete.ts` went a
   - Open, finding 2: with a controlled value, typing a first letter and pressing Escape before one render leaves the letter in the input while the value is empty. It needs a command that writes the shown text; same unit.
   - Open, finding 3, second part: focus that returns between a new query and its render keeps the item, not the index. Not checked in Base UI.
 - A canceled pick with `submitOnItemClick` does not submit (`brn-autocomplete-canceled-pick.spec.ts`). Recorded difference: Base UI requests the submit after every pick (`ComboboxItem.tsx:148-159`), also when `onValueChange` was canceled (`AriaCombobox.tsx:701`).
+- Open, from helper32's review: a plain `id` on the root is in the page twice, on the root and on the input. Select
+  fixed it in `6209d5e2c` (pull request 220) by giving it to the trigger alone. A small change of its own.
 - The full review texts are in `helper31-autocomplete-reviews.md`.
 
 ## Open review notes
