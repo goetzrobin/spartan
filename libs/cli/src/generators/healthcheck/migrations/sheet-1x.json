@@ -210,6 +210,16 @@
 			"by": "agent",
 			"note": "closed emitted the result of the close. openChangeComplete emits false once the exit animation has finished, and has no result.",
 			"step": "Use (openChangeComplete), and act when the value is false. Keep the result in your own state before you close."
+		},
+		{
+			"id": "close-button-type",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a plain close button has the browser default, submit",
+			"to": "the close part gives a native button the type button, unless it has a type",
+			"by": "agent",
+			"note": "As Base UI. A close button in a form no longer submits it, which is most likely what was wanted.",
+			"step": "Add type=\"submit\" to a close button that should also submit the form around it."
 		}
 	]
 }
