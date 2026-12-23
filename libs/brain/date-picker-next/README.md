@@ -12,8 +12,10 @@ got, also when the first one is removed. Set `id` on a trigger that a `<label fo
 
 ## Limits
 
-Set `min`, `max`, `dateDisabled`, `minSelected`, `maxSelected` and `excludeDisabled` on the date picker, not on its
-calendar. They hold for presses, and for typed text with `outOfRange: 'refuse'`, the default.
+Set `min`, `max`, `startMonth`, `endMonth`, `dateDisabled`, `dateHidden`, `minSelected`, `maxSelected` and
+`excludeDisabled` on the date picker, not on its calendar. They hold for presses, and for typed text with
+`outOfRange: 'refuse'`, the default. `startMonth` and `endMonth` limit both the months a user can page to and the dates
+a user can type.
 
 On the calendar each one is an error in dev mode, also when it is `false`, because typed text could not follow it. In
 production the calendar ignores its own and follows the date picker.
@@ -48,7 +50,7 @@ values.
 - A value of your own is shown and submitted as you give it: two swapped ends stay swapped. Only a range with an end and
   no start counts as the range of that day. Typed ends are put in order.
 - With `excludeDisabled` a range may not have disabled days between its ends. A press that would make one starts a new
-  range, and a typed one is refused with `outOfRange: 'refuse'`, the default. Without it only the ends are checked.
+  range, and a typed one is refused with `outOfRange: 'refuse'`, the default. Without it only the ends are checked. Hidden days may lie between the ends in both cases.
 
 ## Time zone
 
@@ -56,6 +58,8 @@ Set `timeZone` on the date picker, not on its calendar. The dates and functions 
 
 - `displayFormat` and `editFormat` get the day and time of the zone in the app's own time zone, so `getDate()` is right,
   and `parse` returns its date the same way. A format that converts to the zone itself would convert twice.
-- `value`, `min`, `max` and `dateDisabled` work with the real instant. `min` and `max` are compared by their day in the zone, so
+- `startMonth` and `endMonth` are read as the month they fall in there, so `new Date(2025, 5, 1)` can mean May. Use a day
+  in the middle of the month.
+- `value`, `min`, `max`, `dateDisabled` and `dateHidden` work with the real instant. `min` and `max` are compared by their day in the zone, so
   `new Date(2025, 5, 25)` can be the 24th there. `(day) => day.getDay() === 0` reads the weekday in the
   browser's zone, which can be another day. Use a matcher such as `{ dayOfWeek: [0] }`, or read the day in the zone.
