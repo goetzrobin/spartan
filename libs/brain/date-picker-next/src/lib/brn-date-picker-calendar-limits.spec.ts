@@ -183,8 +183,9 @@ describe('the months and hidden days of a date picker', () => {
 		const { changed } = await picker(`[${name}]="limit"`, '', limit);
 		await userEvent.click(screen.getByTestId('trigger'));
 		expect(await screen.findByRole('button', { name: june(12).toDateString() })).toBeEnabled();
-		for (const button of screen.queryAllByRole('button', { name: refused.toDateString() }))
-			expect(button).toBeDisabled();
+		const day = screen.getByRole('button', { name: refused.toDateString() });
+		expect(day).toBeDisabled();
+		expect(day).toHaveAttribute('data-hidden');
 		await userEvent.keyboard('{Escape}');
 		await typed(editFormat(refused));
 		await vi.waitFor(() => expect(field()).toHaveAttribute('data-rejected'));
@@ -194,14 +195,13 @@ describe('the months and hidden days of a date picker', () => {
 	});
 
 	it.each([
-		['startMonth', '{PageUp}'],
-		['endMonth', '{PageDown}'],
-	])('keep the calendar in the allowed months: %s', async (name, key) => {
+		['startMonth', '{PageUp}', june(1)],
+		['endMonth', '{PageDown}', june(30)],
+	])('keep the calendar in the allowed months: %s', async (name, key, reached) => {
 		await picker(`[${name}]="limit"`, '', june(1));
 		await userEvent.click(screen.getByTestId('trigger'));
 		await vi.waitFor(() => expect(document.activeElement).toHaveAttribute('data-brn-calendar-day'));
 		await userEvent.keyboard(key);
-		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-		expect(document.activeElement?.getAttribute('aria-label')).toMatch(/ Jun \d\d 2024$/);
+		await vi.waitFor(() => expect(screen.getByRole('button', { name: reached.toDateString() })).toHaveFocus());
 	});
 });

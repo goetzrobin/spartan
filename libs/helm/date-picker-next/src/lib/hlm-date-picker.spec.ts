@@ -36,17 +36,19 @@ describe('hlm-date-picker', () => {
 		expect(new FormData(form).getAll('day')).toEqual([day]);
 	});
 
-	it('offers the years of its first and last month', async () => {
+	it('offers the years of its first and last month, also those the calendar would leave out', async () => {
 		await shown(
-			`<hlm-date-picker [startMonth]="first" [endMonth]="last" [defaultValue]="june">${trigger()}${popup("captionLayout='dropdown'")}</hlm-date-picker>`,
-			{ june, first: new Date(2023, 0, 1), last: new Date(2025, 11, 1) },
+			`<hlm-date-picker [startMonth]="first" [endMonth]="last" [defaultValue]="june">
+				${trigger()}${popup('captionLayout="dropdown" [today]="june"')}
+			</hlm-date-picker>`,
+			{ june, first: new Date(1900, 0, 1), last: new Date(2030, 11, 1) },
 		);
 		await userEvent.click(screen.getByTestId('trigger'));
 		await screen.findByTestId('calendar');
 		const years = Array.from(document.querySelectorAll('hlm-calendar select'), (select) =>
 			Array.from(select.querySelectorAll('option'), (option) => option.textContent?.trim()),
-		);
-		expect(years).toContainEqual(['2023', '2024', '2025']);
+		).find((options) => options.includes('2024'));
+		expect([years?.at(0), years?.at(-1), years?.length]).toEqual(['1900', '2030', 131]);
 	});
 
 	it('takes its formats from the helm config, then the brain config', async () => {
