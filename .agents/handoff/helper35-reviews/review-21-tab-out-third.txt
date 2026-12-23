@@ -1,0 +1,112 @@
+explicit-state: changes needed
+
+I reviewed `7bc91a60b` by reading only: nothing was run or edited. Short paths are under `libs/brain/popover-next/src/lib/`, line numbers as in `7bc91a60b`. The commit fixes the exact cases of review 20's findings 1 and 2. Findings 1 to 3 below are neighbouring cases where the focus still drops to `body`. None is a regression against the parent commit, which stored `null`.
+
+## Findings, most severe first
+
+**1. The kept target is lost when the focus is in a submenu or nested popover.**
+- **Where:** `model/brn-popover-tab-out.ts:23`, with `brn-popover-focus-mover.ts:111-113` and `brn-popover-active-focus.ts:13-14`. Checklist item 2. Severity: should fix.
+- **Hidden state:** whether the focus is in this popover's family, not only in its own popup.
+- **Cause:**
+  - `'lost'` checks `content().contains(activeElement)`. A submenu's popup is portaled outside the root's popup (`brn-popover-portal.ts`, `mount` and `_request`), so its focus counts as `'elsewhere'` and nothing moves.
+  - The parent's close also closes the child, with `focus: null` (`model/brn-popover-release.ts:63`). The child unmounts only after a promise (`brn-popover-animations.ts:53-71`), after the parent's check has run. The focus then drops to `body`.
+- **User action A (trapped):**
+  1. `<div brnMenu modal="trap-focus" [open]="open()">` with a submenu; the app closes after an awaited call.
+  2. Open the submenu and press Tab in it. The Tab bubbles to the root (`model/brn-popover-nested.ts:45-49`), and the move finds nothing outside to go to.
+  3. The app closes, and the focus is on `body`.
+- **User action B (not trapped):** the app ignores the Tab's close. Tab out, go back in, open a submenu or nested popover and focus it. The app then sets `open` to false, and the focus is on `body`.
+- **Explicit form:** make `'lost'` count open descendants as inside. The overlay tree already has `within(popup, node)`, but `leave-tree` and `release-children` run before the write hook. The check must therefore be made before those commands, or the model must carry the fact.
+
+**2. The stored target keeps an old trigger id. This is the one place where the object form is worse than the string form.**
+- **Where:** `model/brn-popover-tab-out.ts:9-11, 23`; `model/brn-popover-rename.ts:85-93`; `model/brn-popover-moves.ts:143-156, 214-222`. Checklist item 2. Severity: should fix.
+- **Hidden state:** which trigger owns the popover when it closes.
+- **Cause:**
+  - The string form is resolved from the owner at close time (`model/brn-popover-close-focus.ts:67`). The object is spread as stored (`:64-65`).
+  - Rename, trigger removal and `triggerId` changes update `owner`, but not `closeRequested.focus.trigger`.
+  - An unknown id gives no element (`brn-popover-registry.ts`, `triggerElement`), so `_focusBeside` does nothing.
+- **User action (rename):**
+  1. A trapped menu on a new row. Press Tab; the app saves.
+  2. The row's trigger id changes from `new` to `row-7` in one render, and `open` becomes false in a later one.
+  3. The focus is on `body`.
+- **User action (several triggers):** Tab out, the app moves `triggerId` to a second trigger, the user goes back into the popup, and the app closes. The focus goes beside the first trigger.
+- **Explicit form:** store only `{ target, when: 'lost' }` and let `brnCloseFocusCommands` add `trigger` from the current owner.
+
+**3. Shift+Tab in a trapped menu or select still loses the focus, and so does Tab without an owning trigger.**
+- **Where:** `model/brn-popover-nested.ts:50-64`. Checklist item 2. Severity: should fix, or record it. It is older than this branch.
+- **Cause:** this branch still stores `focus: null`. Its move goes to the trigger, which is inert while the popup is trapped.
+- **User action:**
+  - `<div brnMenu modal="trap-focus" [open]="open()">` (or `brnSelect`), app closes later: press Shift+Tab, and the focus ends on `body`.
+  - The same happens in the default modal if the user goes back into the menu after Shift+Tab before the app closes.
+- **Explicit form:** store the trigger with `when: 'lost'`, as `brnTabOut` now does for its neighbour.
+
+**4. The tests miss several cases that review 20 named.**
+- **Where:** `libs/brain/menu-next/src/lib/brn-menu-tab-refused.spec.ts:53-67`; `model/brn-popover-transition-table.spec.ts:48219`. Checklist item 5. Severity: should fix.
+- Not covered by the commit:
+  - a trapped select;
+  - a submenu whose root refuses or closes later;
+  - trapped Shift+Tab;
+  - an explicit test for an app that closes in the handler after a Tab (I did not read every older spec for one).
+- In the new menu test, only the `'trap-focus'` row depends on the fix. It never asserts that the focus is still in the popup before the app closes.
+- The table assertion is skipped when `closeRequested` is null, so it would not notice a controlled row that stopped storing the request. Assert it for every controlled row.
+
+**5. A user who came back and then closes from inside lands beside the trigger, not on it.**
+- **Where:** `model/brn-popover-close-answer.ts:27`; pinned by `brn-popover-tab-refused.spec.ts:120-131`. Checklist item 2. Severity: note.
+- **User action:** Tab out, return, press the app's own Save button (`open.set(false)`). The focus goes to "After", and an app's `finalFocus` is ignored. Without the earlier Tab it goes to the trigger or `finalFocus`. After Shift+Tab from the trigger, it goes to the element before the trigger.
+- The focus is no longer lost, but the old request still describes an unrelated close.
+- The older version is also still there: after a plain focus-out and a return, the stored `null` drops the focus (`model/brn-popover-release.ts:26`).
+
+**6. `'lost'` cannot tell a dropped focus from a user who has no focused element.**
+- **Where:** `brn-popover-active-focus.ts:11`. No checklist item. Severity: note.
+- **User action:** Tab to "After", a Save button that the app disables or removes while saving. If that leaves the focus on `body`, the later close focuses the next element beside the trigger, and `focus()` may scroll there (no `preventScroll`).
+- This is arguably better than leaving it on `body`. An ordinary click on empty page does not reach this case: the outside press replaces the request with `'final'` (`model/brn-popover-moves.ts:198-206`).
+
+## The four questions
+
+**1. Are findings 1 to 3 of review 20 solved?** Only partly.
+
+| Case (controlled, Tab forward) | Closed in the handler or same render | Closed later |
+|---|---|---|
+| Popover, not trapped | Yes | Yes, also after coming back |
+| Popover, trapped | No Tab-out: the guard cycles the focus inside | Same |
+| Menu or select, not trapped | Yes | Yes |
+| Menu or select, trapped | Yes: the page is restored before the move runs | Yes |
+| Focus in a submenu or nested popover | Yes when the Tab's own move finds a target | No, finding 1 |
+
+- Review 20's finding 3: the "found nothing" test now really finds nothing, and the table no longer pins `null`. The rest is in finding 4.
+
+**2. Does `'lost'` ever pull a user back or move twice?**
+- **Pull back:** not while another element outside the popup has the focus. The only exception is `body` (finding 6).
+- **Twice in one render:** no. Both moves are `write` hooks on the same injector, and the Tab's `'always'` move is queued first. When the `'lost'` check runs, the focus is already outside. If the first move found nothing, the second looks from the restored page.
+- **Shift+Tab from the trigger:** safe. The focus is on the element before the trigger, or still on the trigger if there was none. Both count as elsewhere, so the second move does nothing.
+- **Still open from review 20, finding 4:** a Tab followed at once by a suspend or `api.close()` can still move twice. `'lost'` does not cause it.
+
+**3. Does anything else break on the object form?**
+- `model/brn-popover-close-focus.ts`: the object branch spreads it correctly. Finding 2 is the only problem.
+- `model/brn-popover-press.ts` and `model/brn-popover-moves.ts`: they only create values, they never read one.
+- `model/brn-popover-close-request.ts`, `model/brn-popover-close-answer.ts`, `model/brn-popover-close-exit.ts`: they pass `focus` on unread.
+- Settle and refusal steps: they do not read `closeRequested.focus`. The refused step of a Tab keeps the previous request.
+- `brn-popover-focus-mover.ts:85-100`: only `pressed-control`, `popup-now` and `recovered` are special, so the new object reaches `move` correctly.
+- A second `focus-beside-finished` from the `'lost'` move arrives while closing or closed and is ignored.
+
+**4. Do the new tests fail for the right reason?**
+
+| Test | Target `null` | `when: 'always'` |
+|---|---|---|
+| Menu, `'trap-focus'` row | Fails | Passes |
+| Menu, `false` and `true` rows | Pass | Pass |
+| Popover, user came back | Fails | Passes |
+| Popover, "moves the focus once…" (already there) | Passes | Fails |
+| Transition table, controlled rows | Fails | Fails |
+| "asks again after a Tab that found nothing" | Not about the target: it fails if the finished report is not sent | Same |
+
+Together they catch both mistakes.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: findings 1, 2, 3 and 5.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: no new state kind or event, no `default:`, no optional field. Test gaps are in finding 4.
+6. Coordination outside a model: none new. Finding 1 touches it: whether a child holds the focus is not known to the model.
+7. Ratchet: none found. The commit touches nothing under `tools/`, and no lint rule is weakened. The table assertion is conditional (finding 4). I did not run the ratchet.

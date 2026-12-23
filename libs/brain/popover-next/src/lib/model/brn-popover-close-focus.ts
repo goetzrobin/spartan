@@ -49,6 +49,10 @@ function returnFocus(owner: BrnPopoverOwner, when: BrnFocusWhen, ring: BrnFocusR
 	}
 }
 
+export function brnFocusReadsTree(focus: BrnCloseRequest['focus']): boolean {
+	return focus !== null && typeof focus === 'object' && focus.target !== 'pressed-control';
+}
+
 export function brnCloseFocusCommands(
 	owner: BrnPopoverOwner,
 	close: BrnCloseRequest,
@@ -61,9 +65,9 @@ export function brnCloseFocusCommands(
 	if (focus === 'final') {
 		return finalFocus(owner, reason, by, context);
 	}
-	if (typeof focus === 'object') {
-		return [{ type: 'focus', ...focus }];
-	}
 	const move = { when: 'always' as const, trigger: ownerTrigger(owner), source: ownerSource(owner) };
+	if (typeof focus === 'object') {
+		return [focus.target === 'pressed-control' ? { type: 'focus', ...focus } : { type: 'focus', ...move, ...focus }];
+	}
 	return [{ type: 'focus', ...brnTargetFocus(focus, move, 'browser') }];
 }

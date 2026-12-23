@@ -1,0 +1,110 @@
+explicit-state: changes needed
+
+I reviewed only `git diff 7bc91a60b HEAD -- libs`, by reading. No tests, builds, lint or ratchet were run, and nothing was edited. Short paths are under `libs/brain/popover-next/src/lib/`.
+
+Findings 1A, 2 and 4 of review 21 are solved for the cases they named. The new problem is that `landed: false` can be sent when the focus did leave the popover. The owed move then stays unconditional, and a later close takes the focus from the user.
+
+## Findings, most severe first
+
+**1. `landed` is false when the neighbour passes the focus on, so a later close pulls the user back.**
+- **Severity:** must fix (skill: `blocker`, checklist item 3, untrue event).
+- **Where:** `brn-popover-focus-mover.ts:237`; `model/brn-popover-tab-out.ts:33-37`; `model/brn-popover-close-focus.ts:58-68`.
+- **Cause:**
+  - `_focusBeside` returns true only if the active element is exactly `beside`. It is false when the focus is already well outside the popover but on another element:
+    - a neighbour whose focus handler moves the focus on synchronously (`<div tabindex="0" (focus)="inner.focus()">`, a dropzone or composite wrapper);
+    - a custom element with `tabindex="0"` and `delegatesFocus`, because the deep active element is its inner input and not the host.
+  - `closeRequested.focus` then stays `'after-trigger'`, which is run with `when: 'always'`. The focus is already outside, so no later `focus-out` replaces the request.
+- **User action:**
+  1. A non-modal popover with controlled `open`, whose app closes after a save. The element after the trigger is such a wrapper.
+  2. Tab out. The focus lands in the wrapper's inner field.
+  3. Tab on, or let a shortcut move you, to another field Y. A mouse press is safe while `closeOnOutsidePress` is on, because it replaces the request.
+  4. The save finishes and `open` becomes false. The focus jumps from Y back to the wrapper.
+- **Compared with:** the parent commit stored `'lost'`, so this is a regression against it. Main pulls back here too.
+- **Hidden state:** "did the focus leave this popover's family", which is measured as "is it on the element I picked".
+- **Explicit form:** report the fact the model needs: the active element is not dropped and not `inFamily`. If the event keeps the meaning "outside", a name such as `left` would fit better than `landed`.
+
+**2. When the app closes in its handler, the focus now moves twice.**
+- **Severity:** should fix (item 2).
+- **Where:** `model/brn-popover-tab-out.ts:14-23`; `model/brn-popover-close-focus.ts:64-68`; `brn-popover-focus-mover.ts:103-125`.
+- **Cause:** the Tab's `'always'` move is queued first. `open` becomes false in the same render, before the write hooks, and `closeFrom` queues a second move from the still untouched `'after-trigger'`, also `'always'`. The `landed` event from the first move arrives in state `closing` and is ignored.
+- **User action:** `[(open)]` or `open.set(false)` in the handler, with the neighbour from finding 1. Press Tab. The focus goes wrapper, inner field, wrapper, inner field. The inner field gets a blur, so it is marked touched and may show a validation error, and the focus handler runs twice.
+- **Compared with:** main moves once, and the parent commit moved once (its second move was `'lost'`). With a plain neighbour the second `focus()` does nothing.
+- **Explicit form, which also fits finding 1:** store `{ target, when: 'lost' }` when the Tab asks, and raise it to `'always'` only on "the focus did not leave". An event that arrives after the close can then be ignored safely.
+
+**3. A trapped popup whose Tab did not land takes the focus from another surface the app opened.**
+- **Severity:** should fix (item 2).
+- **Where:** `model/brn-popover-tab-out.ts:35`; `model/brn-popover-release.ts:19-25`.
+- **Cause:** a trapped popover ignores `focus-out`, so nothing replaces the unconditional `'after-trigger'`.
+- **User action:** `<div brnMenu modal="trap-focus" [open]="open()">`. Press Tab; the app reacts by opening a separate panel or dialog that takes the focus, and closes the menu when its request returns.
+  - Non-modal panel: the focus is pulled out of it to the element after the trigger.
+  - Modal dialog: the page is inert, so `brnTabbableBeside` picks the first element that is not inert, and the focus jumps to the dialog's first control.
+- **Compared with:** the parent commit left the focus there (`'lost'` counts it as elsewhere). Main also pulls.
+- **Explicit form:** `'always'` is too strong for "the focus is still in my family". Either add a `BrnFocusWhen` meaning "unless the focus is outside the family", with the family read before `leave-tree`, or let the model learn that the focus moved out while trapped.
+
+**4. 1A still fails if nothing tabbable follows the trigger on the page.**
+- **Severity:** note. The cause is older than this branch, and main does the same.
+- **Where:** `brn-popover-focus-mover.ts:235`. The search skips only this popover's own popup, not its submenus.
+- **User action:** a trapped menu whose trigger is the last tabbable element, submenu open. Press Tab, and the app closes later. The submenu is still mounted at that moment, so its highlighted item (`tabindex="0"`) is the next element. The focus goes there and falls to `body` when the submenu unmounts.
+- I did not verify that the item is still highlighted at that moment.
+- **Explicit form:** skip every element for which `inFamily` is true, so the search wraps to the first page element.
+
+**5. Test gaps.**
+- **Severity:** should fix for the first two, note for the rest (item 5).
+- No test has a neighbour that passes the focus on, so findings 1 and 2 are not caught.
+- The new "closes in its handler" test (`brn-popover-tab-refused.spec.ts:122-134`) checks only the final element. It passes with one move or two, and also if either move is removed. Count the `focus` events on the neighbour.
+- The main table has a column for `landed: true` only (`model/brn-popover-transition-table.spec.ts:413`). `landed: false` is checked for controlled open rows, but not for closed, closing or suspended. Add a column.
+- Nothing covers a request replaced before the event arrives (Tab, then Escape before a render, must keep `'final'`). The code in `onlyIfLost` is right.
+
+## The four questions
+
+**1. Are 1A, 2 and 4 solved?**
+
+| Finding | Result |
+|---|---|
+| 1A, submenu in a trapped menu | Yes, if something tabbable follows the trigger (finding 4). The Tab finds only the submenu's own item, `inFamily` makes `landed` false, and the close moves unconditionally. |
+| 2, old trigger id | Yes. `trigger` now comes from the owner at close time. A removed owner gives `null`, which `triggerElement` resolves to the first trigger, so the focus is not dropped while any trigger remains. |
+| 4, tests | Yes for the trapped select, the trapped submenu, the close in the handler, the focus still being inside before the close, and every controlled row. Trapped Shift+Tab is left out on purpose. |
+
+**2. Is `landed` always a true observation?** No, see finding 1. The other cases:
+- **Shadow DOM:** correct when the trigger and its neighbour share an open root. Wrong for a delegating host. In a closed root it is always false.
+- **Iframe:** `brnTabbables` finds one only if it has `tabindex`. The active element is then the iframe itself, so `landed` is correct.
+- **After a close:** ignored in `closed`, `closing` and `suspended`. After a close and reopen, `tabbingOut` is `'no'`, so it is ignored as well.
+- **Two Tabs before one render:** the first event ends `tabbingOut` and is applied to the second request.
+  - If the first landed, this is harmless, because the focus is outside.
+  - If the first did not land and the second did, the second event is ignored and the move stays unconditional. This needs two opposite Tabs in one frame, so I do not count it as a finding.
+- **Not at all:** I found no path where the popover stays open and the event never comes. The event is sent even when no neighbour is found.
+
+**3. Does the focus move twice, get pulled back or get lost?**
+- **Twice:** finding 2. This is the one case I found where main does better.
+- **Pulled back:** findings 1 and 3. Both are worse than the parent commit and the same as main.
+- **Lost:** finding 4, the same as main.
+
+**4. Would the tests fail if the behaviour broke?**
+
+| Test | Fails when |
+|---|---|
+| Menu with submenu | `inFamily` is dropped, or `landed` is always true |
+| Menu with a new trigger id | The trigger is stored at Tab time |
+| Menu and select, trapped rows | The owed move is `null` |
+| Menu and select, `false` and `true` rows | Only if the Tab's own move breaks |
+| "moves the focus once…" (existing) | `landed` is always false |
+| Table, controlled rows | The stored target, or its change on either `landed` value, breaks |
+| "closes in its handler" | Only if both moves break |
+
+No assertion is weakened. The conditional `'lost'` check was removed from the table, and an unconditional check over all controlled rows replaces it. In the menu test, polling replaces an immediate check that the popup is gone, which allows for the submenu's exit.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: findings 2 and 3.
+3. Untrue events: finding 1.
+4. Intercepted outputs: none found.
+5. Undecided pairs: no `default:` and no optional field. `landed: false` has no table column (finding 5).
+6. Coordination outside a model: none found. `inFamily` only reads the overlay tree, to report a fact.
+7. Ratchet: none found. The diff touches nothing under `tools/` and adds no `eslint-disable`. I did not run the ratchet.
+
+## Not verified
+
+- No finding was reproduced in a browser. The same-render order in finding 2 comes from reading `ngOnChanges`, `send` and the `afterNextRender` hooks.
+- I did not check `libs/helm`, or screen-reader and per-browser focus behaviour.
+- I did not re-check the known findings 1B, 3, 5 and 6. I saw nothing in this diff that makes them worse.

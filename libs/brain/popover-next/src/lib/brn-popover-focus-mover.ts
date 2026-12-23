@@ -29,6 +29,7 @@ export interface BrnFocusHost {
 	triggerElement(trigger: BrnTriggerId | null): HTMLElement | null;
 	finalFocus(): BrnFinalFocus;
 	initialFocus?(): BrnInitialFocus;
+	inFamily(node: Node): boolean;
 	focusedBeside(): void;
 }
 
@@ -104,12 +105,15 @@ export class BrnFocusMover {
 			this._frames.run({ type: 'after-frame', token: command });
 			return;
 		}
+		const active = this._activeElement();
+		const nested = active !== null && this._host.inFamily(active) ? active : null;
 		afterNextRender(
 			{
 				write: () => {
 					switch (when) {
 						case 'lost': {
-							if (brnFocusFree(this._activeFocus())) this._focusNow(command);
+							const leaves = nested !== null && nested === this._activeElement();
+							if (leaves || brnFocusFree(this._activeFocus())) this._focusNow(command);
 							return;
 						}
 						case 'always': {

@@ -1,5 +1,5 @@
 import { brnAreaReleaseTimer } from './brn-popover-area-timer';
-import { brnCloseFocusCommands } from './brn-popover-close-focus';
+import { brnCloseFocusCommands, brnFocusReadsTree } from './brn-popover-close-focus';
 import type { BrnParentRelease } from './brn-popover-command';
 import { BRN_ENTERING_OWN, BRN_NOT_ENTERING } from './brn-popover-entering';
 import { brnOpenedByPointerHover } from './brn-popover-hover-change';
@@ -258,13 +258,16 @@ export function closeFrom(
 	context: BrnPopoverContext,
 	request: BrnPopoverChange | null,
 ): BrnPopoverStep {
+	const focus = brnCloseFocusCommands(state.owner, close, context);
+	const readsTree = brnFocusReadsTree(close.focus);
 	const commands: BrnPopoverCommand[] = [
+		...(readsTree ? focus : []),
 		{ type: 'leave-tree' },
 		{ type: 'cancel-focus-frame' },
 		...releaseChildren(close, context),
 		...leaveModeCommands(state),
+		...(readsTree ? [] : focus),
 	];
-	commands.push(...brnCloseFocusCommands(state.owner, close, context));
 	return {
 		state: {
 			kind: 'closing',

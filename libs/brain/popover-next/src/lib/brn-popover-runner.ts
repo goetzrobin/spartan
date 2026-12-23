@@ -65,6 +65,10 @@ export class BrnPopoverRunner {
 			initialFocus: () => _host.initialFocus(),
 			returnTarget: () => _host.tree.returnTarget(this._origin()),
 			heldFocus: () => _host.tree.heldFocus(),
+			inFamily: (node) => {
+				const content = _host.content();
+				return content !== null && _host.tree.within(content, node);
+			},
 			focusedBeside: () => {
 				_host.emit({ type: 'focus-beside-finished' }, null);
 			},

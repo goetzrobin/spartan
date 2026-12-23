@@ -54,8 +54,9 @@ export interface BrnPressedControlFocus {
 	control: BrnFocusable;
 }
 
-export interface BrnBesideTriggerFocus extends BrnFocusMove {
+export interface BrnBesideIfLost {
 	target: BrnBesideFocus;
+	when: 'lost';
 }
 
 export interface BrnRecoveredFocus {
@@ -67,4 +68,4 @@ export interface BrnPopupFocusNow {
 	target: 'popup-now';
 }
 
-export type BrnCloseFocus = BrnFocusTarget | BrnPressedControlFocus | BrnBesideTriggerFocus | 'final' | null;
+export type BrnCloseFocus = BrnFocusTarget | BrnPressedControlFocus | BrnBesideIfLost | 'final' | null;

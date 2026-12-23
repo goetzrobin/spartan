@@ -32,13 +32,22 @@ class MenuHost {
 	template: `
 		<button data-testid="before">Before</button>
 		<div brnMenu [modal]="modal()" [open]="open()">
-			<button brnMenuTrigger data-testid="trigger">Menu</button>
-			<div brnMenuPopup *brnMenuPortal data-testid="popup"><button brnMenuItem data-testid="item">Item</button></div>
+			<button brnMenuTrigger [id]="triggerId()" data-testid="trigger">Menu</button>
+			<div brnMenuPopup *brnMenuPortal data-testid="popup">
+				<button brnMenuItem data-testid="item">Item</button>
+				<ng-container brnSubmenu>
+					<div brnSubmenuTrigger data-testid="more">More</div>
+					<div brnMenuPopup *brnMenuPortal data-testid="submenu">
+						<button brnMenuItem data-testid="deep">Deep</button>
+					</div>
+				</ng-container>
+			</div>
 		</div>
 		<button data-testid="after">After</button>
 	`,
 })
 class ControlledMenuHost {
+	public readonly triggerId = signal('new');
 	public readonly modal = signal<boolean | 'trap-focus'>(false);
 	public readonly open = signal(true);
 }
@@ -51,18 +60,85 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 }
 
 describe('Tab in a menu that the app closes later', () => {
-	it.each([false, true, 'trap-focus'] as const)('ends after the trigger, with modal %s', async (modal) => {
-		const fixture = TestBed.createComponent(ControlledMenuHost);
+	let fixture: ComponentFixture<ControlledMenuHost>;
+
+	const element = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+	const focusIn = (id: string) => element(id)?.contains(document.activeElement);
+
+	beforeEach(() => {
+		fixture = TestBed.createComponent(ControlledMenuHost);
+	});
+
+	afterEach(() => {
+		fixture.destroy();
+	});
+
+	async function openWith(modal: boolean | 'trap-focus'): Promise<void> {
 		fixture.componentInstance.modal.set(modal);
 		await settle(fixture);
-		document.querySelector<HTMLElement>('[data-testid="item"]')?.focus();
-		await userEvent.keyboard('{Tab}');
+	}
+
+	async function press(keys: string): Promise<void> {
+		await userEvent.keyboard(keys);
 		await settle(fixture);
+	}
+
+	async function expectClosedAfterTheTrigger(): Promise<void> {
 		fixture.componentInstance.open.set(false);
 		await settle(fixture);
-		expect(document.querySelector('[data-testid="popup"]')).toBeNull();
+		await expect.poll(() => element('popup')).toBeNull();
+		await expect.poll(() => element('submenu')).toBeNull();
 		expect(document.activeElement?.getAttribute('data-testid')).toBe('after');
-		fixture.destroy();
+	}
+
+	it.each([
+		{ modal: false, stays: false },
+		{ modal: true, stays: false },
+		{ modal: 'trap-focus', stays: true },
+	] as const)('ends after the trigger, with modal $modal', async ({ modal, stays }) => {
+		await openWith(modal);
+		element('item')?.focus();
+		await press('{Tab}');
+		expect(focusIn('popup')).toBe(stays);
+		await expectClosedAfterTheTrigger();
+	});
+
+	it('ends after the trigger when a trapped menu had its submenu open', async () => {
+		await openWith('trap-focus');
+		element('more')?.focus();
+		await press('{ArrowRight}');
+		expect(focusIn('submenu')).toBe(true);
+		await press('{Tab}');
+		expect(document.activeElement?.getAttribute('data-testid')).not.toBe('after');
+		await expectClosedAfterTheTrigger();
+	});
+
+	it('leaves the focus in a panel that the app opened for the Tab, when a trapped menu closes', async () => {
+		await openWith('trap-focus');
+		element('item')?.focus();
+		await press('{Tab}');
+		expect(focusIn('popup')).toBe(true);
+		const panel = document.body.appendChild(document.createElement('button'));
+		panel.focus();
+		await settle(fixture);
+		expect(document.activeElement).toBe(panel);
+		fixture.componentInstance.open.set(false);
+		await settle(fixture);
+		await expect.poll(() => element('popup')).toBeNull();
+		const kept = document.activeElement === panel;
+		panel.remove();
+		expect(kept).toBe(true);
+	});
+
+	it('ends after the trigger when a trapped menu got a new trigger id before the close', async () => {
+		await openWith('trap-focus');
+		element('item')?.focus();
+		await press('{Tab}');
+		expect(focusIn('popup')).toBe(true);
+		fixture.componentInstance.triggerId.set('row-7');
+		await settle(fixture);
+		expect(element('trigger')?.id).toBe('row-7');
+		await expectClosedAfterTheTrigger();
 	});
 });
 

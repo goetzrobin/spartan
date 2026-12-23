@@ -22,11 +22,13 @@ class TabHost {
 	public readonly popover = viewChild.required(BrnPopover);
 	public readonly reasons: string[] = [];
 	public cancels = false;
+	public closesInHandler = false;
 
 	protected changed(details: BrnPopoverChangeDetails): void {
 		if (details.open) return;
 		this.reasons.push(details.reason);
 		if (this.cancels) details.cancel();
+		if (this.closesInHandler) this.open.set(false);
 	}
 }
 
@@ -116,6 +118,20 @@ describe.each(brnChangeDetectionModes)('Tab out of a popover that stays open (%s
 			expect(document.activeElement?.getAttribute('data-testid')).toBe(on);
 		},
 	);
+
+	it.each([
+		{ keys: '{Shift>}{Tab}{/Shift}', name: 'Shift+Tab', from: 'trigger', to: 'before' },
+		{ keys: '{Tab}', name: 'Tab', from: 'inside', to: 'after' },
+	])('$name moves the focus to $to when the app closes in its handler', async ({ keys, from, to }) => {
+		const host = fixture.componentInstance;
+		host.closesInHandler = true;
+		host.open.set(true);
+		await settle(fixture);
+		await tabFrom(from, keys);
+		expect(find('popup')).toBeNull();
+		expect(document.activeElement?.getAttribute('data-testid')).toBe(to);
+		expect(host.reasons).toEqual(['focus-out']);
+	});
 
 	it('takes the focus along when the user came back before the app closes', async () => {
 		const host = fixture.componentInstance;

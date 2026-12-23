@@ -34,6 +34,7 @@ import {
 import { brnPressOwner } from './brn-popover-owner';
 import type { BrnPopoverOwnerChange } from './brn-popover-owner-change';
 import { brnPopoverPlacedBy } from './brn-popover-placed-by';
+import { brnHoldsFocus } from './brn-popover-steps';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 type StateKind = BrnPopoverState['kind'];
@@ -48216,7 +48217,6 @@ describe('an open popover while a Tab moves the focus out of it, against every e
 				expect([column, state.tabbingOut]).toEqual([column, target === undefined ? 'no' : 'yes']);
 				if (target === undefined) continue;
 				expect(commands.flatMap((command) => (command.type === 'focus' ? [command.target] : []))).toEqual([target]);
-				if (state.closeRequested !== null) expect(state.closeRequested.focus).toMatchObject({ target, when: 'lost' });
 			}
 		}
 	});
@@ -48232,6 +48232,35 @@ describe('an open popover while a Tab moves the focus out of it, against every e
 			]);
 			const over = nextBrnPopoverState(tabbingOut(start.state), { type: 'focus-beside-finished' }, start.context);
 			expect(over).toEqual({ state: start.state, commands: [], request: null });
+		},
+	);
+
+	it.each(openRows)(
+		'owes a controlled popover the same move, only if the focus is lost, before it leaves the tree, from %s',
+		(row) => {
+			const start: Start = { ...starts[row], context: { ...starts[row].context, controlled: true } };
+			const asked = (Object.keys(tabTargets) as Column[]).filter((column) => stepFrom(start, column).request !== null);
+			if (start.state.kind !== 'open') throw new Error(`The row ${row} is not an open state.`);
+			expect(asked).toEqual([
+				...(start.state.modality.focus === 'trapped' ? [] : ['focus-guard']),
+				...(brnHoldsFocus(start.state) ? ['focus-guard/before-trigger'] : []),
+				'popup-tab',
+			]);
+			for (const column of asked) {
+				const { state } = stepFrom(start, column);
+				const owed = { target: tabTargets[column], when: 'lost' };
+				expect(state).toMatchObject({ kind: 'open', tabbingOut: 'yes', closeRequested: { focus: owed } });
+				const over = nextBrnPopoverState(state, { type: 'focus-beside-finished' }, start.context).state;
+				expect(over).toMatchObject({ kind: 'open', tabbingOut: 'no', closeRequested: { focus: owed } });
+				for (const left of [state, over]) {
+					const closed = nextBrnPopoverState(left, { type: 'open-input', open: false }, start.context);
+					expect(closed.commands.slice(0, 2)).toEqual([
+						expect.objectContaining({ type: 'focus', ...owed }),
+						{ type: 'leave-tree' },
+					]);
+					expect(closed.commands.filter((command) => command.type === 'focus')).toHaveLength(1);
+				}
+			}
 		},
 	);
 });
