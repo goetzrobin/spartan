@@ -12,8 +12,10 @@ got, also when the first one is removed. Set `id` on a trigger that a `<label fo
 
 ## Limits
 
-Set `min`, `max`, `dateDisabled`, `minSelected`, `maxSelected` and `excludeDisabled` on the date picker, not on its
-calendar. They hold for presses, and for typed text with `outOfRange: 'refuse'`, the default.
+Set `min`, `max`, `startMonth`, `endMonth`, `dateDisabled`, `dateHidden`, `minSelected`, `maxSelected` and
+`excludeDisabled` on the date picker, not on its calendar. They hold for presses, and for typed text with
+`outOfRange: 'refuse'`, the default. `startMonth` and `endMonth` limit both the months a user can page to and the dates
+a user can type.
 
 On the calendar each one is an error in dev mode, also when it is `false`, because typed text could not follow it. In
 production the calendar ignores its own and follows the date picker.

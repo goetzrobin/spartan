@@ -1,8 +1,9 @@
 import { provideBrnDatePickerConfig } from '@spartan-ng/brain/date-picker-next';
 import { render, screen } from '@testing-library/angular';
 
+import { userEvent } from 'vitest/browser';
 import { HlmDatePickerImports, provideHlmDatePickerConfig } from '../index';
-import { inputGroup, shown, trigger } from './hlm-date-picker-host.test';
+import { inputGroup, popup, shown, trigger } from './hlm-date-picker-host.test';
 
 const june = new Date(2024, 5, 15);
 
@@ -33,6 +34,19 @@ describe('hlm-date-picker', () => {
 		const form = document.querySelector('form');
 		if (form === null) throw new Error('no form');
 		expect(new FormData(form).getAll('day')).toEqual([day]);
+	});
+
+	it('offers the years of its first and last month', async () => {
+		await shown(
+			`<hlm-date-picker [startMonth]="first" [endMonth]="last" [defaultValue]="june">${trigger()}${popup("captionLayout='dropdown'")}</hlm-date-picker>`,
+			{ june, first: new Date(2023, 0, 1), last: new Date(2025, 11, 1) },
+		);
+		await userEvent.click(screen.getByTestId('trigger'));
+		await screen.findByTestId('calendar');
+		const years = Array.from(document.querySelectorAll('hlm-calendar select'), (select) =>
+			Array.from(select.querySelectorAll('option'), (option) => option.textContent?.trim()),
+		);
+		expect(years).toContainEqual(['2023', '2024', '2025']);
 	});
 
 	it('takes its formats from the helm config, then the brain config', async () => {

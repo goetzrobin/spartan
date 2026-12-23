@@ -80,6 +80,21 @@ const errors = [
 		limit: true,
 		message: `The calendar of a date picker has its own excludeDisabled. ${why}Fix: set \`excludeDisabled\` on the date picker, not on its calendar.`,
 	},
+	{
+		name: 'startMonth',
+		limit: june(1),
+		message: `The calendar of a date picker has its own startMonth. ${why}Fix: set \`startMonth\` on the date picker, not on its calendar.`,
+	},
+	{
+		name: 'endMonth',
+		limit: june(1),
+		message: `The calendar of a date picker has its own endMonth. ${why}Fix: set \`endMonth\` on the date picker, not on its calendar.`,
+	},
+	{
+		name: 'dateHidden',
+		limit: june(9),
+		message: `The calendar of a date picker has its own dateHidden. ${why}Fix: set \`dateHidden\` on the date picker, not on its calendar.`,
+	},
 ];
 
 describe('a limit on the calendar inside a date picker', () => {
@@ -156,5 +171,37 @@ describe('a limit on the date picker', () => {
 		await typed(editFormat(june(day)));
 		await vi.waitFor(() => expect(field()).toHaveAttribute('data-rejected'));
 		expect(changed).not.toHaveBeenCalled();
+	});
+});
+
+describe('the months and hidden days of a date picker', () => {
+	it.each([
+		['startMonth', june(1), at(2024, 5, 31), at(2024, 6, 1)],
+		['endMonth', june(1), at(2024, 7, 1), at(2024, 6, 30)],
+		['dateHidden', june(15), june(15), june(16)],
+	])('hold for the calendar and for a typed date: %s', async (name, limit, refused, taken) => {
+		const { changed } = await picker(`[${name}]="limit"`, '', limit);
+		await userEvent.click(screen.getByTestId('trigger'));
+		expect(await screen.findByRole('button', { name: june(12).toDateString() })).toBeEnabled();
+		for (const button of screen.queryAllByRole('button', { name: refused.toDateString() }))
+			expect(button).toBeDisabled();
+		await userEvent.keyboard('{Escape}');
+		await typed(editFormat(refused));
+		await vi.waitFor(() => expect(field()).toHaveAttribute('data-rejected'));
+		expect(changed).not.toHaveBeenCalled();
+		await typed(editFormat(taken));
+		await vi.waitFor(() => expect(changed).toHaveBeenCalledExactlyOnceWith(taken));
+	});
+
+	it.each([
+		['startMonth', '{PageUp}'],
+		['endMonth', '{PageDown}'],
+	])('keep the calendar in the allowed months: %s', async (name, key) => {
+		await picker(`[${name}]="limit"`, '', june(1));
+		await userEvent.click(screen.getByTestId('trigger'));
+		await vi.waitFor(() => expect(document.activeElement).toHaveAttribute('data-brn-calendar-day'));
+		await userEvent.keyboard(key);
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		expect(document.activeElement?.getAttribute('aria-label')).toMatch(/ Jun \d\d 2024$/);
 	});
 });

@@ -30,7 +30,7 @@ import {
 	brnCalendarOptionalNumber,
 	injectBrnCalendarSettings,
 } from './brn-calendar-config';
-import { brnCalendarContextOf } from './brn-calendar-context';
+import { brnCalendarContextOf, brnCalendarLimitsOf } from './brn-calendar-context';
 import {
 	brnCalendarControlOptions,
 	type BrnCalendarDateDisabled,
@@ -233,6 +233,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly form = this._control.form;
 	public readonly rootId = computed(() => this._control.id() ?? this._generatedId);
 	public readonly dates = this._zones.dates;
+	public readonly limits = computed(() => brnCalendarLimitsOf(this, this._owner));
 	public readonly context = computed<BrnCalendarContext<D>>(() =>
 		brnCalendarContextOf(this.dates(), this.today() ?? this._now, this._control.required(), this, this._owner),
 	);
