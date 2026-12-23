@@ -1377,3 +1377,88 @@ By reading only; nothing was run.
 6. Coordination outside a model: finding 1.
 7. Ratchet: no `tools/` change in the commit; ratchet not run, as instructed.
 ```
+
+## The list keys of 1.x, at `e862f1284`
+
+Fixed: 1 to 6. Left as they are: 7 and 8, which follow 1.x and Base UI.
+
+```text
+**Verdict: changes needed**
+explicit-state: pass (no hidden state, no blocker under the skill)
+
+The behaviour is right. What needs fixing is one stale snapshot that will fail CI, three migration rows that are now false, and some tests that cannot fail for what they claim. I ran no test, build or lint; everything below is from reading unless marked "suspected".
+
+## Findings
+
+**1. Blocker (CI): the API snapshot was not updated.**
+- Where: `libs/tools/src/executors/docs/generate-ui-docs/__snapshots__/executor.spec.ts.snap:2095` (`BrnAutocomplete`) and `:2484` (`HlmAutocomplete`).
+- Both blocks go from `loopFocus` straight to `openOnInputClick`, without `skipDisabledItems` or `jumpKeys`.
+- Scenario: the `test` target in `libs/tools/project.json` depends on `generate-ui-docs`. Fresh metadata will contain the two inputs, so `produces stable output` fails. The combobox commit `9dd050c51` updated this same file (+20 lines). The `dist` metadata on disk is older than this commit, so a run that reuses it would pass wrongly.
+- Fix: regenerate the docs metadata, then update the snapshot. Expect two entries in each of the two blocks.
+
+**2. Should fix: three migration rows now contradict the two edited ones.**
+- Where: `libs/cli/src/generators/healthcheck/migrations/autocomplete-1x.json:201`, `:211`, `:221` (`sym-config-type`, `sym-provide-config`, `sym-inject-config`), and the same text in `migrating-to-2.data.ts:439`, `:449`, `:459`.
+- They still say "the 2.0 config holds only announceEqualValue". This commit makes that false.
+- Scenario: a reader is told in `home-end-page-keys` to set `jumpKeys` in `provideBrnAutocompleteConfig`, and in `sym-provide-config` that the config has no such key.
+- Fix: "the 2.0 config holds announceEqualValue, skipDisabledItems and jumpKeys", in both files.
+
+**3. Should fix: the `key-pressed/skip-disabled` column cannot detect that the option is ignored.**
+- Where: `libs/brain/autocomplete-next/src/lib/model/brn-autocomplete-table-columns.test.ts:98`.
+- I compared this column with plain `key-pressed` by script: all 38 cells are identical. The only disabled entry is the last one (`d`), and no start row puts ArrowDown next to it.
+- Scenario: hard-code `skipDisabled: false` in `brn-autocomplete-move.ts:47` and the whole table stays green. Only the browser spec notices.
+- Fix: make the column `press('ArrowUp')` with `skipDisabledItems: true`. From no highlight it must give `b@1`, where `key-pressed/up` gives `d@2`.
+- `jump-end` does use skipping properly (`b@1`).
+- The combobox column uses the same event. I did not compare its cells.
+
+**4. Should fix: nothing tests `jumpKeys` with IME composition or modifier keys.**
+- Where: `brn-autocomplete-input.ts:225` (`press.composing ? null : ...`) and the guard one line above.
+- Scenario A: drop the composing check. Home during composition in an open list then moves the highlight, and no test fails.
+- Scenario B: move the jump above the modifier guard. Shift+Home then moves the highlight instead of selecting text, and no test fails.
+- The code is right in both cases today.
+- Fix: two columns, `press('Home', ['Shift'])` and `press('Home', [], true)`, each with `jumpKeys: true`.
+
+**5. Minor: three browser tests claim more than they check.** All in `brn-autocomplete-1x-keys.spec.ts`; the combobox spec has the same shape.
+- `:76` "moves the caret with Home and End": it never presses Home, never reads the caret, and the input is empty. It can fail on the highlight only. Fix: type text and assert `selectionStart`, or rename it.
+- `:108` "leaves Home and End to the caret while the popup is closed": it never presses End and never checks its setup. If the second Escape found the popup already closed, it would clear the text and `selectionStart` would be 0 anyway (suspected, not observed). Fix: before Home, assert the value is `abc`, the caret is at 2 and the list is closed.
+- `:94` "jumps to the nearest enabled item": `item 10` is disabled but never a target, because PageDown from `item 1` aims at `item 11`. Fix: disable `item 11` and expect `item 10`. The shared function has its own tests for this in `libs/brain/core/pure/src/list-highlight.spec.ts`.
+
+**6. Minor, owner's decision: helm differs from combobox.**
+- Where: `libs/helm/autocomplete-next/src/lib/hlm-autocomplete.token.ts:5`.
+- `HlmAutocompleteConfig` is only `Partial<BrnPopoverConfig>`, so `provideHlmAutocompleteConfig({ jumpKeys: true })` is a type error. `provideHlmComboboxConfig` accepts both keys.
+- The gap predates the commit (`announceEqualValue` is missing there too), but it weakens "same names and rules as combobox". The migration note names only the brain function, so it is accurate.
+- Fix: split the helm config as `hlm-combobox.token.ts` does, or record the difference.
+
+**7. Note: Home and End do nothing when the open list is empty.**
+- Where: `brn-autocomplete-move.ts:69-81`.
+- Scenario: `jumpKeys` on, the user types text that matches nothing, the popup stays open on its empty message. Home is prevented, there is nothing to highlight, and the caret stays put.
+- 1.x (the CDK key manager) and combobox-next do the same, so this is faithful. No change needed unless the owner wants the caret to move there.
+
+**8. Note, predates the commit: Home and End during composition.**
+- autocomplete-next moves the caret; combobox-next ignores the key. Base UI handles Home and End before its composition check, so autocomplete matches Base UI here.
+
+## Edge cases read and found right
+
+- **All options disabled:** with `skipDisabledItems`, arrows and jumps give no highlight. 1.x would leave an existing highlight in place; the difference is negligible.
+- **Fewer than ten options:** page keys clamp to the ends.
+- **Filtered lists:** movement uses the rendered entries only.
+- **Loop on and off:** skipping respects both. With loop on and `autoHighlight` off, an arrow past the end still clears the highlight first, as the `arrows-past-the-ends` row says.
+- **Opening and auto highlight:** both already start on an enabled option, with or without the new input.
+- **Read-only:** jumps work, as arrows do, and complete no text.
+- **Disabled, or any modifier key:** nothing happens.
+- **Closed and closing popup:** Home and End go to the caret, page keys do nothing.
+- **Inline lists:** they use the open path, so `jumpKeys` applies all the time.
+- **Grid layouts:** not supported by autocomplete-next.
+- **Compared with combobox-next:** input names, defaults, the `undefined` fallback to the config, page size and order of checks match. Finding 6 is the one difference in the options.
+- **Helm root:** exposes both inputs.
+- **The two edited migration rows:** correct, and identical in both files.
+
+## Explicit-state checklist
+
+1. Stored state outside the model: none found. Both options are read into the context for each event.
+2. Re-derived modes: none found.
+3. Untrue events: none found. No new event.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kind or event type, and every row has the six new columns. `jumpDistance` switches over a raw key string, not a kind or type; combobox uses a closed key union there.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The commit touches no baseline, allowlist or lint rule. I did not run the ratchet report.
+```
