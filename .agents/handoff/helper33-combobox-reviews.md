@@ -1,5 +1,7 @@
 # Reviews of combobox batch 3, unedited
 
+Machine paths in the review texts below were replaced on 23 December (repository-relative paths; "the reviewer's scratch folder"). Nothing else in them was edited.
+
 Each is the final report of a fresh agent that saw only the diff. The heading names the commit it read. What was
 done about each finding is in the commits that follow it on the branch.
 
@@ -8,7 +10,7 @@ done about each finding is in the commits that follow it on the branch.
 ```text
 explicit-state: changes needed
 
-Range: `git diff origin/claude/combobox-config...8f5e01a1`. All paths are under `/home/user/spartan/libs/brain/combobox-next/src/lib/`. I reproduced findings 1-3 and the model half of 5 by bundling the pure model with esbuild in the scratchpad and running event sequences through it. No vitest, Playwright, nx or ratchet was started, and the repo is untouched.
+Range: `git diff origin/claude/combobox-config...8f5e01a1`. All paths are under `libs/brain/combobox-next/src/lib/`. I reproduced findings 1-3 and the model half of 5 by bundling the pure model with esbuild in the scratchpad and running event sequences through it. No vitest, Playwright, nx or ratchet was started, and the repo is untouched.
 
 ## Findings
 
@@ -77,7 +79,7 @@ Range: `git diff origin/claude/combobox-config...8f5e01a1`. All paths are under 
 ```text
 explicit-state: changes needed
 
-Range: `origin/claude/combobox-config...a662271e`; HEAD is a662271e and the tree is clean. Paths are under `/home/user/spartan/libs/brain/combobox-next/src/lib/`. I found no blocker: 4 should fix, 3 notes.
+Range: `origin/claude/combobox-config...a662271e`; HEAD is a662271e and the tree is clean. Paths are under `libs/brain/combobox-next/src/lib/`. I found no blocker: 4 should fix, 3 notes.
 
 I did not run vitest, Playwright, nx or ratchet. I bundled the pure model with esbuild into the scratchpad and ran `nextBrnComboboxState` on event sequences. "Reproduced" means that model run, not a browser.
 
@@ -167,7 +169,7 @@ I did not run vitest, Playwright, nx or ratchet. I bundled the pure model with e
 ```text
 explicit-state: changes needed
 
-Scope: `git diff 20d0ec71...d2703c7cb`. HEAD is d2703c7cb and the tree was clean when I started; I changed nothing in the repo. I bundled the pure model with esbuild and ran event sequences through it (`/tmp/claude-0/s/227023184015/scratchpad/xreview/a.ts`). "Model run" below means I saw the result there. "By reading" means I only read the code. Paths are relative to `/home/user/spartan/libs/brain/combobox-next/src/lib/`.
+Scope: `git diff 20d0ec71...d2703c7cb`. HEAD is d2703c7cb and the tree was clean when I started; I changed nothing in the repo. I bundled the pure model with esbuild and ran event sequences through it (`the reviewer's scratch folder (not kept)/xreview/a.ts`). "Model run" below means I saw the result there. "By reading" means I only read the code. Paths are relative to `libs/brain/combobox-next/src/lib/`.
 
 ## Findings
 
@@ -244,7 +246,7 @@ Scope: `git diff 20d0ec71...d2703c7cb`. HEAD is d2703c7cb and the tree was clean
 ```text
 explicit-state: changes needed
 
-Reviewed `git diff 20d0ec71...96edb37d7`. I bundled the pure model of both commits with esbuild and ran event sequences through each. No tests, nx or ratchet were run and nothing in the repository was changed. Paths are relative to `/home/user/spartan/libs/brain/combobox-next/src/lib/`. I found no blocker.
+Reviewed `git diff 20d0ec71...96edb37d7`. I bundled the pure model of both commits with esbuild and ran event sequences through each. No tests, nx or ratchet were run and nothing in the repository was changed. Paths are relative to `libs/brain/combobox-next/src/lib/`. I found no blocker.
 
 ## Findings
 
@@ -318,7 +320,7 @@ Reviewed `git diff 20d0ec71...96edb37d7`. I bundled the pure model of both commi
 - `data-list-empty` against Base UI, especially a closed list with unknown items. `useListEmpty` is not in the supplied sources.
 - Whether `data-list-empty` appears briefly on the first open when `[items]` is not given. The model reports empty between `popup-opened` and the first `item-added`.
 
-The bundles and scripts are in `/tmp/claude-0/s/227023184015/scratchpad/esr-96edb`; run `run.mjs` and `run2.mjs` there with node.
+The bundles and scripts are in `the reviewer's scratch folder (not kept)/esr-96edb`; run `run.mjs` and `run2.mjs` there with node.
 ```
 
 ## Review of `a6a0ada64`
@@ -326,7 +328,7 @@ The bundles and scripts are in `/tmp/claude-0/s/227023184015/scratchpad/esr-96ed
 ```text
 explicit-state: changes needed
 
-Reviewed `git diff 96edb37d7..HEAD -- libs/brain/combobox-next` (HEAD a6a0ada64). I bundled the pure model at both commits with esbuild and ran the same event sequences through each. I ran no browser, vitest, nx, lint, typecheck or ratchet. Paths are relative to `/home/user/spartan/libs/brain/combobox-next/src/lib/`.
+Reviewed `git diff 96edb37d7..HEAD -- libs/brain/combobox-next` (HEAD a6a0ada64). I bundled the pure model at both commits with esbuild and ran the same event sequences through each. I ran no browser, vitest, nx, lint, typecheck or ratchet. Paths are relative to `libs/brain/combobox-next/src/lib/`.
 
 ## Findings
 
@@ -393,7 +395,7 @@ Reviewed `git diff 96edb37d7..HEAD -- libs/brain/combobox-next` (HEAD a6a0ada64)
 - **Effect:** the field really means "text to protect" there. I found no user-visible failure in the sequence I ran.
 
 ### 8. NOTE: the recorded difference has no reason
-- **Where:** `/home/user/spartan/libs/brain/combobox/parity/combobox-traces.md:1214` (cbx-446).
+- **Where:** `libs/brain/combobox/parity/combobox-traces.md:1214` (cbx-446).
 - **Problem:** it says Base UI asks to clear and we do not, but not why. AGENTS.md says Base UI wins and differences must be justified. From the source, the description of Base UI looks correct.
 
 ## Checklist
@@ -415,7 +417,7 @@ Reviewed `git diff 96edb37d7..HEAD -- libs/brain/combobox-next` (HEAD a6a0ada64)
 - What Base UI highlights after a refused clear (finding 3).
 - The exact settle timing behind "probably not reachable" in finding 4.
 
-I changed nothing in the repository. My scripts are in `/tmp/claude-0/s/227023184015/scratchpad/reviewer-a6a0` (`s.mjs` and `s2.mjs`, run against `old.mjs` and `new.mjs`).
+I changed nothing in the repository. My scripts are in `the reviewer's scratch folder (not kept)/reviewer-a6a0` (`s.mjs` and `s2.mjs`, run against `old.mjs` and `new.mjs`).
 ```
 
 ## Review of `c912e1b64`
@@ -425,9 +427,9 @@ explicit-state: changes needed
 
 No blockers: no state outside a model, no untrue event, no intercepted output, no raised baseline. There are five should-fix findings and three notes.
 
-I bundled the model at a6a0ada64 ("old") and at HEAD ("new") with esbuild and ran the same event sequences through both. Findings 1, 2 and 3 are those runs. The bundles and `run.ts` are in /tmp/claude-0/s/227023184015/scratchpad/small-review. The repository is unchanged. I did not run vitest, Playwright, nx or ratchet.
+I bundled the model at a6a0ada64 ("old") and at HEAD ("new") with esbuild and ran the same event sequences through both. Findings 1, 2 and 3 are those runs. The bundles and `run.ts` are in the reviewer's scratch folder (not kept)/small-review. The repository is unchanged. I did not run vitest, Playwright, nx or ratchet.
 
-Paths below are relative to /home/user/spartan/libs/brain/combobox-next/src/lib unless they start with `libs/`.
+Paths below are relative to libs/brain/combobox-next/src/lib unless they start with `libs/`.
 
 ## Findings
 
@@ -520,7 +522,7 @@ Paths below are relative to /home/user/spartan/libs/brain/combobox-next/src/lib 
 ```text
 explicit-state: changes needed
 
-Reviewed `092b6fdf9`. No repo files changed; no vitest, Playwright, nx or ratchet run. I ran event sequences through the esbuild-bundled model at this commit and at its parent. The scripts are in `/tmp/claude-0/s/227023184015/scratchpad/rev092`. Model paths below are relative to `/home/user/spartan/libs/brain/combobox-next/src/lib/model/`.
+Reviewed `092b6fdf9`. No repo files changed; no vitest, Playwright, nx or ratchet run. I ran event sequences through the esbuild-bundled model at this commit and at its parent. The scripts are in `the reviewer's scratch folder (not kept)/rev092`. Model paths below are relative to `libs/brain/combobox-next/src/lib/model/`.
 
 ## Findings
 
@@ -567,7 +569,7 @@ Base UI clears here, because the reason is not `input-change` and the text equal
 
 - **Reachable:** yes, with a controlled `[open]` and a button outside the combobox. Its press sends no combobox event.
 - **By reading only:** a click without mousedown or focus (`element.click()`, some assistive technology) has the same problem. `BrnComboboxTrigger.onClick` sends `trigger-press` to the popover before `trigger-pressed` to the store.
-- The behaviour itself predates this commit. However, the commit message says "any other one clears what the close left", and the commit deletes the recorded difference under `cbx-297` (`/home/user/spartan/libs/brain/combobox/parity/combobox-traces.md`, old line 843). Both are wrong for this path. The reason on `popup-opened` fixes it; otherwise restore a narrowed difference.
+- The behaviour itself predates this commit. However, the commit message says "any other one clears what the close left", and the commit deletes the recorded difference under `cbx-297` (`libs/brain/combobox/parity/combobox-traces.md`, old line 843). Both are wrong for this path. The reason on `popup-opened` fixes it; otherwise restore a narrowed difference.
 - The replacement tests always insert a `trigger-approached` event before the reopen (`brn-combobox-reopening.spec.ts:127-132, 206-222`), so they miss this case.
 
 ### 3. `brn-combobox-model.ts:149-150`: `asked` and `opening` are two fields for one fact. Item 2. Note.
@@ -621,7 +623,7 @@ Verdict "explicit-state: changes needed". I do NOT open the pull request yet: fi
 ```text
 explicit-state: changes needed
 
-Commits reviewed: 2de1d7235, 3a5bd95b0 (anchor), c3733656e (migration). No blockers: 3 "should fix", 4 notes. I ran the pure models through esbuild. I started no browser, vitest, nx or ratchet, and the repo is unchanged. Paths are under `/home/user/spartan`; `model/` means `libs/brain/combobox-next/src/lib/model/`.
+Commits reviewed: 2de1d7235, 3a5bd95b0 (anchor), c3733656e (migration). No blockers: 3 "should fix", 4 notes. I ran the pure models through esbuild. I started no browser, vitest, nx or ratchet, and the repo is unchanged. Paths are under `the repository root`; `model/` means `libs/brain/combobox-next/src/lib/model/`.
 
 ## Findings
 
@@ -717,7 +719,7 @@ explicit-state: changes needed
 
 Commit reviewed: `60c2aef7e`. There are no blockers: 2 "should fix" and 4 notes. The main change, `asked` replaced by `text: released`, is right and matches Base UI for an open the parent does not follow.
 
-I bundled the pure model before and after the commit with esbuild and ran event sequences through both. I also ran one small Angular/jsdom script for directive creation order. I did not run vitest, Playwright, nx or ratchet, and the repo is unchanged. Paths are under `/home/user/spartan/libs/brain/combobox-next/src/lib/` unless noted.
+I bundled the pure model before and after the commit with esbuild and ran event sequences through both. I also ran one small Angular/jsdom script for directive creation order. I did not run vitest, Playwright, nx or ratchet, and the repo is unchanged. Paths are under `libs/brain/combobox-next/src/lib/` unless noted.
 
 ## Findings
 
@@ -801,7 +803,7 @@ explicit-state: changes needed
 
 No blockers: 2 "should fix", 5 notes. The main fix in `9ae26829b` (a released closing list filters by the live text) matches Base UI for an open the parent ignores. `1e97937ee` and the merge resolution have no findings. `1b2691607` has one note.
 
-I bundled the pure model from before and after `9ae26829b` with esbuild and ran event sequences through both. I changed nothing in the repo (`git status` is clean). Paths are under `/home/user/spartan/libs/brain/combobox-next/src/lib/` unless noted.
+I bundled the pure model from before and after `9ae26829b` with esbuild and ran event sequences through both. I changed nothing in the repo (`git status` is clean). Paths are under `libs/brain/combobox-next/src/lib/` unless noted.
 
 ## Findings
 
@@ -880,7 +882,7 @@ I bundled the pure model from before and after `9ae26829b` with esbuild and ran 
 - In the merge I looked only at the hand-made resolution, not at how main's popover or select changes affect the combobox.
 - I did not test page order for triggers or chips in a custom portal container, or in projected content that is not attached to the page.
 
-The scripts are in `/tmp/claude-0/s/227023184015/scratchpad/review4` (`run.ts` is the sequence file).
+The scripts are in `the reviewer's scratch folder (not kept)/review4` (`run.ts` is the sequence file).
 ```
 
 ## Review of `dedb6338f`
@@ -892,7 +894,7 @@ explicit-state: changes needed
 
 **Which commit I reviewed.** No commit in any ref or in the reflog has the subject "fix(combobox): take the left text back when the open that typing asked for is canceled". The described change is in HEAD, `dedb6338f` on `claude/helper33-combobox`, whose subject is "docs: update the combobox handoff notes after round 7". I reviewed that commit (42 files, +929/-699). See finding 3.
 
-I bundled the pure model of HEAD and HEAD~1 with esbuild and ran the same event sequences through both. Paths are under `/home/user/spartan/libs/brain/combobox-next/src/lib/` unless noted.
+I bundled the pure model of HEAD and HEAD~1 with esbuild and ran the same event sequences through both. Paths are under `libs/brain/combobox-next/src/lib/` unless noted.
 
 The main case works. "an" typed, popup closing, "ch" typed, open canceled: the list goes back to `[b]`, and a later reopen clears an unchanged left text. That matches the Base UI source.
 
@@ -927,7 +929,7 @@ The main case works. "an" typed, popup closing, "ch" typed, open canceled: the l
 - **Reachable by users:** no.
 - **Form:** split it into the `fix(combobox)` commit and a docs commit.
 
-**4. `/home/user/spartan/libs/brain/combobox/parity/combobox-traces.md:843` (removed line): the cbx-297 difference was deleted, but differences remain. Should fix together with 1 and 2.**
+**4. `libs/brain/combobox/parity/combobox-traces.md:843` (removed line): the cbx-297 difference was deleted, but differences remain. Should fix together with 1 and 2.**
 - The deletion holds only for a `left` text whose first typing request is the one canceled. Findings 1 and 2 are still differences from Base UI, and are now unrecorded.
 - **Form:** fix 1 and 2, or record them.
 
@@ -966,7 +968,7 @@ The main case works. "an" typed, popup closing, "ch" typed, open canceled: the l
 - I read the large table diffs only in part, so I did not check every changed cell.
 - `open-refused` while the combobox is `open` drops an `awaiting-items` wait (run in the model). I found no way for the directives to cause it, but did not rule out a listener that opens the popup and cancels in the same callback.
 
-I changed nothing in the repository. The scripts are in `/tmp/claude-0/s/227023184015/scratchpad/review-refused` (`/tmp/claude-0/s/227023184015/scratchpad/review-refused/run.ts` is the sequence file).
+I changed nothing in the repository. The scripts are in `the reviewer's scratch folder (not kept)/review-refused` (`the reviewer's scratch folder (not kept)/review-refused/run.ts` is the sequence file).
 ```
 
 ## Review of `61f90dc56` and `dbdee091b`
@@ -982,7 +984,7 @@ I read both diffs and the files they touch. I bundled the pure model at HEAD and
 
 With the input in the popup, the only mismatches come from finding 2. With the input beside the trigger, finding 1 also shows up.
 
-Paths are under `/home/user/spartan/libs/brain/combobox-next/src/lib/`.
+Paths are under `libs/brain/combobox-next/src/lib/`.
 
 ## Findings
 
@@ -1062,7 +1064,7 @@ Paths are under `/home/user/spartan/libs/brain/combobox-next/src/lib/`.
 - I read the large table diffs only in part.
 - Composition (IME) had only a spot check. After an untouched close, a composition whose open is granted but not followed keeps the frozen query, whereas Base UI's source follows the live text. That is a possible small difference I did not pursue.
 
-I changed nothing in the repository. The scripts are in `/tmp/claude-0/s/227023184015/scratchpad/review-asking`: `/tmp/claude-0/s/227023184015/scratchpad/review-asking/sim.ts` is the oracle comparison and `/tmp/claude-0/s/227023184015/scratchpad/review-asking/one.ts` holds the sequences for findings 1 and 2.
+I changed nothing in the repository. The scripts are in `the reviewer's scratch folder (not kept)/review-asking`: `the reviewer's scratch folder (not kept)/review-asking/sim.ts` is the oracle comparison and `the reviewer's scratch folder (not kept)/review-asking/one.ts` holds the sequences for findings 1 and 2.
 ````
 
 # Review of the merges 87250c538 and a91eae18e (fresh agent, unedited)
