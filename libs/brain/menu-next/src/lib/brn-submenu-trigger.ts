@@ -1,6 +1,7 @@
 import {
 	Directive,
 	ElementRef,
+	HostAttributeToken,
 	Injector,
 	type OnChanges,
 	type OnDestroy,
@@ -39,7 +40,7 @@ import {
 } from './brn-menu-item-kind';
 import { BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
 import { brnMenuHoverTiming } from './model/brn-menu-model';
-import { brnMenuCloses, brnMenuKeyAction, brnMenuVirtualPress } from './model/brn-menu-navigation';
+import { brnMenuClosesFrom, brnMenuKeyAction, brnMenuVirtualPress } from './model/brn-menu-navigation';
 
 function parentMenu(): BrnMenuStore {
 	const parent = inject(BRN_MENU_PARENT);
@@ -83,7 +84,7 @@ function submenuTriggerKind(): BrnMenuItemKind {
 	],
 	host: {
 		'[id]': 'triggerId()',
-		'[attr.aria-haspopup]': '_popupRole',
+		'[attr.aria-haspopup]': '_hasPopup',
 		'[attr.aria-expanded]': '_open()',
 		'[attr.aria-controls]': '_open() ? _submenu.controlledId() : null',
 		'[attr.data-popup-open]': '_open() ? "" : null',
@@ -121,7 +122,9 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	public readonly triggerId = computed(() => this._cell.id() ?? this._requestedId());
 	protected readonly _open = computed(() => this._popover.isOpen());
-	protected readonly _popupRole = this._submenu.filter === null ? 'menu' : 'dialog';
+	protected readonly _hasPopup =
+		inject(new HostAttributeToken('aria-haspopup'), { optional: true }) ??
+		(this._submenu.filter === null ? 'menu' : 'dialog');
 
 	constructor() {
 		this._element.addEventListener(
@@ -240,7 +243,11 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		const parent = this._parent;
 		const orientation = parent.orientation();
 		const rtl = parent.direction() === 'rtl';
-		if (this._open() && this._submenu.filter !== null && brnMenuCloses(event.key, orientation, rtl)) {
+		if (
+			this._open() &&
+			this._submenu.filter !== null &&
+			brnMenuClosesFrom(event.key, this._submenu.orientation(), orientation, rtl)
+		) {
 			event.preventDefault();
 			this._popover.send({ type: 'close-press', reason: 'list-navigation' }, event);
 			return;

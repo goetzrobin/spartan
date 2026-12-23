@@ -107,7 +107,7 @@ function moved<Item, Input>(
 		entries.map((entry) => brnMenuReachable(entry.focusability, via)),
 		indexOf(entries, brnMenuFocusHighlighted(state.focus)),
 		move,
-		context.loopFocus,
+		context.loopFocus && !(state.focus.kind === 'virtual' && context.autoHighlight === false),
 	);
 	return stepOf(state, [], focusAt(entries, index));
 }

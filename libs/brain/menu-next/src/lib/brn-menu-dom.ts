@@ -48,6 +48,13 @@ export function brnMenuItemHolding<Item extends BrnMenuEntrySource>(
 	return items.find((item) => item.element.contains(node)) ?? null;
 }
 
+/** Whether the focus is, or was, in a popup. Outside a shadow root only its host shows where the focus is. */
+export function brnMenuPopupHolds(popup: HTMLElement | null, focus: EventTarget | null): boolean {
+	if (popup === null || !(focus instanceof Node)) return false;
+	const root = popup.getRootNode();
+	return popup.contains(focus) || (root instanceof ShadowRoot && root.host === focus);
+}
+
 /** The direction where the menu belongs: at its trigger, its anchor, the menu it is in, or its host. */
 export function brnMenuMountedDirection(
 	parts: BrnPopover['parts'],

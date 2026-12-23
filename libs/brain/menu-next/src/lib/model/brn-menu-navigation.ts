@@ -123,10 +123,27 @@ export function brnMenuKeyAction(
 	if (key === move.next) return 'next';
 	if (key === move.previous) return 'previous';
 	if (onSubmenuTrigger && key === submenuKeys(context.orientation, context.rtl).open) return 'open-submenu';
-	if (context.parentOrientation !== null && key === submenuKeys(context.parentOrientation, context.rtl).close) {
+	if (context.parentOrientation !== null && brnMenuCloses(key, context.orientation, context.rtl)) {
 		return 'close-submenu';
 	}
 	return null;
+}
+
+/** Where the key that closed a submenu takes the menu it is in, when it is a key along the list there. */
+export function brnMenuMoveAfterClose(key: string, parent: BrnMenuOrientation, rtl: boolean): BrnMenuMove | null {
+	const move = moveKeys(parent, rtl);
+	if (key === move.next) return 'next';
+	return key === move.previous ? 'previous' : null;
+}
+
+/** Whether a key on the trigger of an open submenu closes it: a key along the list goes to the menu instead. */
+export function brnMenuClosesFrom(
+	key: string,
+	submenu: BrnMenuOrientation,
+	parent: BrnMenuOrientation,
+	rtl: boolean,
+): boolean {
+	return brnMenuCloses(key, submenu, rtl) && brnMenuMoveAfterClose(key, parent, rtl) === null;
 }
 
 export function brnMenuTriggerOpenEdge(key: string, context: BrnMenuTriggerKeyContext): BrnMenuEdge | null {

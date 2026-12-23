@@ -1,6 +1,7 @@
 import {
 	Directive,
 	ElementRef,
+	HostAttributeToken,
 	type OnChanges,
 	type OnDestroy,
 	type OnInit,
@@ -86,7 +87,10 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		return handle === undefined ? this._parent : handle.store();
 	});
 	private readonly _popover = computed(() => this._menu()?.popover ?? null);
-	protected readonly _hasPopup = computed(() => ((this._menu()?.filter ?? null) === null ? 'menu' : 'dialog'));
+	private readonly _ownHasPopup = inject(new HostAttributeToken('aria-haspopup'), { optional: true });
+	protected readonly _hasPopup = computed(
+		() => this._ownHasPopup ?? ((this._menu()?.filter ?? null) === null ? 'menu' : 'dialog'),
+	);
 	protected readonly _controls = computed(() => this._menu()?.controlledId() ?? null);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-trigger');

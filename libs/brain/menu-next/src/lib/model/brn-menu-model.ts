@@ -83,6 +83,7 @@ export type BrnMenuLive<Item, Input = never> = Exclude<BrnMenuState<Item, Input>
 
 export type BrnMenuBrowsing<Item, Input = never> = Extract<BrnMenuState<Item, Input>, { readonly kind: 'browsing' }>;
 
+/** Why the focus went into a submenu, or left it: `keyboard` when an arrow key or Escape moved it. */
 export type BrnMenuSubmenuReason = Exclude<BrnHighlightReason, 'pointer'>;
 
 export type BrnMenuOpenedBy = 'keyboard' | 'pointer' | 'program';
@@ -133,9 +134,7 @@ export type BrnMenuEvent<Item, Input = never> =
 	| { readonly type: 'popup-pointer-moved'; readonly point: BrnPoint; readonly rows: readonly BrnBox[] }
 	| { readonly type: 'popup-pointer-left' }
 	| { readonly type: 'submenu-pointer-entered'; readonly item: Item | null }
-	/** A key took the focus into the submenu of an item, or the focus moved into a plain submenu. */
 	| { readonly type: 'submenu-entered'; readonly item: Item; readonly reason: BrnMenuSubmenuReason }
-	/** The submenu of an item let the focus go, back to the item or with the popup; `keyboard` when a key closed it. */
 	| { readonly type: 'submenu-left'; readonly item: Item; readonly reason: BrnMenuSubmenuReason }
 	| { readonly type: 'popup-unmounted' }
 	| { readonly type: 'rest-elapsed'; readonly item: Item | null }

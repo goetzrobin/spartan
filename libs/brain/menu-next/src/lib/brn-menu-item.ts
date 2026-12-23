@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { brnBooleanOrTrue, brnOptionalBoolean, brnPointerTypeOf } from '@spartan-ng/brain/core';
 import { BrnPopoverIds } from '@spartan-ng/brain/popover-next';
+import { brnMenuPopupHolds } from './brn-menu-dom';
 import { brnMenuFilterEntryOf } from './brn-menu-filter-items';
 import { BrnMenuGroup } from './brn-menu-group';
 import { brnMenuControlIn, brnMenuSpokenText } from './brn-menu-item-dom';
@@ -166,8 +167,7 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 	protected onFocusIn(event: FocusEvent): void {
 		this.menu.send({ type: 'item-focused', item: this.ref }, event);
 		const popover = this._kind.submenu?.popover;
-		const from = event.relatedTarget;
-		if (popover === undefined || !(from instanceof Node) || popover.parts.content()?.contains(from) !== true) return;
+		if (popover === undefined || !brnMenuPopupHolds(popover.parts.content(), event.relatedTarget)) return;
 		this.menu.send({ type: 'submenu-left', item: this.ref, reason: brnMenuReturnReason(popover.api.reason()) }, event);
 	}
 
