@@ -1,12 +1,22 @@
 import { closeTagStart } from './overlay-migration';
 import { scanTemplateTags, type TemplateAttribute, type TemplateTag } from './template-tags';
 
-/**
- * The text with the same offsets, without its HTML comments, and with a quote that a string of TypeScript escapes
- * (`"<brn-radio value=\"a\">"`) read as a quote.
- */
-const readable = (text: string): string =>
-	text.replace(/<!--[\s\S]*?-->/g, (comment) => ' '.repeat(comment.length)).replace(/\\(["'])/g, ' $1');
+/** The text with the same offsets, without its HTML comments. A `'<!--'` is a string of TypeScript and not a comment. */
+function withoutComments(text: string): string {
+	let result = '';
+	let offset = 0;
+	for (const { index } of text.matchAll(/<!--(?!['"`])/g)) {
+		if (index < offset) continue;
+		const close = text.indexOf('-->', index);
+		if (close === -1) break;
+		result += text.slice(offset, index) + ' '.repeat(close + 3 - index);
+		offset = close + 3;
+	}
+	return result + text.slice(offset);
+}
+
+/** The text to scan, where a quote that a string of TypeScript escapes (`"<brn-radio value=\"a\">"`) is a quote. */
+const readable = (text: string): string => withoutComments(text).replace(/\\(["'])/g, ' $1');
 
 const helmAttribute = (tag: TemplateTag, attribute: string): TemplateAttribute | undefined =>
 	tag.attributes.find(({ name, kind, value }) => name === attribute && kind === 'plain' && value === null);

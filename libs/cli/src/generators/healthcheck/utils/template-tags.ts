@@ -36,8 +36,9 @@ export const VOID_ELEMENTS = new Set([
 	'wbr',
 ]);
 
-// The brackets of a binding hold any character but a quote, < or >, as in `[class.w-1/2]`.
-const NAME = String.raw`(?:\[[^\]\s"'<>]*\]|\[(?![^\]\s"'<>]*\])|[^\s"'<>/=\[])+`;
+// The brackets of a binding hold any character but a quote, < or >, as in `[class.w-1/2]`. The limit keeps
+// a long run of [ from being read again at each of them.
+const NAME = String.raw`(?:\[[^\]\s"'<>]{0,200}\]|\[(?![^\]\s"'<>]{0,200}\])|[^\s"'<>/=\[])+`;
 // A value without quotes ends where it ends for Angular: at white space, a quote or one of < > / =.
 const VALUE = String.raw`"[^"]*"|'[^']*'|[^\s"'<>/=]+`;
 const TAG = new RegExp(String.raw`<([A-Za-z][\w-]*)((?:\s+${NAME}(?:\s*=\s*(?:${VALUE}))?)*)\s*\/?>`, 'g');

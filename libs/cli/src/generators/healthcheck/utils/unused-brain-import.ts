@@ -43,9 +43,10 @@ export function removeUnusedBrainImport(
 	});
 }
 
-/** The code without the import, or the same code when something other than an `imports` array has the name. */
+/** The code without the import, or the same code when something else may use the name. */
 function withoutImport(content: string, name: string, entry: RegExp): string {
 	const source = ts.createSourceFile('file.ts', content, ts.ScriptTarget.Latest, true);
+	if (hasTemplateFromElsewhere(source)) return content;
 	for (const statement of source.statements) {
 		if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
 		const bindings = statement.importClause?.namedBindings;
@@ -57,8 +58,8 @@ function withoutImport(content: string, name: string, entry: RegExp): string {
 		if (listed === null) return content;
 		const isOnly = bindings.elements.length === 1 && !statement.importClause?.name;
 		const cuts = [
-			isOnly ? { start: statement.getStart(), end: statement.end } : cutOf(specifier, bindings.elements),
-			...listed.map((element) => cutOf(element, element.parent.elements)),
+			isOnly ? { start: statement.getStart(), end: statement.end } : cutOf(content, specifier, bindings.elements),
+			...listed.map((element) => cutOf(content, element, element.parent.elements)),
 		];
 		let result = '';
 		let offset = 0;
@@ -93,10 +94,28 @@ function listedInImports(source: ts.SourceFile, imported: ts.Identifier): Listed
 	return isUsedElsewhere ? null : listed;
 }
 
-/** An element of a list with the comma that separates it from the next one, or from the one before. */
-function cutOf(element: ts.Node, list: ts.NodeArray<ts.Node>): { start: number; end: number } {
+/** An element of a list with the comma that separates it from the next one, or from the one before. Comments stay. */
+function cutOf(text: string, element: ts.Node, list: ts.NodeArray<ts.Node>): { start: number; end: number } {
+	const start = element.getStart();
 	const index = list.indexOf(element);
 	const next = list[index + 1];
-	if (next) return { start: element.getStart(), end: next.getStart() };
-	return { start: list[index - 1]?.end ?? element.getStart(), end: element.end };
+	if (next) return { start, end: next.pos + (/^\s*/.exec(text.slice(next.pos))?.[0].length ?? 0) };
+	const isAfterComment = text.slice(element.pos, start).trim() !== '';
+	// with no element before it, or one whose comma stays, a trailing comma goes too: it would leave a hole
+	if (index === 0 || isAfterComment) return { start, end: list.end };
+	return { start: list[index - 1].end, end: element.end };
+}
+
+/** Whether a component takes its template from code that is not in the file, so that nothing tells what it uses. */
+function hasTemplateFromElsewhere(source: ts.SourceFile): boolean {
+	const declared = new Set<string>();
+	const used = new Set<string>();
+	const visit = (node: ts.Node, isInTemplate: boolean): void => {
+		if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) declared.add(node.name.text);
+		if (isInTemplate && ts.isIdentifier(node)) used.add(node.text);
+		const isTemplate = ts.isPropertyAssignment(node) && node.name.getText() === 'template';
+		ts.forEachChild(node, (child) => visit(child, isInTemplate || (isTemplate && child === node.initializer)));
+	};
+	visit(source, false);
+	return [...used].some((name) => !declared.has(name));
 }
