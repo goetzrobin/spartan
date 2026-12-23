@@ -821,6 +821,16 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'Set yearsAfter: 10 in provideHlmCalendarConfig or provideBrnCalendarConfig (or yearsAfter on the year select) to keep the 1.x list. Years outside min and max stay in the list, disabled.',
 			},
 			{
+				id: 'calendar-multiple-starts-with-list',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'date() of an untouched calendar of several dates is undefined',
+				to: 'value() is []',
+				by: 'agent',
+				note: 'A [value] and a value that a form or ngModel writes stay as they are, null included.',
+				step: 'Where code asks whether no date is picked, test for an empty list as well as null.',
+			},
+			{
 				id: 'calendar-adapter-months-in-year',
 				kind: 'method',
 				lib: 'brain',
