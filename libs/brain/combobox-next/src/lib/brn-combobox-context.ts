@@ -1,4 +1,7 @@
+import type { BrnPressInput } from '@spartan-ng/brain/core';
+import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import type { BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
+import type { BrnPopoverOpenedBy } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel, brnSelectStringValue } from '@spartan-ng/brain/select-next';
 import { brnComboboxMatch, brnComboboxTextEquals } from './brn-combobox-matching';
 import { type BrnComboboxOptions, brnComboboxEqualityOf } from './brn-combobox-options';
@@ -38,4 +41,9 @@ export function brnComboboxContextOf(
 		itemToStringValue: (value) => brnSelectStringValue(value, options.itemToStringValue()),
 		collection: options.items() === null ? null : collection,
 	};
+}
+
+export function brnComboboxModalityOf(by: BrnPopoverOpenedBy, input: BrnPressInput | null): BrnFilterModality {
+	if (by === 'hover') return 'pointer';
+	return input === 'keyboard' || input === null ? 'keyboard' : 'pointer';
 }

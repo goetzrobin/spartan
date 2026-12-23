@@ -1663,7 +1663,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 2. `cbx-589` **should receive name prop from Field.Root** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-field-form.spec.ts`: "should receive name prop from Field.Root [cbx-589]".
    Proof: fails when the root's hidden input drops its `name` binding.
-3. `cbx-590` **Field.Label links to Combobox.Trigger when input is inside popup and trigger has an explicit id** (browser; gap)
+3. `cbx-590` **Field.Label links to Combobox.Trigger when input is inside popup and trigger has an explicit id** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-popup-field.spec.ts`: "Field.Label links to Combobox.Trigger when input is inside popup and trigger has an explicit id [cbx-590]".
+   Proof: fails when the trigger does not bind `aria-labelledby`.
 4. `cbx-591` **does not apply validation ARIA attributes to input inside popup** (browser)
    1.x only, no test of the rewrite yet: brain input: "does not set aria-invalid or data-invalid even when the control is invalid". The brain test drives the part against a stubbed combobox. Ours suppresses the form-state attributes on an input inside the content.
 5. `cbx-592` **Combobox.Label links to Combobox.Trigger when input is inside popup and trigger has an explicit id** (browser; gap)
@@ -1707,11 +1709,12 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### Field
 
-1. `cbx-606` **does not mark as touched when focus moves into the popup** (browser; gap)
-   Ours marks the control touched when focus leaves the combobox and its content.
-2. `cbx-607` **validates when the popup is blurred** (browser; gap)
-   Ours marks the control touched when focus leaves the combobox and its content.
-   Assertion changed upstream in v1.10.0.
+1. `cbx-606` **does not mark as touched when focus moves into the popup** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-popup-field.spec.ts`: "does not mark as touched when focus moves into the popup [cbx-606]".
+   Proof: fails when the popup is not a focus region of the form control. Runs with and without an input in the popup.
+2. `cbx-607` **validates when the popup is blurred** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-popup-field.spec.ts`: "validates when the popup is blurred [cbx-607]".
+   Proof: fails when the popup is not a focus region of the form control. Runs with and without an input in the popup.
 3. `cbx-608` **[data-invalid]** (browser)
    1.x only, no test of the rewrite yet: brain input: "sets only data-invalid while the error state matcher does not report the error". The brain test drives the part against a stubbed combobox.
 4. `cbx-609` **[data-valid]** (browser; missing feature)

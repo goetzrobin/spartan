@@ -6,7 +6,9 @@ import { hlmComboboxInputGroupButton, injectHlmComboboxInInputGroup } from './hl
 @Directive({
 	selector: 'button[hlmComboboxTrigger]',
 	exportAs: 'hlmComboboxTrigger',
-	hostDirectives: [{ directive: BrnComboboxTrigger, inputs: ['id', 'disabled', 'aria-invalid'] }],
+	hostDirectives: [
+		{ directive: BrnComboboxTrigger, inputs: ['id', 'disabled', 'aria-label', 'aria-labelledby', 'aria-invalid'] },
+	],
 	host: { '[attr.data-slot]': '_icon() ? "input-group-button" : "combobox-trigger"' },
 })
 export class HlmComboboxTrigger {

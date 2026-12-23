@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import type { BrnPressInput } from '@spartan-ng/brain/core';
 import { brnProgram } from '@spartan-ng/brain/core';
-import { type BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import {
 	BRN_FORM_CONTROL,
 	BRN_FORM_CONTROL_OWN,
@@ -26,7 +25,7 @@ import {
 	brnDragOutsidePress,
 } from '@spartan-ng/brain/popover-next';
 import { brnSelectValues, brnSelectedValueOf } from '@spartan-ng/brain/select-next';
-import { brnComboboxContextOf } from './brn-combobox-context';
+import { brnComboboxContextOf, brnComboboxModalityOf } from './brn-combobox-context';
 import { type BrnComboboxTextField, brnComboboxIsTextField } from './brn-combobox-keys';
 import { BRN_COMBOBOX_OPTIONS, type BrnComboboxOptions } from './brn-combobox-options';
 import {
@@ -64,10 +63,6 @@ import { brnInitialComboboxState, nextBrnComboboxState } from './model/brn-combo
 
 type Item = BrnComboboxItemRef;
 type State = BrnComboboxState<Item, unknown, Event>;
-
-function modalityOf(input: BrnPressInput | null): BrnFilterModality {
-	return input === 'keyboard' || input === null ? 'keyboard' : 'pointer';
-}
 
 @Injectable()
 export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
@@ -278,7 +273,7 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 	private _announced(announcement: BrnPopoverAnnouncement): void {
 		switch (announcement.type) {
 			case 'announce-opened': {
-				const modality = announcement.by === 'hover' ? 'pointer' : modalityOf(untracked(this._openInput));
+				const modality = brnComboboxModalityOf(announcement.by, untracked(this._openInput));
 				this.send({ type: 'popup-opened', modality, by: announcement.by });
 				return;
 			}

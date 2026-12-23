@@ -1,6 +1,6 @@
 # Handoff: `claude/helper33-root`
 
-Stacked on `claude/helper33-filters`. More upstream tests of `ComboboxRoot.test.tsx`: combobox parity 614 -> 636 of 1,127.
+Stacked on `claude/helper33-filters`. More upstream tests of `ComboboxRoot.test.tsx`: combobox parity 614 -> 639 of 1,127.
 
 ## Gates
 
@@ -24,13 +24,19 @@ nearest to 1.x, and there is no option for exactly the old behaviour.
   none with `when-filtered`; in `brn-combobox-input-value.spec.ts` the state now also says that the user typed.
 - Table: a new row `closed/typed`, five new columns. In the old cells only the new state was added, or removed by the events above.
 
+## Field with the input in the popup
+
+- The popup is a focus region of the form control. Focus in the popup counts as focus in the control, and leaving it marks the control
+  as touched, once, and validates `onBlur`. The old spec that recorded the missing report (`brn-combobox-touched-popup.spec.ts`) now
+  expects it.
+- The popup has `tabindex="-1"` when the input is inside, so a popup without a text field takes the focus.
+- The trigger takes `aria-label` and `aria-labelledby`, and without them the label of the field names it.
+- Ran: 220 brain tests about popup, focus, form, field and trigger, 46 helm. No review yet.
+
 ## Red upstream tests, not on this branch as specs
 
 The first versions of the three specs, with the red tests in them, are in `helper33-combobox-tests/*-all.spec.ts`. What they show:
 
-- cbx-606, 607: with the input in the popup, the trigger loses `data-focused` while the focus is in the popup, and Tab out of the popup
-  marks nothing as touched. `select` gets this from the form control's popup events, see `brn-form-control-popup.ts`.
-- cbx-590: a field label is not linked to the trigger when the input is in the popup.
 - cbx-522: with `defaultOpen` and a selected value, Base UI has no active option at first. Measure it in a browser before changing ours.
 - cbx-473: needs a flag for an item press on the input value details.
 - cbx-553: the popup is in the page only after the first render. Reading: the state is open at once; the test needs that state.

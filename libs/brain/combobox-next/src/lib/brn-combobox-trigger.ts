@@ -9,7 +9,8 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { type BrnUnset, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { brnLabelledBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -33,6 +34,8 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
 		'[attr.aria-controls]': '_store.inputInsidePopup() && _popover.isOpen() ? _popover.contentId() : null',
+		'[attr.aria-label]': 'ariaLabel() ?? null',
+		'[attr.aria-labelledby]': '_labelledBy()',
 		'[attr.aria-invalid]': '_invalid() ? "true" : null',
 		'[attr.aria-required]': '_store.inputInsidePopup() && _store.control.required() ? "true" : null',
 		'[attr.aria-readonly]': '_store.inputInsidePopup() && _store.control.readonly() ? "true" : null',
@@ -61,6 +64,14 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
+	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-label',
+		transform: brnOptional,
+	});
+	public readonly ariaLabelledby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-labelledby',
+		transform: brnOptional,
+	});
 	public readonly ariaInvalid = input<boolean | undefined, unknown>(undefined, {
 		alias: 'aria-invalid',
 		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
@@ -80,6 +91,9 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
 	protected readonly _invalid = computed(
 		() => this.ariaInvalid() ?? (this._store.control.invalid() && !this._disabled()),
+	);
+	protected readonly _labelledBy = computed(() =>
+		brnLabelledBy(this.ariaLabel() ?? null, this.ariaLabelledby() ?? null, this._store.control.labelId()),
 	);
 	public readonly standsForInput = this._store.inputInsidePopup;
 	private readonly _ownId = computed(() => {

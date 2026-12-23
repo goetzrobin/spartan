@@ -30,6 +30,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		'[id]': '_popover.contentId()',
+		'[attr.tabindex]': '_store.inputInsidePopup() ? -1 : null',
 		'[attr.data-instant]': '_instant()',
 		'[attr.role]': '_store.inputInsidePopup() ? "dialog" : "presentation"',
 		'[attr.data-empty]': '_store.empty() ? "" : null',
@@ -53,8 +54,11 @@ export class BrnComboboxPopup implements OnDestroy {
 		initialFocus: null,
 	});
 
+	private readonly _unregisterFocus = this._store.control.focusRegions.register(this._element);
+
 	ngOnDestroy(): void {
 		this._unregister();
+		this._unregisterFocus();
 	}
 
 	protected onMouseDown(event: MouseEvent): void {

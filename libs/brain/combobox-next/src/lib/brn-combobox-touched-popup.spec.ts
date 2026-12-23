@@ -52,7 +52,7 @@ describe('BrnCombobox touched with the input inside the popup', () => {
 		fixture = null;
 	});
 
-	it('does not report focus loss when focus leaves the portaled popup (form-control engine gap)', async () => {
+	it('reports touched once, when focus leaves the popup and not when it moves inside it', async () => {
 		const created = TestBed.createComponent(PopupTouchedHost);
 		fixture = created;
 		await settle(created);
@@ -65,10 +65,11 @@ describe('BrnCombobox touched with the input inside the popup', () => {
 		await settle(created);
 		input().focus();
 		await settle(created);
+		expect(created.componentInstance.touches).toBe(0);
 		get('after').focus();
 		await settle(created);
 		expect(document.activeElement).toBe(get('after'));
-		expect(created.componentInstance.touches).toBe(0);
+		expect(created.componentInstance.touches).toBe(1);
 	});
 });
 
