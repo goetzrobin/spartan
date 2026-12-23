@@ -20,7 +20,7 @@ production the calendar ignores its own and follows the date picker.
 
 ## Several dates
 
-With `mode="multiple"` the value is a list of dates. `null` is taken as an empty list, and a clear gives `[]`.
+With `mode="multiple"` the value is a list of dates. It starts with `[]`, `null` is taken as an empty list, and a clear gives `[]`.
 
 - `displayFormat`, `editFormat` and `parse` are functions of one date. The picker joins and splits the text with
   `displaySeparator` and `editSeparator`, which are `", "`. The config sets them per mode:
