@@ -202,13 +202,14 @@ test.describe('autocomplete-next async', () => {
 	});
 });
 
-test.describe('autocomplete-next focus ring', () => {
-	const look = (locator: Locator) =>
-		locator.evaluate((element) => {
-			const { borderTopColor, boxShadow, outlineStyle } = getComputedStyle(element);
-			return { borderTopColor, boxShadow, outlineStyle };
-		});
+function look(locator: Locator) {
+	return locator.evaluate((element) => {
+		const { borderTopColor, boxShadow, outlineStyle } = getComputedStyle(element);
+		return { borderTopColor, boxShadow, outlineStyle };
+	});
+}
 
+test.describe('autocomplete-next focus ring', () => {
 	test('the box around the input shows the focus, and the input adds no outline of its own', async ({ page }) => {
 		await gotoStory(page, 'autocomplete-next--default');
 		const box = page.locator(`${STORY_ROOT} [data-slot="input-group"]`);
@@ -221,6 +222,29 @@ test.describe('autocomplete-next focus ring', () => {
 		expect((await look(input)).outlineStyle).toBe('none');
 		await page.keyboard.press('Tab');
 		await expect(input).not.toBeFocused();
+		await expect.poll(async () => await look(box)).toEqual(resting);
+	});
+});
+
+test.describe('autocomplete-next invalid', () => {
+	test('the box turns red once the input was left empty, and no longer after a pick', async ({ page }) => {
+		await gotoStory(page, 'autocomplete-next--invalid');
+		const box = page.locator(`${STORY_ROOT} [data-slot="input-group"]`);
+		const input = box.getByRole('combobox');
+		const resting = await look(box);
+		await input.focus();
+		await page.getByRole('button', { name: 'Next field' }).focus();
+		await expect(input).toHaveAttribute('aria-invalid', 'true');
+		await expect.poll(async () => (await look(box)).borderTopColor).not.toBe(resting.borderTopColor);
+		await expect.poll(async () => (await look(box)).boxShadow).not.toBe(resting.boxShadow);
+		await expect(box.locator('[data-matches-spartan-invalid]')).toHaveCount(1);
+		await settle(page);
+		await checkA11y(page, STORY_ROOT, a11yRules);
+		await input.click();
+		await input.pressSequentially('Doc');
+		await option(page, 'Doc Brown').click();
+		await expect(input).not.toHaveAttribute('aria-invalid');
+		await page.getByRole('button', { name: 'Next field' }).focus();
 		await expect.poll(async () => await look(box)).toEqual(resting);
 	});
 });

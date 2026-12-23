@@ -231,5 +231,6 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   - an input inside the popup keeps `data-valid`, `data-touched`, `data-dirty`, `data-filled` and `data-focused`,
     which Base UI resets; and the trigger has no `aria-labelledby` and no `aria-required`, which Base UI sets;
   - an input inside the popup of an autocomplete without a trigger is not described by the field, as in Base UI.
-- Tests: "autocomplete-next focus ring" in `apps/ui-e2e`, `hlm-autocomplete.spec.ts`,
+- Looked at in a browser: border, ring, radius and height of the red box are the same as in the 1.x autocomplete.
+- Tests: "autocomplete-next focus ring" and "autocomplete-next invalid" in `apps/ui-e2e`, `hlm-autocomplete.spec.ts`,
   `hlm-autocomplete-input.spec.ts`, `brn-autocomplete-invalid.spec.ts`, `hlm-autocomplete-invalid.spec.ts`.

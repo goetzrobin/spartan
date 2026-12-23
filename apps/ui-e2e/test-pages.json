@@ -282,6 +282,13 @@
 			"args": []
 		},
 		{
+			"id": "autocomplete-next--invalid",
+			"route": "/test/autocomplete-next/invalid",
+			"source": "apps/ui-stories/stories/autocomplete-next.stories.ts",
+			"story": "Invalid",
+			"args": []
+		},
+		{
 			"id": "avatar--default",
 			"route": "/test/avatar/default",
 			"source": "apps/ui-stories/stories/avatar.stories.ts",
