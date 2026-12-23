@@ -1,5 +1,14 @@
 import { afterNextRender, DestroyRef, type Injector, NgZone, untracked } from '@angular/core';
-import { brnProgram, type BrnTimeCommand, BrnTimeExecutor } from '@spartan-ng/brain/core';
+import {
+	BRN_NO_REGISTRATIONS,
+	brnProgram,
+	brnRegistered,
+	type BrnRegistrations,
+	type BrnRegistrationsEvent,
+	type BrnTimeCommand,
+	BrnTimeExecutor,
+	nextBrnRegistrations,
+} from '@spartan-ng/brain/core';
 import { type BrnActiveFocus, brnActiveFocus, brnDeepActiveElement, brnFocusFree } from './brn-popover-active-focus';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import {
@@ -11,12 +20,13 @@ import {
 } from './brn-popover-focus-targets';
 import { type BrnFocusReturn, BrnPopoverOwedFocus } from './brn-popover-owed-focus';
 import { brnTabbableBeside } from './brn-popover-tabbables';
-import type {
-	BrnFinalFocusWhen,
-	BrnFocusable,
-	BrnPopupFocus,
-	BrnPressedControl,
-	BrnReturnMove,
+import {
+	type BrnFinalFocusWhen,
+	type BrnFocusable,
+	brnFocusEntersPopup,
+	type BrnPopupFocus,
+	type BrnPressedControl,
+	type BrnReturnMove,
 } from './model/brn-popover-focus-model';
 import type { BrnFocusTarget, BrnInputSource, BrnPopoverCommand, BrnTriggerId } from './model/brn-popover-model';
 import {
@@ -46,6 +56,13 @@ export class BrnFocusMover {
 	private readonly _returnTo = brnProgram<BrnReturnTarget<HTMLElement>, BrnReturnTargetEvent<HTMLElement>, never, null>(
 		{ initial: BRN_NO_RETURN_TARGET, update: nextBrnReturnTarget, run: () => undefined },
 	);
+
+	private readonly _entering = brnProgram<
+		BrnRegistrations<BrnTargetFocusCommand>,
+		BrnRegistrationsEvent<BrnTargetFocusCommand>,
+		never,
+		null
+	>({ initial: BRN_NO_REGISTRATIONS, update: nextBrnRegistrations, run: () => undefined });
 
 	private readonly _frames: BrnTimeExecutor<BrnFocusFrame>;
 	private readonly _owed: BrnPopoverOwedFocus;
@@ -83,7 +100,10 @@ export class BrnFocusMover {
 	}
 
 	public withdraw(command: Extract<BrnPopoverCommand, { type: 'withdraw-owed-focus' | 'cancel-focus-frame' }>): void {
-		if (command.type === 'cancel-focus-frame') this._frames.cancelAll();
+		if (command.type === 'cancel-focus-frame') {
+			this._frames.cancelAll();
+			for (const item of this._waitingToEnter()) this._entering.send({ type: 'unregistered', item });
+		}
 		this._owed.withdraw(this);
 	}
 
@@ -118,9 +138,12 @@ export class BrnFocusMover {
 			return;
 		}
 		const when = command.when;
+		if (brnFocusEntersPopup(command.target)) this._entering.send({ type: 'registered', item: command });
 		afterNextRender(
 			{
 				write: () => {
+					if (brnFocusEntersPopup(command.target) && !this._waitingToEnter().includes(command)) return;
+					this._entering.send({ type: 'unregistered', item: command });
 					switch (when) {
 						case 'lost': {
 							if (brnFocusFree(this._activeFocus())) this._focusNow(command);
@@ -193,6 +216,10 @@ export class BrnFocusMover {
 	private _recover(lastTabbable: BrnFocusable | null): void {
 		const content = this._host.content();
 		if (content !== null) recoveredElement(content, lastTabbable).focus({ preventScroll: true });
+	}
+
+	private _waitingToEnter(): readonly BrnTargetFocusCommand[] {
+		return brnRegistered(untracked(this._entering.state));
 	}
 
 	private _activeElement(): Element | null {
