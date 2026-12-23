@@ -143,7 +143,12 @@ function askedNumber(state: BrnPopoverState, event: BrnPopoverEvent, context: Br
 }
 
 describe('a refused close request', () => {
-	const outsidePress: BrnPopoverEvent = { type: 'outside-press', pressed: { kind: 'none' }, target: 'page' };
+	const outsidePress: BrnPopoverEvent = {
+		type: 'outside-press',
+		pressed: { kind: 'none' },
+		target: 'page',
+		moment: 'released',
+	};
 
 	it('keeps the late hold of an earlier allowed close that the parent applies after the refusal', () => {
 		const asked = nextBrnPopoverState(openControlled, escape, controlled).state;

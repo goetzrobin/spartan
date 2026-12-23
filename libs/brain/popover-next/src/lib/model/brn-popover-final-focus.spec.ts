@@ -93,7 +93,10 @@ describe('BrnPopover model, focus after close', () => {
 	});
 
 	it('returns focus to the trigger on a press on the page root [ngp-17]', () => {
-		const steps = run([press, { type: 'outside-press', pressed: { kind: 'none' }, target: 'page' }]);
+		const steps = run([
+			press,
+			{ type: 'outside-press', pressed: { kind: 'none' }, target: 'page', moment: 'released' },
+		]);
 		expect(focusOf(steps[1])).toEqual([
 			{
 				type: 'focus',
@@ -110,7 +113,12 @@ describe('BrnPopover model, focus after close', () => {
 		const rule = { kind: 'trigger' as const, when: 'always' as const, blockedBy: ['outside-press' as const] };
 		const blocked = { ...brnDefaultContext(false), finalFocus: rule };
 		expect(
-			focusOf(run([press, { type: 'outside-press', pressed: { kind: 'none' }, target: 'page' }], blocked)[1]),
+			focusOf(
+				run(
+					[press, { type: 'outside-press', pressed: { kind: 'none' }, target: 'page', moment: 'released' }],
+					blocked,
+				)[1],
+			),
 		).toEqual([]);
 		expect(focusOf(run([press, escape], blocked)[1])).toEqual([
 			{
@@ -145,11 +153,66 @@ describe('BrnPopover model, focus after close', () => {
 	it('keeps a trap-focus popup open on a press inside, and an outside press still closes it [root-46]', () => {
 		const trap = { ...brnDefaultContext(false), modal: 'trap-focus' as const };
 		const steps = run(
-			[press, { type: 'popup-press' }, { type: 'outside-press', pressed: { kind: 'none' }, target: 'page' }],
+			[
+				press,
+				{ type: 'popup-press' },
+				{ type: 'outside-press', pressed: { kind: 'none' }, target: 'page', moment: 'released' },
+			],
 			trap,
 		);
 		expect(steps[1]?.state.kind).toBe('open');
 		expect(steps[1]?.request).toBeNull();
 		expect(steps[2]?.request).toEqual({ open: false, reason: 'outside-press', trigger: T1 });
+	});
+
+	describe('after a press that has not ended when it closes', () => {
+		const text: BrnPopoverEvent = {
+			type: 'outside-press',
+			pressed: { kind: 'none' },
+			target: 'page',
+			moment: 'pressing',
+		};
+		const typesOf = (steps: BrnPopoverStep[]) =>
+			steps.at(-1)?.commands.flatMap(({ type }) => (type.startsWith('focus') ? [type] : [])) ?? [];
+		const whens = (steps: BrnPopoverStep[]) =>
+			focusOf(steps.at(-1)).flatMap((command) => ('when' in command ? [command.when] : []));
+
+		it('waits for the next frame, and returns the focus if it is lost then', () => {
+			expect(whens(run([press, text]))).toEqual(['next-frame-if-lost']);
+			expect(whens(run([press, { ...text, moment: 'released' }]))).toEqual(['always']);
+		});
+
+		it('with when lost, waits and then looks whether the focus is lost', () => {
+			const rule = { kind: 'trigger' as const, when: 'lost' as const, blockedBy: [] };
+			const lost = { ...brnDefaultContext(false), finalFocus: rule };
+			expect(whens(run([press, text], lost))).toEqual(['next-frame-if-lost']);
+		});
+
+		it('waits with a custom finalFocus too, and not after another close', () => {
+			expect(typesOf(run([press, text], custom))).toEqual(['focus-final-after-press']);
+			expect(typesOf(run([press, escape], custom))).toEqual(['focus-final']);
+		});
+
+		it('moves no focus when the rule blocks an outside press', () => {
+			const rule = { kind: 'trigger' as const, when: 'always' as const, blockedBy: ['outside-press' as const] };
+			expect(focusOf(run([press, text], { ...brnDefaultContext(false), finalFocus: rule })[1])).toEqual([]);
+		});
+
+		it('gives a pressed control its focus as before', () => {
+			const pressed = { kind: 'control' as const, element: { focus: () => undefined } };
+			expect(focusOf(run([press, { ...text, pressed }])[1])).toEqual([
+				{ type: 'focus', target: 'pressed-control', control: pressed.element },
+			]);
+		});
+
+		it('waits when the owner of a controlled popover accepts the close', () => {
+			const controlled = brnDefaultContext(true);
+			const steps = run(
+				[press, { type: 'open-input', open: true }, text, { type: 'open-input', open: false }],
+				controlled,
+			);
+			expect(whens(steps.slice(0, 3))).toEqual([]);
+			expect(whens(steps)).toEqual(['next-frame-if-lost']);
+		});
 	});
 });

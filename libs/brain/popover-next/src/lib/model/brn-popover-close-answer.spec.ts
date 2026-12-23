@@ -77,6 +77,7 @@ describe('an unmount that is asked for before the parent has answered the close'
 			type: 'outside-press',
 			pressed: { kind: 'control', element: control },
 			target: 'page',
+			moment: 'released',
 		};
 		const step = run([open, press, { type: 'suspended-input', suspended: true, open: false }]);
 		expect(step.commands).toContainEqual({ type: 'focus', target: 'pressed-control', control });

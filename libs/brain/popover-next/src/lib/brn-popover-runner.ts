@@ -5,7 +5,7 @@ import { BrnPageBlock } from './brn-popover-page-block';
 import type { BrnPopoverRunnerHost } from './brn-popover-runner-host';
 import { BrnPopoverScrollWatch } from './brn-popover-scroll-watch';
 import { BrnPopoverTimers } from './brn-popover-timers';
-import { brnOpenPressPolicy } from './model/brn-overlay-press-policy';
+import { brnOpenPressPolicy, brnOutsidePressMoment } from './model/brn-overlay-press-policy';
 import { brnEscapeDecision } from './model/brn-popover-decision';
 import type { BrnPopoverCommand, BrnPopoverEvent } from './model/brn-popover-model';
 import { brnOutsidePressed } from './overlay-tree/brn-overlay-press';
@@ -41,8 +41,12 @@ export class BrnPopoverRunner {
 		takesOutsidePress: () => this._host.behavior.closeOnOutsidePress(),
 		pressPolicy: () => brnOpenPressPolicy(this._host, this._page.backdrop === null ? 'none' : 'backdrop'),
 		watchesCloseRequests: () => this._closeWatch.armed(),
-		onOutsidePress: (press, cause) => {
-			this._host.emit({ type: 'outside-press', pressed: brnOutsidePressed(press), target: press.place }, cause);
+		onOutsidePress: (press, cause, moment) => {
+			const pressed = brnOutsidePressed(press);
+			this._host.emit(
+				{ type: 'outside-press', pressed, target: press.place, moment: brnOutsidePressMoment(moment) },
+				cause,
+			);
 		},
 		onEscape: (cause) => brnEscapeDecision(this._host.emit({ type: 'escape-key' }, cause)),
 		onFocusOut: (cause) => {
@@ -113,7 +117,8 @@ export class BrnPopoverRunner {
 				this._focus.run(command);
 				return;
 			}
-			case 'focus-final': {
+			case 'focus-final':
+			case 'focus-final-after-press': {
 				this._focus.moveFinal(command);
 				return;
 			}
