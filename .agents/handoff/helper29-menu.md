@@ -4,7 +4,8 @@
 
 - Branch started at helper15's `034b92c1a`; main `59698a8d` is merged in `ec75e1b3`. No menu library
   has a form-control provider, so `equalProposal` needed nothing here.
-- **Last fully gated sha: `e8be9af7d`** (helper15). The gate of `ec75e1b3` is running; see "Gate" below.
+- **Last fully gated sha: `4e9ece345`** (slice 1, 23 December). Which change turns each trace red:
+  `helper29-menu-slice1-evidence.md`.
 - Commits after the merge:
   - `b99831c5` `feat(core)`: `brnPointerReversed` in core/pure; its types are now `BrnSide`, `BrnPoint` and `BrnCloseReaction`.
     The popover's root half of `closeOnPointerReversal` should use the same three.
@@ -145,7 +146,11 @@ value first. Finding 3 is left: in an uncontrolled menu whose `valueChangeDetail
 
 The seventh review read `5524cf12a..18300576e` (`filterable-menu-18300576e.txt`): changes needed, no blocker. All
 five findings are fixed after it: a press in the input ends `composed`, a dropped assertion is back, and the
-order of Clear is recorded at menu-774. No reviewer has read that last commit.
+order of Clear is recorded at menu-774.
+
+The eighth review read `6195f81a8` and the merge of the popover engine (`filterable-menu-6195f81a8.txt`): pass, two
+notes. The test title it named is corrected. The other note is left: Select All and Cut from the browser's own Edit
+menu, after a composition and after the app emptied and filled the query, is lost once.
 
 Left from them:
 
@@ -230,7 +235,7 @@ behaviour.
 
 ## Shas
 
-- **Last fully gated: `e8be9af7d`** (slice 0, merged to main as menu round 5).
+- Slice 0 was gated at `e8be9af7d` and merged to main as menu round 5. For slice 1 see the top.
   - The full gate ran on `af61e9195`, with only a notes commit on top. It passed:
     - vitest over the 17 brain consumers of the popover (47 chunks, 43026 tests, 0 failed);
     - the helm consumers and the server specs;

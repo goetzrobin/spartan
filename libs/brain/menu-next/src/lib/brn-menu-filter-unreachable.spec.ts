@@ -230,7 +230,7 @@ describe('what the keys of the filter input reach', () => {
 		expect(field().value).toBe('');
 	});
 
-	it('reports a text the user cuts by mouse after the app emptied and filled the query', async () => {
+	it('reports an emptied input after a press in it, once the app emptied and filled the query', async () => {
 		await renderFocused((created) => created.value.set(''));
 		field().value = 'tag';
 		field().dispatchEvent(new CompositionEvent('compositionend', { data: 'tag', bubbles: true }));
