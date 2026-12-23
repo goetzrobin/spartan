@@ -8,7 +8,13 @@ import {
 } from '@angular/core';
 import { brnOwnEvent, type BrnTimeEnded, type BrnTimeExecutor } from '@spartan-ng/brain/core';
 import { brnMeasureTabsIndicator, brnWatchTabsPointerEnd } from './brn-tabs-dom';
-import type { BrnTabsChangeDetails, BrnTabsDomParts, BrnTabsEffect, BrnTabsMessage } from './brn-tabs-token';
+import type {
+	BrnTabsChangeDetails,
+	BrnTabsDomParts,
+	BrnTabsEffect,
+	BrnTabsMessage,
+	BrnTabsPanelRef,
+} from './brn-tabs-token';
 import type { BrnTabsWait } from './model/brn-tabs-model';
 import { brnTabsWaitEndEvent } from './model/brn-tabs-steps';
 
@@ -28,6 +34,7 @@ export interface BrnTabsRunTarget {
 	readonly valueChange: OutputEmitterRef<unknown>;
 	readonly valueChangeDetails: OutputEmitterRef<BrnTabsChangeDetails>;
 	readonly tabActivated: OutputEmitterRef<unknown>;
+	panels(): readonly BrnTabsPanelRef[];
 	send(event: BrnTabsMessage): void;
 	settle(): void;
 }
@@ -42,6 +49,12 @@ function reported(target: BrnTabsRunTarget, emit: () => void): void {
 		emit();
 	} catch (error) {
 		target.errors.handleError(error);
+	}
+}
+
+function lostPanelsReported(target: BrnTabsRunTarget): void {
+	for (const panel of target.panels()) {
+		if (!panel.element.isConnected) target.send({ type: 'panel-removed', panel });
 	}
 }
 
@@ -143,7 +156,12 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 			return;
 		}
 		case 'unmount-presence': {
-			command.presence.unmount();
+			try {
+				command.presence.unmount();
+			} catch (error) {
+				lostPanelsReported(target);
+				throw error;
+			}
 			return;
 		}
 		case 'await-frame': {

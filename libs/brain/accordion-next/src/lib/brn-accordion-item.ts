@@ -86,6 +86,10 @@ export class BrnAccordionItem implements BrnAccordionItemRef, OnChanges, OnInit 
 			return state.kind !== 'destroyed' && state.panel.kind === 'attached' ? state.panel.panel : null;
 		},
 		send: (event) => {
+			if (event.type === 'panel-detached') {
+				this.accordion.send({ type: 'panel-detached', item: this, panel: event.panel });
+				return;
+			}
 			const forwarded = brnAccordionPanelEventOf<BrnAccordionParts>(event);
 			if (forwarded !== null) this.accordion.send({ type: 'panel-event', item: this, event: forwarded });
 		},

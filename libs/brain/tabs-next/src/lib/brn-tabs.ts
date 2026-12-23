@@ -91,6 +91,7 @@ export class BrnTabs<T = unknown> implements BrnTabsRootRef, OnChanges, OnInit, 
 		valueChange: this.valueChange,
 		valueChangeDetails: this.valueChangeDetails,
 		tabActivated: this.tabActivated,
+		panels: () => brnTabsRegisteredPanels(untracked(() => this.machine())),
 		send: (event) => {
 			this._program.send(event);
 		},

@@ -52,6 +52,11 @@ function rendered(target: BrnCollapsibleRunTarget, then: () => void): void {
 	afterNextRender({ mixedReadWrite: then }, { injector: target.injector });
 }
 
+function lostPanelReported(target: BrnCollapsibleRunTarget): void {
+	const panel = target.panel();
+	if (panel !== null && !panel.element.isConnected) target.send({ type: 'panel-detached', panel });
+}
+
 export function brnCollapsibleTimeEnded(
 	ended: BrnTimeEnded<BrnCollapsibleTimeCommand>,
 	target: BrnCollapsibleRunTarget,
@@ -90,7 +95,12 @@ export function brnRunCollapsibleCommand(command: BrnCollapsibleEffect, target: 
 			return;
 		}
 		case 'unmount-panel': {
-			command.presence.unmount();
+			try {
+				command.presence.unmount();
+			} catch (error) {
+				lostPanelReported(target);
+				throw error;
+			}
 			return;
 		}
 		case 'measure-panel': {
