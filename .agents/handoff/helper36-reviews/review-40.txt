@@ -1,0 +1,125 @@
+explicit-state: changes needed
+
+**Reviewed:** base `3364b9462874ca191bae8177a2ac7823c553a26a` (the last merge commit), head `5ae585bea574e1c85f52f0e500b0a868cc8ddf73`. That is four commits: `3142c50e1`, `128f6f59e`, `475fb017b`, `5ae585bea`.
+
+This was a review by reading only. I ran no test, type check, lint or ratchet. Angular was read in the installed `@angular/core` 21.2.26, zone.js in the installed version. I read `review-39.txt` only after forming my own view.
+
+**Summary:** The production code is right, and I found no blocker in it. The runner now decides by the identity of the presence, not by whether an element is in the page. All seven checklist items are "none found". The verdict is "changes needed" because of two gaps in the new tests, both small. No library code has to change.
+
+## Must be fixed before merge
+
+### 1. should fix: no collapsible or accordion test proves "only those panels"
+`libs/brain/collapsible-next/src/lib/brn-collapsible-runner.ts:59`; tests in `brn-collapsible-failed-removal.spec.ts` and `brn-accordion-failed-removal.spec.ts`.
+
+- The condition `panel.presence === presence` is the core of the second version. If it were deleted, so that every panel of the root is reported, all new collapsible and accordion specs would still pass. In each of them, every panel belongs to the presence that fails.
+- Only tabs has a test for a living panel (`brn-tabs-failed-removal.spec.ts:134`), and tabs uses different code (`brnTabsPanelsOf`).
+- **Test to add:** a collapsible with a persistent panel outside the presence and a second panel with throwing content inside it. Close it, let the removal throw, and expect `brnCollapsiblePanels(root.machine())` to hold exactly the persistent panel.
+- Run it with the persistent panel first and with it last. The second order also proves that a living panel in `others` is adopted. One library is enough, because the accordion uses the same runner function.
+
+### 2. should fix: the two-panel test hides every error and does not check that one was thrown
+`libs/brain/collapsible-next/src/lib/brn-collapsible-failed-removal.spec.ts:115-128`.
+
+- `console.error` is replaced by an empty function and its calls are never checked. An unexpected error would be swallowed.
+- If the content stopped throwing, the ordinary cleanup would empty the list and the test would still pass. It would then prove nothing about a failed removal.
+- `broken.now = false` and `vi.restoreAllMocks()` are in the test body, outside any `afterEach`. If an assertion fails first, the content still throws during teardown and the spy stays, so one failure can cause others. The standalone tabs test (`brn-tabs-failed-removal.spec.ts:134`) has the same problem.
+- **Fix:** collect the calls, expect the second-panel report from the start and exactly one `Error: content failed` after the close, and reset both in a file-level `afterEach`.
+
+## Notes
+
+### 3. note: a panel stamped from a template declared outside the presence is still missed
+`brn-collapsible-panel.ts:57`, `brn-accordion-panel.ts:62`, `brn-tabs-panel.ts:19-22`.
+
+- `inject(...)` follows the place where a template is declared, not where it is inserted. Take `<ng-template #t><div brnCollapsiblePanel>…</div></ng-template>` outside the presence, shown inside it with `ngTemplateOutlet`. The panel gets `presence: null` (in tabs, an `own` link).
+- The failed removal destroys it, but it is not reported, so the original fault remains there. The first version did catch this case in tabs.
+- The opposite is possible in theory: a template declared inside the presence and inserted outside it. That panel would be reported although it lives.
+- `ngTemplateOutletInjector` avoids the first case. The handoff should list it as a limit.
+
+### 4. note: `presence` can name the presence of another collapsible
+`brn-collapsible-panel.ts:57`, `brn-accordion-panel.ts:62`, `brn-collapsible-token.ts:13`.
+
+- A persistent panel of an inner collapsible that sits inside the presence of an outer one gets the outer presence. Tabs filters this out with `ownPresence`.
+- It causes no fault. The runner only looks at the panels of its own root or item, and the outer root does not hold the inner panel.
+- As a public property it is misleading. Filter it as tabs does, or keep the relation in the model: tabs passes the presence with `panel-added` and stores it as `link`. The second form needs no public property and would make the three libraries alike.
+
+### 5. note: the public surface grows only for the runner
+- New required members: `BrnCollapsiblePanelRef.presence` and `BrnCollapsibleRunTarget.panels()`. New exports: `brnCollapsiblePanels` and `brnTabsPanelsOf`.
+- Code outside the repository that implements either interface would no longer compile. Inside it, I found only the collapsible and the accordion as implementers.
+- `presence` also appears on `exportAs` references. It is not an input.
+
+### 6. note: other entries of a failed view stay in the model
+- If a presence sits inside another presence of the same tabs, and the outer view throws, the inner presence misses its own `presence-removed`. Its entry stays.
+- Lazy content entries and the observers of the panel stay too. The handoff names those two, but not the nested presence.
+
+### 7. note: where the error arrives
+- After an exit animation, the removal runs inside a promise callback of `BrnTimeExecutor`. By reading, with zone.js the error ends as an unhandled rejection that zone.js prints with `console.error`. It does not go through Angular's `ErrorHandler`.
+- This is older than the change. "The error goes on to the app" is true only in that sense.
+- The new specs therefore depend on zone.js printing the original error as one argument. The installed version does that by default.
+
+### 8. note: small points
+- `brn-collapsible.ts:111`: a stray empty line inside the object.
+- The title "enters and leaves with its transitions, and nothing is reported" is also used for the case that expects one reported error.
+- No accordion test has two panels in one presence. The shared function is covered in collapsible, the accordion's own `panels()` only with one panel.
+
+## Answers to the questions
+
+**Does the runner report exactly the destroyed panels?** Yes, except for note 3.
+
+| Case | Result |
+| --- | --- |
+| Nested primitives of the same kind | Correct. Each runner reads only its own root or item. |
+| Panel in a child component inside the presence | Correct. Injection crosses the component host. |
+| Panel written inside the presence and projected into a wrapper there | Correct, found and reported. |
+| Panel written outside, projected into a component that has the presence in its own template | Correct. `presence` is null, and Angular does not destroy projected content with that view. |
+| Persistent panel with a presence inside it | Correct. The panel is above the presence, so it is not reported. |
+| Several panels in one presence | Correct. The list is read once, before any event is handled, and each panel is reported. |
+| `animate.leave` | Correct by reading. Destroy hooks run at once, only the DOM removal waits, and the check no longer looks at the DOM. |
+| Template declared elsewhere | Missed (note 3). |
+
+**Is a new model event needed?** No.
+- `AGENTS.md` asks the runner to report a result as an event, "also for a failure". It does.
+- The event is true: the view has already left its container when the error is thrown, and each reported panel belonged to it.
+- The effect equals the ordinary cleanup, so the existing table columns cover it. `BrnCollapsibleOutsideEvent = never` stays right.
+- The new branch in `brn-accordion-item.ts:91-94` is needed, because `brnAccordionPanelEventOf` returns `null` for `panel-detached`.
+
+**Import cycles and helm:**
+- No cycle at run time. Each panel imports its presence, the presence imports the token file, and the token file imports the root only as a type.
+- The helm twins need no change. They use the brain directives as `hostDirectives`, which injection finds.
+
+**Missed, doubled, order:**
+- **Doubled:** possible and harmless. If a panel's own cleanup already ran in a nested view, its event is queued and the runner adds a second one. The second changes nothing: tabs filter by identity, and the collapsible keeps its state or filters `others`.
+- **Missed:** note 3, and removals that the app does itself (named in the handoff).
+- **Order:** the runner's `send` happens inside a running command, so it only queues. The error is then thrown again and collected. Waiting events are handled first, then the reports, then `send` throws. The model is already correct when the error is seen. Two errors come out as one `AggregateError`.
+- A `mount-due` that already waits can run before the reports. That is safe, because a new panel registers in `ngOnInit`, later.
+
+**The new tests, by reading:**
+
+| Test | Fails without the fix? | Comment |
+| --- | --- | --- |
+| Collapsible and accordion, `throws: true` | Yes. The next panel is reported as a second one and does not enter. | Also fails if `throw error` is removed. |
+| Tabs, `throws: true` | Yes. No exit transition starts on the next panel. | Also fails if `throw error` is removed. |
+| All three, `throws: false` | No, by design. | Control case. |
+| Collapsible, two panels | Yes. Also fails with the first version. | Hides errors (finding 2). |
+| Tabs, living panel | Yes against the first version. It does not fail with no fix at all. | Proves its name and checks the error. |
+
+- **Stability:** the exit is now proved by `transitionrun`, not by a sleep, so I see no race. `expect.poll` uses its default time limit against a 300 ms transition, which could only be short on a badly starved machine.
+
+## Claims in the handoff
+- **Supported:** Angular skips the `DestroyRef` callbacks (`cleanUpView` runs `executeOnDestroys` before `processCleanups`, with nothing that catches the error). No new event, table or outside-event change. No existing assertion changed. Without `throw error` the three paired specs fail.
+- **Too broad:** "reports the panels that were created in that presence, and only those". See note 3 for the missed case; the "only those" half is untested outside tabs (finding 1).
+- **Not fully true:** "Its findings 1 to 4 are fixed". Finding 2 of `review-39` (errors swallowed, not asserted) is fixed in the paired tests but returns in the new two-panel test. The reverse order in finding 4 is fixed in the code but has no test.
+- **Incomplete limits:** notes 3 and 6.
+
+## Checklist
+1. Stored state outside the model: none found. The new `presence` fields are readonly and never written again.
+2. Re-derived modes: none found.
+3. Untrue events: none found in ordinary use. The only theoretical case is the transplanted template in note 3.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kind, event type, `default:` or optional field. `brnTabsInherits` was moved unchanged and lists every case.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. Nothing under `tools/` changed, no new `eslint-disable`, no existing test changed.
+
+## Not verified
+- That the specs pass now and fail without the fix. To settle it, run the three `brn-*-failed-removal.spec.ts` files, once as they are and once with line 59 of the collapsible runner reduced to an unconditional send. I expect the second run to stay green, which is finding 1.
+- Note 3 and `animate.leave` in a real browser.
+- Ratchet, type check, lint, format, commitlint, build, the full suites and the e2e specs.
+- The handoff's statements about passed checks, about the fault on main seen in a browser, and about the state of pull requests.

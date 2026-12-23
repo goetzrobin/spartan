@@ -21,6 +21,11 @@ request is open.
 
 ## Limits
 
+- A panel belongs to the presence around the place where its template is WRITTEN. A panel in an `<ng-template>` outside
+  the presence that is shown inside it with `ngTemplateOutlet` is not reported (`review-40`, note 3).
+- The public `presence` of a panel can name the presence of an outer collapsible, when the panel has none of its own. No
+  fault follows, because each runner looks at its own panels only (`review-40`, note 4).
+- A presence inside another presence of the same tabs that throws keeps its entry in the model (`review-40`, note 6).
 - Only removals by the presence. When the app takes a panel away itself, with an `@if` around it, and its content throws,
   the model still keeps it.
 - The other parts in the same view miss their destroy callbacks too: the observers of the panel stay, and an entry of
@@ -31,4 +36,6 @@ request is open.
 - Passed: typecheck of brain, eslint on the files, the new specs and all `*-failing-*` specs of the three libraries. Without
   the `throw error` in the runners the new specs fail.
 - `review-39`: changes needed, on the first version. Its findings 1 to 4 are fixed.
-- NOT RUN on this version: the whole gate, the full suites, the e2e specs, a fresh review.
+- `review-40`: the library code is right, two tests had to change. Both did: the panels outside the presence, in both
+  orders (fails when the runner reports every panel), and the errors of the two-panel test. No review has seen these tests.
+- NOT RUN on this version: the whole gate, the full suites, the e2e specs.
