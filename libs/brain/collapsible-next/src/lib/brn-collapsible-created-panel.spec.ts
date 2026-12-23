@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	provideZoneChangeDetection,
+	provideZonelessChangeDetection,
+	signal,
+} from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnCollapsibleImports } from '../index';
 import { settle } from './brn-collapsible-testing.test';
@@ -76,19 +82,19 @@ describe('a panel that is created', () => {
 		window.removeEventListener('error', failed, { capture: true });
 	});
 
-	it.each([{ detects: false }, { detects: true }])(
-		'has its starting style in the task that creates it (automatic change detection: $detects)',
-		async ({ detects }) => {
-			const fixture = TestBed.createComponent(Uncontrolled);
-			if (detects) fixture.autoDetectChanges();
-			await settle(fixture);
-			pressed();
-			const created = panel();
-			expect(created).toHaveAttribute('data-starting-style');
-			expect(created).not.toHaveAttribute('hidden');
-			expect(created === null ? null : getComputedStyle(created).opacity).toBe('0');
-		},
-	);
+	it.each([
+		{ detection: 'zoneless', providers: [provideZonelessChangeDetection()] },
+		{ detection: 'zone.js', providers: [provideZoneChangeDetection()] },
+	])('has its starting style in the task that creates it, with $detection change detection', async ({ providers }) => {
+		TestBed.configureTestingModule({ providers });
+		const fixture = TestBed.createComponent(Uncontrolled);
+		await settle(fixture);
+		pressed();
+		const created = panel();
+		expect(created).toHaveAttribute('data-starting-style');
+		expect(created).not.toHaveAttribute('hidden');
+		expect(created === null ? null : getComputedStyle(created).opacity).toBe('0');
+	});
 
 	it('lets the error of its bindings out, and skips nothing else', async () => {
 		const fixture = TestBed.createComponent(Uncontrolled);

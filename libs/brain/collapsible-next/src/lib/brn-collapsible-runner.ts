@@ -85,6 +85,10 @@ export function brnRunCollapsibleCommand(command: BrnCollapsibleEffect, target: 
 			command.presence.mount();
 			return;
 		}
+		case 'render-panel': {
+			command.presence.render();
+			return;
+		}
 		case 'unmount-panel': {
 			command.presence.unmount();
 			return;
