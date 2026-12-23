@@ -1907,16 +1907,6 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				step: 'Replace `[data-state="open"]` with `[data-open]` and `[data-state="closed"]` with `[data-closed]`, and the same in classes.',
 			},
 			{
-				id: 'list-id',
-				kind: 'input',
-				lib: 'both',
-				from: 'id on brnComboboxList or hlmComboboxList',
-				to: null,
-				by: 'agent',
-				note: 'The list takes its id from the popup, because `aria-controls` of the input has to name it.',
-				step: 'Remove `[id]` from the list. Read the id from the element where a test or a script needs it.',
-			},
-			{
 				id: 'spartan-invalid-trigger',
 				kind: 'attribute',
 				lib: 'both',

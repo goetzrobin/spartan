@@ -2075,8 +2075,8 @@ Called from ComboboxRoot.test.tsx with the input as the trigger, a click, the ro
 
 ### controlled mode
 
-1. `cbx-750` **opens the popup with the `open` prop** (browser; gap)
-   Ours opens with `state="open"` on the popover.
+1. `cbx-750` **opens the popup with the `open` prop** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when the root does not take `open`.
 2. `cbx-751` **reports every close request while `open={true}` keeps the popup open** (browser; missing feature)
    No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
 
@@ -2121,20 +2121,23 @@ Called from ComboboxRoot.test.tsx with the input as the trigger, a click, the ro
 
 1. `cbx-767` **keeps the same node from the first commit through open and close** (react-only: React keeping the same DOM node between renders)
 2. `cbx-768` **keeps the same node when the `id` prop changes** (react-only: React keeping the same DOM node between renders)
-3. `cbx-860` **opens on a tap on the trigger** (browser; gap)
+3. `cbx-860` **opens on a tap on the trigger** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when the input does not hear clicks.
 4. `cbx-861` **closes on another tap on the trigger** (browser; gap)
 5. `cbx-862` **covers the page with a backdrop when a tap opens it** (browser; gap)
 
 ### ARIA attributes
 
-1. `cbx-769` **has the listbox role on the popup** (browser; gap)
-2. `cbx-770` **has the `aria-controls` attribute on the trigger** (browser)
-   1.x only, no test of the rewrite yet: brain chip input: "links the input to the listbox via aria-controls while expanded". The brain test drives the part against a stubbed combobox.
-3. `cbx-771` **opens on trigger click and sets `aria-expanded` on the trigger** (browser; gap)
-4. `cbx-772` **has the `aria-haspopup` attribute on the trigger** (browser; gap)
-   Ours sets `aria-haspopup="listbox"` on the input.
-5. `cbx-773` **allows a custom `id` prop** (browser; gap)
-   Ours takes `id` on the input and on the list.
+1. `cbx-769` **has the listbox role on the popup** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when the list has the role `list`.
+2. `cbx-770` **has the `aria-controls` attribute on the trigger** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when the input has no `aria-controls`.
+3. `cbx-771` **opens on trigger click and sets `aria-expanded` on the trigger** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when `aria-expanded` of the input is always `false`.
+4. `cbx-772` **has the `aria-haspopup` attribute on the trigger** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when `aria-haspopup` of the input is `menu`.
+5. `cbx-773` **allows a custom `id` prop** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when the list ignores its `id`, as it did before this test.
 
 ### prop: onOpenChangeComplete without animations
 
@@ -2158,7 +2161,8 @@ Called from ComboboxRoot.test.tsx with the input as the trigger, a click, the ro
 
 ### animations
 
-1. `cbx-781` **removes the popup when there is no exit animation defined** (browser; gap)
+1. `cbx-781` **removes the popup when there is no exit animation defined** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when the engine does not unmount the closed popup.
 2. `cbx-782` **hides the kept-mounted popup once the exit animation finishes** (browser; missing feature)
    No `keepMounted`: the content is destroyed when it closes.
 
@@ -2300,8 +2304,8 @@ Called from ComboboxPositioner.test.tsx with `stableState: false` and no Viewpor
 
 ### prop: $prop
 
-1. `cbx-835` **offsets the positioner when a number is specified** (browser; gap)
-   Ours takes `sideOffset` on the popover.
+1. `cbx-835` **offsets the positioner when a number is specified** (browser; covered)
+   `brn-combobox-positioner-conformance.spec.ts`. Fails when the root does not take `sideOffset` and `alignOffset`.
 2. `cbx-836` **offsets the positioner when a function is specified** (browser; missing feature)
    The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
 3. `cbx-837` **reads $description inside the function** (browser; missing feature)
@@ -2309,8 +2313,10 @@ Called from ComboboxPositioner.test.tsx with `stableState: false` and no Viewpor
 
 4. `cbx-838` **rests exactly at collisionPadding from the colliding edge** (browser; missing feature)
    The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
-5. `cbx-839` **places the popup on the default side when it fits** (browser; gap)
-6. `cbx-863` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
+5. `cbx-839` **places the popup on the default side when it fits** (browser; covered)
+   `brn-combobox-positioner-conformance.spec.ts`. Fails when `data-side` is `top`.
+6. `cbx-863` **marks the anchor hidden while a scrolling ancestor clips it** (browser; covered)
+   `brn-combobox-positioner-conformance.spec.ts`. Fails when the engine reads the anchor as never hidden.
 
 ### prop: collisionAvoidance
 
@@ -2408,7 +2414,8 @@ Called from ComboboxPopup.test.tsx (input inside the popup) with `initialFocus: 
    No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
 2. `cbx-895` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; missing feature)
    No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
-3. `cbx-896` **focuses the trigger by default** (browser; gap)
+3. `cbx-896` **focuses the trigger by default** (browser; covered)
+   `brn-combobox-focus-conformance.spec.ts`. Fails when the final focus is `none`.
 4. `cbx-897` **focuses the element of a ref** (browser; missing feature)
    No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
 5. `cbx-898` **focuses the right element when a function returns $name** (browser; missing feature)
@@ -2419,8 +2426,10 @@ Called from ComboboxPopup.test.tsx (input inside the popup) with `initialFocus: 
    No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
 8. `cbx-901` **calls a function while the refs inside the popup are still set** (browser; missing feature)
    No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
-9. `cbx-902` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
-10. `cbx-903` **does not scroll the page to the trigger it returns focus to** (browser; gap)
+9. `cbx-902` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; covered)
+   `brn-combobox-focus-conformance.spec.ts`. Fails when the engine asks for no focus ring after a keyboard close.
+10. `cbx-903` **does not scroll the page to the trigger it returns focus to** (browser; covered)
+    `brn-combobox-focus-conformance.spec.ts`. Fails when the engine focuses the trigger without `preventScroll`.
 11. `cbx-904` **does not move focus when `false`** (browser; missing feature)
     No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
 12. `cbx-905` **passes the close type of a click without a pointer type and $name** (browser; missing feature)
@@ -2430,11 +2439,16 @@ Called from ComboboxPopup.test.tsx (input inside the popup) with `initialFocus: 
 
 ### input inside the popup › Tab order
 
-1. `cbx-907` **keeps the content outside the popup exposed to assistive technology while open** (browser; gap)
-2. `cbx-908` **keeps the popup content exposed to assistive technology while open** (browser; gap)
-3. `cbx-909` **moves focus from the trigger into the popup on Tab** (browser; gap)
-4. `cbx-910` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; gap)
-5. `cbx-911` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; gap)
+1. `cbx-907` **keeps the content outside the popup exposed to assistive technology while open** (browser; covered)
+   `brn-combobox-focus-conformance.spec.ts`. Fails when the engine makes the outside inert for every popup.
+2. `cbx-908` **keeps the popup content exposed to assistive technology while open** (browser; covered)
+   `brn-combobox-focus-conformance.spec.ts`. Fails when the popup has `aria-hidden="true"`.
+3. `cbx-909` **moves focus from the trigger into the popup on Tab** (browser; covered)
+   `brn-combobox-focus-conformance.spec.ts`. Fails when the trigger leaves Tab to the browser, as it did before this test.
+4. `cbx-910` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; covered)
+   `brn-combobox-focus-conformance.spec.ts`. Fails when the popup leaves Tab to the browser.
+5. `cbx-911` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; covered)
+   `brn-combobox-focus-conformance.spec.ts`. Fails when the popup leaves Tab to the browser.
 
 ## Shared suite: portalConformanceTests
 
@@ -2442,10 +2456,14 @@ Called from ComboboxPortal.test.tsx without `exhaustive`; only the tests that ru
 
 ### prop: container
 
-1. `cbx-912` **renders the popup inside an element** (browser; gap)
-2. `cbx-913` **renders the popup inside the element of a ref** (browser; gap)
-3. `cbx-914` **renders the popup inside a container that is set after the first render** (browser; gap)
-4. `cbx-915` **moves the popup when the container changes** (browser; gap)
+1. `cbx-912` **renders the popup inside an element** (browser; covered)
+   `brn-combobox-portal-conformance.spec.ts`. Fails when the portal mounts in `<body>`.
+2. `cbx-913` **renders the popup inside the element of a ref** (browser; covered)
+   `brn-combobox-portal-conformance.spec.ts`. Fails when the portal mounts in `<body>`.
+3. `cbx-914` **renders the popup inside a container that is set after the first render** (browser; covered)
+   `brn-combobox-portal-conformance.spec.ts`. Fails when the portal mounts in `<body>`.
+4. `cbx-915` **moves the popup when the container changes** (browser; covered)
+   `brn-combobox-portal-conformance.spec.ts`. Fails when the portal ignores a changed container.
 5. `cbx-916` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (react-only: React refs attached in one commit)
 
 ### event propagation

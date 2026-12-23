@@ -26,6 +26,7 @@ import {
 	brnComboboxPressHighlighted,
 } from './brn-combobox-keys';
 import { brnComboboxHearAnswer } from './brn-combobox-open-answer';
+import { BrnComboboxPartsRegistry } from './brn-combobox-parts-registry';
 import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
 import type { BrnComboboxInputPlacement, BrnComboboxPressResult } from './model/brn-combobox-model';
@@ -142,7 +143,10 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 		return this.id() ?? (this._placement === 'in-popup' ? `${controlId}-input` : controlId);
 	});
 	public readonly inputId = computed(() => this._cell.id() ?? this._ownId());
-	protected readonly _listId = computed(() => brnComboboxListId(this._popover.contentId()));
+	private readonly _lists = inject(BrnComboboxPartsRegistry).lists;
+	protected readonly _listId = computed(
+		() => this._lists.first()?.listId() ?? brnComboboxListId(this._popover.contentId()),
+	);
 	protected readonly _activeDescendant = computed(() => {
 		if (!this._popover.isOpen()) return null;
 		const highlighted = this._store.highlighted();

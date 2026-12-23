@@ -118,6 +118,10 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
+		if (event.key === 'Tab') {
+			this._tab(event);
+			return;
+		}
 		const result = this._store.sendPlain({
 			type: 'trigger-key-pressed',
 			key: event.key,
@@ -136,6 +140,12 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 			event,
 		);
 		brnComboboxHearAnswer(this._store, answer);
+	}
+
+	private _tab(event: KeyboardEvent): void {
+		if (!this._store.inputInsidePopup() || !this._popover.isOpen()) return;
+		event.preventDefault();
+		this._popover.send({ type: 'focus-guard', guard: event.shiftKey ? 'before-trigger' : 'after-trigger' }, event);
 	}
 
 	protected onClick(event: MouseEvent): void {

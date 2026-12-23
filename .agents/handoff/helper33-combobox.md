@@ -46,6 +46,10 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
   trigger and its answer still goes to `brnComboboxHearAnswer`; `trigger-press` carries `release: 'consumed'`.
 - The three open cases under cbx-297 stay recorded differences, behind the open traces. There is no model event for a
   removed input: Base UI keeps the last `inputInsidePopup` too (ComboboxInput.tsx, `setInputElement`).
+- Popup, positioner, focus and portal suites of Base UI, same branch: 23 traces closed. Two of them were gaps in the code:
+  Tab on the trigger jumped past the open popup (cbx-909), and the list ignored its `id` (cbx-773; the row `list-id` is gone).
+  Still open: cbx-893 (a screen reader press moves focus at once), and the traces that need `finalFocus` on the root
+  (cbx-894 to cbx-906): add it after helper30's change to the final focus. Candidates for the owner: cbx-861, 862, 917, 919.
 - List suite of Base UI (`popupListConformanceTests`), same branch: 39 traces closed (cbx-783 to cbx-829) without a change to
   the library. Shared host and helpers: `brn-combobox-list-testing.test.ts`. Each trace names the change that breaks it.
 - Dismissal suite of Base UI (`popupDismissConformanceTests`), branch `claude/helper33-traces` on top of the input group:
