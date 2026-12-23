@@ -27,12 +27,11 @@ merge main. To fix before a push:
 
 ## Gate
 
-- Last fully gated sha: `5c5aa7d01`, without Playwright. The Tab unit has no full gate.
-- Every browser group passed once, on two shas: 12 of 17 on `6d642eee4`, the other 5 (popover shards 2 and 3, field and
-  core, dates, helm) on `3768d61ad`, which has main `482e2bdd0` merged. Shard 3 had one failure there: `brn-popover-tab-owed.spec.ts` did
-  not run in both change detection modes. Fixed after it, the two spec files pass, the shard was not run again.
-- 14 of 14 static checks passed on `6d642eee4`. On the head only lint, typecheck and format ran (the pre-push hook).
-- So a full gate on one sha, after the merge of main, is still to do.
+- Last fully gated sha: `5c5aa7d01`, without Playwright. The Tab unit has no full gate yet.
+- `7e75097e6`: 13 of 14 static checks passed. The ratchet failed: one `no-unnecessary-condition` more in brain, in
+  `brnFocusReadsTree`, a comparison the type already decides. Fixed in `ee5681e80`. 12 of 17 browser groups had passed when
+  the run was stopped for the fix; popover shards 2 and 3, field and core, dates and helm did not run there.
+- The full gate on one sha runs on the head after the merge of main `f03388bb0`.
 - Not run at all for this unit: Playwright (last run on `efb595a3d`), Firefox, WebKit, `pnpm run build` of every project.
 - One vitest at a time, and no push beside it: the container runs out of memory.
 
