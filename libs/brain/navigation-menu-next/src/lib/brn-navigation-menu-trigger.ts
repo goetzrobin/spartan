@@ -12,6 +12,7 @@ import {
 import { type BrnPointerType, type BrnPressInput, brnPointerTypeOf } from '@spartan-ng/brain/core';
 import { BrnPopoverIds, type BrnTriggerId, type BrnTriggerPress, toBrnTriggerId } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
+import { BrnNavigationMenuInlineTab } from './brn-navigation-menu-inline-tab';
 import { BrnNavigationMenuItem, injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { brnNavigationMenuTabbables } from './brn-navigation-menu-placement';
 import { brnNavigationMenuOpenKey } from './model/brn-navigation-menu-keys';
@@ -48,6 +49,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 		'brnNavigationMenuItem',
 	);
 	protected readonly _menu = inject(BrnNavigationMenu);
+	private readonly _inlineTab = inject(BrnNavigationMenuInlineTab);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('navigation-menu-trigger');
 	private _lastPointer: BrnPointerType = 'mouse';
@@ -117,6 +119,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (this.disabled()) return;
 		if (event.key === 'Tab') {
+			if (this._inlineTab.inline()) return;
 			if (this._menu.level === 'root') this._tab(event);
 			else this._nestedTab(event);
 			return;
@@ -144,7 +147,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 			return;
 		}
 		if (state.kind !== 'open') return;
-		if (state.mode.kind === 'hovering' && !this._inline()) return;
+		if (state.mode.kind === 'hovering') return;
 		if (!event.shiftKey) {
 			this._focusOn(this._panelEntry(), event);
 			return;
@@ -155,21 +158,7 @@ export class BrnNavigationMenuTrigger implements OnInit, OnDestroy {
 
 	private _nestedTab(event: KeyboardEvent): void {
 		const into = this._active() && !event.shiftKey;
-		const target = into ? this._panelEntry() : this._menu.tabTarget(this._element, event.shiftKey);
-		this._focusOn(target, event);
-		if (target === null && !into && !event.shiftKey) this._passInlinePanel();
-	}
-
-	private _inline(): boolean {
-		return this._menu.popover.parts.positioner() === null;
-	}
-
-	private _passInlinePanel(): void {
-		const area = this._menu.popover.parts.hoverArea();
-		if (area === null || !this._inline() || !this._menu.isOpen()) return;
-		const inside = brnNavigationMenuTabbables(this._menu.element);
-		const next = inside[inside.indexOf(this._element) + 1];
-		if (next !== undefined && area.contains(next)) brnNavigationMenuTabbables(area).at(-1)?.focus();
+		this._focusOn(into ? this._panelEntry() : this._menu.tabTarget(this._element, event.shiftKey), event);
 	}
 
 	private _panelEntry(): HTMLElement | null {

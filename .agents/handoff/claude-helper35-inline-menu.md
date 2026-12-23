@@ -12,9 +12,12 @@ Branch `claude/helper35-inline-menu`. It stands on `claude/helper35-tab-on-press
   Not `none`: a removed trigger or removed content closes with that reason.
 - An overlay that does not take Escape is skipped, and the next one below is asked. `closeOnEscape: false` still keeps the
   key.
-- Tab goes from the panel to the next trigger, and from there past the open panel and out of the menu, which stays open.
-  Without a popup there is no guard, so the trigger puts the focus on the last element of the panel and lets the browser
-  do its own Tab from there. A popover that holds the menu then sees its last element left, as before.
+- Tab goes from the open trigger into the panel, from its end to the element after the trigger, and past the open panel
+  out of the menu, which stays open. Shift+Tab goes the same way back. `model/brn-navigation-menu-inline-tab.ts` holds
+  whether Tab passed the panel; `BrnNavigationMenuInlineTab` on the menu root sends the events. A passed panel is `inert`
+  until the focus is back on its trigger or out of the menu.
+- Difference from Base UI, on purpose: Base UI makes the panel inert on every focus that leaves it
+  (`NavigationMenuViewport.tsx:103-116`), which also takes the pointer from an open panel. Written in the traces.
 - Tab from the last link reaches a plain button after it (a fault of main too).
 - Tab from an open trigger reaches a button in a panel that has no link.
 
@@ -66,21 +69,24 @@ it('Tab out of the outermost inline menu closes it with the reason focus-out', a
 `reasons` collects `(openChangeDetails)` of the menu, which the fixture does not bind yet. Next to it: a `focus()` by the
 app from the button to `after` keeps the menu open, and a nested inline menu stays open on the same Tab.
 
-## Review 26
+## Reviews
 
-`helper35-reviews/review-26-inline-menu.txt`, of `c909a1b80`: "explicit-state: changes needed", three blockers. After it:
+`helper35-reviews/review-26-inline-menu.txt`, of `c909a1b80`: "explicit-state: changes needed", three blockers. 1, 5, 6, 7,
+8 and 9 are fixed. 2, 3 and 4 went with the close on Tab out, which was withdrawn (see the known limit).
 
-- 1 (Tab trap), 5, 6, 7, 8, 9: fixed, with tests except for 8's exact shape in a nested menu (the fixture's panel starts
-  with a button that is not rendered). 9 also got a migration row, `inline-stays-open`.
-- 2, 3, 4: the close on Tab out was withdrawn, and with it all three. The lead's conditions name "Tab leaving" as a way
-  to close; Base UI has it in the trigger's guard, without an upstream test for an outermost inline menu. It needs an
-  engine event with the reason `focus-out`. **For the lead to decide.**
-- 10 (Escape is routed from `refusesClose` in the runner): not changed, a note.
+`helper35-reviews/review-27-inline-menu-second.txt`, of `a0e853dd3`: "explicit-state: changes needed", two blockers:
 
-The fixes have had no fresh review yet.
+- 1 (Shift+Tab dead on a hovered trigger), 2 (Tab went round for ever past a list link or a button before the viewport),
+  3, 4, 6, 7: fixed by the model above, which replaces the focus trick in the trigger. Each has a test.
+- 5 (a button before the first link of a panel is skipped): fixed for the inline menu. A menu with a popup still skips it,
+  as on main.
+- 8 (inline worked out in three places): two are left, the root's `refusesClose` and the viewport's own.
+- 9: `brnNavigationMenuRefusesClose` has a model spec, and a press on a closed trigger with a falsy value is tested again.
 
 ## Checks
 
-- navigation-menu-next 448 of 448. Overlay tree, behavior and transition table specs (29,407 tests, run in node) passed
-  before these fixes, which do not touch popover-next beyond one export line.
-- Not run: the full gate, Playwright, a mutation of the new Tab tests.
+- navigation-menu-next: 487 of 487, and the one test added after that run passes with its file (25 of 25).
+- Mutations of the Tab handling, each fails at least one browser test: no `inert` on the viewport (5), no `panel-passed`
+  (5), no `panel-reentered` (1), no `focus-left-menu` (2), no `owner-focused` (1), Shift+Tab ignored (1), an element after
+  the panel counted as before it (1).
+- Not run: the full gate, Playwright. No fresh review of this state yet.

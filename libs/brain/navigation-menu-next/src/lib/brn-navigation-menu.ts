@@ -27,6 +27,7 @@ import {
 	injectBrnNavigationMenuSettings,
 	brnNavigationMenuOrientation as orientationInput,
 } from './brn-navigation-menu-config';
+import { BrnNavigationMenuInlineTab } from './brn-navigation-menu-inline-tab';
 import { BrnNavigationMenuMotion } from './brn-navigation-menu-motion';
 import {
 	type BrnNavigationMenuLandmark,
@@ -91,6 +92,7 @@ export type {
 			],
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
+		BrnNavigationMenuInlineTab,
 	],
 	host: {
 		'[attr.role]': 'landmark === "own" ? "navigation" : null',

@@ -20,9 +20,10 @@ import {
 } from '@spartan-ng/brain/popover-next';
 import { BrnNavigationMenu, brnNavigationMenuParent } from './brn-navigation-menu';
 import { brnNavigationMenuContentChanges } from './brn-navigation-menu-content-changes';
+import { BrnNavigationMenuInlineTab } from './brn-navigation-menu-inline-tab';
 import { injectBrnNavigationMenuPanel } from './brn-navigation-menu-item';
 import { BrnNavigationMenuKeptPanel } from './brn-navigation-menu-panel-view';
-import { brnNavigationMenuTabbables } from './brn-navigation-menu-placement';
+import { brnNavigationMenuFollows, brnNavigationMenuTabbables } from './brn-navigation-menu-placement';
 import { brnNavigationMenuContentKey, brnNavigationMenuTarget } from './model/brn-navigation-menu-keys';
 
 @Directive({
@@ -79,6 +80,7 @@ export class BrnNavigationMenuPopup {
 	host: {
 		'[style.display]': '"block"',
 		'[style.pointer-events]': '_inline && _menu.pointerLock.locked() ? "auto" : null',
+		'[attr.inert]': '_inlineTab.passed() ? "" : null',
 		'(keydown)': 'onKeyDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
@@ -100,6 +102,7 @@ export class BrnNavigationMenuViewport {
 		'brn-navigation-menu-viewport',
 		'brnNavigationMenu',
 	);
+	protected readonly _inlineTab = inject(BrnNavigationMenuInlineTab);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _popup = inject(BrnNavigationMenuPopup, { optional: true });
 	protected readonly _inline = this._popup === null;
@@ -162,30 +165,23 @@ export class BrnNavigationMenuViewport {
 	}
 
 	private _tab(event: KeyboardEvent): void {
-		if (event.defaultPrevented) return;
-		const target = this._menu.tabTarget(this._tabFrom(event), event.shiftKey) ?? this._triggerAfter(event);
+		if (this._inline || event.defaultPrevented) return;
+		const target = this._menu.tabTarget(this._tabFrom(event), event.shiftKey);
 		if (target === null) return;
 		event.preventDefault();
 		event.stopPropagation();
 		target.focus();
 	}
 
-	private _triggerAfter(event: KeyboardEvent): HTMLElement | null {
-		if (!this._inline || event.shiftKey || this._menu.panelStops(this._menu.shown()).length > 0) return null;
-		if (brnNavigationMenuTabbables(this._element).at(-1) !== event.target) return null;
-		const list = this._menu.listStops();
-		const owner = list.findIndex((stop) => stop.item === this._menu.active());
-		return owner === -1 ? null : (list.slice(owner + 1).find((stop) => !stop.disabled())?.element ?? null);
-	}
-
 	private _tabFrom(event: KeyboardEvent): EventTarget | null {
 		const last = this._menu.panelStops(this._menu.shown()).at(-1)?.element;
 		if (event.shiftKey || last === undefined || !(event.target instanceof Element)) return event.target;
-		const after = brnNavigationMenuTabbables(this._element).filter(
-			(element) => last.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
+		const after = brnNavigationMenuTabbables(this._element).filter((element) =>
+			brnNavigationMenuFollows(last, element),
 		);
-		if (after.length === 0) return event.target;
-		return after.at(-1) === event.target ? last : null;
+		if (event.target !== last) return after.at(-1) === event.target ? last : event.target;
+		const own = after.filter((element) => element.closest('brn-navigation-menu-viewport') === this._element);
+		return own.length === 0 ? last : null;
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {

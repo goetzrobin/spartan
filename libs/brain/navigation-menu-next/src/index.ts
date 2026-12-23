@@ -29,6 +29,7 @@ export {
 	type BrnNavigationMenuSettings,
 } from './lib/brn-navigation-menu-config';
 export { BrnNavigationMenuContentElement } from './lib/brn-navigation-menu-content-element';
+export { BrnNavigationMenuInlineTab } from './lib/brn-navigation-menu-inline-tab';
 export {
 	BRN_NAVIGATION_MENU_PANEL,
 	BrnNavigationMenuContent,

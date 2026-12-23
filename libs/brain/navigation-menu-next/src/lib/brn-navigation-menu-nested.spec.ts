@@ -406,6 +406,16 @@ describe('BrnNavigationMenu with an inline nested menu', () => {
 	);
 
 	for (const falsy of [0, '', false]) {
+		it(`a press on a closed nested trigger opens it and reports the falsy value ${JSON.stringify(falsy)}`, async () => {
+			host.nestedDefault.set(null);
+			host.nestedItemValue.set(falsy);
+			await settle(fixture);
+			await click('trigger-1');
+			await click('nested-trigger-1');
+			expect(expanded('nested-trigger-1')).toBe('true');
+			expect(host.nestedValues).toEqual([falsy]);
+		});
+
 		it(`treats the falsy value ${JSON.stringify(falsy)} as open for nested trigger presses [nav-96]`, async () => {
 			host.nestedDefault.set(falsy);
 			host.nestedItemValue.set(falsy);

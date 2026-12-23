@@ -88,6 +88,53 @@ class InPopover {}
 class Root {}
 
 @Component({
+	imports: [BrnNavigationMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<button data-testid="before">Before</button>
+		<nav brnNavigationMenu defaultValue="one">
+			<ul brnNavigationMenuList style="list-style: none">
+				<li brnNavigationMenuItem value="one">
+					<button brnNavigationMenuTrigger data-testid="trigger">One</button>
+					<ng-template brnNavigationMenuContent>
+						<div style="padding: 8px">
+							<button data-testid="first">First</button>
+							<a brnNavigationMenuLink href="#link" data-testid="link">Link</a>
+						</div>
+					</ng-template>
+				</li>
+				<li brnNavigationMenuItem>
+					<a brnNavigationMenuLink href="#docs" data-testid="docs">Docs</a>
+				</li>
+			</ul>
+			<button data-testid="search">Search</button>
+			<brn-navigation-menu-viewport />
+		</nav>
+		<button data-testid="after">After</button>
+	`,
+})
+class LinkInList {}
+
+@Component({
+	imports: [BrnNavigationMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<nav brnNavigationMenu defaultValue="one">
+			<ul brnNavigationMenuList style="list-style: none">
+				<li brnNavigationMenuItem value="one">
+					<button brnNavigationMenuTrigger data-testid="trigger">One</button>
+					<button *brnNavigationMenuContent data-testid="first">First</button>
+				</li>
+			</ul>
+			<brn-navigation-menu-viewport data-testid="viewport" />
+			<button data-testid="search">Search</button>
+		</nav>
+		<button data-testid="after">After</button>
+	`,
+})
+class ButtonAfterPanel {}
+
+@Component({
 	imports: [InlineMenu],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
@@ -125,7 +172,9 @@ class LastInPopover {
 			<ul brnNavigationMenuList style="list-style: none">
 				<li brnNavigationMenuItem value="outer">
 					<button brnNavigationMenuTrigger data-testid="outer-trigger">Outer</button>
-					<ng-template brnNavigationMenuContent><brn-test-inline-menu opens="one" /></ng-template>
+					<ng-template brnNavigationMenuContent>
+						<brn-test-inline-menu opens="one" [second]="true" />
+					</ng-template>
 				</li>
 				<li brnNavigationMenuItem value="other">
 					<button brnNavigationMenuTrigger data-testid="outer-second">Other</button>
@@ -238,11 +287,11 @@ describe('BrnNavigationMenu, an inline menu and the keys, presses and pointer mo
 	});
 
 	const focused = () => document.activeElement?.getAttribute('data-testid');
-	const walk = async (from: string, steps: number): Promise<unknown[]> => {
+	const walk = async (from: string, steps: number, keys = '{Tab}'): Promise<unknown[]> => {
 		get(from).focus();
 		const visited: unknown[] = [];
 		for (let index = 0; index < steps; index++) {
-			await key('{Tab}');
+			await key(keys);
 			visited.push(focused());
 		}
 		return visited;
@@ -289,5 +338,66 @@ describe('BrnNavigationMenu, an inline menu and the keys, presses and pointer mo
 		await start(TwoOuterItems);
 		await click('outer-trigger');
 		expect(await walk('trigger', 1)).toEqual(['button']);
+	});
+
+	const back = '{Shift>}{Tab}{/Shift}';
+
+	it('Tab passes a link in the list and an element before the viewport, and gets out', async () => {
+		await start(LinkInList);
+		expect(await walk('trigger', 5)).toEqual(['first', 'link', 'docs', 'search', 'after']);
+	});
+
+	it('Shift+Tab goes the same way back once Tab passed the panel', async () => {
+		await start(LinkInList);
+		await walk('trigger', 4);
+		expect(await walk('search', 5, back)).toEqual(['docs', 'link', 'first', 'trigger', 'before']);
+	});
+
+	it('Shift+Tab from after the menu reaches the panel again', async () => {
+		await start(LinkInList);
+		await walk('trigger', 5);
+		expect(await walk('after', 1, back)).toEqual(['link']);
+	});
+
+	it('Tab reaches a passed panel again once the focus is back on its trigger', async () => {
+		await start(LinkInList);
+		await walk('trigger', 3);
+		expect(await walk('trigger', 2)).toEqual(['first', 'link']);
+	});
+
+	it('Tab onto a button after the panel leaves the panel reachable', async () => {
+		await start(ButtonAfterPanel);
+		expect(await walk('trigger', 2)).toEqual(['first', 'search']);
+		expect(get('viewport').inert).toBe(false);
+		expect(await walk('search', 1)).toEqual(['after']);
+	});
+
+	it('the panel takes the pointer again after the focus left the menu', async () => {
+		await start(LinkInList);
+		await walk('trigger', 5);
+		await click('first');
+		expect(focused()).toBe('first');
+	});
+
+	it('Shift+Tab from the open trigger moves on after the pointer passed over it', async () => {
+		await start(TwoItems);
+		await userEvent.hover(get('trigger'));
+		await settle(fixture, 100);
+		await userEvent.hover(get('after'));
+		await settle(fixture, 400);
+		expect(await walk('trigger', 1, back)).toEqual(['before']);
+	});
+
+	it('Shift+Tab from the first trigger goes to the trigger of the popover that holds the menu', async () => {
+		await start(LastInPopover);
+		await click('popover-trigger');
+		expect(await walk('trigger', 1, back)).toEqual(['popover-trigger']);
+	});
+
+	it('Tab from the last nested trigger goes to the next outer trigger and keeps the outer menu open', async () => {
+		await start(TwoOuterItems);
+		await click('outer-trigger');
+		expect(await walk('trigger', 3)).toEqual(['button', 'second-trigger', 'outer-second']);
+		expect(find('content')).not.toBeNull();
 	});
 });

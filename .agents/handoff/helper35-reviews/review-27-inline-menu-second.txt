@@ -1,0 +1,104 @@
+explicit-state: changes needed
+
+**HEAD check:** `rev-parse --short=9 HEAD` prints `a0e853dd3`, as required. The worktree was clean before and after.
+**Method:** everything below comes from reading the code. No browser or test runner was used; the only thing I ran was the ratchet's `explicitState` report. I read the handoff and review 26 only after I had my findings.
+
+NM = `libs/brain/navigation-menu-next/src/lib`, PO = `libs/brain/popover-next/src/lib`. "Inline" means a viewport without a popup.
+
+## Findings
+
+**1. Shift+Tab does nothing on the open trigger of a root inline menu that is in hover mode. Blocker, regression.** (Checklist 2)
+- **Where:** `NM/brn-navigation-menu-trigger.ts:147-153`, with `PO/model/brn-popover-guard.ts`, `triggerGuard`.
+- **Action:** open an inline menu by hover, or open it with `defaultValue` and pass the pointer over its trigger. Focus that trigger and press Shift+Tab.
+- **What happens:**
+  - Line 147 no longer returns early for inline menus, so line 152 calls `preventDefault()` and line 153 sends `focus-guard: before-trigger`.
+  - The engine answers `if (!brnHoldsFocus(state)) return unchanged(state)`. A hovering state holds no focus, because `hoverOpenFocus` defaults to `'none'`, so nothing moves.
+- **How long it lasts:** the hover close is now refused, so the state stays `hovering/leaving` after the pointer has gone. Every Shift+Tab is swallowed until something pins the menu, such as a press on the trigger in that phase.
+- **origin/main:** not affected. It returns early while hovering and the browser moves the focus.
+- **Tests:** "Shift+Tab from the open trigger moves on…" (`NM/brn-navigation-menu-inline-interactions.spec.ts:176`) only uses the pinned `defaultValue` state. The hover case is tested for forward Tab only (`:266`).
+- **Hidden state:** "open, pointer gone, no close coming", stored as `leaving`.
+- **Explicit form:** settle a refused hover close into a mode that says so. At the least, do not prevent the key when the engine will not act.
+
+**2. Forward Tab loops for ever when the last thing before the inline viewport is not a trigger. Blocker.** (Checklist 1 and 6)
+- **Where:** `NM/brn-navigation-menu-popup.ts:173-179` (`_triggerAfter`) and `NM/brn-navigation-menu-trigger.ts:160,167-173`. `_passInlinePanel` runs only from a trigger's keydown.
+- **Action:** a root inline menu with item One (open, panel holds a plain button) and then a top-level `<a brnNavigationMenuLink>Docs</a>` in the list. Tab goes button -> Docs, because `_triggerAfter` picks the next list stop and links are list stops. `BrnNavigationMenuLink` has no Tab handling, so the browser goes from Docs into the panel's button, and round again. Content after the menu cannot be reached with Tab, and Escape no longer closes the menu.
+- **Second shape:** a plain element between the list and the viewport, for example a search button after trigger Two. The loop is panel -> Two -> Search -> panel.
+- **origin/main:** with a plain-button panel there is no loop, because Tab leaves natively. With a link panel it has the same loop, but Escape ends it there.
+- **Base UI:** makes the viewport inert once focus has left it, "to prevent a focus loop" (`navigation-menu/viewport/NavigationMenuViewport.tsx:103-116`).
+- **Docs:** the trace text "from the last one past the open panel, out of the menu" (`parity/navigation-menu-traces.md`, the inline entry) is untrue for these menus.
+- **Tests:** no inline fixture has a list link.
+- **Hidden state:** "whether focus has already left the open panel".
+- **Explicit form:** a state in the menu's model (panel reachable or passed), with events for focus leaving the viewport and returning to the trigger, bound to `inert`. That would also replace finding 7.
+
+**3. Tab from the last nested trigger closes the outer menu, or skips an outer trigger. Should fix, regression.** (Checklist 6)
+- **Where:** `NM/brn-navigation-menu-popup.ts:181-188`. `_tabFrom` now returns `null` where it used to return `event.target`.
+- **Action (popup):** the existing `TabFlowHost` shape: outer items Product and Learn, a nested inline menu whose first item is open. Press Tab on the last nested trigger, "Engineering Leads".
+  - `_passInlinePanel` focuses the last link of the nested panel, and the event bubbles to the outer viewport.
+  - There `after` holds the nested panel's links, the last of which is not the event target, so the result is `null`.
+  - `BrnPopoverPopup.onKeyDown` then sees its last tabbable focused and sends `after-popup`. Focus reaches Learn, but **the outer menu closes** with `focus-out`.
+- **Action (inline outer menu):** the browser moves on from the nested panel's last element, past the outer viewport, so the **next outer trigger is skipped**.
+- **origin/main:** goes to the next outer trigger and keeps the outer menu open in both shapes. Base UI also closes only when the next element is outside the root (`NavigationMenuTrigger.tsx:404-406`).
+- **Tests:** "tabs between nested triggers…" stops at the last nested trigger. nav-113 starts from a link, not from a trigger. `Nested` has an `outer-last` button after the menu, which hides the fault.
+- **Explicit form:** `_tabFrom` must not count elements of a nested inline panel as "after" its own trigger.
+
+**4. Shift+Tab does not mirror Tab for panels without a link. Should fix.**
+- **Where:** `NM/brn-navigation-menu-popup.ts:164-188`. Every new branch excludes `shiftKey`.
+- **Action:** the `TwoItems` shape without a link. Shift+Tab from the panel's button goes to trigger Two instead of its owner One. Shift+Tab from Two goes to One and skips the panel. Forward is One -> button -> Two.
+- **Base UI:** its guards lead from the panel start back to the trigger, and from trigger Two into the panel's end.
+- **origin/main:** same fault. It is not among the differences the trace file records.
+- **Tests:** none press Shift+Tab inside an inline panel or on the second trigger.
+
+**5. A plain control before the first link in a panel is skipped. Should fix.**
+- **Where:** `NM/brn-navigation-menu-trigger.ts:175-180`. `_panelEntry` prefers the first registered link or nested trigger over the first tabbable.
+- **Action:** panel content `<button>` then `<a brnNavigationMenuLink>`, which is the order in the new `MenuContent` fixture. Tab from the trigger lands on the link. Shift+Tab from the link goes to the trigger. The button is reached in neither direction.
+- **Base UI:** enters at the first tabbable of the panel, whatever it is.
+- **origin/main:** same fault.
+- **Tests:** the link fixture puts the link first, and `MenuContent` is never walked with Tab.
+
+**6. Shift+Tab from an open inline menu inside a non-modal popover leaves the popover the wrong way. Should fix.** (Checklist 6)
+- **Where:** `NM/brn-navigation-menu-trigger.ts:152-153`, `PO/brn-popover-tabbables.ts`, `brnTabbableBeside`.
+- **Action:** the `LastInPopover` shape, focus on the menu's first trigger, Shift+Tab. The menu's own guard looks for the previous tabbable in document order. The popover is portalled, so that is the page's last element (`after`), not the popover's trigger. The popover's guard never runs because the event is prevented, and the popover closes on focus-out.
+- **origin/main:** same fault for a pinned menu. The branch fixed only the forward direction.
+- **Explicit form:** an inline menu has no focus guard of its own to cross, so leave this key to the browser and to the popover around it. That also fixes finding 1.
+
+**7. `_passInlinePanel` uses real focus as a message. Should fix.** (Checklist 1)
+- **Where:** `NM/brn-navigation-menu-trigger.ts:167-173`.
+- **What it does:** it focuses the panel's last element during keydown so that the browser's Tab and the popover's handler, which reads `document.activeElement`, continue from there.
+- **Effect:** `focusin`/`focusout` fire on an element the user never visits. An input that opens suggestions on focus would do so, and `focus-entered` is sent to the menu's model. Finding 3 comes from this same mismatch between `event.target` and the active element.
+- **origin/main:** new here.
+- **Explicit form:** as in finding 2.
+
+**8. "Inline" is worked out in three places. Note.** (Checklist 2)
+- **Where:** `positioner() === null` at `NM/brn-navigation-menu-trigger.ts:163-165`, `_popup === null` at `NM/brn-navigation-menu-popup.ts:105`, and `positioner() !== null` in the `refusesClose` setting of `NM/brn-navigation-menu.ts`.
+- **Risk:** a popup menu whose positioner is not registered yet counts as inline and refuses Escape. I did not establish whether a user can hit that moment.
+- **Explicit form:** one derived value, `surface: 'inline' | 'floating'`.
+
+**9. Test coverage. Notes.**
+- `brnNavigationMenuRefusesClose` has no model spec; only browser tests cover it.
+- nav-96 no longer presses a closed nested trigger with a falsy value, so the old assertion that this reports `[falsy]` is gone.
+- "takes a close of its owner for every reason" checks two reasons, `none` and `input-clear`.
+- nav-81 needs one more pointer move than before. The handoff says a single jump onto the second nested trigger no longer opens it, so that is a small behaviour change and not only a test change.
+
+## Can the new tests fail?
+
+By reading, yes for the inline dismissal tests, the Escape tests in both specs, the forward Tab walks and the transition-table block. They assert results that differ without the change. The "menu with a popup" cases and "stays with an overlay that takes it and does not close" would also pass on the base branch; they are regression guards. The gaps are the untested shapes in findings 1 to 6.
+
+## Checklist
+
+1. **Stored state outside the model:** findings 2 and 7. No new mutable fields, timers or containers.
+2. **Re-derived modes:** findings 1 and 8.
+3. **Untrue events:** none found.
+4. **Intercepted outputs:** none found. The refusal is in the engine's pure step (`PO/model/brn-popover-refuses-close.ts`).
+5. **Undecided pairs:** none found. No new state kind or event type, `refusesClose` is a required field, the switch is exhaustive, and it is run against the whole main table.
+6. **Coordination outside a model:** findings 2, 3 and 6.
+7. **Ratchet:** none found. `tools/` is unchanged and the `explicitState` report says no count is above its baseline.
+
+As instructed, I did not count the inline menu staying open when Tab leaves it.
+
+## Not verified
+
+- No vitest, Playwright, nx, typecheck, lint or format was run, and no mutation of the new tests. The key sequences in findings 1 to 6 are traced through the code, not observed. Findings 1, 2 and 3 each deserve a red browser test first.
+- Base UI behaviour was read from its source, not run.
+- Touch, right-to-left, shadow roots, exit animations (a leaving panel's elements are still in the viewport) and the helm layer.
+- A viewport placed before the list in the DOM.
+- The units below this branch, except to compare behaviour with origin/main.
