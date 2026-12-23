@@ -5,7 +5,8 @@ import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 	selector: 'spartan-input-otp-masked',
 	imports: [HlmInputOtpImports],
 	template: `
-		<hlm-input-otp mask length="6">
+		<label class="sr-only" for="input-otp-masked">Hidden verification code</label>
+		<hlm-input-otp inputId="input-otp-masked" mask length="6">
 			<hlm-input-otp-group>
 				<hlm-input-otp-slot index="0" />
 				<hlm-input-otp-slot index="1" />

@@ -6,7 +6,8 @@ import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 	imports: [HlmNativeSelectImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-native-select forceInvalid="true">
+		<label class="sr-only" for="native-select-invalid">Fruit</label>
+		<hlm-native-select selectId="native-select-invalid" forceInvalid="true">
 			<option hlmNativeSelectOption value="">Error state</option>
 			<option hlmNativeSelectOption value="apple">Apple</option>
 			<option hlmNativeSelectOption value="banana">Banana</option>

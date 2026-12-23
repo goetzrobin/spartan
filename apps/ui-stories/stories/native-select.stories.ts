@@ -13,7 +13,8 @@ export default defineStories<HlmNativeSelect>({
 export const Default: Story<HlmNativeSelect> = {
 	render: () => ({
 		template: `
-<hlm-native-select>
+<label class="sr-only" for="fruit">Fruit</label>
+<hlm-native-select selectId="fruit">
   <option hlmNativeSelectOption value="">Select a fruit</option>
   <option hlmNativeSelectOption value="apple">Apple</option>
   <option hlmNativeSelectOption value="banana">Banana</option>

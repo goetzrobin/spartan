@@ -15,7 +15,8 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, HlmInputOtp, HlmInputOtpGroup, HlmInputOtpSeparator, HlmInputOtpSlot],
 	template: `
 		<spartan-test-shell>
-			<hlm-input-otp mask value="123456" length="6">
+			<label class="sr-only" for="code">Verification code</label>
+			<hlm-input-otp inputId="code" mask value="123456" length="6">
 				<div hlmInputOtpGroup>
 					<hlm-input-otp-slot index="0" />
 					<hlm-input-otp-slot index="1" />

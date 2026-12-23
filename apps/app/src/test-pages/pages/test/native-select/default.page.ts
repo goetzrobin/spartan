@@ -18,7 +18,8 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, HlmNativeSelectImports, HlmFieldImports, ReactiveFormsModule, HlmButton],
 	template: `
 		<spartan-test-shell>
-			<hlm-native-select>
+			<label class="sr-only" for="fruit">Fruit</label>
+			<hlm-native-select selectId="fruit">
 				<option hlmNativeSelectOption value="">Select a fruit</option>
 				<option hlmNativeSelectOption value="apple">Apple</option>
 				<option hlmNativeSelectOption value="banana">Banana</option>

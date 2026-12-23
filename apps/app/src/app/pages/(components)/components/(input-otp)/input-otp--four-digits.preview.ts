@@ -5,7 +5,8 @@ import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 	selector: 'spartan-input-otp-four-digits',
 	imports: [HlmInputOtpImports],
 	template: `
-		<hlm-input-otp slotPattern="[0-9]" length="4">
+		<label class="sr-only" for="input-otp-four-digits">Four digit code</label>
+		<hlm-input-otp inputId="input-otp-four-digits" slotPattern="[0-9]" length="4">
 			<hlm-input-otp-group>
 				<hlm-input-otp-slot index="0" />
 				<hlm-input-otp-slot index="1" />

@@ -7,7 +7,8 @@ import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 	imports: [HlmNativeSelectImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-native-select [attr.dir]="_dir()">
+		<label class="sr-only" for="native-select-rtl">{{ _t()['label'] }}</label>
+		<hlm-native-select selectId="native-select-rtl" [attr.dir]="_dir()">
 			<option hlmNativeSelectOption value="">{{ _t()['placeholder'] }}</option>
 			<option hlmNativeSelectOption value="todo">{{ _t()['todo'] }}</option>
 			<option hlmNativeSelectOption value="in-progress">{{ _t()['inProgress'] }}</option>
@@ -23,6 +24,7 @@ export class NativeSelectRtl {
 		en: {
 			dir: 'ltr',
 			values: {
+				label: 'Status',
 				placeholder: 'Select status',
 				todo: 'Todo',
 				inProgress: 'In Progress',
@@ -33,6 +35,7 @@ export class NativeSelectRtl {
 		ar: {
 			dir: 'rtl',
 			values: {
+				label: 'الحالة',
 				placeholder: 'اختر الحالة',
 				todo: 'مهام',
 				inProgress: 'قيد التنفيذ',
@@ -43,6 +46,7 @@ export class NativeSelectRtl {
 		he: {
 			dir: 'rtl',
 			values: {
+				label: 'סטטוס',
 				placeholder: 'בחר סטטוס',
 				todo: 'לעשות',
 				inProgress: 'בתהליך',

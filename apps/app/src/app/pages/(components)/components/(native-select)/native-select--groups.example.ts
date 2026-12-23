@@ -6,7 +6,8 @@ import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 	imports: [HlmNativeSelectImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-native-select>
+		<label class="sr-only" for="native-select-groups">Department</label>
+		<hlm-native-select selectId="native-select-groups">
 			<option hlmNativeSelectOption value="">Select department</option>
 			<optgroup hlmNativeSelectOptGroup label="Engineering">
 				<option hlmNativeSelectOption value="frontend">Frontend</option>

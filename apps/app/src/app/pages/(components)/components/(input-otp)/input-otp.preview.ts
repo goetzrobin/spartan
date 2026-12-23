@@ -5,7 +5,8 @@ import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 	selector: 'spartan-input-otp-preview',
 	imports: [HlmInputOtpImports],
 	template: `
-		<hlm-input-otp length="6">
+		<label class="sr-only" for="input-otp-preview">Verification code</label>
+		<hlm-input-otp inputId="input-otp-preview" length="6">
 			<hlm-input-otp-group>
 				<hlm-input-otp-slot index="0" />
 				<hlm-input-otp-slot index="1" />
@@ -26,7 +27,8 @@ export const defaultImports = `
 import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 `;
 export const defaultSkeleton = `
-<hlm-input-otp length="6">
+<label for="code">Verification code</label>
+<hlm-input-otp inputId="code" length="6">
   <hlm-input-otp-group>
     <hlm-input-otp-slot index="0" />
     <hlm-input-otp-slot index="1" />

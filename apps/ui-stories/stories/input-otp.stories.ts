@@ -9,7 +9,8 @@ export default defineStories<HlmInputOtp>({
 	render: ({ ...args }) => ({
 		props: args,
 		template: `
-		<hlm-input-otp length="6" [autofocus]="true">
+		<label class="sr-only" for="code">Verification code</label>
+		<hlm-input-otp inputId="code" length="6" [autofocus]="true">
 			<div hlmInputOtpGroup>
 				<hlm-input-otp-slot index="0" />
 				<hlm-input-otp-slot index="1" />
@@ -33,7 +34,8 @@ export const Default: Story<HlmInputOtp> = {
 export const Masked: Story<HlmInputOtp> = {
 	render: () => ({
 		template: `
-		<hlm-input-otp mask value="123456" length="6">
+		<label class="sr-only" for="code">Verification code</label>
+		<hlm-input-otp inputId="code" mask value="123456" length="6">
 			<div hlmInputOtpGroup>
 				<hlm-input-otp-slot index="0" />
 				<hlm-input-otp-slot index="1" />

@@ -5,7 +5,8 @@ import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 	selector: 'spartan-input-otp-separator',
 	imports: [HlmInputOtpImports],
 	template: `
-		<hlm-input-otp length="6">
+		<label class="sr-only" for="input-otp-separator">Verification code</label>
+		<hlm-input-otp inputId="input-otp-separator" length="6">
 			<hlm-input-otp-group>
 				<hlm-input-otp-slot index="0" />
 				<hlm-input-otp-slot index="1" />

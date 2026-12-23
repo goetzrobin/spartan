@@ -6,7 +6,8 @@ import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 	imports: [HlmNativeSelectImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<hlm-native-select disabled>
+		<label class="sr-only" for="native-select-disabled">Fruit</label>
+		<hlm-native-select selectId="native-select-disabled" disabled>
 			<option hlmNativeSelectOption value="">Disabled</option>
 			<option hlmNativeSelectOption value="apple">Apple</option>
 			<option hlmNativeSelectOption value="banana">Banana</option>
