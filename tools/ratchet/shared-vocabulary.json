@@ -142,5 +142,11 @@
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/pure/src/filter-model\\.ts$",
 		"members": ["position", "key"]
+	},
+	{
+		"name": "BrnViewCreation",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/pure/src/view-creation\\.ts$",
+		"members": ["absent", "queued", "created"]
 	}
 ]
