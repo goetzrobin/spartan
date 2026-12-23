@@ -58,7 +58,7 @@ export const PICKING_ROWS: Record<'open/picking', Record<ColumnName, string>> = 
 		'key-pressed/end': 'open "Banana" value=Banana [a b*@1/none c d] pointer | consumed | caret end',
 		'key-pressed/page-down': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'key-pressed/skip-disabled':
-			'open "Banana" value=Banana [a b c*@2/keyboard d] keyboard | handled | report c@2 keyboard, scroll c',
+			'open "Banana" value=Banana [a*@0/keyboard b c d] keyboard | handled | report a@0 keyboard, scroll a',
 		'key-pressed/jump-home':
 			'open "Banana" value=Banana [a*@0/keyboard b c d] keyboard | handled | report a@0 keyboard, scroll a',
 		'key-pressed/jump-end':
@@ -66,6 +66,12 @@ export const PICKING_ROWS: Record<'open/picking', Record<ColumnName, string>> = 
 		'key-pressed/jump-page-up':
 			'open "Banana" value=Banana [a*@0/keyboard b c d] keyboard | handled | report a@0 keyboard, scroll a',
 		'key-pressed/jump-page-down':
+			'open "Banana" value=Banana [a b c d*@3/keyboard] keyboard | handled | report d@3 keyboard, scroll d',
+		'key-pressed/page-up': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
+		'key-pressed/jump-shift-end': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
+		'key-pressed/jump-composing': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
+		'key-pressed/jump-disabled': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
+		'key-pressed/jump-read-only':
 			'open "Banana" value=Banana [a b c d*@3/keyboard] keyboard | handled | report d@3 keyboard, scroll d',
 		'key-pressed/character': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',
 		'key-pressed/shift-arrow': 'open "Banana" value=Banana [a b*@1/none c d] pointer | - | -',

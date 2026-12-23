@@ -688,6 +688,16 @@
 			"to": "Typing scrolls the list back to the top",
 			"by": "notice",
 			"note": "As Base UI, so that the first match is in view. Only the nearest scrollable element from the list up to the popup is scrolled. A text that the app or an autofill sets does not do that. In every case a newly highlighted option is still scrolled into view."
+		},
+		{
+			"id": "multiple-starts-with-list",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "value() of an untouched multiple combobox is null",
+			"to": "the value of its form control, inject(BRN_FORM_CONTROL).value(), is []",
+			"by": "agent",
+			"note": "As in Base UI. A [value] and a value that a form or ngModel writes stay as they are, null included.",
+			"step": "Where code asks whether nothing is chosen, test for an empty list as well as null, for example value === null || (Array.isArray(value) && value.length === 0). BRN_FORM_CONTROL gives its value as unknown, so narrow it first."
 		}
 	]
 }

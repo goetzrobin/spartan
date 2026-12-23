@@ -2322,3 +2322,96 @@ Reviewed 8d883856f by reading only (nothing was run). I found no blocker and no 
 - Real scrolling, any engine other than Chromium, hosts with detached change detection, and scroll timing during open animations.
 - Kept-mounted popups beyond reading. There is no `inline` mode yet, so nothing to check there (cbx-507 stays open).
 - Changes to `db0a8ef33` beyond what this commit corrects.
+
+---
+
+# Review of the key options (`9dd050c51`), 23 December
+
+explicit-state: changes needed
+
+I found no blocker and no wrong runtime behaviour in the common paths. The problems are tests that cannot fail and undecided table cells. This is from reading only; nothing was run.
+
+Paths: `M` = `libs/brain/combobox-next/src/lib/model`, `L` = `libs/brain/combobox-next/src/lib`.
+
+## Findings
+
+**1. should fix: the `key-pressed/skip-disabled` table column cannot fail (item 5)**
+
+- Where: `M/brn-combobox-table-columns.test.ts`, column `key-pressed/skip-disabled`.
+- The only disabled fixture entry is `d` (the last one), and no row starts on `c`. I compared all 31 cells with the existing `read-only-arrow` column (ArrowDown without the option), and they are identical.
+- Failure: set `skipDisabled: false` again in `M/brn-combobox-move.ts:47` and every cell stays green. The table does not decide what this option does; only the browser spec does.
+- Fix: send ArrowUp with the option. From no highlight it gives `c` instead of `d`. Or add a row highlighted on `c`.
+
+**2. should fix: jump keys have undecided context pairs (item 5)**
+
+- Where: `M/brn-combobox-table-columns.test.ts`.
+- There is no column for `jumpKeys` with `readOnly`, `disabled`, a modifier or composing, and none for plain PageUp.
+- The code is right today: `M/brn-combobox-input.ts:244-248` checks modifiers, composing and disabled before the jump, and the jump before read-only.
+- Failure: move the jump line above the first two guards. Shift+End then moves the highlight instead of selecting text, and no table cell or new spec fails. Only the read-only case has a browser test.
+
+**3. should fix: the "closed popup" browser test is vacuous**
+
+- Where: `L/brn-combobox-1x-keys.spec.ts`, "leaves Home and End to the caret while the popup is closed".
+- `abc` opens the popup, then Escape closes it. With no selected value, `brnComboboxPopupHidden` resets the text to `''` (`M/brn-combobox-popup.ts`, `brnComboboxResetInput`). `setSelectionRange(2, 2)` on an empty field gives 0, so `selectionStart` is 0 before Home is pressed. End is never pressed, although the title names it.
+- Failure: Home could do nothing in a closed combobox and the test would pass.
+- Fix: use a selected value or a controlled input text, assert the caret is at 2 first, and test End too.
+
+**4. should fix: the helm config path is untested**
+
+- Where: `libs/helm/combobox-next/src/lib/hlm-combobox.token.ts:23-38`.
+- `partsOf` copies keys by hand. `hlm-combobox-config.spec.ts` reads only `loopFocus` and `keepHighlight` and was not extended.
+- Failure: drop the two new spread lines. `provideHlmComboboxConfig({ jumpKeys: true })` then silently does nothing, although both migration rows promise it.
+- `L/brn-combobox-config.spec.ts` lists every other boolean option (input, unset, nested config) and was not extended either. The new spec covers only the brain config, plus an input override for `jumpKeys`.
+
+**5. should fix: two browser tests claim more than they check**
+
+- "jumps to the nearest enabled item with both inputs": the last sequence is Home (1), PageDown (11), PageUp (1), and only the final `item 1` is asserted. It passes if both page keys do nothing. Disabled `item 10` is never a target.
+- "moves the caret with Home and End … without jumpKeys": it never presses Home or PageUp and never checks the caret; the input is empty. The caret itself is covered in `brn-combobox-input-keys.spec.ts`.
+
+**6. note: a page key can move the wrong way from a hovered disabled option**
+
+- Where: `libs/brain/core/pure/src/list-highlight.ts`, `brnListPageIndex`.
+- In 2.0, hover highlights disabled options even with `skipDisabledItems`; 1.x ignored that hover.
+- Scenario: 25 options, 20 to 24 disabled, pointer on 22. PageDown goes up to 19.
+- If every option is disabled, an arrow or jump key clears a hovered highlight, where 1.x left it alone. Decide and record both.
+
+**7. note: a jump key drops the pending opening highlight**
+
+- Where: `open/awaiting-items`, jump cells in `M/brn-combobox-table-awaiting.test.ts`.
+- Scenario: an async list is opened with ArrowDown and End is pressed before the items arrive. The key is consumed, the wait ends, and the items arrive without a highlight.
+- Arrow keys already do this, so it is consistent, but the commit does not mention it.
+
+**8. note: paging differs from 1.x in a filtered list**
+
+- 1.x adds 10 to the index over all options, including those the filter hides, then walks back. 2.0 counts only the rendered options (filter and `limit` applied).
+- Scenario: matches at positions 0, 30 and 60. PageDown on the first stays there in 1.x and goes to the third in 2.0.
+- 2.0 is better, and "move by ten options" is true for it. "As before" is slightly too strong.
+
+**9. note: parity file**
+
+- `ngcbx-59` "skips disabled options during keyboard navigation" is still a `gap` in `libs/brain/combobox/parity/combobox-traces.md:2616`. This option may now close it with a real test.
+
+## Checklist
+
+1. Stored state outside the model: none found. Both options are inputs or config read into the context.
+2. Re-derived modes: none found. The `state.kind === 'open' && …` checks at `M/brn-combobox-input.ts:247-248` only narrow the type.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: findings 1 and 2. The switches are exhaustive, with no `default:` and no optional state field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The diff has no baseline, allowlist or `eslint-disable` change. `pnpm ratchet` was not run.
+
+## Checked and fine
+
+- **Same as 1.x:** a page is 10, page keys with no highlight, `preventDefault` on an empty list, modifiers ignored, and skipping when every option on the way is disabled.
+- **Text direction:** it does not affect these keys. The chip arrow path is unchanged.
+- **Chips:** jump keys act only from the input, not from a focused chip.
+- **Input inside the popup:** same path, with table cells.
+- **Migration text:** both rows stand alone and are true, apart from finding 8. The app data and the CLI JSON match. Going past the ends still differs from 1.x and has its own row, `arrows-past-the-ends`.
+
+## Not checked
+
+- No test, type check, lint, ratchet, build or story was run, so findings 3 and 5 are from reading.
+- Real browser or screen-reader behaviour, performance on long lists, and Base UI's source.
+- The test counts claimed in the handoff file.
+- Autocomplete: its two matching migration rows still offer no option. The handoff says so; the commit message does not.

@@ -66,7 +66,7 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple', Record<ColumnName, stri
 		'key-pressed/end': 'same | consumed | caret end',
 		'key-pressed/page-down': 'same | - | -',
 		'key-pressed/skip-disabled':
-			'open "" value=[Banana Cherry] [a b c*@2/keyboard d] user-query keyboard | handled | report c@2 keyboard, scroll c',
+			'open "" value=[Banana Cherry] [a*@0/keyboard b c d] user-query keyboard | handled | report a@0 keyboard, scroll a',
 		'key-pressed/jump-home':
 			'open "" value=[Banana Cherry] [a*@0/keyboard b c d] user-query keyboard | handled | report a@0 keyboard, scroll a',
 		'key-pressed/jump-end':
@@ -74,6 +74,12 @@ export const OPEN_MULTIPLE_ROWS: Record<'open/multiple', Record<ColumnName, stri
 		'key-pressed/jump-page-up':
 			'open "" value=[Banana Cherry] [a*@0/keyboard b c d] user-query keyboard | handled | report a@0 keyboard, scroll a',
 		'key-pressed/jump-page-down':
+			'open "" value=[Banana Cherry] [a b c d*@3/keyboard] user-query keyboard | handled | report d@3 keyboard, scroll d',
+		'key-pressed/page-up': 'same | - | -',
+		'key-pressed/jump-shift-end': 'same | - | -',
+		'key-pressed/jump-composing': 'same | - | -',
+		'key-pressed/jump-disabled': 'same | - | -',
+		'key-pressed/jump-read-only':
 			'open "" value=[Banana Cherry] [a b c d*@3/keyboard] user-query keyboard | handled | report d@3 keyboard, scroll d',
 		'key-pressed/character': 'same | - | -',
 		'key-pressed/shift-arrow': 'same | - | -',

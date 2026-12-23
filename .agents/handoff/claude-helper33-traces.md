@@ -33,7 +33,7 @@ Main `a7ea5c2da` is merged in. It cannot land before PR 231 and the input group.
 
 ## Half done or waiting
 
-- FILTER HELPER: accepted by the lead, helper31 agreed to the autocomplete files. NO code and no branch exist. Design:
+- FILTER HELPER: built on `claude/helper33-filters`, see its handoff. The design was:
   - core/pure `filter-match.ts`: `brnFilterTests(collator)` returns `{ contains, startsWith, endsWith }`, and one constant holds the
     collator defaults `usage: 'search', sensitivity: 'base', ignorePunctuation: true` (today written twice, without punctuation:
     `brn-combobox-matching.ts:14`, `brn-autocomplete.ts:65`).
@@ -71,8 +71,17 @@ Main `a7ea5c2da` is merged in. It cannot land before PR 231 and the input group.
   `disabled-options-highlight` and `home-end-page-keys` name them. Ran: 3,812 brain tests (keys spec, model, config, core list), 46 helm,
   tools. Autocomplete needs the same two inputs: offered to helper31.
 
+- Whole suites at `9dd050c51`: combobox 4,503, autocomplete with core/pure and the drawer's combobox spec 4,049, helm 64, all green.
+- Review of the options: changes needed, no wrong behaviour found, tests that could not fail. Fixed: five new key columns (page up, and
+  the jump keys with Shift, while composing, disabled and read-only), seven table files split, `brn-combobox-skip-disabled.spec.ts` for
+  the arrows next to a disabled item, both config specs read the two options, stronger browser tests. Mutations turn each of them red.
+- Decided and kept: a page key from a hovered disabled option goes to the nearest enabled option, also when that is the other way. A
+  jump key while an async list loads ends the wait for the opening highlight, as an arrow key does. Paging counts the rendered options.
+- `ngcbx-59` can probably be closed with `skipDisabledItems`: read the upstream test first.
+- The filter helper is on `claude/helper33-filters`, on top of this branch.
+
 ## Next three steps
 
 1. Run the full suites, build, tools and stories on this branch, beginning with every combobox spec that spies on `scrollIntoView`.
 2. Land PR 231, then the input group, then merge main here and gate again.
-3. Build the filter helper on a branch on top of this one, red test first.
+3. Finish `claude/helper33-filters`.
