@@ -1,6 +1,6 @@
 import type { SimpleChange } from '@angular/core';
 import type { BrnInitialEntry } from './brn-popover-behavior-api';
-import { type BrnTriggerChoice, brnChangedLater, brnControlledTrigger } from './brn-popover-inputs';
+import { type BrnTriggerChoice, brnChangedLater, brnControlledTrigger, brnPartsSettled } from './brn-popover-inputs';
 import type { BrnPopoverEvent, BrnTriggerId, BrnTriggerTarget } from './model/brn-popover-model';
 
 interface BrnOpenInputs {
@@ -23,14 +23,25 @@ interface BrnCreatedInputs extends BrnOpenInputs {
 	readonly behavior: { initialEntry(): BrnInitialEntry };
 }
 
-export function brnSendInitialOpen(
-	popover: BrnCreatedInputs,
-	later: { defer(event: () => BrnPopoverEvent): void },
-): void {
+function brnSendInitialOpen(popover: BrnCreatedInputs, later: { defer(event: () => BrnPopoverEvent): void }): void {
 	const entry = popover.behavior.initialEntry();
 	const initial = (): BrnPopoverEvent => ({ type: 'open-input-initial', open: popover.open() === true, entry });
 	if (popover.suspended()) popover.send(initial());
 	else later.defer(initial);
+}
+
+type BrnCreatedPopover = BrnCreatedInputs &
+	Parameters<typeof brnPartsSettled>[0] & {
+		defaultOpen(): boolean;
+		readonly behavior: { opensByDefault(): boolean };
+	};
+
+export function brnSendCreated(popover: BrnCreatedPopover, later: { defer(event: () => BrnPopoverEvent): void }): void {
+	if (popover.suspended()) popover.send(brnSuspendedInput(popover));
+	const opensByDefault = popover.defaultOpen() && popover.behavior.opensByDefault();
+	if (popover.open() === true) brnSendInitialOpen(popover, later);
+	else if (opensByDefault) popover.send({ type: 'created-open' });
+	if (popover.open() === true || opensByDefault) later.defer(brnPartsSettled(popover));
 }
 
 export type BrnObservedInputEvent = Extract<
