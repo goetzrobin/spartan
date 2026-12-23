@@ -287,4 +287,7 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   changes it for an app, and `[align]` and `[sideOffset]` for one autocomplete.
 - A clear button belongs into `<hlm-input-group-addon align="inline-end">`, as in 1.x and in shadcn's `ComboboxInput` (read
   in its published source). The addon has the padding. The stories and the migration row `helm-input` say so now.
+- `HlmAutocompleteClear` has the look of that button itself (ghost, icon-xs), as shadcn's `ComboboxClear`. Do not add
+  `hlmInputGroupButton` or `hlmBtn` to it: `BrnButton` of 1.x takes away its `tabindex="-1"`, so Tab stops at it, and its
+  `disabled` on the first render. `hlm-autocomplete-clear.spec.ts` fails with either.
 - Known limit: `aria-invalid="true"` of the app on a trigger with button classes beside the input adds a second red border.

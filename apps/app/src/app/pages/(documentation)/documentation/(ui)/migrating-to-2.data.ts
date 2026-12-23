@@ -397,7 +397,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'an hlmAutocompleteInputGroup around input[hlmAutocompleteInput] and an hlm-input-group-addon with button[hlmAutocompleteClear]',
 				by: 'agent',
 				note: 'The parts are native elements in 2.0.',
-				step: 'Write the input as a native input with hlmAutocompleteInput and put placeholder and id on it. Where the app showed the search icon, add it in an <hlm-input-group-addon>. It was on without showSearch, too. Where it showed the clear button, add <hlm-input-group-addon align="inline-end"><button hlmInputGroupButton size="icon-xs" hlmAutocompleteClear aria-label="Clear"><ng-icon name="lucideX" /></button></hlm-input-group-addon>. The addon and the button come from HlmInputGroupImports, and the addon gives them their padding.',
+				step: 'Write the input as a native input with hlmAutocompleteInput and put placeholder and id on it. Where the app showed the search icon, add it in an <hlm-input-group-addon>. It was on without showSearch, too. Where it showed the clear button, add <hlm-input-group-addon align="inline-end"><button hlmAutocompleteClear aria-label="Clear"><ng-icon name="lucideX" /></button></hlm-input-group-addon>. The addon comes from HlmInputGroupImports and has the padding; hlmAutocompleteClear looks like the button of 1.x by itself. Do not add hlmInputGroupButton or hlmBtn to it: they take its tabindex away, so Tab would stop at it. The icons need NgIcon in imports and provideIcons({ lucideSearch, lucideX }), which the 1.x component had inside.',
 			},
 			{
 				id: 'status-part',

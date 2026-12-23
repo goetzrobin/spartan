@@ -43,7 +43,7 @@ export class AutocompleteNextFormStory {
 				<div hlmAutocompleteInputGroup>
 					<input hlmAutocompleteInput aria-label="Character" placeholder="Search characters" />
 					<hlm-input-group-addon align="inline-end">
-						<button hlmInputGroupButton size="icon-xs" hlmAutocompleteClear aria-label="Clear">×</button>
+						<button hlmAutocompleteClear aria-label="Clear">×</button>
 					</hlm-input-group-addon>
 				</div>
 				<div hlmAutocompleteContent *hlmAutocompletePortal>

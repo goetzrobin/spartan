@@ -20,9 +20,7 @@ export const routeMeta: RouteMeta = {
 				<div hlmAutocompleteInputGroup>
 					<input hlmAutocompleteInput id="fruit" aria-label="Fruit" placeholder="Search fruits" />
 					<hlm-input-group-addon align="inline-end">
-						<button hlmInputGroupButton size="icon-xs" hlmAutocompleteClear id="fruit-clear" aria-label="Clear">
-							×
-						</button>
+						<button hlmAutocompleteClear id="fruit-clear" aria-label="Clear">×</button>
 					</hlm-input-group-addon>
 				</div>
 				<div hlmAutocompleteContent *hlmAutocompletePortal>
