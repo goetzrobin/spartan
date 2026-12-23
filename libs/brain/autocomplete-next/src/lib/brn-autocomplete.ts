@@ -8,6 +8,7 @@ import {
 	booleanAttribute,
 	computed,
 	contentChildren,
+	forwardRef,
 	inject,
 	input,
 	output,
@@ -15,6 +16,7 @@ import {
 } from '@angular/core';
 import {
 	BRN_COMBOBOX_CONTAINS,
+	BrnComboboxAnchorRegistry,
 	type BrnComboboxAutoHighlightInput,
 	type BrnComboboxFilter,
 	type BrnComboboxMatching,
@@ -29,7 +31,14 @@ import {
 	BrnFormControl,
 	type BrnFormControlOptions,
 } from '@spartan-ng/brain/form-control-next';
-import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
+import {
+	BRN_POPOVER_ANCHOR_SOURCE,
+	BRN_POPOVER_MODAL,
+	type BrnAnchor,
+	BrnPopover,
+	type BrnPopoverAnchorSource,
+	provideBrnPopoverInstantRule,
+} from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
 import { injectBrnAutocompleteConfig } from './brn-autocomplete-config';
 import { BRN_AUTOCOMPLETE_IN_POPUP } from './brn-autocomplete-input';
@@ -124,9 +133,11 @@ function brnAutocompleteControlOptions(): BrnFormControlOptions<string> {
 		},
 		{ provide: BRN_AUTOCOMPLETE_OPTIONS, useFactory: brnAutocompleteOptions },
 		BrnAutocompleteStore,
+		BrnComboboxAnchorRegistry,
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnAutocompleteStore },
 		{ provide: BRN_POPOVER_MODAL, useValue: false },
 		{ provide: BRN_AUTOCOMPLETE_IN_POPUP, useValue: null },
+		{ provide: BRN_POPOVER_ANCHOR_SOURCE, useExisting: forwardRef(() => BrnAutocomplete) },
 	],
 	hostDirectives: [
 		{
@@ -152,7 +163,7 @@ function brnAutocompleteControlOptions(): BrnFormControlOptions<string> {
 	],
 	host: { '[attr.id]': 'null' },
 })
-export class BrnAutocomplete implements OnChanges, OnInit {
+export class BrnAutocomplete implements OnChanges, OnInit, BrnPopoverAnchorSource {
 	public readonly mode = input<BrnAutocompleteMode, unknown>('list', { transform: brnAutocompleteModeOf });
 	public readonly autoHighlight = input<BrnComboboxAutoHighlightInput, unknown>(undefined, {
 		transform: brnComboboxAutoHighlightInput,
@@ -191,5 +202,11 @@ export class BrnAutocomplete implements OnChanges, OnInit {
 
 	ngOnInit(): void {
 		this._container.createComponent(BrnAutocompleteInputs, { injector: this._injector });
+	}
+
+	public positioningAnchor(): BrnAnchor | null {
+		const store = this._injector.get(BrnAutocompleteStore);
+		if (store.inputInsidePopup()) return null;
+		return this._injector.get(BrnComboboxAnchorRegistry).anchor('beside-trigger') ?? store.input();
 	}
 }

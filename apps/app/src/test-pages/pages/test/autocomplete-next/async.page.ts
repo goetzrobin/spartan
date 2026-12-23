@@ -3,6 +3,7 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete-next';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { AutocompleteNextAsyncStory } from './autocomplete-next.cases';
 
@@ -13,7 +14,7 @@ export const routeMeta: RouteMeta = {
 
 @Component({
 	selector: 'spartan-test-autocomplete-next-async',
-	imports: [SpartanTestShell, HlmAutocompleteImports, AutocompleteNextAsyncStory],
+	imports: [SpartanTestShell, HlmAutocompleteImports, HlmInputGroupImports, AutocompleteNextAsyncStory],
 	template: `
 		<spartan-test-shell><spartan-autocomplete-next-async /></spartan-test-shell>
 	`,

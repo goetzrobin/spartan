@@ -101,9 +101,9 @@
 			"kind": "selector",
 			"lib": "helm",
 			"from": "hlm-autocomplete-input with placeholder, showSearch, showClear and inputId",
-			"to": "an hlmAutocompleteInputGroup around input[hlmAutocompleteInput] and button[hlmAutocompleteClear]",
+			"to": "an hlmAutocompleteInputGroup around input[hlmAutocompleteInput] and an hlm-input-group-addon with button[hlmAutocompleteClear]",
 			"by": "agent",
-			"step": "Write the input as a native input with hlmAutocompleteInput and put placeholder and id on it. Add the search icon and the clear button to the group where the app showed them.",
+			"step": "Write the input as a native input with hlmAutocompleteInput and put placeholder and id on it. Where the app showed the search icon, add it in an <hlm-input-group-addon>. Where it showed the clear button, add <hlm-input-group-addon align=\"inline-end\"><button hlmInputGroupButton size=\"icon-xs\" hlmAutocompleteClear aria-label=\"Clear\">. Both come from HlmInputGroupImports, and the addon gives them their padding.",
 			"note": "The parts are native elements in 2.0."
 		},
 		{

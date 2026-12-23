@@ -1117,3 +1117,45 @@ I finished my findings before searching the review file. That search showed a fe
 6. Coordination outside a model: finding 1; the choice of the marked part is split over two directives.
 7. Ratchet: none found. `tools/ratchet/a11y-baseline.json:42` adds the new story at 0. No number went up, and no allowlist or lint disable was added.
 ```
+
+## The last commit of the ring branch, at `da6a7b190`
+
+1 is a known limit in the handoff, 2 has a test now.
+
+```text
+explicit-state: pass
+
+The commit does what it says. I found no blocker, only two notes outside the checklist. I read the code and ran nothing.
+
+**1. Note: `aria-invalid="true"` from the app on a trigger beside the input adds a second mark**
+- **Where:** `libs/brain/autocomplete-next/src/lib/brn-autocomplete-trigger.ts:75-77`
+- **Steps:** put an input and a trigger with button classes in one input group. Touch the invalid control, and set `aria-invalid="true"` on the trigger.
+- **Wrong result:** input and trigger both have `data-matches-spartan-invalid`, against "one element per box". By the theme rules, the group and the button both get a red border. The known limit covers only an input in the popup.
+- **origin/main:** no, its trigger has no mark. Older in this branch than this commit.
+- **Fix:** record it as a known limit. Dropping the mark there would leave an app-invalid trigger beside a valid input announced but not red.
+
+**2. Note: a read-only input has no test in the invalid spec**
+- **Where:** `libs/brain/autocomplete-next/src/lib/brn-autocomplete-invalid.spec.ts:260`
+- **Steps:** make `_invalid` in `brn-autocomplete-input.ts:114` also exclude read-only.
+- **Wrong result:** no test in this spec would fail; only the trigger is covered. The code is correct today.
+- **origin/main:** it announces a read-only input too, and does not have this spec.
+- **Fix:** add `[readOnly]` to `BesideHost` and expect `INVALID` on the input.
+
+**Traced and sound**
+- **Input alone disabled:** the box stays red and the trigger is still announced.
+- **Trigger disabled, input in the popup:** marked, not announced.
+- **Whole control disabled:** neither, because `brnFieldInvalidShown` (`libs/brain/field-next/src/lib/model/brn-field-views.ts:167`) is false.
+- **App override:** `"false"` removes only the announcement; `"true"` also announces a disabled part, as the handoff says.
+- **Base UI:** `getValidationProps` also drops `aria-invalid` per disabled part and ignores read-only.
+
+I searched the earlier reviews only after reaching these findings.
+
+**Checklist**
+1. Stored state outside the model: none found; only readonly computeds changed (input `:114-115`, trigger `:74-77`).
+2. Re-derived modes: none found; the commit removes `_shownWrong` from both files.
+3. Untrue events: none found; no send changed.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state kind or event type.
+6. Coordination outside a model: none found; placement comes from the store.
+7. Ratchet: none found. The commit touches no `tools/` file. The branch only adds a new story at 0 (`tools/ratchet/a11y-baseline.json:42`). The two changed test expectations follow the new rule.
+```

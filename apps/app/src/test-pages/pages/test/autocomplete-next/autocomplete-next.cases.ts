@@ -4,6 +4,7 @@
 import { ChangeDetectionStrategy, Component, resource, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete-next';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 
 @Component({
 	selector: 'spartan-autocomplete-next-form',
@@ -34,14 +35,16 @@ export class AutocompleteNextFormStory {
 
 @Component({
 	selector: 'spartan-autocomplete-next-invalid',
-	imports: [ReactiveFormsModule, HlmAutocompleteImports],
+	imports: [ReactiveFormsModule, HlmAutocompleteImports, HlmInputGroupImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="flex w-64 flex-col gap-2">
 			<div hlmAutocomplete [formControl]="character">
 				<div hlmAutocompleteInputGroup>
 					<input hlmAutocompleteInput aria-label="Character" placeholder="Search characters" />
-					<button hlmAutocompleteClear aria-label="Clear">×</button>
+					<hlm-input-group-addon align="inline-end">
+						<button hlmInputGroupButton size="icon-xs" hlmAutocompleteClear aria-label="Clear">×</button>
+					</hlm-input-group-addon>
 				</div>
 				<div hlmAutocompleteContent *hlmAutocompletePortal>
 					<div hlmAutocompleteEmpty>No character found.</div>
