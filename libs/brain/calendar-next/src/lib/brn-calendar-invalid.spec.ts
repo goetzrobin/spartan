@@ -1,4 +1,5 @@
 import { By } from '@angular/platform-browser';
+import { BrnFormControl } from '@spartan-ng/brain/form-control-next';
 import { render } from '@testing-library/angular';
 import { BrnCalendarImports, BrnCalendarRoot } from '../index';
 import { at, dayButton, days, label, renderCalendar, text } from './brn-calendar-host.test';
@@ -43,6 +44,28 @@ describe('a calendar whose value holds an invalid date', () => {
 		await update();
 		expect(picked()).toHaveLength(0);
 		expect(text(label())).toBe('June 2025');
+	});
+});
+
+describe('a calendar that starts with an invalid date', () => {
+	it.each<[string, BrnCalendarMode, () => BrnCalendarValue<Date>]>([
+		['one date', 'single', () => new Date(Number.NaN)],
+		['a list', 'multiple', () => [new Date(Number.NaN), june(10)]],
+		['a range', 'range', () => ({ start: june(10), end: new Date(Number.NaN) })],
+	])('is not changed, also when the app gives a new invalid date each time: %s', async (_name, mode, invalid) => {
+		const { fixture, host, update } = await calendarOf(mode, invalid());
+		const { injector } = fixture.debugElement.query(By.directive(BrnCalendarRoot));
+		const control = injector.get(BrnFormControl);
+		expect(control.dirty()).toBe(false);
+		for (let turn = 0; turn < 3; turn += 1) {
+			host.value.set(invalid());
+			await update();
+		}
+		expect(control.dirty()).toBe(false);
+		expect(host.details).toHaveLength(0);
+		dayButton(20).click();
+		await update();
+		expect(host.details).toHaveLength(1);
 	});
 });
 

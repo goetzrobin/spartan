@@ -226,14 +226,6 @@ export function brnCalendarValuesMatch<D>(
 	return sameOrBothNull(same, a, b);
 }
 
-export function brnCalendarValuesEqual<D>(
-	dates: BrnCalendarDates<D>,
-	a: BrnCalendarValue<D>,
-	b: BrnCalendarValue<D>,
-): boolean {
-	return brnCalendarValuesMatch((one, other) => brnCalendarSameDay(dates, one, other), a, b);
-}
-
 export function brnCalendarPicking<D>(
 	dates: BrnCalendarDates<D>,
 	preserveTime: boolean,
