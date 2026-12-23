@@ -14,7 +14,7 @@ import { brnChangeDetectionModes } from './brn-popover-test-modes';
 		<div brnPopover [modal]="false" (openChangeDetails)="changed($event)">
 			<input brnPopoverTrigger data-testid="trigger" />
 			<button #clear data-testid="clear">Clear</button>
-			<div #chips data-testid="chips">
+			<div #chips data-testid="chips" style="position: fixed; top: 400px; left: 20px">
 				<button data-testid="remove" (mousedown)="$event.preventDefault()">Remove</button>
 				<button data-testid="chip">Chip</button>
 			</div>
@@ -189,6 +189,20 @@ describe.each(brnChangeDetectionModes)('BrnPopover parts.registerInside (%s)', (
 			await settle(fixture);
 			expect(isOpen()).toBe(false);
 			expect(host.reasons().at(-1)).toBe('close:focus-out');
+		});
+
+		it('closes on a real press that moves the focus to something in it', async () => {
+			await userEvent.click(get('chip'));
+			await settle(fixture);
+			expect(isOpen()).toBe(false);
+			expect(host.reasons().at(-1)).toBe('close:focus-out');
+		});
+
+		it('stays open when the focus moves to something in it that is also in an element registered for both', async () => {
+			host.popover().parts.registerInside(get('chip'), 'press-and-focus');
+			get('chip').focus();
+			await settle(fixture);
+			expect(isOpen()).toBe(true);
 		});
 
 		it('closes on a press on it once its registration is undone', async () => {

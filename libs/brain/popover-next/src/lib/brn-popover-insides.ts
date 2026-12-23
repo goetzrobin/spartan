@@ -1,4 +1,4 @@
-import { brnProgram } from '@spartan-ng/brain/core';
+import { BRN_NO_REGISTRATIONS, brnProgram } from '@spartan-ng/brain/core';
 import {
 	type BrnInside,
 	type BrnInsideDuring,
@@ -7,7 +7,7 @@ import {
 	nextBrnInsides,
 } from './model/brn-popover-insides';
 
-const BRN_NO_INSIDES: BrnInsidesState<HTMLElement> = { kind: 'none' };
+const BRN_NO_INSIDES: BrnInsidesState<HTMLElement> = BRN_NO_REGISTRATIONS;
 
 export class BrnPopoverInsides {
 	private readonly _program = brnProgram({ initial: BRN_NO_INSIDES, update: nextBrnInsides, run: () => undefined });

@@ -15,8 +15,8 @@ const groupAgain: BrnInside<string> = { element: 'group', during: 'press-and-foc
 
 const none: State = { kind: 'none' };
 const holding = (first: BrnInside<string>, ...rest: BrnInside<string>[]): State => ({
-	kind: 'insides',
-	insides: [first, ...rest],
+	kind: 'some',
+	items: [first, ...rest],
 });
 const added = (inside: BrnInside<string>): Event => ({ type: 'inside-added', inside });
 const removed = (inside: BrnInside<string>): Event => ({ type: 'inside-removed', inside });
@@ -46,7 +46,7 @@ describe('nextBrnInsides', () => {
 	});
 
 	it('has a row for every state and event', () => {
-		const states: State['kind'][] = ['none', 'insides'];
+		const states: State['kind'][] = ['none', 'some'];
 		const events: Event['type'][] = ['inside-added', 'inside-removed'];
 		const covered = new Set(table.map(({ state, event }) => `${state.kind} x ${event.type}`));
 		expect([...covered].sort()).toEqual(states.flatMap((state) => events.map((event) => `${state} x ${event}`)).sort());
