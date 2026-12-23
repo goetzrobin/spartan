@@ -17,11 +17,24 @@ Taking several panels of an accordion-next away in one check. From main `482e2bd
 - Changed assertions, before -> after, in `brn-collapsible-transition-table.spec.ts`: "the presence template is mounted
   and unmounted once" expected `unmount-panel` at the end of the exit, now `queue-unmount` and `unmount-panel` after
   `unmount-due`. The coverage test expected three view states, now four, read from both types.
-- Tabs is not affected, by reading: a presence is taken away by the end of its own wait or by its own input, so one step
-  never holds two removals.
+
+## Open, on main too
+
+- Tabs HAS the fault (`review-37`, finding 1, seen on the model, not in a browser). The first automatic selection rests
+  all presences in one step (`brn-tabs-selection.ts:65-66`, `brn-tabs-slots-rest.ts:42-52`). With tab 0 disabled and no
+  default, the list is `queue-mount:p1, mark-active, reveal-tab, unmount-presence:p0, announce-change`. When the content
+  of 0 throws while it is destroyed, `announce-change` is skipped and the app never hears of the selection. With two
+  presences for 0, the second one stays. The fix is the same pattern. `removing` is then needed by two models, so it
+  belongs in `libs/brain/core/pure/src/view-creation.ts` and `tools/ratchet/shared-vocabulary.json`; the lead was asked
+  whether that may change.
+- After such an error the model still holds the panel that is gone (`review-37`, note 2): Angular skips the `DestroyRef`
+  callbacks when `ngOnDestroy` throws, so `panel-detached` never comes. By reading, the next panel is taken for a second
+  one and does not animate. A way out: the runner reports a removal that failed as an event.
+- Without a test: the order of a removal behind a command of another item (note 3), two contents that both throw (note 4).
 
 ## Checks
 
 - Passed: typecheck of brain, lint, typecheck and format of the push hook, the two transition tables, the new spec.
 - The brain suites of collapsible and accordion: all but the coverage test passed, which was then corrected.
-- NOT RUN: the whole gate, the helm suites, the e2e specs, a fresh explicit-state review.
+- NOT RUN: the whole gate, the helm suites, the e2e specs.
+- Fresh review: `review-37`, a pass for the code. Its one required change, the sentence about tabs, is made.
