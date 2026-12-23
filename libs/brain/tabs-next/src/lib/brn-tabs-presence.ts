@@ -8,6 +8,7 @@ import {
 	type OnChanges,
 	type OnInit,
 	TemplateRef,
+	untracked,
 	ViewContainerRef,
 } from '@angular/core';
 import { brnTabsParent, type BrnTabsPresenceRef, type BrnTabsRootRef } from './brn-tabs-token';
@@ -56,8 +57,12 @@ export class BrnTabsPresence<T = unknown> implements BrnTabsPresenceRef, OnChang
 
 	public mount(): void {
 		if (this._destroyRef.destroyed) return;
-		this._viewContainer.createEmbeddedView(this._template).detectChanges();
+		this._viewContainer.createEmbeddedView(this._template);
 		this._changes.markForCheck();
+	}
+
+	public render(): void {
+		untracked(() => this._viewContainer.get(0)?.detectChanges());
 	}
 
 	public unmount(): void {

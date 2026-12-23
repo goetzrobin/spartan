@@ -1,4 +1,5 @@
 import type { BrnViewCreation } from '@spartan-ng/brain/core';
+import { brnTabsSlotStatus } from './brn-tabs-derived';
 import type { BrnTabsDraft } from './brn-tabs-lookup';
 import type { BrnTabsCommand, BrnTabsParts, BrnTabsPresenceEntry, BrnTabsShared, BrnTabsStep } from './brn-tabs-model';
 
@@ -71,6 +72,18 @@ function isQueued<P extends BrnTabsParts>(entry: BrnTabsPresenceEntry<P>): boole
 	}
 }
 
+function enters<P extends BrnTabsParts>(entry: BrnTabsPresenceEntry<P>): boolean {
+	switch (entry.policy) {
+		case 'once-selected': {
+			return false;
+		}
+		case 'while-selected':
+		case 'always': {
+			return brnTabsSlotStatus(entry.slot) === 'starting';
+		}
+	}
+}
+
 export function brnTabsMountDue<P extends BrnTabsParts>(
 	shared: BrnTabsShared<P>,
 	presence: P['presence'],
@@ -82,7 +95,12 @@ export function brnTabsMountDue<P extends BrnTabsParts>(
 			...shared,
 			presences: shared.presences.map((entry) => (entry === due ? { ...entry, view: 'created' } : entry)),
 		},
-		commands: [{ type: 'mount-presence', presence }],
+		commands: enters(due)
+			? [
+					{ type: 'mount-presence', presence },
+					{ type: 'render-presence', presence },
+				]
+			: [{ type: 'mount-presence', presence }],
 	};
 }
 

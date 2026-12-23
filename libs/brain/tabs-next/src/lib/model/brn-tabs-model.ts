@@ -180,6 +180,7 @@ export type BrnTabsCommand<P extends BrnTabsParts> =
 	| { readonly type: 'watch-pointer-end'; readonly press: number }
 	| { readonly type: 'queue-mount'; readonly presence: P['presence'] }
 	| { readonly type: 'mount-presence'; readonly presence: P['presence'] }
+	| { readonly type: 'render-presence'; readonly presence: P['presence'] }
 	| { readonly type: 'unmount-presence'; readonly presence: P['presence'] }
 	| { readonly type: 'await-frame'; readonly wait: BrnTabsWait<P> }
 	| { readonly type: 'await-animations'; readonly wait: BrnTabsWait<P>; readonly panel: P['panel'] | null }

@@ -49,12 +49,12 @@ export class BrnTabsPanel<T = unknown> implements BrnTabsPanelRef, OnChanges, On
 	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 
 	public readonly panelId = computed(() => this.id() ?? this._generatedId);
-	public readonly open = computed(() => brnTabsPanelOpen(this._root.machine(), this));
+	public readonly open = computed(() => brnTabsPanelOpen(this._root.machine(), this, this._presence));
 	protected readonly _slot = computed(() => brnTabsPanelSlot(this._root.machine(), this, this._presence));
 	protected readonly _hidden = computed(() => !brnTabsSlotMounted(this._slot()));
 	protected readonly _status = computed(() => brnTabsSlotStatus(this._slot()));
 	protected readonly _index = computed(() => brnTabsPanelIndex(this._root.machine(), this));
-	protected readonly _tabId = computed(() => brnTabsTabIdOfPanel(this._root.machine(), this));
+	protected readonly _tabId = computed(() => brnTabsTabIdOfPanel(this._root.machine(), this, this._presence));
 	protected readonly _orientation = computed(() => this._root.machine().orientation);
 	protected readonly _direction = computed(() => this._root.machine().direction);
 

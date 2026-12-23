@@ -48,14 +48,36 @@ export function brnTabsPanelEntryOf<P extends BrnTabsParts>(
 	return state.panels.find((candidate) => candidate.panel === panel) ?? null;
 }
 
-export function brnTabsPanelOpen<P extends BrnTabsParts>(state: BrnTabsState<P>, panel: P['panel']): boolean {
-	const entry = state.panels.find((candidate) => candidate.panel === panel);
-	return entry !== undefined && entry.value === state.value;
+type Standing<P extends BrnTabsParts> = Pick<BrnTabsPanelEntry<P>, 'value' | 'link'>;
+
+function standing<P extends BrnTabsParts>(
+	state: BrnTabsState<P>,
+	panel: P['panel'],
+	around: P['presence'] | null,
+): Standing<P> | null {
+	const entry = brnTabsPanelEntryOf(state, panel);
+	if (entry !== null) return entry;
+	const presence = around === null ? null : brnTabsSlotPresence(state, around);
+	if (presence === null) return null;
+	return { value: presence.value, link: { kind: 'presence', presence: presence.presence } };
 }
 
-export function brnTabsTabIdOfPanel<P extends BrnTabsParts>(state: BrnTabsState<P>, panel: P['panel']): string | null {
-	const entry = state.panels.find((candidate) => candidate.panel === panel);
-	return entry === undefined ? null : brnTabsTabIdFor(state, entry.value);
+export function brnTabsPanelOpen<P extends BrnTabsParts>(
+	state: BrnTabsState<P>,
+	panel: P['panel'],
+	around: P['presence'] | null,
+): boolean {
+	const entry = standing(state, panel, around);
+	return entry !== null && entry.value === state.value;
+}
+
+export function brnTabsTabIdOfPanel<P extends BrnTabsParts>(
+	state: BrnTabsState<P>,
+	panel: P['panel'],
+	around: P['presence'] | null,
+): string | null {
+	const entry = standing(state, panel, around);
+	return entry === null ? null : brnTabsTabIdFor(state, entry.value);
 }
 
 export function brnTabsPanelIdFor<P extends BrnTabsParts>(state: BrnTabsState<P>, value: P['value']): string | null {
@@ -79,8 +101,8 @@ export function brnTabsPanelSlot<P extends BrnTabsParts>(
 	panel: P['panel'],
 	around: P['presence'] | null,
 ): BrnTabsSlot {
-	const entry = state.panels.find((candidate) => candidate.panel === panel);
-	if (entry === undefined) return around === null ? BRN_TABS_CLOSED_SLOT : presenceSlot(state, around);
+	const entry = standing(state, panel, around);
+	if (entry === null) return BRN_TABS_CLOSED_SLOT;
 	switch (entry.link.kind) {
 		case 'own': {
 			return entry.link.slot;

@@ -1,5 +1,6 @@
 import type { BrnPx } from '@spartan-ng/brain/core';
 import { describe, expect, it, test } from 'vitest';
+import { brnTabsPanelOpen, brnTabsPanelSlot, brnTabsTabIdOfPanel } from './brn-tabs-derived';
 import type { BrnTabsEvent } from './brn-tabs-events';
 import { brnInitialTabsState, type BrnTabsCommand, type BrnTabsState } from './brn-tabs-model';
 import { brnTabsWaitEndEvent, nextBrnTabsState } from './brn-tabs-steps';
@@ -2571,7 +2572,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'presence-input-changed/lazy': 'resting | {} | []',
 		'presence-removed': 'resting | {"presences":[]} | []',
 		'mount-due':
-			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"starting","since":1,"painted":false},"view":"created"}]} | [{"type":"mount-presence","presence":"presence-c"}]',
+			'resting | {"presences":[{"policy":"while-selected","presence":"presence-c","value":"c","slot":{"kind":"starting","since":1,"painted":false},"view":"created"}]} | [{"type":"mount-presence","presence":"presence-c"},{"type":"render-presence","presence":"presence-c"}]',
 		'mount-due/lazy': 'resting | {} | []',
 		'mount-due/unknown': 'resting | {} | []',
 		'wait-ended/frame': 'resting | {} | []',
@@ -4096,5 +4097,34 @@ describe('a change that is asked about', () => {
 		const answered = nextBrnTabsState<Parts>(rows['asking/controlled'], columns['change-answered']);
 		expect(answered.state.value).toBe('a');
 		expect(types(answered.commands)).toEqual(['emit-value-change', 'emit-activated']);
+	});
+});
+
+describe('a panel that is not registered yet', () => {
+	const seen = (state: BrnTabsState<Parts>, around: Parts['presence'] | null) => ({
+		open: brnTabsPanelOpen(state, 'panel-new', around),
+		tab: brnTabsTabIdOfPanel(state, 'panel-new', around),
+		slot: brnTabsPanelSlot(state, 'panel-new', around).kind,
+	});
+
+	it('stands for what its presence stands for, the same as once it is registered', () => {
+		const mounted = nextBrnTabsState<Parts>(rows['resting/queued'], columns['mount-due']).state;
+		const before = seen(mounted, 'presence-c');
+		expect(before).toEqual({ open: true, tab: 'id-c', slot: 'starting' });
+		const registered = nextBrnTabsState<Parts>(mounted, {
+			type: 'panel-added',
+			panel: 'panel-new',
+			value: { kind: 'inherited' },
+			id: 'pid-new',
+			presence: 'presence-c',
+		}).state;
+		expect(registered.panels.some((entry) => entry.panel === 'panel-new')).toBe(true);
+		expect(seen(registered, 'presence-c')).toEqual(before);
+	});
+
+	it('is closed when no known presence is around it', () => {
+		const closed = { open: false, tab: null, slot: 'closed' };
+		expect(seen(rows['resting/queued'], null)).toEqual(closed);
+		expect(seen(rows['resting/queued'], 'presence-y')).toEqual(closed);
 	});
 });

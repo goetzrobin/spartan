@@ -138,6 +138,10 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 			command.presence.mount();
 			return;
 		}
+		case 'render-presence': {
+			command.presence.render();
+			return;
+		}
 		case 'unmount-presence': {
 			command.presence.unmount();
 			return;
