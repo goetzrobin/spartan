@@ -2249,3 +2249,74 @@ I judged this by reading only. I ran nothing: no tests, lint, ratchet or mutatio
 - Nested popups, chips, an input inside the popup, and controlled `open`, beyond reading the model and table. The new spec has no browser test for the first three; `[open]="true"` appears only in the cbx-508 test.
 - Real IME or autofill behaviour, and any engine other than Chromium.
 - A list used without `brnComboboxPopup`. Upstream then stops at `role="dialog"`; ours resets nothing.
+
+## Scroll after the render, `8d883856f`
+
+explicit-state: changes needed
+
+Reviewed 8d883856f by reading only (nothing was run). I found no blocker and no functional regression. The verdict is "changes needed" because the skill allows `pass` only when every checklist item is "none found", and item 1 has a finding.
+
+## Findings
+
+**1. should fix – `libs/brain/combobox-next/src/lib/brn-combobox-runner.ts:68-73`, `brn-combobox-store.ts:99-102` – items 1 and 2**
+
+- **Hidden state:** "a scroll to item X is waiting for the render". It lives in a closure in Angular's after-render queue. Whether it still applies is decided in the runner (`if (target.isHighlighted(key))`), not in `update`.
+- **Scenario:** ArrowDown, ArrowUp, ArrowDown in one task (A, B, A) queues three scrolls. The guard drops B, and A runs twice. That is harmless today. But no transition-table cell or model test shows that a scroll can be dropped, because the tables still say `scroll b` as if it always runs. Only one browser test covers the guard.
+- **Explicit form:** a model field such as `scroll: { kind: 'none' } | { kind: 'awaiting-render' }`, one render command, and a true "rendered" event whose step emits `scroll-into-view` for the current highlight. `await-list-render` / `list-changes-rendered` already has this shape. It could not be reused as it is, because it also settles autofill.
+- **Why not a blocker:** the guard reads the live model, and I found no wrong end state.
+
+**2. should fix – `brn-combobox-scroller.ts:8-12` – slot walking has no test**
+
+- The previous review named two shadow cases. The new test covers only a list inside a shadow root.
+- **Scenario:** replace `element.assignedSlot ?? element.parentNode` with `element.parentNode`. By my reading every test still passes. A list slotted into a shadow-DOM scroll area would then never reset, or an outer scroller would.
+- **Closed shadow roots:** `assignedSlot` is `null` for these, so a slotted list inside one still skips the inner scroller. Record that as a limit.
+
+**3. should fix – migration note `typing-resets-scroll` (`migrating-to-2.data.ts:1400`, `combobox-1x.json:690`)**
+
+- "A text that the app or an autofill sets does not scroll the list" is too strong. It does not reset the list, but it can scroll it when the highlight moves.
+- **Evidence:** in `model/brn-combobox-table-open.test.ts:31`, `input-value-seeded` gives `report b@0 none, scroll b`.
+- **Scenario:** with `autoHighlight`, the app sets the text, the first match becomes highlighted and is scrolled into view.
+- **Fix:** say "does not reset the scroll position; a highlight that moves is still scrolled into view".
+
+**4. note – behaviour the commit message does not mention**
+
+- Every highlight scroll is now deferred, not only the filtered-list case. This includes arrow keys, opening with a selected item, and restoring after a clear.
+- This looks right, and better for opening, because the whole list exists by then. No new test opens with a selected item far down a long list and checks `scrollTop`. The existing cbx-319 and cbx-362 tests only check that `scrollIntoView` was called.
+
+**5. note – opening when the list height depends on `--available-height` (not caused by this commit)**
+
+- Positioning writes that variable after an async `computePosition` (`positioning/brn-float-follow.ts:42-47`), which finishes after this scroll.
+- **Scenario:** an unstyled list with `max-height: var(--available-height)` may not overflow yet when the scroll runs, so a selected item far down can end out of view. The helm styles I read (mira, maia) use a fixed `max-h` and are not affected. The old synchronous scroll ran even earlier.
+
+**6. note – `brn-combobox-scroll-reset.spec.ts:199-203`**
+
+- Two cbx-505 cases have the same title ("after typing b"), so a failure does not say whether it was the `overflow-anchor: none` case. That is the only case the trace note relies on.
+
+## Checklist
+
+1. Stored state outside the model: finding 1. The module-level `Set` is gone.
+2. Re-derived modes: only the `isHighlighted` guard in finding 1.
+3. Untrue events: none found. `list-changes-rendered` is still sent only after a render.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state kind, event or command.
+6. Coordination outside a model: none found.
+7. Ratchet: none found in the diff. No baseline, allowlist or disable was touched, and no assertion was weakened.
+
+## Checked by reading, no problem found
+
+- **Destroyed combobox or injector:** Angular 21.2.26 cleans up the popup's child views before the host view, so item removals still register safely. Pending callbacks are dropped with the host view.
+- **Server rendering:** `afterNextRender` does nothing there.
+- **Highlight without any other render:** registering the callback schedules a render itself.
+- **Order against `reset-scroll`:** the reset runs at once and the scroll after the render, so the highlighted item wins.
+- **Stale items:** a removed or no longer highlighted item is skipped.
+- **Keyboard feel:** highlight and scroll now land in the same render pass. Several presses before a render scroll once, to the last item.
+- **Previous findings:** the `Set`, the list in a shadow root, the scroll order, the 1.x `from` text, the cbx-508 assertion and the two-scroller test are addressed in code.
+- **`renameTriggers`:** passing it directly is safe, because it is an arrow function that does not use `this`.
+
+## Not checked
+
+- Whether tests, lint, type check or ratchet pass, or whether the mutation named for cbx-505 really fails.
+- Whether the shadow-root test fails without the fix. Its list leaves scroll anchoring on, so it is worth confirming.
+- Real scrolling, any engine other than Chromium, hosts with detached change detection, and scroll timing during open animations.
+- Kept-mounted popups beyond reading. There is no `inline` mode yet, so nothing to check there (cbx-507 stays open).
+- Changes to `db0a8ef33` beyond what this commit corrects.

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
@@ -91,35 +91,6 @@ class DialogHost {
 	public readonly items = MANY;
 }
 
-@Component({
-	selector: 'brn-shadowed-list',
-	imports: [BrnComboboxImports],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	encapsulation: ViewEncapsulation.ShadowDom,
-	template: `
-		<div brnComboboxList data-testid="list" style="max-height: 100px; overflow-y: auto">
-			@for (item of items; track item) {
-				<div brnComboboxItem [value]="item" style="height: 20px">{{ item }}</div>
-			}
-		</div>
-	`,
-})
-class ShadowedList {
-	public readonly items = MANY;
-}
-
-@Component({
-	imports: [BrnComboboxImports, ShadowedList],
-	changeDetection: ChangeDetectionStrategy.OnPush,
-	template: `
-		<div brnCombobox>
-			<input brnComboboxInput data-testid="input" />
-			<div brnComboboxPopup *brnComboboxPortal data-testid="popup"><brn-shadowed-list data-testid="shadowed" /></div>
-		</div>
-	`,
-})
-class ShadowHost {}
-
 describe('ComboboxRoot.test.tsx › scroll reset on input value change', () => {
 	let fixture: ComponentFixture<unknown>;
 
@@ -197,19 +168,22 @@ describe('ComboboxRoot.test.tsx › scroll reset on input value change', () => {
 	});
 
 	it.each([
-		{ items: MANY, text: 'item-1', style: SCROLLS },
-		{ items: MIXED, text: 'b', style: SCROLLS },
-		{ items: MIXED, text: 'b', style: `${SCROLLS}; overflow-anchor: none` },
-	])('keeps the auto-highlighted first item in view after typing $text [cbx-505]', async ({ items, text, style }) => {
-		await open(ScrollHost, (host) => {
-			host.items.set(items);
-			host.autoHighlight.set(true);
-			host.list.set(style);
-		});
-		await scrollThenType('list', text);
-		expect(visibleOptions()[0]?.hasAttribute('data-highlighted')).toBe(true);
-		expect(get('list').scrollTop).toBe(0);
-	});
+		{ items: MANY, text: 'item-1', style: SCROLLS, anchoring: 'on' },
+		{ items: MIXED, text: 'b', style: SCROLLS, anchoring: 'on' },
+		{ items: MIXED, text: 'b', style: `${SCROLLS}; overflow-anchor: none`, anchoring: 'off' },
+	])(
+		'keeps the auto-highlighted first item in view after typing $text, with scroll anchoring $anchoring [cbx-505]',
+		async ({ items, text, style }) => {
+			await open(ScrollHost, (host) => {
+				host.items.set(items);
+				host.autoHighlight.set(true);
+				host.list.set(style);
+			});
+			await scrollThenType('list', text);
+			expect(visibleOptions()[0]?.hasAttribute('data-highlighted')).toBe(true);
+			expect(get('list').scrollTop).toBe(0);
+		},
+	);
 
 	it('keeps the auto-highlighted first item in view when the app holds the text and filters', async () => {
 		await open(ControlledHost, (host) => {
@@ -240,15 +214,26 @@ describe('ComboboxRoot.test.tsx › scroll reset on input value change', () => {
 		expect(get('viewport').scrollTop).toBe(20);
 	});
 
-	it('resets a list inside a component with a shadow root in the popup', async () => {
-		await open(ShadowHost);
-		const list = get('shadowed').shadowRoot?.querySelector<HTMLElement>('[data-testid="list"]') ?? null;
-		if (list === null) throw new Error('no list in the shadow root');
-		list.scrollTop = 40;
-		expect(list.scrollTop).toBe(40);
+	it.each([
+		{ title: 'resets a list inside a shadow root in the popup', slotted: false },
+		{ title: 'resets the scrollable element of a shadow root that the list is slotted into', slotted: true },
+	])('$title', async ({ slotted }) => {
+		await open(ScrollHost, (host) => {
+			host.list.set(slotted ? '' : `${SCROLLS}; overflow-anchor: none`);
+		});
+		const root = get('clip').attachShadow({ mode: 'open' });
+		const list = get('list');
+		const scroller = slotted ? root.appendChild(document.createElement('div')) : list;
+		if (slotted) {
+			scroller.style.cssText = `${SCROLLS}; overflow-anchor: none`;
+			scroller.append(document.createElement('slot'));
+		} else root.append(list);
+		await settle(fixture);
+		scroller.scrollTop = 40;
+		expect(scroller.scrollTop).toBe(40);
 		await userEvent.keyboard('item-1');
 		await settle(fixture);
-		expect(list.scrollTop).toBe(0);
+		expect(scroller.scrollTop).toBe(0);
 	});
 
 	it('scrolls to the item that is highlighted once the list has rendered, not to one before it', async () => {

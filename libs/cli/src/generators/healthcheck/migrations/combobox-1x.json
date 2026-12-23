@@ -687,7 +687,7 @@
 			"from": "The list keeps its scroll position while the user types, unless `autoHighlight` is on",
 			"to": "Typing scrolls the list back to the top",
 			"by": "notice",
-			"note": "As Base UI, so that the first match is in view. Only the nearest scrollable element from the list up to the popup is scrolled. A text that the app or an autofill sets does not scroll the list."
+			"note": "As Base UI, so that the first match is in view. Only the nearest scrollable element from the list up to the popup is scrolled. A text that the app or an autofill sets does not do that. In every case a newly highlighted option is still scrolled into view."
 		}
 	]
 }
