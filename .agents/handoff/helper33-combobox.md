@@ -57,6 +57,8 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
   on the body, not on the trigger. The close runs on `pointerdown`, so the focus on the trigger comes before the browser's
   `mousedown`, which takes it away. Zoneless apps are right, and Base UI 1.10.0 in Chromium is too. Red tests:
   `helper33-combobox-tests/brn-*-outside-press-focus.spec.ts` (copy them over the zoneless ones in `src/lib`).
+  Tried in a local merge with helper30's fix (`a365dfe32`) and main: the red tests are green, 88 of 88. Gate again with its
+  final commit, then copy the two zone.js specs over the zoneless ones and delete them here.
   A press of any mouse button closes, as Base UI: `useDismiss` reads the button only for an intentional press.
 
 ## Done in round 5 (since main's round 4)
