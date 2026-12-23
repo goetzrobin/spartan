@@ -224,3 +224,165 @@ I did not run lint, builds, the full suites or the docs snapshot test. The one-t
 **New findings:** none.
 
 **Verdict: ready.**
+
+---
+
+## To continue from here
+
+- **Last gated sha:** `3871b6d8d`: lint, typecheck, format, commitlint, cli 2269, brain tabs, button and type specs 3288, tools with the docs snapshot, helm baseline, ratchet, ratchet tests 88, fence 654, migration tests, migration docs, stories, parity. The commit with this section changes only this file.
+- **Waits on:** `claude/helper38-part-type`, which waits on PR 264. Waiting on this one: static-type.
+- **Review:** pass and ready, twice, the second time with no new findings. Both texts are above.
+- **Checks not run:** the other brain suites and the full helm suite in the last round, builds, e2e.
+
+### Next three steps
+
+1. Wait until part-type is merged, then merge main (it was `468b22019`, and this branch holds `4a891ff40`).
+2. Run the gate again and open the pull request with the body below.
+3. Go on with `claude/helper38-static-type`.
+
+### Open with the owner
+
+- **Two real-app tests** on Verdin-CMS/verdin and notbs-org/core still need the owner's yes. They would be attached read-only and tested on local copies: read their scripts first, stop if private packages are needed, push, post and commit nothing of theirs. The plan is on the branch `claude/helper38-two-apps-plan`.
+- **The test case "the same on an input group button"** in `tooltip-2-rewrite.spec.ts` blocks a rewrite that would convert up to 17 more tooltips in localess. Changing it needs the owner's yes.
+- **Inputs of the CLI tests** (owner question 16). The CLI specs read `libs/brain` and `libs/helm`, but `nx affected` skips them when only those folders change, and a cached pass stays valid. Proposed, not committed and not tried, in `libs/cli/project.json`:
+
+```diff
+ 		"test": {
+ 			"executor": "@nx/vitest:test",
++			"inputs": [
++				"default",
++				"^production",
++				"{workspaceRoot}/libs/brain/**/*",
++				"{workspaceRoot}/libs/helm/**/*"
++			],
+ 			"outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+```
+
+### Pull request body, ready to paste
+
+```markdown
+## PR Checklist
+
+Please check if your PR fulfills the following requirements:
+
+- [x] The commit message follows our
+      guidelines: https://github.com/spartan-ng/spartan/blob/main/CONTRIBUTING.md#-commit-message-guidelines
+- [x] Tests for the changes have been added (for bug fixes / features)
+- [x] Docs have been added / updated (for bug fixes / features)
+- [x] Explicit-state review run for changes under `libs/brain/*-next` (verdict and findings below)
+
+## PR Type
+
+What kind of change does this PR introduce?
+
+- [x] Bugfix
+- [ ] Feature
+- [ ] Code style update (formatting, local variables)
+- [ ] Refactoring (no functional changes, no api changes)
+- [ ] Build related changes
+- [ ] CI related changes
+- [ ] Documentation content changes
+- [ ] Other... Please describe:
+
+## Which package are you modifying?
+
+### Primitives
+
+- [x] accordion
+- [ ] alert
+- [x] alert-dialog
+- [ ] aspect-ratio
+- [ ] attachment
+- [ ] autocomplete
+- [ ] avatar
+- [ ] badge
+- [ ] breadcrumb
+- [ ] bubble
+- [x] button
+- [ ] button-group
+- [ ] calendar
+- [ ] card
+- [ ] carousel
+- [ ] chart
+- [ ] checkbox
+- [ ] code-block
+- [x] collapsible
+- [ ] combobox
+- [ ] command
+- [ ] context-menu
+- [ ] data-table
+- [ ] date-picker
+- [x] dialog
+- [ ] empty
+- [x] dropdown-menu
+- [ ] field
+- [ ] hover-card
+- [ ] icon
+- [ ] input
+- [ ] input-group
+- [ ] input-otp
+- [ ] item
+- [ ] kbd
+- [ ] label
+- [ ] marker
+- [ ] menubar
+- [ ] message
+- [ ] message-scroller
+- [ ] native-select
+- [x] navigation-menu
+- [ ] pagination
+- [ ] popover
+- [ ] progress
+- [ ] questionnaire
+- [ ] radio-group
+- [ ] resizable
+- [ ] scroll-area
+- [ ] select
+- [ ] separator
+- [x] sheet
+- [ ] sidebar
+- [ ] skeleton
+- [ ] slider
+- [ ] sonner
+- [ ] spinner
+- [ ] switch
+- [ ] table
+- [x] tabs
+- [ ] textarea
+- [x] toggle
+- [x] toggle-group
+- [ ] tooltip
+- [ ] trace
+- [ ] typography
+
+### Others
+
+- [ ] trpc
+- [ ] nx
+- [ ] repo
+- [x] cli
+- [ ] mcp
+
+## What is the current behavior?
+
+Nine 2.0 parts bind the `type` of the button themselves. `[attr.type]` of the app loses on them, `[type]` loses on the triggers of navigation menu and tabs, and a static `type="submit"` loses on the tabs trigger.
+
+## What is the new behavior?
+
+The type the app writes wins on all of them: they use `brnDefaultButtonType()` and have no `type` input any more. `BrnButtonType` and `BrnToggleType` are gone. The CLI has rows for the removed inputs and reports code that still uses them, also for the 1.x triggers of dialog, alert dialog, sheet and drawer.
+
+## Does this PR introduce a breaking change?
+
+- [x] Yes
+- [ ] No
+
+Code that uses the input as an input breaks: `inputs: ['type']` in a `hostDirectives` entry, `setInput('type', ...)`, `inputBinding('type', ...)` and `trigger.type()`. In a template `type`, `[type]` and `[attr.type]` work. `[type]` on an element without that property, as a `div`, is an error now.
+
+## Other information
+
+Explicit-state review: pass, verdict ready, no new findings in the second look. Texts are in `.agents/handoff/claude-helper38-type-binding.md`.
+
+1. One unexplained failure: in one mixed run of the reviewer, "should not set data-focus-visible when focused by a pointer" (`brn-button-ng-primitives.spec.ts`) failed once, with no focus after the click. There is no recording, so the cause is unknown. It passed in ten runs after.
+2. The code finding does not cover `BrnPopoverTrigger` and `HlmPopoverTrigger`. The row `trigger-type` of `popover-1x.json` speaks of templates only.
+3. Step for the move of trace to 2.0: take `type` out of the inputs in `libs/helm/trace/src/lib/hlm-trace-collapsible-trigger.ts:14`.
+```

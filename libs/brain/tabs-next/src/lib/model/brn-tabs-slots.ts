@@ -1,3 +1,4 @@
+import type { BrnViewCreation } from '@spartan-ng/brain/core';
 import type { BrnTabsDraft } from './brn-tabs-lookup';
 import {
 	BRN_TABS_CLOSED_SLOT,
@@ -13,6 +14,7 @@ import {
 	type BrnTabsSlotPresenceEntry,
 	type BrnTabsWait,
 } from './brn-tabs-model';
+import { brnTabsLazyRendering, brnTabsRenderingOf } from './brn-tabs-rendering';
 
 interface Moved<P extends BrnTabsParts> {
 	readonly slot: BrnTabsSlot;
@@ -98,8 +100,12 @@ export function brnTabsLazyShown<P extends BrnTabsParts>(
 	shared: BrnTabsShared<P>,
 ): Placed<P, BrnTabsPresenceEntry<P>> {
 	const panel = shared.panels.find((candidate) => candidate.panel === entry.panel);
-	if (entry.rendered || panel === undefined || panel.value !== shared.value) return { entry, commands: [] };
-	return { entry: { ...entry, rendered: true }, commands: [{ type: 'mount-presence', presence: entry.presence }] };
+	const { view, commands } = brnTabsLazyRendering<P>(
+		entry.presence,
+		entry.view,
+		panel !== undefined && panel.value === shared.value,
+	);
+	return { entry: view === entry.view ? entry : { ...entry, view }, commands };
 }
 
 function presenceSelected<P extends BrnTabsParts>(
@@ -113,9 +119,8 @@ function presenceSelected<P extends BrnTabsParts>(
 		case 'while-selected': {
 			const owner: BrnTabsSlotOwner<P> = { kind: 'presence', presence: entry.presence };
 			const next = moved(entry.slot, entry.value === shared.value, owner, shared);
-			const mounts = entry.slot.kind === 'closed' && next.slot.kind !== 'closed';
-			const mount: readonly BrnTabsCommand<P>[] = mounts ? [{ type: 'mount-presence', presence: entry.presence }] : [];
-			return { entry: { ...entry, slot: next.slot }, commands: [...mount, ...next.commands] };
+			const { view, commands } = brnTabsRenderingOf<P>(entry.presence, entry.view, next.slot.kind !== 'closed');
+			return { entry: { ...entry, slot: next.slot, view }, commands: [...commands, ...next.commands] };
 		}
 		case 'always': {
 			const owner: BrnTabsSlotOwner<P> = { kind: 'presence', presence: entry.presence };
@@ -185,11 +190,8 @@ function presenceWaited<P extends BrnTabsParts>(
 		}
 		case 'while-selected': {
 			const next = waited(entry.slot, wait);
-			const unmounts = entry.slot.kind !== 'closed' && next.slot.kind === 'closed';
-			const unmount: readonly BrnTabsCommand<P>[] = unmounts
-				? [{ type: 'unmount-presence', presence: entry.presence }]
-				: [];
-			return { entry: { ...entry, slot: next.slot }, commands: [...next.commands, ...unmount] };
+			const { view, commands } = brnTabsRenderingOf<P>(entry.presence, entry.view, next.slot.kind !== 'closed');
+			return { entry: { ...entry, slot: next.slot, view }, commands: [...next.commands, ...commands] };
 		}
 		case 'always': {
 			const next = waited(entry.slot, wait);
@@ -240,39 +242,14 @@ export function brnTabsWaitEnded<P extends BrnTabsParts>(
 	}
 }
 
-export function brnTabsPresenceRendered<P extends BrnTabsParts>(entry: BrnTabsPresenceEntry<P>): boolean {
-	switch (entry.policy) {
-		case 'once-selected': {
-			return entry.rendered;
-		}
-		case 'while-selected': {
-			return entry.slot.kind !== 'closed';
-		}
-		case 'always': {
-			return true;
-		}
-	}
-}
-
 export function brnTabsPresencePlaced<P extends BrnTabsParts>(
 	presence: P['presence'],
 	value: P['value'],
 	policy: BrnTabsSlotPolicy,
-	rendered: boolean,
+	before: BrnViewCreation,
 	shared: BrnTabsShared<P>,
 ): Placed<P, BrnTabsSlotPresenceEntry<P>> {
 	const open = value === shared.value;
-	const entry: BrnTabsSlotPresenceEntry<P> = { policy, presence, value, slot: brnTabsRestingSlot(open) };
-	switch (policy) {
-		case 'while-selected': {
-			if (open === rendered) return { entry, commands: [] };
-			return {
-				entry,
-				commands: [open ? { type: 'mount-presence', presence } : { type: 'unmount-presence', presence }],
-			};
-		}
-		case 'always': {
-			return { entry, commands: rendered ? [] : [{ type: 'mount-presence', presence }] };
-		}
-	}
+	const { view, commands } = brnTabsRenderingOf<P>(presence, before, open || policy === 'always');
+	return { entry: { policy, presence, value, slot: brnTabsRestingSlot(open), view }, commands };
 }

@@ -61,7 +61,7 @@ const RESTING: Extract<State, { kind: 'resting' }> = {
 		{ panel: 'panel-a', value: 'a', id: 'pid-a', link: { kind: 'own', slot: BRN_TABS_OPEN_SLOT } },
 		{ panel: 'panel-b', value: 'b', id: 'pid-b', link: { kind: 'own', slot: CLOSED } },
 	],
-	presences: [{ policy: 'while-selected', presence: 'presence-c', value: 'c', slot: CLOSED }],
+	presences: [{ policy: 'while-selected', presence: 'presence-c', value: 'c', slot: CLOSED, view: 'absent' }],
 	indicators: 1,
 	box: BOX,
 };
@@ -74,7 +74,13 @@ const ASKING: Extract<State, { kind: 'asking' }> = {
 };
 
 function run(state: State, ...events: Event[]): State {
-	return events.reduce<State>((current, event) => nextBrnTabsState<Parts>(current, event).state, state);
+	return events.reduce<State>((current, event) => {
+		const step = nextBrnTabsState<Parts>(current, event);
+		const due = step.commands.flatMap((command): Event[] =>
+			command.type === 'queue-mount' ? [{ type: 'mount-due', presence: command.presence }] : [],
+		);
+		return run(step.state, ...due);
+	}, state);
 }
 
 const TO_C: Event = { type: 'value-input-changed', value: 'c', placements: PLACEMENTS };
@@ -114,6 +120,19 @@ const PAINTED = run(STARTING, {
 	wait: { kind: 'starting-paint', change: 2, owner: { kind: 'panel', panel: 'panel-a' } },
 });
 
+const LINKED: Extract<State, { kind: 'resting' }> = {
+	...RESTING,
+	panels: [
+		...RESTING.panels,
+		{ panel: 'panel-c', value: 'c', id: 'pid-c', link: { kind: 'presence', presence: 'presence-c' } },
+	],
+	presences: [
+		{ policy: 'always', presence: 'presence-c', value: 'c', slot: CLOSED, view: 'created' },
+		{ policy: 'once-selected', presence: 'lazy-c', panel: 'panel-c', view: 'absent' },
+		{ policy: 'once-selected', presence: 'lazy-b', panel: 'panel-b', view: 'absent' },
+	],
+};
+
 export const rows = {
 	unbound: UNBOUND,
 	'unbound/controlled': { ...UNBOUND, control: 'controlled', value: 'b' },
@@ -133,7 +152,7 @@ export const rows = {
 			{ panel: 'panel-a', value: 'a', id: 'pid-a', link: { kind: 'own', slot: CLOSED } },
 			{ panel: 'panel-b', value: 'b', id: 'pid-b', link: { kind: 'own', slot: CLOSED } },
 		],
-		presences: [{ policy: 'while-selected', presence: 'presence-a', value: 'a', slot: CLOSED }],
+		presences: [{ policy: 'while-selected', presence: 'presence-a', value: 'a', slot: CLOSED, view: 'absent' }],
 		box: null,
 	},
 	'resting/explicit-held': {
@@ -167,23 +186,9 @@ export const rows = {
 		],
 		box: null,
 	},
-	'resting/linked': {
-		...RESTING,
-		panels: [
-			...RESTING.panels,
-			{
-				panel: 'panel-c',
-				value: 'c',
-				id: 'pid-c',
-				link: { kind: 'presence', presence: 'presence-c' },
-			},
-		],
-		presences: [
-			{ policy: 'always', presence: 'presence-c', value: 'c', slot: CLOSED },
-			{ policy: 'once-selected', presence: 'lazy-c', panel: 'panel-c', rendered: false },
-			{ policy: 'once-selected', presence: 'lazy-b', panel: 'panel-b', rendered: false },
-		],
-	},
+	'resting/linked': LINKED,
+	'resting/linked-queued': nextBrnTabsState<Parts>(LINKED, TO_C).state,
+	'resting/queued': nextBrnTabsState<Parts>(CONTROLLED, TO_C).state,
 	'resting/switched': SWITCHED,
 	'resting/starting': STARTING,
 	'resting/painted': PAINTED,
@@ -397,6 +402,9 @@ export const columns = {
 		policy: 'while-selected',
 	},
 	'presence-removed': { type: 'presence-removed', presence: 'presence-c' },
+	'mount-due': { type: 'mount-due', presence: 'presence-c' },
+	'mount-due/lazy': { type: 'mount-due', presence: 'lazy-c' },
+	'mount-due/unknown': { type: 'mount-due', presence: 'presence-y' },
 	'wait-ended/frame': {
 		type: 'wait-ended',
 		wait: { kind: 'starting-frame', change: 2, owner: { kind: 'panel', panel: 'panel-a' } },

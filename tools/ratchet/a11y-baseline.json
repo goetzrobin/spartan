@@ -39,6 +39,7 @@
 	"autocomplete-next--in-a-form": 0,
 	"autocomplete-next--inline-completion": 0,
 	"autocomplete-next--inline-list": 0,
+	"autocomplete-next--invalid": 0,
 	"avatar--default": 1,
 	"avatar-next--broken-image": 0,
 	"avatar-next--default": 0,

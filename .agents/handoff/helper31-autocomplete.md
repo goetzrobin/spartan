@@ -232,3 +232,43 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   `for`; main has that too.
 - Select and combobox do rename. Whether an open one loses its anchor there too was not checked.
 - Specs: `brn-autocomplete-root-id.spec.ts`, `hlm-autocomplete-root-id.spec.ts`.
+
+## The look of the text input inside its group
+
+- Inside `hlmAutocompleteInputGroup` the input has the slot `input-group-control` and the classes of `hlmInputGroupInput`,
+  as in 1.x and in shadcn: its `ComboboxInput` renders `<InputGroupInput>`. The theme draws the focus ring of the box from
+  that slot, and in the nova style its disabled look. Before, the box showed no focus and the input had the outline of the browser.
+- `hlmInputGroupInput` itself cannot be a host directive here: it brings the 1.x `BrnInput`, a second form control.
+- The nearest box decides (`hlm-autocomplete-box.ts`): the group and the popup each name themselves. So an input in a
+  popup that is written inside the group of its trigger keeps its own outline.
+- Keep the two theme classes in two strings, each with its own utilities: the ratchet compares every theme class with
+  shadcn's list for it (`shadcnParity`).
+- An input without a group keeps the slot `autocomplete-input` and the outline of the browser, because no box shows the
+  focus. shadcn has no such layout.
+- The red look of an invalid box comes from `data-matches-spartan-invalid`, on one element per box: the input, or the
+  trigger when the input is inside the popup. A trigger beside the input has no mark, or button styles would draw a
+  second red border. Combobox gets the same rule in pull request 231.
+- Changed with it, as in Base UI (`ComboboxTrigger.tsx:259`, `ComboboxInput.tsx:131-133`): the trigger always has
+  `aria-invalid`, `data-invalid` and the `aria-describedby` of the field. The input has them too, except inside the
+  popup, where the trigger is the combobox. A disabled input or trigger is not announced as invalid, a read-only one
+  is. `aria-invalid` set by the app wins on both.
+- The red box follows the control, the announcement follows each part. So the box stays red when the input alone is
+  disabled, and the trigger beside it is still announced. `aria-invalid="true"` of the app marks the box too, as in shadcn;
+  `aria-invalid="false"` takes the announcement away and leaves the red box, as in the date picker input. Select still
+  marks from the form alone.
+- An `aria-describedby` of the app stays, and the
+  description of the field is added to it. Before, the input lost it.
+- An autocomplete inside the popup of another one belongs to itself: its root resets `BRN_AUTOCOMPLETE_IN_POPUP`.
+- Known limits, found by reading:
+  - an invalid input without a group has the mark, but no theme rule draws it red, as before;
+  - the model keeps the place of an input that is removed, so the trigger beside a removed input has no mark;
+  - a trigger with button classes inside an input group, with the input in the popup: the group and the button are both
+    red, because both theme rules match the one mark;
+  - an input group inside the popup: the popup clips its ring, and the border colour is what shows the focus. Inside the
+    popup of a combobox the theme removes that ring, and the input has no outline;
+  - an input inside the popup keeps `data-valid`, `data-touched`, `data-dirty`, `data-filled` and `data-focused`,
+    which Base UI resets; and the trigger has no `aria-labelledby` and no `aria-required`, which Base UI sets;
+  - an input inside the popup of an autocomplete without a trigger is not described by the field, as in Base UI.
+- Looked at in a browser: border, ring, radius and height of the red box are the same as in the 1.x autocomplete.
+- Tests: "autocomplete-next focus ring" and "autocomplete-next invalid" in `apps/ui-e2e`, `hlm-autocomplete.spec.ts`,
+  `hlm-autocomplete-input.spec.ts`, `brn-autocomplete-invalid.spec.ts`, `hlm-autocomplete-invalid.spec.ts`.

@@ -96,6 +96,7 @@ export type BrnTabsEvent<P extends BrnTabsParts> =
 			readonly policy: BrnTabsSlotPolicy;
 	  }
 	| { readonly type: 'presence-removed'; readonly presence: P['presence'] }
+	| { readonly type: 'mount-due'; readonly presence: P['presence'] }
 	| { readonly type: 'wait-ended'; readonly wait: BrnTabsWait<P> }
 	| { readonly type: 'indicator-added' }
 	| { readonly type: 'indicator-removed' }

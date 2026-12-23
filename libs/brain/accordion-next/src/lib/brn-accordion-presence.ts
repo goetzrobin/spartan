@@ -24,6 +24,7 @@ export class BrnAccordionPresence implements BrnCollapsiblePresenceRef, OnChange
 	private readonly _template = inject<TemplateRef<unknown>>(TemplateRef);
 	private readonly _viewContainer = inject(ViewContainerRef);
 	private readonly _changes = inject(ChangeDetectorRef);
+	private readonly _destroyRef = inject(DestroyRef);
 
 	public readonly keepMounted = input<boolean | undefined, unknown>(undefined, {
 		alias: 'brnAccordionPresenceKeepMounted',
@@ -31,7 +32,7 @@ export class BrnAccordionPresence implements BrnCollapsiblePresenceRef, OnChange
 	});
 
 	constructor() {
-		inject(DestroyRef).onDestroy(() => {
+		this._destroyRef.onDestroy(() => {
 			this._accordion.send({ type: 'presence-detached', item: this._item, presence: this });
 		});
 	}
@@ -56,6 +57,7 @@ export class BrnAccordionPresence implements BrnCollapsiblePresenceRef, OnChange
 	}
 
 	public mount(): void {
+		if (this._destroyRef.destroyed) return;
 		this._viewContainer.createEmbeddedView(this._template);
 		this._changes.markForCheck();
 	}
