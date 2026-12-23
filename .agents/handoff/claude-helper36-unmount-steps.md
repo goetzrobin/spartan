@@ -1,6 +1,6 @@
 # claude/helper36-unmount-steps
 
-Taking several panels of an accordion-next away in one check. From main `482e2bdd0`, independent of
+Taking panels of accordion-next, collapsible-next and tabs-next away in a step of their own. From main `482e2bdd0`, independent of
 `claude/helper36-starting-style`. State of 2026-12-23. No pull request is open.
 
 ## Done
@@ -18,15 +18,20 @@ Taking several panels of an accordion-next away in one check. From main `482e2bd
   and unmounted once" expected `unmount-panel` at the end of the exit, now `queue-unmount` and `unmount-panel` after
   `unmount-due`. The coverage test expected three view states, now four, read from both types.
 
+## Done, tabs
+
+- The fault (`review-37`, finding 1, on main too), seen in a browser: tab 0 disabled, no default, the content of 0 throws
+  while it is destroyed by the first automatic selection. The app never heard of the selection (`valueChange` came zero
+  times) and a second presence of 0 stayed in the page. Red test: `brn-tabs-failing-unmount.spec.ts`.
+- The same steps as in the collapsible. `removing` is now in one shared type, `BrnRemovableView` in
+  `core/pure/src/view-creation.ts` and in `tools/ratchet/shared-vocabulary.json` (the lead said yes). All three models use
+  it. Lazy content is never removed, so it keeps the narrower `BrnViewCreation`.
+- Table: 2 existing cells changed, the same swap. New row `resting/removing`, new columns `unmount-due`, `/lazy`,
+  `/unknown`. Changed assertion, before -> after: the coverage test of the views expected absent, queued and created, now
+  `removing` too; the list of event types has `unmount-due` too.
+
 ## Open, on main too
 
-- Tabs HAS the fault (`review-37`, finding 1, seen on the model, not in a browser). The first automatic selection rests
-  all presences in one step (`brn-tabs-selection.ts:65-66`, `brn-tabs-slots-rest.ts:42-52`). With tab 0 disabled and no
-  default, the list is `queue-mount:p1, mark-active, reveal-tab, unmount-presence:p0, announce-change`. When the content
-  of 0 throws while it is destroyed, `announce-change` is skipped and the app never hears of the selection. With two
-  presences for 0, the second one stays. The fix is the same pattern. `removing` is then needed by two models, so it
-  belongs in `libs/brain/core/pure/src/view-creation.ts` and `tools/ratchet/shared-vocabulary.json`; the lead was asked
-  whether that may change.
 - After such an error the model still holds the panel that is gone (`review-37`, note 2): Angular skips the `DestroyRef`
   callbacks when `ngOnDestroy` throws, so `panel-detached` never comes. By reading, the next panel is taken for a second
   one and does not animate. A way out: the runner reports a removal that failed as an event.
@@ -34,7 +39,6 @@ Taking several panels of an accordion-next away in one check. From main `482e2bd
 
 ## Checks
 
-- Passed: typecheck of brain, lint, typecheck and format of the push hook, the two transition tables, the new spec.
-- The brain suites of collapsible and accordion: all but the coverage test passed, which was then corrected.
-- NOT RUN: the whole gate, the helm suites, the e2e specs.
-- Fresh review: `review-37`, a pass for the code. Its one required change, the sentence about tabs, is made.
+- Passed on the last code commit: typecheck of brain, ratchet, the tables, both new specs, the brain suite of tabs.
+- `review-37` is a pass for the first part (accordion and collapsible).
+- NOT RUN after the tabs part: the whole gate, the helm suites, the e2e specs, a fresh review of the tabs part.
