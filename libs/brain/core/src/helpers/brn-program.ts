@@ -29,7 +29,7 @@ export interface BrnProgramDefinition<State, Event, Command, Result> {
 }
 
 function loopError(limit: keyof BrnProgramConfig, reached: string): Error {
-	const message = `A program did not come to rest after ${reached} that followed from one event. The answer to each event sends the next one, for example a handler that opens on close and closes on open, or a long list is worked off one entry at a time. The events that still waited were dropped, so what the program belongs to may stay in the middle of a change until it is created again. Fix: stop sending an event from the handler of the change that it causes, or raise \`${limit}\` with \`provideBrnProgramConfig\` in the injector that creates the program when the work does come to an end.`;
+	const message = `A program did not come to rest after ${reached}. The answer to each event sends the next one, for example a handler that opens on close and closes on open, or a long list is worked off one entry at a time. The events that still waited were dropped, so what the program belongs to may stay in the middle of a change until it is created again. Fix: stop sending an event from the handler of the change that it causes, or raise \`${limit}\` with \`provideBrnProgramConfig\` in the injector that creates the program when the work does come to an end.`;
 	return Object.assign(new Error(message), { name: 'BrnProgramLoopError' });
 }
 
@@ -48,7 +48,7 @@ function thrownTogether(errors: readonly unknown[]): unknown {
 	if (errors.length === 1) return errors[0];
 	return new AggregateError(
 		errors,
-		`${errors.length} errors were thrown while a program handled one event. An error stops the commands behind it in the same step. The events that wait are still handled, unless one of the errors is a BrnProgramLoopError. Fix: read each error in the \`errors\` property.`,
+		`${errors.length} errors were thrown while a program handled one event. An error stops the commands behind it in the same step. The events that wait are still handled, unless this program was disposed or stopped by its own limit. Fix: read each error in the \`errors\` property.`,
 	);
 }
 
@@ -78,21 +78,22 @@ export function brnProgram<State, Event, Command, Result>(
 	const stepQueued = (errors: unknown[]): void => {
 		let events = 1;
 		for (let round = 1; queue.length > 0; round++) {
-			for (const queued of [...queue]) {
+			const waiting = [...queue];
+			for (const queued of waiting) {
 				if (untracked(cell).disposed) return;
 				if (round > roundLimit) {
-					errors.push(loopError('roundLimit', `${roundLimit} rounds of events`));
+					errors.push(loopError('roundLimit', `${roundLimit} rounds of events that followed from one event`));
 					return;
 				}
 				if (events >= eventLimit) {
-					errors.push(loopError('eventLimit', `${eventLimit} events`));
+					errors.push(loopError('eventLimit', `it handled ${eventLimit} events for one event`));
 					return;
 				}
 				events++;
 				const next = attempt(queued, errors);
 				if (next.kind === 'failed') errors.push(next.error);
-				queue.shift();
 			}
+			queue.splice(0, waiting.length);
 		}
 	};
 	return {

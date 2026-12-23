@@ -468,7 +468,7 @@ describe('brnProgram, events that keep causing events', () => {
 		const { program, stepped } = answering(() => [0, 0]);
 		const error = thrownBy(() => program.send(0));
 		expect(String(error)).toMatch(
-			/^BrnProgramLoopError: .* after 100000 events .* Fix: .*`eventLimit`.*`provideBrnProgramConfig`/,
+			/^BrnProgramLoopError: .* after it handled 100000 events for one event.* Fix: .*`eventLimit`.*`provideBrnProgramConfig`/,
 		);
 		expect(stepped).toHaveLength(100_000);
 	});
@@ -480,9 +480,31 @@ describe('brnProgram, events that keep causing events', () => {
 		expect(enough.stepped).toEqual([0, 1, 1, 2, 2, 2, 2]);
 		TestBed.resetTestingModule();
 		const short = answeringWithLimits({ eventLimit: 6 }, answer);
-		expect(String(thrownBy(() => short.program.send(0)))).toMatch(/ after 6 events /);
+		expect(String(thrownBy(() => short.program.send(0)))).toMatch(/ after it handled 6 events /);
 		expect(short.stepped).toEqual([0, 1, 1, 2, 2, 2]);
 	});
+
+	it('stops a loop in which every event sends twenty at the event limit, without moving the waiting events each time', () => {
+		const { program, stepped } = answering(() => Array.from({ length: 20 }, () => 0));
+		const start = performance.now();
+		expect(thrownBy(() => program.send(0))).toMatchObject({ name: 'BrnProgramLoopError' });
+		expect(stepped).toHaveLength(100_000);
+		expect(performance.now() - start).toBeLessThan(5_000);
+	});
+
+	it.each([{ roundLimit: 1 }, { eventLimit: 2 }])(
+		'does not call it a loop when the last event it may handle disposes the program, %o',
+		(limits) => {
+			const { program, stepped } = answeringWithLimits(limits, (event) => {
+				if (event === 0) return [1];
+				program.send(2);
+				program.dispose();
+				return [];
+			});
+			expect(program.send(0)).toEqual({ kind: 'stepped', result: null });
+			expect(stepped).toEqual([0, 1]);
+		},
+	);
 
 	it('takes the setting of the component around it for a directive, and that of the app for a root service', () => {
 		@Injectable({ providedIn: 'root' })
