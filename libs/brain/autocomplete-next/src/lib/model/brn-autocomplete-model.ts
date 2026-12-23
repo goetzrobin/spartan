@@ -193,6 +193,7 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 	| { readonly type: 'hidden-input-focused' }
 	| { readonly type: 'submit-rendered' }
 	| { readonly type: 'input-pressed' }
+	| { readonly type: 'input-area-pressed' }
 	| { readonly type: 'trigger-pressed' }
 	| {
 			readonly type: 'item-hovered';

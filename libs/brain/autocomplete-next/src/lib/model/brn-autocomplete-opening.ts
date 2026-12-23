@@ -32,6 +32,7 @@ export function brnAutocompleteOpeningAnswered<Key, Value, Cause>(
 		case 'composition-ended':
 		case 'key-pressed':
 		case 'input-pressed':
+		case 'input-area-pressed':
 		case 'trigger-pressed':
 		case 'item-hovered':
 		case 'items-left':

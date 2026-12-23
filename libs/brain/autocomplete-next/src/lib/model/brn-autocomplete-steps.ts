@@ -43,6 +43,7 @@ import {
 	brnAutocompletePopupHidden,
 	brnAutocompletePopupOpened,
 } from './brn-autocomplete-popup';
+import { brnAutocompleteInputAreaPressed, brnAutocompleteInputPressed } from './brn-autocomplete-press';
 import { brnAutocompleteSubmitRendered } from './brn-autocomplete-submit';
 
 type Live<Key, Value, Cause> = BrnAutocompleteLive<Key, Value, Cause>;
@@ -76,26 +77,6 @@ function whenOpen<Key, Value, Cause>(
 		case 'closed':
 		case 'closing': {
 			return brnAutocompleteStepped(state);
-		}
-	}
-}
-
-function inputPressed<Key, Value, Cause>(
-	state: Live<Key, Value, Cause>,
-	context: Context<Key, Value>,
-): Step<Key, Value, Cause> {
-	if (context.disabled) return brnAutocompleteStepped(state);
-	switch (state.kind) {
-		case 'open': {
-			return brnAutocompleteStepped({ ...state, modality: 'pointer' });
-		}
-		case 'closed':
-		case 'closing': {
-			if (!context.openOnInputClick) return brnAutocompleteStepped(state);
-			return brnAutocompleteRequesting(brnAutocompleteStepped<Key, Value, Cause>(state), {
-				kind: 'open',
-				reason: 'input-press',
-			});
 		}
 	}
 }
@@ -201,7 +182,10 @@ function live<Key, Value, Cause>(
 			return brnAutocompleteStepped({ ...state, inputPlacement: event.placement });
 		}
 		case 'input-pressed': {
-			return inputPressed<Key, Value, Cause>(state, context);
+			return brnAutocompleteInputPressed<Key, Value, Cause>(state, context);
+		}
+		case 'input-area-pressed': {
+			return brnAutocompleteInputAreaPressed<Key, Value, Cause>(state, context);
 		}
 		case 'trigger-pressed': {
 			if (context.disabled || context.readOnly) return brnAutocompleteStepped(state);

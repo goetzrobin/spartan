@@ -11,7 +11,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { BrnComboboxAnchorRegistry } from '@spartan-ng/brain/combobox-next';
+import { BrnComboboxAnchorRegistry, brnComboboxInputAreaTarget } from '@spartan-ng/brain/combobox-next';
 import type { BrnOrientation } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
@@ -121,6 +121,7 @@ export class BrnAutocompleteSeparator {
 		'[attr.data-focused]': '_store.control.focused() ? "" : null',
 		'[attr.data-invalid]': '_store.control.invalid() ? "" : null',
 		'[attr.data-valid]': '_store.control.valid() === true ? "" : null',
+		'(mousedown)': 'onMouseDown($event)',
 	},
 })
 export class BrnAutocompleteInputGroup {
@@ -132,5 +133,13 @@ export class BrnAutocompleteInputGroup {
 		const destroyRef = inject(DestroyRef);
 		destroyRef.onDestroy(this._popover.parts.registerInside(this.element));
 		destroyRef.onDestroy(inject(BrnComboboxAnchorRegistry).register(this.element, 'input-group'));
+	}
+
+	protected onMouseDown(event: MouseEvent): void {
+		if (!brnComboboxInputAreaTarget(event, this.element, null)) return;
+		const result = this._store.send({ type: 'input-area-pressed' });
+		if (result.preventDefault) event.preventDefault();
+		if (result.request.kind !== 'open') return;
+		this._popover.send({ type: 'owner-open', reason: result.request.reason, trigger: null }, event);
 	}
 }

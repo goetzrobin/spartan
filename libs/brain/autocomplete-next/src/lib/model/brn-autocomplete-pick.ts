@@ -51,6 +51,7 @@ export function brnAutocompleteDisarmed<Key, Value, Cause>(
 		case 'key-pressed':
 		case 'clear-pressed':
 		case 'input-pressed':
+		case 'input-area-pressed':
 		case 'trigger-pressed':
 		case 'list-enter-pressed': {
 			return { ...state, submit: BRN_AUTOCOMPLETE_NO_SUBMIT };
@@ -99,6 +100,7 @@ export function brnAutocompletePickEnded<Key, Value, Cause>(
 		case 'key-pressed':
 		case 'clear-pressed':
 		case 'input-pressed':
+		case 'input-area-pressed':
 		case 'trigger-pressed':
 		case 'list-enter-pressed': {
 			return { ...state, pick: BRN_AUTOCOMPLETE_NOT_CLICKING };

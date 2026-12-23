@@ -173,6 +173,7 @@ export function brnAutocompleteInlineArmed<Key, Value, Cause>(
 		case 'hidden-input-focused':
 		case 'submit-rendered':
 		case 'input-pressed':
+		case 'input-area-pressed':
 		case 'trigger-pressed':
 		case 'item-hovered':
 		case 'items-left':
