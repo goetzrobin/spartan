@@ -25,6 +25,7 @@ function pressOpener(state: OpenState, mode: HoveringMode): BrnPopoverStep {
 			return unchanged({ ...state, mode: { kind: 'hovering', phase: 'interacted', patience: mode.patience } });
 		}
 		case 'interacted':
+		case 'away':
 		case 'leaving': {
 			return unchanged(state);
 		}
@@ -41,6 +42,7 @@ function pressElsewhere(state: OpenState, mode: HoveringMode): BrnPopoverStep {
 		case 'patient':
 		case 'crossing':
 		case 'nested':
+		case 'away':
 		case 'leaving': {
 			return unchanged(state);
 		}
