@@ -28,15 +28,11 @@ merge main. To fix before a push:
 ## Gate
 
 - Last fully gated sha: `5c5aa7d01`, without Playwright. The Tab unit has no full gate.
-- `6d642eee4`, 14 of 14 static checks passed: format, lint, typecheck, ratchet, `parity --all --check`,
-  `parity --map --check`, commitlint, `nx build brain`, story-to-test-pages (0 files written), and the tests of fence,
-  ratchet, parity, eslint-rules and tools.
-- `6d642eee4`, 12 of 17 browser groups passed, none failed: dialog + alert dialog + sheet, tooltip + hover card,
-  drawer, context menu + menubar + navigation menu, menu, toast, select (2 shards), combobox (2 shards),
-  autocomplete + command, popover shard 1 of 3.
-- Not run on `6d642eee4`, because the gate was stopped to save the work: brain popover-next shards 2 and 3 of 3;
-  field + collapsible + filter + `libs/brain/core`; calendar + date-picker + date-time; the helm group (popover,
-  combobox, calendar, date-picker, menubar, dropdown-menu, context-menu).
+- Every browser group passed once, on two shas: 12 of 17 on `6d642eee4`, the other 5 (popover shards 2 and 3, field and
+  core, dates, helm) on `3768d61ad`, which has main `482e2bdd0` merged. Shard 3 had one failure there: `brn-popover-tab-owed.spec.ts` did
+  not run in both change detection modes. Fixed after it, the two spec files pass, the shard was not run again.
+- 14 of 14 static checks passed on `6d642eee4`. On the head only lint, typecheck and format ran (the pre-push hook).
+- So a full gate on one sha, after the merge of main, is still to do.
 - Not run at all for this unit: Playwright (last run on `efb595a3d`), Firefox, WebKit, `pnpm run build` of every project.
 - One vitest at a time, and no push beside it: the container runs out of memory.
 
