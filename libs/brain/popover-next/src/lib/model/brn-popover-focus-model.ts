@@ -16,7 +16,7 @@ export type BrnFocusGuard = 'before-trigger' | 'after-trigger' | 'before-popup' 
 
 export type BrnTabbingOut = 'no' | 'yes';
 
-export type BrnFocusWhen = 'always' | 'lost' | 'next-frame-if-dropped';
+export type BrnFocusWhen = 'always' | 'lost' | 'lost-in-family' | 'next-frame-if-dropped';
 
 export type BrnFocusRing = 'shown' | 'browser';
 
@@ -56,7 +56,7 @@ export interface BrnPressedControlFocus {
 
 export interface BrnBesideIfLost {
 	target: BrnBesideFocus;
-	when: 'lost';
+	when: 'lost-in-family';
 }
 
 export interface BrnRecoveredFocus {

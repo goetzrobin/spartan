@@ -48248,7 +48248,7 @@ describe('an open popover while a Tab moves the focus out of it, against every e
 			]);
 			for (const column of asked) {
 				const { state } = stepFrom(start, column);
-				const owed = { target: tabTargets[column], when: 'lost' };
+				const owed = { target: tabTargets[column], when: 'lost-in-family' };
 				expect(state).toMatchObject({ kind: 'open', tabbingOut: 'yes', closeRequested: { focus: owed } });
 				const over = nextBrnPopoverState(state, { type: 'focus-beside-finished' }, start.context).state;
 				expect(over).toMatchObject({ kind: 'open', tabbingOut: 'no', closeRequested: { focus: owed } });

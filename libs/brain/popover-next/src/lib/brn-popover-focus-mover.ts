@@ -105,13 +105,17 @@ export class BrnFocusMover {
 			this._frames.run({ type: 'after-frame', token: command });
 			return;
 		}
-		const active = this._activeElement();
+		const active = when === 'lost-in-family' ? this._activeElement() : null;
 		const nested = active !== null && this._host.inFamily(active) ? active : null;
 		afterNextRender(
 			{
 				write: () => {
 					switch (when) {
 						case 'lost': {
+							if (brnFocusFree(this._activeFocus())) this._focusNow(command);
+							return;
+						}
+						case 'lost-in-family': {
 							const leaves = nested !== null && nested === this._activeElement();
 							if (leaves || brnFocusFree(this._activeFocus())) this._focusNow(command);
 							return;

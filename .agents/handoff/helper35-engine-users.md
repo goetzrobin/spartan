@@ -20,8 +20,7 @@ card, and the popover tests that need no engine change. Popover source is off li
   to the one after the trigger (`FloatingFocusManager.tsx:1067-1074`), which asks and then moves in both directions
   (`useTriggerFocusGuards.ts:41-55`). A rule that spares the app's focus was built, reviewed (review 24) and withdrawn.
 - New with the unit, no test yet: Tab in a trapped menu whose close is refused may go to a button in a live region (a
-  toast), because live regions are not inert. A second long press on a context menu area takes the focus from an open
-  submenu to the menu.
+  toast), because live regions are not inert.
 - Later: an inline navigation menu refuses every close that is not its owner's, as in Base UI. Step B needs the input
   `outsidePress` on the root of each group in brain and helm, today only the brain popover has it.
 - The review texts, unedited: `.agents/handoff/helper35-reviews/`.

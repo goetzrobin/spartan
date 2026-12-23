@@ -13,7 +13,7 @@ export function brnFocusBeside(state: OpenState, target: BrnBesideFocus): BrnPop
 export function brnTabOut(state: OpenState, target: BrnBesideFocus, context: BrnPopoverContext): BrnPopoverStep {
 	const leaving: OpenState = { ...state, tabbingOut: 'yes' };
 	const move = brnFocusBeside(state, target);
-	const focus = context.controlled ? ({ target, when: 'lost' } as const) : target;
+	const focus = context.controlled ? ({ target, when: 'lost-in-family' } as const) : target;
 	const step = requestCloseFor(
 		leaving,
 		{ reason: 'focus-out', focus, cause: 'dismissed', by: BRN_BY_REQUEST },
