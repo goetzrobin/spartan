@@ -94,7 +94,7 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onMouseDown(event: MouseEvent): void {
-		if (this._cell.lastInput() !== 'touch') event.preventDefault();
+		if (this._cell.lastInput() !== 'touch' || this._store.inputInsidePopup()) event.preventDefault();
 	}
 
 	protected onClick(event: MouseEvent): void {

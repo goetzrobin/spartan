@@ -33,6 +33,7 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 		'[attr.role]': '_store.inputInsidePopup() ? "dialog" : "presentation"',
 		'[attr.data-empty]': '_store.empty() ? "" : null',
 		'(mousedown)': 'onMouseDown($event)',
+		'(focusin)': 'onFocusIn($event)',
 	},
 })
 export class BrnAutocompletePopup implements OnDestroy {
@@ -53,6 +54,12 @@ export class BrnAutocompletePopup implements OnDestroy {
 
 	ngOnDestroy(): void {
 		this._unregister();
+	}
+
+	protected onFocusIn(event: FocusEvent): void {
+		const inList = event.target instanceof Element && event.target.closest('[role="listbox"]') !== null;
+		if (event.target !== this._element && !inList) return;
+		this._store.send({ type: 'popup-focused', openInput: this._store.openInput() });
 	}
 
 	protected onMouseDown(event: MouseEvent): void {

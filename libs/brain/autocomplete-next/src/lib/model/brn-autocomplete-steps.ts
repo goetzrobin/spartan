@@ -191,6 +191,9 @@ function live<Key, Value, Cause>(
 			if (context.disabled || context.readOnly) return brnAutocompleteStepped(state);
 			return brnAutocompleteStepped(state, event.input === 'touch' ? [] : [{ type: 'focus-input' }]);
 		}
+		case 'popup-focused': {
+			return brnAutocompleteStepped(state, event.openInput === 'touch' ? [] : [{ type: 'focus-input' }]);
+		}
 		case 'item-hovered': {
 			return brnAutocompletePointed(
 				whenOpen(state, (open) => brnAutocompleteHovered(open, event, context)),

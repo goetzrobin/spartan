@@ -135,9 +135,8 @@ describe('a press on the input group, handleInputPress.ts', () => {
 		await until(fixture, () => {
 			expect(document.activeElement).toBe(get('input'));
 		});
-		const popup = document.querySelector<HTMLElement>('[role="dialog"]');
-		popup?.focus();
-		expect(document.activeElement).toBe(popup);
+		get('input').blur();
+		expect(document.activeElement).toBe(document.body);
 		await pressed('inner', { position: { x: 4, y: 4 } });
 		expect(document.activeElement).toBe(get('input'));
 		expect(listbox()).not.toBeNull();

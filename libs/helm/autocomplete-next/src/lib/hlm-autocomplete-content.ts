@@ -18,6 +18,8 @@ import { provideHlmAutocompleteBox } from './hlm-autocomplete-box';
 })
 export class HlmAutocompleteContent {
 	constructor() {
-		classes(() => 'group/autocomplete-content spartan-autocomplete-content flex w-(--anchor-width) flex-col p-0');
+		classes(
+			() => 'group/autocomplete-content spartan-autocomplete-content flex w-(--anchor-width) flex-col p-0 outline-none',
+		);
 	}
 }

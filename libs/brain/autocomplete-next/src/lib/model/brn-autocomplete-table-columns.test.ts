@@ -106,6 +106,8 @@ export const columns = {
 	'trigger-pressed': column({ type: 'trigger-pressed', input: 'mouse' }),
 	'trigger-pressed/touch': column({ type: 'trigger-pressed', input: 'touch' }),
 	'trigger-pressed/read-only': column({ type: 'trigger-pressed', input: 'mouse' }, READ_ONLY),
+	'popup-focused': column({ type: 'popup-focused', openInput: 'mouse' }),
+	'popup-focused/touch': column({ type: 'popup-focused', openInput: 'touch' }),
 	'item-hovered': column(hovered(true)),
 	'item-hovered/still': column(hovered(false)),
 	'item-hovered/no-hover-highlight': column(hovered(true), { highlightItemOnHover: false }),

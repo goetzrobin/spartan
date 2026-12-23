@@ -196,6 +196,7 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 	| { readonly type: 'input-pressed' }
 	| { readonly type: 'input-area-pressed' }
 	| { readonly type: 'trigger-pressed'; readonly input: BrnPressInput }
+	| { readonly type: 'popup-focused'; readonly openInput: BrnPressInput | null }
 	| {
 			readonly type: 'item-hovered';
 			readonly key: Key;

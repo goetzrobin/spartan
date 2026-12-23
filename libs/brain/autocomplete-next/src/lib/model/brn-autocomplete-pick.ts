@@ -71,6 +71,7 @@ export function brnAutocompleteDisarmed<Key, Value, Cause>(
 		case 'items-left':
 		case 'item-pressed':
 		case 'item-link-pressed':
+		case 'popup-focused':
 		case 'popup-opened':
 		case 'popup-closed':
 		case 'popup-hidden':
@@ -119,6 +120,7 @@ export function brnAutocompletePickEnded<Key, Value, Cause>(
 		case 'items-left':
 		case 'item-pressed':
 		case 'item-link-pressed':
+		case 'popup-focused':
 		case 'popup-opened':
 		case 'popup-closed':
 		case 'popup-hidden':
