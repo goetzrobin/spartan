@@ -152,6 +152,53 @@ export const MultipleInput: Story<BrnDatePicker<Date>> = {
 	}),
 };
 
+/** A start and an end, picked in two months. */
+export const Range: Story<BrnDatePicker<Date>> = {
+	notes: {
+		try: 'Press the button, pick a first day and then a later one.',
+		expect: 'The button shows the first day twice, then the first and the last day. The days between them are marked.',
+	},
+	render: () => ({
+		props: { today },
+		template: `
+    <hlm-date-picker mode='range'>
+      <button hlmBtn variant='outline' hlmDatePickerTrigger id='stay' class='w-72 justify-between font-normal'>
+        <hlm-date-picker-value placeholder='Pick a start and an end' />
+        <ng-icon name='lucideCalendar' />
+      </button>
+      <hlm-popover-content *hlmPopoverPortal class='w-auto p-0' aria-label='Choose a start and an end'>
+        <hlm-calendar hlmDatePickerCalendar [today]='today' numberOfMonths='2' />
+      </hlm-popover-content>
+    </hlm-date-picker>
+    `,
+	}),
+};
+
+/** A text field for a start and an end. Its popup closes when the end is picked. */
+export const RangeInput: Story<BrnDatePicker<Date>> = {
+	notes: {
+		try: 'Type 20/06/2026 - 15/06/2026 and leave the field. Then pick two days in the calendar.',
+		expect: 'The two ends are put in order. The calendar stays open at the first pick and closes at the second.',
+	},
+	render: () => ({
+		props: { today, editFormat, parse },
+		template: `
+    <hlm-date-picker class='w-96' mode='range' closeOnSelect [editFormat]='editFormat' [parse]='parse'>
+      <hlm-date-picker-input-group>
+        <input hlmDatePickerInput id='stay-input' aria-label='Stay' placeholder='dd/MM/yyyy - dd/MM/yyyy' />
+        <hlm-input-group-addon align='inline-end'>
+          <button hlmInputGroupButton size='icon-xs' hlmDatePickerClear aria-label='Clear dates'><ng-icon name='lucideX' /></button>
+          <button hlmInputGroupButton size='icon-xs' hlmDatePickerTrigger aria-label='Open calendar'><ng-icon name='lucideCalendar' /></button>
+        </hlm-input-group-addon>
+      </hlm-date-picker-input-group>
+      <hlm-popover-content *hlmPopoverPortal class='w-auto p-0' aria-label='Choose a start and an end'>
+        <hlm-calendar hlmDatePickerCalendar [today]='today' numberOfMonths='2' />
+      </hlm-popover-content>
+    </hlm-date-picker>
+    `,
+	}),
+};
+
 /** A text field whose popup closes after a pick. */
 export const InputClosing: Story<BrnDatePicker<Date>> = {
 	notes: {
