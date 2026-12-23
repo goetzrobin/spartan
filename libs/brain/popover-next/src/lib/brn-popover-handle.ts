@@ -10,6 +10,7 @@ import {
 	brnWithOwnerId,
 	brnWithRenamedTrigger,
 	brnWithTrigger,
+	brnWithoutTrigger,
 } from './brn-popover-registered-triggers';
 import { brnPopoverActiveTrigger, brnPopoverAnchorTrigger } from './model/brn-popover-derived';
 import {
@@ -130,11 +131,11 @@ export class BrnPopoverHandle<Payload = unknown> {
 	 * asks it for ids that no trigger holds now, of a row that is out of the list for example. If `newId`
 	 * throws, no id has changed, and the next call has to start from the same old ids.
 	 *
-	 * If two triggers have one id after the call, the trigger of the open popup holds it, else the last in
-	 * the list of those that held an id before. The other one gets it at the end of the pass if it is free.
+	 * If two triggers have one id after the call, the trigger of the open popup holds it, else the last one
+	 * whose id changed. One that got the id of the open popup's trigger waits until that one leaves it.
 	 *
-	 * An open popup whose trigger is gone does not move to a trigger that had the new id before: it keeps
-	 * the old id if a trigger has the new one, and an id that it remembers is not given back in the pass.
+	 * An open popup whose trigger is gone keeps the old id if a trigger has the new one, so it does not
+	 * move to that trigger.
 	 *
 	 * The id that the trigger of the popup takes in this call wins over `newId`. If that trigger changed
 	 * its own id and has not registered it yet, the change counts as the owner's.
@@ -155,7 +156,7 @@ export class BrnPopoverHandle<Payload = unknown> {
 		const inUse = open === undefined && this._registered().some(({ id }) => id === expected);
 		const to = open?.registeredAs() ?? (inUse ? known : expected);
 		const remembered = open === undefined ? to : null;
-		this._registered.update((renamed) => brnHoldersAfterOwner({ renamed, open, remembered }));
+		this._registered.update((renamed) => brnHoldersAfterOwner({ before, renamed, open, remembered }));
 		if (!inUse || removed?.id !== known) {
 			this._loose.update((now) => (now.removed === removed ? { ...now, removed: loose } : now));
 		}
@@ -166,14 +167,6 @@ export class BrnPopoverHandle<Payload = unknown> {
 			target?.send({ type: 'trigger-renamed', from: known, to }, null);
 		}
 		this._tellNewHolders(holdersBefore);
-		queueMicrotask(() => {
-			this._reportRenames();
-			const holders = this._triggers();
-			const now = this.target();
-			const kept = now === null ? null : brnPopoverAnchorTrigger(now.api.state());
-			this._registered.update((registered) => brnWithFreeIds({ registered, before, remembered: kept }));
-			this._tellNewHolders(holders);
-		});
 	}
 
 	private _tellNewHolders(before: ReadonlyMap<BrnTriggerId, BrnHandleTrigger<Payload>>): void {
@@ -223,8 +216,18 @@ export class BrnPopoverHandle<Payload = unknown> {
 		if (this._beforeRenames !== null) return;
 		this._beforeRenames = before;
 		queueMicrotask(() => {
+			const alone = this._renames.size + this._removals === 1;
+			if (!alone) this._giveFreeIds();
 			this._reportRenames();
+			if (alone) this._giveFreeIds();
 		});
+	}
+
+	/** After a lone rename the popup has gone with its trigger. After several it stays with the id. */
+	private _giveFreeIds(): void {
+		const before = this._triggers();
+		this._registered.update(brnWithFreeIds);
+		this._tellNewHolders(before);
 	}
 
 	/**
@@ -251,8 +254,12 @@ export class BrnPopoverHandle<Payload = unknown> {
 
 	private _unregister(id: BrnTriggerId, trigger: BrnHandleTrigger<Payload>): void {
 		const before = this._triggers();
-		this._registered.update((registered) => registered.filter((each) => each.trigger !== trigger));
+		this._registered.update((registered) => brnWithoutTrigger(registered, trigger));
 		if (before.get(id) !== trigger) return;
+		if (this._triggers().has(id)) {
+			this.target()?.send({ type: 'trigger-replaced', trigger: id }, null);
+			return;
+		}
 		this._startBatch(before);
 		this._removals++;
 		this._loose.update((loose) => ({ ...loose, removed: { id, payload: trigger.payload() } }));

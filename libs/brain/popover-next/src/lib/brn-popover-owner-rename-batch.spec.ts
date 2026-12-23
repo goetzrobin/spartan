@@ -439,7 +439,7 @@ describe('the owner gives a trigger an id that another one gives up in the same 
 		await settled();
 		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
 		expect(anchor(list)).toBe('t');
-		expect(list.handle.triggerId()).toBeNull();
+		expect(list.handle.triggerId()).toBe('t');
 	});
 
 	it('the trigger of the popup is removed: the popup does not move to the one that had the id all along', async () => {

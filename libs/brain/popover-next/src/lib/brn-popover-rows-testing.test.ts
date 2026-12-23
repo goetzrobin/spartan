@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { onTestFinished } from 'vitest';
 import { BrnPopoverImports } from '../index';
-import { createBrnPopoverHandle } from './brn-popover-handle';
+import { type BrnHandleTarget, createBrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverTriggerCell } from './brn-popover-trigger-cell';
 import { brnPopoverAnchorTrigger } from './model/brn-popover-derived';
 import { type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
@@ -16,6 +16,7 @@ import { type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
 			[handle]="handle"
 			[triggerId]="wanted()"
 			[triggerRenamed]="mode()"
+			[triggerRemoved]="removed()"
 			[suspended]="suspended()"
 			[open]="open()"
 			(openChangeDetails)="changed($event.open)"
@@ -28,6 +29,7 @@ export class HandleHost {
 	public readonly handle = createBrnPopoverHandle();
 	public readonly wanted = signal<string | undefined>(undefined);
 	public readonly mode = signal<'follow' | 'close'>('follow');
+	public readonly removed = signal<'keep' | 'close'>('keep');
 	public readonly suspended = signal(false);
 	public readonly open = signal<boolean | undefined>(undefined);
 	public readonly onChange = signal<(open: boolean) => void>(() => undefined);
@@ -124,6 +126,26 @@ export function holder(list: Rows, id: string): HTMLElement | undefined {
 export function anchor(list: Rows): string | null {
 	const target = list.handle.target();
 	return target === null ? null : brnPopoverAnchorTrigger(target.api.state());
+}
+
+export function popoverOf(list: Rows): BrnHandleTarget {
+	const target = list.handle.target();
+	if (target === null) throw new Error('the handle has no popover');
+	return target;
+}
+
+export function press(list: Rows, trigger: BrnTriggerId): void {
+	popoverOf(list).send(
+		{ type: 'trigger-press', trigger, input: 'mouse', action: 'activate', release: 'consumed' },
+		null,
+	);
+}
+
+export const stateOf = (list: Rows) => popoverOf(list).api.state();
+
+export async function closed(list: Rows): Promise<void> {
+	list.handle.close();
+	await vi.waitFor(() => expect(stateOf(list).kind).toBe('closed'));
 }
 
 /** Puts the buttons on the page, 200px apart. */

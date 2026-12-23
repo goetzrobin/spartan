@@ -53,8 +53,10 @@ function opened(before: BrnPopoverState, after: BrnPopoverState): BrnPopoverComm
 	return [{ type: 'announce-opened', by: brnPopoverOpenedBy(after) }];
 }
 
+const OWNER_REMOVED: readonly BrnPopoverEvent['type'][] = ['trigger-removed', 'trigger-replaced', 'owner-gone'];
+
 function closedCause(event: BrnPopoverEvent): BrnClosedCause {
-	return event.type === 'trigger-removed' || event.type === 'owner-gone' ? 'owner-removed' : 'other';
+	return OWNER_REMOVED.includes(event.type) ? 'owner-removed' : 'other';
 }
 
 export function brnAnnounced<M extends Pick<BrnPopoverStep, 'state' | 'commands'>>(

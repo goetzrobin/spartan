@@ -198,6 +198,7 @@ export type BrnPopoverEvent =
 	| { type: 'window-resize' }
 	| { type: 'trigger-focus' }
 	| { type: 'trigger-removed'; trigger: BrnTriggerId }
+	| { type: 'trigger-replaced'; trigger: BrnTriggerId }
 	| { type: 'trigger-disabled'; trigger: BrnTriggerId }
 	| { type: 'owner-gone'; trigger: BrnTriggerId }
 	| { type: 'origin-removed' }

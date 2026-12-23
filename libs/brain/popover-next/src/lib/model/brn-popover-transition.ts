@@ -25,6 +25,7 @@ import {
 	brnTriggerIdInput,
 	brnTriggerMounted,
 	brnTriggerRemoved,
+	brnTriggerReplaced,
 } from './brn-popover-moves';
 import { brnNestedWhileOpen } from './brn-popover-nested';
 import { anchorTrigger } from './brn-popover-owner';
@@ -169,6 +170,9 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		}
 		case 'trigger-removed': {
 			return brnTriggerRemoved(state, event.trigger, context);
+		}
+		case 'trigger-replaced': {
+			return brnTriggerReplaced(state, event.trigger, context);
 		}
 		case 'trigger-disabled': {
 			return brnTriggerDisabled(state, event.trigger, context);

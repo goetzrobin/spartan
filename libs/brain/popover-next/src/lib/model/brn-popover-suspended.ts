@@ -92,6 +92,7 @@ function brnAsksToOpen(event: BrnStateEvent): boolean {
 		case 'window-resize':
 		case 'trigger-focus':
 		case 'trigger-removed':
+		case 'trigger-replaced':
 		case 'trigger-disabled':
 		case 'owner-gone':
 		case 'origin-removed':
@@ -193,6 +194,7 @@ export function fromSuspended(state: SuspendedState, event: BrnStateEvent, conte
 		case 'window-resize':
 		case 'trigger-focus':
 		case 'trigger-removed':
+		case 'trigger-replaced':
 		case 'trigger-disabled':
 		case 'owner-gone':
 		case 'origin-removed':

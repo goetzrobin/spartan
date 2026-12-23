@@ -227,6 +227,7 @@ export function fromClosing(
 			return brnUnhighlightsPending(state.pendingOpen, event.trigger) ? brnForgetPendingHover(state) : unchanged(state);
 		}
 		case 'trigger-removed':
+		case 'trigger-replaced':
 		case 'trigger-disabled': {
 			const forgotten = brnWithoutRequestFrom(state, event.trigger);
 			return state.pendingOpen?.trigger === event.trigger ? brnForgetPendingHover(forgotten) : unchanged(forgotten);

@@ -155,6 +155,25 @@ export function brnTriggerRemoved(state: OpenState, trigger: BrnTriggerId, conte
 	}
 }
 
+/** The trigger was removed and another one has its id now, so an owner that is kept stays as it is. */
+export function brnTriggerReplaced(
+	state: OpenState,
+	trigger: BrnTriggerId,
+	context: BrnPopoverContext,
+): BrnPopoverStep {
+	const forgotten = forgetPendingOf(state, trigger);
+	if (ownerTrigger(state.owner) !== trigger) return { ...forgotten, request: null };
+	switch (removedOwnerOutcome(state, context)) {
+		case 'keep':
+		case 'follow-origin': {
+			return { ...forgotten, request: null };
+		}
+		case 'close': {
+			return closeAfterForgetting(forgotten, 'none', context, forgotten);
+		}
+	}
+}
+
 export function brnTriggerDisabled(
 	state: OpenState,
 	trigger: BrnTriggerId,

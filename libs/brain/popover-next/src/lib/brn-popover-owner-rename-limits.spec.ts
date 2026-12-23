@@ -1,28 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { onTestFinished } from 'vitest';
-import type { BrnHandleTarget } from './brn-popover-handle';
-import { anchor, holder, onPage, opened, placedAt, type Rows, settled } from './brn-popover-rows-testing.test';
-import { type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
-
-function popoverOf(list: Rows): BrnHandleTarget {
-	const target = list.handle.target();
-	if (target === null) throw new Error('the handle has no popover');
-	return target;
-}
-
-function press(list: Rows, trigger: BrnTriggerId): void {
-	popoverOf(list).send(
-		{ type: 'trigger-press', trigger, input: 'mouse', action: 'activate', release: 'consumed' },
-		null,
-	);
-}
-
-const stateOf = (list: Rows) => popoverOf(list).api.state();
-
-async function closed(list: Rows): Promise<void> {
-	list.handle.close();
-	await vi.waitFor(() => expect(stateOf(list).kind).toBe('closed'));
-}
+import {
+	anchor,
+	closed,
+	holder,
+	onPage,
+	opened,
+	placedAt,
+	popoverOf,
+	press,
+	type Rows,
+	settled,
+	stateOf,
+} from './brn-popover-rows-testing.test';
+import { toBrnTriggerId } from './model/brn-popover-model';
 
 /** Each test shows what happens today. A change that solves a limit turns its test around. */
 describe('known limits of a rename: ids the popover keeps under the old name', () => {
@@ -129,25 +120,6 @@ describe('known limits of two triggers with one id', () => {
 		list.handle.ownerRenamed((id) => (id === 'x-a' ? toBrnTriggerId('t') : id));
 	};
 
-	it('known limit, worse than main: the trigger the owner renamed is not found when the other one leaves in a later pass', async () => {
-		const list = await named(false);
-		share(list);
-		await settled();
-		expect(holder(list, 't')).toBe(list.buttons[1]?.element);
-		list.buttons[1]?.remove();
-		await settled();
-		expect(holder(list, 't')).toBeUndefined();
-	});
-
-	it('known limit, worse than main: it is not found before the end of the pass in which the other one leaves', async () => {
-		const list = await named(false);
-		share(list);
-		list.buttons[1]?.take('u');
-		expect(() => list.handle.open('t')).toThrow('no trigger uses the id "t"');
-		await settled();
-		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
-	});
-
 	it('the trigger that kept its id is not found when that of the open popup took it and left', async () => {
 		const list = await named(true);
 		share(list);
@@ -164,44 +136,6 @@ describe('known limits of two triggers with one id', () => {
 		expect(stateOf(list).kind).toBe('closing');
 		await settled();
 		expect(holder(list, 't')).toBeUndefined();
-	});
-
-	it('known limit, worse than main: the popup was opened from the trigger that leaves in the pass, and closing it gives the focus to what had it before the opening, not to the trigger that has the id now', async () => {
-		const list = await named(false);
-		onPage(list);
-		const outside = document.body.appendChild(document.createElement('button'));
-		onTestFinished(() => outside.remove());
-		outside.focus();
-		press(list, toBrnTriggerId('t'));
-		await vi.waitFor(() => expect(document.activeElement).not.toBe(outside));
-		share(list);
-		list.buttons[1]?.remove();
-		await settled();
-		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
-		await vi.waitFor(() => expect(placedAt(list)).toBe(0));
-		popoverOf(list).send({ type: 'escape-key' }, null);
-		await vi.waitFor(() => expect(stateOf(list).kind).toBe('closed'));
-		expect(document.activeElement).toBe(outside);
-	});
-
-	it('known limit, worse than main: the same with the focus on that trigger at the opening gives the focus to the first trigger of the list', async () => {
-		const list = await opened(['a', 'b', 'c'], 'a');
-		list.buttons[2]?.take('t');
-		await settled();
-		await closed(list);
-		onPage(list);
-		list.buttons[2]?.element.focus();
-		press(list, toBrnTriggerId('t'));
-		await vi.waitFor(() => expect(document.activeElement).not.toBe(list.buttons[2]?.element));
-		list.buttons[1]?.name('t');
-		list.handle.ownerRenamed((id) => (id === 'x-b' ? toBrnTriggerId('t') : id));
-		list.buttons[2]?.remove();
-		list.buttons[2]?.element.remove();
-		await settled();
-		expect(holder(list, 't')).toBe(list.buttons[1]?.element);
-		popoverOf(list).send({ type: 'escape-key' }, null);
-		await vi.waitFor(() => expect(stateOf(list).kind).toBe('closed'));
-		expect(document.activeElement).toBe(list.buttons[0]?.element);
 	});
 
 	it('a trigger that takes the new id by itself in the pass gets the popup, when the trigger of the popup leaves it', async () => {

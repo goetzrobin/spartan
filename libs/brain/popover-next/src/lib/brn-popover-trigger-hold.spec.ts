@@ -1,0 +1,155 @@
+import { TestBed } from '@angular/core/testing';
+import { onTestFinished } from 'vitest';
+import {
+	anchor,
+	closed,
+	holder,
+	onPage,
+	opened,
+	placedAt,
+	popoverOf,
+	press,
+	type Rows,
+	settled,
+	stateOf,
+} from './brn-popover-rows-testing.test';
+import { toBrnTriggerId } from './model/brn-popover-model';
+
+const t = toBrnTriggerId('t');
+
+/** Button 0 is named by the owner, button 1 has the id `t` of its own, button 2 shows a row of a list. */
+async function named(open: 'the first' | 'the second' | 'neither'): Promise<Rows> {
+	const list = await opened(['a', 'b', 'c'], 'a');
+	list.buttons[1]?.take('t');
+	await settled();
+	await closed(list);
+	if (open !== 'neither') press(list, open === 'the first' ? toBrnTriggerId('x-a') : t);
+	return list;
+}
+
+/** The owner gives button 0 the id of button 1. */
+function share(list: Rows): void {
+	list.buttons[0]?.name('t');
+	list.handle.ownerRenamed((id) => (id === 'x-a' ? t : id));
+}
+
+describe('the owner gives a trigger the id of another one, which then leaves', () => {
+	describe.each(['the same', 'a later'] as const)('in %s update', (update) => {
+		it.each([
+			{ open: 'neither', leaves: 'is removed', others: false, at: null },
+			{ open: 'neither', leaves: 'is removed', others: true, at: null },
+			{ open: 'neither', leaves: 'renames itself', others: false, at: null },
+			{ open: 'neither', leaves: 'renames itself', others: true, at: null },
+			{ open: 'the first', leaves: 'is removed', others: false, at: 't' },
+			{ open: 'the first', leaves: 'is removed', others: true, at: 't' },
+			{ open: 'the first', leaves: 'renames itself', others: false, at: 't' },
+			{ open: 'the first', leaves: 'renames itself', others: true, at: 't' },
+			{ open: 'the second', leaves: 'is removed', others: false, at: 't' },
+			{ open: 'the second', leaves: 'is removed', others: true, at: 't' },
+			{ open: 'the second', leaves: 'renames itself', others: false, at: 'u' },
+			{ open: 'the second', leaves: 'renames itself', others: true, at: 't' },
+		] as const)(
+			'open from $open, the other one $leaves, more changes: $others: the popup is at $at',
+			async ({ open, leaves, others, at }) => {
+				const list = await named(open);
+				share(list);
+				if (update === 'a later') await settled();
+				if (leaves === 'is removed') list.buttons[1]?.remove();
+				else list.buttons[1]?.take('u');
+				if (others) list.buttons[2]?.show('d');
+				await settled();
+				expect(holder(list, 't')).toBe(list.buttons[0]?.element);
+				expect(holder(list, 'u')).toBe(leaves === 'is removed' ? undefined : list.buttons[1]?.element);
+				expect(list.handle.triggerId()).toBe(at);
+				expect(anchor(list)).toBe(at);
+			},
+		);
+	});
+
+	it.each(['neither', 'the first'] as const)('is found by the id at once, open from %s', async (open) => {
+		const list = await named(open);
+		share(list);
+		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
+		list.handle.open('t');
+		expect(list.handle.triggerId()).toBe('t');
+	});
+
+	it('is found by the id at once when the trigger of the open popup is removed', async () => {
+		const list = await named('the second');
+		share(list);
+		expect(holder(list, 't')).toBe(list.buttons[1]?.element);
+		list.buttons[1]?.remove();
+		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
+	});
+});
+
+describe('the popup was open from the trigger that left, and closes: the focus goes to the one with the id', () => {
+	it('when another element had it before the opening', async () => {
+		const list = await named('neither');
+		onPage(list);
+		const outside = document.body.appendChild(document.createElement('button'));
+		onTestFinished(() => outside.remove());
+		outside.focus();
+		press(list, t);
+		await vi.waitFor(() => expect(document.activeElement).not.toBe(outside));
+		share(list);
+		list.buttons[1]?.remove();
+		await settled();
+		await vi.waitFor(() => expect(placedAt(list)).toBe(0));
+		popoverOf(list).send({ type: 'escape-key' }, null);
+		await vi.waitFor(() => expect(stateOf(list).kind).toBe('closed'));
+		expect(document.activeElement).toBe(list.buttons[0]?.element);
+	});
+
+	it('when the trigger that left had it, and the one with the id is not the first of the list', async () => {
+		const list = await opened(['a', 'b', 'c'], 'a');
+		list.buttons[2]?.take('t');
+		await settled();
+		await closed(list);
+		onPage(list);
+		list.buttons[2]?.element.focus();
+		press(list, t);
+		await vi.waitFor(() => expect(document.activeElement).not.toBe(list.buttons[2]?.element));
+		list.buttons[1]?.name('t');
+		list.handle.ownerRenamed((id) => (id === 'x-b' ? t : id));
+		list.buttons[2]?.remove();
+		list.buttons[2]?.element.remove();
+		await settled();
+		popoverOf(list).send({ type: 'escape-key' }, null);
+		await vi.waitFor(() => expect(stateOf(list).kind).toBe('closed'));
+		expect(document.activeElement).toBe(list.buttons[1]?.element);
+	});
+});
+
+describe('the trigger of the open popup is removed while another one waits for its id', () => {
+	it('differs from main: a popover with triggerRemoved close closes', async () => {
+		const list = await named('neither');
+		list.host.removed.set('close');
+		await TestBed.tick();
+		popoverOf(list).hover.triggerEntered(t, 0, 'hover', false);
+		await vi.waitFor(() => expect(list.handle.triggerId()).toBe('t'));
+		share(list);
+		list.buttons[1]?.remove();
+		expect(list.handle.isOpen()).toBe(false);
+		expect(holder(list, 't')).toBe(list.buttons[0]?.element);
+	});
+
+	it.each(['keep', 'close'] as const)('with triggerRemoved %s it hears of it once', async (removed) => {
+		const list = await named('the second');
+		list.host.removed.set(removed);
+		await TestBed.tick();
+		share(list);
+		const send = vi.spyOn(popoverOf(list), 'send');
+		list.buttons[1]?.remove();
+		await settled();
+		const heard = send.mock.calls.map(([event]) => event).filter(({ type }) => type.startsWith('trigger-'));
+		expect(heard).toEqual([{ type: 'trigger-replaced', trigger: 't' }]);
+	});
+
+	it('the popover shows the payload of the one with the id', async () => {
+		const list = await named('the second');
+		share(list);
+		list.buttons[1]?.remove();
+		expect(list.handle.payload()).toBe('row a');
+	});
+});

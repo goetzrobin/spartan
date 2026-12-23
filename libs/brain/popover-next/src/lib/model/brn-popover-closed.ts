@@ -201,6 +201,7 @@ export function fromClosed(state: ClosedState, event: BrnStateEvent, context: Br
 			return brnUnhighlightsPending(state.pendingOpen, event.trigger) ? forgetHover(state) : unchanged(state);
 		}
 		case 'trigger-removed':
+		case 'trigger-replaced':
 		case 'trigger-disabled': {
 			const forgotten = brnWithoutRequestFrom(state, event.trigger);
 			return state.pendingOpen?.trigger === event.trigger ? forgetHover(forgotten) : unchanged(forgotten);
