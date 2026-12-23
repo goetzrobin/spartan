@@ -1,30 +1,41 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnPopoverImports } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnNavigationMenuImports } from '../index';
 import { find, get, settle } from './brn-navigation-menu-testing.test';
 
-const inner = (extra = '', more = '') => `
-	<div brnNavigationMenu ${extra}>
-		<ul brnNavigationMenuList style="list-style: none">
-			<li brnNavigationMenuItem value="one">
-				<button brnNavigationMenuTrigger data-testid="trigger">One</button>
-				<ng-template brnNavigationMenuContent><div data-testid="content" style="padding: 8px"><button data-testid="button">Button</button></div></ng-template>
-			</li>
-			${more}
-		</ul>
-		<brn-navigation-menu-viewport />
-	</div>`;
-
-const secondItem = `
-	<li brnNavigationMenuItem value="two">
-		<button brnNavigationMenuTrigger data-testid="second-trigger">Two</button>
-		<ng-template brnNavigationMenuContent>Two</ng-template>
-	</li>`;
+@Component({
+	selector: 'brn-test-inline-menu',
+	imports: [BrnNavigationMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnNavigationMenu [defaultValue]="opens()">
+			<ul brnNavigationMenuList style="list-style: none">
+				<li brnNavigationMenuItem value="one">
+					<button brnNavigationMenuTrigger data-testid="trigger">One</button>
+					<ng-template brnNavigationMenuContent>
+						<div data-testid="content" style="padding: 8px"><button data-testid="button">Button</button></div>
+					</ng-template>
+				</li>
+				@if (second()) {
+					<li brnNavigationMenuItem value="two">
+						<button brnNavigationMenuTrigger data-testid="second-trigger">Two</button>
+						<ng-template brnNavigationMenuContent>Two</ng-template>
+					</li>
+				}
+			</ul>
+			<brn-navigation-menu-viewport />
+		</div>
+	`,
+})
+class InlineMenu {
+	public readonly opens = input<string | null>(null);
+	public readonly second = input(false);
+}
 
 @Component({
-	imports: [BrnNavigationMenuImports],
+	imports: [BrnNavigationMenuImports, InlineMenu],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<nav brnNavigationMenu>
@@ -32,7 +43,10 @@ const secondItem = `
 				<li brnNavigationMenuItem value="outer">
 					<button brnNavigationMenuTrigger data-testid="outer-trigger">Outer</button>
 					<ng-template brnNavigationMenuContent>
-						<div data-testid="outer-content" style="width: 300px">${inner('', secondItem)}</div>
+						<div data-testid="outer-content" style="width: 300px">
+							<brn-test-inline-menu [second]="true" />
+							<button data-testid="outer-last">Last</button>
+						</div>
 					</ng-template>
 				</li>
 			</ul>
@@ -43,23 +57,23 @@ const secondItem = `
 class Nested {}
 
 @Component({
-	imports: [BrnNavigationMenuImports, BrnPopoverImports],
+	imports: [BrnNavigationMenuImports, BrnPopoverImports, InlineMenu],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnPopover>
 			<button brnPopoverTrigger data-testid="popover-trigger">Open</button>
-			<div *brnPopoverPortal brnPopoverPopup data-testid="popover">${inner()}</div>
+			<div *brnPopoverPortal brnPopoverPopup data-testid="popover"><brn-test-inline-menu /></div>
 		</div>
 	`,
 })
 class InPopover {}
 
 @Component({
-	imports: [BrnNavigationMenuImports],
+	imports: [BrnNavigationMenuImports, InlineMenu],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<button data-testid="before">Before</button>
-		${inner('defaultValue="one"')}
+		<brn-test-inline-menu opens="one" />
 		<button data-testid="after">After</button>
 		<p data-testid="elsewhere" style="position: fixed; right: 0; bottom: 0">Elsewhere</p>
 	`,
@@ -126,6 +140,24 @@ describe('BrnNavigationMenu, an inline menu and the keys, presses and pointer mo
 		get('trigger').focus();
 		await key('{Tab}');
 		expect(document.activeElement?.getAttribute('data-testid')).toBe('after');
+		expect(find('content')).not.toBeNull();
+	});
+
+	it('Tab from the last element of the content goes to the element after the menu and closes it', async () => {
+		await start(Root);
+		get('button').focus();
+		await key('{Tab}');
+		expect(document.activeElement?.getAttribute('data-testid')).toBe('after');
+		expect(find('content')).toBeNull();
+	});
+
+	it('Tab from the last element of a nested content keeps the nested menu open', async () => {
+		await start(Nested);
+		await click('outer-trigger');
+		await click('trigger');
+		get('button').focus();
+		await key('{Tab}');
+		expect(document.activeElement?.getAttribute('data-testid')).toBe('outer-last');
 		expect(find('content')).not.toBeNull();
 	});
 

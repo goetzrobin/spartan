@@ -340,7 +340,9 @@ describe('BrnNavigationMenu with an inline nested menu', () => {
 		expect(find('nested-popup-1')).toBeNull();
 		await hover('nested-trigger-1');
 		expect(find('nested-popup-1')).not.toBeNull();
-		await hover('nested-trigger-2');
+		await userEvent.hover(get('nested-trigger-2'));
+		await userEvent.hover(get('nested-trigger-2'), { position: { x: 4, y: 4 } });
+		await settle(fixture, 120);
 		expect(find('nested-popup-2')).not.toBeNull();
 		expect(find('popup-1')).not.toBeNull();
 		expect(expanded('trigger-1')).toBe('true');

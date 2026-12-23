@@ -1,3 +1,6 @@
+import type { BrnNavigationMenuOrientation } from './brn-navigation-menu-config';
+import type { BrnNavigationMenuDirection } from './brn-navigation-menu-refs';
+
 export type BrnNavigationMenuLevel = 'root' | 'nested';
 
 export type BrnNavigationMenuLandmark = 'own' | 'host-nav' | 'none';
@@ -12,4 +15,14 @@ export function brnNavigationMenuLandmark(
 ): BrnNavigationMenuLandmark {
 	if (level === 'nested') return 'none';
 	return element.localName === 'nav' ? 'host-nav' : 'own';
+}
+
+export function brnNavigationMenuTowards(
+	element: HTMLElement,
+	orientation: BrnNavigationMenuOrientation,
+	forward: boolean,
+): BrnNavigationMenuDirection {
+	if (orientation === 'vertical') return forward ? 'down' : 'up';
+	const rtl = getComputedStyle(element).direction === 'rtl';
+	return forward === rtl ? 'left' : 'right';
 }

@@ -16,6 +16,7 @@ import {
 	BrnPopoverArrow,
 	BrnPopoverPopup,
 	BrnPopoverPortal,
+	brnTabbableBeside,
 	brnTabbables,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
@@ -163,10 +164,23 @@ export class BrnNavigationMenuViewport {
 
 	private _tab(event: KeyboardEvent): void {
 		const target = this._menu.tabTarget(this._tabFrom(event), event.shiftKey);
-		if (target === null) return;
+		if (target === null) {
+			if (this._inline && !event.shiftKey) this._leaveInline(event);
+			return;
+		}
 		event.preventDefault();
 		event.stopPropagation();
 		target.focus();
+	}
+
+	private _leaveInline(event: KeyboardEvent): void {
+		const last = brnTabbables(this._element).at(-1);
+		if (this._menu.level !== 'root' || last === undefined || last !== event.target) return;
+		const next = brnTabbableBeside(last, 1, this._element);
+		if (next === null || this._menu.element.contains(next)) return;
+		event.preventDefault();
+		next.focus();
+		this._menu.popover.owner().close();
 	}
 
 	private _tabFrom(event: KeyboardEvent): EventTarget | null {

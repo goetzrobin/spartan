@@ -142,7 +142,7 @@ export {
 } from './lib/brn-popover-positioning';
 export { BrnPopoverRoot } from './lib/brn-popover-root';
 export type { BrnPopoverSizedViewport, BrnPopoverSizer } from './lib/brn-popover-sizer';
-export { brnTabbables } from './lib/brn-popover-tabbables';
+export { brnTabbableBeside, brnTabbables } from './lib/brn-popover-tabbables';
 export { brnPointAnchor, type BrnAnchor, type BrnVirtualAnchor } from './lib/brn-popover-virtual-anchor';
 export { brnDecisionAwaitsOpenInput, brnDecisionCloses, brnDecisionOpens } from './lib/model/brn-popover-decision';
 export {
