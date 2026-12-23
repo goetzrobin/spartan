@@ -5,21 +5,21 @@ engine gaps are in `helper35-engine-users.md`. Review texts, unedited: `helper35
 
 ## Branches
 
-| Branch                                      | Sha            | State                                                          |
-| ------------------------------------------- | -------------- | -------------------------------------------------------------- |
-| `claude/helper35-tab-out`                   | `6d642eee4`    | Tab unit, code complete. After it only this handoff, review 25 |
-| `helper35-inline-navigation-menu.patch.txt` | on `281fc2b5c` | Not a branch on GitHub. Half done, 11 tests red on purpose     |
-| `helper35-button-on-trigger.patch.txt`      | on `e67a57d2d` | Not a branch on GitHub. Only red tests, red on purpose         |
-| `claude/helper35-engine-users`              | `b2f9e1d1e`    | Do not land: its inline menu fix swallows Escape               |
-| `claude/helper35-modal-field`               | `5c5aa7d01`    | Merged, pull request 254                                       |
+| Branch                                 | Sha            | State                                                                               |
+| -------------------------------------- | -------------- | ----------------------------------------------------------------------------------- |
+| `claude/helper35-tab-out`              | `6d642eee4`    | Tab unit, code complete. After it only this handoff, review 25                      |
+| `claude/helper35-tab-on-press-focus`   | see GitHub     | The Tab unit merged with helper30's `5c4256519`; 439 focus tests and the table pass |
+| `claude/helper35-inline-menu`          | see GitHub     | On top of that merge. Its handoff: `claude-helper35-inline-menu.md`                 |
+| `helper35-button-on-trigger.patch.txt` | on `e67a57d2d` | Not a branch on GitHub. Only red tests, red on purpose                              |
+| `claude/helper35-engine-users`         | `b2f9e1d1e`    | Do not land: its inline menu fix swallows Escape                                    |
+| `claude/helper35-modal-field`          | `5c5aa7d01`    | Merged, pull request 254                                                            |
 
-The two patches are in this folder. The pre-push lint refused their branches, and the hook was not bypassed. To use one:
+The patch is in this folder. The pre-push lint refused its branch, and the hook was not bypassed. To use it:
 `git checkout -b <name> <base sha>`, then `git apply .agents/handoff/<file>` with the file taken from this branch, then
 merge main. To fix before a push:
 
-- Inline navigation menu: `brn-navigation-menu-inline-interactions.spec.ts` lines 41, 53 and 65, "Parsing error" of the
-  template: the Angular parser cannot read a template with `${...}` in it.
-- Button on a trigger: the same error in `hlm-button-on-trigger-keys.spec.ts` line 28, and both specs import
+- `hlm-button-on-trigger-keys.spec.ts` line 28, "Parsing error": the Angular parser cannot read a template with `${...}`
+  in it, and both specs import
   `@spartan-ng/helm/button-next` where a relative import is asked. The keys spec also has an `as unknown as`, which the
   rules of this repo do not allow: write out one host component per case instead.
 
@@ -77,26 +77,9 @@ beyond what is decided or recorded". Its findings:
 4. Known limit: `tabbingOut` stays `'yes'` while the view of the popover is detached from change detection.
 5. Done: `brn-menu-tab-refused.spec.ts` covers Tab from an open submenu without a trapped focus.
 
-## Half done: inline navigation menu
+## Inline navigation menu
 
-Decided by the lead: fully as Base UI (option A). In the patch: the red tests, and the fix for Tab into a panel without
-a link (case 5). Its base is far behind main. The 11 red tests wait for this design, which helper30
-approved:
-
-- The behavior declares `refusesClose(): readonly BrnPopoverChangeReason[]`, passed in the context. One model file
-  applies it as the last step of `nextBrnPopoverState`, after `brnRefusalSettled`. A step becomes
-  `{ ...step.refused, request: null }`; a close that cannot be cancelled stays a close; only `owner-close` is exempt.
-- The inline menu lists trigger-press, the hover end reasons, trigger-focus, escape-key, outside-press and focus-out.
-  Tab out of the root closes through `owner-close`. The close watcher is off while inline. It replaces the three flags
-  of `brnNavigationMenuDismissal`.
-- Own commit: an overlay that does not take Escape is skipped and the next one below is asked. A popover with
-  `closeOnEscape` off still keeps the key, pinned by a test. `brn-overlay-tree.ts` is near 300 lines.
-- Tests: a table column group, a property test that no other step carries a refused reason, no timer from a second leave
-  while resting in `leaving`, the nested-return listener gone after destroy, and a refused hover end with a 0 ms delay
-  while an overlay inside closes by pointer. Tell helper30 the number of cells.
-- The end of nav-90 changes to "stays open" (`NavigationMenuRoot.test.tsx:3096-3101`). nav-94 and nav-96 are at `:3220`
-  and `:3290`. Quote before and after for each changed assertion.
-- Docs: one sentence on how an open inline menu closes, and how an app closes it on a second press (it sets the value).
+Built, on `claude/helper35-inline-menu`; not fully gated.
 
 ## Half done: hlmBtn on a trigger
 
@@ -120,10 +103,12 @@ Red tests only. Starts when helper32's engine part (`claude/helper32-popover-own
 
 ## Next three steps
 
-1. Merge main and helper30's press-focus unit (`5c4256519` or main once it landed) into `claude/helper35-tab-out`, work in
-   the findings of review 25, run the full gate and a fresh explicit-state review, and give the lead the sha.
-2. The inline navigation menu unit, as above. helper30 takes the two parked faults after the Tab unit lands:
-   `helper35-nested-tab-out.spec.ts.txt` and `helper35-menu-code-tab.spec.ts.txt`.
+1. Land helper30's press-focus unit and this one, in either order. When helper30's is on main, take the resolved merge from
+   `claude/helper35-tab-on-press-focus`.
+2. Work in the review of the inline menu, gate it fully, and land it.
 3. Step B of the outside press policies, one commit per group (order and table in `helper35-engine-users.md`), each with
    the `outsidePress` input, a migration row and a test that an app-wide config reaches the root. Combobox and autocomplete
    belong to helper33 (`claude/helper33-press-policy`). Then the hlmBtn unit.
+
+helper30 takes two parked faults after the Tab unit: `helper35-nested-tab-out.spec.ts.txt` and
+`helper35-menu-code-tab.spec.ts.txt`.
