@@ -21,7 +21,6 @@ export interface BrnTabsPanelRef {
 
 export interface BrnTabsPresenceRef {
 	mount(): void;
-	render(): void;
 	unmount(): void;
 }
 

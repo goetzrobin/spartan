@@ -67,6 +67,21 @@ class Controlled {
 	}
 }
 
+@Component({
+	imports: [BrnTabsImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnTabs defaultValue="b">
+			<div brnTabsList aria-label="Tabs">
+				<button brnTabsTrigger value="a">A</button>
+				<button brnTabsTrigger value="b" data-press>B</button>
+			</div>
+			<div *brnTabsPresence="'b'" brnTabsPanel class="enters">Panel</div>
+		</div>
+	`,
+})
+class OpenFromTheStart {}
+
 describe('a panel that is created', () => {
 	const style = document.createElement('style');
 	const errors: string[] = [];
@@ -102,13 +117,33 @@ describe('a panel that is created', () => {
 		expect(created === null ? null : getComputedStyle(created).opacity).toBe('0');
 	});
 
+	it('does not enter when it is open from the start', async () => {
+		const runs: string[] = [];
+		const ran = (event: TransitionEvent): void => {
+			runs.push(event.propertyName);
+		};
+		document.addEventListener('transitionrun', ran);
+		const fixture = TestBed.createComponent(OpenFromTheStart);
+		fixture.detectChanges();
+		const created = panel();
+		expect(created).not.toBeNull();
+		expect(created).not.toHaveAttribute('data-starting-style');
+		expect(created === null ? null : getComputedStyle(created).opacity).toBe('1');
+		await settle(fixture);
+		await settle(fixture);
+		document.removeEventListener('transitionrun', ran);
+		expect(runs).toEqual([]);
+	});
+
 	it('lets the error of its bindings out, and skips nothing else', async () => {
 		const fixture = TestBed.createComponent(Uncontrolled);
 		await settle(fixture);
 		const host = fixture.componentInstance;
 		host.fails.set(true);
 		pressed();
-		expect(errors).toEqual([expect.stringContaining('binding failed')]);
+		expect(() => {
+			fixture.detectChanges();
+		}).toThrow('binding failed');
 		expect(host.changes).toEqual(['b']);
 
 		host.fails.set(false);

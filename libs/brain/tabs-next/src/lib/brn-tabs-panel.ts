@@ -35,6 +35,7 @@ function ownPresence(root: BrnTabsRootRef): BrnTabsPresence | null {
 		'[attr.data-hidden]': '_hidden() ? "" : null',
 		'[attr.data-orientation]': '_orientation()',
 		'[attr.data-activation-direction]': '_direction()',
+		'data-starting-style': '',
 		'[attr.data-starting-style]': '_status() === "starting" ? "" : null',
 		'[attr.data-ending-style]': '_status() === "ending" ? "" : null',
 	},
@@ -49,12 +50,12 @@ export class BrnTabsPanel<T = unknown> implements BrnTabsPanelRef, OnChanges, On
 	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: brnOptional });
 
 	public readonly panelId = computed(() => this.id() ?? this._generatedId);
-	public readonly open = computed(() => brnTabsPanelOpen(this._root.machine(), this, this._presence));
-	protected readonly _slot = computed(() => brnTabsPanelSlot(this._root.machine(), this, this._presence));
+	public readonly open = computed(() => brnTabsPanelOpen(this._root.machine(), this));
+	protected readonly _slot = computed(() => brnTabsPanelSlot(this._root.machine(), this));
 	protected readonly _hidden = computed(() => !brnTabsSlotMounted(this._slot()));
 	protected readonly _status = computed(() => brnTabsSlotStatus(this._slot()));
 	protected readonly _index = computed(() => brnTabsPanelIndex(this._root.machine(), this));
-	protected readonly _tabId = computed(() => brnTabsTabIdOfPanel(this._root.machine(), this, this._presence));
+	protected readonly _tabId = computed(() => brnTabsTabIdOfPanel(this._root.machine(), this));
 	protected readonly _orientation = computed(() => this._root.machine().orientation);
 	protected readonly _direction = computed(() => this._root.machine().direction);
 
