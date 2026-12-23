@@ -5,31 +5,35 @@ Read on main `23c26bca3`. No rule, test or template was changed. `pnpm migration
 | Class                      | Rows |
 | -------------------------- | ---- |
 | 1, rewritten automatically | 66   |
-| 2, reported with a message | 237  |
-| 3, not seen by the CLI     | 506  |
+| 2, reported with a message | 241  |
+| 3, not seen by the CLI     | 502  |
 
-Of the 506 rows in class 3:
+Of the 502 rows in class 3:
 
-- **160 ask for work** (`agent` or `script`) and nobody tells the user. These are the gap.
+- **156 ask for work** (`agent` or `script`) and nobody tells the user. These are the gap.
 - 243 are a `notice`: the code compiles, the behaviour changes on purpose, and the guide says so.
 - 103 are `nothing`: the code works unchanged.
 
 Class 1 means that a rewrite exists. "Only in the plain shapes" means that the other shapes of that row are reported.
 
-## First: three fixes that break correct 2.0 code
+## First: seven fixes that break correct 2.0 code
 
-Found on the way, by running all checks over our own 2.0 test pages and examples under their final names. They are older checks. They do
-not ask which version the app is on, and the user is offered a fix.
+These are older checks. They do not ask whether the code is already that of 2.0, and the user is offered a fix, which `--auto-fix` takes. Each was run on brain 2.0.
 
-| Check                                                                                       | 2.0 code                                                     | After the fix                                                                                       |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `healthchecks/hlm-input-id.ts:5`, `migrate-input-id/generator.ts:37`                        | `<hlm-checkbox id="a" />`, also `hlm-switch` and `hlm-radio` | `<hlm-checkbox inputId="a" />`, the name of 1.x. 23 of our 2.0 pages are reported                   |
-| `healthchecks/hlm-date-picker-min-max.ts:12`, `migrate-date-picker-min-max/generator.ts:59` | `<hlm-date-picker [min]="a">`                                | `<hlm-date-picker [minDate]="a">`, the name of 1.x                                                  |
-| `healthchecks/brn-radio.ts:24`, `migrate-radio/generator.ts:30`                             | `<brn-radio value="a">A</brn-radio>`                         | `<brn-radio value="a">A</hlm-radio>`: the template no longer compiles. The same happens to 1.x code |
+| Check                           | 2.0 code                                                     | After the fix                                                                      |
+| ------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `hlm-input-id.ts:5`             | `<hlm-checkbox id="a" />`, also `hlm-switch` and `hlm-radio` | `<hlm-checkbox inputId="a" />`, the name of 1.x. 23 of our 2.0 pages are reported  |
+| `hlm-date-picker-min-max.ts:12` | `<hlm-date-picker [min]="a">`                                | `<hlm-date-picker [minDate]="a">`, the name of 1.x                                 |
+| `brn-radio.ts:24`               | `<brn-radio value="a">A</brn-radio>`                         | `<brn-radio value="a">A</hlm-radio>`, which does not compile. 1.x code too         |
+| `brn-separator.ts:26`           | `<brn-separator></brn-separator>`                            | `<brn-separator></hlm-separator>`, and the import of `BrnSeparator` is removed     |
+| `hlm-scroll-area.ts:21`         | `<hlm-scroll-area>`                                          | `<ng-scrollbar hlm>`, which 2.0 does not have                                      |
+| `module-imports.ts:21`          | `BrnContextMenuImports` from the brain context menu          | `HlmDropdownMenuImports` from the same path, which does not export it              |
+| `hlm-input-otp.ts`              | `<brn-input-otp inputMode="text">`                           | `inputMode` moves to the first slot, where it does nothing, so the setting is lost |
 
-- The rows `checkbox`, `switch` and `radio-group` `helm-input-id` and `date-picker` `min-max-date` ask for the opposite. So a user who follows the guide
-  is told to undo it, and `--auto-fix` does it.
-- For `hlm-command-input` the rename is still right: it has `inputId` in 2.0.
+- The rows `helm-input-id`, `date-picker:min-max-date` and `scroll-area:ng-scrollbar-host` ask for the opposite. So a user who follows the guide is told to undo it.
+- For `hlm-command-input` the rename to `inputId` is still right: 2.0 has it.
+- Two smaller cases: `hlm-dialog.ts` renames `brnDialogTrigger` beside a helm dialog to `hlmDialogTrigger`, also where that is not imported. And
+  `field-2.ts` writes imports of the `-next` entry points until these take the plain names (gap 10 in `claude-helper38-migration.md`).
 - These should be fixed before any rewrite of those rows is written.
 
 ## Class 3 rows that a rule could rewrite safely, biggest first
@@ -37,25 +41,29 @@ not ask which version the app is on, and the user is offered a fix.
 "Uses" is a text search over the 1.x code of our own app and stories, `Lessify/localess` at `3994da77` and `tierklinik-dobersberg/rosterd`: a
 size, not an exact count.
 
-| Uses | Own, localess, rosterd | Rows                                                                          | Rewrite                                                  | Safe when                                                                                                    |
-| ---- | ---------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| 117  | 104, 13, 0             | `checkbox`, `switch`, `radio-group` `helm-input-id`                           | `inputId` to `id`                                        | always on the helm element, after the wrong fix above is gone                                                |
-| 58   | 52, 1, 5               | `radio-group:helm-indicator`                                                  | remove `<hlm-radio-indicator indicator />`               | it is empty and has no class. The text beside it is `helm-structure` and needs a person                      |
-| 45   | 15, 29, 1              | `button:type-button`                                                          | `type="submit"` on a `hlmBtn` without a type             | the button is inside a `<form>` of the same template. It then does what it did in 1.x                        |
-| 40   | 14, 26, 0              | `progress:helm-track`                                                         | wrap the indicator in `hlm-progress-track`               | the indicator is a direct child and `hlm-progress` has no class. With a class a person decides where it goes |
-| 34   | 2, 18, 14              | `button` `sym-provide-config`, `sym-inject-config`, `sym-config-type`         | `BrnButtonConfig` names to `HlmButtonConfig` names       | the name is imported from the helm button                                                                    |
-| 9    | 8, 1, 0                | `resizable:direction-input`                                                   | `direction` to `orientation`                             | always                                                                                                       |
-| 8    | 8, 0, 0                | `autocomplete:item-to-string`                                                 | `itemToString` to `itemToStringValue`                    | always                                                                                                       |
-| 7    | 7, 0, 0                | `command:dialog-open`                                                         | `state="open"` to `defaultOpen`, remove `state="closed"` | the value is written out. A bound one needs a person                                                         |
-| 1    | 0, 1, 0                | `carousel:options-input`                                                      | `options` to `opts`                                      | always                                                                                                       |
-| 1    | 0, 1, 0                | `combobox:css-combobox-width`                                                 | `--brn-combobox-width` to `--anchor-width`               | always                                                                                                       |
-| 1    | 1, 0, 0                | `input-otp:completed-output`                                                  | `completed` to `valueComplete`                           | the handler takes the value                                                                                  |
-| 0    | none found             | `drawer:direction-to-swipe-direction`                                         | `direction` to `swipeDirection` with the new values      | the value is written out                                                                                     |
-| 0    | none found             | `autocomplete` `content-part` and `label-part`, `toggle-group:item-directive` | the new name of the part                                 | brain parts, like the ones `Brain part names 2.0` renames                                                    |
-| 0    | none found             | `separator:orientation-type`, `collapsible:state-type`, `tabs:type-names`     | the new name of the type                                 | imported from brain                                                                                          |
+| Uses | Own, localess, rosterd | Rows                                                                          | Rewrite                                                  | Safe when                                                                                                                                                                                                                                 |
+| ---- | ---------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 117  | 104, 13, 0             | `checkbox`, `switch`, `radio-group` `helm-input-id`                           | `inputId` to `id`                                        | the element has no `id` of its own, and the wrong fix above is gone                                                                                                                                                                       |
+| 58   | 52, 1, 5               | `radio-group:helm-indicator`                                                  | remove `<hlm-radio-indicator indicator />`               | nothing else is in the `hlm-radio`. It shows no content in 2.0, so with the indicator gone a text beside it would disappear without the compile error it gives today. Such a radio needs a person (`helm-structure`). The import goes too |
+| 45   | 15, 29, 1              | `button:type-button`                                                          | `type="submit"` on a `hlmBtn` without a type             | the button is inside a `<form>` of the same template and has no directive that set `type="button"` in 1.x: the triggers of dialog, alert dialog, popover, collapsible and dropdown menu, and the toggle                                   |
+| 40   | 14, 26, 0              | `progress:helm-track`                                                         | wrap the indicator in `hlm-progress-track`               | the indicator is a direct child and `hlm-progress` has no class. 25 of the 26 in localess have one, so most need a person. Add `HlmProgressTrack` where the parts are imported one by one                                                 |
+| 34   | 2, 18, 14              | `button` `sym-provide-config`, `sym-inject-config`, `sym-config-type`         | `BrnButtonConfig` names to `HlmButtonConfig` names       | the name is imported from the helm button, outside the helm copies. All 18 of localess are in its copies, which the new helm replaces                                                                                                     |
+| 9    | 8, 1, 0                | `resizable:direction-input`                                                   | `direction` to `orientation`                             | always                                                                                                                                                                                                                                    |
+| 8    | 8, 0, 0                | `autocomplete:item-to-string`                                                 | `itemToString` to `itemToStringValue`                    | always                                                                                                                                                                                                                                    |
+| 7    | 7, 0, 0                | `command:dialog-open`                                                         | `state="open"` to `defaultOpen`, remove `state="closed"` | the value is written out and there is no `(stateChange)`. A bound one needs a person                                                                                                                                                      |
+| 1    | 0, 1, 0                | `carousel:options-input`                                                      | `options` to `opts`                                      | always                                                                                                                                                                                                                                    |
+| 1    | 0, 1, 0                | `combobox:css-combobox-width`                                                 | `--brn-combobox-width` to `--anchor-width`               | outside the helm copies. The one use is in a copy                                                                                                                                                                                         |
+| 1    | 1, 0, 0                | `input-otp:completed-output`                                                  | `completed` to `valueComplete`                           | the handler takes the value                                                                                                                                                                                                               |
+| 0    | none found             | `drawer:direction-to-swipe-direction`                                         | `direction` to `swipeDirection` with the new values      | the value is written out                                                                                                                                                                                                                  |
+| 0    | none found             | `autocomplete` `content-part` and `label-part`, `toggle-group:item-directive` | the new name of the part                                 | brain parts, like the ones `Brain part names 2.0` renames                                                                                                                                                                                 |
+| 0    | none found             | `separator:orientation-type`                                                  | `SeparatorOrientation` to `BrnSeparatorOrientation`      | imported from brain                                                                                                                                                                                                                       |
 
-**`button:type-button` matters most**, though it is third by count. It is silent: a save button in a form stops saving, and nothing fails to
-compile. Localess has 29 of them in 12 files.
+**Not safe, though the maps call them `script`:** `collapsible:state-type`, because 2.0 has another type of the same name `BrnCollapsibleState`; and
+`tabs:type-names`, because `BrnTabsTabEntry` has other fields than `TabEntry` and takes a type argument.
+
+**`button:type-button` matters most**, though it is third by count. It is silent: a button that submitted a form by default no longer does, and nothing fails to
+compile. Localess has 29 `hlmBtn` without a type inside a form, in 12 files. 7 of them are triggers that never submitted, 17 have a `(click)` of their own, and 5 have
+neither, so these 5 most likely submit. The 17 submitted in 1.x as well, wanted or not. The split is the count of the agent that checked this report.
 
 Also worth a rewrite, but in class 2 today: `data-[state=open]:` and the like, 91 uses. `data-state 2.0` only reports them with one general
 message. On an element of one known primitive the new name is certain.
@@ -113,6 +121,8 @@ scroll-area, select, separator, sheet, slider, switch, tabs, textarea, toggle, t
 - For the rest, 3779 texts (the samples in the specs and our own 1.x code) went through the finders, to see which rows get edits.
 - Each row in class 1 or 2 was seen in one of these runs. `version`, `floating-ui`, `scaffold-integrity` and `helm-copies` were left out: they look at packages and
   copies, not at rows.
+- A fresh agent checked the first version on 60 rows and all counts, and found four of the seven fixes above, four rows of the select in the wrong class, and the
+  conditions that were too weak. This version has the corrections. Its text is at the end.
 - Limits: a class 3 row was tried with one or two spellings, so another spelling could be seen. `notice` and `nothing` rows were not tried one by one; no list
   names them, except the general `data-state` message.
 - "Rule" is the file in `libs/cli/src/generators/healthcheck/healthchecks` and the line that names the row or decides it. "Line" is the line of the row in its map.
@@ -152,7 +162,7 @@ scroll-area, select, separator, sheet, slider, switch, tabs, textarea, toggle, t
 | radio-group      | 22   | 0   | 1   | 8                | 11        | 2          |
 | resizable        | 16   | 1   | 0   | 5                | 10        | 0          |
 | scroll-area      | 4    | 0   | 0   | 2                | 2         | 0          |
-| select           | 64   | 4   | 31  | 10               | 10        | 9          |
+| select           | 64   | 4   | 35  | 6                | 10        | 9          |
 | separator        | 6    | 0   | 0   | 2                | 4         | 0          |
 | sheet            | 20   | 4   | 6   | 2                | 5         | 3          |
 | slider           | 12   | 0   | 0   | 8                | 3         | 1          |
@@ -980,72 +990,72 @@ scroll-area, select, separator, sheet, slider, switch, tabs, textarea, toggle, t
 
 `migrations/select-1x.json`
 
-| Row                       | Line | Kind    | Class | Rule                                                                                              |
-| ------------------------- | ---- | ------- | ----- | ------------------------------------------------------------------------------------------------- |
-| `data-attribute-presence` | 21   | notice  | 3     | none                                                                                              |
-| `touched-on-blur`         | 30   | notice  | 3     | none                                                                                              |
-| `focus-model`             | 39   | agent   | 3     | **none**                                                                                          |
-| `multiple-root`           | 49   | agent   | 2     | `select-2.ts:66`                                                                                  |
-| `brain-popover-attribute` | 61   | script  | 2     | `select-2.ts:40`                                                                                  |
-| `helm-trigger-element`    | 71   | script  | 1     | `brn-select.ts:23`, through `Brain Select`, when the helm of the app is that of 2.0               |
-| `root-id`                 | 81   | agent   | 3     | **none**                                                                                          |
-| `helm-trigger-button-id`  | 91   | script  | 1     | `brn-select.ts:23`, through `Brain Select`, when the helm of the app is that of 2.0               |
-| `helm-trigger-size`       | 101  | nothing | 3     | none                                                                                              |
-| `brain-trigger`           | 110  | nothing | 3     | none                                                                                              |
-| `trigger-force-invalid`   | 119  | agent   | 2     | `select-2.ts:41`                                                                                  |
-| `trigger-aria-invalid`    | 129  | nothing | 3     | none                                                                                              |
-| `content-element`         | 138  | script  | 2     | `select-2.ts:49`                                                                                  |
-| `portal-context`          | 148  | script  | 2     | `select-2.ts:43`                                                                                  |
-| `portal-class`            | 159  | agent   | 2     | `select-2.ts:44`                                                                                  |
-| `helm-show-scroll`        | 169  | script  | 2     | `select-2.ts:42`                                                                                  |
-| `scroll-up`               | 179  | script  | 2     | `select-2.ts:50`                                                                                  |
-| `helm-scroll-up`          | 189  | script  | 1     | `brn-select.ts:23`, through `Brain Select`, when the helm of the app is that of 2.0               |
-| `scroll-down`             | 199  | script  | 2     | `select-2.ts:51`                                                                                  |
-| `helm-scroll-down`        | 209  | script  | 1     | `brn-select.ts:23`, through `Brain Select`, when the helm of the app is that of 2.0               |
-| `group-label`             | 219  | agent   | 2     | `select-2.ts:101`                                                                                 |
-| `group`                   | 230  | nothing | 3     | none                                                                                              |
-| `separator`               | 240  | notice  | 3     | none                                                                                              |
-| `list`                    | 250  | nothing | 3     | none                                                                                              |
-| `item`                    | 259  | notice  | 3     | none                                                                                              |
-| `item-id`                 | 269  | nothing | 3     | none                                                                                              |
-| `item-members`            | 278  | agent   | 3     | **none**                                                                                          |
-| `placeholder`             | 288  | agent   | 2     | `select-2.ts:52`                                                                                  |
-| `value-template`          | 300  | agent   | 2     | `select-2.ts:55`                                                                                  |
-| `values-template`         | 311  | agent   | 2     | `select-2.ts:57`                                                                                  |
-| `helm-values-content`     | 322  | agent   | 2     | `select-2.ts:59`                                                                                  |
-| `value-placeholder`       | 333  | nothing | 3     | none                                                                                              |
-| `helm-value-attribute`    | 343  | script  | 2     | `select-2.ts:61`                                                                                  |
-| `item-to-string`          | 353  | agent   | 2     | `select-2.ts:32`                                                                                  |
-| `is-item-equal`           | 363  | nothing | 3     | none                                                                                              |
-| `is-single-value-present` | 372  | agent   | 2     | `select-2.ts:33`                                                                                  |
-| `value`                   | 382  | agent   | 3     | **none**                                                                                          |
-| `value-change`            | 392  | notice  | 3     | none                                                                                              |
-| `disabled`                | 401  | nothing | 3     | none                                                                                              |
-| `align`                   | 410  | agent   | 3     | **none**                                                                                          |
-| `side-offset`             | 420  | agent   | 3     | **none**                                                                                          |
-| `offset-x`                | 430  | agent   | 2     | `select-2.ts:34`                                                                                  |
-| `state`                   | 440  | agent   | 2     | `select-2.ts:35`                                                                                  |
-| `state-changed`           | 450  | agent   | 2     | `select-2.ts:36`                                                                                  |
-| `closed`                  | 460  | agent   | 2     | `select-2.ts:37`                                                                                  |
-| `close-on-outside`        | 470  | agent   | 2     | `select-2.ts:38`                                                                                  |
-| `scroll-strategy`         | 480  | agent   | 2     | `select-2.ts:39`                                                                                  |
-| `align-item-with-trigger` | 490  | notice  | 3     | none                                                                                              |
-| `modal-default`           | 499  | notice  | 3     | none                                                                                              |
-| `drag-to-select`          | 508  | notice  | 3     | none                                                                                              |
-| `removed-item-resets`     | 517  | notice  | 3     | none                                                                                              |
-| `keyboard`                | 526  | notice  | 3     | none                                                                                              |
-| `helm-root-element`       | 535  | agent   | 3     | **none**                                                                                          |
-| `attr-data-state`         | 545  | script  | 2     | `data-state-2.ts:13`, a general message; a class or a selector, not code that reads the attribute |
-| `attr-data-hidden`        | 555  | agent   | 2     | `select-2.ts:102`                                                                                 |
-| `var-select-width`        | 565  | script  | 2     | `select-2.ts:103`                                                                                 |
-| `config-provider`         | 575  | agent   | 2     | `select-2.ts:104`                                                                                 |
-| `config-inject`           | 585  | agent   | 3     | **none**                                                                                          |
-| `base-token`              | 595  | agent   | 2     | `select-2.ts:80`                                                                                  |
-| `item-token`              | 605  | agent   | 2     | `select-2.ts:84`                                                                                  |
-| `types`                   | 615  | agent   | 2     | `select-2.ts:86`                                                                                  |
-| `value-accessors`         | 625  | agent   | 2     | `select-2.ts:88`                                                                                  |
-| `unchanged-names`         | 635  | agent   | 3     | **none**                                                                                          |
-| `key-manager`             | 659  | agent   | 3     | **none**                                                                                          |
+| Row                       | Line | Kind    | Class | Rule                                                                                               |
+| ------------------------- | ---- | ------- | ----- | -------------------------------------------------------------------------------------------------- |
+| `data-attribute-presence` | 21   | notice  | 3     | none                                                                                               |
+| `touched-on-blur`         | 30   | notice  | 3     | none                                                                                               |
+| `focus-model`             | 39   | agent   | 3     | **none**                                                                                           |
+| `multiple-root`           | 49   | agent   | 2     | `select-2.ts:66`                                                                                   |
+| `brain-popover-attribute` | 61   | script  | 2     | `select-2.ts:40`                                                                                   |
+| `helm-trigger-element`    | 71   | script  | 1     | `brn-select.ts:23`, through `Brain Select`, when the helm of the app is that of 2.0                |
+| `root-id`                 | 81   | agent   | 3     | **none**                                                                                           |
+| `helm-trigger-button-id`  | 91   | script  | 1     | `brn-select.ts:23`, through `Brain Select`, when the helm of the app is that of 2.0                |
+| `helm-trigger-size`       | 101  | nothing | 3     | none                                                                                               |
+| `brain-trigger`           | 110  | nothing | 3     | none                                                                                               |
+| `trigger-force-invalid`   | 119  | agent   | 2     | `select-2.ts:41`                                                                                   |
+| `trigger-aria-invalid`    | 129  | nothing | 3     | none                                                                                               |
+| `content-element`         | 138  | script  | 2     | `select-2.ts:49`                                                                                   |
+| `portal-context`          | 148  | script  | 2     | `select-2.ts:43`                                                                                   |
+| `portal-class`            | 159  | agent   | 2     | `select-2.ts:44`                                                                                   |
+| `helm-show-scroll`        | 169  | script  | 2     | `select-2.ts:42`                                                                                   |
+| `scroll-up`               | 179  | script  | 2     | `select-2.ts:50`                                                                                   |
+| `helm-scroll-up`          | 189  | script  | 1     | `brn-select.ts:23`, through `Brain Select`, when the helm of the app is that of 2.0                |
+| `scroll-down`             | 199  | script  | 2     | `select-2.ts:51`                                                                                   |
+| `helm-scroll-down`        | 209  | script  | 1     | `brn-select.ts:23`, through `Brain Select`, when the helm of the app is that of 2.0                |
+| `group-label`             | 219  | agent   | 2     | `select-2.ts:101`                                                                                  |
+| `group`                   | 230  | nothing | 3     | none                                                                                               |
+| `separator`               | 240  | notice  | 3     | none                                                                                               |
+| `list`                    | 250  | nothing | 3     | none                                                                                               |
+| `item`                    | 259  | notice  | 3     | none                                                                                               |
+| `item-id`                 | 269  | nothing | 3     | none                                                                                               |
+| `item-members`            | 278  | agent   | 3     | **none**                                                                                           |
+| `placeholder`             | 288  | agent   | 2     | `select-2.ts:52`                                                                                   |
+| `value-template`          | 300  | agent   | 2     | `select-2.ts:55`                                                                                   |
+| `values-template`         | 311  | agent   | 2     | `select-2.ts:57`                                                                                   |
+| `helm-values-content`     | 322  | agent   | 2     | `select-2.ts:59`                                                                                   |
+| `value-placeholder`       | 333  | nothing | 3     | none                                                                                               |
+| `helm-value-attribute`    | 343  | script  | 2     | `select-2.ts:61`                                                                                   |
+| `item-to-string`          | 353  | agent   | 2     | `select-2.ts:32`                                                                                   |
+| `is-item-equal`           | 363  | nothing | 3     | none                                                                                               |
+| `is-single-value-present` | 372  | agent   | 2     | `select-2.ts:33`                                                                                   |
+| `value`                   | 382  | agent   | 2     | `brn-select.ts:14`, in the general text of `Brain Select`, when the helm of the app is that of 2.0 |
+| `value-change`            | 392  | notice  | 3     | none                                                                                               |
+| `disabled`                | 401  | nothing | 3     | none                                                                                               |
+| `align`                   | 410  | agent   | 2     | `brn-select.ts:15`, in the general text of `Brain Select`, when the helm of the app is that of 2.0 |
+| `side-offset`             | 420  | agent   | 2     | `brn-select.ts:15`, in the general text of `Brain Select`, when the helm of the app is that of 2.0 |
+| `offset-x`                | 430  | agent   | 2     | `select-2.ts:34`                                                                                   |
+| `state`                   | 440  | agent   | 2     | `select-2.ts:35`                                                                                   |
+| `state-changed`           | 450  | agent   | 2     | `select-2.ts:36`                                                                                   |
+| `closed`                  | 460  | agent   | 2     | `select-2.ts:37`                                                                                   |
+| `close-on-outside`        | 470  | agent   | 2     | `select-2.ts:38`                                                                                   |
+| `scroll-strategy`         | 480  | agent   | 2     | `select-2.ts:39`                                                                                   |
+| `align-item-with-trigger` | 490  | notice  | 3     | none                                                                                               |
+| `modal-default`           | 499  | notice  | 3     | none                                                                                               |
+| `drag-to-select`          | 508  | notice  | 3     | none                                                                                               |
+| `removed-item-resets`     | 517  | notice  | 3     | none                                                                                               |
+| `keyboard`                | 526  | notice  | 3     | none                                                                                               |
+| `helm-root-element`       | 535  | agent   | 2     | `brn-select.ts:16`, in the general text of `Brain Select`, when the helm of the app is that of 2.0 |
+| `attr-data-state`         | 545  | script  | 2     | `data-state-2.ts:13`, a general message; a class or a selector, not code that reads the attribute  |
+| `attr-data-hidden`        | 555  | agent   | 2     | `select-2.ts:102`                                                                                  |
+| `var-select-width`        | 565  | script  | 2     | `select-2.ts:103`                                                                                  |
+| `config-provider`         | 575  | agent   | 2     | `select-2.ts:104`                                                                                  |
+| `config-inject`           | 585  | agent   | 3     | **none**                                                                                           |
+| `base-token`              | 595  | agent   | 2     | `select-2.ts:80`                                                                                   |
+| `item-token`              | 605  | agent   | 2     | `select-2.ts:84`                                                                                   |
+| `types`                   | 615  | agent   | 2     | `select-2.ts:86`                                                                                   |
+| `value-accessors`         | 625  | agent   | 2     | `select-2.ts:88`                                                                                   |
+| `unchanged-names`         | 635  | agent   | 3     | **none**                                                                                           |
+| `key-manager`             | 659  | agent   | 3     | **none**                                                                                           |
 
 ### separator
 
@@ -1258,3 +1268,89 @@ scroll-area, select, separator, sheet, slider, switch, tabs, textarea, toggle, t
 | `form-isolation`             | 183  | agent  | 3     | **none**                                                   |
 | `escape-propagation`         | 193  | notice | 3     | none                                                       |
 | `sym-inject-default-options` | 202  | agent  | 2     | `tooltip-2.ts:39`                                          |
+
+## Check of the first version by a fresh agent, unedited
+
+Line numbers are those of the first version, `8d2a2c821`.
+
+```text
+**Verdict: changes needed**
+
+The counts and tables hold. The list of broken fixes is incomplete, five "safe when" conditions are wrong or too weak, and four rows have the wrong class.
+
+**Wrong or misleading**
+
+1. **Lines 19-28, "three fixes that break correct 2.0 code".** The three are confirmed. I ran the other checks on brain ^2.0.0 and found four more that are fixable and break correct 2.0 code:
+   - `hlm-scroll-area.ts:21`: `<hlm-scroll-area>` becomes `<ng-scrollbar hlm>`. `hlm-scroll-area` is the 2.0 selector, and row `scroll-area:ng-scrollbar-host` asks for the opposite.
+   - `brn-separator.ts:26`: `<brn-separator></brn-separator>` becomes `<brn-separator></hlm-separator>`, and the `BrnSeparator` import is removed. This is the same fault as `brn-radio`.
+   - `module-imports.ts:21`: `BrnContextMenuImports`, a 2.0 export, becomes `HlmDropdownMenuImports` from `@spartan-ng/brain/context-menu`, which does not export it. It is the only name in that map that 2.0 also exports.
+   - `hlm-input-otp.ts`: `inputMode` on `<brn-input-otp>` is moved to the first slot. In 2.0 it is an input of the root, so the setting is lost.
+
+   Two smaller cases:
+   - `hlm-dialog.ts` renames `brnDialogTrigger` beside a helm dialog to `hlmDialogTrigger`. That only works if the helm trigger is imported.
+   - `field-2.ts` rewrites plain 2.0 imports to `-next`. `claude-helper38-migration.md:241` already lists this as gap 10, but this section should name it.
+
+2. **Line 44, `button:type-button`, "It then does what it did in 1.x".** False for a button with a 1.x directive that already sets `type="button"`: the dialog, alert-dialog, popover and collapsible triggers, `brnToggle`, and `hlmDropdownMenuTrigger` (through the CDK). Adding `type="submit"` makes those submit. In localess this is 7 of the 29 (2 popover, 5 dropdown triggers). The rule must exclude them.
+
+3. **Lines 57-58, "Localess has 29 of them".** The 29 in 12 files is right, but they are not 29 save buttons. 7 are the triggers above, and 17 have their own `(click)`, mostly remove or add buttons. That leaves 5 with neither.
+
+4. **Line 43, `radio-group:helm-indicator`.** Not safe on its own:
+   - The 2.0 `hlm-radio` projects no content. Today the unknown `<hlm-radio-indicator>` is a compile error that points at the place. Removing it while text stays inside makes the text disappear silently.
+   - Rewrite only when nothing else is in the radio, or report `helm-structure` in the same run.
+   - The `HlmRadioIndicator` import must go too, as the row says.
+
+5. **Line 45, `progress:helm-track`.** The condition is right, but 40 is not the size of the safe rewrite. In localess 25 of the 26 have `class="h-0.5"`, so only 1 qualifies. Also add `HlmProgressTrack` where parts are imported one by one.
+
+6. **Line 46, button config names.** All localess matches are in its helm copies under `libs/ui`, none in app code. A new copy replaces them, and renaming them before the button copy is updated breaks them. Exclude helm copies. I did not check rosterd.
+
+7. **Line 55, type names.** "Imported from brain" is not enough:
+   - `BrnCollapsibleState` also exists in 2.0, as a generic model type. An ungated rule would break correct 2.0 code.
+   - `TabEntry` to `BrnTabsTabEntry` is not a rename. The new type needs a type argument and has other fields (`tab`, `value`, `disabled`, `id`, not `trigger` and `content`). It needs a person.
+   - `BrnTabsDirection` moves to `@spartan-ng/brain/core`.
+
+8. **Line 51, `combobox:css-combobox-width`.** The one localess use is in its helm copy, not app code.
+
+9. **Line 42, `inputId` to `id`, "always".** Safe except where the element also has an `id`. In 1.x that was a separate attribute on the host, so the result has two.
+
+10. **Line 49, `command:dialog-open`.** Add: no `(stateChange)` on the element.
+
+11. **Select rows `value`, `align`, `side-offset`, `helm-root-element` are class 3.** With the 2.0 helm select in the app, the `Brain Select` message names all four (`defaultValue`, `align="start"`, `[sideOffset]="6"`, `class="block"`). They are class 2, with the same condition as `helm-trigger-element`. The sums become 241 in class 2, 502 in class 3, and 156 that ask for work.
+
+**What held**
+
+- 809 rows, 66/237/506 and 160/243/103. Every per-primitive row, id, line and kind matches the 40 maps.
+- `inputId` stays right for `hlm-command-input`. `direction`, `itemToString`, `options` and `completed` match the 2.0 inputs and outputs.
+- Templates: 41 plus 9, and all nine file:line references. All 18 rule references I opened point at the right thing.
+
+**Rows run through the checks** (random picks plus extras)
+
+- **Class 3, not seen, as stated:**
+  - radio-group: `helm-input-id`, `helm-indicator`
+  - checkbox: `helm-input-id`, `data-focus`, `checked-controlled`, `indeterminate-stays`
+  - switch: `helm-input-id`, `checked-controlled`
+  - autocomplete: `search-model`, `value-change-on-typing`, `item-to-string`, `content-part`, `label-part`
+  - pagination: `label-inputs-unset`, `previous-next-follow-the-page`
+  - drawer: `handle-directive`, `direction-to-swipe-direction`
+  - date-picker: `month-year-config`
+  - command: `dialog-open`, `dialog-closed`, `dialog-content-class`, `empty-part`
+  - slider: `value-controlled`
+  - separator: `orientation-type`, `sym-inject-config`
+  - combobox: `css-combobox-width`
+  - collapsible: `root-disabled`, `expanded-signal`, `state-type`
+  - tabs: `type-names`
+  - sheet: `overlay-part`
+  - input: `undefined-id`
+  - toggle-group: `item-directive`
+  - button: `type-button` and the three config rows
+  - progress: `helm-track`
+  - resizable: `direction-input`, `panel-set-size`
+  - carousel: `options-input`
+  - input-otp: `completed-output`
+  - scroll-area: `ng-scrollbar-host`
+  - accordion: `is-opened`, `opened-change`, `item-open-close`
+  - navigation-menu: `trigger-icon`
+- **Class 2, as stated:** context-menu `submenu-position`; dropdown-menu `sym-radio`, `sym-radio-indicator`; field `brn-field-a11y-service`; toggle-group `change-output`; popover `form-isolation`; combobox `popover-offset-x`; hover-card `trigger-for`; menubar `part-radio-indicator`, `root-opened`; accordion `data-state`.
+- **Class 1, as stated:** accordion `type-input`, `arrow-keys`; resizable `numeric-size-pixels`.
+
+The repository is unchanged and my scratch files are deleted. I also cloned localess at `3994da77` there to check the counts.
+```
