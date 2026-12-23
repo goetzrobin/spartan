@@ -66,6 +66,11 @@ does not go through a program. That test is part of the queue unit, `claude/help
 After the limit a component can stay in the middle of a change, because the event it waits for was dropped. Traced for the
 form control and the checkbox group. The error says so. A real recovery needs an event "loop stopped" in each model.
 
+- `round-limit-review-4-whole-diff-9529b2004.md` (the whole diff): PASS, nothing must change. Notes left open: 1 (a loop
+  inside a loop multiplies; to close it, let a program stop when a command throws a `BrnProgramLoopError`), 2
+  (`roundLimit` above 100,000 needs `eventLimit` too; one clause in the error would say it), 3 and 4 (see above), 5 (the
+  error does not name the program), 8 (no docs page names the provider yet).
+
 ## Checks
 
 FULL GATE on 9529b2004 (main f03388bb0 merged in), 23 December. All green: commitlint, parity, fence, map, ratchet and its
