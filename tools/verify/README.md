@@ -24,7 +24,7 @@ The docs dev server is started for you, or reused if `TEST_PAGES=1 pnpm nx serve
 the same test run on the base commit and says what changed.
 
 The tables give accessibility violations per change detection mode: "28 in each mode, on 24 pages" is 28 violations that both
-the zone.js and the zoneless run found, not 56.
+the zone.js and the zoneless run found, not 56. When the runs found different ones, each has its own count.
 
 ## Frame sheets: read a recording frame by frame
 

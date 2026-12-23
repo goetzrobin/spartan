@@ -39,13 +39,47 @@ describe('the violations of a run', () => {
 		assert.equal(violationsText(tests), '1 with zone.js, 2 zoneless, on 2 pages');
 	});
 
-	it('names no mode when the run had only one', () => {
-		assert.equal(violationsText([page('kbd--default', 'zone', ['color-contrast'])]), '1 on 1 page');
-		assert.equal(violationsText([page('kbd--default', 'zoneless', ['a', 'b'])]), '2 on 1 page');
+	it('names the mode when the run had only one', () => {
+		assert.equal(violationsText([page('kbd--default', 'zone', ['color-contrast'])]), '1 with zone.js, on 1 page');
+		assert.equal(violationsText([page('kbd--default', 'zoneless', ['a', 'b'])]), '2 zoneless, on 1 page');
+	});
+
+	it('does not say that both modes agree when they found something else', () => {
+		const otherPage = [
+			page('a', 'zone', ['region']),
+			page('a', 'zoneless', []),
+			page('b', 'zone', []),
+			page('b', 'zoneless', ['region']),
+		];
+		assert.equal(violationsText(otherPage), '1 with zone.js, 1 zoneless, on 2 pages');
+		const otherRule = [page('a', 'zone', ['region']), page('a', 'zoneless', ['list'])];
+		assert.equal(violationsText(otherRule), '1 with zone.js, 1 zoneless, on 1 page');
+	});
+
+	it('gives no count for a mode whose tests made no check', () => {
+		const skipped = { ...page('a', 'zoneless', []), status: 'skipped', a11y: [] };
+		assert.equal(violationsText([page('a', 'zone', ['region']), skipped]), '1 with zone.js, on 1 page');
+	});
+
+	it('adds every check of a test, and takes a test without a mode for zone.js', () => {
+		const test = page('a', undefined, ['region']);
+		assert.equal(violationsText([{ ...test, a11y: [...test.a11y, ...test.a11y] }]), '2 with zone.js, on 1 page');
+	});
+
+	it('tells tests with the same title apart by file, component and path', () => {
+		const test = { ...page('opens', 'zone', ['region'], 'menu'), file: 'menu/a.spec.ts' };
+		const others = [{ file: 'menu/b.spec.ts' }, { component: 'select' }, { path: ['a group'] }];
+		const tests = [test, ...others.map((other) => ({ ...test, ...other }))];
+		assert.equal(violationsText(tests), '4 with zone.js, on 4 tests');
+	});
+
+	it('says tests when only some of them are page checks', () => {
+		const tests = [page('a', 'zone', ['region']), page('opens', 'zone', ['region'], 'menu')];
+		assert.equal(violationsText(tests), '2 with zone.js, on 2 tests');
 	});
 
 	it('counts tests where they are not page checks', () => {
-		assert.equal(violationsText([page('opens', 'zone', ['region'], 'menu')]), '1 on 1 test');
+		assert.equal(violationsText([page('opens', 'zone', ['region'], 'menu')]), '1 with zone.js, on 1 test');
 	});
 
 	it('gives 0 without a violation or without a test', () => {
