@@ -1,0 +1,138 @@
+explicit-state: changes needed
+
+**Reviewed:** base `3364b9462874ca191bae8177a2ac7823c553a26a` (the merge commit), head `128f6f59e2eaa335f07ada7a0a7d42b0817071f5`. That is two commits: `3142c50e1` (fix) and `128f6f59e` (handoff).
+
+This was a review by reading only. I ran no test, type check, lint or ratchet. Angular behaviour was read in the installed `@angular/core` 21.2.26.
+
+**Summary:** The diagnosis is right, and the fix works for the ordinary case of one panel in one presence. Letting the runner report the failure is allowed. The problem is the evidence it uses. "Not in the page" is not the same as "destroyed by this removal". In tabs the check covers every registered panel, so it can drop living panels for good. The new tests also never check that an error was thrown.
+
+## Must be fixed before merge
+
+### 1. blocker: tabs can report living panels as removed
+`libs/brain/tabs-next/src/lib/brn-tabs-runner.ts:55-58`, called at `:162`; `brn-tabs.ts:94`. Checklist 3 (untrue event), also 1.
+
+- **Hidden state:** "which panels belonged to the presence that was just removed". It is guessed from `isConnected`.
+- **What happens:** when one presence throws, `lostPanelsReported` goes through all panels of the tabs. It sends `panel-removed` for each one that is not connected, including panels that have nothing to do with that presence.
+- **Living panels that are not connected:**
+  - The whole tabs host is outside the page. Examples are a view kept by a route reuse strategy or `ViewContainerRef.detach()` while an exit animation ends, or a component whose first change detection runs before its element is attached. In the second case the first automatic selection can already remove a presence. Every panel is then dropped.
+  - A panel without a presence, projected into a wrapper that does not render its `<ng-content>` at that moment. Angular creates the directive and registers the panel, but its element is not in the page. The host can be connected.
+  - A panel element that the app has taken out of the document for a moment.
+- **The damage is permanent:**
+  - `panel-added` is sent only from `ngOnInit` (`brn-tabs-panel.ts`).
+  - `panel-input-changed` ignores an unknown panel (`model/brn-tabs-contents.ts:118-119`).
+  - An unknown panel gets the closed slot (`model/brn-tabs-derived.ts:73-75`), so it stays `hidden` and `inert` after it is back in the page.
+  - Before this change only the removed panel was wrong. Now its healthy neighbours can be lost.
+- **Explicit form:** the model already has the exact answer, because a panel entry holds `link: { kind: 'presence', presence }`. Let the runner report what it saw, for example `{ type: 'presence-removal-failed', presence: command.presence }`, and let `update` drop the entries linked to that presence. The function `inherits` (`model/brn-tabs-contents.ts`) already tests this. It needs a table column.
+- **Without a new event:** `panel-removed` may stay if it is sent only for panels linked to `command.presence`.
+- Either form also makes `isConnected` unnecessary and closes the `animate.leave` gap in tabs.
+- **Test to add and run:** tabs with a presence whose content throws, plus a second panel without a presence inside a wrapper that does not render its projection. Let the removal throw, render the projection, select that tab, and expect its panel to be visible. A second case: detach the whole host during the exit animation, attach it again, and expect the other panels to work.
+
+### 2. should fix: the new tests do not prove that anything was thrown, or that the app gets the error
+`brn-collapsible-failed-removal.spec.ts:43-49`, `brn-accordion-failed-removal.spec.ts:46-52`, `brn-tabs-failed-removal.spec.ts:46-52`.
+
+- `errors` is filled and cleared but never asserted. The listener also calls `preventDefault` and `stopImmediatePropagation`, so it hides the error.
+- If `throw error` were deleted from a runner's `catch`, these specs would still pass. If the content stopped throwing, the `throws: true` case would silently become a copy of the `throws: false` case.
+- **Coverage elsewhere:** `brn-accordion-failing-unmount.spec.ts` and `brn-tabs-failing-unmount.spec.ts` do expect the error on another path (during change detection). Of the specs named `*fail*`, collapsible has none for a failed removal except the new one.
+- **Fix:** after the failed removal, assert `errors` as `brn-tabs-failing-panel.spec.ts:102` does: "content failed" when `throws` is true, empty when it is false.
+
+### 3. should fix: the exit is proved with a 150 ms sleep inside a 300 ms transition
+`brn-collapsible-failed-removal.spec.ts:87-90`, `brn-accordion-failed-removal.spec.ts:89-92`, `brn-tabs-failed-removal.spec.ts:90-93`.
+
+- `setTimeout(150)` followed by `expect(panels()).toBe(1)` fails when the browser is held up long enough for the exit to finish first. The margin is about 150 ms plus a few frames. The brain Vite configuration already turns file parallelism off because real-timer specs were starved.
+- In tabs this line is the only assertion that separates the fixed from the broken exit.
+- **Fix:** assert the event, not the clock. Clear `ends` before the second exit and expect `['0']` once the panel is gone, or wait for `transitionrun` on the new panel. If `transitionend` can come after the element is removed, use `transitionrun`.
+
+### 4. should fix: several panels in one presence leave a dead panel in use
+`libs/brain/collapsible-next/src/lib/brn-collapsible-runner.ts:55-58`, `accordion-next/src/lib/brn-accordion-item.ts:84-92`. Checklist 1.
+
+- One removal takes all panels of the presence away, but only the panel in use is reported. `brnCollapsiblePanelDetached` (`model/brn-collapsible-parts.ts:88-90`) then adopts the first of `others`, which is just as dead.
+- The next panel is again taken for a second one and does not animate. That is the fault this change is meant to fix.
+- **The reverse order** is missed as well. With a persistent panel in use and the presence's panel in `others`, nothing is reported. The dead entry stays and is adopted if the persistent panel goes later.
+- **The same untrue event as in finding 1** is possible here, but only with two panels: a persistent panel in use that is not connected while a presence beside it throws.
+- Two panels are already reported to the developer as a mistake, so this is not a blocker. The handoff names the limit, but not that a dead panel is adopted.
+- **Explicit form:** store the presence with each panel entry, as tabs does, and drop all entries of the failed presence in one step. If that is not done now, record it as an open fault.
+
+## Notes
+
+### 5. note: cases the fix does not cover, missing from the handoff's limits
+- **Removal by the app itself**, for example an `@if` around a persistent panel or around the presence. The runner is not involved, so the model keeps the panel, and the presence too if its cleanup was skipped.
+- **Other parts in the same view.** Their `DestroyRef` callbacks are skipped too:
+  - The observers of `brnObserveCollapsiblePanel` are not disconnected (`brn-collapsible-dom.ts:110-113`). Late `content-changed` events of the dead panel are ignored by the model (`brn-collapsible-motion.ts:210-213`).
+  - A lazy content entry stays in the model: `lazies` in the accordion, a `once-selected` entry in tabs. I found no visible effect, but one entry is left per failure.
+
+### 6. note: `animate.leave`
+The limit in the handoff is right. Angular delays the DOM removal, so the element is still connected in the `catch`. The original fault therefore remains for such panels. Deciding by presence, not by connection, would fix it.
+
+### 7. note: the branch in `panelTarget.send`
+`brn-accordion-item.ts:89-92`.
+- It is correct and needed. `brnAccordionPanelEventOf` returns `null` for `panel-detached`, so without the branch the event would be dropped silently.
+- It sends the accordion's own `panel-detached` with the right item, the same event the panel directive sends.
+- The other structural events are still dropped silently there. If the collapsible runner ever reports another one, it will be lost without a sign.
+
+### 8. note: small points in the tests
+- `reported.mockRestore()` is at the end of the test body. If an assertion fails first, the `console.error` spy is not restored by the spec. Move it to `afterEach`.
+- In tabs, "nothing is reported" proves little, because tabs have no second-panel report.
+- The title "a panel that comes after one whose content threw" is also used for the case where nothing threw.
+- No test covers a living panel, a second panel, or a removal whose cleanup did run.
+
+## Answers to the questions
+
+**May the runner send it, or is a new event needed?**
+- The runner may. `AGENTS.md` says the runner should report a result as an event, "also for a failure", and the runner is the part that saw the failure.
+- For a single panel in its presence, `panel-detached` is true. In tabs the event can be false (finding 1).
+- A "removal failed" event with the presence is the cleaner form, because the model then decides which panels are gone. It is not strictly required if the existing event is sent only for panels of that presence.
+- `BrnCollapsibleOutsideEvent = never` need not change.
+
+**Can it hit a living panel?**
+
+| Case | Result |
+| --- | --- |
+| Persistent panel, host not in the page, panel taken out of the page | Yes in tabs (finding 1). In collapsible and accordion only with two panels (finding 4). |
+| Panel moved elsewhere in the document | No, it is still connected. |
+| Nested primitives | No. Each runner looks only at panels registered with its own root or item. |
+| Shadow root | No. `isConnected` is true across a shadow root whose host is in the page. |
+| Server rendering | The DOM bundled with `@angular/platform-server` implements `isConnected`, so panels are not all reported by mistake. The three cases in the first row apply there too. |
+
+**Can it be missed or doubled?**
+- **Missed:** `animate.leave`, waiting panels, removals by the app.
+- **Doubled:** yes, but harmless.
+  - If the panel's own cleanup ran and something later threw, its event is still queued when the runner looks, so a second one is queued.
+  - Two failing presences in one `send` can also repeat the first panel.
+  - The second event changes nothing: tabs filter by identity, and the collapsible keeps its state or filters `others`. It does not hit the panel adopted in between.
+- **Error from something other than content:** the `catch` does not look at the cause, which is right.
+
+**The queue** (`libs/brain/core/src/helpers/brn-program.ts:45-90`)
+- The runner's `send` happens inside a running command, so it only queues and returns. It cannot throw or replace the original error.
+- The error is then thrown again and collected, and the commands behind it in that step are skipped. The `unmount-due` step has only the one command.
+- Waiting events follow in order, with the report last. A `mount-due` that already waits runs before the report. That is safe, because a new panel registers in `ngOnInit`, at a later change detection.
+- `send` throws at the end: one error as it is, several as an `AggregateError`. The app gets every error once. The accordion uses the same queue through its root.
+
+**Would each new test fail without the fix?** By reading, yes, in the `throws: true` case.
+- Collapsible and accordion: the second enter never ends with opacity 1.
+- Tabs: the panel is gone at 150 ms, because the wait looks at the dead panel, which has no animations.
+- They prove the next enter and exit, not the error (finding 2), and can be unstable (finding 3).
+
+## Claims in the handoff file
+- **Supported by the code:**
+  - Angular skips the `DestroyRef` callbacks. `cleanUpView` runs `executeOnDestroys` before `processCleanups`, without a `finally` for the second.
+  - No table and no outside-event declaration changed, and no existing assertion changed.
+- **Not supported:** "The event that says that a panel is gone was there and is true here." It is not always true in tabs (finding 1).
+- **Too broad:** "the runner looks which registered panels are no longer in the page". This holds for tabs only. The file's own limits correct it for the other two.
+- **Incomplete:** the limits do not mention removals by the app, the leftovers in finding 5, or the adopted dead panel.
+- "Then the error goes on to the app" is true by reading, but the new specs do not test it.
+
+## Checklist
+1. Stored state outside the model: no new field, timer or container. Which panels a removal took is worked out from the DOM (`brn-tabs-runner.ts:57`, `brn-collapsible-runner.ts:57`).
+2. Re-derived modes: none found.
+3. Untrue events: `brn-tabs-runner.ts:57` (blocker); `brn-collapsible-runner.ts:57` only with two panels.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kind, event type, `default:` or optional field.
+6. Coordination outside a model: none found beyond item 1.
+7. Ratchet: nothing under `tools/` changed. No new `eslint-disable`, no weakened rule or test in the diff.
+
+## Not verified
+- That the new specs pass now and fail without the fix, and how often the 150 ms check fails under load.
+- The scenarios of findings 1 and 4 in a browser. They follow from the code; the tests to run are named in finding 1. For finding 4, use two panels in one presence with throwing content, then open again.
+- `pnpm ratchet --only explicitState --report`, type check, lint, format, commitlint and build.
+- The handoff's statements about passed checks, and that the fault was seen in a browser on main.
+- `animate.leave` together with a throwing removal, in a real browser.

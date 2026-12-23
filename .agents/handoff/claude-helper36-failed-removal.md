@@ -11,17 +11,24 @@ request is open.
   accordion item never animated in and was reported as a second panel. The next panel of a tab was taken away without its
   exit animation. Red tests: `brn-{collapsible,accordion,tabs}-failed-removal.spec.ts`, each with a case without an error
   that passed before.
-- When a removal throws, the runner looks which registered panels are no longer in the page (`isConnected`) and sends
-  `panel-detached` (tabs: `panel-removed`) for them. Then the error goes on to the app.
-- Not as planned: no NEW event was needed. The event that says that a panel is gone was there and is true here. So no
-  table and no outside-event declaration changes. No existing assertion changed.
+- When a removal throws, the runner reports the panels that were created in that presence, and only those, with
+  `panel-detached` (tabs: `panel-removed`). Then the error goes on to the app. Tabs finds them by the link in the model;
+  a panel of the collapsible and of the accordion now has a public readonly `presence`, the one it was created in.
+- Not as planned: no NEW event was needed. The event that says that a panel is gone was there and is true for these
+  panels. So no table and no outside-event declaration changes. No existing assertion changed.
+- Taken back: the first version (`3142c50e1`) asked which panels are not in the page (`isConnected`). In tabs that dropped
+  living panels for good (`review-39`, finding 1; seen red in a browser, now a test).
 
 ## Limits
 
-- A panel with `animate.leave` can still be in the page when the error comes, and is then not reported.
-- In the collapsible and the accordion only the panel in use is looked at, not a second one that was waiting.
+- Only removals by the presence. When the app takes a panel away itself, with an `@if` around it, and its content throws,
+  the model still keeps it.
+- The other parts in the same view miss their destroy callbacks too: the observers of the panel stay, and an entry of
+  lazy content stays. By reading, without an effect that can be seen (`review-39`, note 5).
 
 ## Checks
 
-- Passed: typecheck of brain, eslint on the files, the three new specs, all `*-failing-*` specs of the three libraries.
-- NOT RUN: the whole gate, the full suites, the e2e specs, a fresh review.
+- Passed: typecheck of brain, eslint on the files, the new specs and all `*-failing-*` specs of the three libraries. Without
+  the `throw error` in the runners the new specs fail.
+- `review-39`: changes needed, on the first version. Its findings 1 to 4 are fixed.
+- NOT RUN on this version: the whole gate, the full suites, the e2e specs, a fresh review.
