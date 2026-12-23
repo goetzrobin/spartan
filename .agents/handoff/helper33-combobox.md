@@ -46,6 +46,8 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
   trigger and its answer still goes to `brnComboboxHearAnswer`; `trigger-press` carries `release: 'consumed'`.
 - The three open cases under cbx-297 stay recorded differences, behind the open traces. There is no model event for a
   removed input: Base UI keeps the last `inputInsidePopup` too (ComboboxInput.tsx, `setInputElement`).
+- List suite of Base UI (`popupListConformanceTests`), same branch: 39 traces closed (cbx-783 to cbx-829) without a change to
+  the library. Shared host and helpers: `brn-combobox-list-testing.test.ts`. Each trace names the change that breaks it.
 - Dismissal suite of Base UI (`popupDismissConformanceTests`), branch `claude/helper33-traces` on top of the input group:
   16 traces closed; `ignoresAdded` is on, as Base UI's combobox has it (ComboboxRoot.test.tsx:279-283). Autocomplete
   has it too, in a commit of its own after main `01c7c18c5` was merged. Still open:
