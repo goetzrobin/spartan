@@ -117,8 +117,10 @@ seen the registry model.
 ## After that
 
 - Owner's answer (b) on a text field in the select popup (ngsel-28): keys pressed in a text field inside the popup stay
-  in the field and do not move the highlight or type ahead. A recorded difference from Base UI (`useTypeahead.ts:112`).
-  Own small unit: red test first, one line in the docs.
+  in the field, as in ng-primitives. Own unit after the registry model. Before writing it, report the design to the lead:
+  which elements count as a text field, and who decides (the model must get a true event). Then the red test first, the
+  difference from Base UI (`useTypeahead.ts:112`) recorded as a test with the reason, ngsel-28 closed by a real test, and
+  a line in the docs.
 - Release unit: the select sends `press-released-inside` and `press-released-outside` (sel-372 to 375, 568, 569, then 109
   and 110). First take `release` from whether the pointer is still down, not from its type (pen). Test a release that
   comes before a controlled parent has answered.
