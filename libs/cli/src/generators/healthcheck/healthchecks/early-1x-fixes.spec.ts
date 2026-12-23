@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { Healthcheck } from '../healthchecks';
 import { runHealthcheck } from '../utils/runner';
 import { brainRadioHealthcheck } from './brn-radio';
+import { brainSeparatorHealthcheck } from './brn-separator';
 import { fixable } from './fixable.test';
 import { datePickerMinMaxHealthcheck } from './hlm-date-picker-min-max';
 import { hlmInputIdHealthcheck } from './hlm-input-id';
@@ -39,6 +40,11 @@ const CODE_OF_2: Record<string, Code> = {
 		check: brainRadioHealthcheck,
 		imports: { 'brain/radio-group': 'BrnRadioGroupImports' },
 		template: '<div brnRadioGroup><brn-radio value="a">A</brn-radio></div>',
+	},
+	'a brain separator': {
+		check: brainSeparatorHealthcheck,
+		imports: { 'brain/separator': 'BrnSeparator' },
+		template: '<brn-separator></brn-separator><div brnSeparator></div>',
 	},
 };
 const cases = Object.entries(CODE_OF_2).map(([name, code]) => ({ name, ...code }));
@@ -116,12 +122,40 @@ describe('the fixes of early 1.x releases', () => {
 			);
 		});
 
-		it.each([[brainRadioHealthcheck, '<brn-radio value="a">A</hlm-radio>']])(
-			'do not touch a template that an earlier run left half renamed',
-			async (check, template) => {
-				await leaves(check, { 'app/page.html': template });
-			},
-		);
+		it('rename a styled brain separator with its own closing tag, and no other', async () => {
+			expect(
+				await fixed(
+					brainSeparatorHealthcheck,
+					'<brn-separator></brn-separator><brn-separator hlmSeparator class="a"></brn-separator><brn-separator hlmSeparator/>',
+					'app/page.html',
+				),
+			).toBe('<brn-separator></brn-separator><hlm-separator class="a"></hlm-separator><hlm-separator/>');
+		});
+
+		it.each([
+			[brainRadioHealthcheck, '<brn-radio value="a">A</hlm-radio>'],
+			[brainSeparatorHealthcheck, '<brn-separator></hlm-separator>'],
+		])('do not touch a template that an earlier run left half renamed', async (check, template) => {
+			await leaves(check, { 'app/page.html': template });
+		});
+
+		it.each([
+			['its template', "template: '<brn-separator hlmSeparator /><brn-separator />' })"],
+			['its host directives', "template: '<brn-separator hlmSeparator />', hostDirectives: [BrnSeparator] })"],
+		])('keep the import of a brain separator that is still in %s', async (_, config) => {
+			const code = `import { BrnSeparator } from '@spartan-ng/brain/separator';\n@Component({ imports: [BrnSeparator, HlmSeparator], ${config} class A {}\n`;
+
+			expect(await fixed(brainSeparatorHealthcheck, code)).toBe(
+				code.replace('<brn-separator hlmSeparator />', '<hlm-separator />'),
+			);
+		});
+
+		it('remove the import of a brain separator with its last element', async () => {
+			const code =
+				"import { BrnSeparator } from '@spartan-ng/brain/separator';\n@Component({ imports: [BrnSeparator, HlmSeparator], template: '<brn-separator hlmSeparator />' }) class A {}\n";
+
+			expect(await fixed(brainSeparatorHealthcheck, code)).not.toContain('BrnSeparator');
+		});
 
 		it('rename the id of a command input, which 2.0 calls inputId too', async () => {
 			expect(await fixed(hlmInputIdHealthcheck, '<hlm-command-input id="a" />', 'app/page.html')).toBe(
