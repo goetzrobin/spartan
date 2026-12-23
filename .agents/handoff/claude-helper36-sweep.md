@@ -89,11 +89,18 @@ warning and these notes).
 ## The starting style of a panel that is created
 
 - `tab-49` failed about one time in some hundred runs: a new panel was in the page before its `data-starting-style` was
-  rendered, at opacity 1. The presence now renders the new view one time inside `mount()`, so the attribute is there in
-  the same task, as in Base UI (`useTransitionStatus.ts:31` sets it during render).
+  rendered, at opacity 1. The model now asks for a render of the new view right after the creation
+  (`render-panel`, `render-presence`), so the attribute is there in the same task, as in Base UI
+  (`useTransitionStatus.ts:31` sets it during render).
+- Only a panel that ENTERS is rendered there. One that is open from the start waits for its parent, or its content could
+  not read a sibling that comes later in the template.
+- The render is `untracked`. Without it, an app's effect that opens the panel depends on the state of the primitive.
+- An error in a binding of a new panel now comes out of `select()`, `toggle()` or `openAll()` itself, not of the next
+  change detection. The accordion sends its changed defaults also when the changed value throws.
 - Who had it: zoneless apps, in tabs, accordion and collapsible, for 2 to 11 ms after the click. With zone.js, change
-  detection ran in the same task already.
-- Tabs: the panel registers behind the creation step, so until then it reads the slot of the presence around it.
+  detection ran in the same task already, when the change came from inside the zone.
+- Tabs: the panel registers behind the creation step, so until then its slot, its open state and its tab id come from the
+  presence around it. `data-index` is -1 until then, as in Base UI.
 - Open, for the owner: a helm collapsible that is removed while closed never runs an enter TRANSITION, with zone.js and
   without. `brnClasses` (core, `brn-classes.ts:122-130`) puts `transition: none !important` on every element it styles
   first, until the next frame. The collapsible measures its new panel before that and finds no motion. Red test:
@@ -107,6 +114,12 @@ warning and these notes).
   the time executor, and could end an ENTER wait early: `radio-group-next/src/lib/brn-radio-program.ts`,
   `select-next/src/lib/brn-select-item-indicator-program.ts`, `popover-next/src/lib/brn-popover-animations.ts`,
   `navigation-menu-next/src/lib/brn-navigation-menu-motion.ts`, `toast-next/src/lib/brn-toast-runner.ts`.
+- Not tried either: the radio and select indicators create a view and leave the rendering for later
+  (`radio-group-next/src/lib/brn-radio-indicator-presence.ts:48`,
+  `select-next/src/lib/brn-select-item-indicator-program.ts:67`, `core/src/time/brn-indicator-presence.ts:89`), so they
+  may show the same gap before their starting style.
+- Reviews: `review-33` found four regressions of the first version (the effect, a new tab panel that was inert at first,
+  the render before later siblings, the skipped defaults). All four have a test that was red (`*-rendered-panel.spec.ts`).
 
 ## Gotchas
 
