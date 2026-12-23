@@ -148,6 +148,7 @@ function brnAutocompleteControlOptions(): BrnFormControlOptions<string> {
 			outputs: ['openChange', 'openChangeDetails', 'openChangeComplete'],
 		},
 	],
+	host: { '[attr.id]': 'null' },
 })
 export class BrnAutocomplete implements OnChanges, OnInit {
 	public readonly mode = input<BrnAutocompleteMode, unknown>('list', { transform: brnAutocompleteModeOf });

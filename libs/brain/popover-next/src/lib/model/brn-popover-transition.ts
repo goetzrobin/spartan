@@ -1,4 +1,5 @@
 import { brnAreaPressedAgain, brnAreaReleaseArmed } from './brn-popover-area-release';
+import { brnNestedClosed } from './brn-popover-away';
 import { brnCloseAnswered, brnRequestReleased } from './brn-popover-close-answer';
 import { brnHeldRequest } from './brn-popover-close-exit';
 import { requestClose } from './brn-popover-close-request';
@@ -189,6 +190,9 @@ function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverCon
 		}
 		case 'hover-nested': {
 			return brnHoverNestedWhileOpen(state, event);
+		}
+		case 'nested-closed': {
+			return brnNestedClosed(state, event);
 		}
 		case 'hover-aim': {
 			return brnAimWhileOpen(state, event, context);

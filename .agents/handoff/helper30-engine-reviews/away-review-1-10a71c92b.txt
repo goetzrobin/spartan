@@ -1,0 +1,113 @@
+explicit-state: changes needed
+
+Reviewed: git diff origin/main...HEAD -- libs in [local path replaced: the reviewer's scratch folder], HEAD 10a71c92b, main e67a57d2d.
+
+How things were checked. "Ran" means a plain-node simulation in [local path replaced: the reviewer's scratch folder] (run.mjs, run2.mjs). It uses the real model, the real BrnHoverGlue and the real brn-overlay-branch.ts of both revisions, bundled with esbuild, in jsdom with stubbed rectangles. The runner, the tree and the timers are my own small copy; _unregister was copied by hand. No Angular component was run. "Read" means by reading only.
+Paths are relative to libs/brain/popover-next/src/lib unless they start with libs/.
+
+FINDINGS
+
+1. BLOCKER. The outer popup stays open when the inner overlay goes away together with its trigger. Checklist 1 and 6. Ran. Not on main.
+Where: overlay-tree/brn-overlay-tree.ts:218, overlay-tree/brn-overlay-branch.ts:12 and :31-39, model/brn-popover-away.ts:41, brn-popover-hover.ts:244 (_awaitNestedReturn).
+Cause: who is told of the close is worked out at the moment of leaving, from the DOM ("is a trigger of the inner one still inside the outer popup?"). If the trigger is already detached or unregistered, the outer one is not found and gets no nested-closed. In `away` no timer runs, and the document listener only reacts to a nested overlay, so moving the pointer on the page does nothing either.
+Sequences (both close delays 300; pointer goes from the inner popup to the page; 100 ms later):
+ a. An @if or @for inside the outer popup removes the inner root with its trigger. Angular takes the nodes out of the DOM before the destroy hooks (node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:6012-6035, read).
+    HEAD: outer still open/hovering/away 15 s later, with pointer moves on the page. main: closed at 365 ms.
+ b. Only the trigger of an inner tooltip is removed (tooltips use ownerRemoved 'close', libs/brain/tooltip-next/src/lib/brn-tooltip.ts:143). The trigger leaves the handle's map before trigger-removed is sent. Same result.
+ c. Only the trigger of an inner popover is removed (default 'keep'). The inner one closes by its own timer, and the outer one is never told. Same result.
+ d. Three levels, the middle one removed with its trigger. The outermost stays open.
+By reading, the same holds when 'follow-origin' closes the inner one, when the trigger is moved to another parent, when a shared handle moves the inner popup to a trigger outside, and when the outer content is replaced.
+It ends only when the pointer comes back, or on Escape, an outside press, a focus leave or a close by code.
+Inner disabled, suspended or closed by Escape with the trigger still in place does send the event (ran for all three).
+Hidden state: "which outer popups wait for this one".
+Explicit form: keep the outer overlays in the membership when the inner one enters the tree and tell those on leave. Or, on every leave, send the event to every remaining overlay; brnNestedClosed already ignores it unless the phase is `away` and nestedOpen is false. Also needed: an event when the inner one stops counting without closing (trigger removed or moved).
+
+2. BLOCKER. A tooltip kept open by focus holds a hover card or popover open for as long as the focus stays. Checklist 2. Ran at model level with the tooltip's rule imitated; the tooltip code itself was read. Not on main.
+Where: brn-popover-overlay-nesting.ts:32. parentWaits is `nesting.parent === null && brnPopoverFollowsHover(state)`, and brnPopoverFollowsHover (model/brn-popover-derived.ts) is true for every `hovering` mode, also one opened by focus. A tooltip whose trigger shows focus never sends a pointer leave (libs/brain/tooltip-next/src/lib/brn-tooltip.ts:222, model/brn-tooltip-trigger-model.ts:145-151).
+Sequence: a hover card is open by hover, Tab moves the focus to a button with a tooltip inside it, the tooltip opens by focus, the pointer leaves the card.
+HEAD: the card is still open after 120 s, with a pointer move on the page. main: closed after 300 ms.
+It also breaks the change's own rule, "only an inner overlay that hover opened is waited for" (.agents/handoff/helper30-engine.md, popover-traces.md root-102). Base UI does not wait here, because a tooltip registers no node in its popup tree (tooltip/positioner/TooltipPositioner.mjs has no useRegisterPopupNode; popover and preview card have it).
+Explicit form: a derived function in model/ that decides from the owner's gesture whether hover holds this popup open. Focus must not count.
+
+3. SHOULD FIX, a user will notice it. A hover card with a tooltip inside loses its own close delay. Ran. Not on main.
+Where: model/brn-popover-away.ts:44 (always 0 ms), with parentWaits counting tooltips.
+Defaults: hover card closeDelay 300, tooltip closeDelay 0.
+ a. Pointer on a button with a tooltip inside the card, slips to the page for 100 ms and comes back. main: the card stays open. HEAD: tooltip closed at 1 ms, card closed at 2 ms, gone before the pointer is back.
+ b. Pointer goes from the tooltip popup back to the card across the gap and needs 50 ms. main: the card stays. HEAD: closed in the gap.
+"Closes at once whatever its own close delay" is Base UI's rule for a preview card or popover inside. It is not for a tooltip: that is no descendant in the tree, so the card uses its own delay there. The recorded reason (hover-card-traces.md pc-23) does not cover this.
+Same effect with three levels: outer popover 600, middle one pinned by a press, a tooltip with delay 0 in the middle one. When the tooltip closes, the outer one closes 1 ms later (main: 600 ms), although the pinned popup inside it is open.
+No test has an outer delay longer than the inner one, so nothing shows this.
+Options: do not count tooltips as waited for, or start the outer popup's own close delay when the inner one closed. The second differs from Base UI for a card in a card. This is the owner's choice.
+
+4. SHOULD FIX. A popover opened by code stays pinned after Escape closed the inner one. Ran. Not on main.
+Where: model/brn-popover-away.ts:47 and :28-31, model/brn-popover-hover.ts:164 (ownerLeft), brn-popover-hover.ts:267 (_goneFromNested turns `page` into `popup`).
+Sequence: programPinReleasedBy 'owner-leave' (the default), opened by code from trigger T; an inner hover popover with a long close delay is still open; the pointer leaves T for the page: `away`, returnsTo 'pinned-by-program'. Escape closes the inner one: back to pinned/program. The pointer moves on the page: the leave is reported as "from the popup", which owner-leave ignores.
+HEAD: still open 65 s later. main: closed 300 ms after leaving T.
+The change's text says "until the pointer moves on the page", which is not true here. brn-popover-away.spec.ts only uses 'any-leave' (its `alone` context), so it does not see this. The table has the row 'away/pinned-by-program', but no sequence.
+Explicit form: when the inner one closes for another reason, keep the fact that the owner was left. For example, a state "released, waiting for the pointer to move" instead of the pin.
+
+5. SHOULD FIX or decide. The outer one waits for an inner overlay that refuses to close. Ran. Not on main.
+If the app controls the inner `open` and keeps it true after the hover close request, the inner state stays hovering/leaving, parentWaits stays true, and the outer one is still in `away` after 65 s. main closes it after 300 ms. Base UI also waits for any open child, so this may be accepted, but it is not recorded.
+
+6. NOTE. The inner one stops being held by hover while the outer one already waits. Ran.
+The pointer leaves both, then the inner trigger is pressed by keyboard. The outer one stays open for as long as the inner one does (60 s in the run); main closes it after 300 ms. When the inner one then closes, the outer one is told and closes on the next pointer move, so it is not stuck. But the result depends on order: an inner one pinned before the leave is not waited for, one pinned after it is. Base UI waits in both cases.
+
+7. NOTE. Escape closes the inner one while the pointer is outside the window. Ran.
+HEAD: the outer one stays open until a pointer event arrives. main: closes after its delay. Base UI stays open too. A pen or touch case was not checked.
+
+8. SHOULD FIX, rules in directive code. Checklist 2 and 6. Read.
+brn-popover-overlay-nesting.ts:20-22 (closedBy) and :32 (parentWaits) decide who counts and how a close is named, outside model/ and without a unit test of their own. Both are pure functions of the state (plus "has a parent popover") and belong in model/ with a test per state kind. Findings 2 and 3 come from this line.
+
+9. NOTE. brn-popover-overlay-nesting.ts:43-56 (brnPlaces) has nothing to do with nesting; it only moves lines out of brn-popover.ts. BrnTreePlace and BrnOriginWatch were likewise moved from brn-popover-runner.ts to brn-overlay-registration.ts.
+
+10. NOTE. BrnPopover._context() now reads the state and parts signals of the overlays inside, on every event. An app that calls open() in its own effect() now also depends on those overlays. It already depended on the popover's own state. Read, not run.
+
+WHO IS COUNTED (read, except where noted)
+- Waited for: a hover-opened popover, hover card, root menu or navigation menu, and any tooltip in `hovering` mode, focus-opened ones included (finding 2).
+- Not waited for: submenus (they have nesting.parent), and select, combobox, dialogs or anything pinned by a press, a key or code. A menu does not wait for its submenu, as on main; Base UI does. This is recorded as an open question.
+- Told of the close: every overlay around the inner one, also for submenus and pinned ones; the receiver ignores it unless it is in `away` with nestedOpen false.
+- An overlay that opens while the outer content is being mounted (for example defaultOpen) enters the tree before the outer one, because 'mount-view' runs before 'enter-tree' (model/brn-popover-steps.ts, openingCommands). It is then never counted. Both directions use the same rule, so nothing hangs.
+- Inline navigation menus are now found by their hover area (brn-overlay-branch.ts:3-5). Read only; I found no problem.
+
+SEQUENCES THAT WORK (ran on HEAD and main)
+- Two popups with equal delays: closes at 366 ms instead of 365.
+- Two inner popups, one after the other: the outer one waits for the second.
+- Three levels with delays 0/0/300: they close at 330, 331 and 332 ms.
+- Sibling release while waiting: starts its delay as asked.
+- Where nothing is open inside, brnPointerLeaves gives the same state, timer and delay as main (read, and the table agrees).
+
+TESTS
+- Transition table: I compared both versions with a script on the TypeScript syntax tree. 11,708 existing entries, 0 changed, 0 removed. The minus lines in the git diff are only shifted text. New: 5 columns per existing row and 2 rows (away/following, away/pinned-by-program).
+- The table has a nestedOpen column only for hover-leave. The other ways into `away` (hover-aim too slow or reversed, timer hover-intent) are covered only by sequences in brn-popover-away.spec.ts.
+- Existing assertions changed or removed:
+  1. libs/brain/hover-card-next/src/lib/brn-hover-card-nested.spec.ts, the "known difference … closes both after the close delay of the outer card" test: renamed; inner delay 5000 -> 200; `expect(isOpen('inner')).toBe(true)` before the leave removed; "outer is null after 80 ms" turned into "both open after 80 ms"; the final checks that both are closed are kept, later in the test.
+  2. brn-popover-nested-return.spec.ts, the "known difference … close delay of 0 … closes both" test: replaced by "keeps both open when the pointer crosses the gap"; "both null after crossing" turned into "both open", then both closed after the real leave.
+  Both follow the intended new behaviour. The fixtures of the popover and tooltip files also changed: sideOffset 12, separate inner delays, and [(open)] on the tooltip.
+  Other changed specs only gained `nestedOpen: false` in their context.
+- Can the new tests fail? By reading:
+  * Would fail on main: the hover card test, the popover gap and Escape tests, the tooltip gap test, the tooltip opened by code, most of brn-popover-away.spec.ts.
+  * Pass on main too, so guards only: "closes both on the page when the inner one was opened by a key", brn-popover-scroll-at-open.spec.ts, and the `inline: false` row of brn-navigation-menu-inline-overlay.spec.ts.
+  * That navigation menu spec has a `byHover: false` branch (click) that no row uses. It also never leaves the popup, so it does not test that an inline menu closes.
+  * The explorer (brn-popover-explorer.spec.ts) keeps nestedOpen true except on nested-closed itself. It cannot find finding 1, where nestedOpen turns false without an event.
+- Missing: inner overlay or its trigger removed while the outer waits, inner opened by focus, outer delay longer than inner, owner-leave pin with Escape, a refusing controlled inner.
+
+BREAKING TYPES (read)
+- BrnPopoverState is exported. Its open mode gains phase 'away', so an app with an exhaustive switch over mode.phase gets a type error.
+- BrnPopoverTransition.event (observer) and BrnNestedPopover.send take BrnPopoverEvent, which gains 'nested-closed'. The same applies to exhaustive switches there.
+- BrnOverlayTree is exported and gains waitsWithin(). The new `nesting` on a registration is optional, so own registrations still compile.
+- I found no removed export and no changed signature.
+- BrnPopoverOutsideEvent does not list 'nested-closed'; that is right, only the engine sends it.
+
+CHECKLIST
+1. Stored state outside the model: no new mutable field, container, timer or flag. The DOM is read back to find who waits (brn-overlay-branch.ts:12, brn-overlay-tree.ts:218): finding 1.
+2. Re-derived modes: brn-popover-overlay-nesting.ts:32 (finding 2) and :21 (finding 8).
+3. Untrue events: none found that changes behaviour. `by: 'pointer'` is read from the close reason 'trigger-hover' (:21); model/brn-popover-release.ts also gives that reason to a hover popup its parent released, but by then the chain to the outer one is already gone. Each popover sends the event to itself.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found for the new kind and event, every pair has an entry. No `default:`, no optional field on a state type.
+6. Coordination outside a model: brn-popover-overlay-nesting.ts:32 and brn-overlay-tree.ts:218-227: findings 1 and 8.
+7. Ratchet: none found. No file under tools/ changed; `pnpm ratchet --only explicitState --report` ended with "ok, no count is above its baseline". No new eslint-disable, no allowlist change.
+
+NOT CHECKED
+- No vitest, Playwright, tsc, eslint or build, as asked. Findings 1 to 5 are not confirmed in a real browser with real components; a spec for 1a, 1b, 2 and 3a should come first.
+- Exit animations (a removal animation that keeps the trigger in the DOM may hide finding 1), touch and pen, shadow DOM, zoneless versus zone, SSR.
+- Menus, menubar, select, combobox and dialogs were read only where they touch this change, not run. The docs outside libs were only skimmed.
