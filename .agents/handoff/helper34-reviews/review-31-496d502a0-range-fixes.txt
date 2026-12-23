@@ -1,0 +1,92 @@
+explicit-state: pass
+
+## Summary
+The commit does what it says for range objects that have both keys, and it orders typed ends correctly. I found no regression for one date, several dates, date objects of other libraries or time zones, and no loop. The corrected texts are true apart from one sentence in `range-auto-close`. The gaps are in the tests: one new test cannot fail for the reason in its title, and three of the four changed parse functions have no test. I would merge after findings 1 and 2. All findings come from reading source; I ran nothing.
+
+## Findings
+
+### 1. MEDIUM · 95% · verified · new · the test "keeps the range of an owner that refuses the change" passes without the refusal
+- **Where:** `libs/brain/date-picker-next/src/lib/brn-date-picker-range.spec.ts:189`
+- **Case:** the picker has `[value]="stay"`, and `stay` never changes. A control owned by its input keeps the input value whether or not the change is canceled (`brnOwnerAsked`, `brn-form-control-owner-answer.ts`).
+  - The hidden inputs therefore stay `2024-06-10, 2024-06-13` if `cancel()` does nothing.
+  - They also stay the same if the press on 20 June never reaches the picker. Nothing asserts that `kept` ran or that `changed` stayed silent.
+- **Fix:** use `[defaultValue]="stay"`, so an uncanceled press would change the value. Make `kept` a `vi.fn` that cancels. Then assert `expect(kept).toHaveBeenCalledOnce()` and `expect(changed).not.toHaveBeenCalled()`.
+
+### 2. MEDIUM · 95% · verified · new · three of the four changed parse functions have no test
+- **Where:** `parse` at `brn-date-picker.ts:37`; `parse` and `parseInput` at `brn-calendar-control.ts:22-23`
+- **Case:** the two new picker rows with `undefined` ends use `[value]`, which covers only the picker's `parseInput`. The unit test calls `brnCalendarValueFrom` directly.
+  - No spec gives `undefined` ends to a form control or `[defaultValue]`.
+  - No spec gives them to a calendar on its own.
+  - Reverting those three lines breaks no test, although the form control is half of what (a) promises.
+- **Fix:** add two cases.
+  - In `brn-date-picker-range-form.spec.ts`, call `stay.setValue(...)` with `undefined` ends and expect the placeholder and `['', '']`.
+  - In `brn-calendar-empty-range.spec.ts`, do the same with a calendar on its own, once through the form control and once through `[value]`.
+
+### 3. LOW · 90% · verified · older behaviour, new misleading test title · a range without the `end` key is still not read as a range
+- **Where:** `isRange`, used by `brnCalendarValueFrom` in `brn-calendar-selection.ts`; test title at `brn-date-picker-range.spec.ts:119`
+- **Case:** `[value]="{ start: june10 }"`. `isRange` needs both keys, so the object is returned as it is.
+  - The picker shows the placeholder and submits `['', '']`, so the start is lost.
+  - `brnCalendarValueFilled` returns true for it, so the control counts as filled while it looks empty.
+  - The compiler does not object, because the `value` input takes `unknown`.
+- The row "only a start and no end key set" suggests this case is covered. Its object is `{ start, end: undefined }`, so the key is set.
+- **Fix:** in `brnCalendarValueFrom`, also accept an object with only one of the two keys and fill in the other with `null`, then test it. If that is not wanted, rename the row to "a start and an undefined end".
+
+### 4. LOW · 90% · verified · new text · `range-auto-close` is wrong for a range of one day
+- **Where:** `libs/cli/src/generators/healthcheck/migrations/date-picker-1x.json`, row `range-auto-close`, and the same text in `migrating-to-2.data.ts`
+- **Text:** when the picker already has a complete range, "a press before its start … changes the start and stays open".
+- **Case:** the picker holds 15–15 and the user presses 10. The result is 10–15 and the popup closes. `brnDatePickerCompletes` returns true whenever the old range was one day, and `brn-date-picker-selection.spec.ts` pins exactly this case.
+- **Smaller exception:** with `maxSelected` or `excludeDisabled`, a press that would make a range that is not allowed starts a new range and stays open.
+- **Fix:** write "a complete range of more than one day", and add "On a range of one day, a press on another day closes."
+
+## Answers to the questions
+
+**`brnCalendarValueFrom`**
+- One date, a list, `null` and a range with both ends set keep their identity.
+- Native dates, Luxon `DateTime` and the Jalali dates have no `start` and `end` keys, so they pass through.
+- A range with more keys is unchanged while both ends are set. If an end is `undefined`, the copy has only `start` and `end`. The app's own object and the raw form value are not touched.
+
+**Repeated events or a loop:** none found.
+- The function runs in the input transform and in `writeValue`, not on each read of the value.
+- The transform runs again only when the binding gives a new raw value.
+- Neither path emits `valueChange` or reports back to the form.
+- Equality compares the ends, not the object.
+
+**Ordering by time**
+- **Time zone:** both typed dates are converted to the picker's zone before the comparison. The adapters in the repository compare instants, so the order of different days is as before.
+- **Default parse:** two equal dates keep their order. The result changes only when the two times differ.
+- **min, max, `minSelected`, `maxSelected`:** they compare by day, so nothing changes.
+
+**Changed sentences**
+- **`range-first-press`:** true. With `required`, a second press on the only day keeps the range and closes with `closeOnSelect`. A press on the first or last day leaves only that day. `(openChange)` gives false at a close. Typed and cleared ranges come through `(valueChange)`.
+- **"Start a required form control with null":** true in all four places. `Validators.required` takes the object as filled.
+- **README, "Only a range with an end and no start …":** true.
+- **`range-auto-close`:** true except for finding 4.
+- All five rows have the same text in the JSON and in the docs data.
+
+**The `transformDates` example**
+- At a clear, `$event` is `null`, so `stay` becomes `null` and the picker empties. The earlier crash is gone.
+- I expect it to compile under `strictTemplates`. The value type cannot be inferred from the inputs, and Angular's type constructor then falls back to `any`. `stay` must allow `null`.
+
+**Tests**
+- The two rows with `undefined` ends, the time-order test, the `required` close test, the two "stays open" rows and the native form test can each fail for the right reason.
+- The "limit:" test passes without this commit too. It records Angular's behaviour, as its title says.
+- No existing assertion is weakened. One `it.each` title lost "as it is given", which was not true for a lone end.
+
+## Checklist
+1. **Stored state outside the model:** none found. `brnCalendarValueFrom` is pure.
+2. **Re-derived modes:** none found.
+3. **Untrue events:** none found.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. There is no new state kind, event or optional state field.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** none found. The commit touches no baseline, allowlist or lint setting.
+
+## Not checked
+- I ran no test, build, type check, lint, format check, ratchet or browser. The claims that a test would or would not fail come from reading the code.
+- I did not compile the migration example. I read the Angular compiler source for the type of `$event`.
+- I did not compare the 1.x statements in the rows with the 1.x source again.
+- I did not test a date adapter written by an app whose `compare` ignores the time.
+- The worktree is one merge ahead of the commit. That merge changes only the calendar's year settings in these libraries, so it does not affect the findings.
+
+## Merge
+Yes, after findings 1 and 2, which are test changes only. Findings 3 and 4 are small and could go in the same round.

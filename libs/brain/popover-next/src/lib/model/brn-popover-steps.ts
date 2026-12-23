@@ -92,7 +92,7 @@ function focusScope(context: BrnPopoverContext): BrnFocusScope {
 export function brnModality(context: BrnPopoverContext, placedBy: BrnPopoverPlacedBy): BrnPopoverModality {
 	return {
 		focus: focusScope(context),
-		blocksPage: context.modal === true,
+		modal: context.modal,
 		scrollLock: brnScrollLock(context, placedBy),
 	};
 }
@@ -167,7 +167,7 @@ export function pinCommands(
 	source: BrnInputSource | null,
 ): BrnPopoverCommand[] {
 	const commands: BrnPopoverCommand[] = brnLockCommands(modality.scrollLock, source);
-	if (modality.blocksPage) commands.push({ type: 'show-backdrop', cutout: ownerTrigger(owner) });
+	if (modality.modal === true) commands.push({ type: 'show-backdrop', cutout: ownerTrigger(owner) });
 	if (modality.focus === 'trapped') commands.push({ type: 'make-outside-inert' });
 	return commands;
 }
@@ -175,7 +175,7 @@ export function pinCommands(
 export function unpinCommands(modality: BrnPopoverModality): BrnPopoverCommand[] {
 	const commands: BrnPopoverCommand[] = [];
 	if (modality.scrollLock !== 'none') commands.push({ type: 'unlock-scroll' });
-	if (modality.blocksPage) commands.push({ type: 'hide-backdrop' });
+	if (modality.modal === true) commands.push({ type: 'hide-backdrop' });
 	if (modality.focus === 'trapped') commands.push({ type: 'restore-outside' });
 	return commands;
 }

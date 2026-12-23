@@ -1,0 +1,70 @@
+import { signal } from '@angular/core';
+import { render, screen } from '@testing-library/angular';
+import { userEvent } from 'vitest/browser';
+import { at, datePickerImports } from './brn-date-picker-host.test';
+
+const trigger = (): HTMLElement => screen.getByTestId('trigger');
+
+async function picker(id: string, field: boolean, timeZone: string | undefined) {
+	const root = signal(id);
+	const changed = vi.fn();
+	const view = await render(
+		`<div brnDatePicker [id]="root()" [timeZone]="timeZone" [defaultValue]="day" (openChange)="changed($event)">
+			${field ? '<input brnDatePickerInput data-testid="field" aria-label="Date" />' : ''}
+			<button brnDatePickerTrigger data-testid="trigger">Open</button>
+			<brn-test-date-popup />
+		</div>`,
+		{ imports: datePickerImports, componentProperties: { root, changed, timeZone, day: at(2024, 6, 15) } },
+	);
+	await view.fixture.whenStable();
+	return { root, changed, fixture: view.fixture };
+}
+
+const cases = [
+	{ name: 'a trigger alone', field: false, from: 'day', to: 'night', ids: ['night'] },
+	{ name: 'a field and a trigger', field: true, from: 'day', to: 'night', ids: ['night', 'night-trigger'] },
+	{
+		name: 'a field that takes the id the trigger had',
+		field: true,
+		from: 'day',
+		to: 'day-trigger',
+		ids: ['day-trigger', 'day-trigger-trigger'],
+	},
+	{
+		name: 'a trigger that takes the id the field had',
+		field: true,
+		from: 'day-trigger',
+		to: 'day',
+		ids: ['day', 'day-trigger'],
+	},
+];
+const shownIds = (field: boolean): string[] => [...(field ? [screen.getByTestId('field').id] : []), trigger().id];
+
+describe.each([undefined, 'Asia/Tokyo'])('a date picker whose root id changes (time zone %s)', (timeZone) => {
+	it.each(cases)('while open, keeps the popup at its trigger: $name', async ({ field, from, to, ids }) => {
+		const { root, changed, fixture } = await picker(from, field, timeZone);
+		await userEvent.click(trigger());
+		await screen.findByTestId('popup');
+		root.set(to);
+		await fixture.whenStable();
+		expect(shownIds(field)).toEqual(ids);
+		expect(screen.getByTestId('popup')).toBeInTheDocument();
+		expect(trigger()).toHaveAttribute('aria-expanded', 'true');
+		expect(changed).toHaveBeenCalledExactlyOnceWith(true);
+		await userEvent.keyboard('{Escape}');
+		await vi.waitFor(() => expect(screen.queryByTestId('popup')).toBeNull());
+		await vi.waitFor(() => expect(trigger()).toHaveFocus());
+	});
+
+	it.each(cases)('while closed, opens and closes with its trigger: $name', async ({ field, from, to, ids }) => {
+		const { root, fixture } = await picker(from, field, timeZone);
+		root.set(to);
+		await fixture.whenStable();
+		expect(shownIds(field)).toEqual(ids);
+		await userEvent.click(trigger());
+		await screen.findByTestId('popup');
+		expect(trigger()).toHaveAttribute('aria-expanded', 'true');
+		await userEvent.click(trigger());
+		await vi.waitFor(() => expect(screen.queryByTestId('popup')).toBeNull());
+	});
+});

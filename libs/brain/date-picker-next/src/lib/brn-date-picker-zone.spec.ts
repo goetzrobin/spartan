@@ -62,6 +62,11 @@ const submitted = (): FormDataEntryValue | null => {
 	return form === null ? null : new FormData(form).get('day');
 };
 
+const allSubmitted = (): readonly FormDataEntryValue[] => {
+	const form = document.querySelector('form');
+	return form === null ? [] : new FormData(form).getAll('day');
+};
+
 async function opened(): Promise<void> {
 	await userEvent.click(screen.getByTestId('trigger'));
 	await screen.findByTestId('popup');
@@ -86,6 +91,28 @@ describe('a date picker in another time zone', () => {
 		await opened();
 		expect(screen.getByRole('button', { name: '2025-06-18' })).toHaveAttribute('data-selected');
 		expect(document.querySelectorAll('button[data-selected]')).toHaveLength(1);
+	});
+
+	it.each([EAST, WEST])('shows and submits each of several days, picked or typed (%s)', async (zone) => {
+		await picker(zone, '', 'mode="multiple"');
+		await opened();
+		for (const day of ['2025-06-18', '2025-06-20']) await userEvent.click(screen.getByRole('button', { name: day }));
+		await vi.waitFor(() => expect(allSubmitted()).toEqual(['2025-06-18', '2025-06-20']));
+		expect(field()).toHaveValue('18/06/2025, 20/06/2025');
+		await userEvent.fill(field(), '19/06/2025, 21/06/2025');
+		field().blur();
+		await vi.waitFor(() => expect(allSubmitted()).toEqual(['2025-06-19', '2025-06-21']));
+	});
+
+	it.each([EAST, WEST])('shows and submits both ends of a range, picked or typed (%s)', async (zone) => {
+		await picker(zone, '', 'mode="range"');
+		await opened();
+		for (const day of ['2025-06-18', '2025-06-20']) await userEvent.click(screen.getByRole('button', { name: day }));
+		await vi.waitFor(() => expect(allSubmitted()).toEqual(['2025-06-18', '2025-06-20']));
+		expect(field()).toHaveValue('18/06/2025 - 20/06/2025');
+		await userEvent.fill(field(), '19/06/2025 - 21/06/2025');
+		field().blur();
+		await vi.waitFor(() => expect(allSubmitted()).toEqual(['2025-06-19', '2025-06-21']));
 	});
 
 	it('keeps the focused day of an open calendar when the time zone changes', async () => {

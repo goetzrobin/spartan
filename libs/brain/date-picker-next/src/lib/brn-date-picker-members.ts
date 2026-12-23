@@ -5,7 +5,11 @@ import { BrnDatePickerStore } from './brn-date-picker-store';
 function brnDatePickerMembersConfig(): BrnFormControlMembersConfig {
 	const injector = inject(Injector);
 	return {
-		formValue: () => untracked(injector.get(BrnDatePickerStore).submission),
+		formValue: () => {
+			const { selection, submission } = injector.get<BrnDatePickerStore<unknown>>(BrnDatePickerStore).values;
+			const submitted = untracked(submission);
+			return untracked(selection).mode === 'single' ? (submitted[0] ?? '') : submitted;
+		},
 		focusTarget: () => injector.get(BrnDatePickerStore).focusTarget(),
 	};
 }

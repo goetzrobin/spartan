@@ -1,13 +1,7 @@
 import type { BrnPressPolicies } from '@spartan-ng/brain/core';
 import { brnOpenPressPolicy, brnRegisteredPressPolicy } from './brn-overlay-press-policy';
 import { brnDefaultContext } from './brn-popover-context';
-import {
-	type BrnNamedOutsidePress,
-	type BrnOutsidePressScene,
-	type BrnOutsidePressSetting,
-	brnConfiguredModal,
-} from './brn-popover-outside-press';
-import { brnModality } from './brn-popover-steps';
+import type { BrnNamedOutsidePress, BrnOutsidePressScene, BrnOutsidePressSetting } from './brn-popover-outside-press';
 import { initialBrnPopoverState, nextBrnPopoverState } from './brn-popover-transition';
 
 const split: BrnPressPolicies = { mouse: 'sloppy', touch: 'intentional' };
@@ -28,14 +22,7 @@ describe('the outside press policy of an overlay', () => {
 	});
 });
 
-describe('the modal setting a policy is asked with', () => {
-	it.each([true, false])('is the setting the overlay opened with, with a close part: %s', (closePart) => {
-		for (const modal of [true, false, 'trap-focus'] as const) {
-			const modality = brnModality({ ...brnDefaultContext(false), modal, closePart }, 'engine');
-			expect(brnConfiguredModal(modality)).toBe(modal);
-		}
-	});
-
+describe('the modal setting that an open overlay records', () => {
 	it.each([true, false, 'trap-focus'] as const)('stays %s while the overlay is open, whatever changes', (modal) => {
 		for (const closePart of [true, false]) {
 			for (const later of [true, false, 'trap-focus'] as const) {
@@ -52,7 +39,7 @@ describe('the modal setting a policy is asked with', () => {
 					{ type: 'behavior-placement-changed', owned: false },
 				] as const) {
 					state = nextBrnPopoverState(state, event, changed).state;
-					expect(state.kind === 'open' && brnConfiguredModal(state.modality)).toBe(modal);
+					expect(state.kind === 'open' && state.modality.modal).toBe(modal);
 				}
 				expect(state.kind).toBe('open');
 			}

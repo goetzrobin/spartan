@@ -1150,6 +1150,34 @@
 			"args": []
 		},
 		{
+			"id": "date-picker-next--multiple",
+			"route": "/test/date-picker-next/multiple",
+			"source": "apps/ui-stories/stories/date-picker-next.stories.ts",
+			"story": "Multiple",
+			"args": []
+		},
+		{
+			"id": "date-picker-next--multiple-input",
+			"route": "/test/date-picker-next/multiple-input",
+			"source": "apps/ui-stories/stories/date-picker-next.stories.ts",
+			"story": "MultipleInput",
+			"args": []
+		},
+		{
+			"id": "date-picker-next--range",
+			"route": "/test/date-picker-next/range",
+			"source": "apps/ui-stories/stories/date-picker-next.stories.ts",
+			"story": "Range",
+			"args": []
+		},
+		{
+			"id": "date-picker-next--range-input",
+			"route": "/test/date-picker-next/range-input",
+			"source": "apps/ui-stories/stories/date-picker-next.stories.ts",
+			"story": "RangeInput",
+			"args": []
+		},
+		{
 			"id": "date-range-picker--default",
 			"route": "/test/date-range-picker/default",
 			"source": "apps/ui-stories/stories/date-range-picker.stories.ts",
