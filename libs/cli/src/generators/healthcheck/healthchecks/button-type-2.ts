@@ -246,9 +246,10 @@ export const buttonType2Healthcheck: Healthcheck = {
 		for (const [index, { file, line, button, hasClick, reason }] of all.entries()) {
 			const limit = index === all.length - 1 ? `\n${BUTTON_TYPE_LIMIT}` : '';
 			if (reason === null) {
-				const click = hasClick ? ' It has a (click) too, so check that it should submit.' : '';
+				const click = hasClick ? ' with a (click)' : '';
+				const orButton = hasClick ? ' (or `type="button"` when its (click) is all it should do)' : '';
 				failure(
-					`${file}:${line}: <button ${button}> has no type in a form. It submitted the form in 1.x, and 2.0 gives it type="button".${click} Fix: add \`type="submit"\`, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.${limit}`,
+					`${file}:${line}: <button ${button}>${click} has no type in a form. It submitted the form in 1.x, and 2.0 gives it type="button". Fix: add \`type="submit"\`${orButton}, or accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.${limit}`,
 					HealthcheckSeverity.Error,
 					true,
 				);
