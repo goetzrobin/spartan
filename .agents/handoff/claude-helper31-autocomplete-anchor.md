@@ -4,12 +4,12 @@ Read this first, then `helper31-autocomplete.md`, `helper31-form-control.md` and
 
 ## Branches
 
-| Branch                                | Sha                                      | State                                                                                    |
-| ------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `claude/helper31-empty-value`         | `bc0fb5032`                              | Done, pull request 265 (`claude/empty-value`). Last fully gated sha: the same, 29 checks |
-| `claude/helper31-autocomplete-ring`   | `da6a7b190`                              | Done, pull request 259. Last fully gated sha: the same, with Playwright                  |
-| `claude/helper31-autocomplete-anchor` | code at `ae9410e73`, then only this file | NOT done: 3 existing tests are red. Never fully green                                    |
-| `claude/helper31-autocomplete-press`  | `6436d0b47`                              | Work in progress on top of `ae9410e73`. Its new specs never ran                          |
+| Branch                                | Sha           | State                                                                                            |
+| ------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------ |
+| `claude/helper31-empty-value`         | `bc0fb5032`   | Done, pull request 265 (`claude/empty-value`). Last fully gated sha: the same, 29 checks         |
+| `claude/helper31-autocomplete-ring`   | `da6a7b190`   | Done, pull request 259. Last fully gated sha: the same, with Playwright                          |
+| `claude/helper31-autocomplete-anchor` | see `git log` | The red tests are fixed, main 482e2bdd0 merged. The full gate with Playwright has not passed yet |
+| `claude/helper31-autocomplete-press`  | `6436d0b47`   | Work in progress on top of `ae9410e73`. Its new specs never ran                                  |
 
 `claude/helper31-slider` has no work that is not on main. All other `claude/helper31-*` branches are merged.
 
@@ -21,16 +21,10 @@ inside the group keeps the popup open; `HlmAutocompleteClear` has its own look a
 `helm-input`, `sym-anchor`, `css-autocomplete-width`, `arrows-past-the-ends`. The reasons are in `helper31-autocomplete.md`,
 "Where the popup stands".
 
-**Red, and the first thing to do.** `libs/brain/autocomplete-next/src/lib/brn-autocomplete-root-id.spec.ts` (from pull request 248) expects the popup at the trigger. Three tests fail at `expectAnchoredTo` (line 98) with "expected 'input' to be 'trigger'":
-
-- "stays open at its trigger when the id changes meanwhile" (line 146);
-- "with the trigger before an input that arrives 'with the trigger' > opens at the trigger and closes with a second click on it"
-  and the same for 'later' (line 197).
-
-In these layouts the input stands beside the trigger, so by the new rule the input is the anchor, as in Base UI. The tests were
-written for the `id`: that the popup opens and that the second click closes it. My proposal: expect `input` there, and keep every
-other assertion. It changes three existing assertions, so the lead decides. Check first that the popup still knows the pressed
-trigger as its owner (the second click closes it), because that is what these tests are for.
+**Existing assertions changed: 3 results of 2 calls** in `brn-autocomplete-root-id.spec.ts` (from pull request 248; one of the
+two tests runs for two hosts). `expectAnchoredTo('trigger')` is `expectAnchoredTo('input')` now, because the input stands
+beside the trigger there, and the titles say so. All other assertions stay: the popup does not move when the `id` changes, and
+a second click on the trigger closes it. Name it in the pull request. After it, all 3,717 autocomplete tests pass.
 
 **Checks on `ae9410e73`**, one run that was stopped: green are format, commitlint, fence, ratchet tests, eslint-rules, parity all
 and map, helm baseline, migration docs, ratchet, story pages, typecheck, lint, tools, build brain, cli, helm (autocomplete,
@@ -39,8 +33,7 @@ combobox, select) and the two combobox anchor specs. Red: brain autocomplete, 3 
 the place of the popup changed in the stories, so look at the screenshots.
 
 **Reviews.** At `3f837439a` "changes needed", all fixed. At `ba26e5e81` "changes needed", both fixed by `635f1a725`. Both are
-unedited in `helper31-autocomplete-reviews.md`. On `635f1a725` "pass", below; its note is open: say in the row `helm-input` that
-Tab stopped at the clear button in 1.x and does not in 2.0.
+unedited in `helper31-autocomplete-reviews.md`. On `635f1a725` "pass", below; its note is done, the row `helm-input` says it.
 
 ```text
 explicit-state: pass
@@ -134,13 +127,11 @@ By reading only; nothing was run.
 
 ## Open decisions
 
-1. The three assertions of `brn-autocomplete-root-id.spec.ts` above (lead).
-2. Does the clear button of the date picker need `tabindex="-1"`, as in Base UI (helper34 asks the lead).
+1. Does the clear button of the date picker need `tabindex="-1"`, as in Base UI (helper34 asks the lead).
 
 ## Next three steps
 
-1. Anchor branch: decide and change the three assertions, add the sentence about Tab to the row `helm-input` and run
-   `pnpm migration-docs`, merge main, full gate with Playwright, look at the screenshots, send the sha.
+1. Anchor branch: full gate with Playwright, look at the screenshots, send the sha.
 2. Press branch: merge the anchor branch, run the new spec and the table, then a fresh review and the full gate.
 3. Autocomplete list, once `claude/helper33-traces` is on main: an `id` on the list, which 1.x took and ours overwrites
    (`brn-autocomplete-popup.ts:77`; combobox does it with `BrnComboboxPartsRegistry.lists`); scroll to the highlighted item after
