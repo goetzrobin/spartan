@@ -10209,6 +10209,31 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "string | undefined",
           },
           {
+            "name": "mode",
+            "required": false,
+            "type": "BrnDatePickerMode",
+          },
+          {
+            "name": "minSelected",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "maxSelected",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "displaySeparator",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "editSeparator",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
             "name": "closeOnSelect",
             "required": false,
             "type": "boolean | undefined",
@@ -10487,6 +10512,31 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "inputs": [
           {
             "name": "timeZone",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "mode",
+            "required": false,
+            "type": "BrnDatePickerMode",
+          },
+          {
+            "name": "minSelected",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "maxSelected",
+            "required": false,
+            "type": "number | undefined",
+          },
+          {
+            "name": "displaySeparator",
+            "required": false,
+            "type": "string | undefined",
+          },
+          {
+            "name": "editSeparator",
             "required": false,
             "type": "string | undefined",
           },
