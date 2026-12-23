@@ -2632,7 +2632,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'hlm-date-picker renders the popup and the calendar itself',
 				to: 'the template writes them: <hlm-popover-content *hlmPopoverPortal> with <hlm-calendar hlmDatePickerCalendar /> inside hlm-date-picker',
 				by: 'agent',
-				note: 'As shadcn, so every input of the calendar is available. The calendar gets the date, min, max, dateDisabled and the disabled and read-only state from the picker. Write min, max, dateDisabled, minSelected, maxSelected and excludeDisabled on the picker, where 1.x had minDate, maxDate, minSelection and maxSelection: on the calendar in its popup each one is an error in dev mode, and is ignored in production.',
+				note: 'As shadcn, so every input of the calendar is available. The calendar gets the date, min, max, dateDisabled and the disabled and read-only state from the picker. Write min, max, startMonth, endMonth, dateDisabled, dateHidden, minSelected, maxSelected and excludeDisabled on the picker, where 1.x had minDate, maxDate, minSelection and maxSelection: on the calendar in its popup each one is an error in dev mode, and is ignored in production.',
 				step: 'Add the popup and the calendar to each hlm-date-picker. Give the popup class="w-auto p-0": its default is a fixed width with padding. Content that had hlmDatePickerHeader or hlmDatePickerFooter goes above or below the calendar in the popup.',
 			},
 			{
@@ -2679,6 +2679,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'the popup is 4px from it, as every 2.x popover of helm',
 				by: 'notice',
 				note: 'Set sideOffset="5" on hlm-date-picker, or sideOffset in provideHlmPopoverConfig, for the old distance.',
+			},
+			{
+				id: 'tab-selects-the-date',
+				kind: 'behaviour',
+				lib: 'helm',
+				from: 'Tab into a filled date field puts the caret at the end, so typing adds to the date (20/06/2024 and 1 give 20/06/20241)',
+				to: 'Tab into a filled date field selects the date, so typing replaces it, as in any text field',
+				by: 'notice',
+				note: 'A click still puts the caret where the user clicked.',
 			},
 			{
 				id: 'clear-focuses-field',
