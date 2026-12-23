@@ -2626,7 +2626,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'hlm-date-picker renders the popup and the calendar itself',
 				to: 'the template writes them: <hlm-popover-content *hlmPopoverPortal> with <hlm-calendar hlmDatePickerCalendar /> inside hlm-date-picker',
 				by: 'agent',
-				note: 'As shadcn, so every input of the calendar is available. The calendar gets the date, min, max, dateDisabled and the disabled and read-only state from the picker.',
+				note: 'As shadcn, so every input of the calendar is available. The calendar gets the date, min, max, dateDisabled and the disabled and read-only state from the picker. Write min, max, dateDisabled, minSelected, maxSelected and excludeDisabled on the picker, where 1.x had minDate, maxDate, minSelection and maxSelection: on the calendar in its popup each one is an error in dev mode, and is ignored in production.',
 				step: 'Add the popup and the calendar to each hlm-date-picker. Give the popup class="w-auto p-0": its default is a fixed width with padding. Content that had hlmDatePickerHeader or hlmDatePickerFooter goes above or below the calendar in the popup.',
 			},
 			{

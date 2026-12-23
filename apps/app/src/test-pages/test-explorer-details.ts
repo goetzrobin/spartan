@@ -151,6 +151,14 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'autocomplete-next/invalid': {
+		description: 'A required autocomplete in a group: its box turns red once the field was left empty.',
+		notes: {
+			try: 'Tab into the input and out again, then pick a character.',
+			expect: 'The box turns red when the input is left empty, with one red border, and loses it after the pick.',
+		},
+		args: [],
+	},
 	'avatar-next/broken-image': {
 		description: 'An avatar whose picture cannot be loaded.',
 		notes: {

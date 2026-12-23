@@ -1,11 +1,10 @@
 import {
-	brnCalendarCompareDays,
 	type BrnCalendarLimits,
 	type BrnCalendarMode,
 	brnCalendarRangeOf,
 	brnCalendarSameDay,
 	type BrnCalendarSelection,
-	brnCalendarShiftDays,
+	brnCalendarSpanAllowed,
 	brnCalendarUnavailable,
 	type BrnCalendarValue,
 } from '@spartan-ng/brain/calendar-next';
@@ -176,13 +175,7 @@ export function brnDatePickerAllowed<D>(limits: BrnCalendarLimits<D>, selection:
 		case 'range': {
 			const { start, end } = brnCalendarRangeOf(selection.value);
 			if (start === null || end === null) return true;
-			const { dates } = limits;
-			const long = selection.max === null ? null : brnCalendarShiftDays(dates, start, selection.max);
-			const short = brnCalendarShiftDays(dates, start, selection.min);
-			return (
-				brnCalendarCompareDays(dates, end, short) >= 0 &&
-				(long === null || brnCalendarCompareDays(dates, end, long) <= 0)
-			);
+			return brnCalendarSpanAllowed(limits, selection, start, end);
 		}
 	}
 }

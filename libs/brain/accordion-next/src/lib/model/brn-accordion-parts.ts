@@ -132,6 +132,7 @@ export function brnAccordionPanelEventOf<R extends BrnAccordionRefs>(
 		case 'change-cancelled':
 		case 'change-announced':
 		case 'animation-suppressed':
+		case 'mount-due':
 		case 'panel-measured':
 		case 'panel-missing':
 		case 'wait-ended':

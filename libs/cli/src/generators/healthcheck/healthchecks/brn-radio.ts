@@ -1,6 +1,7 @@
 import { visitNotIgnoredFiles } from '@nx/devkit';
 import { migrateRadioGenerator } from '../../migrate-radio/generator';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
+import { elementsStyledBy } from '../utils/helm-attribute-elements';
 
 export const brainRadioHealthcheck: Healthcheck = {
 	name: 'Brain Radio',
@@ -19,9 +20,9 @@ export const brainRadioHealthcheck: Healthcheck = {
 				return;
 			}
 
-			if (contents.includes('<brn-radio')) {
+			if (elementsStyledBy(contents, 'brn-radio', 'hlm').length > 0) {
 				failure(
-					`${file}: the <brn-radio> component is deprecated. It was replaced by <hlm-radio>. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
+					`${file}: <brn-radio hlm> is deprecated. It was replaced by <hlm-radio>. Fix: accept the fix that \`nx g @spartan-ng/cli:healthcheck\` offers.`,
 					HealthcheckSeverity.Error,
 					true,
 				);

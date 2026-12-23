@@ -98,7 +98,7 @@ export class BrnDatePickerValues<D> {
 				required: this.control.required(),
 				min: this.options.minSelected() ?? 0,
 				max: this.options.maxSelected() ?? null,
-				excludeDisabled: false,
+				excludeDisabled: this.options.excludeDisabled(),
 				resetOnSelect: false,
 			},
 			value,

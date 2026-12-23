@@ -1,0 +1,65 @@
+explicit-state: changes needed
+
+Scope: `git diff 3e198e14d 75d312d2a`. Line numbers are those of `75d312d2a`.
+
+The production code is a pure rename. One spec was renamed wrongly and must fail.
+
+## Findings
+
+1. **`libs/brain/collapsible-next/src/lib/model/brn-collapsible-transition-table.spec.ts:1844`: the coverage tests look for the shared type in a file that does not declare it. Severity: blocker (item 5: the check that the table covers every view value no longer runs).**
+   - `creations = literals(source, 'BrnViewCreation')` searches the text of `brn-collapsible-model.ts` (read at line 1838) for a line starting `export type BrnViewCreation =`. That line is now in `libs/brain/core/pure/src/view-creation.ts`; the model file only imports the type.
+   - `literals` (line 1798) therefore throws `BrnViewCreation is not declared in brn-collapsible-model.ts`. I ran the same lookup outside the repo on both versions: the old name gives `['due', 'no', 'yes']`, the new name finds nothing.
+   - By reading, three tests fail:
+     - `reads the declared kinds and event types` throws.
+     - `has a row for every state kind...` compares `creations`, still `[]`, at line 1865.
+     - `has a column for every event type...` compares `eventTypes`, still `[]`, because the throw comes before it is assigned.
+   - The failure starts at `b6b0fc354`, so that commit is red on its own.
+   - Fix: read `core/pure/src/view-creation.ts` as a second source for this one alias, in `b6b0fc354`. Do not drop the assertion. The error text of `literals` also names the model file, so it needs the right file name.
+
+2. **The three parity sentences are true only when the component is uncontrolled. Severity: should fix.**
+   - Places: `libs/brain/collapsible-next/parity/collapsible-next-traces.md:22`, `libs/brain/accordion-next/parity/accordion-next-traces.md:136-137`, `libs/brain/tabs-next/parity/tabs-next-traces.md:440`.
+   - "Emitted before" is right. "In the same change" is not right for a controlled collapsible or accordion. Their models emit and stop (`brn-collapsible-requests.ts`, `brnCollapsibleChangeAnnounced`; `brn-accordion-changes.ts`, `brnAccordionValueAnnounced`). The panel is queued later, when the app sends the new input back. I did not trace the controlled path of tabs.
+   - "Change" is also vaguer than the old "click", and the tests that prove the sentence each use a click on an uncontrolled component.
+   - Proposed: "When uncontrolled, `valueChange` is emitted before the panel is created, in the same call. When controlled, the panel is created once the new value comes back."
+
+3. **`libs/brain/core/pure/src/view-creation.ts:1`: `'created'` is not literally true after a failed creation. Severity: note.**
+   - The models write `'created'` before the create command runs (`brn-collapsible-moves.ts:68`, `brn-accordion-entries.ts:245`, `brn-tabs-rendering.ts:83`). If the content throws, the state says `'created'` and no view exists.
+   - `'yes'` had the same meaning, so behaviour is not worse, but the new word claims more. The behaviour itself is documented in the parity files.
+   - Either say at the type that `'created'` means "creation was carried out, also when it threw", or use a member such as `'attempted'`. A true outcome would need a result event from the runner, which is a behaviour change and outside this diff.
+
+4. **Old words remain in test row and column names. Severity: note.**
+   - Collapsible renamed its rows `+due` to `+queued`. These still use the old words for the state:
+     - `'settled/due'` (`brn-accordion-table-fixture.test.ts:91`)
+     - `'resting/linked-due'` and `'resting/due'` (`brn-tabs-table-fixture.test.ts:190-191`)
+     - `'lazy-due/rendered'` and `'panel-event/mount-due-mounted'` (`brn-accordion-table-fixture.test.ts:287`, `:354`)
+   - The helpers `lazyIsDue` (`brn-accordion-entries.ts:216`) and `isDue` (`brn-tabs-rendering.ts:62`) now test for `'queued'`.
+   - The events `mount-due` and `lazy-due` are correct as they are: they say the queued creation is now due.
+
+5. **The commit messages leave out the parity edits. Severity: note.**
+   - The subjects are true, and so are the two bodies about the new tests. None of the three component commits says that it also changes a parity sentence.
+
+## The questions asked
+
+- **Pure rename:** yes for production code.
+  - I bundled the old and new models after applying the rename to the old source. Tabs is byte-identical. Collapsible and accordion differ only in the strings `warn-kept-mounted` and `warn-root-kept-mounted`, which my substitution had wrongly rewritten; the diff does not touch them.
+  - No switch gained, lost or regrouped a case.
+- **Tables and assertions:** after the same rename, the three transition-table specs have equal token counts. The only remaining differences are the renamed assertions, local variables, and one pair of parentheses. No cell changed otherwise. The only defect is finding 1.
+- **Leftovers:** `BrnTabsRendered` and `BrnCollapsibleMounted` appear nowhere in the repo, and I found no second copy of the union. `BrnComboboxListPresence` (`'absent' | 'rendering' | 'rendered'`) is a different concept: whether the list has rendered.
+- **Vocabulary entry:** right. Name, `importFrom`, escaped `home` pattern and members match the file and the style of its neighbours. `@spartan-ng/brain/core` re-exports the type.
+- **The two new tests** (`brn-accordion-failing-panel.spec.ts:123`, `brn-tabs-failing-panel.spec.ts:118`): by reading, the `throws: true` run fails without the retry, because the count stays 0 where 1 is expected. The `throws: false` run would also pass if the panel were never removed, so it is only a control.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: no pair is missing and there is no new `default:` or optional field, but the coverage check is broken (finding 1).
+6. Coordination outside a model: none found.
+7. Ratchet: no baseline or allowlist change and no new suppression. `shared-vocabulary.json` gains one entry. The broken coverage check in finding 1 is an error, not a deliberate weakening.
+
+## Not checked
+
+- I ran no vitest, Playwright, typecheck, lint, format check, commitlint or `pnpm ratchet`. The failures in finding 1 come from running the lookup alone and reading the rest.
+- I did not run the two new tests or mutate the code under them.
+- I did not review the behaviour before this diff, or later commits.
