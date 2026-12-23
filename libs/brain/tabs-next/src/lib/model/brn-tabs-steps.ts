@@ -40,7 +40,7 @@ import {
 	brnTabsTabChanged,
 	brnTabsTabRemoved,
 } from './brn-tabs-registry';
-import { brnTabsMountDue } from './brn-tabs-rendering';
+import { brnTabsMountDue, brnTabsMountsQueuedFirst } from './brn-tabs-rendering';
 import {
 	brnTabsChosen,
 	brnTabsFirstValue,
@@ -252,7 +252,7 @@ export function nextBrnTabsState<P extends BrnTabsParts>(
 		case 'unbound':
 		case 'resting':
 		case 'asking': {
-			return live(state, event);
+			return brnTabsMountsQueuedFirst(live(state, event));
 		}
 	}
 }

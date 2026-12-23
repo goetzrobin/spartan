@@ -13,7 +13,7 @@ import { settle } from './brn-tabs-testing.test';
 
 const content = { alive: 0, created: 0 };
 
-@Component({ selector: 'brn-test-content', template: '', changeDetection: ChangeDetectionStrategy.OnPush })
+@Component({ selector: 'brn-test-content', changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
 class Content {
 	constructor() {
 		content.alive += 1;

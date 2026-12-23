@@ -5,6 +5,7 @@ import type {
 	BrnTabsPresenceEntry,
 	BrnTabsRendered,
 	BrnTabsShared,
+	BrnTabsStep,
 } from './brn-tabs-model';
 
 export interface BrnTabsRendering<P extends BrnTabsParts> {
@@ -91,5 +92,16 @@ export function brnTabsMountDue<P extends BrnTabsParts>(
 			presences: shared.presences.map((entry) => (entry === due ? { ...entry, rendered: 'yes' } : entry)),
 		},
 		commands: [{ type: 'mount-presence', presence }],
+	};
+}
+
+function queuesMount<P extends BrnTabsParts>(command: BrnTabsCommand<P>): boolean {
+	return command.type === 'queue-mount';
+}
+
+export function brnTabsMountsQueuedFirst<P extends BrnTabsParts>(step: BrnTabsStep<P>): BrnTabsStep<P> {
+	return {
+		state: step.state,
+		commands: [...step.commands.filter(queuesMount), ...step.commands.filter((command) => !queuesMount(command))],
 	};
 }

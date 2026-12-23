@@ -4,7 +4,7 @@ import { find, get, mount, settle } from './brn-tabs-testing.test';
 
 const broken = { now: false };
 
-@Component({ selector: 'brn-test-content', template: '', changeDetection: ChangeDetectionStrategy.OnPush })
+@Component({ selector: 'brn-test-content', changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
 class Content {
 	constructor() {
 		if (broken.now) throw new Error('content failed');
