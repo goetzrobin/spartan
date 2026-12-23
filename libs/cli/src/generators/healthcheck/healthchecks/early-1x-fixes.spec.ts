@@ -15,6 +15,9 @@ import { inputOtpHealthcheck } from './hlm-input-otp';
 import { scrollAreaHealthcheck } from './hlm-scroll-area';
 import { moduleImportsHealthcheck } from './module-imports';
 
+// the fix of the date picker generates the helm library again, which has its own tests
+vi.mock('../../migrate-helm-libraries/generator');
+
 const ALIAS = '@spartan-ng/helm';
 
 interface Code {
@@ -195,6 +198,231 @@ describe('the fixes of early 1.x releases', () => {
 			expect(
 				await fixed(inputOtpHealthcheck, '<brn-input-otp hlmInputOtp length="4"></brn-input-otp>', 'app/page.html'),
 			).toBe('<hlm-input-otp length="4"></hlm-input-otp>');
+		});
+	});
+
+	describe('on brain ^1.11.3, leave the 2.0 code alone', () => {
+		beforeEach(() => withBrain('^1.11.3'));
+
+		it.each(cases)('of a template with another name than its component: $name', async (code) => {
+			await leaves(code.check, {
+				'app/view.html': code.template,
+				'app/page.component.ts': component(code, true).replace(/template: `.*`/, "templateUrl: './view.html'"),
+			});
+		});
+
+		it.each(cases)('of a component whose module imports the 2.0 library: $name', async (code) => {
+			await leaves(code.check, {
+				'app/page.ts': `@Component({ standalone: false, template: \`${code.template}\` })\nexport class Page {}\n`,
+				'app/page.module.ts': `${Object.entries(code.imports)
+					.map(([entry, names]) => `import { ${names} } from '@spartan-ng/${entry}-next';\n`)
+					.join(
+						'',
+					)}@NgModule({ declarations: [Page], imports: [${Object.values(code.imports).join(', ')}] })\nclass M {}\n`,
+			});
+		});
+
+		it('but not where only a comment names the 2.0 library', async () => {
+			const code =
+				"// later: import { X } from '@spartan-ng/helm/checkbox-next';\n@Component({ template: '<hlm-checkbox id=\"a\" />' }) class A {}\n";
+
+			expect(await fixed(hlmInputIdHealthcheck, code)).toContain('inputId="a"');
+		});
+	});
+
+	describe('when the range of brain allows 1.x and 2.0', () => {
+		const template = '<hlm-checkbox id="a" />';
+
+		it.each(['*', '>=1.0.0', '^1.11.3 || ^2.0.0'])('leave %s alone when nothing is installed', async (range) => {
+			withBrain(range);
+			await leaves(hlmInputIdHealthcheck, { 'app/page.html': template });
+		});
+
+		it.each([
+			['1.11.3', '<hlm-checkbox inputId="a" />'],
+			['2.0.0', template],
+		])('go by the installed version %s', async (version, expected) => {
+			withBrain('*');
+			writeJson(tree, 'node_modules/@spartan-ng/brain/package.json', { version });
+			tree.write('app/page.html', template);
+			await fixable(hlmInputIdHealthcheck).fix(tree, { importAlias: ALIAS });
+
+			expect(tree.read('app/page.html', 'utf-8')).toBe(expected);
+		});
+	});
+
+	it.each(['hlm-date-picker-multi', 'hlm-date-range-picker', 'hlm-month-year-picker'])(
+		'rename the range of %s on brain 2.0, which has no such picker',
+		async (picker) => {
+			withBrain('^2.0.0');
+			writeJson(tree, 'components.json', {
+				componentsPath: 'libs/ui',
+				importAlias: ALIAS,
+				generateAs: 'library',
+				buildable: true,
+				style: 'vega',
+			});
+
+			expect(await fixed(datePickerMinMaxHealthcheck, `<${picker} [min]="a" max="b" />`, 'app/page.html')).toBe(
+				`<${picker} [minDate]="a" maxDate="b" />`,
+			);
+		},
+	);
+
+	it.each([
+		['the inputClass input', '<brn-input-otp length="6" inputClass="x"><input brnInputOtpInput /></brn-input-otp>'],
+		['a <brn-input-otp-slot>', '<brn-input-otp length="6"><brn-input-otp-slot index="0" /></brn-input-otp>'],
+		['no input inside', '<brn-input-otp length="6" inputMode="text"></brn-input-otp>'],
+		['no input inside', '<brn-input-otp length="6" />'],
+	])('report a one-time code with %s on brain 2.0, and do not change it', async (found, template) => {
+		withBrain('^2.0.0');
+		tree.write('app/page.html', template);
+		const { issues, fixable: canFix } = await runHealthcheck(tree, inputOtpHealthcheck, ALIAS);
+
+		expect(canFix).toBe(false);
+		expect(issues).toHaveLength(1);
+		expect(JSON.stringify(issues)).toContain(found);
+		await fixable(inputOtpHealthcheck).fix(tree, { importAlias: ALIAS });
+		expect(tree.read('app/page.html', 'utf-8')).toBe(template);
+	});
+
+	describe('the import of a brain radio', () => {
+		const radio = (template: string) =>
+			`import { BrnRadioComponent, BrnRadioGroupDirective } from '@spartan-ng/brain/radio-group';\n@Component({ imports: [BrnRadioComponent, BrnRadioGroupDirective], template: '${template}' }) class A {}\n`;
+
+		beforeEach(() => withBrain('^1.11.3'));
+
+		it('stays with a radio that stays, in the same file and in another', async () => {
+			const other = radio('<brn-radio value="b">B</brn-radio>');
+			tree.write('app/other.ts', other);
+
+			expect(
+				await fixed(
+					brainRadioHealthcheck,
+					radio('<brn-radio hlm value="a">A</brn-radio><brn-radio value="b">B</brn-radio>'),
+				),
+			).toBe(radio('<hlm-radio value="a">A</hlm-radio><brn-radio value="b">B</brn-radio>'));
+			expect(tree.read('app/other.ts', 'utf-8')).toBe(other);
+		});
+
+		it('goes with the last radio', async () => {
+			expect(await fixed(brainRadioHealthcheck, radio('<brn-radio hlm value="a">A</brn-radio>'))).toBe(
+				"import { BrnRadioGroupDirective } from '@spartan-ng/brain/radio-group';\n@Component({ imports: [BrnRadioGroupDirective], template: '<hlm-radio value=\"a\">A</hlm-radio>' }) class A {}\n",
+			);
+		});
+	});
+
+	describe('the import of a brain separator', () => {
+		const styled = '<brn-separator hlmSeparator />';
+		const separator = (importedNames: string, listed: string, quote = "'") =>
+			`import { ${importedNames} } from ${quote}@spartan-ng/brain/separator${quote};\n@Component({ imports: [${listed}], template: '${styled}' }) class A {}\n`;
+
+		beforeEach(() => withBrain('^1.11.3'));
+
+		it.each([
+			['another name', separator('BrnSeparator as Line', 'HlmSeparator, Line')],
+			['double quotes', separator('BrnSeparator', 'BrnSeparator, HlmSeparator', '"')],
+			[
+				'two components',
+				`${separator('BrnSeparator', 'BrnSeparator, HlmSeparator')}@Component({ imports: [HlmSeparator, BrnSeparator], template: '${styled}' }) class B {}\n`,
+			],
+		])('goes everywhere, with %s', async (_, code) => {
+			const result = await fixed(brainSeparatorHealthcheck, code);
+
+			expect(result).not.toMatch(/BrnSeparator|Line|import \{/);
+			expect(result).toContain('imports: [HlmSeparator]');
+		});
+
+		it('stays when it is the array of all parts', async () => {
+			const code = separator('BrnSeparatorImports', 'BrnSeparatorImports, HlmSeparator');
+
+			expect(await fixed(brainSeparatorHealthcheck, code)).toBe(code.replace(styled, '<hlm-separator />'));
+		});
+
+		it('stays in a module while a template of the workspace uses the brain separator', async () => {
+			const module =
+				"import { BrnSeparator } from '@spartan-ng/brain/separator';\n@NgModule({ imports: [BrnSeparator] }) class M {}\n";
+			tree.write('app/a.module.ts', module);
+			tree.write('app/a.html', '<brn-separator />');
+			await fixed(brainSeparatorHealthcheck, styled, 'app/b.html');
+
+			expect(tree.read('app/a.module.ts', 'utf-8')).toBe(module);
+		});
+	});
+
+	it.each([
+		[
+			'a slash in the name of a binding',
+			'<brn-radio hlm [class.w-1/2]="x">C</brn-radio>',
+			'<hlm-radio [class.w-1/2]="x">C</hlm-radio>',
+		],
+		[
+			'the attribute in a class too',
+			'<brn-radio class="a hlm b" hlm>C</brn-radio>',
+			'<hlm-radio class="a hlm b">C</hlm-radio>',
+		],
+		[
+			'a > in a value',
+			'<brn-radio hlm [disabled]="a  > b">C</brn-radio>',
+			'<hlm-radio [disabled]="a  > b">C</hlm-radio>',
+		],
+		[
+			'the element in a comment',
+			'<brn-radio hlm><!-- a <brn-radio> here -->C</brn-radio>',
+			'<hlm-radio><!-- a <brn-radio> here -->C</hlm-radio>',
+		],
+		['escaped quotes', '"<brn-radio hlm value=\\"a\\">C</brn-radio>"', '"<hlm-radio value=\\"a\\">C</hlm-radio>"'],
+	])('rename a styled brain radio with %s', async (_, template, expected) => {
+		withBrain('^1.11.3');
+
+		expect(await fixed(brainRadioHealthcheck, template, 'app/page.html')).toBe(expected);
+	});
+
+	it('leave the id of a radio group and of an indicator alone', async () => {
+		withBrain('^1.11.3');
+		await leaves(hlmInputIdHealthcheck, {
+			'app/page.html': '<hlm-radio-group id="g"><hlm-radio-indicator id="i" /></hlm-radio-group>',
+		});
+	});
+
+	describe('BrnContextMenuImports', () => {
+		const user =
+			"import { BrnContextMenuImports } from './ui';\n@Component({ imports: [BrnContextMenuImports] }) class A {}\n";
+		const passedOn = (entry: string) => `export { BrnContextMenuImports } from '@spartan-ng/brain/${entry}';\n`;
+
+		it.each([
+			['a file that passes it on', { 'app/ui.ts': passedOn('context-menu'), 'app/a.ts': user }],
+			[
+				'a file that passes on everything',
+				{ 'app/ui.ts': "export * from '@spartan-ng/brain/context-menu';\n", 'app/a.ts': user },
+			],
+			[
+				'a namespace',
+				{
+					'app/a.ts':
+						"import * as menu from '@spartan-ng/brain/context-menu';\nconst all = menu.BrnContextMenuImports;\n",
+				},
+			],
+			[
+				'a dynamic import',
+				{ 'app/a.ts': "const { BrnContextMenuImports } = await import('@spartan-ng/brain/context-menu');\n" },
+			],
+			['a text', { 'README.md': 'Use BrnContextMenuImports.\n' }],
+		])('of 2.0 stays in %s', async (_, files) => {
+			withBrain('^2.0.0');
+			await leaves(moduleImportsHealthcheck, files);
+		});
+
+		it('of 1.x is renamed in the file that passes it on and in the file that uses it', async () => {
+			withBrain('^1.11.3');
+			tree.write('app/a.ts', user);
+			tree.write('app/ui.ts', passedOn('menu'));
+			await fixable(moduleImportsHealthcheck).fix(tree, { importAlias: ALIAS });
+
+			for (const file of ['app/a.ts', 'app/ui.ts']) {
+				expect(tree.read(file, 'utf-8')).toContain('HlmDropdownMenuImports');
+				expect(tree.read(file, 'utf-8')).not.toContain('BrnContextMenuImports');
+			}
 		});
 	});
 
