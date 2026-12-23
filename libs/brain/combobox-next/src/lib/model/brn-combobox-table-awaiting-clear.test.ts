@@ -68,6 +68,12 @@ export const AWAITING_CLEAR_ROWS: Record<'open/awaiting-clear', Record<ColumnNam
 			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard | handled | report b@0 keyboard, scroll b',
 		'key-pressed/jump-page-down':
 			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard | handled | report b@0 keyboard, scroll b',
+		'key-pressed/page-up': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
+		'key-pressed/jump-shift-end': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
+		'key-pressed/jump-composing': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
+		'key-pressed/jump-disabled': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
+		'key-pressed/jump-read-only':
+			'open "an" value=Banana [b*@0/keyboard] user-query in-popup keyboard | handled | report b@0 keyboard, scroll b',
 		'key-pressed/character': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
 		'key-pressed/shift-arrow': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',
 		'key-pressed/composing': 'open "an" value=Banana [b] user-query in-popup keyboard | - | -',

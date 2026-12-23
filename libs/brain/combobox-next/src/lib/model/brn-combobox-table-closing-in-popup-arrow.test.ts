@@ -56,12 +56,17 @@ export const CLOSING_IN_POPUP_ARROW_ROWS: Record<'closing/in-popup-arrow', Recor
 		'key-pressed/end': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | consumed | caret end',
 		'key-pressed/page-down': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
 		'key-pressed/skip-disabled':
-			'closing "an" value=Banana [b] user-query in-popup left="an"/"an" opening=first | handled | open list-navigation',
+			'closing "an" value=Banana [b] user-query in-popup left="an"/"an" opening=last | handled | open list-navigation',
 		'key-pressed/jump-home':
 			'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | consumed | caret start',
 		'key-pressed/jump-end': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | consumed | caret end',
 		'key-pressed/jump-page-up': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
 		'key-pressed/jump-page-down': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
+		'key-pressed/page-up': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
+		'key-pressed/jump-shift-end': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
+		'key-pressed/jump-composing': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
+		'key-pressed/jump-disabled': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
+		'key-pressed/jump-read-only': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
 		'key-pressed/character': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
 		'key-pressed/shift-arrow': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',
 		'key-pressed/composing': 'closing "an" value=Banana [b] user-query in-popup left="an"/"an" | - | -',

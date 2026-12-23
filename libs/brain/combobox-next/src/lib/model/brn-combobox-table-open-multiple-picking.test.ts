@@ -71,7 +71,7 @@ export const OPEN_MULTIPLE_PICKING_ROWS: Record<'open/multiple-picking', Record<
 		'key-pressed/end': 'same | consumed | caret end',
 		'key-pressed/page-down': 'same | - | -',
 		'key-pressed/skip-disabled':
-			'open "a" value=[Banana Cherry] [a*@0/keyboard b d] pending=item-press(close) user-query keyboard query-changed | handled | report a@0 keyboard, scroll a',
+			'open "a" value=[Banana Cherry] [a b*@1/keyboard d] pending=item-press(close) user-query keyboard query-changed | handled | report b@1 keyboard, scroll b',
 		'key-pressed/jump-home':
 			'open "a" value=[Banana Cherry] [a*@0/keyboard b d] pending=item-press(close) user-query keyboard query-changed | handled | report a@0 keyboard, scroll a',
 		'key-pressed/jump-end':
@@ -79,6 +79,12 @@ export const OPEN_MULTIPLE_PICKING_ROWS: Record<'open/multiple-picking', Record<
 		'key-pressed/jump-page-up':
 			'open "a" value=[Banana Cherry] [a*@0/keyboard b d] pending=item-press(close) user-query keyboard query-changed | handled | report a@0 keyboard, scroll a',
 		'key-pressed/jump-page-down':
+			'open "a" value=[Banana Cherry] [a b d*@2/keyboard] pending=item-press(close) user-query keyboard query-changed | handled | report d@2 keyboard, scroll d',
+		'key-pressed/page-up': 'same | - | -',
+		'key-pressed/jump-shift-end': 'same | - | -',
+		'key-pressed/jump-composing': 'same | - | -',
+		'key-pressed/jump-disabled': 'same | - | -',
+		'key-pressed/jump-read-only':
 			'open "a" value=[Banana Cherry] [a b d*@2/keyboard] pending=item-press(close) user-query keyboard query-changed | handled | report d@2 keyboard, scroll d',
 		'key-pressed/character': 'same | - | -',
 		'key-pressed/shift-arrow': 'same | - | -',
