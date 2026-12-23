@@ -24,13 +24,7 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 @Directive({
 	selector: '[brnAutocompletePopup]',
 	exportAs: 'brnAutocompletePopup',
-	providers: [
-		provideBrnPopoverFamily('brnAutocomplete'),
-		{
-			provide: BRN_AUTOCOMPLETE_IN_POPUP,
-			useFactory: () => inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
-		},
-	],
+	providers: [provideBrnPopoverFamily('brnAutocomplete'), { provide: BRN_AUTOCOMPLETE_IN_POPUP, useValue: true }],
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
 		tabindex: '-1',
@@ -57,8 +51,10 @@ export class BrnAutocompletePopup implements OnDestroy {
 		positionerClass: this.positionerClass,
 		initialFocus: null,
 	});
+	private readonly _leaveControl = this._store.control.focusRegions.register(this._element);
 
 	ngOnDestroy(): void {
+		this._leaveControl();
 		this._unregister();
 	}
 

@@ -62,6 +62,31 @@ class BesideHost {}
 })
 class InlineHost {}
 
+@Component({
+	imports: [BrnAutocompleteImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnAutocomplete (touched)="touched = touched + 1">
+			<button brnAutocompleteTrigger data-testid="trigger">Open</button>
+			<div brnAutocompletePopup *brnAutocompletePortal aria-label="Fruits">
+				@if (shown() === 'first') {
+					<input brnAutocompleteInput data-testid="first" />
+				}
+				@if (shown() === 'second') {
+					<input brnAutocompleteInput data-testid="second" />
+				}
+				<div brnAutocompleteList><div brnAutocompleteItem value="One">One</div></div>
+				<button type="button" data-testid="own">own button</button>
+			</div>
+		</div>
+		<button type="button" data-testid="after">after</button>
+	`,
+})
+class ChangingInputHost {
+	public readonly shown = signal<'none' | 'first' | 'second'>('none');
+	public touched = 0;
+}
+
 describe('the focus in the popup, ComboboxPopup.tsx onFocus and ComboboxTrigger.tsx onBlur', () => {
 	let fixture: ComponentFixture<unknown>;
 
@@ -155,5 +180,45 @@ describe('the focus in the popup, ComboboxPopup.tsx onFocus and ComboboxTrigger.
 		await wait(AFTER_ANY_FOCUS_MS);
 		await settle(fixture);
 		expect(host.touched).toBe(1);
+	});
+
+	async function changing(shown: 'none' | 'second'): Promise<ChangingInputHost> {
+		const created = TestBed.createComponent(ChangingInputHost);
+		fixture = created;
+		created.componentInstance.shown.set(shown);
+		await settle(created);
+		get('trigger').focus();
+		await userEvent.keyboard('{Enter}');
+		await until(fixture, () => {
+			expect(get('trigger').getAttribute('aria-expanded')).toBe('true');
+		});
+		await wait(AFTER_ANY_FOCUS_MS);
+		await settle(created);
+		return created.componentInstance;
+	}
+
+	it('is not touched when the popup opens before its input is there', async () => {
+		const host = await changing('none');
+		get('own').focus();
+		await focused('own');
+		expect(host.touched).toBe(0);
+		get('after').focus();
+		await focused('after');
+		expect(host.touched).toBe(1);
+	});
+
+	it('is not touched inside the popup after another input took its place, created before the old one is gone', async () => {
+		const host = await changing('second');
+		await focused('second');
+		get('trigger').focus();
+		await settle(fixture);
+		host.shown.set('first');
+		await settle(fixture);
+		expect(host.touched).toBe(0);
+		get('first').focus();
+		await focused('first');
+		get('own').focus();
+		await focused('own');
+		expect(host.touched).toBe(0);
 	});
 });
