@@ -129,4 +129,12 @@ describe('the buttons of a date field in an input group', () => {
 		);
 		expect(named('Clear date').getAttribute('tabindex')).toBe(tabindex);
 	});
+
+	it.each([
+		{ attributes: '', type: 'button' },
+		{ attributes: 'type="reset"', type: 'reset' },
+	])('gives the clear button a type only when it has none: "$attributes"', async ({ attributes, type }) => {
+		await shown('[defaultValue]="june"', `hlmDatePickerClear ${attributes}`);
+		expect(named('Clear date')).toHaveAttribute('type', type);
+	});
 });
