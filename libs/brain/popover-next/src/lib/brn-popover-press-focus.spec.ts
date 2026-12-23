@@ -50,6 +50,18 @@ class ReturnsLostFocus {
 				</div>
 			</div>
 		</div>
+		<div brnPopover [open]="staying()" (openChange)="staying.set(staying() || $event)">
+			<button brnPopoverTrigger data-testid="staying-trigger">Staying</button>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="staying" style="position: fixed; top: 100px; left: 200px">
+				<div brnPopover #leaving="brnPopover" outsidePress="sloppy" (openChange)="offered.set($event)">
+					@if (offered()) {
+						<button brnPopoverTrigger data-testid="opener-trigger">Trigger</button>
+						<button data-testid="opener-button" (click)="leaving.api.open()">Button</button>
+					}
+					<div brnPopoverPopup *brnPopoverPortal><input data-testid="leaving-field" /></div>
+				</div>
+			</div>
+		</div>
 		<div data-testid="container" tabindex="-1" style="position: fixed; top: 590px; left: 20px">
 			<p data-testid="container-text">Text in a container</p>
 		</div>
@@ -77,6 +89,8 @@ class ReturnsLostFocus {
 class PressHost {
 	public readonly lost = signal(false);
 	public readonly shown = signal(false);
+	public readonly offered = signal(true);
+	public readonly staying = signal(false);
 	public readonly finalFocus = signal<BrnFinalFocus>(true);
 }
 
@@ -276,6 +290,28 @@ describe.each(brnChangeDetectionModes)('focus after a press that closes the popo
 		await pause(300);
 		expect(get('swapped')).not.toBe(whileOpen);
 		expect(focused()).toBe('swapped');
+	});
+
+	it.each([
+		{ opener: 'opener-trigger', by: 'Escape' },
+		{ opener: 'opener-trigger', by: 'press' },
+		{ opener: 'opener-button', by: 'Escape' },
+		{ opener: 'opener-button', by: 'press' },
+	])('returns to the trigger of the popover around it when the close removes $opener: $by', async ({ opener, by }) => {
+		TestBed.configureTestingModule({ providers });
+		fixture = TestBed.createComponent(PressHost);
+		await settle(fixture);
+		await userEvent.click(get('staying-trigger'));
+		await until(fixture, () => find('staying') !== null);
+		await userEvent.click(get(opener));
+		await until(fixture, () => focused() === 'leaving-field');
+		if (by === 'Escape') await userEvent.keyboard('{Escape}');
+		else await pressOn(get('text'), 'left');
+		await until(fixture, () => find('leaving-field') === null);
+		await pause(300);
+		expect(find(opener)).toBeNull();
+		expect(find('staying')).not.toBeNull();
+		expect(focused()).toBe('staying-trigger');
 	});
 
 	it('still goes to the custom `finalFocus` when the page around the popover is gone before the frame', async () => {
