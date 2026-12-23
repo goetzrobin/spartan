@@ -130,6 +130,10 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 			});
 			return;
 		}
+		case 'queue-mount': {
+			target.send({ type: 'mount-due', presence: command.presence });
+			return;
+		}
 		case 'mount-presence': {
 			command.presence.mount();
 			return;

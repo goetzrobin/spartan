@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, resource, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { type BrnAutocomplete } from '@spartan-ng/brain/autocomplete-next';
 import { HlmAutocomplete, HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete-next';
 import { defineStories, type Story } from '../src/story';
@@ -29,6 +29,33 @@ import { defineStories, type Story } from '../src/story';
 class AutocompleteNextFormStory {
 	public readonly characters = ['Marty McFly', 'Doc Brown', 'Biff Tannen', 'Emmett Brown'];
 	public readonly form = new FormGroup({ character: new FormControl('Marty McFly') });
+}
+
+@Component({
+	selector: 'spartan-autocomplete-next-invalid',
+	imports: [ReactiveFormsModule, HlmAutocompleteImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div class="flex w-64 flex-col gap-2">
+			<div hlmAutocomplete [formControl]="character">
+				<div hlmAutocompleteInputGroup>
+					<input hlmAutocompleteInput aria-label="Character" placeholder="Search characters" />
+					<button hlmAutocompleteClear aria-label="Clear">×</button>
+				</div>
+				<div hlmAutocompleteContent *hlmAutocompletePortal>
+					<div hlmAutocompleteEmpty>No character found.</div>
+					<div hlmAutocompleteList aria-label="Characters">
+						<div hlmAutocompleteItem value="Marty McFly">Marty McFly</div>
+						<div hlmAutocompleteItem value="Doc Brown">Doc Brown</div>
+					</div>
+				</div>
+			</div>
+			<button type="button">Next field</button>
+		</div>
+	`,
+})
+class AutocompleteNextInvalidStory {
+	public readonly character = new FormControl('', { nonNullable: true, validators: [Validators.required] });
 }
 
 @Component({
@@ -141,6 +168,18 @@ export const InlineList: Story<BrnAutocomplete> = {
     </div>
        `,
 	}),
+};
+
+/** A required autocomplete in a group: its box turns red once the field was left empty. */
+export const Invalid: Story<BrnAutocomplete> = {
+	notes: {
+		try: 'Tab into the input and out again, then pick a character.',
+		expect: 'The box turns red when the input is left empty, with one red border, and loses it after the pick.',
+	},
+	render: () => ({
+		template: '<spartan-autocomplete-next-invalid />',
+	}),
+	imports: [AutocompleteNextInvalidStory],
 };
 
 /** Inside a reactive form: the picked item becomes the value of the form control. */
