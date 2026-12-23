@@ -203,6 +203,31 @@ describe('what the keys of the filter input reach', () => {
 		expect(host.changed.mock.calls).toEqual([['名'], ['名']]);
 	});
 
+	it('reports a composition that ends empty once when the browser sends its input event after it', async () => {
+		await renderFocused();
+		edit('a');
+		await settle(fixture);
+		field().value = '';
+		field().dispatchEvent(new CompositionEvent('compositionend', { data: '', bubbles: true }));
+		edit('');
+		await settle(fixture);
+		expect(host.changed.mock.calls).toEqual([['a'], ['']]);
+	});
+
+	it('reports nothing more when the app empties the query before the browser repeats the text', async () => {
+		await renderFocused((created) => created.value.set(''));
+		field().value = 'tag';
+		field().dispatchEvent(new CompositionEvent('compositionend', { data: 'tag', bubbles: true }));
+		host.value.set('tag');
+		fixture.detectChanges();
+		host.value.set('');
+		fixture.detectChanges();
+		edit('');
+		await settle(fixture);
+		expect(host.changed.mock.calls).toEqual([['tag']]);
+		expect(field().value).toBe('');
+	});
+
 	it('reports a composed text once when the app rewrites it before the browser repeats it', async () => {
 		await renderFocused((created) => created.value.set(''));
 		field().value = 'NAME';

@@ -72,6 +72,10 @@ function compositionForgotten<Item, Input>(focus: BrnMenuVirtualFocus<Item, Inpu
 	return focus.draft.kind === 'composed' ? { ...focus, draft: COMMITTED } : focus;
 }
 
+function compositionEmptied<Item, Input>(focus: BrnMenuVirtualFocus<Item, Input>): BrnMenuVirtualFocus<Item, Input> {
+	return focus.draft.kind === 'composed' ? { ...focus, draft: { kind: 'composed', text: '' } } : focus;
+}
+
 function filterEdited<Item, Input>(
 	focus: BrnMenuVirtualFocus<Item, Input>,
 	event: BrnMenuFilterEvent<Item>,
@@ -87,7 +91,7 @@ function filterEdited<Item, Input>(
 			return compositionForgotten(focus);
 		}
 		case 'value-changed': {
-			return event.value === '' ? compositionForgotten(focus) : focus;
+			return event.value === '' ? compositionEmptied(focus) : focus;
 		}
 		case 'composition-ended': {
 			return { ...focus, draft: focus.filter.kind === 'open' ? { kind: 'composed', text: event.value } : COMMITTED };

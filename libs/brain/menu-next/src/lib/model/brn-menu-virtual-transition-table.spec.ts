@@ -113,7 +113,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/item-hovered/no-hover-highlight': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/items-left': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/clear-pressed':
-			'idle items=abc hl=- dir=ltr filter=closed q=- in=box:returning | propose-value(-,clear-press), return-focus',
+			'idle items=abc hl=- dir=ltr filter=closed q=- in=box:returning | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/move-requested': 'idle items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 	},
@@ -265,7 +265,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box | ',
 		'filter/items-left': 'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'filter/clear-pressed':
-			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | propose-value(-,clear-press), return-focus',
+			'idle items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested': 'idle items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'filter/move-requested':
 			'idle items=abc hl=b hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | scroll-into-view(b)',
@@ -408,7 +408,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'filter/items-left': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'filter/clear-pressed':
-			'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box:returning | propose-value(-,clear-press), return-focus',
+			'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box:returning | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'filter/move-requested': 'idle items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 	},
@@ -527,7 +527,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/item-hovered/no-hover-highlight': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/items-left': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/clear-pressed':
-			'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box:returning | propose-value(-,clear-press), return-focus',
+			'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box:returning | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/move-requested': 'opening/first items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 	},
@@ -700,7 +700,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box | ',
 		'filter/items-left': 'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'filter/clear-pressed':
-			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | propose-value(-,clear-press), return-focus',
+			'opening/first items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'opening/first items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'filter/move-requested':
@@ -866,7 +866,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'filter/items-left': 'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'filter/clear-pressed':
-			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box:returning | propose-value(-,clear-press), return-focus',
+			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box:returning | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'filter/move-requested': 'opening/first items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
@@ -1038,7 +1038,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:pointer:ring q=- in=box | ',
 		'filter/items-left': 'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'filter/clear-pressed':
-			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | propose-value(-,clear-press), return-focus',
+			'opening/last items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'opening/last items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'filter/move-requested':
@@ -1159,7 +1159,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/item-hovered/no-hover-highlight': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/items-left': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/clear-pressed':
-			'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box:returning | propose-value(-,clear-press), return-focus',
+			'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box:returning | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 		'filter/move-requested': 'opening/none items=abc hl=- dir=ltr filter=closed q=- in=box | ',
 	},
@@ -1363,7 +1363,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/items-left':
 			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'filter/clear-pressed':
-			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | propose-value(-,clear-press), return-focus',
+			'opening/none/highlighted items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'opening/none/highlighted items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box | ',
 		'filter/move-requested':
@@ -1570,7 +1570,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/items-left':
 			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'filter/clear-pressed':
-			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box:returning | propose-value(-,clear-press), return-focus',
+			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box:returning | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'opening/none/highlighted items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box | ',
 		'filter/move-requested':
@@ -1714,7 +1714,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
 		'filter/items-left': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
 		'filter/clear-pressed':
-			'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box:returning ptr=unmoved | propose-value(-,clear-press), return-focus',
+			'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box:returning ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
 		'filter/move-requested': 'browsing/none items=abc hl=- dir=ltr filter=closed q=- in=box ptr=unmoved | ',
 	},
@@ -1925,7 +1925,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/items-left':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'filter/clear-pressed':
-			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | propose-value(-,clear-press), return-focus',
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'filter/move-requested':
@@ -2139,7 +2139,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/items-left':
 			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box ptr=unmoved | ',
 		'filter/clear-pressed':
-			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box:returning ptr=unmoved | propose-value(-,clear-press), return-focus',
+			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box:returning ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'browsing/none items=abc hl=b hr=keyboard dir=ltr filter=closing q=an held=an in=box ptr=unmoved | ',
 		'filter/move-requested':
@@ -2355,7 +2355,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/items-left':
 			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'filter/clear-pressed':
-			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | propose-value(-,clear-press), return-focus',
+			'browsing/idling items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'browsing/idling items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box ptr=unmoved | ',
 		'filter/move-requested':
@@ -2575,7 +2575,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/items-left':
 			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | ',
 		'filter/clear-pressed':
-			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning at=104,50 ptr=moved | propose-value(-,clear-press), return-focus',
+			'browsing/armed items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning at=104,50 ptr=moved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'browsing/armed items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box at=104,50 ptr=moved | ',
 		'filter/move-requested':
@@ -2796,7 +2796,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/items-left':
 			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | ',
 		'filter/clear-pressed':
-			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning at=150,50 ptr=moved | propose-value(-,clear-press), return-focus',
+			'browsing/resting items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning at=150,50 ptr=moved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'browsing/resting items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box at=150,50 ptr=moved | ',
 		'filter/move-requested':
@@ -3226,7 +3226,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/items-left':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | ',
 		'filter/clear-pressed':
-			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning pending ptr=unmoved | propose-value(-,clear-press), return-focus',
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning pending ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | ',
 		'filter/move-requested':
@@ -3447,7 +3447,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/items-left':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | ',
 		'filter/clear-pressed':
-			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | propose-value(-,clear-press), return-focus',
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | ',
 		'filter/move-requested':
@@ -3614,7 +3614,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'filter/items-left': 'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'filter/clear-pressed':
-			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box:returning ptr=unmoved | propose-value(-,clear-press), return-focus',
+			'browsing/none items=abc hl=- dir=ltr filter=open:pointer q=- in=box:returning ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:pointer q=- in=box ptr=unmoved | ',
 		'filter/move-requested':
@@ -3834,7 +3834,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/items-left':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | ',
 		'filter/clear-pressed':
-			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning draft=にほ ptr=unmoved | propose-value(-,clear-press), return-focus',
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning draft=にほ ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box draft=にほ ptr=unmoved | ',
 		'filter/move-requested':
@@ -4010,7 +4010,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/value-changed':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=pp in=box composed=pp pending ptr=unmoved | await-items',
 		'filter/value-changed/empty':
-			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box pending ptr=unmoved | await-items',
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed= pending ptr=unmoved | await-items',
 		'filter/change-accepted':
 			'browsing/none items=abc hl=- dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | ',
 		'filter/input-edited':
@@ -4054,7 +4054,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/items-left':
 			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | ',
 		'filter/clear-pressed':
-			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | propose-value(-,clear-press), return-focus',
+			'browsing/none items=abc hl=c hr=keyboard dir=ltr filter=open:keyboard:ring q=- in=box:returning ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'browsing/none items=abc hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box composed=pp ptr=unmoved | ',
 		'filter/move-requested':
@@ -4262,7 +4262,7 @@ const table: { readonly [R in VirtualRow]: { readonly [C in VirtualColumn]: stri
 		'filter/items-left':
 			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
 		'filter/clear-pressed':
-			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box:returning hidden=c ptr=unmoved | propose-value(-,clear-press), return-focus',
+			'browsing/none items=ab hl=- dir=ltr filter=open:keyboard:ring q=- in=box:returning hidden=c ptr=unmoved | return-focus, propose-value(-,clear-press)',
 		'filter/highlight-requested':
 			'browsing/none items=ab hl=a hr=pointer dir=ltr filter=open:keyboard:ring q=- in=box hidden=c ptr=unmoved | ',
 		'filter/move-requested':

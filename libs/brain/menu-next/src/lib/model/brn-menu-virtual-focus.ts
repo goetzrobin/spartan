@@ -194,16 +194,18 @@ export function brnMenuVirtualStepped<Item, Input>(
 	const unreachable = event.type === 'input-key-pressed' ? event.unreachable : [];
 	const filtered = keyStepped(before.filter, filterEvent, unreachable, context);
 	const present = before.input === null ? 'missing' : 'present';
+	const asked = filtered.commands.flatMap((command) => menuCommandOf(command, present));
+	const returns = asked.filter((command) => command.type === 'return-focus');
 	const commands = [
 		...input.commands,
+		...returns,
 		...step.commands,
-		...filtered.commands.flatMap((command) => menuCommandOf(command, present)),
+		...asked.filter((command) => command.type !== 'return-focus'),
 	];
-	const returns = commands.some((command) => command.type === 'return-focus');
 	const focus: BrnMenuVirtualFocus<Item, Input> = {
 		...input.focus,
 		filter: filtered.state,
-		inputFocus: returns ? 'returning' : input.focus.inputFocus,
+		inputFocus: returns.length > 0 ? 'returning' : input.focus.inputFocus,
 	};
 	return withFocus({ ...step, result: { ...step.result, key: filtered.result } }, focus, commands);
 }

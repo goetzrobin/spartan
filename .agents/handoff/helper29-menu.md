@@ -123,19 +123,25 @@ The second review read `de36abb5e` (`filterable-menu-de36abb5e.txt` beside the f
 - A key the IME composes (`brnMenuComposing`) does nothing in the popup.
 - The menu's own `disabled` sends `items-changed`.
 - After a composition the draft is `composed` and keeps the reported text until the next key, edit,
-  clear or close, or until the app empties the query. An input
+  clear or close; an emptied query empties the text too. An input
   event with that text is not reported again; some browsers may send one (not checked in one that does).
 
 The fourth review read `5c1a33135` (`filterable-menu-5c1a33135.txt`): pass with notes. Its finding 1 (text
 pasted after Clear) and its test gaps are fixed after it.
 
 The fifth review read `5c1a33135..7aec9c1e2` (`filterable-menu-7aec9c1e2.txt`): pass. Both findings are fixed
-after it: a value the app empties ends `composed`, and a composition that ends while the filter is not open
+after it: a query that becomes empty empties the text of `composed`, and a composition that ends while the filter is not open
 stores nothing. A value the app rewrites does not end it, because the browser may still repeat the text.
 
 The rule for `brnProgram` that came with main (a command that throws stops the commands behind it) needed one
 change: a filter event now runs `await-items` before it proposes the value. Before, an app whose error handler
 throws again left the menu waiting for a render that nobody had asked for (`brn-menu-filter-errors.spec.ts`).
+
+The sixth review read `7aec9c1e2..5524cf12a` (`filterable-menu-5524cf12a.txt`): changes needed. Its findings 1
+(Clear returned the focus after the proposal, so a throwing app lost it), 2 (an empty query was reported twice)
+and 4 are fixed after it. The input is now focused before the app hears of the cleared query; Base UI sets the
+value first. Finding 3 is left: in an uncontrolled menu whose `valueChangeDetails` handler renders at once
+(`ApplicationRef.tick()`), the old query is written back for a moment, so the caret goes to the end.
 
 Left from them:
 
