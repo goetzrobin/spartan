@@ -172,11 +172,11 @@ export const Animate: Story<BrnCalendarRoot<Date>> = {
 			'The weeks slide to the side of the button and the month name fades. The buttons stay in place and work during the slide. With the focus on a day, or with reduced motion, the month changes at once.',
 	},
 	render: () => ({
-		props: { today: new Date(2026, 5, 15), around: { navLabel: 'Second calendar' } },
+		props: { today: new Date(2026, 5, 15) },
 		template: `
     <div class='flex flex-wrap items-start gap-6'>
       <hlm-calendar id='animate' class='rounded-lg border' animate [numberOfMonths]='2' [today]='today' />
-      <hlm-calendar id='animate-around' class='rounded-lg border' animate navLayout='around' [labels]='around' [today]='today' />
+      <hlm-calendar id='animate-around' class='rounded-lg border' animate navLayout='around' [today]='today' />
     </div>
     `,
 	}),

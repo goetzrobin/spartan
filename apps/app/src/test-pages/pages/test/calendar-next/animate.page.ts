@@ -17,19 +17,11 @@ export const routeMeta: RouteMeta = {
 		<spartan-test-shell>
 			<div class="flex flex-wrap items-start gap-6">
 				<hlm-calendar id="animate" class="rounded-lg border" animate [numberOfMonths]="2" [today]="today" />
-				<hlm-calendar
-					id="animate-around"
-					class="rounded-lg border"
-					animate
-					navLayout="around"
-					[labels]="around"
-					[today]="today"
-				/>
+				<hlm-calendar id="animate-around" class="rounded-lg border" animate navLayout="around" [today]="today" />
 			</div>
 		</spartan-test-shell>
 	`,
 })
 export default class CalendarNextAnimateTestPage {
 	protected readonly today = new Date(2026, 5, 15);
-	protected readonly around = { navLabel: 'Second calendar' };
 }

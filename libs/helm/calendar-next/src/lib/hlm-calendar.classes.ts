@@ -65,6 +65,11 @@ export function hlmCalendarCaptionClass(layout: HlmCalendarCaptionLayout): strin
 
 const CAPTION_ROW_CLASS = `flex h-(--cell-size) w-full items-center justify-center px-(--cell-size) ${HLM_CALENDAR_CAPTION_MOTION_CLASS}`;
 
+/** The style of a month button during a slide: over the months, and pressable inside the nav, which lets presses through. */
+export function hlmCalendarRaised(layout: HlmCalendarNavLayout | undefined): string {
+	return layout === 'around' ? 'z-index: 1' : 'z-index: 1; pointer-events: auto';
+}
+
 export interface HlmCalendarLayoutClasses {
 	readonly previous: string;
 	readonly next: string;

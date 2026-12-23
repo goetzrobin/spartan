@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import { userEvent } from 'vitest/browser';
 import { HlmCalendarImports } from '../index';
 
@@ -102,6 +102,9 @@ describe('HlmCalendar (react-day-picker useAnimation)', () => {
 		await press('next');
 		expect(root().style.isolation).toBe('isolate');
 		expect(nav().style.zIndex).toBe('1');
+		expect(nav().style.pointerEvents).toBe('none');
+		const buttons = within(nav()).getAllByRole('button');
+		expect(buttons.map(({ style: { pointerEvents } }) => pointerEvents)).toEqual(['auto', 'auto']);
 	});
 
 	it('positions the months, hides what overflows, and takes the old one from the pointer and from assistive technology [rdp-267] [rdp-268] [rdp-269] [rdp-270] [rdp-271] [rdp-272] [rdp-273]', async () => {
@@ -143,6 +146,19 @@ describe('HlmCalendar (react-day-picker useAnimation)', () => {
 		expect(counts()).toEqual([0, 0, 0, 0]);
 		expect(all('[data-motion]')).toEqual([]);
 		expect(screen.getByRole('grid')).toHaveAccessibleName('March 2025');
+	});
+
+	it('leaves no old month behind where the browser can not say what animates', async () => {
+		const known = Object.getOwnPropertyDescriptor(Element.prototype, 'getAnimations');
+		if (known === undefined) throw new Error('getAnimations is not on Element');
+		Reflect.deleteProperty(Element.prototype, 'getAnimations');
+		try {
+			await shown();
+			await press('next');
+			await vi.waitFor(() => expect(texts()).toEqual(['March 2025']));
+		} finally {
+			Object.defineProperty(Element.prototype, 'getAnimations', known);
+		}
 	});
 
 	it('leaves no old month behind when the styles animate nothing, as with reduced motion', async () => {

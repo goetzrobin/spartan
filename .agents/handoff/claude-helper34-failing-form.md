@@ -6,13 +6,13 @@ Details, design notes and older open items are in `helper34-calendar.md`. Review
 
 They stand on each other in this order; each one contains those above it. Pull requests go in the same order.
 
-| branch                          | what                                    | last full gate                                        |
-| ------------------------------- | --------------------------------------- | ----------------------------------------------------- |
-| `claude/helper34-picker-months` | months and hidden days on the picker    | `065c8fcbe`, its head: green                          |
-| `claude/helper34-failing-form`  | change-settled                          | `988ca3117`, its head: green, main `482e2bdd0` merged |
-| `claude/helper34-clear-button`  | disabled buttons, clear is no tab stop  | not gated                                             |
-| `claude/helper34-day-labels`    | "Today" and "selected" in the day names | not gated                                             |
-| `claude/helper34-month-motion`  | `animate`: the months slide             | not gated                                             |
+| branch                          | what                                    | last full gate                                                |
+| ------------------------------- | --------------------------------------- | ------------------------------------------------------------- |
+| `claude/helper34-picker-months` | months and hidden days on the picker    | `317824a28`, its head: green, main `190183abf` merged. PR 276 |
+| `claude/helper34-failing-form`  | change-settled                          | `988ca3117`: green. Head `4e0a7da79` adds only that merge     |
+| `claude/helper34-clear-button`  | disabled buttons, clear is no tab stop  | not gated, head `46b972903`                                   |
+| `claude/helper34-day-labels`    | "Today" and "selected" in the day names | not gated, head `bccde7ff9`                                   |
+| `claude/helper34-month-motion`  | `animate`: the months slide             | not gated                                                     |
 
 In the gate of `988ca3117` the lint step was killed for lack of memory, with no lint error. Run again alone, it passed.
 Merged: range (256), limits (262), multiple (246), the calendar (238). `claude/helper34-caret-test` is one old test commit.
@@ -60,7 +60,7 @@ Merged: range (256), limits (262), multiple (246), the calendar (238). `claude/h
 3. The root `[id]` that changes while the popup is open (`helper34-tests/brn-date-picker-root-id.spec.ts.txt`), when
    `ownerRenamed()` is on main. After that the queue in `helper34-calendar.md`.
 
-## Pull request text: months (`065c8fcbe`)
+## Pull request text: months (`317824a28`, PR 276)
 
 Title: `feat(date-picker): limit the months and hide days on the date picker`. Tick: Feature, calendar, date-picker, cli, all four
 checklist items. Breaking change: No (none against a release).
@@ -76,7 +76,7 @@ the date picker. The README says how a month is read in another time zone and th
 migration row of the calendar inside the picker names all nine settings.
 
 **Other information** Explicit-state review: pass (`review-34-b479c2bd3-picker-months.txt`). It found no behaviour bug; two weak
-tests and a README gap were fixed afterwards. Full gate green on `065c8fcbe`.
+tests and a README gap were fixed afterwards. Full gate green on `317824a28`.
 
 ## Pull request text: change-settled
 

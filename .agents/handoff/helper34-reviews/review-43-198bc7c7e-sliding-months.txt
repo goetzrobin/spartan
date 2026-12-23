@@ -1,0 +1,88 @@
+explicit-state: pass
+
+Scope: 198bc7c7e. I read the code only and ran nothing. "Verified" means traced through this source, the installed Angular and tw-animate-css. Nothing blocks the merge. There are four LOW findings; none is an explicit-state item.
+
+## The earlier points
+
+1. **Covered buttons and selects: fixed.**
+   - **"around":** both buttons get an inline `z-index: 1`. The root is isolated, so they paint above the animated caption (`hlm-calendar.ts:90, 97, 260`).
+   - **Dropdown caption:** the nav lets the pointer through and its buttons take it back (line 104). No test covers this half (finding 2).
+2. **Server and late value: fixed.**
+   - **Server:** `_browser` is part of the model's `animate` (`brn-calendar-month.ts:51, 61`). The new server test uses a bound `month`, so `calm` is true. Only the browser check stops the slide there, and without it the test would fail.
+   - **Late value:** `brnCalendarCalm` returns `controlled` for `pristine`. A calendar without `month` that follows a late value stays still. One whose parent changes `month` slides. Both have a test.
+3. **Marks without `animate`: fixed.** Both marks depend on `animate()`. The test now expects `[0, 0, 0, 0]` with the same `counts()` that gives 2 and 4 elsewhere, so it can fail.
+4. **Shipped CSS: fixed.** See "Browser tests" below.
+5. **Missing `getAnimations`: fixed** (`brn-calendar-motion-runner.ts`, `animates`). It counts as "no animation" and the slide ends. No test.
+6. **README: fixed.** `track $index`, `z-index` and `isolation` are there. It also records the `reverseMonths` case (old point 7).
+8. **`name`, `form`, `for`: fixed** in `OWN_MARK`. They are removed before the copy is inserted, so a copied radio button cannot uncheck the real one. No test.
+9. **Event name: fixed.** `no-motion-left` is true in all three places that send it, and it is in the table.
+
+## What you asked me to look at hardest
+
+- **`[style]` bindings:** they replace nothing.
+  - Angular compares the string property by property and sets or removes only `z-index` and `pointer-events`. It does not write the `style` attribute.
+  - The buttons and the nav are inside our own template, and no other directive there binds a style.
+  - On `hlm-calendar` and `brnCalendarMonth` the bindings are single properties. An app's own template binding wins over them, and a static style comes back when they are `null`.
+- **Disabled month button:** it does not become pressable.
+  - These buttons use `aria-disabled` and were never protected by `pointer-events`: `disabled:pointer-events-none` needs the native attribute.
+  - The click always reaches the model. The model ignores it when `brnCalendarStepTarget` is `null`, the same condition that sets `aria-disabled`.
+  - For an outer `pointer-events: none`, see finding 1.
+- **`animate` changes during a slide:** safe.
+  - The runner looks up the caption by its mark once, in the copy, when the slide starts. After that it holds the element itself, and the copy is found by a separate mark.
+  - Turned off during a slide: the live parts lose the part mark and keep `data-motion`, and the slide ends normally.
+  - Turned on in the same update as a month change: the old parts have no mark yet, so no caption is found. The slide ends after that render and the month changes at once. Nothing gets stuck.
+- **Browser tests:** they do what they claim.
+  - The 60 s rule sets only the duration. A misspelled animation class would leave the list of running animations short or empty.
+  - Under reduced motion, `animation: none` still wins, because only the duration is `!important`. The running caption is cancelled, `animationcancel` ends the slide and the count goes to 1. If that failed, the copy would outlast the test's timeout.
+  - In "around", the second press on "previous" would wait behind the caption for 60 s and time out without the fix.
+  - The older test in the default layout proves less: its slide lasts 300 ms and Playwright waits for a covered button. The unit test, with 60 s and two presses, covers the nav buttons' `pointer-events: auto` there.
+- **New unit tests:** all can fail. The late-value test runs with 60 s animations, so a wrong slide would show two captions.
+
+## New findings
+
+### 1. LOW · verified by reading · does not block
+**The month buttons stay pressable for up to 300 ms inside something that switched the pointer off.**
+`libs/helm/calendar-next/src/lib/hlm-calendar.ts:260`
+
+- **Case:** an animated calendar in a popover. Press "next", then close the popover during the slide. The popover positioner sets `pointer-events: none` while it closes (`brn-popover-positioner.ts:17`), but `auto` on the buttons overrides what they inherit. A click there changes the month of the closing calendar instead of going through. An app that sets `pointer-events: none` around the calendar has the same gap.
+- **Fix:** leave `pointer-events` out. Give only the two buttons `z-index: 1`, and give the nav no inline style. The buttons are flex items or absolutely positioned, so the `z-index` works, and the nav then stays below the caption. rdp-266 expects a `z-index` on the nav, so record that as a difference. At the least, "around" needs only the `z-index`, not `auto`.
+
+### 2. LOW · verified · does not block
+**Three of the fixes have no test:** the selects under the nav (1), the missing `getAnimations` (5), and `name`, `form` and `for` (8).
+`apps/ui-e2e/src/calendar-next/calendar-next.spec.ts:229-276`, `hlm-calendar-motion.react-day-picker.spec.ts:164-173`
+
+- **Case:** remove `pointer-events: none` from the nav and all tests should still pass. The unit suite loads no Tailwind, so its nav never lies over the caption. No browser test uses `animate` with a dropdown caption.
+- **Fix:** first the selects. Assert `nav().style.pointerEvents` in the rdp-265 test, or add a browser case that uses a select during a 60 s slide. The other two need one short unit test each.
+
+### 3. LOW · verified · does not block
+**The documentation leaves out one case in which nothing slides.**
+`libs/brain/calendar-next/README.md` ("A sliding month"), `hlm-calendar.ts:255`
+
+- **Case:** an untouched calendar without `month` follows its value at once. The commit message says so, but the README and the comment on `animate` name only focus and reduced motion.
+- **Fix:** add half a sentence to both.
+
+### 4. LOW · verified · does not block
+**The story passes a label that has no effect.**
+`apps/ui-stories/stories/calendar-next.stories.ts`, story `Animate` (and its generated page)
+
+- **Case:** `[labels]="around"` sets `navLabel`, but `navLayout="around"` renders no `<nav>`. The value is never used.
+- **Fix:** remove `around` and the binding, then regenerate the page.
+
+## Explicit-state checklist
+
+1. Stored state outside the model: none found. `_browser` is a constant, and `_sliding` and `_raised` are computed.
+2. Re-derived modes: none found. The rule for the untouched calendar is a complete `switch` in the model file.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. The table covers both state kinds and both events. The `calm` test covers the start states of the calendar's table.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The only change is the new a11y entry at 0. There is no new `eslint-disable` and no allowlist grew. The parity count goes up by 59, for rdp-228 to 286.
+
+## Not checked
+
+- Tests, builds, lint, type check, ratchet, format and commitlint were not run.
+- Nothing was viewed in a browser. Stacking and click results are deduced from the code.
+- Safari and Firefox.
+- Hydration in a real app. Only the server HTML has a test.
+- The upstream tests were not read again.
+- Parts of the first version that this fix did not touch were read, but not reviewed again in depth.

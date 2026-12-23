@@ -13,7 +13,8 @@ range with a start and no end as filled; add a validator of your own where both 
 your own, put `[brnCalendarMonth]="month" animate` on the element of a month and `brnCalendarMotionPart` with `caption`,
 `weekdays` or `weeks` on its parts, and give the parts CSS animations by their `data-motion`: `enter-after`, `exit-before`
 (the next month), `enter-before`, `exit-after` (the previous month). The caption that leaves ends the slide with its
-`animationend`. Without an animation, as with reduced motion, the month changes at once. It also does while a day has the focus.
+`animationend`. Without an animation, as with reduced motion, the month changes at once. It also does while a day has the
+focus, and when a calendar that nobody touched yet follows its value.
 
 Two things a calendar of your own has to do itself. Track the months with `track $index`: tracked by their date, each month is
 a new element and nothing slides. And keep the month buttons above the months while `motion()` of a `brnCalendarMonth` is not

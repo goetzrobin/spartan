@@ -17,6 +17,7 @@ import {
 	HLM_CALENDAR_ROOT_CLASS,
 	HLM_CALENDAR_UI_CLASSES,
 	hlmCalendarCaptionClass,
+	hlmCalendarRaised,
 } from './hlm-calendar.classes';
 import { hlmCalendarTexts, type HlmCalendarFormatters, type HlmCalendarLabelsInput } from './hlm-calendar.formats';
 import type { HlmCalendarNumerals } from './hlm-calendar.numerals';
@@ -252,12 +253,12 @@ export class HlmCalendar<D> {
 	/** Lists the years of the year select from the last to the first. */
 	public readonly reverseYears = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 
-	/** Slides the old month out and the new one in. Not while a day has the focus, and not with reduced motion. */
+	/** Slides the old month out and the new one in. Not while a day has the focus, not with reduced motion, and not when an untouched calendar follows its value. */
 	public readonly animate = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 
 	private readonly _months = viewChildren(BrnCalendarMonth);
 	protected readonly _sliding = computed(() => this._months().some((month) => month.motion() !== null));
-	protected readonly _raised = computed(() => (this._sliding() ? 'z-index: 1; pointer-events: auto' : null));
+	protected readonly _raised = computed(() => (this._sliding() ? hlmCalendarRaised(this.navLayout()) : null));
 
 	public readonly settings = injectHlmCalendarSettings({
 		captionLayout: this.captionLayout,
@@ -281,7 +282,6 @@ export class HlmCalendar<D> {
 		const first = this._text.number(start);
 		return start === end ? String(first) : `${first} – ${this._text.number(end)}`;
 	});
-
 	protected readonly _text = hlmCalendarTexts<D>({
 		settings: this.settings,
 		dates: () => this._root.dates(),
