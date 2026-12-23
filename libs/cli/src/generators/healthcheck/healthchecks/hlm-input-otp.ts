@@ -10,10 +10,12 @@ import {
 	splitInputAttributes,
 } from '../../migrate-input-otp/utils';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
+import { codeOf2 } from '../utils/code-of-1x';
 
 export const inputOtpHealthcheck: Healthcheck = {
 	name: 'Input OTP directives',
 	async detect(tree, failure) {
+		const isCodeOf2 = codeOf2(tree);
 		visitNotIgnoredFiles(tree, '/', (file) => {
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
@@ -48,6 +50,9 @@ export const inputOtpHealthcheck: Healthcheck = {
 					);
 					continue;
 				}
+
+				// in 2.0 each slot has its input, and the attributes stay on the root
+				if (isCodeOf2(file, 'input-otp')) continue;
 
 				const { inputAttrs } = splitInputAttributes(attrs);
 

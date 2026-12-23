@@ -11,6 +11,7 @@ import { brainSeparatorHealthcheck } from './brn-separator';
 import { fixable } from './fixable.test';
 import { datePickerMinMaxHealthcheck } from './hlm-date-picker-min-max';
 import { hlmInputIdHealthcheck } from './hlm-input-id';
+import { inputOtpHealthcheck } from './hlm-input-otp';
 import { scrollAreaHealthcheck } from './hlm-scroll-area';
 import { moduleImportsHealthcheck } from './module-imports';
 
@@ -59,6 +60,12 @@ const CODE_OF_2: Record<string, Code> = {
 		check: moduleImportsHealthcheck,
 		imports: { 'brain/context-menu': 'BrnContextMenuImports' },
 		template: '<div brnContextMenu><div brnContextMenuTrigger>File</div></div>',
+	},
+	'the input mode of a brain one-time code': {
+		check: inputOtpHealthcheck,
+		imports: { 'brain/input-otp': 'BrnInputOtpImports' },
+		template:
+			'<brn-input-otp length="2" inputMode="text"><input brnInputOtpInput /><input brnInputOtpInput /></brn-input-otp>',
 	},
 };
 const cases = Object.entries(CODE_OF_2).map(([name, code]) => ({ name, ...code }));
@@ -182,6 +189,12 @@ describe('the fixes of early 1.x releases', () => {
 				"import { BrnContextMenuImports } from '@spartan-ng/brain/menu';\n@Component({ imports: [BrnContextMenuImports] }) class A {}\n";
 
 			expect(await fixed(moduleImportsHealthcheck, code)).not.toContain('BrnContextMenuImports');
+		});
+
+		it('rename the input of a one-time code that has the helm attribute', async () => {
+			expect(
+				await fixed(inputOtpHealthcheck, '<brn-input-otp hlmInputOtp length="4"></brn-input-otp>', 'app/page.html'),
+			).toBe('<hlm-input-otp length="4"></hlm-input-otp>');
 		});
 	});
 
