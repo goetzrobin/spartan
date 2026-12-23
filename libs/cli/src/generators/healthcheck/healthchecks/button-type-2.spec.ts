@@ -38,8 +38,8 @@ const REWRITTEN: [name: string, before: string, after: string][] = [
 	],
 	[
 		'a button that names its form from another place',
-		'<ng-template #actions><button hlmBtn form="f">Save</button></ng-template>',
-		'<ng-template #actions><button type="submit" hlmBtn form="f">Save</button></ng-template>',
+		'<ng-template #actions><p><button hlmBtn form="f">Save</button></p></ng-template>',
+		'<ng-template #actions><p><button type="submit" hlmBtn form="f">Save</button></p></ng-template>',
 	],
 	[
 		'a button in each block of a structural directive',
@@ -155,25 +155,81 @@ describe('the type of a 1.x button in a form', () => {
 		expect(applied()).toEqual(['button-type']);
 	});
 
-	it('leaves a button alone whose type a directive of the user sets, itself or with a part of spartan', async () => {
-		tree.write(
-			'app/directives.ts',
-			`@Directive({ selector: 'button[appPlain],[appOther]', host: { type: 'button' } })
-class Plain {}
-@Directive({ selector: '[appMenu]', hostDirectives: [{ directive: HlmDropdownMenuTrigger, inputs: ['menu'] }] })
-class Menu {}
-@Directive({ selector: '[appMore]', hostDirectives: [Menu] })
-class More {}
-@Directive({ selector: '[appColor]', host: { class: 'a' } })
-class Color {}
-`,
-		);
-		const button = (name: string, type = '') => `<form><button${type} hlmBtn ${name}>x</button></form>\n`;
-		const typed = ['appPlain', 'appOther', 'appMenu', 'appMore'].map((name) => button(name)).join('');
-		tree.write(PAGE, typed + button('appColor'));
-		await fix();
+	describe('with a directive of the user', () => {
+		const button = '<form><button hlmBtn appX>x</button></form>';
+		const directive = (config: string, rest = 'class X {}') =>
+			`@Directive({ selector: '[appX]', ${config} })\n${rest}\n`;
 
-		expect(tree.read(PAGE, 'utf-8')).toBe(typed + button('appColor', ' type="submit"'));
+		it.each([
+			['a type', directive("host: { type: 'button' }")],
+			['a part of spartan', directive('hostDirectives: [{ directive: HlmDropdownMenuTrigger, inputs: ["a"] }]')],
+			['the menu trigger of the CDK', directive('hostDirectives: [CdkMenuTrigger]')],
+			[
+				'a directive of the user that comes later',
+				directive('hostDirectives: [Menu]') + '@Directive({ hostDirectives: [CdkMenuTrigger] })\nclass Menu {}\n',
+			],
+			[
+				'the class it extends',
+				directive('', 'class X extends Base {}') + "@Directive({ host: { type: 'button' } })\nclass Base {}\n",
+			],
+			['a host binding with a value', directive('', "class X { @HostBinding('attr.type') type = 'button'; }")],
+			[
+				'a selector without an attribute',
+				"@Directive({ selector: 'button:not([type])', host: { type: 'button' } })\nclass X {}\n",
+			],
+		])('leaves the button alone that gets its type from %s', async (_, code) => {
+			tree.write('app/x.ts', code);
+			tree.write(PAGE, button);
+			expect(await details()).toEqual([]);
+			await fix();
+			expect(tree.read(PAGE, 'utf-8')).toBe(button);
+		});
+
+		it.each([
+			['no type', directive("host: { class: 'a' }")],
+			['the type submit', directive("host: { type: 'submit' }")],
+			['a type, on a link', "@Directive({ selector: 'a[appX]', host: { type: 'button' } })\nclass X {}\n"],
+			[
+				'a type, on a button with another attribute',
+				"@Directive({ selector: 'button[hlmBtn][appY]', host: { type: 'button' } })\nclass X {}\n",
+			],
+			[
+				'a type, on a button without this one',
+				"@Directive({ selector: '[hlmBtn]:not([appX])', host: { type: 'button' } })\nclass X {}\n",
+			],
+			[
+				'the bound type of the 2.0 button',
+				"@Directive({ selector: '[hlmBtn],[hlmButton]', host: { '[attr.type]': 'type()' } })\nclass X {}\n",
+			],
+		])('writes the type for a directive with %s', async (_, code) => {
+			tree.write('app/x.ts', code);
+			tree.write(PAGE, button);
+			await fix();
+			expect(tree.read(PAGE, 'utf-8')).toBe(button.replace('<button', '<button type="submit"'));
+		});
+
+		it.each(['[type]', '[attr.type]'])('leaves the button to a person that gets a bound %s', async (name) => {
+			tree.write('app/x.ts', directive(`host: { '${name}': 'type()' }`));
+			tree.write(PAGE, button);
+			const { issues, fixable: canFix } = await run();
+
+			expect(canFix).toBe(false);
+			expect(issues?.[0].details).toContain('its directive X sets the type too');
+		});
+	});
+
+	it.each([
+		['is outside of the form', '<form></form><button class="a"hlmBtn>x</button>'],
+		['has a trigger', '<form><button class="a"hlmBtn hlmDialogTrigger>x</button></form>'],
+		['has only a class with the name', '<form><button class="hlmBtn"id="x">x</button></form>'],
+	])('says nothing of a button it cannot read that %s', async (_, template) => {
+		tree.write(PAGE, template);
+		expect(await details()).toEqual([]);
+	});
+
+	it('says nothing of the markup a test expects', async () => {
+		tree.write('app/a.spec.ts', "expect(html).toBe('<form><button hlmBtn>x</button></form>');\n");
+		expect(await details()).toEqual([]);
 	});
 
 	it('reports each of two buttons on one line', async () => {

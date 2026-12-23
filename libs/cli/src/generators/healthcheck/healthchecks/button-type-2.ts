@@ -1,6 +1,7 @@
 import { type Tree, visitNotIgnoredFiles } from '@nx/devkit';
 import ts from 'typescript';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
+import { insideForm } from '../utils/overlay-migration';
 import { type Rewrite, REWRITE_APPLIED_REASON, settleRewrite, visitRewriteFiles } from '../utils/rewrite-files';
 import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
 import { stringTextsOf, templateTextsOf } from '../utils/template-text';
@@ -124,6 +125,7 @@ export const TYPED_ELSEWHERE: readonly string[] = [
 
 const TYPED = [...TYPED_IN_1X, ...TYPED_IN_2_ONLY, ...TYPED_ELSEWHERE];
 const BUTTONS = ['hlmBtn', 'brnButton'];
+const BUTTON_NAMES = [...BUTTONS, 'hlmButton'];
 const TYPES = ['type', 'attr.type'];
 /** The directives of Angular that show their content where it is written. */
 const SHOWN_IN_PLACE = /^ng(?:If|For|SwitchCase|SwitchDefault)/;
@@ -161,58 +163,121 @@ const configOf = (config: ts.ObjectLiteralExpression, name: string): ts.Expressi
 			ts.isPropertyAssignment(property) && property.name.getText().replace(/['"]/g, '') === name,
 	)?.initializer;
 
-/** The directives and components of a file, with what their decorator says. */
-function decoratedIn(source: ts.SourceFile): { name: string; config: ts.ObjectLiteralExpression }[] {
-	const found: { name: string; config: ts.ObjectLiteralExpression }[] = [];
-	const visit = (node: ts.Node): void => {
-		if (ts.isClassDeclaration(node) && node.name !== undefined) {
-			for (const { expression } of ts.getDecorators(node) ?? []) {
-				if (!ts.isCallExpression(expression) || !/^(?:Directive|Component)$/.test(expression.expression.getText()))
-					continue;
-				const config = expression.arguments.at(0);
-				if (config !== undefined && ts.isObjectLiteralExpression(config)) found.push({ name: node.name.text, config });
-			}
-		}
-		ts.forEachChild(node, visit);
-	};
-	visit(source);
-	return found;
+/** What a directive does to the type of its button: sets it to button, or to something the code does not say. */
+type TypeOfButton = 'button' | 'unknown' | null;
+
+interface UserClass {
+	name: string;
+	selector: string;
+	own: TypeOfButton;
+	/** Its host directives and the class it extends. */
+	uses: string[];
 }
 
-/** The attributes of the user's own directives that set the type of their button, themselves or with a host directive. */
-export function typedByUser(tree: Tree): string[] {
-	const directives: { name: string; attributes: string[]; setsType: boolean; hosted: string[] }[] = [];
+/** An attribute selector of a user's directive that sets the type: a button needs all attributes and none of `without`. */
+export interface UserType {
+	directive: string;
+	attributes: string[];
+	without: string[];
+	type: 'button' | 'unknown';
+}
+
+/** The type a value gives. A submit needs nothing: it is what the button had without a type. */
+function typeOfValue(value: ts.Expression | undefined): TypeOfButton {
+	if (value === undefined || !ts.isStringLiteralLike(value)) return 'unknown';
+	return value.text === 'button' ? 'button' : value.text === 'submit' ? null : 'unknown';
+}
+
+function ownTypeOf(node: ts.ClassDeclaration, config: ts.ObjectLiteralExpression | undefined): TypeOfButton {
+	const host = config && configOf(config, 'host');
+	if (host !== undefined && ts.isObjectLiteralExpression(host)) {
+		const written = configOf(host, 'type');
+		if (written !== undefined) return typeOfValue(written);
+		if (configOf(host, '[type]') ?? configOf(host, '[attr.type]')) return 'unknown';
+	}
+	for (const member of node.members) {
+		if (!ts.isPropertyDeclaration(member) && !ts.isGetAccessor(member)) continue;
+		const isType = (ts.getDecorators(member) ?? []).some(({ expression }) =>
+			/^HostBinding\(\s*['"](?:attr\.)?type['"]/.test(expression.getText()),
+		);
+		if (isType) return typeOfValue(ts.isPropertyDeclaration(member) ? member.initializer : undefined);
+	}
+	return null;
+}
+
+function classesIn(source: ts.SourceFile): UserClass[] {
+	const classes: UserClass[] = [];
+	const visit = (node: ts.Node): void => {
+		ts.forEachChild(node, visit);
+		if (!ts.isClassDeclaration(node) || node.name === undefined) return;
+		const call = (ts.getDecorators(node) ?? [])
+			.map(({ expression }) => expression)
+			.filter(ts.isCallExpression)
+			.find(({ expression }) => /^(?:Directive|Component)$/.test(expression.getText()));
+		const argument = call?.arguments.at(0);
+		const config = argument !== undefined && ts.isObjectLiteralExpression(argument) ? argument : undefined;
+		const selector = config && configOf(config, 'selector');
+		classes.push({
+			name: node.name.text,
+			selector: selector !== undefined && ts.isStringLiteralLike(selector) ? selector.text : '',
+			own: ownTypeOf(node, config),
+			uses: [
+				...((config && configOf(config, 'hostDirectives'))?.getText().match(/\b[A-Z]\w*/g) ?? []),
+				...(node.heritageClauses ?? [])
+					.filter(({ token }) => token === ts.SyntaxKind.ExtendsKeyword)
+					.flatMap(({ types }) => types.map(({ expression }) => expression.getText())),
+			],
+		});
+	};
+	visit(source);
+	return classes;
+}
+
+/** The buttons a selector applies to, or an empty list when it names another element, or a class. */
+function buttonsOf(selector: string): { attributes: string[]; without: string[] }[] {
+	return selector.split(',').flatMap((one) => {
+		const without = [...one.matchAll(/:not\(\[([\w-]+)\]\)/g)].map(([, name]) => name);
+		const rest = one.replace(/:not\(\[[\w-]+\]\)/g, '').trim();
+		if (!/^(?:button)?(?:\[[\w-]+\])*$/.test(rest) || rest === '') return [];
+		return [{ attributes: [...rest.matchAll(/\[([\w-]+)\]/g)].map(([, name]) => name), without }];
+	});
+}
+
+/** The user's own directives that set the type of their button, themselves or with a directive they use or extend. */
+export function typesByUser(tree: Tree): UserType[] {
+	const classes: UserClass[] = [];
 	visitNotIgnoredFiles(tree, '/', (file) => {
 		if (!file.endsWith('.ts')) return;
 		const text = tree.read(file, 'utf-8') ?? '';
-		if (!/\bhost(?:Directives)?\s*:/.test(text)) return;
-		for (const { name, config } of decoratedIn(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true))) {
-			const selector = configOf(config, 'selector');
-			const host = configOf(config, 'host');
-			directives.push({
-				name,
-				attributes: (selector !== undefined && ts.isStringLiteralLike(selector) ? selector.text : '')
-					.split(',')
-					.flatMap((one) => /^\s*(?:button)?\[([\w-]+)\]/.exec(one)?.[1] ?? []),
-				setsType:
-					host !== undefined &&
-					ts.isObjectLiteralExpression(host) &&
-					['type', '[type]', '[attr.type]'].some((key) => configOf(host, key) !== undefined),
-				hosted:
-					configOf(config, 'hostDirectives')
-						?.getText()
-						.match(/\b[A-Z]\w*/g) ?? [],
-			});
-		}
+		if (!/@(?:Directive|Component)\b/.test(text) || !/\btype\b|\bhostDirectives\b|\bextends\b/.test(text)) return;
+		classes.push(...classesIn(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)));
 	});
-	const typed = new Set(TYPED.map((name) => name.charAt(0).toUpperCase() + name.slice(1)));
-	const isTyped = ({ setsType, hosted }: { setsType: boolean; hosted: string[] }) =>
-		setsType || hosted.some((name) => typed.has(name));
-	for (let known = -1; known !== typed.size;) {
-		known = typed.size;
-		for (const directive of directives) if (isTyped(directive)) typed.add(directive.name);
+	const types = new Map<string, 'button' | 'unknown'>([
+		['CdkMenuTrigger', 'button'],
+		...TYPED.map((name) => [name.charAt(0).toUpperCase() + name.slice(1), 'button'] as const),
+	]);
+	const typeOf = ({ own, uses }: UserClass) => {
+		if (own !== null) return own;
+		const used = uses.map((name) => types.get(name));
+		return used.includes('button') ? 'button' : used.includes('unknown') ? 'unknown' : null;
+	};
+	for (let known = -1; known !== types.size;) {
+		known = types.size;
+		for (const one of classes) {
+			const type = typeOf(one);
+			if (type !== null && !types.has(one.name)) types.set(one.name, type);
+		}
 	}
-	return directives.filter(isTyped).flatMap(({ attributes }) => attributes);
+	return classes.flatMap((one) => {
+		const type = typeOf(one);
+		if (type === null) return [];
+		return (
+			buttonsOf(one.selector)
+				.map((button) => ({ directive: one.name, ...button, type }))
+				// the helm and brain button of 2.0 bind the type themselves
+				.filter(({ attributes }) => type === 'button' || attributes.some((name) => !BUTTON_NAMES.includes(name)))
+		);
+	});
 }
 
 /** What shows the content of an element in another place, where it is in no form of this template, or null. */
@@ -249,30 +314,36 @@ const unescaped = (text: string) => text.replace(/\\(["'`])/g, ' $1').replace(/\
 const MENTIONS = /(?:hlmBtn|brnButton)\b/;
 const BUTTON_AS_WRITTEN = /<button\b(?:"[^"]*"|'[^']*'|[^<>"'])*>/gi;
 
-/** The buttons of a text that has a form whose tag cannot be read, as `<button class="a"hlmBtn>`. */
+/** The buttons in a form whose tag cannot be read, as `<button class="a"hlmBtn>`. */
 function unreadableButtons(text: string): { start: number; button: string }[] {
-	if (!/<form\b/i.test(text)) return [];
 	const read = new Set(scanTemplateTags(text).map(({ start }) => start));
 	return [...text.matchAll(BUTTON_AS_WRITTEN)].flatMap(({ 0: written, index }) => {
-		const button = MENTIONS.exec(written)?.[0];
-		return button === undefined || read.has(index) || /[\s"'\]]type\s*=/i.test(written)
-			? []
-			: [{ start: index, button }];
+		if (read.has(index) || !insideForm(text, index)) return [];
+		const names = written.replace(/"[^"]*"|'[^']*'/g, ' ').match(/[\w-]+/g) ?? [];
+		const button = names.find((name) => BUTTONS.includes(name));
+		const isTyped = names.some((name) => name.toLowerCase() === 'type' || TYPED.includes(name));
+		return button === undefined || isTyped ? [] : [{ start: index, button }];
 	});
 }
 
 /**
  * Lists the buttons that have no type and are in a form of the same template, or name one. The browser gives them
- * the type submit, which 1.x left alone. 2.0 gives them the type button. `typed` are attributes of the user's own
- * directives that set the type.
+ * the type submit, which 1.x left alone. 2.0 gives them the type button. `userTypes` gives the user's own directives
+ * that set the type; it is only asked when there is a button to decide on.
  */
-export function findButtonTypes(file: string, text: string, typed: readonly string[] = []): ButtonTypeFinding[] {
+export function findButtonTypes(
+	file: string,
+	text: string,
+	userTypes: () => readonly UserType[] = () => [],
+): ButtonTypeFinding[] {
 	const isTypeScript = file.endsWith('.ts');
 	if (!MENTIONS.test(text)) return [];
 	const source = isTypeScript ? ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true) : null;
 	const read = (template: string) => (isTypeScript ? unescaped(template) : template);
 	const templates = templateTextsOf(file, text).map(read);
-	const strings = isTypeScript ? stringTextsOf(file, text, MENTIONS).map(read) : [];
+	// the markup a test expects is no template
+	const strings =
+		isTypeScript && !/\.(?:spec|test)\.ts$/.test(file) ? stringTextsOf(file, text, MENTIONS).map(read) : [];
 	const findings = new Map<number, ButtonTypeFinding>();
 	const add = (start: number, button: string, hasClick: boolean, reason: string | null) => {
 		if (findings.has(start)) return;
@@ -291,12 +362,20 @@ export function findButtonTypes(file: string, text: string, typed: readonly stri
 		for (const { tag, ancestors } of elementsOf(template)) {
 			const button = tag.attributes.find((attribute) => applies(attribute) && BUTTONS.includes(attribute.name));
 			if (tag.name !== 'button' || button === undefined || hasType(tag)) continue;
-			if (has(tag, TYPED) || has(tag, typed)) continue;
+			if (has(tag, TYPED)) continue;
 			const form = ancestors.findIndex(({ name }) => name === 'form');
 			const namesForm = has(tag, ['form', 'attr.form']);
 			if (form === -1 && !namesForm) continue;
+			const byUser = userTypes().filter(
+				({ attributes, without }) => attributes.every((name) => has(tag, [name])) && !has(tag, without),
+			);
+			if (byUser.some(({ type }) => type === 'button')) continue;
+			const reason =
+				byUser.length > 0
+					? `its directive ${byUser[0].directive} sets the type too`
+					: reasonOf(tag, namesForm ? [] : ancestors.slice(0, form));
 			const hasClick = tag.attributes.some(({ kind, name }) => kind === 'output' && name === 'click');
-			add(tag.start, button.name, hasClick, reasonForAll ?? reasonOf(tag, namesForm ? [] : ancestors.slice(0, form)));
+			add(tag.start, button.name, hasClick, reasonForAll ?? reason);
 		}
 		for (const { start, button } of unreadableButtons(template)) {
 			add(start, button, false, 'its tag cannot be read, for example without white space between two attributes');
@@ -316,12 +395,13 @@ const applyTypes = (text: string, findings: readonly ButtonTypeFinding[]): strin
 /** The files to look at, with what is in them, and whether the rewrite applies to the workspace. */
 function scanButtonTypes(tree: Tree, always: boolean) {
 	const files: { file: string; contents: string; findings: ButtonTypeFinding[] }[] = [];
-	const typed = typedByUser(tree);
+	let types: UserType[] | null = null;
+	const userTypes = () => (types ??= typesByUser(tree));
 	const visit = visitRewriteFiles(
 		tree,
 		REWRITE,
 		(file, contents) => {
-			const findings = findButtonTypes(file, contents, typed);
+			const findings = findButtonTypes(file, contents, userTypes);
 			if (findings.length > 0) files.push({ file, contents, findings });
 		},
 		always,
