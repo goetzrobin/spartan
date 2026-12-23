@@ -344,7 +344,7 @@ function shownElsewhere({ name, tag }: TemplateAncestor): string | null {
 function reasonOf(tag: TemplateTag, around: readonly TemplateAncestor[]): string | null {
 	const close = tag.attributes.find((attribute) => applies(attribute) && CLOSES.includes(attribute.name));
 	if (close !== undefined) return `it closes its popup with ${close.name}`;
-	if (has(tag, TOOLTIPS_OF_2)) return 'it is the trigger of a 2.0 tooltip, and 1.x had none';
+	if (has(tag, TOOLTIPS_OF_2)) return 'it is the trigger of a 2.0 tooltip';
 	const elsewhere = around.map(shownElsewhere).find((name) => name !== null);
 	return elsewhere === undefined ? null : `it is in ${elsewhere}, which can show it outside of the form`;
 }

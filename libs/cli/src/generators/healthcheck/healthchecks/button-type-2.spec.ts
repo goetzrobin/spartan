@@ -318,7 +318,7 @@ describe('the type of a 1.x button in a form', () => {
 		expect(tree.read('app/a.ts', 'utf-8')).toBe(code);
 	});
 
-	it('is written by the whole health check, and not on the triggers that another fix renames', async () => {
+	const fixEverything = async () => {
 		vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ version: '9.9.9' }) }));
 		writeJson(tree, 'components.json', {
 			componentsPath: 'libs/ui',
@@ -327,19 +327,42 @@ describe('the type of a 1.x button in a form', () => {
 			importAlias: ALIAS,
 			style: 'vega',
 		});
-		tree.write(
-			PAGE,
-			'<form><button hlmBtn>Save</button><button hlmBtn hlmDialogTrigger>A</button><button hlmBtn [brnMenuTriggerFor]="m">B</button></form>',
-		);
 		try {
 			await healthcheckGenerator(tree, { skipFormat: true, autoFix: true });
 		} finally {
 			vi.unstubAllGlobals();
 		}
+		return tree.read(PAGE, 'utf-8') ?? '';
+	};
 
-		const page = tree.read(PAGE, 'utf-8') ?? '';
+	it('is written by the whole health check, and not on the triggers that another fix renames', async () => {
+		tree.write(
+			PAGE,
+			'<form><button hlmBtn>Save</button><button hlmBtn hlmDialogTrigger>A</button><button hlmBtn [brnMenuTriggerFor]="m">B</button></form>',
+		);
+		const page = await fixEverything();
+
 		expect(page.match(/type="submit"/g)).toHaveLength(1);
 		expect(page).toContain('<button type="submit" hlmBtn>Save</button>');
+		expect(applied()).toContain('button-type');
+	});
+
+	it('is written by the whole health check before the fix of the tooltip makes the button a trigger', async () => {
+		writeJson(tree, 'tsconfig.base.json', {
+			compilerOptions: { paths: { '@spartan-ng/helm/tooltip': ['./libs/ui/tooltip/src/index.ts'] } },
+		});
+		tree.write(
+			'libs/ui/tooltip/src/index.ts',
+			'export class HlmTooltipTrigger {}\nexport const HlmTooltipImports = [HlmTooltipProvider, HlmTooltip, HlmTooltipTrigger, HlmTooltipPortal, HlmTooltipContent, HlmTooltipArrow] as const;\n',
+		);
+		tree.write(
+			'app/page.ts',
+			"import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';\n@Component({ imports: [HlmTooltipImports], templateUrl: './page.html' })\nexport class Page {}\n",
+		);
+		tree.write(PAGE, '<form><button hlmTooltip="A">A</button><button hlmBtn hlmTooltip="B">B</button></form>');
+		const page = await fixEverything();
+
+		expect(page.match(/<button type="submit"[^>]* hlmTooltipTrigger/g)).toHaveLength(2);
 		expect(applied()).toContain('button-type');
 	});
 
