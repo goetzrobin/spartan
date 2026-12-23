@@ -1,5 +1,11 @@
 import { computed, Directive, inject, Injector, input, type OnChanges, type SimpleChanges } from '@angular/core';
-import type { BrnCalendarDateDisabled } from '@spartan-ng/brain/calendar-next';
+import {
+	type BrnCalendarDateDisabled,
+	brnCalendarOptionalNumber,
+	type BrnCalendarValue,
+	brnCalendarValueFilled,
+	brnCalendarValuesMatch,
+} from '@spartan-ng/brain/calendar-next';
 import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import { injectDateAdapter } from '@spartan-ng/brain/date-time';
 import {
@@ -12,25 +18,38 @@ import { BRN_POPOVER_ANCHOR_SOURCE, BrnPopover, provideBrnPopoverInstantRule } f
 import { type BrnDatePickerFormat, type BrnDatePickerParse, injectBrnDatePickerConfig } from './brn-date-picker-config';
 import { provideBrnDatePickerMembers } from './brn-date-picker-members';
 import type { BrnDatePickerOptions } from './brn-date-picker-options';
+import {
+	type BrnDatePickerMode,
+	brnDatePickerSeparatorOf,
+	type BrnDatePickerSeparators,
+} from './brn-date-picker-selection';
 import { BrnDatePickerStore, provideBrnDatePickerStore } from './brn-date-picker-store';
 
-function brnDatePickerControlOptions<D>(): BrnFormControlOptions<D | null> {
+function brnDatePickerControlOptions<D>(): BrnFormControlOptions<BrnCalendarValue<D>> {
 	const dates = injectDateAdapter<D>();
 	return {
 		idPrefix: 'brn-date-picker-',
 		equalProposal: 'refused',
 		empty: null,
 		labelTarget: false,
-		parse: (raw) => (raw ?? null) as D | null,
-		parseInput: (raw) => (raw === undefined ? undefined : ((raw ?? null) as D | null)),
-		equal: (a, b) => (a === null || b === null ? a === b : dates.isEqual(a, b)),
+		filled: brnCalendarValueFilled,
+		parse: (raw) => (raw ?? null) as BrnCalendarValue<D>,
+		parseInput: (raw) => (raw === undefined ? undefined : ((raw ?? null) as BrnCalendarValue<D>)),
+		equal: (a, b) => brnCalendarValuesMatch((one, other) => dates.isEqual(one, other), a, b),
 	};
 }
 
 function brnDatePickerOptions<D>(): BrnDatePickerOptions<D> {
 	const picker = inject<BrnDatePicker<D>>(BrnDatePicker);
+	const separator = (separators: BrnDatePickerSeparators): string =>
+		brnDatePickerSeparatorOf(picker.mode(), separators);
 	return {
 		timeZone: picker.timeZone,
+		mode: picker.mode,
+		minSelected: picker.minSelected,
+		maxSelected: picker.maxSelected,
+		displaySeparator: () => picker.displaySeparator() ?? separator(picker.config.displaySeparator),
+		editSeparator: () => picker.editSeparator() ?? separator(picker.config.editSeparator),
 		closeOnSelect: picker.closesOnSelect,
 		openOnClick: picker.opensOnClick,
 		outOfRange: () => picker.config.outOfRange,
@@ -78,6 +97,13 @@ export class BrnDatePicker<D> implements OnChanges {
 	public readonly config = injectBrnDatePickerConfig<D>();
 
 	public readonly timeZone = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
+	public readonly mode = input<BrnDatePickerMode, BrnUnset<BrnDatePickerMode>>('single', {
+		transform: (mode) => mode ?? 'single',
+	});
+	public readonly minSelected = input<number | undefined, unknown>(undefined, { transform: brnCalendarOptionalNumber });
+	public readonly maxSelected = input<number | undefined, unknown>(undefined, { transform: brnCalendarOptionalNumber });
+	public readonly displaySeparator = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
+	public readonly editSeparator = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 	public readonly closeOnSelect = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly openOnClick = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly displayFormat = input<BrnDatePickerFormat<D> | undefined, BrnUnset<BrnDatePickerFormat<D>>>(
@@ -99,12 +125,13 @@ export class BrnDatePicker<D> implements OnChanges {
 
 	private readonly _injector = inject(Injector);
 	private readonly _popover = inject(BrnPopover);
-	private readonly _control = inject<BrnFormControl<D | null>>(BrnFormControl);
+	private readonly _control = inject<BrnFormControl<BrnCalendarValue<D>>>(BrnFormControl);
 	public readonly closesOnSelect = computed(() => this.closeOnSelect() ?? this.config.closeOnSelect);
 	public readonly opensOnClick = computed(() => this.openOnClick() ?? this.config.openOnClick);
 	public readonly api = this._popover.api;
 	public readonly isOpen = this._popover.isOpen;
 	public readonly value = this._control.value;
+	public readonly dates = computed(() => this._injector.get<BrnDatePickerStore<D>>(BrnDatePickerStore).values.dates());
 
 	ngOnChanges(changes: SimpleChanges<BrnDatePicker<D>>): void {
 		if (changes.timeZone !== undefined && !changes.timeZone.firstChange) {

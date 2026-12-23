@@ -1,0 +1,100 @@
+explicit-state: pass
+
+All seven checklist items are "none found", so the skill's rule gives `pass`. The code answers are right. **The migration text still needs work:** findings 1 to 3 are "should fix". There is no blocker.
+
+I reviewed 183e43ad1 by reading only; nothing was run. "Confirmed" means I traced it through the committed code. `date-picker-1x.json` is `libs/cli/src/generators/healthcheck/migrations/date-picker-1x.json`. Other short paths are under `libs/brain/date-picker-next/src/lib/`.
+
+## Findings
+
+**1. should fix, confirmed: rows that "hold for it too" are false for several dates**
+- Where: `date-picker-1x.json`, row `multi-component`. Its note ends "The rows for hlm-date-picker hold for it too". Three of those rows do not hold:
+  - `date-change-to-value-change`: "Emits null for no date, as 1.x did". With several dates, 2.x proposes `[]` (`brn-date-picker-store.ts:91`), and the 1.x multi picker also emitted `[]` (`updateDate`, `reset`). A handler that tests `=== null` never sees the clear.
+  - `picker-members`: "Read picker.value() … in place of hasDate". Pick 15, then press it again. The value is `[]`, which is truthy, so `@if (picker.value())` still says there is a date. 1.x `hasDate` tested the length.
+  - `required-day`: a press on a required date "still closes the popup with closeOnSelect, and keeps the date". This commit makes that false for `mode="multiple"`, because a kept press now never closes.
+- Fix: name these exceptions in `multi-component`, or add half a sentence to each row. For `hasDate`, give `picker.dates().length > 0`, which is right in every mode.
+
+**2. should fix, confirmed: `minSelected` differs from 1.x, and the new note hides it**
+- Where: row `multi-selection-limits`; code in `libs/brain/calendar-next/src/lib/model/brn-calendar-selection.ts:69`.
+- Sequence: `minSelected="2"`, pick 15 by mistake, press 15 again.
+  - 2.x: 0 kept is less than 2, so the press is refused. The user can only add another date or use a clear button.
+  - 1.x: `selected.length === minSelection` is 1 against 2, so the day was removed.
+- "As in 1.x, a user who picks can stop below minSelected" is true. But no row here or in `calendar-1x.json` mentions the lost removal.
+- A second difference in the same place: with more dates than the maximum (3 with a maximum of 2), a press on a new day leaves only that day in 2.x. 1.x compared with `===` and added a fourth.
+- This behaviour predates the commit. Fix: add one sentence to the row, or change the calendar rule if 1.x is what you want.
+
+**3. should fix, confirmed: `picker.dates()` does not exist on `HlmDatePicker`**
+- Where: rows `multi-format-dates` and `multi-component`.
+- `HlmDatePicker` has one public member, `picker` (`libs/helm/date-picker-next/src/lib/hlm-date-picker.ts`).
+- Sequence: follow `multi-component` and change `#picker="hlmDatePickerMulti"` to `#picker="hlmDatePicker"`. Then follow `multi-format-dates` and write `{{ picker.dates().length }} days`. It does not compile; it must be `picker.picker.dates()`.
+- The older rows use the same shorthand, but `picker-members` at least says "of HlmDatePicker (value on BrnDatePicker)". The multi rows do not.
+- Fix: show the full form once, for example `<hlm-date-picker #p="hlmDatePicker" mode="multiple"> … {{ p.picker.dates().length }} days`.
+
+**4. note, confirmed: old finding 2 is only half answered**
+- `dates()` gives a typed list. But `picker.value()` is still `D | readonly D[] | BrnCalendarRange<D> | null` in single mode.
+- `const d: Date | null = picker.value()` still fails to type-check, and `picker-members` still recommends `picker.value()` "for the date".
+- Fix: say in that row that `picker.dates()[0] ?? null` is the typed single date.
+
+**5. note, confirmed, not from this commit: a separator of letters can clash in some months only**
+- Where: `splitAt`, `brn-date-picker-selection.ts:77-79`. It removes the trailing space, so `" a "` splits at `" a"`.
+- Sequence: `editSeparator=" a "` with an edit format such as `5 de abril de 2025`.
+  - The check at creation tests only today's date, so it passes in December.
+  - With an April or August date, dev mode throws `SEPARATOR_IN_DATE`, although `" a "` is not in the date.
+  - In production nothing throws. The typed text splits inside "abril" and is refused, so the dates already held are emptied.
+- This matters most for the range step, where `" a "` is a natural separator. Fix: drop the trailing space only when the trimmed separator ends in something other than a letter or digit.
+
+**6. note, confirmed: small gaps in tests and records**
+- No test covers `checkEditFormat` skipping single mode (`brn-date-picker-values.ts:81`). Removing the condition would fail nothing.
+- No test covers `required maxSelected="1"` with `closeOnSelect` and a press on the held day. It now stays open, while single mode closes. That is a fair choice, but it is written down nowhere.
+- The handoff file records old findings 3 and 6. I found no mention there of 8 (stale text in `roadmap.json` and `PARITY.md`) or 10 (range exports).
+
+## The answers to the old findings
+
+| Old finding | Verdict |
+|---|---|
+| 1, closing | Right and complete in code. Both sequences are fixed and tested. |
+| 2, type of `value` | List part right; see 3 and 4 above. |
+| 4, class and export names | Right. All the names exist in 1.x and are now in the rows. |
+| 5, stray spaces | Right. |
+| 7, single mode | Right. `parse` gets the raw text again, and `editFormat` is no longer called for the check. |
+| 9, `minSelected` | True but incomplete; see 2 above. |
+
+`multi-auto-close` is true for 2.x. The value note (`null` before the first date, `[]` after the last one is removed) is also true. The generated `migrating-to-2.data.ts` has the same six text changes as the JSON.
+
+## Checked, no fault found
+
+- **Closing rule:**
+  - A swap at a maximum of 2 or more leaves one date, so the popup stays open. With a maximum of 1 a swap closes, as in 1.x.
+  - Removals and kept presses never close.
+  - A cancelled change gives `refused`, so it does not close.
+  - `before` and the calendar's proposal both come from the control's value, so typed dates that are already committed count.
+  - Too many typed dates (with `outOfRange: 'accept'`), then a removal down to the maximum, stays open.
+- **Splitting:**
+  - Leading, trailing and double spaces work with `" "` and `", "`.
+  - A text of only spaces is refused.
+  - `15/06/2024, ` is still refused, as the row says.
+  - An edit format with spaces and the separator `" "` throws in dev mode.
+  - Two spaces as the separator work with an edit format that has single spaces.
+- **`dates()` read early:** the store is fetched lazily, the same way the form control already fetches it inside a `computed`. Before the inputs are set it gives `[]` and then follows them. A value of the wrong shape also gives `[]`.
+
+## Would the tests fail without the change?
+
+- **Yes:** the unit test for removed and kept dates, the popup test "stays open…", the `dates()` test, the space-separator line, and the single-mode raw text test.
+- **No, coverage only:** the form control test, the `", "` line of the stray-space test (parts were already trimmed), and the maximum-of-1 line.
+- In the popup test the old code already fails at the first press (18). The kept press (15) is proven on its own only by the unit test.
+
+## Checklist
+
+1. Stored state outside the model: none found. `dates` is a `computed` in both places.
+2. Re-derived modes: none found. `brnDatePickerCompletes` compares before and after in one pure function.
+3. Untrue events: none found. For several dates, `completes` is now true only when a date was added and the list is full.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state or event, and `textsOf` lists every mode without a `default:`.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. No baseline, allowlist or lint file is in the commit, and no test was weakened.
+
+## Not checked
+
+- I ran no test, build, type check, lint, ratchet or browser. The compile errors in 3 and 4 come from reading the types.
+- I did not trace an owner that binds `[value]` and ignores the change without cancelling it. From the code it counts as taken in every mode, and this commit does not change that.
+- I read the range branches only where `textsOf` and `splitAt` touch them.
+- I did not check real phone keyboards or autofill.
