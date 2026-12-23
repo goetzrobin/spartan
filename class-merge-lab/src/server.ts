@@ -8,7 +8,18 @@ export const render = (document: string, initial: any) => {
 	(globalThis as any).__initial = initial;
 	return renderApplication(
 		(context: any) =>
-			bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provideServerRendering(), provideClientHydration(), ...providers] }, context),
+			bootstrapApplication(
+				App,
+				{
+					providers: [
+						provideZonelessChangeDetection(),
+						provideServerRendering(),
+						provideClientHydration(),
+						...providers,
+					],
+				},
+				context,
+			),
 		{ document, url: '/' },
 	);
 };

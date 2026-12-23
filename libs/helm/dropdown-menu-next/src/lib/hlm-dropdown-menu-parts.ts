@@ -46,7 +46,9 @@ export class HlmDropdownMenuPortal {}
 })
 export class HlmDropdownMenuContent {
 	constructor() {
-		classes("spartan-dropdown-menu-content spartan-dropdown-menu-content-logical z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden spartan-dropdown-menu-content block");
+		classes(
+			'spartan-dropdown-menu-content spartan-dropdown-menu-content-logical spartan-dropdown-menu-content z-50 block max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden',
+		);
 	}
 }
 
@@ -63,7 +65,9 @@ export class HlmDropdownMenuContent {
 })
 export class HlmDropdownMenuSubContent {
 	constructor() {
-		classes("spartan-dropdown-menu-sub-content z-50 block w-auto origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none spartan-dropdown-menu-content-logical");
+		classes(
+			'spartan-dropdown-menu-sub-content spartan-dropdown-menu-content-logical z-50 block w-auto origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none',
+		);
 	}
 }
 

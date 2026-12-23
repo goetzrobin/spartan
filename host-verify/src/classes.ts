@@ -1,5 +1,6 @@
 // Class strings as the CLI writes them into a user's files (style nova), plus consumer classes that conflict.
-export const CARD = 'ring-foreground/10 bg-card text-card-foreground gap-4 overflow-hidden rounded-xl py-4 text-sm ring-1 group/card flex flex-col';
+export const CARD =
+	'ring-foreground/10 bg-card text-card-foreground gap-4 overflow-hidden rounded-xl py-4 text-sm ring-1 group/card flex flex-col';
 export const TITLE = 'text-base leading-snug font-medium';
 export const CONTENT = 'px-4';
 export const BASE =

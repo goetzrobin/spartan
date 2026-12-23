@@ -1,4 +1,4 @@
-export declare const MARK = " ~hlm";
+export declare const MARK = ' ~hlm';
 export declare function fixed(classes: string): string;
 export declare const arrow: (classes: string) => string;
 export declare function twoLines(classes: string): string;

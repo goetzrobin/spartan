@@ -29,7 +29,11 @@ const tokens = (text: string) => text.split(/\s+/).filter(Boolean);
 /** patch: lead's prototype patch. wrap: own Renderer2 that forwards (public API only). derive: object that inherits from the renderer. */
 export type Mode = 'patch' | 'wrap' | 'derive';
 export function provideHostMerge(merge: Merge, mode: Mode = 'patch', fixes = false) {
-	return { provide: ENVIRONMENT_INITIALIZER, multi: true, useValue: () => install(merge, inject(RendererFactory2), inject(NgZone), mode, fixes) };
+	return {
+		provide: ENVIRONMENT_INITIALIZER,
+		multi: true,
+		useValue: () => install(merge, inject(RendererFactory2), inject(NgZone), mode, fixes),
+	};
 }
 
 const statics = new Map<string, Rec | null>();
@@ -53,9 +57,21 @@ function staticRec(value: string): Rec | null {
 	const mark = MARK.trim();
 	const end = all.lastIndexOf(mark);
 	if (end === -1) return null;
-	const fixed = all.slice(0, end).filter((name) => name !== mark).join(' ');
+	const fixed = all
+		.slice(0, end)
+		.filter((name) => name !== mark)
+		.join(' ');
 	const base = all.slice(end + 1).join(' ');
-	return { el: null, fixed, base, wanted: null, sources: null, source: fixed, written: merged(fixed, base), dirty: false };
+	return {
+		el: null,
+		fixed,
+		base,
+		wanted: null,
+		sources: null,
+		source: fixed,
+		written: merged(fixed, base),
+		dirty: false,
+	};
 }
 
 function own(el: Managed, rec: Rec): Rec {
@@ -98,7 +114,9 @@ function setSource(el: Managed, name: string, value: string): void {
 		const written = el.getAttribute('class') ?? '';
 		const from = tokens(value);
 		// Server-rendered: the attribute already holds the classes of this source
-		const base = tokens(written).filter((token) => !from.includes(token)).join(' ');
+		const base = tokens(written)
+			.filter((token) => !from.includes(token))
+			.join(' ');
 		rec = el[REC] = { el, fixed: '', base, wanted: null, sources: null, source: '', written, dirty: false };
 	} else {
 		rec = own(el, rec);
@@ -146,22 +164,50 @@ class MergeRenderer extends Renderer2 {
 		super();
 		this.destroyNode = r.destroyNode;
 	}
-	get data() { return this.r.data; }
+	get data() {
+		return this.r.data;
+	}
 	override destroyNode = null as any;
 	/** Private: BrowserAnimationBuilder tells animation renderers apart by this field */
-	get ɵtype() { return (this.r as any).ɵtype; }
-	get delegate() { return this.r; }
-	get engine() { return (this.r as any).engine; }
-	destroy() { this.r.destroy(); }
-	createElement(name: string, ns?: string | null) { return this.r.createElement(name, ns); }
-	createComment(value: string) { return this.r.createComment(value); }
-	createText(value: string) { return this.r.createText(value); }
-	appendChild(p: any, c: any) { this.r.appendChild(p, c); }
-	insertBefore(p: any, c: any, ref: any, move?: boolean) { this.r.insertBefore(p, c, ref, move); }
-	removeChild(p: any, c: any, host?: boolean, animate?: boolean) { (this.r as any).removeChild(p, c, host, animate); }
-	selectRootElement(s: any, keep?: boolean) { return this.r.selectRootElement(s, keep); }
-	parentNode(n: any) { return this.r.parentNode(n); }
-	nextSibling(n: any) { return this.r.nextSibling(n); }
+	get ɵtype() {
+		return (this.r as any).ɵtype;
+	}
+	get delegate() {
+		return this.r;
+	}
+	get engine() {
+		return (this.r as any).engine;
+	}
+	destroy() {
+		this.r.destroy();
+	}
+	createElement(name: string, ns?: string | null) {
+		return this.r.createElement(name, ns);
+	}
+	createComment(value: string) {
+		return this.r.createComment(value);
+	}
+	createText(value: string) {
+		return this.r.createText(value);
+	}
+	appendChild(p: any, c: any) {
+		this.r.appendChild(p, c);
+	}
+	insertBefore(p: any, c: any, ref: any, move?: boolean) {
+		this.r.insertBefore(p, c, ref, move);
+	}
+	removeChild(p: any, c: any, host?: boolean, animate?: boolean) {
+		(this.r as any).removeChild(p, c, host, animate);
+	}
+	selectRootElement(s: any, keep?: boolean) {
+		return this.r.selectRootElement(s, keep);
+	}
+	parentNode(n: any) {
+		return this.r.parentNode(n);
+	}
+	nextSibling(n: any) {
+		return this.r.nextSibling(n);
+	}
 	setAttribute(el: any, name: string, value: string, ns?: string | null) {
 		const next = classAttribute(el, name, value);
 		if (next !== null) this.r.setAttribute(el, name, next, ns);
@@ -178,11 +224,21 @@ class MergeRenderer extends Renderer2 {
 		this.r.removeClass(el, name);
 		if (el[REC] !== undefined) afterClass(el, name, false);
 	}
-	setStyle(el: any, s: string, v: any, f?: any) { this.r.setStyle(el, s, v, f); }
-	removeStyle(el: any, s: string, f?: any) { this.r.removeStyle(el, s, f); }
-	setProperty(el: any, n: string, v: any) { this.r.setProperty(el, n, v); }
-	setValue(n: any, v: string) { this.r.setValue(n, v); }
-	listen(t: any, e: string, cb: any, o?: any) { return this.r.listen(t, e, cb, o); }
+	setStyle(el: any, s: string, v: any, f?: any) {
+		this.r.setStyle(el, s, v, f);
+	}
+	removeStyle(el: any, s: string, f?: any) {
+		this.r.removeStyle(el, s, f);
+	}
+	setProperty(el: any, n: string, v: any) {
+		this.r.setProperty(el, n, v);
+	}
+	setValue(n: any, v: string) {
+		this.r.setValue(n, v);
+	}
+	listen(t: any, e: string, cb: any, o?: any) {
+		return this.r.listen(t, e, cb, o);
+	}
 }
 
 const { setAttribute, removeAttribute, addClass, removeClass } = MergeRenderer.prototype;
@@ -241,7 +297,8 @@ function install(merge: Merge, factory: RendererFactory2, zone: NgZone, mode: Mo
 		factory.createRenderer = function (this: any, host: any, type: any) {
 			const renderer = create.call(this, host, type);
 			let wrapper = wrappers.get(renderer);
-			if (wrapper === undefined) wrappers.set(renderer, (wrapper = mode === 'wrap' ? new MergeRenderer(renderer) : derive(renderer)));
+			if (wrapper === undefined)
+				wrappers.set(renderer, (wrapper = mode === 'wrap' ? new MergeRenderer(renderer) : derive(renderer)));
 			return wrapper;
 		};
 	}

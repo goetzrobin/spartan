@@ -1,7 +1,7 @@
 import { Directive, input } from '@angular/core';
 import { cn } from 'cn';
 import { button, CARD, CONTENT, TITLE, type Size, type Variant } from '../classes';
-import { changing, MARK, flags, keepClasses, provideClassMerge } from '../keep';
+import { changing, flags, keepClasses, MARK } from '../keep';
 
 flags.raw = true;
 export const classes = (source: string | (() => any)) => keepClasses(source, { merge: cn });
@@ -30,5 +30,4 @@ export class V {
 	protected readonly cls = changing(() => this.tone());
 }
 @Directive({ selector: '[cOuter]', hostDirectives: [A], host: { class: 'p-6' + MARK } })
-export class Outer {
-}
+export class Outer {}

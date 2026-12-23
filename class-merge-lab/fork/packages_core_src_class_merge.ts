@@ -6,12 +6,12 @@
  * found in the LICENSE file at https://angular.dev/license
  */
 
-import {ApplicationRef} from './application/application_ref';
-import {EnvironmentProviders, inject, makeEnvironmentProviders} from './di/index';
-import {INTERNAL_APPLICATION_ERROR_HANDLER} from './error_handler';
-import {CLASS_MERGE, ClassMergeFn, ClassMerger} from './render3/styling/class_merge';
+import { ApplicationRef } from './application/application_ref';
+import { EnvironmentProviders, inject, makeEnvironmentProviders } from './di/index';
+import { INTERNAL_APPLICATION_ERROR_HANDLER } from './error_handler';
+import { CLASS_MERGE, ClassMergeFn, ClassMerger } from './render3/styling/class_merge';
 
-export type {ClassMergeFn};
+export type { ClassMergeFn };
 
 /**
  * Merges the classes an element receives from several sources with the given function before
@@ -56,15 +56,13 @@ export type {ClassMergeFn};
  * @experimental 22.4
  */
 export function provideClassMerge(merge: ClassMergeFn): EnvironmentProviders {
-  return makeEnvironmentProviders([
-    {
-      provide: CLASS_MERGE,
-      useFactory: () => {
-        const appRef = inject(ApplicationRef);
-        return new ClassMerger(merge, inject(INTERNAL_APPLICATION_ERROR_HANDLER), () =>
-          appRef.whenStable(),
-        );
-      },
-    },
-  ]);
+	return makeEnvironmentProviders([
+		{
+			provide: CLASS_MERGE,
+			useFactory: () => {
+				const appRef = inject(ApplicationRef);
+				return new ClassMerger(merge, inject(INTERNAL_APPLICATION_ERROR_HANDLER), () => appRef.whenStable());
+			},
+		},
+	]);
 }

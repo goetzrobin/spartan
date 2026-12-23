@@ -13,6 +13,8 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmButtonGroupSeparator {
 	constructor() {
-		classes("spartan-button-group-separator relative self-stretch data-horizontal:mx-px data-horizontal:w-auto data-vertical:my-px data-vertical:h-auto shrink-0 data-horizontal:h-px data-vertical:w-px data-vertical:self-stretch");
+		classes(
+			'spartan-button-group-separator relative shrink-0 self-stretch data-horizontal:mx-px data-horizontal:h-px data-horizontal:w-auto data-vertical:my-px data-vertical:h-auto data-vertical:w-px data-vertical:self-stretch',
+		);
 	}
 }

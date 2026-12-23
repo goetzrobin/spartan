@@ -10,6 +10,8 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmFieldLabel {
 	constructor() {
-		classes("spartan-field-label group/field-label peer/field-label flex w-fit has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col");
+		classes(
+			'spartan-field-label group/field-label peer/field-label flex w-fit has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col',
+		);
 	}
 }

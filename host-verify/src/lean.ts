@@ -1,11 +1,11 @@
 import {
+	DestroyRef,
 	effect,
 	ElementRef,
+	ErrorHandler,
 	HostAttributeToken,
 	inject,
 	Injector,
-	DestroyRef,
-	ErrorHandler,
 	NgZone,
 	Renderer2,
 	RendererFactory2,
@@ -358,7 +358,17 @@ function templateRecord(tNode: { classes: string | null }, text: string, merge: 
 	const base = tNode.classes ?? '';
 	const merged = mergeCached(merge, text, base);
 	tNode.classes = merged;
-	const rec: Rec = { el: null, merge, errors: null, sources: [text], base, wanted: null, written: merged, dirty: false, adopted: false };
+	const rec: Rec = {
+		el: null,
+		merge,
+		errors: null,
+		sources: [text],
+		base,
+		wanted: null,
+		written: merged,
+		dirty: false,
+		adopted: false,
+	};
 	templateRecords.set(tNode, rec);
 	return rec;
 }

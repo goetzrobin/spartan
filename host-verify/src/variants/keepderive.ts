@@ -1,7 +1,7 @@
 import { Directive, input } from '@angular/core';
 import { cn } from 'cn';
 import { button, CARD, CONTENT, TITLE, type Size, type Variant } from '../classes';
-import { flags, keepClasses, provideClassMerge } from '../keep';
+import { keepClasses, provideClassMerge } from '../keep';
 
 export const classes = (source: string | (() => any)) => keepClasses(source, { merge: cn });
 export const NAME = 'keepderive';

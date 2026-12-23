@@ -1,8 +1,8 @@
 import { computed, Directive, input } from '@angular/core';
 import { cn } from 'cn';
-import { packed, provideHostMerge } from '../host-merge3';
-import { fixed } from '../fixed';
 import { button, CARD, CONTENT, TITLE, type Size, type Variant } from '../classes';
+import { fixed } from '../fixed';
+import { packed, provideHostMerge } from '../host-merge3';
 export const NAME = 'hostclass';
 export const providers: any[] = [provideHostMerge(cn)];
 @Directive({ selector: '[hCard]', host: { class: fixed(CARD) } })

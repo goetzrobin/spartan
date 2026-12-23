@@ -8,8 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmMessageHeader {
 	constructor() {
-		classes(
-			'spartan-message-header flex max-w-full min-w-0 items-center group-has-data-[variant=ghost]/message:px-0',
-		);
+		classes('spartan-message-header flex max-w-full min-w-0 items-center group-has-data-[variant=ghost]/message:px-0');
 	}
 }

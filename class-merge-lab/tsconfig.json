@@ -1,4 +1,17 @@
-{ "extends": "../tsconfig.base.json",
-  "compilerOptions": { "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "baseUrl": "..", "strict": true, "skipLibCheck": true, "types": ["node"], "emitDecoratorMetadata": false, "declaration": false, "noEmit": false,
-    "paths": { "@variant": ["class-merge-lab/src/variants/plain.ts"] } },
-  "include": ["src/**/*.ts", "tests/**/*.ts"] }
+{
+	"extends": "../tsconfig.base.json",
+	"compilerOptions": {
+		"target": "ES2022",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"baseUrl": "..",
+		"strict": true,
+		"skipLibCheck": true,
+		"types": ["node"],
+		"emitDecoratorMetadata": false,
+		"declaration": false,
+		"noEmit": false,
+		"paths": { "@variant": ["class-merge-lab/src/variants/plain.ts"] }
+	},
+	"include": ["src/**/*.ts", "tests/**/*.ts"]
+}

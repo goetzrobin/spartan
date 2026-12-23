@@ -272,7 +272,13 @@ function updateElement(manager: ElementClassManager): void {
 		toMerge.push(className);
 	}
 
-	const classesToApply = toMerge.length > 0 ? manager.merge(toMerge.slice(0, manager.sortedSources.length).join(' '), toMerge.slice(manager.sortedSources.length).join(' ')) : '';
+	const classesToApply =
+		toMerge.length > 0
+			? manager.merge(
+					toMerge.slice(0, manager.sortedSources.length).join(' '),
+					toMerge.slice(manager.sortedSources.length).join(' '),
+				)
+			: '';
 
 	// Apply the classes to the element
 	if (manager.element.className !== classesToApply) {

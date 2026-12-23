@@ -1,3 +1,12 @@
 @import 'tailwindcss' source(none);
 @source '../src';
-@theme { --color-primary: #18181b; --color-primary-foreground: #fafafa; --color-card: #fff; --color-card-foreground: #09090b; --color-border: #e4e4e7; --color-background: #fff; --color-muted: #f4f4f5; --color-foreground: #09090b; }
+@theme {
+	--color-primary: #18181b;
+	--color-primary-foreground: #fafafa;
+	--color-card: #fff;
+	--color-card-foreground: #09090b;
+	--color-border: #e4e4e7;
+	--color-background: #fff;
+	--color-muted: #f4f4f5;
+	--color-foreground: #09090b;
+}

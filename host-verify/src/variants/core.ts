@@ -1,7 +1,6 @@
 // @ts-ignore added to the installed core by fork-patch.mjs
-import { provideClassMerge } from '@angular/core';
+import { computed, Directive, input, provideClassMerge } from '@angular/core';
 import { cn } from 'cn';
-import { computed, Directive, input } from '@angular/core';
 import { button, CARD, CONTENT, TITLE, type Size, type Variant } from '../classes';
 export const NAME = 'core';
 export const providers: any[] = [provideClassMerge((list: string[]) => cn(list))];

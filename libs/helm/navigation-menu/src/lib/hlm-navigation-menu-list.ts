@@ -16,6 +16,8 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmNavigationMenuList {
 	constructor() {
-		classes("spartan-navigation-menu-list group flex flex-1 list-none items-center justify-center data-[orientation=vertical]:flex-col");
+		classes(
+			'spartan-navigation-menu-list group flex flex-1 list-none items-center justify-center data-[orientation=vertical]:flex-col',
+		);
 	}
 }

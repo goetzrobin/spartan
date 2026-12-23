@@ -1,4 +1,19 @@
-import { computed, DestroyRef, effect, ElementRef, ENVIRONMENT_INITIALIZER, ErrorHandler, HostAttributeToken, inject, Injector, NgZone, Renderer2, RendererFactory2, type Signal, runInInjectionContext } from '@angular/core';
+import {
+	computed,
+	DestroyRef,
+	effect,
+	ElementRef,
+	ENVIRONMENT_INITIALIZER,
+	ErrorHandler,
+	HostAttributeToken,
+	inject,
+	Injector,
+	NgZone,
+	Renderer2,
+	RendererFactory2,
+	runInInjectionContext,
+	type Signal,
+} from '@angular/core';
 import { brnClasses as present } from './current';
 
 /**
@@ -11,8 +26,20 @@ import { brnClasses as present } from './current';
 export type Merge = (...inputs: any[]) => string;
 export type Mode = 'patch' | 'wrap' | 'derive';
 export const MARK = ' ~hlm';
-export const flags = { injectRuntime: false, suppressFixed: false, share: true, raw: false, ownCache: true, restoreServer: false, suppressChanging: true };
-export interface KeepOptions { merge: Merge; elementRef?: ElementRef<HTMLElement>; injector?: Injector }
+export const flags = {
+	injectRuntime: false,
+	suppressFixed: false,
+	share: true,
+	raw: false,
+	ownCache: true,
+	restoreServer: false,
+	suppressChanging: true,
+};
+export interface KeepOptions {
+	merge: Merge;
+	elementRef?: ElementRef<HTMLElement>;
+	injector?: Injector;
+}
 
 interface Rec {
 	el: Element | null; // null: shared by every element with the same fixed sources and static classes
@@ -40,7 +67,7 @@ export function changing(source: () => any): Signal<string> {
 	const id = SEP + ++nextId + SEP;
 	return computed(() => {
 		const value = source();
-		const text = typeof value === 'string' ? value : hostMerge?.(value) ?? value.filter(Boolean).join(' ');
+		const text = typeof value === 'string' ? value : (hostMerge?.(value) ?? value.filter(Boolean).join(' '));
 		// No provider: an ordinary [class], styled but not merged
 		return installed ? id + text.trim().split(/\s+/).join(SEP) : text;
 	});
@@ -117,9 +144,22 @@ function merged(merge: Merge, source: string, base: string): string {
 	}
 	return value;
 }
-const newRec = (el: Element | null, merge: Merge, base: string, written: string): Rec => ({ el, merge, sources: [], source: '', base, wanted: null, written, dirty: false, adopted: false, shared: null });
+const newRec = (el: Element | null, merge: Merge, base: string, written: string): Rec => ({
+	el,
+	merge,
+	sources: [],
+	source: '',
+	base,
+	wanted: null,
+	written,
+	dirty: false,
+	adopted: false,
+	shared: null,
+});
 function own(el: Managed, rec: Rec): Rec {
-	return rec.el !== null ? rec : (el[REC] = { ...rec, el, sources: rec.sources.slice(), ids: rec.ids?.slice(), shared: null });
+	return rec.el !== null
+		? rec
+		: (el[REC] = { ...rec, el, sources: rec.sources.slice(), ids: rec.ids?.slice(), shared: null });
 }
 
 // -- element writes
@@ -205,23 +245,55 @@ class MergeRenderer extends Renderer2 {
 		super();
 		this.destroyNode = r.destroyNode;
 	}
-	get data() { return this.r.data; }
+	get data() {
+		return this.r.data;
+	}
 	/** Private: BrowserAnimationBuilder tells animation renderers apart by these fields */
-	get ɵtype() { return this.r.ɵtype; }
-	get engine() { return this.r.engine; }
-	get delegate() { return this.r; }
-	destroy() { this.r.destroy(); }
-	createElement(name: string, ns?: string | null) { return this.r.createElement(name, ns); }
-	createComment(value: string) { return this.r.createComment(value); }
-	createText(value: string) { return this.r.createText(value); }
-	appendChild(p: any, c: any) { this.r.appendChild(p, c); }
-	insertBefore(p: any, c: any, ref: any, move?: boolean) { this.r.insertBefore(p, c, ref, move); }
-	removeChild(p: any, c: any, host?: boolean, animate?: boolean) { this.r.removeChild(p, c, host, animate); }
-	selectRootElement(s: any, keep?: boolean) { return this.r.selectRootElement(s, keep); }
-	parentNode(n: any) { return this.r.parentNode(n); }
-	nextSibling(n: any) { return this.r.nextSibling(n); }
-	setAttribute(el: any, name: string, value: string, ns?: string | null) { this.r.setAttribute(el, name, beforeAttribute(el, name, value), ns); }
-	removeAttribute(el: any, name: string, ns?: string | null) { this.r.removeAttribute(el, name, ns); }
+	get ɵtype() {
+		return this.r.ɵtype;
+	}
+	get engine() {
+		return this.r.engine;
+	}
+	get delegate() {
+		return this.r;
+	}
+	destroy() {
+		this.r.destroy();
+	}
+	createElement(name: string, ns?: string | null) {
+		return this.r.createElement(name, ns);
+	}
+	createComment(value: string) {
+		return this.r.createComment(value);
+	}
+	createText(value: string) {
+		return this.r.createText(value);
+	}
+	appendChild(p: any, c: any) {
+		this.r.appendChild(p, c);
+	}
+	insertBefore(p: any, c: any, ref: any, move?: boolean) {
+		this.r.insertBefore(p, c, ref, move);
+	}
+	removeChild(p: any, c: any, host?: boolean, animate?: boolean) {
+		this.r.removeChild(p, c, host, animate);
+	}
+	selectRootElement(s: any, keep?: boolean) {
+		return this.r.selectRootElement(s, keep);
+	}
+	parentNode(n: any) {
+		return this.r.parentNode(n);
+	}
+	nextSibling(n: any) {
+		return this.r.nextSibling(n);
+	}
+	setAttribute(el: any, name: string, value: string, ns?: string | null) {
+		this.r.setAttribute(el, name, beforeAttribute(el, name, value), ns);
+	}
+	removeAttribute(el: any, name: string, ns?: string | null) {
+		this.r.removeAttribute(el, name, ns);
+	}
 	addClass(el: any, name: string) {
 		if (name.startsWith(SEP)) return packedSource(el, name, true);
 		const rec = el[REC] === undefined ? null : beforeClass(el);
@@ -234,13 +306,26 @@ class MergeRenderer extends Renderer2 {
 		const rec = el[REC] === undefined ? null : beforeClass(el);
 		this.r.removeClass(el, name);
 		if (rec !== null) afterClass(rec, name, false);
-		else if (el[RAW] !== undefined) el[RAW] = tokens(el[RAW]).filter((other) => other !== name).join(' ');
+		else if (el[RAW] !== undefined)
+			el[RAW] = tokens(el[RAW])
+				.filter((other) => other !== name)
+				.join(' ');
 	}
-	setStyle(el: any, s: string, v: any, f?: any) { this.r.setStyle(el, s, v, f); }
-	removeStyle(el: any, s: string, f?: any) { this.r.removeStyle(el, s, f); }
-	setProperty(el: any, n: string, v: any) { this.r.setProperty(el, n, v); }
-	setValue(n: any, v: string) { this.r.setValue(n, v); }
-	listen(t: any, e: string, cb: any, o?: any) { return this.r.listen(t, e, cb, o); }
+	setStyle(el: any, s: string, v: any, f?: any) {
+		this.r.setStyle(el, s, v, f);
+	}
+	removeStyle(el: any, s: string, f?: any) {
+		this.r.removeStyle(el, s, f);
+	}
+	setProperty(el: any, n: string, v: any) {
+		this.r.setProperty(el, n, v);
+	}
+	setValue(n: any, v: string) {
+		this.r.setValue(n, v);
+	}
+	listen(t: any, e: string, cb: any, o?: any) {
+		return this.r.listen(t, e, cb, o);
+	}
 }
 const { setAttribute, addClass, removeClass } = MergeRenderer.prototype;
 const derive = (r: Renderer2): Renderer2 => Object.assign(Object.create(r), { r, setAttribute, addClass, removeClass });
@@ -273,16 +358,27 @@ function install(merge: Merge, factory: RendererFactory2, ngZone: NgZone, handle
 			if (!hooked.has(proto)) {
 				hooked.add(proto);
 				const { addClass, removeClass, setAttribute } = proto;
-				proto.setAttribute = function (el: any, name: string, value: string, ns?: string) { setAttribute.call(this, el, name, beforeAttribute(el, name, value), ns); };
-				proto.addClass = function (el: any, name: string) { const rec = el[REC] === undefined ? null : beforeClass(el); addClass.call(this, el, name); if (rec !== null) afterClass(rec, name, true); };
-				proto.removeClass = function (el: any, name: string) { const rec = el[REC] === undefined ? null : beforeClass(el); removeClass.call(this, el, name); if (rec !== null) afterClass(rec, name, false); };
+				proto.setAttribute = function (el: any, name: string, value: string, ns?: string) {
+					setAttribute.call(this, el, name, beforeAttribute(el, name, value), ns);
+				};
+				proto.addClass = function (el: any, name: string) {
+					const rec = el[REC] === undefined ? null : beforeClass(el);
+					addClass.call(this, el, name);
+					if (rec !== null) afterClass(rec, name, true);
+				};
+				proto.removeClass = function (el: any, name: string) {
+					const rec = el[REC] === undefined ? null : beforeClass(el);
+					removeClass.call(this, el, name);
+					if (rec !== null) afterClass(rec, name, false);
+				};
 			}
 		} else {
 			const wrappers = new WeakMap<Renderer2, Renderer2>();
 			factory.createRenderer = (host: any, type: any) => {
 				const renderer = createRenderer.call(factory, host, type);
 				let wrapper = wrappers.get(renderer);
-				if (wrapper === undefined) wrappers.set(renderer, (wrapper = mode === 'wrap' ? new MergeRenderer(renderer) : derive(renderer)));
+				if (wrapper === undefined)
+					wrappers.set(renderer, (wrapper = mode === 'wrap' ? new MergeRenderer(renderer) : derive(renderer)));
 				return wrapper;
 			};
 		}
@@ -292,14 +388,19 @@ function install(merge: Merge, factory: RendererFactory2, ngZone: NgZone, handle
 			observer = new MutationObserver((records) => {
 				for (const { target } of records) {
 					const rec = (target as Managed)[REC];
-					if (rec !== undefined && (target as Element).getAttribute('class') !== rec.written) write(own(target as Managed, rec));
+					if (rec !== undefined && (target as Element).getAttribute('class') !== rec.written)
+						write(own(target as Managed, rec));
 				}
 			});
 			observer.observe(document, { attributes: true, attributeFilter: ['class'], subtree: true });
 		});
 }
 export function provideClassMerge(merge: Merge, mode: Mode = 'wrap') {
-	return { provide: ENVIRONMENT_INITIALIZER, multi: true, useValue: () => install(merge, inject(RendererFactory2), inject(NgZone), inject(ErrorHandler), mode) };
+	return {
+		provide: ENVIRONMENT_INITIALIZER,
+		multi: true,
+		useValue: () => install(merge, inject(RendererFactory2), inject(NgZone), inject(ErrorHandler), mode),
+	};
 }
 
 // -- transition suppression for changing sources, as in the present code
@@ -343,7 +444,9 @@ export function keepClasses(source: string | (() => any), options: KeepOptions):
 	if (!installed) {
 		if (typeof ngDevMode !== 'undefined' && ngDevMode && !warned) {
 			warned = true;
-			console.warn('[spartan] classes(): add provideHlm() to the providers of bootstrapApplication for faster class merging.');
+			console.warn(
+				'[spartan] classes(): add provideHlm() to the providers of bootstrapApplication for faster class merging.',
+			);
 		}
 		return present(typeof source === 'string' ? () => source : source, options as any);
 	}

@@ -1,8 +1,8 @@
+import { computed, Directive, input } from '@angular/core';
 import { cn } from 'cn';
+import { button, CARD, CONTENT, TITLE, type Size, type Variant } from '../classes';
 import { flags, provideClassMerge } from '../keep';
 flags.raw = true;
-import { computed, Directive, input } from '@angular/core';
-import { button, CARD, CONTENT, TITLE, type Size, type Variant } from '../classes';
 export const NAME = 'plainpacked';
 export const providers: any[] = [provideClassMerge(cn)];
 @Directive({ selector: '[hCard]', host: { class: CARD } })

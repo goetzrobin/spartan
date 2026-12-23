@@ -1,7 +1,7 @@
 import { computed, Directive, input } from '@angular/core';
 import { cn } from 'cn';
-import { MARK, provideHostMerge } from '../host-merge2';
 import { button, CARD, CONTENT, TITLE, type Size, type Variant } from '../classes';
+import { MARK, provideHostMerge } from '../host-merge2';
 export const NAME = 'hostderive';
 export const providers: any[] = [provideHostMerge(cn, 'derive', true)];
 @Directive({ selector: '[hCard]', host: { class: CARD + MARK } })

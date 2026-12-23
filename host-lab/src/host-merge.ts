@@ -31,7 +31,11 @@ type Managed = Element & { [REC]?: Rec };
 const tokens = (text: string) => text.split(/\s+/).filter(Boolean);
 
 export function provideHostMerge(merge: Merge) {
-	return { provide: ENVIRONMENT_INITIALIZER, multi: true, useValue: () => install(merge, inject(RendererFactory2), inject(NgZone)) };
+	return {
+		provide: ENVIRONMENT_INITIALIZER,
+		multi: true,
+		useValue: () => install(merge, inject(RendererFactory2), inject(NgZone)),
+	};
 }
 
 const statics = new Map<string, Rec | null>();
@@ -55,9 +59,21 @@ function staticRec(value: string): Rec | null {
 	const mark = MARK.trim();
 	const end = all.lastIndexOf(mark);
 	if (end === -1) return null;
-	const fixed = all.slice(0, end).filter((name) => name !== mark).join(' ');
+	const fixed = all
+		.slice(0, end)
+		.filter((name) => name !== mark)
+		.join(' ');
 	const base = all.slice(end + 1).join(' ');
-	return { el: null, fixed, base, wanted: null, sources: null, source: fixed, written: merged(fixed, base), dirty: false };
+	return {
+		el: null,
+		fixed,
+		base,
+		wanted: null,
+		sources: null,
+		source: fixed,
+		written: merged(fixed, base),
+		dirty: false,
+	};
 }
 
 function own(el: Managed, rec: Rec): Rec {
@@ -100,7 +116,9 @@ function setSource(el: Managed, name: string, value: string): void {
 		const written = el.getAttribute('class') ?? '';
 		const from = tokens(value);
 		// Server-rendered: the attribute already holds the classes of this source
-		const base = tokens(written).filter((token) => !from.includes(token)).join(' ');
+		const base = tokens(written)
+			.filter((token) => !from.includes(token))
+			.join(' ');
 		rec = el[REC] = { el, fixed: '', base, wanted: null, sources: null, source: '', written, dirty: false };
 	} else {
 		rec = own(el, rec);

@@ -1,5 +1,12 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Directive, input, provideZonelessChangeDetection, signal } from '@angular/core';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	Directive,
+	input,
+	provideZonelessChangeDetection,
+	signal,
+} from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, Router, RouterLink, RouterLinkActive, RouterOutlet, withHashLocation } from '@angular/router';
 import { A, B, NAME, Outer, providers, V } from '@variant';
@@ -17,7 +24,7 @@ class Page {}
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	styles: '@keyframes k { from { opacity: 0.9 } } .enter { animation: k 150ms }',
 	template: `
-		<b id="static" cA class="p-2 m-1"></b>
+		<b id="static" cA class="m-1 p-2"></b>
 		<b id="map" cA [class]="on() ? 'p-2' : ''"></b>
 		<b id="prop" cA [class.p-2]="on()"></b>
 		<b id="propStatic" cA class="p-2" [class.p-3]="on()"></b>
@@ -30,7 +37,7 @@ class Page {}
 		<b id="replace" cA class="m-1"></b>
 		<b id="dynamic" [cV]="on() ? 'p-8' : 'p-4'" class="m-1"></b>
 		<b id="dynamicConsumer" [cV]="on() ? 'p-8' : 'p-4'" class="p-2"></b>
-		<b id="mapOrder" cA [class]="'p-9 p-2'"></b>
+		<b id="mapOrder" cA [class]="'p-2 p-9'"></b>
 		<b id="brain" cA [brain]="'p-8'" [class.p-2]="on()"></b>
 		<b id="brainFirst" cA [brain]="'p-8'" [class.p-2]="!on()"></b>
 		<b id="partial" cA class="px-2"></b>
@@ -53,5 +60,15 @@ class Cases {
 }
 (globalThis as any).__name = NAME;
 bootstrapApplication(Cases, {
-	providers: [provideZonelessChangeDetection(), provideRouter([{ path: 'x', component: Page }, { path: '**', component: Page }], withHashLocation()), ...providers],
+	providers: [
+		provideZonelessChangeDetection(),
+		provideRouter(
+			[
+				{ path: 'x', component: Page },
+				{ path: '**', component: Page },
+			],
+			withHashLocation(),
+		),
+		...providers,
+	],
 }).then(() => ((globalThis as any).__ready = true));

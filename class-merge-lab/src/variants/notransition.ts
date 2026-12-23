@@ -1,7 +1,7 @@
 import { Directive, input } from '@angular/core';
 import { cn } from 'cn';
-import { button, CARD, CONTENT, TITLE, type Size, type Variant } from '../classes';
 import { brnClasses } from '../ablate-notransition';
+import { button, CARD, CONTENT, TITLE, type Size, type Variant } from '../classes';
 const classes = (fn: any) => brnClasses(fn, { merge: cn });
 export const NAME = 'notransition';
 export const providers: any[] = [];

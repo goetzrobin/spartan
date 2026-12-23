@@ -1,11 +1,11 @@
 import {
+	DestroyRef,
 	effect,
 	ElementRef,
+	ErrorHandler,
 	HostAttributeToken,
 	inject,
 	Injector,
-	DestroyRef,
-	ErrorHandler,
 	NgZone,
 	Renderer2,
 	RendererFactory2,
@@ -60,7 +60,13 @@ const CLASS = new HostAttributeToken('class');
 const OPTIONAL = { optional: true } as const;
 const MAX_CACHE = 2000;
 
-export const flags = { nodeCache: false, observe: true, detect: true, suppress: true, late: 'ctor' as 'ctor' | 'late' | 'verify' };
+export const flags = {
+	nodeCache: false,
+	observe: true,
+	detect: true,
+	suppress: true,
+	late: 'ctor' as 'ctor' | 'late' | 'verify',
+};
 export const stats = { elements: 0, effects: 0, merges: 0, writes: 0, observerCallbacks: 0 };
 
 // -- merge cache -------------------------------------------------------------------------------
@@ -420,7 +426,17 @@ function templateRecord(tNode: { classes: string | null }, text: string, merge: 
 	const base = tNode.classes ?? '';
 	const merged = mergeCached(merge, text, base);
 	tNode.classes = merged;
-	const rec: Rec = { el: null, merge, errors: null, sources: [text], base, wanted: null, written: merged, dirty: false, adopted: false };
+	const rec: Rec = {
+		el: null,
+		merge,
+		errors: null,
+		sources: [text],
+		base,
+		wanted: null,
+		written: merged,
+		dirty: false,
+		adopted: false,
+	};
 	templateRecords.set(tNode, rec);
 	return rec;
 }
