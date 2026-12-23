@@ -1,4 +1,4 @@
-import type { BrnTriggerId } from './model/brn-popover-model';
+import type { BrnTriggerId } from './brn-popover-model';
 
 /** What a trigger has of its id: it is found by it, it gets it when the holder leaves, or another one took it. */
 export type BrnTriggerHold = 'holds' | 'waits' | 'lost';
@@ -53,22 +53,6 @@ export function brnSameHolders<Trigger>(
 		some.size === entries.length &&
 		[...some].every(([id, trigger], index) => entries[index]?.[0] === id && entries[index]?.[1] === trigger)
 	);
-}
-
-export function brnRenamedKeys<Trigger>(
-	triggers: ReadonlyMap<BrnTriggerId, Trigger>,
-	newId: (id: BrnTriggerId) => BrnTriggerId,
-): ReadonlyMap<BrnTriggerId, Trigger> {
-	return new Map([...triggers].map(([id, trigger]) => [newId(id), trigger]));
-}
-
-/** The new id of a trigger that its owner renamed. Who holds it is decided for all of them at once. */
-export function brnWithOwnerId<Trigger>(
-	registered: Registered<Trigger>,
-	id: BrnTriggerId,
-	trigger: Trigger,
-): Registered<Trigger> {
-	return registered.map((each) => (each.trigger === trigger ? { ...each, id } : each));
 }
 
 export interface BrnOwnerRename<Trigger> {

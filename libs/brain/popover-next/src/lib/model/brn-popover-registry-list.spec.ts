@@ -1,3 +1,4 @@
+import { type BrnTriggerId, toBrnTriggerId } from './brn-popover-model';
 import {
 	type BrnRegisteredTrigger,
 	type BrnTriggerHold,
@@ -7,8 +8,7 @@ import {
 	brnWithoutTrigger,
 	brnWithRenamedTrigger,
 	brnWithTrigger,
-} from './brn-popover-registered-triggers';
-import { type BrnTriggerId, toBrnTriggerId } from './model/brn-popover-model';
+} from './brn-popover-registry-list';
 
 const a = toBrnTriggerId('a');
 const b = toBrnTriggerId('b');

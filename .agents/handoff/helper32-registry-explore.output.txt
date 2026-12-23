@@ -1,0 +1,61 @@
+6753
+1 open first: main first lost() -> new first* lost() :: owner > second old > second gone > first old
+3 open first: main first* lost() -> new first lost() :: owner > first old > second new > second gone
+11 open first: main first* lost() -> new new* lost() :: new named > owner > first old
+76 open first: main hidden lost() -> new first* lost() :: owner > second own
+18 open first: main hidden lost() -> new hidden* lost() :: second old > owner > second own
+47 open first: main hidden lost() -> new new lost() :: owner > first gone > new named
+104 open first: main hidden lost() -> new new* lost() :: new named > owner > first own
+22 open first: main hidden lost() -> new second lost() :: owner > first gone > second new
+34 open first: main hidden lost() -> new second* lost() :: owner > first own > second new
+3 open first: main hidden lost(first) -> new hidden lost() :: first old > second old > second gone > owner
+7 open first: main hidden lost(first) -> new hidden* lost(first) :: owner > second new > second own
+10 open first: main hidden lost(first) -> new new* lost() :: first old > new named > owner > second own
+2 open first: main hidden lost(new) -> new first* lost(new) :: owner > new old > second old > second own
+1 open first: main hidden lost(second) -> new hidden* lost(second) :: second old > second new > owner > first gone
+1 open first: main hidden lost(second) -> new new lost() :: first gone > second old > new named > owner
+5 open first: main hidden lost(second) -> new new* lost() :: first own > second old > new named > owner
+2 open first: main hidden* lost() -> new new* lost() :: second own > new named > first gone > owner
+1 open first: main hidden* lost(first) -> new first* lost() :: first own > first old > new named > owner
+1 open first: main hidden* lost(first) -> new hidden lost(first) :: owner > first old > second old > second own
+3 open first: main hidden* lost(first) -> new hidden* lost() :: first old > second old > second own > owner
+6 open first: main hidden* lost(first) -> new new* lost() :: first old > second own > new named > owner
+1 open first: main hidden* lost(first) -> new second* lost(first) :: owner > first old > second old > second new
+2 open first: main hidden* lost(second) -> new new* lost() :: second old > first gone > new named > owner
+1 open first: main new lost() -> new first* lost() :: owner > second old > second gone > new old
+20 open first: main new lost() -> new hidden lost() :: first gone > owner > new old
+2 open first: main new lost() -> new second lost() :: first gone > owner > second new > new old
+56 open first: main new* lost() -> new first* lost() :: owner > new old
+55 open first: main new* lost() -> new hidden lost() :: owner > first gone > new old
+14 open first: main new* lost() -> new hidden* lost() :: owner > new named > first gone > new old
+2 open first: main new* lost() -> new new lost() :: owner > first gone > new old > new named
+3 open first: main new* lost() -> new second lost() :: owner > first gone > second new > new old
+11 open first: main new* lost() -> new second* lost() :: owner > first own > second new > new old
+9 open first: main new* lost(first) -> new first* lost() :: new named > owner > new old
+3 open first: main new* lost(first) -> new hidden lost(first) :: owner > second new > second gone > new old
+16 open first: main new* lost(first) -> new hidden* lost(first) :: owner > new named > new old
+8 open first: main new* lost(first) -> new new* lost() :: first old > new named > owner
+4 open first: main new* lost(second) -> new hidden lost(second) :: second new > owner > first own > new old
+13 open first: main second lost() -> new hidden lost() :: first gone > owner > second old
+3 open first: main second lost() -> new new lost() :: first gone > owner > second old > new named
+7 open first: main second* lost() -> new first* lost() :: owner > second old
+43 open first: main second* lost() -> new hidden lost() :: owner > first own > second old
+2 open first: main second* lost() -> new hidden* lost() :: owner > second new > second old > first gone
+3 open first: main second* lost() -> new new lost() :: owner > second old > first gone > new named
+18 open first: main second* lost() -> new new* lost() :: owner > first own > second old > new named
+4 open first: main second* lost(first) -> new hidden* lost(first) :: owner > second new > second old
+43 open none: main none lost(first) -> new none lost() :: first old > new named > owner
+2 open none: main none lost(new) -> new none lost() :: new old > second old > second own > owner
+8 open none: main none lost(second) -> new none lost() :: first own > second old > new named > owner
+9 open second: main hidden lost() -> new first* lost() :: second new > owner > second gone
+4 open second: main hidden lost() -> new new* lost() :: owner > second old > new old > second gone
+83 open second: main hidden lost() -> new second* lost() :: owner > second old
+15 open second: main hidden lost(first) -> new hidden lost() :: first old > second old > second gone > owner
+12 open second: main hidden lost(first) -> new second* lost() :: first old > second own > new named > owner
+16 open second: main hidden lost(first) -> new second* lost(first) :: owner > second new > second old
+1 open second: main hidden lost(new) -> new hidden lost() :: new old > second old > second gone > owner
+1 open second: main hidden lost(new) -> new second* lost() :: new old > second old > second own > owner
+3 open second: main hidden lost(new) -> new second* lost(new) :: owner > new old > second old > second own
+5 open second: main hidden lost(second) -> new hidden lost() :: first own > second old > new named > owner
+3 open second: main hidden lost(second) -> new second* lost() :: second old > first gone > new named > owner
+16 open second: main second* lost(first) -> new second* lost() :: first old > new named > owner

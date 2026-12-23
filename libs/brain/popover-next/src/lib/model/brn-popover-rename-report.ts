@@ -1,20 +1,30 @@
-import type { BrnPopoverEvent, BrnTriggerId } from './model/brn-popover-model';
+import type { BrnPopoverEvent, BrnTriggerId } from './brn-popover-model';
 
-/** The triggers as they were at the start of an update. */
-export interface BrnRenameBatch<Trigger> {
+/** What changed in an update so far, and the triggers that held an id at its start. */
+export interface BrnTriggerUpdate<Trigger> {
 	/** By the id the popover knows them by: the owner's renames of the update are told already. */
 	readonly known: ReadonlyMap<BrnTriggerId, Trigger>;
 	readonly atStart: ReadonlyMap<BrnTriggerId, Trigger>;
+	/** The new id of each trigger that renamed itself. */
+	readonly renames: ReadonlyMap<Trigger, BrnTriggerId>;
+	/** How many holders were removed. */
+	readonly removals: number;
+}
+
+/** The id the open or closing popup is at, and whether it is open from the trigger with it. */
+export interface BrnPopupPlace {
+	readonly id: BrnTriggerId;
+	readonly owned: boolean;
 }
 
 export interface BrnEndOfUpdate<Trigger> {
-	readonly batch: BrnRenameBatch<Trigger>;
-	/** The new id of each trigger that renamed itself. */
-	readonly renames: ReadonlyMap<Trigger, BrnTriggerId>;
-	readonly changes: number;
+	readonly update: BrnTriggerUpdate<Trigger>;
 	readonly holders: ReadonlyMap<BrnTriggerId, Trigger>;
-	/** The id the popup is at, and whether it is open from the trigger with it. */
-	readonly popup: { readonly id: BrnTriggerId; readonly owned: boolean };
+	readonly popup: BrnPopupPlace;
+}
+
+export function brnUpdateChanges<Trigger>({ renames, removals }: BrnTriggerUpdate<Trigger>): number {
+	return renames.size + removals;
 }
 
 /**
@@ -25,14 +35,15 @@ export interface BrnEndOfUpdate<Trigger> {
  * a new one with that id does not turn its own rename into a list.
  */
 export function brnRenameReport<Trigger>(end: BrnEndOfUpdate<Trigger>): BrnPopoverEvent | null {
-	const { batch, renames, changes, holders, popup } = end;
-	const trigger = batch.known.get(popup.id);
-	const to = trigger === undefined ? undefined : renames.get(trigger);
+	const { update, holders, popup } = end;
+	const changes = brnUpdateChanges(update);
+	const trigger = update.known.get(popup.id);
+	const to = trigger === undefined ? undefined : update.renames.get(trigger);
 	if (to === undefined || to === popup.id) return null;
 	const renamed: BrnPopoverEvent = { type: 'trigger-renamed', from: popup.id, to };
-	if (batch.atStart.get(to) === trigger && holders.get(to) === trigger) return renamed;
+	if (update.atStart.get(to) === trigger && holders.get(to) === trigger) return renamed;
 	if (!popup.owned) return null;
-	const byOwner = batch.atStart.get(popup.id) !== trigger;
+	const byOwner = update.atStart.get(popup.id) !== trigger;
 	if (changes === 1 && byOwner) return renamed;
 	if (holders.has(popup.id)) return { type: 'trigger-recycled', trigger: popup.id, kept: true };
 	return changes === 1 ? renamed : { type: 'trigger-recycled', trigger: popup.id, kept: false };

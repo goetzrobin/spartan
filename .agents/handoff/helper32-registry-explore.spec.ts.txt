@@ -1,0 +1,47 @@
+import { mainWorld, type Name, newWorld, type World } from './brn-popover-registry-main.test';
+import { toBrnTriggerId } from './brn-popover-model';
+const steps = ['owner', 'first own', 'first old', 'second new', 'second old', 'second own', 'second gone', 'first gone', 'new named', 'new old'] as const;
+type Step = (typeof steps)[number];
+function run(world: World, open: Name | 'none', seq: readonly Step[]) {
+	const ids = new Map<Name, string>([['first', 'x'], ['second', 'b']]);
+	const named = new Set<Name>(['first']);
+	const owner = { name: 'x' };
+	world.register('first', 'x'); world.register('second', 'b');
+	world.popover.hear({ type: 'program-open', trigger: null });
+	if (open !== 'none') world.popover.hear({ type: 'program-open', trigger: toBrnTriggerId(ids.get(open) ?? '') });
+	world.endUpdate();
+	const take = (t: Name, to: string) => { if (!ids.has(t)) return; named.delete(t); if (ids.get(t) === to) return; ids.set(t, to); world.rename(t, to); };
+	for (const s of seq) {
+		if (s === 'owner') { const from = owner.name; owner.name = 'y'; const list = [...named]; for (const t of list) ids.set(t, 'y'); world.ownerRenames(list, from, 'y'); }
+		if (s === 'first own') take('first', 'p');
+		if (s === 'first old') take('first', 'x');
+		if (s === 'second new') take('second', 'y');
+		if (s === 'second old') take('second', 'x');
+		if (s === 'second own') take('second', 'q');
+		if (s === 'second gone' && ids.delete('second')) world.remove('second');
+		if (s === 'first gone' && ids.delete('first')) { named.delete('first'); world.remove('first'); }
+		if (s === 'new named') { named.add('new'); ids.set('new', owner.name); world.register('new', owner.name); }
+		if (s === 'new old') { ids.set('new', 'x'); world.register('new', 'x'); }
+	}
+	world.endUpdate();
+	const unique = new Set(ids.values()).size === ids.size;
+	const lost = [...ids].filter(([t, i]) => world.holders().get(toBrnTriggerId(i)) !== t).map(([t]) => t).join();
+	return { place: world.popover.place(world.holders()), owned: world.popover.active() !== null, unique, lost };
+}
+it('x', () => {
+	const out = new Map<string, { n: number; ex: string }>();
+	let total = 0;
+	const walk = (seq: readonly Step[]) => {
+		if (seq.includes('owner')) for (const open of ['first', 'second', 'none'] as const) {
+			total++;
+			const m = run(mainWorld(), open, seq); const n = run(newWorld(), open, seq);
+			if (!m.unique) continue;
+			const key = `open ${open}: main ${m.place}${m.owned ? '*' : ''} lost(${m.lost}) -> new ${n.place}${n.owned ? '*' : ''} lost(${n.lost})`;
+			if (m.place === n.place && m.owned === n.owned && m.lost === n.lost) continue;
+			const old = out.get(key); out.set(key, { n: (old?.n ?? 0) + 1, ex: old === undefined || seq.length < old.ex.split(' > ').length ? seq.join(' > ') : old.ex });
+		}
+		if (seq.length < 4) for (const s of steps) if (!seq.includes(s)) walk([...seq, s]);
+	};
+	walk([]);
+	console.log('EXPLORE ' + total + '\n' + [...out].sort().map(([k, v]) => `EXPLORE ${v.n} ${k} :: ${v.ex}`).join('\n'));
+});

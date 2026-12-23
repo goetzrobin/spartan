@@ -274,7 +274,7 @@ describe('known limits of two triggers with one id', () => {
 });
 
 describe('known limits of the call itself', () => {
-	it('known limit, worse than main: an error of a trigger: the triggers before it have their new ids, and the popover does not hear of them', async () => {
+	it('an error of a trigger: the popover keeps all old ids, and the next call makes up for it', async () => {
 		const list = await opened(['a', 'b'], 'a');
 		const answers = ['y-a'];
 		const next = answers[Symbol.iterator]();
@@ -288,8 +288,14 @@ describe('known limits of the call itself', () => {
 				},
 			),
 		).toThrow('no name for this row');
-		expect([...list.handle.triggers().keys()]).toEqual(['y-a', 'x-b']);
+		expect([...list.handle.triggers().keys()]).toEqual(['x-a', 'x-b']);
 		expect(list.handle.triggerId()).toBe('x-a');
+		list.call(
+			(id) => id.replace('x-', 'y-'),
+			(row) => `y-${row}`,
+		);
+		expect([...list.handle.triggers().keys()]).toEqual(['y-a', 'y-b']);
+		expect(list.handle.triggerId()).toBe('y-a');
 	});
 
 	it('a second call from the `openChangeDetails` handler of the close it causes: the closing popup keeps the first new id', async () => {
