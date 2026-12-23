@@ -2,7 +2,14 @@ import { type Tree, visitNotIgnoredFiles } from '@nx/devkit';
 import ts from 'typescript';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import { insideForm } from '../utils/overlay-migration';
-import { type Rewrite, REWRITE_APPLIED_REASON, settleRewrite, visitRewriteFiles } from '../utils/rewrite-files';
+import {
+	importsRewrite,
+	isRewriteReleased,
+	type Rewrite,
+	REWRITE_APPLIED_REASON,
+	settleRewrite,
+	visitRewriteFiles,
+} from '../utils/rewrite-files';
 import { lineOf, scanTemplateTags, type TemplateAttribute, type TemplateTag } from '../utils/template-tags';
 import { stringTextsOf, templateTextsOf } from '../utils/template-text';
 import { elementsOf, type TemplateAncestor } from '../utils/template-tree';
@@ -78,6 +85,7 @@ export const TYPED_IN_1X: readonly string[] = [
 
 /** The same of 2.0, for the parts 1.x did not have: a button with one of them was written for 2.0. */
 export const TYPED_IN_2_ONLY: readonly string[] = [
+	'brnAlertDialogClose',
 	'brnAutocompleteTrigger',
 	'brnCalendarDay',
 	'brnCalendarMonthCell',
@@ -88,21 +96,46 @@ export const TYPED_IN_2_ONLY: readonly string[] = [
 	'brnCheckboxButton',
 	'brnDatePickerClear',
 	'brnDatePickerTrigger',
+	'brnMenuCheckboxItem',
+	'brnMenuItem',
+	'brnMenuRadioItem',
 	'brnMenuTrigger',
+	'brnMenubarTrigger',
+	'brnPaginationButton',
+	'brnPaginationControl',
+	'brnPaginationFirst',
+	'brnPaginationLast',
+	'brnPaginationNext',
+	'brnPaginationPrevious',
+	'brnPopoverClose',
 	'brnRadioButton',
+	'brnSubmenuTrigger',
 	'brnSwitchButton',
 	'brnTabsPaginator',
 	'brnToastClose',
+	'brnTooltipTrigger',
+	'hlm-message-scroller-button',
 	'hlmAutocompleteClear',
 	'hlmAutocompleteTrigger',
 	'hlmComboboxClear',
 	'hlmComboboxTrigger',
+	'hlmContextMenuCheckboxItem',
+	'hlmContextMenuItem',
+	'hlmContextMenuRadioItem',
+	'hlmContextMenuSubTrigger',
 	'hlmDatePickerClear',
 	'hlmDatePickerTrigger',
+	'hlmDropdownMenuRadioItem',
+	'hlmMenubarCheckboxItem',
+	'hlmMenubarItem',
+	'hlmMenubarRadioItem',
+	'hlmMenubarSubTrigger',
+	'hlmPaginationButton',
+	'hlmPopoverClose',
 	'hlmSelectTrigger',
 	'hlmToastAction',
 	'hlmToastClose',
-	'hlm-message-scroller-button',
+	'hlmTooltipTrigger',
 ];
 
 /** What does the same outside of these libraries: the CDK, Material, and the menus of an early 1.x release. */
@@ -116,32 +149,38 @@ export const TYPED_ELSEWHERE: readonly string[] = [
 	'mat-dialog-close',
 	'matDialogClose',
 	'brnMenuTriggerFor',
-	'brnMenuItem',
 	'hlmMenuItem',
 	'hlmMenuItemCheckbox',
 	'hlmMenuItemRadio',
 	'hlmMenuBarItem',
 ];
 
-const TYPED = [...TYPED_IN_1X, ...TYPED_IN_2_ONLY, ...TYPED_ELSEWHERE];
-/** The buttons, and the parts a plain button can have that set no type in 1.x and set the type button in 2.0. */
-const BUTTONS = /^(?:hlmBtn|brnButton|(?:brn|hlm)(?:Tooltip(?:Trigger)?|\w*Close))$/;
-/** The two that say most about the button come first when it has several. */
+const TYPED = [...TYPED_IN_1X, ...TYPED_IN_2_ONLY, ...TYPED_ELSEWHERE].filter(
+	(name) => !/^(?:brn|hlm)TooltipTrigger$/.test(name),
+);
 const STYLED = ['hlmBtn', 'brnButton'];
+const TOOLTIPS = ['hlmTooltip', 'brnTooltip'];
+/** What the fix of the tooltip writes. Nothing tells whether it did, or whether the button was written for 2.0. */
+const TOOLTIPS_OF_2 = ['hlmTooltipTrigger', 'brnTooltipTrigger'];
+const CLOSES = [
+	'brnOverlayClose',
+	...['Dialog', 'Sheet', 'Drawer'].flatMap((popup) => [`brn${popup}Close`, `hlm${popup}Close`]),
+];
+/** What makes a button one that set no type in 1.x and has the type button in 2.0. The first says most about it. */
+const BUTTONS = [...STYLED, ...TOOLTIPS, ...TOOLTIPS_OF_2, ...CLOSES];
 const TYPES = ['type', 'attr.type'];
 /** The directives of Angular that show their content where it is written. */
 const SHOWN_IN_PLACE = /^ng(?:If|For|SwitchCase|SwitchDefault)/;
-const CLOSE = /^(?:brn|hlm)\w*Close$/;
 
 const REWRITE: Rewrite = {
-	primitives: ['button', 'tooltip', 'dialog', 'alert-dialog', 'sheet', 'drawer', 'popover'],
+	primitives: ['button', 'tooltip', 'dialog', 'sheet', 'drawer'],
 	migration: 'button-type',
 };
 /** What the check cannot see. It is said once, after the last button. */
 export const BUTTON_TYPE_LIMIT =
 	"Known limits: a button in a component used inside another template's form is not seen, and a directive that sets the type of its button is not known when it is of another library or its selector has a class or a value.";
 const SKIP_REASON =
-	'Runs once @spartan-ng/brain is 2.0 or later, or on files that import a 2.0 button, tooltip or popup: ' +
+	'Runs once @spartan-ng/brain is 2.0 or later, or on files that import the 2.0 button, tooltip, dialog, sheet or drawer: ' +
 	'a 1.x button without a type submits its form by itself.';
 
 export interface ButtonTypeFinding {
@@ -149,6 +188,8 @@ export interface ButtonTypeFinding {
 	column: number;
 	/** The attribute that makes it a button, as `hlmBtn`. */
 	button: string;
+	/** Each attribute that gives it the type button in 2.0, `button` among them. */
+	parts: string[];
 	hasClick: boolean;
 	/** Why a person has to decide, or null when the button submitted its form for sure. */
 	reason: string | null;
@@ -301,8 +342,9 @@ function shownElsewhere({ name, tag }: TemplateAncestor): string | null {
 }
 
 function reasonOf(tag: TemplateTag, around: readonly TemplateAncestor[]): string | null {
-	const close = tag.attributes.find((attribute) => applies(attribute) && CLOSE.test(attribute.name));
+	const close = tag.attributes.find((attribute) => applies(attribute) && CLOSES.includes(attribute.name));
 	if (close !== undefined) return `it closes its popup with ${close.name}`;
+	if (has(tag, TOOLTIPS_OF_2)) return 'it is the trigger of a 2.0 tooltip, and 1.x had none';
 	const elsewhere = around.map(shownElsewhere).find((name) => name !== null);
 	return elsewhere === undefined ? null : `it is in ${elsewhere}, which can show it outside of the form`;
 }
@@ -322,18 +364,19 @@ function quoteAt(source: ts.SourceFile, offset: number): string {
 /** The same text and offsets, where an escaped quote or white space of a string is read as what it stands for. */
 const unescaped = (text: string) => text.replace(/\\(["'`])/g, ' $1').replace(/\\[nrt]/g, '  ');
 
-const MENTIONS = /(?:hlmBtn|brnButton|(?:brn|hlm)(?:Tooltip(?:Trigger)?|\w*Close))\b/;
+const MENTIONS = new RegExp(`(?:${BUTTONS.join('|')})\\b`);
 const BUTTON_AS_WRITTEN = /<button\b(?:"[^"]*"|'[^']*'|[^<>"'])*>/gi;
 
 /** The buttons in a form whose tag cannot be read, as `<button class="a"hlmBtn>`. */
-function unreadableButtons(text: string): { start: number; button: string }[] {
+function unreadableButtons(text: string): { start: number; parts: string[] }[] {
 	const read = new Set(scanTemplateTags(text).map(({ start }) => start));
 	return [...text.matchAll(BUTTON_AS_WRITTEN)].flatMap(({ 0: written, index }) => {
 		if (read.has(index) || !insideForm(text, index)) return [];
-		const names = written.replace(/"[^"]*"|'[^']*'/g, ' ').match(/[\w-]+/g) ?? [];
-		const button = names.find((name) => STYLED.includes(name)) ?? names.find((name) => BUTTONS.test(name));
+		// a reference `#name` and an output `(name)` apply nothing
+		const names: string[] = written.replace(/"[^"]*"|'[^']*'/g, ' ').match(/(?<![\w#(-])[\w-]+/g) ?? [];
+		const parts = BUTTONS.filter((name) => names.includes(name));
 		const isTyped = names.some((name) => name.toLowerCase() === 'type' || TYPED.includes(name));
-		return button === undefined || isTyped ? [] : [{ start: index, button }];
+		return parts.length === 0 || isTyped ? [] : [{ start: index, parts }];
 	});
 }
 
@@ -356,13 +399,15 @@ export function findButtonTypes(
 	const strings =
 		isTypeScript && !/\.(?:spec|test)\.ts$/.test(file) ? stringTextsOf(file, text, MENTIONS).map(read) : [];
 	const findings = new Map<number, ButtonTypeFinding>();
-	const add = (start: number, button: string, hasClick: boolean, reason: string | null) => {
-		if (findings.has(start)) return;
+	const add = (start: number, parts: string[], hasClick: boolean, reason: string | null) => {
+		const button = parts.at(0);
+		if (button === undefined || findings.has(start)) return;
 		const quote = source !== null && quoteAt(source, start) === '"' ? "'" : '"';
 		findings.set(start, {
 			line: lineOf(text, start),
 			column: start - text.lastIndexOf('\n', start - 1),
 			button,
+			parts,
 			hasClick,
 			reason,
 			insertAt: start + '<button'.length,
@@ -371,9 +416,8 @@ export function findButtonTypes(
 	};
 	const scan = (template: string, reasonForAll: string | null) => {
 		for (const { tag, ancestors } of elementsOf(template)) {
-			const named = tag.attributes.filter((attribute) => applies(attribute) && BUTTONS.test(attribute.name));
-			const button = named.find(({ name }) => STYLED.includes(name)) ?? named.at(0);
-			if (tag.name !== 'button' || button === undefined || hasType(tag)) continue;
+			const parts = BUTTONS.filter((name) => has(tag, [name]));
+			if (tag.name !== 'button' || parts.length === 0 || hasType(tag)) continue;
 			if (has(tag, TYPED)) continue;
 			const form = ancestors.findIndex(({ name }) => name === 'form');
 			const namesForm = has(tag, ['form', 'attr.form']);
@@ -387,10 +431,10 @@ export function findButtonTypes(
 					? `its directive ${byUser[0].directive} sets the type too`
 					: reasonOf(tag, namesForm ? [] : ancestors.slice(0, form));
 			const hasClick = tag.attributes.some(({ kind, name }) => kind === 'output' && name === 'click');
-			add(tag.start, button.name, hasClick, reasonForAll ?? reason);
+			add(tag.start, parts, hasClick, reasonForAll ?? reason);
 		}
-		for (const { start, button } of unreadableButtons(template)) {
-			add(start, button, false, 'its tag cannot be read, for example without white space between two attributes');
+		for (const { start, parts } of unreadableButtons(template)) {
+			add(start, parts, false, 'its tag cannot be read, for example without white space between two attributes');
 		}
 	};
 	for (const template of templates) scan(template, null);
@@ -404,16 +448,26 @@ const applyTypes = (text: string, findings: readonly ButtonTypeFinding[]): strin
 		.sort((a, b) => b.insertAt - a.insertAt)
 		.reduce((result, { insertAt, text: type }) => result.slice(0, insertAt) + type + result.slice(insertAt), text);
 
+/** The library whose 2.0 version gives a part the type button. The overlay of 1.x has none. */
+function primitiveOf(part: string): string {
+	const popup = /^(?:brn|hlm)(Tooltip|Dialog|Sheet|Drawer|Overlay)/.exec(part)?.[1];
+	return popup === undefined ? 'button' : popup.toLowerCase();
+}
+
 /** The files to look at, with what is in them, and whether the rewrite applies to the workspace. */
 function scanButtonTypes(tree: Tree, always: boolean) {
 	const files: { file: string; contents: string; findings: ButtonTypeFinding[] }[] = [];
+	const released = isRewriteReleased(tree);
 	let types: UserType[] | null = null;
 	const userTypes = () => (types ??= typesByUser(tree));
 	const visit = visitRewriteFiles(
 		tree,
 		REWRITE,
 		(file, contents) => {
-			const findings = findButtonTypes(file, contents, userTypes);
+			// on 1.x a button changes only with the 2.0 library of one of its own parts
+			const findings = findButtonTypes(file, contents, userTypes).filter(
+				({ parts }) => released || parts.some((part) => importsRewrite(tree, file, primitiveOf(part))),
+			);
 			if (findings.length > 0) files.push({ file, contents, findings });
 		},
 		always,
@@ -456,6 +510,10 @@ export const buttonType2Healthcheck: Healthcheck = {
 		if (visit === 'applied') return skip(REWRITE_APPLIED_REASON);
 
 		const all = files.flatMap(({ file, findings }) => findings.map((finding) => ({ file, ...finding })));
+		// only 2.0 records the rewrite
+		const close = isRewriteReleased(tree)
+			? ', or run `nx g @spartan-ng/cli:migrate-button-type` to close this check'
+			: '';
 		for (const [index, { file, line, column, button, hasClick, reason }] of all.entries()) {
 			const limit = index === all.length - 1 ? `\n${BUTTON_TYPE_LIMIT}` : '';
 			if (reason === null) {
@@ -468,7 +526,7 @@ export const buttonType2Healthcheck: Healthcheck = {
 				);
 			} else {
 				failure(
-					`${file}:${line}:${column}: <button ${button}> has no type in a form. 2.0 gives it type="button", and the health check cannot tell whether it should submit: ${reason}. Fix: add \`type="submit"\` or \`type="button"\` by hand, or run \`nx g @spartan-ng/cli:migrate-button-type\` to close this check.${limit}`,
+					`${file}:${line}:${column}: <button ${button}> has no type in a form. 2.0 gives it type="button", and the health check cannot tell whether it should submit: ${reason}. Fix: add \`type="submit"\` or \`type="button"\` by hand${close}.${limit}`,
 					HealthcheckSeverity.Error,
 					false,
 				);
