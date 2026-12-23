@@ -14,7 +14,7 @@ import {
 	type BrnTabsSlotPresenceEntry,
 	type BrnTabsWait,
 } from './brn-tabs-model';
-import { brnTabsRenderingOf } from './brn-tabs-rendering';
+import { brnTabsLazyRendering, brnTabsRenderingOf } from './brn-tabs-rendering';
 
 interface Moved<P extends BrnTabsParts> {
 	readonly slot: BrnTabsSlot;
@@ -100,9 +100,12 @@ export function brnTabsLazyShown<P extends BrnTabsParts>(
 	shared: BrnTabsShared<P>,
 ): Placed<P, BrnTabsPresenceEntry<P>> {
 	const panel = shared.panels.find((candidate) => candidate.panel === entry.panel);
-	if (panel === undefined || panel.value !== shared.value) return { entry, commands: [] };
-	const rendering = brnTabsRenderingOf<P>(entry.presence, entry.rendered, true);
-	return { entry: { ...entry, rendered: rendering.rendered }, commands: rendering.commands };
+	const { rendered, commands } = brnTabsLazyRendering<P>(
+		entry.presence,
+		entry.rendered,
+		panel !== undefined && panel.value === shared.value,
+	);
+	return { entry: rendered === entry.rendered ? entry : { ...entry, rendered }, commands };
 }
 
 function presenceSelected<P extends BrnTabsParts>(

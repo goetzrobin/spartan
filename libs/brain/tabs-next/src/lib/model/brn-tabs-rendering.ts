@@ -50,6 +50,23 @@ export function brnTabsRenderingOf<P extends BrnTabsParts>(
 	return wanted ? wantedRendering(presence, rendered) : unwantedRendering(presence, rendered);
 }
 
+export function brnTabsLazyRendering<P extends BrnTabsParts>(
+	presence: P['presence'],
+	rendered: BrnTabsRendered,
+	wanted: boolean,
+): BrnTabsRendering<P> {
+	if (wanted) return wantedRendering(presence, rendered);
+	switch (rendered) {
+		case 'no':
+		case 'due': {
+			return { rendered: 'no', commands: [] };
+		}
+		case 'yes': {
+			return { rendered, commands: [] };
+		}
+	}
+}
+
 function isDue<P extends BrnTabsParts>(entry: BrnTabsPresenceEntry<P>): boolean {
 	switch (entry.rendered) {
 		case 'due': {
