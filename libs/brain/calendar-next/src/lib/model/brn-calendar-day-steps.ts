@@ -116,6 +116,17 @@ function selecting<D, Cause>(
 	return selection === null ? [{ type: 'report-kept', cause }] : [{ type: 'propose-change', selection, reason, cause }];
 }
 
+function pickedAndMoved<D, Cause>(
+	picking: readonly BrnCalendarCommand<D, Cause>[],
+	moving: readonly BrnCalendarCommand<D, Cause>[],
+): readonly BrnCalendarCommand<D, Cause>[] {
+	return [
+		...moving.filter(({ type }) => type === 'focus-day'),
+		...picking,
+		...moving.filter(({ type }) => type !== 'focus-day'),
+	];
+}
+
 function keyOrigin<D>(state: BrnCalendarDaysState<D>, context: BrnCalendarContext<D>, date: D): D {
 	switch (state.kind) {
 		case 'pristine':
@@ -184,8 +195,7 @@ function keyPressed<D, Cause>(
 			state: moved.state,
 			commands: [
 				{ type: 'prevent-default', cause: event.cause },
-				...selecting(context, origin, 'keyboard', event.cause),
-				...moved.commands,
+				...pickedAndMoved(selecting(context, origin, 'keyboard', event.cause), moved.commands),
 			],
 			result: 'accepted',
 		};
@@ -243,7 +253,7 @@ export function brnCalendarDaysStep<D, Cause>(
 			);
 			return {
 				state: moved.state,
-				commands: [...selecting(context, event.date, 'day-press', event.cause), ...moved.commands],
+				commands: pickedAndMoved(selecting(context, event.date, 'day-press', event.cause), moved.commands),
 				result: 'accepted',
 			};
 		}

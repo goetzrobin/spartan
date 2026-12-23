@@ -13,7 +13,17 @@ import { provideHlmDatePickerConfigLayer } from './hlm-date-picker.token';
 	hostDirectives: [
 		{
 			directive: BrnDatePicker,
-			inputs: ['closeOnSelect', 'openOnClick', 'displayFormat', 'editFormat', 'parse', 'min', 'max', 'dateDisabled'],
+			inputs: [
+				'timeZone',
+				'closeOnSelect',
+				'openOnClick',
+				'displayFormat',
+				'editFormat',
+				'parse',
+				'min',
+				'max',
+				'dateDisabled',
+			],
 		},
 	],
 	host: { 'data-slot': 'date-picker' },

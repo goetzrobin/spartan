@@ -1,0 +1,106 @@
+explicit-state: changes needed
+
+Reviewed `git diff origin/main...claude/helper36-slider-focus` at `4cb0ba129` by reading the code. No test, type check or ratchet was run.
+
+The main behaviour is right. A thumb's blur to another thumb stays inside, and a blur to anything else touches the field and validates it, as in Base UI v1.10.0 (`slider/thumb/SliderThumb.tsx:365-390`). No state was found outside a model. There is no blocker. The verdict comes from four "should fix" findings: two about behaviour, two about tests that do not prove what their names say.
+
+## Findings
+
+### Should fix
+
+**1. `register()` throws for an element in a nested shadow root, although the host does hear its focus.**
+- **Where:** `libs/brain/form-control-next/src/lib/brn-form-control-regions.ts:59` and `:119-121`. Checklist: none (behaviour).
+- **Sequence:**
+1. A component with `ViewEncapsulation.ShadowDom` sits inside `brnSliderRoot` and renders `brnSliderThumb` in its own template. Angular's injector still finds the slider.
+2. In the thumb's `ngOnInit`, `isConnected` is true and `host.contains(thumb)` is false, because `Node.contains` does not cross a shadow boundary.
+3. `register()` throws "the registered element is outside the control" and the view fails to render.
+- **Why the message is false here:** `focusin` is composed, so it does reach the host, retargeted to the shadow host. A small jsdom script confirmed this: connected `true`, `host.contains` `false`, `focusin` received by the host. Without the throw, `_regionOf` would still miss it, because `region.contains(shadowHost)` is false.
+- **Compared with main:** with the `host` scope this slider rendered and its field was focused and touched. Pointer presses already did not work there, because `brnSliderLookup` searches only the slider's own root node, so the case was half supported. It now crashes.
+- **Upstream:** its `contains` walks out of shadow roots (`packages/utils/src/shadowDom.ts`, function `contains`).
+- **Not affected:** a slider that is entirely inside one shadow root.
+- **Fix:** use a containment check that crosses shadow roots for the throw. In `_regionOf`, find the real target with `event.composedPath()[0]`. Use `event.target` for a replayed event, because Angular makes `composedPath()` throw during replay. If this stays unsupported, say so in the error text and record the difference.
+
+**2. A slider whose thumbs render later now logs a warning that is wrong for it and cannot be acted on.**
+- **Where:** `brn-form-control-regions.ts:20-21` and `:89-92`, reached through `libs/brain/slider-next/src/lib/brn-slider-root-options.ts:9`. Checklist: none (behaviour).
+- **Sequence:** `<div brnSliderRoot><div brnSliderControl>@if (ready()) {<div brnSliderThumb></div>}</div></div>` with `ready` false in the first render. The same happens with `hlm-slider` and an empty array as its value.
+- **Result:** in development the console says that no focus region is registered, that "the field is never touched or blurred", and to call `focusRegions.register(element)` or provide `focusScope: 'host'`. The slider's user can do neither, and the claim stops being true once a thumb renders. Main did not warn. The existing test for a slider without a thumb (`sld-27`) also renders this state.
+- **Test gap:** the new test at `brn-slider-focus-region.spec.ts:99` covers only thumbs that render with the slider.
+- **Fix:** let the owner of the control switch the warning off or supply its own text, and have the slider do so. Add a test with a late thumb. Match against the exported constant instead of the substring `no focus region is registered`, so that a reworded message cannot make the test pass for nothing.
+
+**3. The focus-visible test does not prove that the restoration ran.**
+- **Where:** `libs/brain/slider-next/src/lib/brn-slider-focus-region.spec.ts:65-75`. Checklist 7 (test strength).
+- **Problem:** the model sends `refocus-thumb` only when the input does not match `:focus-visible` at the key press (`model/brn-slider-steps.ts:44-46`). The test relies on `focus({ focusVisible: false })` and never asserts that the input starts without `:focus-visible`. Earlier tests in this file press Tab. If the browser ignores the option, `refocus` never runs and every assertion still passes.
+- **Fix:** assert `matches(':focus-visible')` is `false` before `{ArrowRight}`, as `sld-94` does (`brn-slider-keyboard.base-ui.spec.ts:278`), or start with a pointer press.
+- **The code itself looks right:** `refocus` stops `blur`, `focusout`, `focus` and `focusin` on the input (`brn-slider-runner.ts:41-52`), so the host listeners see none of them.
+
+**4. The second replay test passes without any replay.**
+- **Where:** `libs/brain/slider-next/src/lib/brn-slider-replay.spec.ts:64-70`. Checklist 7 (test strength).
+- **Sequence:** if the replayed `focusin` is lost, `input.blur()` still sends a native `focusout`. That reaches `_left`, then `blurred`, and the field is touched. `data-focused` is false because it was never set. The poll on `document.activeElement === input` is already true and waits for nothing.
+- **Fix:** poll for `data-focused` to be true before the blur. Also add the case where focus enters and leaves the thumb before hydration, so that a replayed `focusout` is covered.
+- The first test (`:59`) does depend on the replay and is sound.
+
+### Notes
+
+**5. The result for nested regions depends on the order of registration.**
+- **Where:** `brn-form-control-regions.ts:120`, `find`.
+- **Sequence:** inner B is registered before outer A, and focus is in B, so B is held. B is unregistered but stays in the page. The model sends `lose-focus` although A still contains the focus.
+- **Before:** both elements had their own listener, the outer one ran last, and A was held whatever the order. A simulation of both versions gave `true` for the old code in both orders, and `false` for the new code when B is registered first.
+- **Impact:** the slider does not nest regions, so this affects only later users of the scope.
+- **Fix:** return the outermost registered region that contains the target, and add a test with both orders.
+
+**6. An element registered while detached, or moved out later, fails silently.**
+- **Where:** `brn-form-control-regions.ts:59`. The check runs once and only for connected elements. Lazy projection into the slider works, because containment is looked up for each event. An element that ends up outside the host is never noticed.
+- **Fix:** repeat the check for the registered elements in `rendered()` in development.
+
+**7. The first half of the removed-thumb test does not prove the unregistration.**
+- **Where:** `brn-slider-focus-region.spec.ts:77-89`.
+- **Reason:** `sld-140` asserts the same thing and is recorded as covered on main. There, `thumb-unregistered` emits no command and no region existed, so the browser's own `focusout` must have cleared the focus. The new test can pass the same way if `register()`'s cleanup is dropped.
+- **Fix:** test the cleanup where no `focusout` can come from the browser, or stop that event in the test.
+
+**8. With `focusRegion: 'root'`, a removed focused thumb releases the field only if the browser sends `focusout`.**
+- **Where:** `brn-slider-focus.ts:16-19` and `unregistered` in `model/brn-slider-steps.ts`, which emits no command.
+- **Impact:** the held region is the root, so removing a thumb does not release it. In a browser that sends no `focusout` for a removed element, `data-focused` stays. Main behaves the same, so this is not a regression, but `thumbs` mode does not have the problem.
+- **Fix:** emit `release-focus` when the active thumb is unregistered, as `thumbDisabled` already does.
+
+**9. Focus that came before hydration reaches the field only through event replay.**
+- Upstream also reclaims it without an event: `useSetFieldFocused.ts:32-43` checks `activeElement` after mount and names "a control focused before hydration".
+- Ours stays without `data-focused` when the app does not use `withEventReplay()`. Main has the same gap.
+- One case looks new, by reasoning only. If the thumbs are in an incrementally hydrated `@defer` block and the root is already hydrated, a thumb focused before its block hydrates is not registered yet, so the host ignores it. The `host` scope would have counted it. The later blur still touches the field.
+- **Fix:** record the difference or add a trace.
+
+**10. Other focusable content inside a thumb differs from upstream, and this is not recorded.**
+- A button projected into a thumb counts as the field's focus here, and leaving it touches the field.
+- Upstream listens on the input only. Moving from the input to that button returns early (`SliderThumb.tsx:376-378`), and the button's own blur is not handled.
+- Ours is the better result. Add one line to `sld-177` in `parity/slider-next-traces.md`.
+
+**11. The migration row is accurate for brain and too wide for helm.**
+- **Where:** `libs/cli/src/generators/healthcheck/migrations/slider-1x.json:128-134`, `"lib": "both"`.
+- Neither the 1.x `hlm-slider` nor the new one projects content or renders another focusable element, so a plain `hlm-slider` user sees no change.
+- **Fix:** use `"lib": "brain"`, or say in the note that it matters only for templates with their own focusable content.
+- The rest holds. `provideBrnSliderConfig({ focusRegion: 'root' })` works for the app and for one component, and it reaches `hlm-slider` through its config layer. The generated docs data matches the row.
+
+## Checked without a finding
+
+- **`host` scope:** same listeners on registered elements, same order of calls, same host handling as before.
+- **`focusRegion: 'root'` against 1.x:** `touched` fires when focus leaves the whole slider, as in `libs/brain/slider/src/lib/brn-slider.ts:393-400`.
+- **Teardown:** the form control's teardown is registered before the regions are released.
+- **Server rendering:** `register()` adds no listeners in this scope. No `isConnected` was found in the platform-server bundles, so the outside check should be skipped on the server.
+- **`sld-177` test:** follows upstream `SliderThumb.test.tsx:396-436` step by step and would fail with the `host` scope.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. Registered elements and the held region stay in two `brnProgram` cells (`brn-form-control-regions.ts:33-51`). The new closures hold only constants.
+2. **Re-derived modes:** none found. `focusRegion` is a two-value union with an exhaustive `switch` (`brn-slider-focus.ts:13-20`).
+3. **Untrue events:** none found. `region-entered`, `region-left`, `focused` and `blurred` are sent only from an observed `focusin` or `focusout`. Finding 5 is a true `region-removed` that leads to a wrong result.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. The diff adds no state kind or event type, no `default:` branch and no optional state field.
+6. **Coordination outside a model:** none found within the rule. `_regionOf` picks one of several regions in service code, by registration order (finding 5).
+7. **Ratchet:** no file under `tools/` changed, no new `eslint-disable`, no allowlist grew. `parity/baseline.json` went from 449 to 450 for the closed `sld-177`, which has a real test. Findings 3, 4 and 7 are about test strength.
+
+## Not checked
+
+- Vitest, Playwright, type check, lint, formatting, build and `pnpm ratchet --report` were not run, as instructed. Pass or fail of the new specs is not confirmed here.
+- Whether the test browser honours `focusVisible: false` (finding 3), and which browsers send `focusout` for a removed element (findings 7 and 8).
+- Findings 2 and 9 come from reading the code; no app was run.
+- Whether the committed replay HTML matches a fresh server render.
+- Slider behaviour unrelated to focus, and other primitives beyond confirming that the slider is the only library using `focusScope: 'registered'`.

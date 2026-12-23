@@ -1,0 +1,90 @@
+explicit-state: changes needed
+Paths: one scratch path was replaced by a description; nothing else was edited
+
+There is no blocker, and the fix does what it is meant to do. The verdict is not `pass` for two reasons: the helper is a second copy of an existing one (finding 1), and the skill allows `pass` only when every checklist item is "none found" (finding 2). Findings 3 to 6 are notes.
+
+`BP` = `libs/brain/date-picker-next/src/lib`, `BC` = `libs/brain/calendar-next/src/lib`.
+
+## Findings
+
+### 1. SHOULD FIX (verified): the helper is a second definition of `brnDrawerContains`
+`BP/brn-date-picker-dom.ts:1-6` and `libs/brain/drawer-next/src/lib/brn-drawer-keyboard-dom.ts:23-30`. This falls under "One concept, one definition" in `AGENTS.md`, not under one of the seven checklist items.
+
+- **Case:** for a popup that is not null, both functions answer the same question: is this element inside that one, looking through shadow hosts? `AGENTS.md` says a concept two components need goes into `libs/brain/core` in the same change. This diff adds the copy and leaves a line in the handoff for the duplicate hunter.
+- **Risk:** the copies can drift. Findings 3 and 4 would have to be fixed in both.
+- **Fix:** put one `brnComposedContains(parent, child)` in `libs/brain/core/src/helpers` and use it in both places. The null check stays in the date picker. If the owner prefers a separate change, the handoff line is enough of a record, but that is the owner's decision.
+
+### 2. NOTE (verified): "in its own popup" is still worked out from the DOM
+`BP/brn-date-picker-parts.ts:74`. Checklist items 1 and 2. The shape existed before this diff; only the containment test changed.
+
+- **Hidden state:** "this calendar is in the popup of its own picker". `isOpen() || !holds(...)` derives it at each call.
+- **Explicit form:** a named place, `in-own-popup` or `outside`, with the decision made from that place and the popover state.
+- This does not need to hold up this fix.
+
+### 3. NOTE: a shadow root made by a frame's own document is not recognised
+`BP/brn-date-picker-dom.ts:5`.
+
+- **Verified:** I ran a copy of the function in Chromium. With popup, host and calendar all created by the iframe's document, it returns `false`, because `instanceof ShadowRoot` tests against the main window's class. Elements created by the main document and then moved into the frame return `true`, and so does a frame without a shadow root.
+- **Why it matters here:** the calendar runner supports frames on purpose. `holdsFocus` in `BC/brn-calendar-runner.ts` checks `nodeType`, and `brn-calendar-runner.spec.ts` has two frame tests.
+- **Suspected, not run:** the picker would then lose the trigger's focus as before the fix. It needs an app whose renderer creates elements with the frame's document, plus a shadow root in the popup. That is rare, and the popover engine uses the same `instanceof` in many places.
+- **Fix:** test for a fragment that has a host (`nodeType === 11 && 'host' in root`) in the shared helper, or record it as a limit.
+
+### 4. NOTE: a calendar slotted into the popup from outside counts as outside
+`BP/brn-date-picker-dom.ts:3-5`.
+
+- **Verified in Chromium:** when the popup is inside a component's shadow root and contains a native `<slot>`, and the calendar is a light child of that component, the helper returns `false`. The common opposite case, a calendar that is a light child of a host inside the popup, returns `true`.
+- **Reach:** the popup must also stay in that shadow root instead of moving to the body. I found no use of this in the files I read. The result is the same as before the diff, so it is not a regression.
+- **Fix:** none needed now. Following `assignedSlot` would cover open roots only, since it is `null` for closed ones.
+
+### 5. NOTE (verified): nested and closed roots work but no test covers them
+`BP/brn-date-picker-shadow.spec.ts:17` uses one open root. An implementation without the recursion, or one that uses `host.shadowRoot`, could still pass.
+
+- **Fix:** a small table test of the shared helper: nested, closed, detached, `null` popup.
+
+### 6. NOTE (verified): the README list leaves out `value`
+`libs/brain/date-picker-next/README.md`, "Time zone". The new sentence says "The dates and functions you pass use two kinds of date", but the list does not say which kind `value` and `defaultValue` are. They are real instants, as the spec "reads the same instant again when the time zone changes" shows.
+
+- **Fix:** start the second item with "`value`, `min`, `max` and `dateDisabled` work with the real instant."
+
+## Answers to your questions
+
+**Is the helper right?**
+
+| Case | Result |
+|---|---|
+| Nested roots, open or closed | Right (run in Chromium). `getRootNode()` returns a closed root too when asked from inside it |
+| Light child of a host in the popup | Right (run) |
+| Slotted into a popup that is itself in a shadow root | Wrong (finding 4) |
+| Shadow host removed from the popup | `false` (run), and the recursion ends. `takesFocus()` is then `true`, but focusing a detached day does nothing |
+| Popup `null` | `false`, so an inline calendar still takes the focus |
+| Another document | Right without a shadow root. With one, it depends on which document made it (finding 3) |
+
+**Is it only read where the DOM exists?** Yes. `takesFocus` has one caller, `BC/brn-calendar-root.ts:220`, and the runner reads it only inside `afterRender`, which is `afterNextRender`. That does not run on the server. Nothing touches `ShadowRoot` when the module loads.
+
+**Is the README sentence true?** Yes. `min` and `max` go through `brnCalendarCompareDays`, which compares `startOfDay` of both dates in the zone's adapter. This holds for the calendar and for typed text. `new Date(2025, 5, 25)` is the 24th in any zone behind the browser's, so "can be the 24th there" is right.
+
+**Can each test fail for the right reason?** By reading, yes:
+- **Shadow spec:** with the old `contains`, `takesFocus()` is `true` while the popup closes. The calendar's callback runs after the engine has returned the focus, so the focus goes to 1 July and is lost with the popup. The text assertion proves that the pick happened, and a missing day throws.
+- **Shadow spec setup:** commit 7dc6a7cd7 replaced a real `ViewEncapsulation.ShadowDom` component with a calendar moved into a shadow root by hand. The assertions are the same and the helper sees the same DOM shape. It no longer proves that Angular's own ShadowDom rendering works, which is a small loss of realism.
+- **Zone spec:** the new `data-rejected` check makes it stronger. It closes the hole where the first refused row could pass at once because the value was already `''`.
+- **4fde989ba:** `as const` changes types only. No row or assertion changed.
+
+No assertion is weakened.
+
+**Merge f69bffd1a:** clean. `git show --cc` shows no hand-made resolution. Redoing the merge with `git merge-tree` gives exactly the committed tree (`e606e2182`), so nothing was lost.
+
+## Checklist
+1. **Stored state outside the model:** none stored. DOM containment is read back, as before (finding 2).
+2. **Re-derived modes:** `BP/brn-date-picker-parts.ts:74` (finding 2, existed before).
+3. **Untrue events:** none found.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No state kind or event type was added.
+6. **Coordination outside a model:** none new. `takesFocus` was already asked in the runner.
+7. **Ratchet:** none found. The two reviewed ranges touch nothing under `tools/` and add no disable, cast or allowlist entry.
+
+## Not checked
+- I ran no repo tests, type check, lint, ratchet or build, as asked. That the shadow spec fails without the fix is from reading, not from a run.
+- My only run was a copy of the helper on a blank page in Chromium, from (a scratch file of the reviewer, not kept). Firefox and Safari were not checked.
+- On the first tries a wrong path pattern made Playwright start Chromium's licence text file as if it were the browser. It failed with shell errors. I checked afterwards and found no files changed by it, and the worktree is clean.
+- I did not review what main brought in.
+- The added file `review-25-45c26f420-fixes.txt` is part of the diff, so I had read the earlier review's conclusions.

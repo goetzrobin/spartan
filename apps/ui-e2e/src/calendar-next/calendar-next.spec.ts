@@ -81,6 +81,30 @@ test.describe('calendar-next', () => {
 		await expect(page.locator('button[data-selected]')).toHaveCount(3);
 	});
 
+	test('picks a day once when Shift and Space are held down and let go', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--multiple');
+		const selected = page.locator('button[data-selected]');
+		await page.getByRole('button', { name: 'Tuesday, June 16, 2026', exact: true }).click();
+		await expect(selected).toHaveCount(4);
+		await page.keyboard.press('ArrowRight');
+		const day = page.getByRole('button', { name: 'Wednesday, June 17, 2026', exact: true });
+		await expect(day).toBeFocused();
+		await page.evaluate(() => {
+			document.body.dataset['clicks'] = '0';
+			document.addEventListener('click', () => {
+				document.body.dataset['clicks'] = String(Number(document.body.dataset['clicks']) + 1);
+			});
+		});
+		await page.keyboard.down('Shift');
+		for (let press = 0; press < 4; press++) await page.keyboard.down(' ');
+		await expect(selected).toHaveCount(4);
+		await page.keyboard.up(' ');
+		await page.keyboard.up('Shift');
+		await expect(day).toHaveAttribute('data-selected', '');
+		await expect(selected).toHaveCount(5);
+		await expect(page.locator('body')).toHaveAttribute('data-clicks', '1');
+	});
+
 	test('moves the end of a complete range with each press', async ({ page }) => {
 		await gotoStory(page, 'calendar-next--range-extending');
 		const day = (label: string) => page.getByRole('button', { name: label, exact: true });
