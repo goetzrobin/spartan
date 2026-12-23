@@ -3,7 +3,7 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { BrnTabsImports } from '@spartan-ng/brain/tabs-next';
-import { HlmButton } from '@spartan-ng/helm/button-next';
+import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input-next';
 import { HlmLabel } from '@spartan-ng/helm/label-next';
