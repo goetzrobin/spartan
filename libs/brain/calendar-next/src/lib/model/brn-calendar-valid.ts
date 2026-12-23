@@ -87,6 +87,6 @@ export function brnCalendarValidModifiers<D>(
 	modifiers: BrnCalendarModifiers<D>,
 ): BrnCalendarModifiers<D> {
 	return Object.fromEntries(
-		Object.entries(modifiers).map(([name, matchers]) => [name, brnCalendarValidMatchers(dates, matchers)]),
+		Object.entries(modifiers).map(([name, matchers]) => [name, brnCalendarValidMatchers(dates, matchers ?? false)]),
 	);
 }

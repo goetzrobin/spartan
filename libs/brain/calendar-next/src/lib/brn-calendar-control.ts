@@ -22,6 +22,6 @@ export function brnCalendarControlOptions<D>(dates: BrnCalendarDates<D>): BrnFor
 		filled: (value) => brnCalendarValueFilled(brnCalendarValidValue(dates, value)),
 		parse: (raw) => brnCalendarValueFrom<D>(raw),
 		parseInput: (raw) => (raw === undefined ? undefined : brnCalendarValueFrom<D>(raw)),
-		equal: (a, b) => brnCalendarValuesEqual(dates, a, b),
+		equal: (a, b) => brnCalendarValuesEqual(dates, brnCalendarValidValue(dates, a), brnCalendarValidValue(dates, b)),
 	};
 }

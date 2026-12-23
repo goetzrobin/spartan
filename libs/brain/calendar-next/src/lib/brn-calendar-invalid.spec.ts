@@ -45,6 +45,33 @@ describe('a calendar whose value holds an invalid date', () => {
 	});
 });
 
+describe('a calendar after the app corrects an invalid month', () => {
+	it.each(['month', 'defaultFocusedDate'] as const)('shows the corrected one: %s', async (name) => {
+		const { fixture, host, update } = await renderCalendar((created) => {
+			created.today.set(june(15));
+			created.defaultFocusedDate.set(undefined);
+		});
+		host[name].set(bad);
+		expect(() => fixture.detectChanges()).toThrow(new RegExp(`\`${name}\` is an invalid date`));
+		host[name].set(at(2025, 9, 1));
+		await update();
+		expect(text(label())).toBe('September 2025');
+	});
+});
+
+describe('a modifier whose dates are not there yet', () => {
+	it.each([undefined, null])('marks no day: %s', async (missing) => {
+		await render(
+			'<div brnCalendarRoot [modifiers]="modifiers"><table brnCalendarGrid #grid="brnCalendarGrid">' +
+				'@for (day of grid.weeks()[1]; track $index) {<td [brnCalendarCell]="day"><button [brnCalendarDay]="day"></button></td>}' +
+				'</table></div>',
+			{ imports: [...BrnCalendarImports], componentProperties: { modifiers: { booked: missing } } },
+		);
+		expect(days()).toHaveLength(7);
+		expect(days().filter((day) => day.hasAttribute('data-modifiers'))).toHaveLength(0);
+	});
+});
+
 describe('a part of the calendar with a month of its own', () => {
 	it.each([
 		['the grid', '<table brnCalendarGrid [month]="month"></table>'],

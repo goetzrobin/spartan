@@ -87,6 +87,22 @@ describe.each(zones)('a date picker with an invalid date, %s', (_zone, providers
 		await userEvent.click(screen.getByRole('button', { name: 'Open calendar' }));
 		expect(await screen.findByRole('grid', { name: 'June 2025' })).toBeInTheDocument();
 	});
+
+	it.each(values.slice(0, 2))('is not changed by the user at the start: %s', async (_name, attributes, given) => {
+		await shown(attributes, given, inputGroup(), providers);
+		expect(field()).not.toHaveAttribute('data-dirty');
+	});
+
+	it.each([
+		['a list', 'mode="multiple" [maxSelected]="2"', [ok, bad]],
+		['a range', 'mode="range"', { start: ok, end: bad }],
+	] as const)('stays open after a press that keeps %s which is not complete', async (_name, mode, given) => {
+		await shown(`${mode} [value]="given" required closeOnSelect`, given, trigger(), providers);
+		await userEvent.click(screen.getByTestId('trigger'));
+		await userEvent.click(await screen.findByRole('button', { name: /June 15/ }));
+		expect(screen.getByTestId('popup')).toBeInTheDocument();
+		expect(screen.getByTestId('trigger')).toHaveAttribute('aria-expanded', 'true');
+	});
 });
 
 describe('a date picker with a time zone of its own and an invalid date', () => {

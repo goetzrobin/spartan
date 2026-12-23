@@ -42,7 +42,7 @@ export class BrnDatePickerValues<D> {
 		};
 	});
 	private readonly _value = computed(() => brnCalendarValidValue(this._dates(), this.control.value()));
-	public readonly selection = computed(() => this._selectionOf(this._value()));
+	public readonly selection = computed(() => this._selectionOf(this.control.value()));
 	public readonly dates = computed(() => brnDatePickerDates(this.selection()));
 	public readonly context = computed<BrnDatePickerTextContext<BrnCalendarValue<D>>>(() => ({
 		value: this.dates().length === 0 ? null : this._value(),
@@ -108,7 +108,7 @@ export class BrnDatePickerValues<D> {
 				excludeDisabled: this.options.excludeDisabled(),
 				resetOnSelect: false,
 			},
-			value,
+			brnCalendarValidValue(this._dates(), value),
 		);
 	}
 
