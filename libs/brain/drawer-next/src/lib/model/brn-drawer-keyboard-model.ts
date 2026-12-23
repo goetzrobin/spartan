@@ -6,6 +6,7 @@ import type {
 } from './brn-drawer-keyboard-align';
 import type {
 	BrnDrawerKeyboardMemory,
+	BrnDrawerKeyboardViewport,
 	BrnDrawerKeyboardViewportReading,
 	BrnDrawerLayoutSize,
 } from './brn-drawer-keyboard-viewport';
@@ -142,8 +143,12 @@ export type BrnDrawerKeyboardEvent<N> =
 			readonly viewport: BrnDrawerKeyboardViewportReading;
 	  }
 	| {
-			readonly type: 'alignment-measured';
+			readonly type: 'viewport-measured';
 			readonly viewport: BrnDrawerKeyboardViewportReading;
+	  }
+	| {
+			readonly type: 'scroller-measured';
+			readonly viewport: BrnDrawerKeyboardViewport;
 			readonly scroller: BrnDrawerKeyboardScroller<N>;
 	  }
 	| {
@@ -166,7 +171,13 @@ export type BrnDrawerKeyboardCommand<N> =
 	| { readonly type: 'read-session'; readonly root: N }
 	| { readonly type: 'settle-base' }
 	| { readonly type: 'measure-page'; readonly root: N; readonly field: N }
-	| { readonly type: 'measure-alignment'; readonly root: N; readonly field: N }
+	| { readonly type: 'measure-viewport' }
+	| {
+			readonly type: 'measure-scroller';
+			readonly root: N;
+			readonly field: N;
+			readonly viewport: BrnDrawerKeyboardViewport;
+	  }
 	| { readonly type: 'measure-scroll'; readonly scroller: N; readonly field: N; readonly band: BrnDrawerKeyboardBand }
 	| { readonly type: 'set-inset'; readonly root: N; readonly inset: BrnPx }
 	| { readonly type: 'remove-inset'; readonly root: N }
