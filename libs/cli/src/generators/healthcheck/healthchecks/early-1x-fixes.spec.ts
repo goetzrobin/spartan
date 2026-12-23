@@ -510,6 +510,16 @@ describe('the fixes of early 1.x releases', () => {
 			expect(tree.read('app/a.ts', 'utf-8')).toBe(user);
 		});
 
+		it('of 1.x is renamed beside a file that gives everything of 2.0 a name of its own', async () => {
+			withBrain('^1.11.3');
+			tree.write('app/ns.ts', "export * as menu from '@spartan-ng/brain/context-menu-next';\n");
+			tree.write('app/ui.ts', passedOn('menu'));
+			tree.write('app/a.ts', user);
+			await fixable(moduleImportsHealthcheck).fix(tree, { importAlias: ALIAS });
+
+			expect(tree.read('app/a.ts', 'utf-8')).not.toContain('BrnContextMenuImports');
+		});
+
 		it('of 1.x is renamed beside a file that has the one of 2.0', async () => {
 			withBrain('^1.11.3');
 			const of2 = "import { BrnContextMenuImports } from '@spartan-ng/brain/context-menu-next';\n";

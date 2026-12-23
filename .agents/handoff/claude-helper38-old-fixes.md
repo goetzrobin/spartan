@@ -27,11 +27,12 @@ No existing test case was changed. `tooltip-2-rewrite.spec.ts` got one new case.
 - `<brn-radio hlm value="a"class="b">`, with no space between two attributes, is not found any more. `tabs-2.spec.ts` pins that the shared scanner does not read such a tag.
 - In a workspace with both the 1.x menu and the 2.0 context menu, a name that is passed on through two files keeps its old name at the end and does not compile.
 - R3 and R4 of the third review: the same directive listed twice and alone with a trailing comma, and an HTML comment that starts with a quote.
+- R5 and R6 of the fourth review: a comment that holds `export * from` the 2.0 menu counts as code, and an unused import can stay.
 - What the date picker fix does to an installed helm library is not tested here: the spec replaces that generator.
 
 ## Reviews
 
-One agent that did not write the code reviewed it three times. Its texts follow unedited. After the third, R1 and R2 were fixed with a test each, and N5 got a test; the agent has not seen these.
+One agent that did not write the code reviewed it four times. Its texts follow unedited. After the third, R1 and R2 were fixed with a test each, and N5 got a test: the fourth review is of that commit. After the fourth, the expression of R5 was replaced by the one the agent proposes, with a test for its input A.
 
 # Review of `01c7c18c5..HEAD` (seven early-1.x fixes of the CLI)
 
@@ -397,3 +398,65 @@ From the second review, `value="a"class="b"` with no space stays a known limit.
 - **N4 and N5 have no test.** For N5, one case with the two strings would be enough.
 - **Changed assertions:** in `early-1x-fixes.spec.ts`, which this branch added, the input-otp texts follow the new message, and the 1.x menu test now compares the whole file. That is stricter than before.
 - **Clean:** `tsc` on the library and the specs, ESLint and Prettier on the changed files, and commitlint on the five commits. I did not run a full lint, a build or the ratchet.
+
+---
+
+# Review of `008d03636`
+
+**Verdict: ready.** R1 and R2 are fixed. The new `export *` expression matches two things it should not (R5). Both are rare and cheap to fix, and neither blocks the merge.
+
+**Method.** I ran 20 inputs on brain `^1.11.3` through `runHealthcheck`, `fix` and a second `fix`, on `34414d829` and on `008d03636`, in detached worktrees. Paths are relative to `libs/cli/src/generators/`. All results below were confirmed by running.
+
+## Per item
+
+| Item                                                                                                          | `34414d829`                                                   | `008d03636`                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **R1**: `ui.ts` has `export * from` the 2.0 menu, `old.ts` passes on the 1.x name, `a.ts` imports from `./ui` | `a.ts` became `import { HlmDropdownMenuImports } from './ui'` | **Fixed:** `a.ts` unchanged, `old.ts` renamed. Also with double quotes and no semicolon, with several exports in the file, and with two exports on one line. |
+| **R2**: `import { template } from './tpl'` with `@Component({ imports: [BrnSeparator, H], template })`        | the import and the list entry were removed                    | **Fixed:** unchanged, for separator and radio                                                                                                                |
+| **N5**: `'<!--'` and `'-->'` in strings around the component                                                  | migrated                                                      | migrated (`<hlm-radio>A</hlm-radio>`), now with a test                                                                                                       |
+
+## Do the three new tests fail without the source change?
+
+- **R1 and R2: yes.** On the source of `34414d829` exactly these two fail (2 of 111).
+- **N5: not on `34414d829`,** because that commit already had the fix. On the source of `a4d7640a5`, before the N5 fix, it does fail. So the test is valid.
+
+## New findings
+
+### LOW
+
+#### R5. The `export *` expression also matches `export * as ns` and comments
+
+`migrate-module-imports/names-in-2.ts:38`. Regression against `34414d829`, only in a workspace that uses both menus.
+
+- **Input A:** `ns.ts` has `export * as menu from '@spartan-ng/brain/context-menu-next'`. `ui.ts` passes on the 1.x name and `a.ts` imports it from `./ui`.
+- **Input B:** the same `ui.ts` and `a.ts`, `ns.ts` has only the comment `// export * from '@spartan-ng/brain/context-menu-next';`, and another file uses the 2.0 menu.
+- **Result for both:** `ui.ts` is renamed and `a.ts` is not, so `a.ts` no longer compiles. On `34414d829` both were renamed.
+- **Why it is wrong:** `export * as menu` does not pass the name on under its own name, and a comment passes on nothing.
+- **The opposite miss:** `export *` with `from` on the next line is not seen, so R1 still happens there. Prettier does not write it that way.
+- **Fix:** `\bexport\s*\*\s*from\s*` in place of `\bexport\s*\*[^;\n]*from\s*`. From reading, this solves input A and the line break. The comment needs the TypeScript scanner, or can stay as it is.
+
+#### R6. An unused import can stay
+
+`healthcheck/utils/unused-brain-import.ts:115`. Two harmless cases, where `34414d829` removed the import:
+
+- `function f(template: string) { return { template }; }` in the same file as the component.
+- `const { template } = { template: '<brn-separator hlmSeparator />' };` with the shorthand in the component.
+
+The element is still migrated and the code still compiles. Keeping too much is the safe side, so I would leave it.
+
+### Within the known limit
+
+- `export *` of the 2.0 menu in any file now leaves the user of a 1.x barrel elsewhere unchanged (`two.ts`, `ui.ts`, `a.ts`). This is your "passes both on" case: it fails to compile instead of being changed.
+
+## Checked and correct
+
+- **Shorthand `template`:**
+  - With a local `const template` the import goes as before, and it stays when that constant still has a `<brn-separator />`.
+  - A shorthand in another object with a local constant, and a shorthand of another name (`templateUrl`), change nothing.
+- **Menu names:** these inputs give the same result as on `34414d829`:
+  - only the 1.x menu with `export *`
+  - a 1.x barrel beside a 2.0 user
+  - `export *` of another 2.0 entry point
+  - one file with both the 1.x name and `export *` of the 2.0 menu
+- **Second run:** changes nothing in any input.
+- **Tests and tools:** all health check and migration specs pass (79 files, 1,991 tests). `tsc` on the library and the specs, ESLint and Prettier on the changed files, and commitlint are clean. I did not run a full lint, a build or the ratchet.
