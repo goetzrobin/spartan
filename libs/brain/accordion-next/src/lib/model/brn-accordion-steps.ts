@@ -7,6 +7,7 @@ import {
 	brnAccordionValueCancelled,
 } from './brn-accordion-changes';
 import {
+	brnAccordionCreationsQueued,
 	brnAccordionEntryStepped,
 	brnAccordionItemAttached,
 	brnAccordionItemDetached,
@@ -16,7 +17,6 @@ import {
 	brnAccordionLazyAttached,
 	brnAccordionLazyDetached,
 	brnAccordionLazyDue,
-	brnAccordionLazyQueued,
 	brnAccordionTriggerAttached,
 	brnAccordionTriggerDetached,
 	brnAccordionTriggerInputChanged,
@@ -173,5 +173,5 @@ export function nextBrnAccordionState<R extends BrnAccordionRefs>(
 	context: BrnAccordionContext,
 	panels: BrnAccordionPanels<R>,
 ): BrnAccordionStep<R> {
-	return brnAccordionLazyQueued(stepped(state, event, context, panels));
+	return brnAccordionCreationsQueued(stepped(state, event, context, panels));
 }

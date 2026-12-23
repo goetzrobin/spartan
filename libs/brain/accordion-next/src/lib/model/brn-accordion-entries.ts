@@ -6,6 +6,7 @@ import {
 } from './brn-accordion-changes';
 import { brnAccordionHolds } from './brn-accordion-derived';
 import type {
+	BrnAccordionCommand,
 	BrnAccordionContext,
 	BrnAccordionEntry,
 	BrnAccordionLazy,
@@ -243,23 +244,27 @@ export function brnAccordionLazyDue<R extends BrnAccordionRefs>(
 	return { state: replaced(state, entry, lazyMarked(entry, due, 'yes')), commands: [{ type: 'render-lazy', lazy }] };
 }
 
-export function brnAccordionLazyQueued<R extends BrnAccordionRefs>(step: Step<R>): Step<R> {
+function lazyFollowed<R extends BrnAccordionRefs>(entry: Entry<R>, open: boolean): Entry<R> {
+	if (open) return entry.lazies.some(lazyWaits) ? lazyMarked(entry, lazyWaits, 'due') : entry;
+	return entry.lazies.some(lazyIsDue) ? lazyMarked(entry, lazyIsDue, 'no') : entry;
+}
+
+function queues<R extends BrnAccordionRefs>(command: BrnAccordionCommand<R>): boolean {
+	return command.type === 'panel-command' && command.command.type === 'queue-mount';
+}
+
+export function brnAccordionCreationsQueued<R extends BrnAccordionRefs>(step: Step<R>): Step<R> {
 	const state = step.state;
 	if (state.kind === 'destroyed') return step;
-	const waiting = state.entries.filter(
-		(entry) => brnAccordionHolds(state.value, entry.value) && entry.lazies.some(lazyWaits),
+	const lazies = state.entries.flatMap((entry) =>
+		brnAccordionHolds(state.value, entry.value)
+			? entry.lazies.filter(lazyWaits).map(({ lazy }) => ({ type: 'queue-lazy', item: entry.item, lazy }) as const)
+			: [],
 	);
-	if (waiting.length === 0) return step;
+	const entries = state.entries.map((entry) => lazyFollowed(entry, brnAccordionHolds(state.value, entry.value)));
+	const unchanged = entries.every((entry, index) => entry === state.entries[index]);
 	return {
-		state: {
-			...state,
-			entries: state.entries.map((entry) => (waiting.includes(entry) ? lazyMarked(entry, lazyWaits, 'due') : entry)),
-		},
-		commands: [
-			...step.commands,
-			...waiting.flatMap(({ item, lazies }) =>
-				lazies.filter(lazyWaits).map(({ lazy }) => ({ type: 'queue-lazy', item, lazy }) as const),
-			),
-		],
+		state: unchanged ? state : { ...state, entries },
+		commands: [...step.commands.filter(queues), ...lazies, ...step.commands.filter((command) => !queues(command))],
 	};
 }
