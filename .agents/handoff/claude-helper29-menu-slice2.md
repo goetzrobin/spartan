@@ -1,7 +1,7 @@
 # Handoff: submenus in a filterable menu, slice 2 (branch `claude/helper29-menu-slice2`)
 
-State on 23 December 2026, 12:15 UTC. The branch holds slice 1 (`claude/helper29-menu` at `7edbf5848`) and main `482e2bdd0`.
-**It was never fully gated and has no review yet.** The last fully gated sha below it is `4e9ece345` of slice 1.
+State on 23 December 2026, 14:00 UTC. The branch holds slice 1 (`claude/helper29-menu` at `7edbf5848`) and main `482e2bdd0`.
+**It was never fully gated.** Two reviews said changes needed; the fixes after the second have no review. The last fully gated sha below it is `4e9ece345` of slice 1.
 
 ## The commits
 
@@ -12,8 +12,11 @@ State on 23 December 2026, 12:15 UTC. The branch holds slice 1 (`claude/helper29
 
 4. The review of `3b3367fb6` and its fixes (the commit "keep a submenu open and its focus in place").
 
-Ran green: all specs of menu, context-menu, menubar and navigation-menu (203 files) on `3b2bf74c8`; after it the new specs and
-`brn-menu-virtual-transition-table.spec.ts` as each was written. On each commit: tsc of the brain specs, eslint, prettier, `pnpm ratchet`.
+5. `c55ff9185`: `aria-expanded` and VoiceOver on submenu triggers; tests for the container of a portal.
+6. The fixes after the second review (the commit "know when the focus is in a submenu").
+
+Ran green: all specs of menu, context-menu, menubar and navigation-menu (209 files) on `85a128c4d`; after it the specs each commit
+touched. On each commit: tsc of the brain specs, eslint, prettier, `pnpm ratchet`, `pnpm parity menu --check`.
 
 ## How it works
 
@@ -33,7 +36,7 @@ Ran green: all specs of menu, context-menu, menubar and navigation-menu (203 fil
 
 ## Half done, and where
 
-- **The proof of the new traces is not finished.** `parity/menu-traces.md` counts them already (858 -> 974 of 1,086), because the
+- **The proof of the new traces is not finished.** `parity/menu-traces.md` counts them already (858 -> 983 of 1,086), because the
   parity check fails when a tagged test and its note disagree. For each trace a change in the code must still be shown to turn its
   test red. Proven so far, on `3b3367fb6`: `menu-166`, `167`, `170` to `172`, `193`, `222`, `223`, `226`, `242` to `249`, `252`, `265`,
   `335`, `337`, `360`, `382` to `384`.
@@ -57,20 +60,28 @@ browser tests, the explicit-state review.
 
 `helper29-menu-reviews/submenus-3b3367fb6.txt`: changes needed. Handled after it:
 
-- 1: `inSubmenu` in the virtual focus (`model/brn-menu-submenu-focus.ts`); nothing is highlighted automatically until the focus is back.
-  Test: `brn-submenu-filter-auto-highlight.spec.ts`.
+- 1: `submenuFocus` in the virtual focus (`model/brn-menu-submenu-focus.ts`); nothing is highlighted automatically until the focus is
+  back. Test: `brn-submenu-filter-auto-highlight.spec.ts`.
 - 2, 3, 7: `brnMenuPopupFocused` and `brnMenuFocusedElement` in `brn-menu-dom.ts`. Test: `brn-menu-shadow-focus.spec.ts`. The popover
   engine still cannot tell that a popup in a shadow root has the focus (`brnActiveFocus`, `brn-popover-active-focus.ts:13`), so
   `brn-submenu-announced.ts` returns the focus itself there. With the engine fixed, that branch can go. The engine's
   `brnDeepActiveElement` is not exported; ours is a second copy.
-- 4: five events that say what was seen (`submenu-activated`, `submenu-entered`, `submenu-left`, `focused-submenu-closed`,
+- 4: events that say what was seen (`submenu-activated`, `submenu-entered`, `submenu-left`, `submenu-closed`,
   `focused-submenu-trigger-pointed`).
 - 5: the focus of the popup goes on to the input.
 - 8: the four tests assert more. `menu-384` then found a bug, which is fixed: the focus stayed on the trigger.
 
-Left: 6 (`_closeSubmenu` in `brn-menu-popup.ts` focuses the trigger and then moves the parent on; one event to the parent would be
-clearer), 9 (the close key on another control of a filterable submenu has no test) and 10 (no wrapping for any `key-moved` of a virtual
-menu). The fixes themselves have no review yet.
+`helper29-menu-reviews/submenus-109440be3.txt`: changes needed. Handled after it:
+
+- 1, 2, 3: `submenuFocus` is `awaited` after the key and `inside` once the focus is seen there. A key or an edit in the input, and every
+  close of that submenu, end it. Filterable submenus report the focus too.
+- 4: every reason that returns the focus in the light DOM returns it in a shadow root. **It is a workaround**: the fix belongs in
+  `brnActiveFocus` of popover-next, which should ask the root of the popup.
+- 5: the two notes name the right file. 6: how the menu was opened decides, not the list. 7: more columns and a row.
+
+Left from the first: 6 (`_closeSubmenu` in `brn-menu-popup.ts` focuses the trigger and then moves the parent on; one event to the parent
+would be clearer), 9 (the close key on another control of a filterable submenu has no test) and 10 (no wrapping for any `key-moved` of a
+virtual menu).
 
 Changed assertion of slice 1: a touch opening focuses the list, not the popup (`brn-menu-filter-focus.spec.ts`, `menu-156`), as in Base UI.
 
