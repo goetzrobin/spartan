@@ -3,6 +3,7 @@ import type {
 	BrnCollapsibleCommand,
 	BrnCollapsibleContext,
 	BrnCollapsibleEvent,
+	BrnCollapsibleMounted,
 	BrnCollapsibleState,
 	BrnCollapsibleStep,
 } from '@spartan-ng/brain/collapsible-next';
@@ -80,7 +81,7 @@ export type BrnAccordionTriggerSlot<R extends BrnAccordionRefs> =
 
 export interface BrnAccordionLazy<R extends BrnAccordionRefs> {
 	readonly lazy: R['lazy'];
-	readonly rendered: boolean;
+	readonly rendered: BrnCollapsibleMounted;
 }
 
 export interface BrnAccordionEntry<R extends BrnAccordionRefs> {
@@ -213,6 +214,7 @@ export type BrnAccordionEvent<R extends BrnAccordionRefs> =
 	| { readonly type: 'presence-detached'; readonly item: R['item']; readonly presence: R['presence'] }
 	| { readonly type: 'lazy-attached'; readonly item: R['item']; readonly lazy: R['lazy'] }
 	| { readonly type: 'lazy-detached'; readonly item: R['item']; readonly lazy: R['lazy'] }
+	| { readonly type: 'lazy-due'; readonly item: R['item']; readonly lazy: R['lazy'] }
 	| { readonly type: 'panel-event'; readonly item: R['item']; readonly event: BrnAccordionPanelEvent<R> }
 	| {
 			readonly type: 'item-open-requested';
@@ -229,6 +231,7 @@ export type BrnAccordionOutsideEvent = never;
 
 export type BrnAccordionCommand<R extends BrnAccordionRefs> =
 	| { readonly type: 'panel-command'; readonly item: R['item']; readonly command: BrnAccordionInnerCommand<R> }
+	| { readonly type: 'queue-lazy'; readonly item: R['item']; readonly lazy: R['lazy'] }
 	| { readonly type: 'render-lazy'; readonly lazy: R['lazy'] }
 	| {
 			readonly type: 'announce-value-change';

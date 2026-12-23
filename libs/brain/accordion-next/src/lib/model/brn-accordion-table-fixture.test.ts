@@ -1,6 +1,7 @@
 import { brnInitialCollapsibleState, nextBrnCollapsibleState } from '@spartan-ng/brain/collapsible-next';
 import { brnMs } from '@spartan-ng/brain/core';
 import type {
+	BrnAccordionCommand,
 	BrnAccordionContext,
 	BrnAccordionEntry,
 	BrnAccordionEvent,
@@ -43,8 +44,21 @@ export const context: BrnAccordionContext = {
 export const PROPOSAL = 0;
 const STALE = 9;
 
+function dueEvents(commands: readonly BrnAccordionCommand<TestRefs>[]): readonly TestEvent[] {
+	return commands.flatMap((command): readonly TestEvent[] => {
+		if (command.type === 'queue-lazy') return [{ type: 'lazy-due', item: command.item, lazy: command.lazy }];
+		if (command.type !== 'panel-command' || command.command.type !== 'queue-mount') return [];
+		return [
+			{ type: 'panel-event', item: command.item, event: { type: 'mount-due', presence: command.command.presence } },
+		];
+	});
+}
+
 export function run(state: TestState, events: readonly TestEvent[], around: BrnAccordionContext = context): TestState {
-	return events.reduce((current, event) => nextBrnAccordionState(current, event, around, panels).state, state);
+	return events.reduce((current, event) => {
+		const step = nextBrnAccordionState(current, event, around, panels);
+		return run(step.state, dueEvents(step.commands), around);
+	}, state);
 }
 
 function part(item: string): readonly TestEvent[] {
@@ -68,9 +82,13 @@ const proposing = run(asking, [
 	{ type: 'panel-event', item: 'a', event: { type: 'change-announced', proposal: PROPOSAL } },
 ]);
 
+const opened: TestEvent = { type: 'value-input-changed', value: ['a'] };
+const due = nextBrnAccordionState(items, opened, context, panels).state;
+
 export const starts = {
 	settled: empty,
 	'settled/items': items,
+	'settled/due': due,
 	'settled/asking': asking,
 	proposing,
 	destroyed: { kind: 'destroyed' },
@@ -265,6 +283,10 @@ export const columns = {
 	'lazy-attached/open': { event: { type: 'lazy-attached', item: 'b', lazy: 'm' } },
 	'lazy-attached/again': { event: { type: 'lazy-attached', item: 'a', lazy: 'la' } },
 	'lazy-attached/unknown': { event: { type: 'lazy-attached', item: 'z', lazy: 'm' } },
+	'lazy-due': { event: { type: 'lazy-due', item: 'a', lazy: 'la' } },
+	'lazy-due/rendered': { event: { type: 'lazy-due', item: 'b', lazy: 'lb' } },
+	'lazy-due/other': { event: { type: 'lazy-due', item: 'a', lazy: 'm' } },
+	'lazy-due/unknown': { event: { type: 'lazy-due', item: 'z', lazy: 'm' } },
 	'lazy-detached': { event: { type: 'lazy-detached', item: 'a', lazy: 'la' } },
 	'lazy-detached/other': { event: { type: 'lazy-detached', item: 'a', lazy: 'm' } },
 	'panel-event/trigger-pressed': { event: { type: 'panel-event', item: 'a', event: press } },
@@ -325,6 +347,12 @@ export const columns = {
 	'panel-event/change-announced-second': {
 		event: { type: 'panel-event', item: 'b', event: { type: 'change-announced', proposal: PROPOSAL } },
 		before: [{ type: 'panel-event', item: 'b', event: press }],
+	},
+	'panel-event/mount-due': {
+		event: { type: 'panel-event', item: 'a', event: { type: 'mount-due', presence: 'ra' } },
+	},
+	'panel-event/mount-due-mounted': {
+		event: { type: 'panel-event', item: 'b', event: { type: 'mount-due', presence: 'rb' } },
 	},
 	'panel-event/match-found': {
 		event: { type: 'panel-event', item: 'a', event: { type: 'match-found', panel: 'pa', source: 'beforematch' } },

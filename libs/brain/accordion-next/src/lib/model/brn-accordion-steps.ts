@@ -15,7 +15,8 @@ import {
 	brnAccordionItemsOrdered,
 	brnAccordionLazyAttached,
 	brnAccordionLazyDetached,
-	brnAccordionLazyRendered,
+	brnAccordionLazyDue,
+	brnAccordionLazyQueued,
 	brnAccordionTriggerAttached,
 	brnAccordionTriggerDetached,
 	brnAccordionTriggerInputChanged,
@@ -140,6 +141,9 @@ function stepped<R extends BrnAccordionRefs>(
 		case 'lazy-detached': {
 			return brnAccordionLazyDetached(state, event.item, event.lazy);
 		}
+		case 'lazy-due': {
+			return brnAccordionLazyDue(state, event.item, event.lazy);
+		}
 		case 'panel-event': {
 			return brnAccordionEntryStepped(state, event.item, context, panels, (entry, around) =>
 				brnAccordionPanelStepped(entry, event.event, around),
@@ -169,5 +173,5 @@ export function nextBrnAccordionState<R extends BrnAccordionRefs>(
 	context: BrnAccordionContext,
 	panels: BrnAccordionPanels<R>,
 ): BrnAccordionStep<R> {
-	return brnAccordionLazyRendered(stepped(state, event, context, panels));
+	return brnAccordionLazyQueued(stepped(state, event, context, panels));
 }
