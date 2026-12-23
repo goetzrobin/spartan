@@ -11,7 +11,7 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { brnCollapsibleControls } from '@spartan-ng/brain/collapsible-next';
-import { BRN_TEXT_DIRECTION, type BrnNativeButtonType, brnOwnEvent } from '@spartan-ng/brain/core';
+import { BRN_TEXT_DIRECTION, brnDefaultButtonType, brnOwnEvent } from '@spartan-ng/brain/core';
 import { brnAccordionModified, brnAccordionTextDirectionOf } from './brn-accordion-dom';
 import { type BrnAccordionTriggerRef, injectBrnAccordion, injectBrnAccordionItem } from './brn-accordion-token';
 import { brnAccordionKeyOf } from './model/brn-accordion-keys';
@@ -25,7 +25,6 @@ function optionalId(value: string | null | undefined): string | undefined {
 	exportAs: 'brnAccordionTrigger',
 	host: {
 		'[id]': '_item.triggerId()',
-		'[type]': 'type()',
 		'[attr.data-panel-open]': '_item.isOpen() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.data-orientation]': '_item.accordion.orientation()',
@@ -45,7 +44,6 @@ export class BrnAccordionTrigger implements BrnAccordionTriggerRef, OnChanges, O
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
 	public readonly id = input<string | undefined, string | null | undefined>(undefined, { transform: optionalId });
-	public readonly type = input<BrnNativeButtonType>('button');
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _disabled = computed(() => this.disabled() || this._item.isDisabled());
@@ -54,6 +52,7 @@ export class BrnAccordionTrigger implements BrnAccordionTriggerRef, OnChanges, O
 	);
 
 	constructor() {
+		brnDefaultButtonType();
 		inject(DestroyRef).onDestroy(() => {
 			this._accordion.send({ type: 'trigger-detached', item: this._item, trigger: this });
 		});

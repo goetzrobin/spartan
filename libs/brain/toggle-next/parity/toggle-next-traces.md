@@ -186,7 +186,7 @@ The helm toggle is our reusable component; it applies `BrnToggle` as a host dire
    brain: the 1.x tests for enter and for space. e2e: "Enter and Space on the focused toggle switch its state".
 2. `ng-tgl-2` **the toggle gets a generated id** (browser)
    brain: "should add correct id, aria and disabled toggling when disabled". The id now comes from the shared `BrnIds` counter (`toggle-1x:generated-ids`).
-3. `ng-tgl-3` **the type input sets the button type, button by default** (browser)
+3. `ng-tgl-3` **the type is button, unless the button has another one** (browser)
    brain: "the type input sets the button type, button by default".
 
 ## 1.x
