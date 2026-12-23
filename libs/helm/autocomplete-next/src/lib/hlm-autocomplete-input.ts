@@ -22,7 +22,9 @@ export class HlmAutocompleteInputGroup {
 @Directive({
 	selector: 'input[hlmAutocompleteInput]',
 	exportAs: 'hlmAutocompleteInput',
-	hostDirectives: [{ directive: BrnAutocompleteInput, inputs: ['id', 'disabled', 'autocomplete', 'aria-invalid'] }],
+	hostDirectives: [
+		{ directive: BrnAutocompleteInput, inputs: ['id', 'disabled', 'autocomplete', 'aria-invalid', 'aria-describedby'] },
+	],
 	host: { '[attr.data-slot]': '_slot' },
 })
 export class HlmAutocompleteInput {

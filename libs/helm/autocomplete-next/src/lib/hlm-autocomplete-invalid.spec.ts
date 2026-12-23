@@ -27,4 +27,20 @@ describe('HlmAutocomplete invalid', () => {
 		await fixture.whenStable();
 		expect(box?.matches(THEME_INVALID_BOX)).toBe(false);
 	});
+
+	it('hands aria-invalid and aria-describedby of the app to the input and the trigger', async () => {
+		const { container } = await render(
+			`<div hlmAutocomplete>
+				<input hlmAutocompleteInput aria-invalid="true" aria-describedby="a" />
+				<button hlmAutocompleteTrigger aria-invalid="true" aria-describedby="b">Open</button>
+			</div>`,
+			{ imports: [...HlmAutocompleteImports] },
+		);
+		const read = (selector: string) => {
+			const element = container.querySelector(selector);
+			return [element?.getAttribute('aria-invalid'), element?.getAttribute('aria-describedby')];
+		};
+		expect(read('[role="combobox"]')).toEqual(['true', 'a']);
+		expect(read('[data-slot="autocomplete-trigger"]')).toEqual(['true', 'b']);
+	});
 });

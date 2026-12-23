@@ -217,16 +217,19 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   focus. shadcn has no such layout.
 - The red look of an invalid box comes from `data-matches-spartan-invalid`, on one element per box: the input, or the
   trigger when the input is inside the popup. A trigger beside the input has no mark, or button styles would draw a
-  second red border. Same as combobox (pull request 231).
+  second red border. Combobox gets the same rule in pull request 231.
 - Changed with it, as in Base UI: with the input inside the popup, the trigger is the combobox. It has `aria-invalid`,
   `data-invalid` and the `aria-describedby` of the field, and the input has none of them by itself. `aria-invalid` set by
-  the app wins on both, but does not turn the box red, as in select.
+  the app wins on both, but does not turn the box red, as in select. An `aria-describedby` of the app stays, and the
+  description of the field is added to it. Before, the input lost it.
 - An autocomplete inside the popup of another one belongs to itself: its root resets `BRN_AUTOCOMPLETE_IN_POPUP`.
 - Known limits, found by reading:
   - a trigger with button classes inside an input group, with the input in the popup: the group and the button are both
     red, because both theme rules match the one mark;
   - an input group inside the popup: the popup clips its ring, and the border colour is what shows the focus. Inside the
     popup of a combobox the theme removes that ring, and the input has no outline;
-  - an input inside the popup keeps `data-valid`, `data-touched` and `data-dirty`, which Base UI resets.
+  - an input inside the popup keeps `data-valid`, `data-touched`, `data-dirty`, `data-filled` and `data-focused`,
+    which Base UI resets; and the trigger has no `aria-labelledby` and no `aria-required`, which Base UI sets;
+  - an input inside the popup of an autocomplete without a trigger is not described by the field, as in Base UI.
 - Tests: "autocomplete-next focus ring" in `apps/ui-e2e`, `hlm-autocomplete.spec.ts`,
   `hlm-autocomplete-input.spec.ts`, `brn-autocomplete-invalid.spec.ts`, `hlm-autocomplete-invalid.spec.ts`.

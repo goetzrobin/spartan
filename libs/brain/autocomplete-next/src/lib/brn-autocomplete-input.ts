@@ -21,7 +21,8 @@ import {
 	brnComboboxListId,
 	brnComboboxPressHighlighted,
 } from '@spartan-ng/brain/combobox-next';
-import { brnOptionalBoolean, brnTypedInput } from '@spartan-ng/brain/core';
+import { type BrnUnset, brnOptional, brnOptionalBoolean, brnTypedInput } from '@spartan-ng/brain/core';
+import { brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -79,6 +80,10 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly autocomplete = input<string>('off');
+	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-describedby',
+		transform: brnOptional,
+	});
 	public readonly ariaInvalid = input<boolean | undefined, unknown>(undefined, {
 		alias: 'aria-invalid',
 		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
@@ -99,7 +104,10 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 	});
 
 	protected readonly _describedBy = computed(() =>
-		this._placement === 'beside-trigger' ? this._store.control.fieldDescribedBy() : null,
+		brnMergeDescribedBy(
+			this.ariaDescribedby() ?? null,
+			this._placement === 'beside-trigger' ? this._store.control.fieldDescribedBy() : null,
+		),
 	);
 	protected readonly _marked = computed(() => this._placement === 'beside-trigger' && this._store.control.invalid());
 	protected readonly _invalid = computed(() => this.ariaInvalid() ?? this._marked());

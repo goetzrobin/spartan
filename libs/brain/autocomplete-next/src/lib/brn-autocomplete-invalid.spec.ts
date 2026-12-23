@@ -73,6 +73,31 @@ class NestedHost {
 })
 class DescribedHost {}
 
+@Component({
+	imports: [BrnAutocompleteImports, BrnFieldImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnAutocomplete>
+			<input brnAutocompleteInput data-testid="input" aria-describedby="own-input" />
+			<button brnAutocompleteTrigger data-testid="trigger" aria-describedby="own-trigger">open</button>
+		</div>
+		<div brnField>
+			<div brnAutocomplete>
+				<input brnAutocompleteInput data-testid="field-input" aria-describedby="own" />
+			</div>
+			<p brnFieldDescription id="hint">Pick one.</p>
+		</div>
+		<div brnField>
+			<div brnAutocomplete>
+				<button brnAutocompleteTrigger data-testid="field-trigger" aria-describedby="own">open</button>
+				<div brnAutocompletePopup *brnAutocompletePortal><input brnAutocompleteInput /></div>
+			</div>
+			<p brnFieldDescription id="hint-2">Pick one.</p>
+		</div>
+	`,
+})
+class OwnDescriptionHost {}
+
 const NONE = [null, null, null];
 const INVALID = ['true', '', 'true'];
 
@@ -166,5 +191,16 @@ describe('an invalid autocomplete', () => {
 		await settle(fixture);
 		expect(get('trigger').getAttribute('aria-describedby')).toBe('hint');
 		expect(get('input').hasAttribute('aria-describedby')).toBe(false);
+	});
+
+	it('keeps an aria-describedby of the app, and adds the description of the field to it', async () => {
+		fixture = TestBed.createComponent(OwnDescriptionHost);
+		await settle(fixture);
+		const described = (id: string): readonly string[] =>
+			(get(id).getAttribute('aria-describedby') ?? '').split(' ').sort();
+		expect(described('input')).toEqual(['own-input']);
+		expect(described('trigger')).toEqual(['own-trigger']);
+		expect(described('field-input')).toEqual(['hint', 'own']);
+		expect(described('field-trigger')).toEqual(['hint-2', 'own']);
 	});
 });

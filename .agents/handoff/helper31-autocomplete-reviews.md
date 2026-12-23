@@ -716,7 +716,7 @@ Model files are in `libs/brain/autocomplete-next/src/lib/model/`, directives one
 ## The focus ring and the red box, at `d06901458`
 
 Fixed after it: findings 1, 3 (except the three `data-` attributes) and 5, and of 4 all but the group inside the popup.
-2, 6 and 7 are in the handoff. The fixes have had no fresh review.
+2, 6 and 7 are in the handoff. The review of the fixes is the next section.
 
 ```text
 explicit-state: changes needed
@@ -775,4 +775,45 @@ The other new "invalid" tests and the Playwright test would fail without their c
 5. Undecided pairs: none found; no new state or event.
 6. Coordination outside a model: finding 1.
 7. Ratchet: no `tools/` change in the diff; report not run.
+```
+
+## The fixes of that review, at `5d80794f0`
+
+Findings 1 and 2 are fixed after it, 1 for the input too. 3 and 4 are in the handoff as known limits. The last fix has had
+no fresh review.
+
+```text
+explicit-state: changes needed
+
+Commit 5d80794f0. Everything is traced from code; nothing was run.
+
+**1. should fix: the trigger deletes the app's own `aria-describedby`** (outside the checklist).
+- `libs/brain/autocomplete-next/src/lib/brn-autocomplete-trigger.ts:32`
+- Steps: `<button brnAutocompleteTrigger aria-describedby="hint">`, with the input beside it, or in the popup without a field. The binding is null, so Angular removes the attribute. With a field, the field's ids replace it.
+- New: main's trigger has no such binding. Main's input already has this defect.
+- Fix: an `aria-describedby` input merged with `brnMergeDescribedBy`, as in `brn-select-trigger.ts:119`; expose it in `hlm-autocomplete-parts.ts`; add a test. Base UI merges too.
+
+**2. should fix: handoff sentences.**
+- `helm31-autocomplete-reviews.md:718` (`.agents/handoff/helper31-autocomplete-reviews.md`) says finding 5 is fixed. "Same as combobox (pull request 231)" is unchanged at `.agents/handoff/helper31-autocomplete.md:220`.
+- It also says only the group test is missing from finding 4. App-set `aria-invalid` on the helm trigger is still untested.
+- `helper31-autocomplete.md`, last known limit: Base UI also resets `data-filled` and `data-focused`.
+
+**3. note: the trigger lacks the field label.** With the input in the popup, it has no `aria-labelledby` or `aria-required`; Base UI sets both. Main too; not in the known limits.
+
+**4. note: popup input without a trigger** (controlled `open`): the description is now on no element. Main had it on the input. Base UI behaves the same.
+
+**No problem found**
+- Own popup input: the popup's `true` is nearer than the root's `null`, also through portals and helm host directives.
+- Nested, input beside: it now takes the control id and form name (the hidden input gives up the name), clearing the text closes its popup, and focus is not sent to a trigger. All correct. Escape and Tab do not read the token.
+- With a trigger and a registered input, the description is on exactly one.
+- Tests: the nested and description tests fail without the change. The trigger override test and the two added assertions pass without it; they fill gaps.
+
+**Checklist**
+1. Stored state: none found.
+2. Re-derived modes: none found; token and model now agree.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found.
+6. Coordination: none found.
+7. Ratchet: no `tools/` change; report not run.
 ```

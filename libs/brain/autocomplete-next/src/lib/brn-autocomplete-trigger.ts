@@ -8,7 +8,8 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { type BrnUnset, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -29,7 +30,7 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
 		'[attr.aria-invalid]': '_invalid() ? "true" : null',
-		'[attr.aria-describedby]': '_store.inputInsidePopup() ? _store.control.fieldDescribedBy() : null',
+		'[attr.aria-describedby]': '_describedBy()',
 		'[attr.data-popup-open]': '_popover.isOpen() ? "" : null',
 		'[attr.data-list-empty]': '_store.empty() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
@@ -45,6 +46,10 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(undefined, {
+		alias: 'aria-describedby',
+		transform: brnOptional,
+	});
 	public readonly ariaInvalid = input<boolean | undefined, unknown>(undefined, {
 		alias: 'aria-invalid',
 		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
@@ -63,6 +68,12 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 
 	protected readonly _disabled = computed(
 		() => this.disabled() || this._store.control.disabled() || this._store.control.readonly(),
+	);
+	protected readonly _describedBy = computed(() =>
+		brnMergeDescribedBy(
+			this.ariaDescribedby() ?? null,
+			this._store.inputInsidePopup() ? this._store.control.fieldDescribedBy() : null,
+		),
 	);
 	protected readonly _marked = computed(() => this._store.inputInsidePopup() && this._store.control.invalid());
 	protected readonly _invalid = computed(() => this.ariaInvalid() ?? this._marked());
