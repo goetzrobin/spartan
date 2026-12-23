@@ -38,8 +38,8 @@ const REWRITTEN: [name: string, before: string, after: string][] = [
 	],
 	[
 		'a button that names its form from another place',
-		'<ng-template #actions><p><button hlmBtn form="f">Save</button></p></ng-template>',
-		'<ng-template #actions><p><button type="submit" hlmBtn form="f">Save</button></p></ng-template>',
+		'<p><ng-template #actions><button hlmBtn form="f">Save</button></ng-template></p>',
+		'<p><ng-template #actions><button type="submit" hlmBtn form="f">Save</button></ng-template></p>',
 	],
 	[
 		'a button in each block of a structural directive',
@@ -172,6 +172,19 @@ describe('the type of a 1.x button in a form', () => {
 				'the class it extends',
 				directive('', 'class X extends Base {}') + "@Directive({ host: { type: 'button' } })\nclass Base {}\n",
 			],
+			[
+				'two directives of the user that come later',
+				directive('hostDirectives: [Two]') +
+					'@Directive({ hostDirectives: [Three] })\nclass Two {}\n@Directive({ hostDirectives: [CdkMenuTrigger] })\nclass Three {}\n',
+			],
+			[
+				'the default of an input',
+				directive("host: { '[type]': 'type()' }", "class X { type = input<'button' | 'submit'>('button'); }"),
+			],
+			[
+				'the helm button of the user',
+				"@Directive({ selector: 'button[hlmBtn], a[hlmBtn]', host: { '[type]': 'type()' } })\nclass X { type = input('button'); }\n",
+			],
 			['a host binding with a value', directive('', "class X { @HostBinding('attr.type') type = 'button'; }")],
 			[
 				'a selector without an attribute',
@@ -197,10 +210,7 @@ describe('the type of a 1.x button in a form', () => {
 				'a type, on a button without this one',
 				"@Directive({ selector: '[hlmBtn]:not([appX])', host: { type: 'button' } })\nclass X {}\n",
 			],
-			[
-				'the bound type of the 2.0 button',
-				"@Directive({ selector: '[hlmBtn],[hlmButton]', host: { '[attr.type]': 'type()' } })\nclass X {}\n",
-			],
+			['a bound type that is submit', directive("host: { '[type]': 'type()' }", "class X { type = input('submit'); }")],
 		])('writes the type for a directive with %s', async (_, code) => {
 			tree.write('app/x.ts', code);
 			tree.write(PAGE, button);
@@ -216,6 +226,24 @@ describe('the type of a 1.x button in a form', () => {
 			expect(canFix).toBe(false);
 			expect(issues?.[0].details).toContain('its directive X sets the type too');
 		});
+	});
+
+	it('reads the directives of the user once, and only for a button in a form', async () => {
+		tree.write('app/x.ts', "@Directive({ selector: '[appX]', host: { type: 'button' } })\nclass X {}\n");
+		const readsWith = async (...pages: string[]) => {
+			for (const [index, page] of pages.entries()) tree.write(`app/${index}.html`, page);
+			const read = vi.spyOn(tree, 'read');
+			await run();
+			const count = read.mock.calls.filter(([path]) => path === 'app/x.ts').length;
+			read.mockRestore();
+			return count;
+		};
+		const page = '<form><button hlmBtn #a>x</button><button hlmBtn>x</button></form>';
+		const without = await readsWith('<button hlmBtn>x</button>');
+		// the record of the first run would end the check
+		tree.delete('components.json');
+
+		expect(await readsWith(page, page)).toBe(without + 1);
 	});
 
 	it.each([

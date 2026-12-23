@@ -125,7 +125,6 @@ export const TYPED_ELSEWHERE: readonly string[] = [
 
 const TYPED = [...TYPED_IN_1X, ...TYPED_IN_2_ONLY, ...TYPED_ELSEWHERE];
 const BUTTONS = ['hlmBtn', 'brnButton'];
-const BUTTON_NAMES = [...BUTTONS, 'hlmButton'];
 const TYPES = ['type', 'attr.type'];
 /** The directives of Angular that show their content where it is written. */
 const SHOWN_IN_PLACE = /^ng(?:If|For|SwitchCase|SwitchDefault)/;
@@ -134,7 +133,7 @@ const CLOSE = /^(?:brn|hlm)\w*Close$/;
 const REWRITE: Rewrite = { primitives: ['button'], migration: 'button-type' };
 /** What the check cannot see. It is said once, after the last button. */
 export const BUTTON_TYPE_LIMIT =
-	"Known limits: a button in a component used inside another template's form is not seen, and a directive of another library that sets the type of its button is not known.";
+	"Known limits: a button in a component used inside another template's form is not seen, and a directive that sets the type of its button is not known when it is of another library or its selector has a class or a value.";
 const SKIP_REASON =
 	'Runs once @spartan-ng/brain is 2.0 or later, or on files that import button-next: ' +
 	'a 1.x button without a type submits its form by itself.';
@@ -188,12 +187,23 @@ function typeOfValue(value: ts.Expression | undefined): TypeOfButton {
 	return value.text === 'button' ? 'button' : value.text === 'submit' ? null : 'unknown';
 }
 
+/** The type a binding to a field gives as long as nothing sets the field, as `type = input<'button' | 'submit'>('button')`. */
+function typeOfBinding(node: ts.ClassDeclaration, bound: ts.Expression): TypeOfButton {
+	const field = ts.isStringLiteralLike(bound) ? /^\s*(\w+)(?:\(\))?\s*$/.exec(bound.text)?.[1] : undefined;
+	const value = node.members
+		.filter(ts.isPropertyDeclaration)
+		.find((member) => field !== undefined && member.name.getText() === field)?.initializer;
+	const isInput = value !== undefined && ts.isCallExpression(value) && value.expression.getText() === 'input';
+	return typeOfValue(isInput ? value.arguments.at(0) : value);
+}
+
 function ownTypeOf(node: ts.ClassDeclaration, config: ts.ObjectLiteralExpression | undefined): TypeOfButton {
 	const host = config && configOf(config, 'host');
 	if (host !== undefined && ts.isObjectLiteralExpression(host)) {
 		const written = configOf(host, 'type');
 		if (written !== undefined) return typeOfValue(written);
-		if (configOf(host, '[type]') ?? configOf(host, '[attr.type]')) return 'unknown';
+		const bound = configOf(host, '[type]') ?? configOf(host, '[attr.type]');
+		if (bound !== undefined) return typeOfBinding(node, bound);
 	}
 	for (const member of node.members) {
 		if (!ts.isPropertyDeclaration(member) && !ts.isGetAccessor(member)) continue;
@@ -271,12 +281,7 @@ export function typesByUser(tree: Tree): UserType[] {
 	return classes.flatMap((one) => {
 		const type = typeOf(one);
 		if (type === null) return [];
-		return (
-			buttonsOf(one.selector)
-				.map((button) => ({ directive: one.name, ...button, type }))
-				// the helm and brain button of 2.0 bind the type themselves
-				.filter(({ attributes }) => type === 'button' || attributes.some((name) => !BUTTON_NAMES.includes(name)))
-		);
+		return buttonsOf(one.selector).map((button) => ({ directive: one.name, ...button, type }));
 	});
 }
 
