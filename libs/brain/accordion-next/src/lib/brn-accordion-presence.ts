@@ -8,7 +8,6 @@ import {
 	type OnInit,
 	type SimpleChanges,
 	TemplateRef,
-	untracked,
 	ViewContainerRef,
 } from '@angular/core';
 import type { BrnCollapsiblePresenceRef } from '@spartan-ng/brain/collapsible-next';
@@ -61,10 +60,6 @@ export class BrnAccordionPresence implements BrnCollapsiblePresenceRef, OnChange
 		if (this._destroyRef.destroyed) return;
 		this._viewContainer.createEmbeddedView(this._template);
 		this._changes.markForCheck();
-	}
-
-	public render(): void {
-		untracked(() => this._viewContainer.get(0)?.detectChanges());
 	}
 
 	public unmount(): void {

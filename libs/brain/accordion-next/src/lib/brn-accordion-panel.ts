@@ -43,6 +43,7 @@ function optionalId(value: string | null | undefined): string | undefined {
 		'[attr.data-disabled]': '_item.isDisabled() ? "" : null',
 		'[attr.data-orientation]': '_item.accordion.orientation()',
 		'[attr.data-index]': '_item.index()',
+		'data-starting-style': '',
 		'[attr.data-starting-style]': '_startingStyle() ? "" : null',
 		'[attr.data-ending-style]': '_endingStyle() ? "" : null',
 		'[attr.data-enter]': '_entering() ? "" : null',

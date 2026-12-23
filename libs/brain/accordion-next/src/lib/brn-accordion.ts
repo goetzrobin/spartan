@@ -137,16 +137,9 @@ export class BrnAccordion implements OnChanges, OnInit {
 	}
 
 	ngOnChanges(changes: SimpleChanges<BrnAccordion>): void {
-		try {
-			if (changes.value !== undefined && !changes.value.firstChange) {
-				this._program.send({ type: 'value-input-changed', value: this.value() });
-			}
-		} finally {
-			this._defaultsChanged(changes);
+		if (changes.value !== undefined && !changes.value.firstChange) {
+			this._program.send({ type: 'value-input-changed', value: this.value() });
 		}
-	}
-
-	private _defaultsChanged(changes: SimpleChanges<BrnAccordion>): void {
 		const defaults = [changes.hiddenUntilFound, changes.keepMounted];
 		if (defaults.some((change) => change !== undefined && !change.firstChange)) {
 			this._program.send({

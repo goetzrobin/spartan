@@ -467,7 +467,7 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'panel-event/change-announced-second':
 			'proposing | {"kind":"proposing","announced":1,"proposal":{"id":0,"value":["b"],"reason":"trigger-press","source":"click","changes":[{"item":"b","expanded":true}]},"entries":{"b":{"panel":{"proposal":{"kind":"none"}}}}} | [{"type":"announce-value-change","proposal":0,"value":["b"],"reason":"trigger-press","source":"click"}]',
 		'panel-event/mount-due':
-			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"created"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}},{"type":"panel-command","item":"a","command":{"type":"render-panel","presence":"ra"}}]',
+			'settled | {"entries":{"a":{"panel":{"presence":{"kind":"attached","presence":"ra","keepMounted":false,"view":"created"}}}}} | [{"type":"panel-command","item":"a","command":{"type":"mount-panel","presence":"ra"}}]',
 		'panel-event/mount-due-created': 'settled | {} | []',
 		'panel-event/match-found': 'settled | {} | []',
 		'panel-event/match-found-disabled': 'settled | {} | []',

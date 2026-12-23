@@ -133,7 +133,7 @@ class BothInputs {
 	}
 }
 
-describe('a panel that is rendered where it is created', () => {
+describe('the content of a new panel', () => {
 	it('does not tie the effect of an app that opens it to the state of the accordion', async () => {
 		const fixture = TestBed.createComponent(FromEffect);
 		await settle(fixture);
@@ -148,8 +148,10 @@ describe('a panel that is rendered where it is created', () => {
 	});
 
 	it('lets content that focuses itself take the focus when a click opens it', async () => {
-		await settle(TestBed.createComponent(Clicked));
+		const fixture = TestBed.createComponent(Clicked);
+		await settle(fixture);
 		clicked('data-press');
+		await settle(fixture);
 		expect(panel()?.contains(document.activeElement)).toBe(true);
 	});
 
