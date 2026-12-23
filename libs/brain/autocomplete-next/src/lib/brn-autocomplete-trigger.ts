@@ -71,10 +71,9 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 	protected readonly _describedBy = computed(() =>
 		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._store.control.fieldDescribedBy()),
 	);
-	private readonly _shownWrong = computed(() => this._store.control.invalid() && !this._off());
-	protected readonly _invalid = computed(() => this.ariaInvalid() ?? this._shownWrong());
+	protected readonly _invalid = computed(() => this.ariaInvalid() ?? (this._store.control.invalid() && !this._off()));
 	protected readonly _marked = computed(
-		() => (this._store.inputInsidePopup() && this._shownWrong()) || this.ariaInvalid() === true,
+		() => (this._store.inputInsidePopup() && this._store.control.invalid()) || this.ariaInvalid() === true,
 	);
 	public readonly triggerId = computed(() => {
 		const controlId = this._store.control.controlId();

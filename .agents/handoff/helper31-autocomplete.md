@@ -252,13 +252,16 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   `aria-invalid`, `data-invalid` and the `aria-describedby` of the field. The input has them too, except inside the
   popup, where the trigger is the combobox. A disabled input or trigger is not announced as invalid, a read-only one
   is. `aria-invalid` set by the app wins on both.
-- What is announced as invalid is also red, as in shadcn: `aria-invalid="true"` of the app marks the box, and a disabled
-  part has no mark. One exception, as in the date picker input: `aria-invalid="false"` of the app takes the announcement
-  away and leaves the red box of the form. Select still marks from the form alone.
+- The red box follows the control, the announcement follows each part. So the box stays red when the input alone is
+  disabled, and the trigger beside it is still announced. `aria-invalid="true"` of the app marks the box too, as in shadcn;
+  `aria-invalid="false"` takes the announcement away and leaves the red box, as in the date picker input. Select still
+  marks from the form alone.
 - An `aria-describedby` of the app stays, and the
   description of the field is added to it. Before, the input lost it.
 - An autocomplete inside the popup of another one belongs to itself: its root resets `BRN_AUTOCOMPLETE_IN_POPUP`.
 - Known limits, found by reading:
+  - an invalid input without a group has the mark, but no theme rule draws it red, as before;
+  - the model keeps the place of an input that is removed, so the trigger beside a removed input has no mark;
   - a trigger with button classes inside an input group, with the input in the popup: the group and the button are both
     red, because both theme rules match the one mark;
   - an input group inside the popup: the popup clips its ring, and the border colour is what shows the focus. Inside the

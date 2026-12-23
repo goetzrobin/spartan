@@ -111,9 +111,8 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 		),
 	);
 	protected readonly _wrong = computed(() => this._placement === 'beside-trigger' && this._store.control.invalid());
-	private readonly _shownWrong = computed(() => this._wrong() && !this._disabled());
-	protected readonly _invalid = computed(() => this.ariaInvalid() ?? this._shownWrong());
-	protected readonly _marked = computed(() => this._shownWrong() || this.ariaInvalid() === true);
+	protected readonly _invalid = computed(() => this.ariaInvalid() ?? (this._wrong() && !this._disabled()));
+	protected readonly _marked = computed(() => this._wrong() || this.ariaInvalid() === true);
 	public readonly inputId = computed(() => {
 		const controlId = this._store.control.controlId();
 		return this.id() ?? (this._placement === 'in-popup' ? `${controlId}-input` : controlId);

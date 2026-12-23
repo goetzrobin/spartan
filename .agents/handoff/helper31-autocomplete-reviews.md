@@ -1058,3 +1058,62 @@ It says "the same as combobox". In this checkout neither `brn-combobox-trigger.t
 6. Coordination outside a model: none found. Placement and box are fixed by injection.
 7. Ratchet: none found. `tools/ratchet/a11y-baseline.json:42` adds the new story at 0. No number rose, and there is no new disable or allowlist entry. Not run.
 ```
+
+## The whole ring branch again, at `f1499033a`
+
+1 is fixed the other way round, with a red test first: the input keeps the mark of the invalid control when it is disabled.
+Its variant, 2 and 3 are known limits in the handoff.
+
+```text
+explicit-state: changes needed
+
+One small behaviour gap from 895201578, plus two notes. I read the code only and ran nothing.
+
+**1. Should fix: a trigger beside a disabled input is announced as invalid, but nothing is red**
+- **Where:** `libs/brain/autocomplete-next/src/lib/brn-autocomplete-trigger.ts:76-78` with `brn-autocomplete-input.ts:114,116` (item 2)
+- **Steps:**
+  1. Put `<input hlmAutocompleteInput [disabled]="true">` and an enabled `<button hlmAutocompleteTrigger>` in one input group. The control is required and empty, and the root is not disabled.
+  2. Call `control.markAsTouched()`.
+- **Wrong result:** the trigger has `aria-invalid="true"`, but neither part has `data-matches-spartan-invalid`, so the box is not red.
+  - The input drops its mark because it is disabled.
+  - The trigger only takes the mark over when the input is in the popup.
+- **Variant:** an `@if` removes the input beside the trigger. `input-removed` leaves `inputPlacement` at `beside-trigger`, so the trigger stays announced and unmarked.
+- **origin/main:** no. Its trigger has no `aria-invalid`, and nothing there is marked. Before 895201578 the disabled input kept its mark, so the first case is new in that commit; the variant is older in this branch.
+- **Upstream:** Base UI announces this trigger too. shadcn's group rule matches any `[data-slot][aria-invalid=true]`, so its box would be red.
+- **Hidden state:** "which part carries the one red mark". Each directive works it out alone, and the trigger cannot see that the input has given it up.
+- **Fix:** derive the carrier once from the model: `input` when a usable input is beside the trigger, otherwise `trigger`. The model then has to hold the input's own disabled state and its removal. Today `disabled-changed` only moves focus and is also sent for the control, so use a separate, true event with its table column.
+- **Test:** the existing test at `brn-autocomplete-invalid.spec.ts:227` disables both parts at once, so it misses this. Add input-only disabled.
+
+**2. Note: an input without a group is announced and marked, but not red**
+- **Where:** `libs/helm/autocomplete-next/src/lib/hlm-autocomplete-input.ts:41`
+- **Steps:** use `<input hlmAutocompleteInput aria-invalid="true">` without an input group.
+- **Wrong result:** the mark is set, but the only class is `w-auto`, and I found no theme rule that styles the mark there. A bare `hlmAutocompleteTrigger` has no classes either.
+- **origin/main:** not red there either.
+- **Fix:** the handoff notes the browser outline for this layout, but not the missing red. Add it to the known limits, or give the ungrouped input `spartan-input`.
+
+**3. Note: an input group inside the popup has its focus ring clipped**
+- **Where:** `libs/helm/autocomplete-next/src/lib/hlm-autocomplete-content.ts:21`
+- **Steps:** put `hlmAutocompleteInputGroup` with the input inside `hlmAutocompleteContent`, then focus the input.
+- **Wrong result:** the popup has `overflow-hidden` and `p-0`, so most of the ring is cut off and the border colour carries the focus.
+- **origin/main:** no ring there, because the input's slot did not match the group's rule. The handoff already lists this as a known limit.
+- **Fix:** in the theme, add a margin or remove the ring, as `.spartan-combobox-content` does.
+
+**Traced and found sound**
+- **App override:** `aria-invalid="true"` marks either part, also when disabled. `"false"` removes the announcement and keeps the form's red box. An empty value falls back to the form.
+- **Disabled and read-only:** a disabled part is neither announced nor marked. A read-only trigger is announced, as in `ComboboxTrigger.tsx` and `getValidationProps`.
+- **Input in the popup:** the trigger carries the state before the first open, because the initial placement is `in-popup`, and `input-removed` does not change it. The input takes neither the field's error nor its description, as in `ComboboxInput.tsx`.
+- **Nesting:** resetting `BRN_AUTOCOMPLETE_IN_POPUP` on the root gives a nested autocomplete its own placement. The nearest helm box decides the focus look.
+- **`aria-describedby`:** the app's ids stay first, the field's are added, and duplicates are removed.
+- **Theme:** the renamed slot matches the group's focus rule. In all six styles `spartan-input-group-input` comes after `spartan-input`, so the inner border and ring stay off. The input classes match `hlm-input`.
+
+I finished my findings before searching the review file. That search showed a few lines of earlier reviews and changed no finding.
+
+**Checklist**
+1. Stored state outside the model: none found. The new fields are readonly inputs, computeds or injected constants.
+2. Re-derived modes: finding 1, `brn-autocomplete-trigger.ts:76-78`.
+3. Untrue events: none found; the diff adds no event.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state kind or event type.
+6. Coordination outside a model: finding 1; the choice of the marked part is split over two directives.
+7. Ratchet: none found. `tools/ratchet/a11y-baseline.json:42` adds the new story at 0. No number went up, and no allowlist or lint disable was added.
+```

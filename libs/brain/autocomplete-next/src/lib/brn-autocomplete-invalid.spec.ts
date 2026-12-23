@@ -12,7 +12,12 @@ import { get, settle } from './brn-autocomplete-testing.test';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div brnAutocomplete [formControl]="control">
-			<input brnAutocompleteInput data-testid="input" [aria-invalid]="override()" [disabled]="partDisabled()" />
+			<input
+				brnAutocompleteInput
+				data-testid="input"
+				[aria-invalid]="override()"
+				[disabled]="partDisabled() || inputDisabled()"
+			/>
 			<button brnAutocompleteTrigger data-testid="trigger" [disabled]="partDisabled()">open</button>
 		</div>
 	`,
@@ -21,6 +26,7 @@ class BesideHost {
 	public readonly control = new FormControl('', { nonNullable: true, validators: [Validators.required] });
 	public readonly override = signal<boolean | undefined>(undefined);
 	public readonly partDisabled = signal(false);
+	public readonly inputDisabled = signal(false);
 }
 
 @Component({
@@ -224,22 +230,31 @@ describe('an invalid autocomplete', () => {
 		expect(described('field-trigger')).toEqual(['hint-2', 'own']);
 	});
 
-	it('does not announce or mark a disabled input or trigger as invalid', async () => {
+	it('does not announce a disabled input or trigger as invalid, and keeps the box of the invalid control red', async () => {
 		const host = await beside();
 		host.control.markAsTouched();
 		host.partDisabled.set(true);
 		await settle(fixture);
-		expect(marks('input')).toEqual([null, '', null]);
+		expect(marks('input')).toEqual([null, '', 'true']);
 		expect(marks('trigger')).toEqual([null, '', null]);
 	});
 
-	it('does not announce or mark a disabled trigger whose input is inside the popup', async () => {
+	it('keeps the box red when only the input is disabled, as the trigger is still announced', async () => {
+		const host = await beside();
+		host.control.markAsTouched();
+		host.inputDisabled.set(true);
+		await settle(fixture);
+		expect(marks('input')).toEqual([null, '', 'true']);
+		expect(marks('trigger')).toEqual(['true', '', null]);
+	});
+
+	it('does not announce a disabled trigger whose input is inside the popup, and keeps its box red', async () => {
 		const created = TestBed.createComponent(InPopupHost);
 		fixture = created;
 		created.componentInstance.control.markAsTouched();
 		created.componentInstance.partDisabled.set(true);
 		await settle(fixture);
-		expect(marks('trigger')).toEqual([null, '', null]);
+		expect(marks('trigger')).toEqual([null, '', 'true']);
 	});
 
 	it('announces a read-only trigger as invalid, as Base UI does', async () => {
