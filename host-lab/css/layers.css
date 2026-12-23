@@ -1,0 +1,12 @@
+@layer theme, base, hlm, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@custom-variant hw (:where(&));
+@custom-variant hl { @layer hlm { @slot; } }
+@source inline("{,hw:,hl:}{p-1,p-2,p-4,p-6,px-2,px-4,pl-4,pl-6,flex,inline-flex,block,hidden,size-9,w-4,text-sm,text-lg,leading-none,bg-red-500,bg-blue-500,rounded-lg,rounded-t-none,border-2,border-0}");
+@source inline("{,hw:,hl:}hover:bg-green-500");
+@source inline("{,hw:,hl:}{p-4!,p-2!}");
+@source inline("{,hw:,hl:}p-[13px]");
+@source inline("{,hw:,hl:}md:p-6");
+@source inline("{,hw:,hl:}data-open:p-6");
+@source inline("{,hw:,hl:}has-[b]:p-6");

@@ -1,0 +1,18 @@
+
+/components/date-picker throttle 4 rounds 7 load 15.9 15.0 12.8 11.8 10.3 10.2 9.1 9.1
+issueday      js 2588 [2552-2622] style 887 [798-915] task 3785 [3713-3863] long 2630 [2590-2649] transitions 0,0,0,0,0,0,0 elements 4586 classList overrides 0 ""  {}
+current       js 1764 [1738-1796] style 684 [682-763] task 2953 [2880-3028] long 1139 [1128-1173] transitions 0,0,0,0,0,0,0 elements 4586 classList overrides 993 ""  {}
+notransition  js 1730 [1716-1741] style 808 [792-879] task 3032 [2979-3089] long 1180 [1173-1217] transitions 0,0,0,0,0,0,0 elements 4586 classList overrides 993 ""  {}
+lean          js 1712 [1696-1737] style 852 [791-869] task 2997 [2962-3062] long 1170 [1157-1190] transitions 0,0,0,0,0,0,0 elements 4586 classList overrides 0 {"elements":1114,"sources":1132,"effects":197,"merges":72,"writes":192,"observerCallbacks":4}  {}
+
+/components/button throttle 4 rounds 7 load 8.4 8.1 7.8 7.3 6.6 7.6 7.0 6.3
+issueday      js 1727 [1714-1817] style 626 [625-643] task 2803 [2777-2919] long 1306 [1289-1353] transitions 0,0,0,0,0,0,0 elements 2138 classList overrides 0 ""  {}
+current       js 1365 [1351-1420] style 540 [411-553] task 2335 [2165-2423] long 912 [851-1003] transitions 0,0,0,0,0,0,0 elements 2138 classList overrides 370 ""  {}
+notransition  js 1376 [1354-1383] style 621 [620-627] task 2434 [2418-2437] long 902 [897-908] transitions 0,0,0,0,0,0,0 elements 2138 classList overrides 370 ""  {}
+lean          js 1363 [1350-1374] style 615 [610-621] task 2420 [2367-2431] long 886 [876-902] transitions 0,0,0,0,0,1,0 elements 2138 classList overrides 0 {"elements":491,"sources":492,"effects":187,"merges":70,"writes":146,"observerCallbacks":4}  {}
+
+/blocks/sidebar throttle 4 rounds 7 load 6.5 6.0 6.2 6.5 7.3 7.0 6.4 6.2
+issueday      js 843 [842-861] style 65 [65-68] task 1365 [1360-1374] long 481 [473-486] transitions 0,0,0,0,0,0,0 elements 256 classList overrides 0 ""  {}
+current       js 773 [765-789] style 71 [58-73] task 1298 [1289-1311] long 327 [322-400] transitions 0,0,0,0,0,0,0 elements 256 classList overrides 50 ""  {}
+notransition  js 775 [773-780] style 59 [57-75] task 1291 [1283-1326] long 394 [330-403] transitions 0,0,0,0,0,0,0 elements 256 classList overrides 50 ""  {}
+lean          js 762 [758-799] style 59 [58-73] task 1280 [1265-1345] long 390 [337-396] transitions 0,0,0,0,0,0,0 elements 256 classList overrides 0 {"elements":171,"sources":172,"effects":30,"merges":31,"writes":132,"observerCallbacks":2}  {}

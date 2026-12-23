@@ -1,0 +1,13 @@
+load { 19.70 74.97 157.63 }
+
+/components/date-picker throttle 4 rounds 7 load 18.9 16.7 22.1 28.4 26.1 22.5 19.4 16.9
+eq-issueday   js 2818 [2769-3084] style 890 [841-944] task 4150 [4001-4418] long 2878 [2829-3121] transitions 0,0,0,0,0,0,0 elements 4586 classList overrides 0 ""  {}
+eq-current    js 1942 [1933-1980] style 899 [843-915] task 3401 [3296-3436] long 1336 [1295-1387] transitions 0,0,0,0,0,0,0 elements 4586 classList overrides 993 ""  {}
+eq-lean       js 1923 [1866-1975] style 902 [747-926] task 3307 [3232-3342] long 1318 [1283-1432] transitions 0,0,0,0,0,0,0 elements 4586 classList overrides 0 {"elements":1114,"sources":1132,"effects":197,"merges":72,"writes":192,"observerCallbacks":4}  {}
+eq-keep       js 1875 [1837-1903] style 928 [836-947] task 3312 [3195-3394] long 1289 [1249-1338] transitions 0,0,0,0,0,0,0 elements 4586 classList overrides 0 ""  {}
+
+/components/button throttle 4 rounds 7 load 16.1 14.9 14.2 13.1 12.0 13.9 14.2 14.9
+eq-issueday   js 1812 [1779-1848] style 661 [641-663] task 2908 [2885-2975] long 1344 [1330-1377] transitions 0,0,0,0,0,0,0 elements 2138 classList overrides 0 ""  {}
+eq-current    js 1436 [1432-1464] style 653 [647-661] task 2539 [2527-2599] long 956 [948-989] transitions 0,0,0,0,0,0,0 elements 2138 classList overrides 370 ""  {}
+eq-lean       js 1437 [1416-1467] style 640 [633-653] task 2521 [2505-2604] long 926 [923-957] transitions 0,0,0,0,0,0,0 elements 2138 classList overrides 0 {"elements":491,"sources":492,"effects":187,"merges":70,"writes":146,"observerCallbacks":4}  {}
+eq-keep       js 1419 [1409-1467] style 654 [643-656] task 2524 [2494-2582] long 946 [927-959] transitions 0,0,0,0,0,0,0 elements 2138 classList overrides 0 ""  {}

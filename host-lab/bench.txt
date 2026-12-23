@@ -1,0 +1,86 @@
+self-check: a 50 ms spin measures as script 50.0 total 52.1
+
+create static 1000
+plain        sync       5 [4.9-5.2] script    5.13 [4.97-5.25] style       1 [0.99-1.02] total    9.69 [9.4-9.75]  ssr 32.1
+current      sync    16.4 [15.9-16.8] script   16.41 [16.06-16.87] style    0.97 [0.96-0.98] total   21.29 [20.97-21.65]  ssr 27.0
+lean         sync     8.6 [8-9.1] script     8.7 [8.17-9.26] style    0.95 [0.94-0.96] total    13.2 [12.59-13.98]  ssr 31.7
+core         sync     6.9 [6.8-7.1] script    7.04 [6.9-7.17] style    0.97 [0.95-1.02] total   11.75 [11.53-11.93]  ssr 21.2
+host         sync     6.1 [6-6.4] script    6.13 [6.02-6.38] style    0.96 [0.95-0.97] total   11.53 [10.94-12.2]  ssr 18.9
+
+create static 10000
+plain        sync    15.6 [15.1-16.4] script   15.74 [15.22-16.42] style    8.02 [7.97-8.11] total   39.96 [39.29-41.91]  ssr 53.5
+current      sync    76.6 [75.3-80.1] script   76.49 [75.09-79.98] style    8.06 [7.96-8.16] total  102.65 [102.5-105.88]  ssr 388.6
+lean         sync    27.7 [26.9-30.1] script   27.64 [26.93-30.12] style    7.86 [7.85-8.22] total   52.08 [51.3-55.36]  ssr 240.0
+core         sync    20.5 [19.2-21.6] script   20.55 [19.22-21.69] style    7.81 [7.72-8.1] total   44.65 [44.08-45.29]  ssr 125.6
+host         sync    19.3 [18.4-19.9] script   19.26 [18.45-19.9] style    7.72 [7.69-7.79] total   43.86 [42.74-44.46]  ssr 113.1
+
+create dynamic 1000
+plain        sync    31.6 [30.1-33.7] script   31.63 [30.23-33.75] style    1.81 [1.8-1.82] total   39.61 [38.23-41.96]  ssr 321.1
+current      sync    21.6 [21.3-23.2] script   21.59 [21.33-23.17] style    1.85 [1.84-1.86] total   30.16 [29.66-31.83]  ssr 88.0
+lean         sync    17.4 [17-18.5] script   17.44 [16.95-18.54] style    1.87 [1.85-1.89] total   25.85 [24.96-26.94]  ssr 38.7
+core         sync    17.7 [16.6-19.8] script   17.78 [16.66-19.92] style    1.82 [1.79-1.82] total   25.98 [24.82-28.81]  ssr 36.2
+host         sync    16.3 [15.3-17.3] script    16.3 [15.42-17.26] style    1.84 [1.83-1.88] total   24.78 [23.73-27.64]  ssr 76.7
+
+create dynamic 10000
+plain        sync   212.5 [211.1-213] script  212.64 [211.21-213.12] style    16.3 [16.21-16.4] total  272.22 [271.36-273.01]  ssr 2539.8
+current      sync   109.3 [104.4-112.5] script  108.35 [103.83-113.14] style   16.53 [16.42-16.63] total  174.82 [167.8-177.58]  ssr 727.7
+lean         sync    65.7 [64.8-69.3] script      65 [64.09-68.64] style   17.42 [17.25-17.47] total  125.42 [124.67-130.57]  ssr 701.9
+core         sync    70.7 [70.3-75.5] script   70.79 [70.37-75.58] style   16.38 [16.18-16.56] total  133.68 [130.72-135.87]  ssr 456.9
+host         sync      65 [63.7-66.1] script   64.22 [62.79-65.31] style   16.68 [16.63-16.81] total  124.76 [122.09-128.37]  ssr 634.4
+
+update static 1000
+plain        sync     0.4 [0.3-0.5] script    0.44 [0.34-0.53] style    0.24 [0.24-0.25] total    2.24 [2.13-2.32]  
+current      sync     1.4 [1.1-1.5] script    1.32 [0.99-1.53] style    0.25 [0.24-0.27] total    3.16 [2.91-3.4]  
+lean         sync     0.7 [0.6-0.8] script    0.75 [0.63-0.87] style    0.24 [0.22-0.25] total    2.54 [2.34-2.75]  
+core         sync     0.5 [0.4-0.7] script    0.54 [0.38-0.68] style    0.23 [0.23-0.24] total     2.4 [2.16-2.62]  
+host         sync     0.7 [0.5-0.8] script    0.72 [0.54-0.81] style    0.24 [0.23-0.24] total    2.52 [2.34-2.66]  
+
+update static 10000
+plain        sync     1.7 [1.6-1.8] script    1.68 [1.64-1.81] style    2.08 [2.05-2.14] total    12.1 [11.8-12.29]  
+current      sync     9.9 [9.4-10.6] script    9.32 [8.69-9.77] style    2.19 [2.17-2.28] total   20.78 [19.91-21.44]  
+lean         sync       4 [3.6-4.1] script    3.76 [3.52-4.04] style       2 [1.96-2.02] total   14.33 [13.87-15.19]  
+core         sync     2.3 [2-2.6] script    2.28 [2.03-2.51] style    1.97 [1.94-1.99] total    12.5 [12.12-12.87]  
+host         sync     3.7 [3.2-4] script    3.49 [3.05-3.78] style    1.99 [1.97-2.01] total   14.21 [13.73-14.66]  
+
+update dynamic 1000
+plain        sync    14.1 [12.8-14.5] script   14.24 [12.96-14.66] style   52.87 [38.94-61.2] total  154.02 [117.44-172.16]  
+current      sync     5.5 [5.2-5.9] script    5.65 [5.2-6.02] style   79.07 [59.4-88.03] total  220.43 [165.93-244.66]  
+lean         sync     5.7 [5-6.2] script    6.01 [5.31-6.63] style   79.62 [67.14-83.16] total  226.24 [184.26-242.56]  
+core         sync     8.2 [7.7-9] script    8.56 [8.07-9.54] style   68.99 [56.71-78.07] total  201.91 [167.79-226.55]  
+host         sync     4.8 [4.5-5.1] script    5.01 [4.76-5.37] style   79.76 [76.77-88.98] total  225.21 [213.83-241.07]  
+
+update dynamic 10000
+plain        sync   132.3 [129.5-140.7] script   133.5 [130.72-142.5] style  324.78 [289.24-368.6] total  905.34 [798.4-1015.74]  
+current      sync    52.9 [49.3-56.1] script   51.89 [49.28-55.72] style  454.54 [419.75-484.65] total 1280.95 [1149.07-1414.56]  
+lean         sync    47.1 [45.3-51.8] script   49.51 [47.36-53.74] style  459.83 [406.3-507.25] total 1293.52 [1199.31-1440.45]  
+core         sync    70.1 [69-71.6] script   73.15 [71.99-74.52] style  447.28 [388.26-518.6] total 1229.08 [1111.91-1339.23]  
+host         sync    47.2 [44.5-52.1] script   49.54 [47.1-53.54] style  455.91 [433.34-487.18] total 1338.46 [1233.31-1437.08]  
+
+hydrate static 1000
+plain        sync     9.1 [8.8-9.3] script    1.86 [1.82-1.9] style       0 [0-0] total    11.4 [11.02-11.52] transitions 0 
+current      sync    21.6 [20.8-22] script    2.49 [2.44-2.6] style    0.84 [0.82-0.88] total   24.52 [23.64-24.9] transitions 0 
+lean         sync    14.5 [14.3-14.9] script     2.6 [2.55-2.79] style    0.57 [0.55-0.58] total   17.38 [17.34-17.79] transitions 0 
+core         sync    12.6 [12-13.2] script    1.78 [1.77-1.8] style       0 [0-0] total   15.22 [14.3-15.28] transitions 0 
+host         sync    11.7 [11.6-12.4] script    2.81 [2.38-2.9] style       0 [0-0] total   14.05 [13.75-14.62] transitions 0 
+
+hydrate static 10000
+plain        sync      20 [18.2-21.2] script    1.85 [1.81-1.93] style       0 [0-0] total   24.36 [22.46-25.66] transitions 0 
+current      sync    92.3 [85.6-94.5] script    6.81 [6.66-7.15] style    8.28 [8.24-8.5] total  105.49 [98.43-108.47] transitions 0 
+lean         sync    37.1 [36.6-37.8] script    3.37 [3.29-3.49] style    5.19 [5.07-5.37] total   46.24 [45.54-47.19] transitions 0 
+core         sync    30.7 [30.2-34.4] script    1.84 [1.76-2] style       0 [0-0] total    34.4 [34.03-38.71] transitions 0 
+host         sync      26 [24.6-26.8] script    3.29 [3.2-3.31] style       0 [0-0] total    29.1 [27.75-30.11] transitions 0 
+
+hydrate dynamic 1000
+plain        sync    34.4 [33.9-34.9] script    1.83 [1.75-1.9] style    2.54 [2.51-2.59] total   39.59 [39.26-40.32] transitions 0 
+current      sync      27 [26.8-28.2] script    2.76 [2.65-2.77] style    2.56 [2.53-2.57] total   32.18 [31.78-33.52] transitions 0 
+lean         sync    24.3 [23.8-24.7] script    3.37 [3.28-3.47] style     2.6 [2.59-2.64] total   29.65 [28.84-29.95] transitions 0 
+core         sync    41.5 [39.7-43.8] script    1.92 [1.77-2.02] style       0 [0-0] total   44.05 [42.11-46.49] transitions 0 
+host         sync    21.3 [20.3-22.7] script    3.12 [3.1-3.13] style    2.56 [2.52-2.6] total   26.09 [25.21-27.58] transitions 0 
+
+hydrate dynamic 10000
+plain        sync   221.3 [219.2-225.3] script    1.78 [1.77-1.85] style      25 [24.91-25.1] total  251.08 [248.49-256.59] transitions 0 
+current      sync   130.3 [122.8-134.7] script    8.06 [7.84-8.23] style   25.78 [25.41-25.84] total  160.74 [157.66-165.54] transitions 0 
+lean         sync   111.7 [109-124.6] script   15.32 [14.85-18.02] style   25.52 [25.39-25.68] total  144.96 [140.43-165.65] transitions 0 
+core         sync     241 [236.5-245.3] script    1.83 [1.8-1.88] style       0 [0-0] total  245.68 [241.06-257.73] transitions 0 
+host         sync    77.7 [75.8-80.4] script    10.5 [10.2-10.53] style   25.11 [25.04-25.25] total  113.46 [109.95-117.13] transitions 0 
+load 60.0 62.7 58.7 123.3 101.5 86.8 79.8 96.8 99.8 79.9 73.7

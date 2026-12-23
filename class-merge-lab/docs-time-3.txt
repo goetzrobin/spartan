@@ -1,0 +1,10 @@
+
+/components/date-picker throttle 4 rounds 9 load 10.7 21.5 18.9 16.7 15.0 13.6 12.2 11.3 11.0 9.9
+current       js 1762 [1741-1781] style 688 [687-764] task 2942 [2906-2966] long 1150 [1143-1157] transitions 0,0,0,0,0,0,0,0,0 elements 4586 classList overrides 993 ""  {}
+lean          js 1708 [1701-1729] style 879 [855-889] task 3055 [3036-3098] long 1171 [1168-1177] transitions 0,0,0,0,0,0,0,0,0 elements 4586 classList overrides 0 {"elements":1114,"sources":1132,"effects":197,"merges":72,"writes":192,"observerCallbacks":4}  {}
+leankeep      js 1748 [1720-1779] style 808 [804-813] task 2993 [2979-3080] long 1196 [1193-1223] transitions 0,0,0,0,0,0,0,0,0 elements 4586 classList overrides 0 {"elements":1114,"sources":1132,"effects":197,"merges":72,"writes":192,"observerCallbacks":4}  {}
+
+/components/button throttle 4 rounds 9 load 9.4 8.7 8.1 8.8 8.9 8.7 7.9 8.6 9.4 9.6
+current       js 1427 [1413-1430] style 562 [500-565] task 2442 [2369-2453] long 903 [896-925] transitions 0,0,0,0,0,0,0,0,0 elements 2138 classList overrides 370 ""  {}
+lean          js 1414 [1409-1433] style 632 [623-638] task 2508 [2492-2533] long 929 [921-939] transitions 0,0,0,0,0,0,0,0,0 elements 2138 classList overrides 0 {"elements":491,"sources":492,"effects":187,"merges":70,"writes":146,"observerCallbacks":4}  {}
+leankeep      js 1436 [1420-1449] style 644 [635-646] task 2506 [2483-2565] long 934 [927-974] transitions 0,0,0,0,0,0,0,0,0 elements 2138 classList overrides 0 {"elements":491,"sources":492,"effects":187,"merges":70,"writes":146,"observerCallbacks":4}  {}

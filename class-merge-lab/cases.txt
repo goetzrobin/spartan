@@ -1,0 +1,23 @@
+consumer class                                                           plain:FAIL(m-1 p-2 p-4)  current:ok  lean:ok  tnode:ok  core:ok
+two directives                                                           plain:FAIL(p-4 p-6)  current:ok  lean:ok  tnode:ok  core:ok
+host directive < directive                                               plain:FAIL(p-4 p-6)  current:ok  lean:ok  tnode:ok  core:ok
+host directive + consumer                                                plain:FAIL(p-2 p-4 p-6)  current:ok  lean:ok  tnode:ok  core:ok
+partial: px-2 against p-4                                                plain:ok  current:ok  lean:ok  tnode:ok  core:ok
+svg                                                                      plain:FAIL(p-2 p-4)  current:ok  lean:ok  tnode:ok  core:ok
+host [class] of another directive, consumer [class.x] on from the start  plain:FAIL(p-2 p-4 p-8)  current:FAIL(p-8)  lean:FAIL(p-8)  tnode:FAIL(p-8)  core:ok
+[class] string order                                                     plain:FAIL(p-2 p-4 p-9)  current:FAIL(p-9)  lean:FAIL(p-9)  tnode:FAIL(p-9)  core:ok
+same, consumer class turned on later                                     plain:FAIL(p-2 p-4 p-8)  current:ok  lean:ok  tnode:ok  core:ok
+[class] on/off                                                           plain:FAIL(p-4 > p-2 p-4 > p-4)  current:ok  lean:ok  tnode:ok  core:ok
+[class.x] on/off                                                         plain:FAIL(p-4 > p-2 p-4 > p-4)  current:ok  lean:ok  tnode:ok  core:ok
+[class.x] over class                                                     plain:FAIL(p-2 p-4 > p-2 p-3 p-4 > p-2 p-4)  current:ok  lean:ok  tnode:ok  core:ok
+NgClass on/off                                                           plain:FAIL(p-4 > p-2 p-4 > p-4)  current:ok  lean:ok  tnode:ok  core:ok
+signal source                                                            plain:ok  current:ok  lean:ok  tnode:ok  core:ok
+signal source + consumer                                                 plain:FAIL(p-2 p-4 > p-2 p-8 > p-2 p-4)  current:ok  lean:ok  tnode:ok  core:ok
+third element of a loop                                                  plain:FAIL(p-2 p-4 > p-2 p-3 p-4 > p-2 p-4)  current:ok  lean:ok  tnode:ok  core:ok
+RouterLinkActive                                                         plain:FAIL(p-4 > p-2 p-4 > p-4)  current:ok  lean:ok  tnode:ok  core:ok
+classList.add outside                                                    plain:FAIL(m-1 p-2 p-4)  current:ok  lean:ok  tnode:ok  core:FAIL(m-1 p-2 p-4)
+classList.remove outside                                                 plain:ok  current:ok  lean:ok  tnode:ok  core:ok
+className = outside                                                      plain:FAIL(m-2)  current:ok  lean:ok  tnode:ok  core:FAIL(m-2)
+animate.enter during                                                     plain:FAIL(enter p-2 p-4)  current:ok  lean:ok  tnode:ok  core:FAIL(enter p-2 p-4)
+animate.enter after                                                      plain:ok  current:ok  lean:ok  tnode:ok  core:ok
+no page errors                                                           plain:ok  current:ok  lean:ok  tnode:ok  core:ok

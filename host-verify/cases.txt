@@ -1,0 +1,23 @@
+consumer class                                                           current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+two directives                                                           current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+host directive < directive                                               current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+host directive + consumer                                                current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+partial: px-2 against p-4                                                current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+svg                                                                      current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+host [class] of another directive, consumer [class.x] on from the start  current:FAIL(p-8)  keep:FAIL(p-8)  keeppatch:FAIL(p-8)  keepderive:FAIL(p-8)  mixed:FAIL(p-8)  host:FAIL(p-8)  hostpatch:FAIL(p-8)  hostwrap:FAIL(p-8)  hostderive:FAIL(p-8)  keepfallback:FAIL(p-8)
+[class] string order                                                     current:FAIL(p-9)  keep:FAIL(p-9)  keeppatch:FAIL(p-9)  keepderive:FAIL(p-9)  mixed:FAIL(p-9)  host:FAIL(p-9)  hostpatch:FAIL(p-9)  hostwrap:FAIL(p-9)  hostderive:FAIL(p-9)  keepfallback:FAIL(p-9)
+same, consumer class turned on later                                     current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+[class] on/off                                                           current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+[class.x] on/off                                                         current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+[class.x] over class                                                     current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+NgClass on/off                                                           current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+signal source                                                            current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+signal source + consumer                                                 current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+third element of a loop                                                  current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+RouterLinkActive                                                         current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+classList.add outside                                                    current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+classList.remove outside                                                 current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+className = outside                                                      current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+animate.enter during                                                     current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+animate.enter after                                                      current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok
+no page errors                                                           current:ok  keep:ok  keeppatch:ok  keepderive:ok  mixed:ok  host:ok  hostpatch:ok  hostwrap:ok  hostderive:ok  keepfallback:ok

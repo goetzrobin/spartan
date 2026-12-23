@@ -1,0 +1,29 @@
+{
+ "extends": "../tsconfig.base.json",
+ "compilerOptions": {
+  "target": "ES2022",
+  "module": "ESNext",
+  "moduleResolution": "bundler",
+  "baseUrl": "..",
+  "strict": true,
+  "skipLibCheck": true,
+  "types": [
+   "node"
+  ],
+  "emitDecoratorMetadata": false,
+  "declaration": false,
+  "noEmit": false,
+  "paths": {
+   "@variant": [
+    "host-verify/src/variants/plain.ts"
+   ],
+   "@dirs": [
+    "host-verify/src/brk/classes.ts"
+   ]
+  }
+ },
+ "include": [
+  "src/**/*.ts",
+  "tests/**/*.ts"
+ ]
+}

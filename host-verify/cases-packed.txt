@@ -1,0 +1,23 @@
+consumer class                                                           packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+two directives                                                           packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+host directive < directive                                               packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+host directive + consumer                                                packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+partial: px-2 against p-4                                                packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+svg                                                                      packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+host [class] of another directive, consumer [class.x] on from the start  packed:FAIL(p-8)  keep:FAIL(p-8)  mixed:FAIL(p-8)  keepnocache:FAIL(p-8)  hostclass:FAIL(p-8)  currentspread:FAIL(p-8)  currentpair:FAIL(p-8)
+[class] string order                                                     packed:FAIL(p-9)  keep:FAIL(p-9)  mixed:FAIL(p-9)  keepnocache:FAIL(p-9)  hostclass:FAIL(p-9)  currentspread:FAIL(p-9)  currentpair:FAIL(p-9)
+same, consumer class turned on later                                     packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+[class] on/off                                                           packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+[class.x] on/off                                                         packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+[class.x] over class                                                     packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+NgClass on/off                                                           packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+signal source                                                            packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+signal source + consumer                                                 packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+third element of a loop                                                  packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+RouterLinkActive                                                         packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+classList.add outside                                                    packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+classList.remove outside                                                 packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+className = outside                                                      packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+animate.enter during                                                     packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+animate.enter after                                                      packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok
+no page errors                                                           packed:ok  keep:ok  mixed:ok  keepnocache:ok  hostclass:ok  currentspread:ok  currentpair:ok

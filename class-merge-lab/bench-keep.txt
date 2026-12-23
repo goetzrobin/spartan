@@ -1,0 +1,70 @@
+self-check: a 50 ms spin measures as script 49.9 total 51.6
+round 0 load 38.7
+round 1 load 42.0
+round 2 load 46.4
+round 3 load 43.1
+round 4 load 36.7
+round 5 load 30.5
+round 6 load 27.5
+round 7 load 25.1
+
+create static 1000
+current      sync    16.2 [13.5-16.5] script   16.29 [13.6-16.8] style    0.99 [0.94-1] total   20.96 [17.99-21.56]  ssr 13.9
+lean         sync     7.4 [6.9-8.7] script    7.57 [6.96-8.74] style    0.94 [0.93-0.96] total   11.82 [10.98-13.2]  ssr 10.7
+leankeep     sync     8.6 [8.1-9.8] script    9.04 [8.47-10.27] style    0.96 [0.96-1.05] total   13.88 [12.93-15.42]  ssr 22.3
+
+create static 10000
+current      sync      73 [68.1-74.6] script   72.63 [68.02-74.46] style    7.84 [7.81-7.91] total   98.25 [92.55-101.39]  ssr 129.3
+lean         sync    24.7 [23.4-26] script   24.55 [23.38-26.02] style    7.64 [7.58-7.73] total   48.54 [46.16-48.81]  ssr 65.0
+leankeep     sync    32.3 [31-35.3] script   34.75 [33.34-37.97] style    7.78 [7.66-7.92] total   59.38 [56.33-62.96]  ssr 57.4
+
+create dynamic 1000
+current      sync    18.3 [17.8-22] script   18.41 [17.98-22.16] style    1.82 [1.81-1.86] total   26.27 [25.8-30.13]  ssr 75.8
+lean         sync    14.6 [13.9-17.1] script   14.54 [13.9-17.12] style    1.88 [1.87-1.9] total   22.48 [21.83-25.3]  ssr 40.8
+leankeep     sync    16.5 [15.9-18.6] script   16.83 [16.3-19] style    1.83 [1.81-1.85] total   24.68 [24.22-27.03]  ssr 21.6
+
+create dynamic 10000
+current      sync   100.9 [91.3-109.5] script  100.12 [90.57-108.24] style   16.53 [16.32-16.67] total  161.75 [150.98-171.04]  ssr 222.9
+lean         sync    60.8 [59.1-67.5] script   60.14 [58.5-65.74] style    17.2 [16.95-18.09] total  119.74 [116.32-127.23]  ssr 330.6
+leankeep     sync    69.7 [67.9-76.4] script   71.39 [69.63-78.31] style   16.42 [16.31-16.64] total  129.11 [126.62-137]  ssr 469.5
+
+update static 1000
+current      sync     1.3 [1.1-1.4] script    1.22 [1.05-1.41] style    0.26 [0.25-0.27] total    2.93 [2.83-3.2]  
+lean         sync     0.7 [0.6-0.8] script    0.75 [0.66-0.82] style    0.24 [0.23-0.25] total    2.45 [2.25-2.55]  
+leankeep     sync     0.7 [0.7-0.8] script    0.78 [0.66-0.87] style    0.25 [0.24-0.25] total    2.45 [2.33-2.51]  
+
+update static 10000
+current      sync     9.3 [7.5-9.6] script    8.51 [6.86-8.79] style    2.17 [2.11-2.22] total   19.18 [17.67-20.03]  
+lean         sync     3.7 [3.3-4] script    3.45 [3.18-3.91] style    1.99 [1.97-2.01] total   13.84 [13.29-14.15]  
+leankeep     sync     4.1 [3.8-4.5] script    4.05 [3.59-4.4] style    2.05 [2.03-2.07] total   14.23 [13.56-14.44]  
+
+update dynamic 1000
+current      sync     5.3 [5-5.7] script    5.31 [5.02-5.72] style   45.46 [41.67-55.81] total  124.66 [103.3-163.2]  
+lean         sync     5.3 [4.6-5.8] script    5.61 [4.96-6.03] style    71.3 [44.27-80.82] total  204.07 [118.02-223.06]  
+leankeep     sync     5.3 [4.7-5.7] script    5.53 [5.04-6.05] style   74.86 [44.46-80.61] total  207.52 [124.25-227.26]  
+
+update dynamic 10000
+current      sync    49.2 [47.3-51.2] script   49.34 [47.38-52.06] style  457.26 [435.44-506.31] total 1300.46 [1233.43-1389.29]  
+lean         sync    46.1 [44.3-48.5] script    47.7 [46.5-50.57] style  447.08 [420.67-497.85] total 1268.04 [1171.34-1323.38]  
+leankeep     sync    45.5 [43.6-46.9] script   47.53 [45.66-49.05] style  422.97 [378.92-464.5] total 1204.73 [1047.03-1293.99]  
+
+hydrate static 1000
+current      sync    19.2 [17.7-22.3] script    2.33 [2.18-2.39] style    0.84 [0.83-0.87] total   22.06 [20.16-25.03] transitions 0 
+lean         sync    12.5 [11.8-15.2] script     2.2 [2.17-2.56] style    0.52 [0.5-0.53] total    14.7 [14.08-17.96] transitions 0 
+leankeep     sync      14 [13.5-17.1] script    2.19 [2.14-2.29] style    0.83 [0.82-0.85] total   16.56 [16.22-19.85] transitions 0 
+
+hydrate static 10000
+current      sync    80.7 [75.3-89.3] script    6.44 [6.2-7.14] style    8.24 [8.05-8.29] total   93.26 [87.4-102.16] transitions 0 
+lean         sync    35.7 [34-36] script    3.11 [3.05-3.13] style    4.91 [4.87-4.96] total   44.41 [42.23-44.84] transitions 0 
+leankeep     sync    50.5 [46-51.7] script    7.07 [6.63-7.19] style    8.12 [8.01-8.31] total   61.53 [56.58-62.94] transitions 0 
+
+hydrate dynamic 1000
+current      sync    24.3 [23.8-26.2] script    2.54 [2.4-2.68] style    2.52 [2.51-2.55] total    29.1 [28.28-30.87] transitions 0 
+lean         sync    21.5 [20.8-24.9] script       3 [2.97-3.27] style    2.58 [2.51-2.6] total   25.94 [25.36-29.84] transitions 0 
+leankeep     sync    24.3 [23.2-25.8] script    3.56 [3.38-3.61] style    2.54 [2.51-2.59] total   29.07 [27.83-30.84] transitions 0 
+
+hydrate dynamic 10000
+current      sync   119.6 [112.4-129.5] script     7.6 [7.54-8.17] style   25.13 [25.06-25.41] total  148.98 [141.44-158.93] transitions 0 
+lean         sync   102.5 [98.5-109.2] script    14.8 [14.67-15.13] style   25.25 [25.13-25.89] total  131.81 [127.95-140.93] transitions 0 
+leankeep     sync   115.7 [114-124.4] script   17.82 [17.6-18.59] style   25.08 [24.97-25.27] total  145.09 [143.33-154.04] transitions 0 
+load 36.6 38.7 42.0 46.4 43.1 36.7 30.5 27.5 25.1

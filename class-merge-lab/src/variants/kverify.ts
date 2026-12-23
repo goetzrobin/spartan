@@ -1,0 +1,60 @@
+import { Directive, input } from '@angular/core';
+import { cn } from 'cn';
+import { button, CARD, CONTENT, TITLE, type Size, type Variant } from '../classes';
+import { flags, leanClasses } from '../lean-keep';
+flags.late = 'verify';
+export const classes = (fn: any) => leanClasses(fn, { merge: cn });
+export const NAME = 'kverify';
+export const providers: any[] = [];
+@Directive({ selector: '[hCard]' })
+export class HCard {
+	constructor() {
+		classes(() => CARD);
+	}
+}
+@Directive({ selector: '[hTitle]' })
+export class HTitle {
+	constructor() {
+		classes(() => TITLE);
+	}
+}
+@Directive({ selector: '[hContent]' })
+export class HContent {
+	constructor() {
+		classes(() => CONTENT);
+	}
+}
+@Directive({ selector: '[hBtn]' })
+export class HBtn {
+	public readonly variant = input<Variant>('default');
+	public readonly size = input<Size>('default');
+	constructor() {
+		classes(() => button(this.variant(), this.size()));
+	}
+}
+
+@Directive({ selector: '[cA]' })
+export class A {
+	constructor() {
+		classes(() => 'p-4');
+	}
+}
+@Directive({ selector: '[cB]' })
+export class B {
+	constructor() {
+		classes(() => 'p-6');
+	}
+}
+@Directive({ selector: '[cV]' })
+export class V {
+	public readonly tone = input('p-4', { alias: 'cV' });
+	constructor() {
+		classes(() => this.tone());
+	}
+}
+@Directive({ selector: '[cOuter]', hostDirectives: [A] })
+export class Outer {
+	constructor() {
+		classes(() => 'p-6');
+	}
+}

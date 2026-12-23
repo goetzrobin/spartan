@@ -1,0 +1,2 @@
+host [class] of another directive, consumer [class.x] on from the start  klate:FAIL(p-8)  kverify:FAIL(p-8)  keffect:FAIL(p-8)  kstring:FAIL(p-8)
+[class] string order                                                     klate:FAIL(p-9)  kverify:FAIL(p-9)  keffect:FAIL(p-9)  kstring:FAIL(p-9)

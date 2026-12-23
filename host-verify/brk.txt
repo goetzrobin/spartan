@@ -1,0 +1,75 @@
+current error ERROR TypeError: className.split is not a function
+    at http://127.0.0.1:58575/brk-classes/main.mjs:13503:83
+    at Array.flatMap (<anonymous>)
+    at cssClassesToArray (http://127.0.0.1:58575/brk-c
+current error ERROR TypeError: className.split is not a function
+    at http://127.0.0.1:58575/brk-classes/main.mjs:13503:83
+    at Array.flatMap (<anonymous>)
+    at cssClassesToArray (http://127.0.0.1:58575/brk-c
+SSR current ngh true skip false sep false marker/source in html: 0 noConsumer p-1 conflict p-2 deferIn m-1 p-1 two p-2
+current error ERROR TypeError: className.split is not a function
+    at http://127.0.0.1:58575/brk-classes/main.mjs:13503:83
+    at Array.flatMap (<anonymous>)
+    at cssClassesToArray (http://127.0.0.1:58575/brk-c
+SSR keep-wrap ngh true skip false sep false marker/source in html: 0 noConsumer p-1 conflict p-2 deferIn m-1 p-1 two p-2
+SSR mixed-wrap ngh true skip false sep false marker/source in html: 1 noConsumer p-1 conflict p-2 deferIn m-1 p-1 two p-2
+SSR packed-wrap ngh true skip false sep false marker/source in html: 1 noConsumer p-1 conflict p-2 deferIn m-1 p-1 two p-2
+SSR host-patch ngh true skip false sep false marker/source in html: 1 noConsumer p-1 conflict p-2 deferIn m-1 p-1 two p-2
+SSR hostfix-wrap ngh true skip false sep false marker/source in html: 1 noConsumer p-1 conflict p-2 deferIn m-1 p-1 two p-2
+init                               all: p-9
+decorator                          current: FAIL p-1  |  keep-wrap: FAIL p-1  |  mixed-wrap: FAIL p-1  |  packed-wrap: FAIL p-1  |  host-patch: p-1 -> p-8  |  hostfix-wrap: p-1 -> p-8
+laterDefault                       current: p-1  |  keep-wrap: p-1  |  mixed-wrap: p-1  |  packed-wrap: p-1  |  host-patch: p-1 -> p-8  |  hostfix-wrap: p-1 -> p-8
+laterOnPush                        current: p-1  |  keep-wrap: p-1  |  mixed-wrap: p-1  |  packed-wrap: p-1  |  host-patch: p-1 -> p-8  |  hostfix-wrap: p-1 -> p-8
+internal                           current: FAIL p-1  |  keep-wrap: p-1 -> p-8  |  mixed-wrap: p-1 -> p-8  |  packed-wrap: p-1 -> p-8  |  host-patch: p-1 -> p-8  |  hostfix-wrap: p-1 -> p-8
+two                                current: p-2  |  keep-wrap: p-2  |  mixed-wrap: p-2  |  packed-wrap: p-2  |  host-patch: FAIL p-2 -> p-8  |  hostfix-wrap: p-2
+hostDirective                      current: p-5  |  keep-wrap: p-5  |  mixed-wrap: p-5  |  packed-wrap: p-5  |  host-patch: FAIL p-5 -> p-8  |  hostfix-wrap: p-5
+inherit                            current: p-3  |  keep-wrap: p-3  |  mixed-wrap: p-3  |  packed-wrap: p-3  |  host-patch: FAIL p-3 -> p-8  |  hostfix-wrap: p-3
+emptied                            current: m-1 p-1 -> m-1  |  keep-wrap: m-1 p-1 -> m-1  |  mixed-wrap: m-1 p-1 -> m-1  |  packed-wrap: m-1 p-1 -> m-1  |  host-patch: FAIL m-1 p-1  |  hostfix-wrap: m-1 p-1 -> m-1
+emptiedPx                          current: p-1 px-3 -> px-3  |  keep-wrap: p-1 px-3 -> px-3  |  mixed-wrap: p-1 px-3 -> px-3  |  packed-wrap: p-1 px-3 -> px-3  |  host-patch: FAIL p-1 px-3  |  hostfix-wrap: p-1 px-3 -> px-3
+dynThenFixed                       current: p-6  |  keep-wrap: p-6  |  mixed-wrap: FAIL p-1 -> p-8  |  packed-wrap: FAIL p-1 -> p-8  |  host-patch: FAIL p-1 -> p-8  |  hostfix-wrap: p-6
+sameStatic                         current: p-1  |  keep-wrap: p-1  |  mixed-wrap: p-1  |  packed-wrap: p-1  |  host-patch: FAIL p-1 -> p-8  |  hostfix-wrap: p-1
+sameProp                           current: p-1  |  keep-wrap: p-1  |  mixed-wrap: p-1  |  packed-wrap: p-1  |  host-patch: FAIL p-1 -> p-8  |  hostfix-wrap: p-1
+sameMap                            current: p-1  |  keep-wrap: p-1  |  mixed-wrap: p-1  |  packed-wrap: p-1  |  host-patch: FAIL p-1 -> p-8  |  hostfix-wrap: p-1
+noConsumer                         all: p-1 -> p-8
+conflict                           all: p-2
+third                              all: p-7
+read                               all: m-1 p-6
+i18n                               all: p-2
+i18nInner                          all: p-2
+svg                                current: FAIL m-1  |  keep-wrap: m-1 p-1 -> m-1 p-8  |  mixed-wrap: m-1 p-1 -> m-1 p-8  |  packed-wrap: m-1 p-1 -> m-1 p-8  |  host-patch: m-1 p-1 -> m-1 p-8  |  hostfix-wrap: m-1 p-1 -> m-1 p-8
+emulated                           all: p-2
+shadow                             all: p-2
+created                            current: keep p-2  |  keep-wrap: keep p-2  |  mixed-wrap: FAIL p-4  |  packed-wrap: FAIL p-4  |  host-patch: FAIL p-4  |  hostfix-wrap: FAIL p-4
+deferIn                            current: FAIL m-1 p-1  |  keep-wrap: m-1 p-1 -> m-1 p-8  |  mixed-wrap: m-1 p-1 -> m-1 p-8  |  packed-wrap: m-1 p-1 -> m-1 p-8  |  host-patch: m-1 p-1 -> m-1 p-8  |  hostfix-wrap: m-1 p-1 -> m-1 p-8
+deferFixed                         all: p-2
+leak                               all: 0
+token                              current: m-1  |  keep-wrap: m-1  |  mixed-wrap: p-6 ~hlm m-1  |  packed-wrap: p-6 ~hlm m-1  |  host-patch: p-6 ~hlm m-1  |  hostfix-wrap: p-6 ~hlm m-1
+shadowInner                        all: inner p-2
+hydrate: deferIn before trigger    all: p-1 m-1
+hydrate: init                      all: p-9
+hydrate: decorator                 current: FAIL p-1  |  keep-wrap: FAIL p-1  |  mixed-wrap: FAIL p-1  |  packed-wrap: FAIL p-1  |  host-patch: FAIL p-1  |  hostfix-wrap: p-8
+hydrate: laterDefault              current: p-1  |  keep-wrap: p-1  |  mixed-wrap: p-1  |  packed-wrap: p-1  |  host-patch: p-1 -> p-8  |  hostfix-wrap: p-1 -> p-8
+hydrate: laterOnPush               current: p-1  |  keep-wrap: p-1  |  mixed-wrap: p-1  |  packed-wrap: p-1  |  host-patch: p-1 -> p-8  |  hostfix-wrap: p-1 -> p-8
+hydrate: internal                  current: FAIL p-1  |  keep-wrap: p-1 -> p-8  |  mixed-wrap: p-1 -> p-8  |  packed-wrap: p-1 -> p-8  |  host-patch: p-1 -> p-8  |  hostfix-wrap: p-1 -> p-8
+hydrate: two                       all: p-2
+hydrate: hostDirective             all: p-5
+hydrate: inherit                   all: p-3
+hydrate: emptied                   current: m-1 p-1 -> m-1  |  keep-wrap: m-1 p-1 -> m-1  |  mixed-wrap: m-1 p-1 -> m-1  |  packed-wrap: m-1 p-1 -> m-1  |  host-patch: FAIL m-1 p-1  |  hostfix-wrap: m-1 p-1 -> m-1
+hydrate: emptiedPx                 current: p-1 px-3 -> px-3  |  keep-wrap: p-1 px-3 -> px-3  |  mixed-wrap: p-1 px-3 -> px-3  |  packed-wrap: p-1 px-3 -> px-3  |  host-patch: FAIL p-1 px-3  |  hostfix-wrap: p-1 px-3 -> px-3
+hydrate: dynThenFixed              current: p-6  |  keep-wrap: p-6  |  mixed-wrap: FAIL p-1 -> p-8  |  packed-wrap: FAIL p-1 -> p-8  |  host-patch: FAIL p-1 -> p-8  |  hostfix-wrap: p-6
+hydrate: sameStatic                all: p-1
+hydrate: sameProp                  all: p-1
+hydrate: sameMap                   all: p-1
+hydrate: noConsumer                current: FAIL p-1  |  keep-wrap: FAIL p-1  |  mixed-wrap: FAIL p-1  |  packed-wrap: FAIL p-1  |  host-patch: FAIL p-1  |  hostfix-wrap: p-8
+hydrate: conflict                  all: p-2
+hydrate: third                     all: p-7
+hydrate: read                      all: m-1 p-6
+hydrate: i18n                      all: p-2
+hydrate: i18nInner                 all: p-2
+hydrate: svg                       current: FAIL m-1  |  keep-wrap: m-1 p-8  |  mixed-wrap: m-1 p-8  |  packed-wrap: m-1 p-8  |  host-patch: m-1 p-8  |  hostfix-wrap: m-1 p-8
+hydrate: emulated                  all: p-2
+hydrate: deferIn                   current: FAIL m-1 p-1  |  keep-wrap: FAIL m-1 p-1  |  mixed-wrap: FAIL m-1 p-1  |  packed-wrap: FAIL m-1 p-1  |  host-patch: FAIL m-1 p-1  |  hostfix-wrap: FAIL m-1 p-1
+hydrate: deferFixed                all: p-2
+hydrate: leak                      all: 0
+hydrate: token                     current: m-1  |  keep-wrap: m-1  |  mixed-wrap: p-6 ~hlm m-1  |  packed-wrap: p-6 ~hlm m-1  |  host-patch: p-6 ~hlm m-1  |  hostfix-wrap: p-6 ~hlm m-1
+hydrate: shadowInner               all: undefined

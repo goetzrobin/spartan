@@ -1,0 +1,5 @@
+
+/components/date-picker throttle 4 rounds 9 load 9.6 9.7 20.5 18.5 16.7 15.4 33.8 33.6 63.8 86.5
+current       js 0 [0-0] style 679 [668-729] task 2657 [2579-2976] long 1038 [1012-1149] transitions 0,0,0,0,0,0,0,0,0 elements 4586 classList overrides 993 ""  {}
+lean          js 0 [0-0] style 792 [790-881] task 2742 [2676-3067] long 1086 [1047-1162] transitions 0,0,0,0,0,0,0,0,0 elements 4586 classList overrides 0 {"elements":1114,"sources":1132,"effects":197,"merges":72,"writes":192,"observerCallbacks":4}  {}
+leankeep      js 0 [0-0] style 800 [794-910] task 2737 [2670-3084] long 1083 [1062-1195] transitions 0,0,0,0,0,0,0,0,0 elements 4586 classList overrides 0 {"elements":1114,"sources":1132,"effects":197,"merges":72,"writes":192,"observerCallbacks":4}  {}

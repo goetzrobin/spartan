@@ -1,0 +1,8 @@
+
+/components/date-picker throttle 4 rounds 9 load 25.6 24.3 22.6 20.5 21.5 19.6 24.1 22.7 22.4 24.1
+current       js 1930 [1893-1980] style 763 [735-834] task 3268 [3144-3349] long 1336 [1263-1402] transitions 0,0,0,0,0,0,0,0,0 elements 4586 classList overrides 993 ""  {}
+keep          js 1932 [1898-1948] style 888 [857-1060] task 3378 [3263-3553] long 1362 [1294-1423] transitions 0,0,0,0,0,0,0,0,0 elements 4586 classList overrides 0 ""  {}
+
+/components/button throttle 4 rounds 9 load 24.9 24.6 25.7 28.0 32.8 35.3 37.4 39.2 44.0 42.7
+current       js 1825 [1749-1854] style 647 [637-652] task 3040 [2970-3125] long 1189 [1124-1199] transitions 0,0,0,0,0,0,0,0,0 elements 2138 classList overrides 370 ""  {}
+keep          js 1891 [1847-1971] style 680 [661-731] task 3173 [3143-3226] long 1221 [1166-1239] transitions 0,0,0,0,0,0,0,0,0 elements 2138 classList overrides 0 ""  {}
