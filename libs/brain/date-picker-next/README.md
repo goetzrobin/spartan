@@ -10,6 +10,14 @@ else at the trigger that opened it. It is never placed at the clear button.
 A picker without a text field gives its own `id` to its first trigger. A trigger that is added later keeps the id it
 got, also when the first one is removed. Set `id` on a trigger that a `<label for>` of yours points at.
 
+## Limits
+
+Set `min`, `max`, `dateDisabled`, `minSelected`, `maxSelected` and `excludeDisabled` on the date picker, not on its
+calendar. They hold for presses, and for typed text with `outOfRange: 'refuse'`, the default.
+
+On the calendar each one is an error in dev mode, also when it is `false`, because typed text could not follow it. In
+production the calendar ignores its own and follows the date picker.
+
 ## Several dates
 
 With `mode="multiple"` the value is a list of dates. It starts with `[]`, `null` is taken as an empty list, and a clear gives `[]`.
@@ -39,8 +47,8 @@ values.
   both ends are needed. Start a required form control with `null`: Angular counts `{ start: null, end: null }` as filled. An empty range is never `{}`.
 - A value of your own is shown and submitted as you give it: two swapped ends stay swapped. Only a range with an end and
   no start counts as the range of that day. Typed ends are put in order.
-- `excludeDisabled` on the calendar holds for presses only. A typed range may still have disabled days between its ends;
-  the ends themselves are always checked.
+- With `excludeDisabled` a range may not have disabled days between its ends. A press that would make one starts a new
+  range, and a typed one is refused with `outOfRange: 'refuse'`, the default. Without it only the ends are checked.
 
 ## Time zone
 

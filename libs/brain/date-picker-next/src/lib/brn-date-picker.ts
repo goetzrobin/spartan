@@ -1,4 +1,13 @@
-import { computed, Directive, inject, Injector, input, type OnChanges, type SimpleChanges } from '@angular/core';
+import {
+	booleanAttribute,
+	computed,
+	Directive,
+	inject,
+	Injector,
+	input,
+	type OnChanges,
+	type SimpleChanges,
+} from '@angular/core';
 import {
 	type BrnCalendarDateDisabled,
 	brnCalendarOptionalNumber,
@@ -52,6 +61,7 @@ function brnDatePickerOptions<D>(): BrnDatePickerOptions<D> {
 		mode: picker.mode,
 		minSelected: picker.minSelected,
 		maxSelected: picker.maxSelected,
+		excludeDisabled: picker.excludeDisabled,
 		displaySeparator: () => picker.displaySeparator() ?? separator(picker.config.displaySeparator),
 		editSeparator: () => picker.editSeparator() ?? separator(picker.config.editSeparator),
 		closeOnSelect: picker.closesOnSelect,
@@ -106,6 +116,7 @@ export class BrnDatePicker<D> implements OnChanges {
 	});
 	public readonly minSelected = input<number | undefined, unknown>(undefined, { transform: brnCalendarOptionalNumber });
 	public readonly maxSelected = input<number | undefined, unknown>(undefined, { transform: brnCalendarOptionalNumber });
+	public readonly excludeDisabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly displaySeparator = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 	public readonly editSeparator = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 	public readonly closeOnSelect = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });

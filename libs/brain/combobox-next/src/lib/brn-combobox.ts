@@ -225,6 +225,7 @@ function brnComboboxControlOptions(): BrnFormControlOptions<unknown> {
 		},
 	],
 	host: {
+		'[attr.id]': 'null',
 		'[attr.data-disabled]': '_control.disabled() ? "" : null',
 	},
 })
@@ -233,6 +234,7 @@ export class BrnCombobox implements OnChanges, OnInit, BrnPopoverAnchorSource {
 	public readonly hiddenInputFocusable = input<boolean | undefined, unknown>(undefined, {
 		transform: brnOptionalBoolean,
 	});
+	public readonly forceInvalid = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly multiple = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly inputValue = input<string | undefined>(undefined);
 	public readonly defaultInputValue = input<string | undefined>(undefined);
@@ -265,6 +267,7 @@ export class BrnCombobox implements OnChanges, OnInit, BrnPopoverAnchorSource {
 
 	ngOnChanges(changes: SimpleChanges<BrnCombobox>): void {
 		if (changes.items !== undefined) brnComboboxCheckItems(this.items());
+		if (changes.forceInvalid !== undefined) this._control.forceInvalidChanged(this.forceInvalid());
 		if (changes.multiple !== undefined) this._injector.get(BrnComboboxStore).modeChanged();
 		const inputValue = this.inputValue();
 		if (changes.inputValue?.firstChange === false && inputValue !== undefined) {

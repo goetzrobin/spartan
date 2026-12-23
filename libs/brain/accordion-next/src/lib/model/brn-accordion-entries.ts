@@ -6,8 +6,10 @@ import {
 } from './brn-accordion-changes';
 import { brnAccordionHolds } from './brn-accordion-derived';
 import type {
+	BrnAccordionCommand,
 	BrnAccordionContext,
 	BrnAccordionEntry,
+	BrnAccordionLazy,
 	BrnAccordionLive,
 	BrnAccordionPanels,
 	BrnAccordionRefs,
@@ -184,7 +186,7 @@ export function brnAccordionLazyAttached<R extends BrnAccordionRefs>(
 ): Step<R> {
 	const entry = state.entries.find((candidate) => candidate.item === item);
 	if (entry === undefined || entry.lazies.some((known) => known.lazy === lazy)) return brnAccordionKept(state);
-	return brnAccordionKept(replaced(state, entry, { ...entry, lazies: [...entry.lazies, { lazy, rendered: false }] }));
+	return brnAccordionKept(replaced(state, entry, { ...entry, lazies: [...entry.lazies, { lazy, view: 'absent' }] }));
 }
 
 export function brnAccordionLazyDetached<R extends BrnAccordionRefs>(
@@ -199,29 +201,73 @@ export function brnAccordionLazyDetached<R extends BrnAccordionRefs>(
 	);
 }
 
-export function brnAccordionLazyRendered<R extends BrnAccordionRefs>(step: Step<R>): Step<R> {
+function lazyWaits<R extends BrnAccordionRefs>({ view }: BrnAccordionLazy<R>): boolean {
+	switch (view) {
+		case 'absent': {
+			return true;
+		}
+		case 'queued':
+		case 'created': {
+			return false;
+		}
+	}
+}
+
+function lazyIsQueued<R extends BrnAccordionRefs>({ view }: BrnAccordionLazy<R>): boolean {
+	switch (view) {
+		case 'queued': {
+			return true;
+		}
+		case 'absent':
+		case 'created': {
+			return false;
+		}
+	}
+}
+
+function lazyMarked<R extends BrnAccordionRefs>(
+	entry: Entry<R>,
+	matches: (known: BrnAccordionLazy<R>) => boolean,
+	view: BrnAccordionLazy<R>['view'],
+): Entry<R> {
+	return { ...entry, lazies: entry.lazies.map((known) => (matches(known) ? { lazy: known.lazy, view } : known)) };
+}
+
+export function brnAccordionLazyDue<R extends BrnAccordionRefs>(
+	state: Live<R>,
+	item: R['item'],
+	lazy: R['lazy'],
+): Step<R> {
+	const entry = state.entries.find((candidate) => candidate.item === item);
+	const due = (known: BrnAccordionLazy<R>) => known.lazy === lazy && lazyIsQueued(known);
+	if (!entry?.lazies.some(due)) return brnAccordionKept(state);
+	return {
+		state: replaced(state, entry, lazyMarked(entry, due, 'created')),
+		commands: [{ type: 'render-lazy', lazy }],
+	};
+}
+
+function lazyFollowed<R extends BrnAccordionRefs>(entry: Entry<R>, open: boolean): Entry<R> {
+	if (open) return entry.lazies.some(lazyWaits) ? lazyMarked(entry, lazyWaits, 'queued') : entry;
+	return entry.lazies.some(lazyIsQueued) ? lazyMarked(entry, lazyIsQueued, 'absent') : entry;
+}
+
+function queues<R extends BrnAccordionRefs>(command: BrnAccordionCommand<R>): boolean {
+	return command.type === 'panel-command' && command.command.type === 'queue-mount';
+}
+
+export function brnAccordionCreationsQueued<R extends BrnAccordionRefs>(step: Step<R>): Step<R> {
 	const state = step.state;
 	if (state.kind === 'destroyed') return step;
-	const due = state.entries.filter(
-		(entry) => brnAccordionHolds(state.value, entry.value) && entry.lazies.some((known) => !known.rendered),
+	const lazies = state.entries.flatMap((entry) =>
+		brnAccordionHolds(state.value, entry.value)
+			? entry.lazies.filter(lazyWaits).map(({ lazy }) => ({ type: 'queue-lazy', item: entry.item, lazy }) as const)
+			: [],
 	);
-	if (due.length === 0) return step;
+	const entries = state.entries.map((entry) => lazyFollowed(entry, brnAccordionHolds(state.value, entry.value)));
+	const unchanged = entries.every((entry, index) => entry === state.entries[index]);
 	return {
-		state: {
-			...state,
-			entries: state.entries.map((entry) =>
-				due.includes(entry)
-					? { ...entry, lazies: entry.lazies.map((known) => ({ lazy: known.lazy, rendered: true })) }
-					: entry,
-			),
-		},
-		commands: [
-			...step.commands,
-			...due.flatMap((entry) =>
-				entry.lazies
-					.filter((known) => !known.rendered)
-					.map((known) => ({ type: 'render-lazy', lazy: known.lazy }) as const),
-			),
-		],
+		state: unchanged ? state : { ...state, entries },
+		commands: [...step.commands.filter(queues), ...lazies, ...step.commands.filter((command) => !queues(command))],
 	};
 }
