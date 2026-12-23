@@ -1,0 +1,110 @@
+explicit-state: changes needed
+
+Reviewed `git diff d4df18563 d73ff2ee8 -- libs` by reading only. Nothing was run or edited. `P/` = `libs/brain/popover-next/src/lib/`, `B/` = `packages/react/src/` in Base UI at 37df60d (the clone is on that commit).
+
+In short: the mechanism works, but the Base UI reason given for it is wrong for popover and root menu, and the most common form case is still open.
+
+## Findings
+
+**1. Must fix: Base UI does not leave the focus alone after a forward Tab in a popover or a root menu. It asks first, then always moves.** (parity; `P/model/brn-popover-tab-out.ts:15`, and the message of d73ff2ee8)
+- **The cited code is a fallback here.** The guard after the popup goes to `resolveRef(nextFocusableElement) ?? portalContext.afterOutsideRef.current` (`B/utils/popups/focus/FloatingFocusManager.tsx:1067-1074`). `FloatingPortal.tsx:345-353` belongs to that second choice.
+- **Popover and root menu pass the first choice.** Both give `store.context.triggerFocusTargetRef` (`B/popover/popup/PopoverPopup.tsx:133`, `B/menu/popup/MenuPopup.tsx:207-209`). That is the guard after the trigger (`PopoverTrigger.tsx:155-157`, `MenuTrigger.tsx:272-274`).
+- **That guard moves regardless.** It runs `closeAndFocus(event, 1, …)` (`B/utils/popups/useTriggerFocusGuards.ts:62-69`): `setOpen` in `flushSync`, then an unconditional `.focus()` (`:41-55`). It checks neither a cancel nor where the focus is. This is the same function as for Shift+Tab.
+- **Where the claim holds:** where no `nextFocusableElement` resolves. By reading, that is select (`B/select/popup/SelectPopup.tsx:475-484`) and a popup without an active trigger guard.
+- **User action:** a popover handler does `details.cancel(); otherField.focus()`, and the user tabs from the last field.
+  - Base UI, and this branch before the commit: the focus goes to the element after the trigger.
+  - Now: it stays on `otherField`.
+- So the commit moves popover and menu away from Base UI while saying it follows it. AGENTS.md says Base UI wins and a difference is recorded. Review 23 marked its own Base UI claim "from memory, not checked".
+- **Fix, one of these (owner's choice):**
+  - Go back to `'always'` for popover and menu, and record review 23 finding 1 as Base UI behaviour.
+  - Keep `'unless-moved'` as a recorded, justified difference (it is kinder to the user and matches origin/main when refused), and correct the commit message or pull request text.
+
+**2. Should fix: finding 1 of review 23 is still open when the app focuses the field the user tabbed from.** (checklist 2; `P/brn-popover-focus-mover.ts:119-122`)
+- **User action:** the last field of the form is the invalid one. The user presses Tab on it, and the handler runs `details.cancel(); lastField.focus()`.
+- The key is handled on keydown with `preventDefault` (`P/brn-popover-parts.ts:103-113`), so the field still has the focus. The app's `focus()` changes nothing, `focused === active` is true, and the focus jumps to the element after the trigger. On origin/main it stays.
+- The same happens in a menu or select when the handler focuses the current item again.
+- **Hidden state:** "the app asked for the focus" cannot be seen by comparing elements. Only the order "move first, then ask" (the FloatingPortal order) covers it.
+- If finding 1 ends in "keep", either use that order or record this as a known limit. The single-field popup in the spec cannot show it.
+
+**3. Should fix: controlled and uncontrolled popovers now differ when the app closes and moves the focus itself.** (checklist 2; `P/model/brn-popover-tab-out.ts:15-23`, `P/model/brn-popover-close-focus.ts:68-72`)
+- **User action:** the handler does `open.set(false); search.focus()`, and the user presses Tab on the last field.
+  - Controlled: both moves (`'unless-moved'` and the owed `'lost'`) see the focus elsewhere, so it stays on `search`.
+  - Uncontrolled, with `search.focus()` in the handler: the close uses `'always'`, so it goes to the element after the trigger.
+- Before the commit, on origin/main and in Base UI popover, both go to the element after the trigger.
+- No test covers either case. Settle it together with finding 1, then add one test per mode.
+
+**4. Should fix: three parts of the new branch have no test that fails when they break.** (checklist 5)
+- `|| this._activeFocus() === 'dropped'` (`P/brn-popover-focus-mover.ts:121`): no test removes the focused element in the handler. Without this part, Tab on a "remove row" button whose handler removes the row would leave the focus on the body.
+- The deep active element (`P/brn-popover.ts:254`, mover `:120`): no test puts the popup in a shadow root. With `document.activeElement` on both sides, a move between two fields of one shadow root would count as "stayed".
+- Menu, submenu and select: no test moves the focus in the handler. The bubbled Tab is covered by reading only.
+
+**5. Note: an app that removes the focused element synchronously may now swallow the Tab.** (`P/brn-popover-focus-keeper.ts`, mover `:119-122`)
+- **User action:** in a popover, the handler cancels, removes the focused last button and calls `cdr.detectChanges()`.
+- The keeper's `MutationObserver` runs in a microtask, before the next render, and puts the focus back inside the popup. The mover then reads that as "the app moved it" and stays. `'always'` moved on.
+- An ordinary signal update is fine: the removal and the render hook run in the same tick, so the mover sees `'dropped'`.
+
+**6. Note: `focused` travels beside the commands, not in them.** (checklist 1; `P/brn-popover-runner.ts:78, 88`, `P/brn-popover-focus-mover.ts:86, 102, 154`)
+- Every command gets an element that one `when` reads, and `moveFinal` has to pass `null`. It lives for one command only, so it is not stored state.
+- More explicit: carry it on the command. The model already carries elements this way (`BrnPressedControlFocus.control`, `BrnRecoveredFocus.lastTabbable`).
+
+**7. Note: a closed shadow root is not covered.** (`P/brn-popover-active-focus.ts:3-7`)
+- `shadowRoot` is `null` there, so both reads give the host. A move between two fields inside it counts as "stayed". Angular's own shadow roots are open.
+
+## The four questions
+
+**1. Is review 23 finding 1 solved in all variants?** No.
+
+| Variant | Result |
+|---|---|
+| Cancel or kept open, focus set on another element (page, trigger, another field) | solved |
+| Focus set on the element that already has it | not solved, finding 2 |
+| Dialog opened in the handler with `api.open()` | solved if its focus hook runs first, as review 23 describes |
+| Open shadow root | solved |
+| Closed shadow root | not solved, finding 7 |
+| Tab bubbled from a submenu | solved: the submenu step has no request (`P/model/brn-popover-nested.ts:45-47`), and the parent's own `send` reads the focus just before it asks |
+| Handler re-renders or removes the element through signals | moves on, as intended |
+| Handler removes it synchronously | finding 5 |
+
+**2. Is `focused` captured at the right moment?** Yes.
+- `P/brn-popover.ts:254` reads it before `brnStepDecided` calls the app. `:260` is the only caller of `runner.run`.
+- Re-entrant `send` from the handler: the inner call has its own local value, and the outer one keeps the value from before the ask.
+- The `settle()` retry (`:253`) reads after the owed outputs were sent. A handler of such an older output that moves the focus is therefore not seen as a move. That is still "when the app was asked", and very hard to reach.
+- Server: the read is null-safe, and `afterNextRender` does not run there, so nothing uses the value.
+
+**3. Can `tabbingOut` stick at `yes`?** I found no path.
+- All three outcomes of `'unless-moved'` report: stayed and dropped through `_focusNow` (`:200-205`), moved through `:122`. A missing trigger or neighbour also reports.
+- It is lost only when the popover is destroyed. A handler that throws does so before the state is set.
+- `focus-beside-finished` stays true as "the command finished", although in the moved case nothing was focused beside the trigger.
+
+**4. Do the tests fail when each part breaks?**
+
+| Break | Caught by |
+|---|---|
+| Forward Tab back to `'always'` | the two "Tab leaves the focus on the … button" rows, and the table helper |
+| `focused` read after the app is asked | the same two rows, because the handler has already moved the focus |
+| No report in the moved case | the last assertion of those rows (`[...asked, 'focus-out']`) |
+| Shift+Tab changed to `'unless-moved'` | "Shift+Tab moves on from the trigger also when…", and the table helper |
+| `'dropped'`, deep element, menu, submenu, select | nothing, finding 4 |
+
+- No assertion is weakened. The table helper is stricter: it now checks `when` as well as `target`, and still exactly one focus command.
+- Two asks for `before` and one for `trigger` fit the code. The details handler runs before `tabbingOut` is stored, so the app's own move out is a real second `focus-out`. The trigger counts as inside.
+
+**Base UI claims:** Shift+Tab "asks first, then moves" is correct. Forward Tab "moves first, then asks" is wrong for popover and root menu (finding 1).
+
+## Checklist
+
+1. Stored state outside the model: none stored; note in finding 6.
+2. Re-derived modes: findings 2 and 3.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none in the model, no `default:` and no optional field; the switch over `when` lists `'unless-moved'`. Test gaps in finding 4.
+6. Coordination outside a model: none found.
+7. Ratchet: none found in this diff. It touches nothing under `tools/` and adds no `eslint-disable`.
+
+## Not verified
+
+- No case was reproduced in a browser, and no mutation was run. The answers on failing tests, hook order and microtask order come from reading.
+- I did not run the ratchet report, and I did not re-measure the count of two asks on origin/main.
+- Base UI: I read the source and searched its test names. I found no test title about a handler that moves the focus on a forward Tab. The select path was read only as far as its missing `nextFocusableElement`; combobox was not traced.
+- The dialog variant relies on review 23's description of the hook order.
+- Findings 3 and 4 of review 23 were left out, as asked.

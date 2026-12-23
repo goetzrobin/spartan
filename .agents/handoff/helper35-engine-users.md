@@ -15,6 +15,13 @@ card, and the popover tests that need no engine change. Popover source is off li
 - An app that closes later: the popover makes the move of the Tab again only when the focus would be lost. Open and older
   than the unit: Shift+Tab in a controlled menu with a trapped focus loses it at such a close, and a trapped menu whose
   trigger is the last element of the page may choose an item of its own submenu.
+- A Tab moves the focus on after the app was asked, also when the app put the focus elsewhere in its handler, for
+  example on an invalid field. Base UI does the same for a popover and a root menu: the guard after the popup hands over
+  to the one after the trigger (`FloatingFocusManager.tsx:1067-1074`), which asks and then moves in both directions
+  (`useTriggerFocusGuards.ts:41-55`). A rule that spares the app's focus was built, reviewed (review 24) and withdrawn.
+- New with the unit, no test yet: Tab in a trapped menu whose close is refused may go to a button in a live region (a
+  toast), because live regions are not inert. A second long press on a context menu area takes the focus from an open
+  submenu to the menu.
 - Later: an inline navigation menu refuses every close that is not its owner's, as in Base UI. Step B needs the input
   `outsidePress` on the root of each group in brain and helm, today only the brain popover has it.
 - The review texts, unedited: `.agents/handoff/helper35-reviews/`.

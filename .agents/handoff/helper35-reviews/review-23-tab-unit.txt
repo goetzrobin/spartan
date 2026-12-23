@@ -1,0 +1,108 @@
+explicit-state: changes needed
+
+I reviewed `origin/main...HEAD` (d4df18563) by reading only. No tests, builds, lint or ratchet were run, and nothing was edited. Short paths are under `libs/brain/popover-next/src/lib/`. I read reviews 19 to 22 after forming my own view. The must-fix and should-fix engine findings of review 22 (untrue `landed`, second move, focus pulled from a panel) are gone. One new should-fix remains.
+
+## Findings, most severe first
+
+**1. A refused Tab overrides a focus that the app set itself in its handler. This is worse than origin/main.**
+- **Severity:** should fix (checklist item 2).
+- **Where:** `model/brn-popover-tab-out.ts:9-11, 15, 21, 23`; `brn-popover-focus-mover.ts:119-121`.
+- **Hidden state:** whether the focus has already gone somewhere else since the Tab.
+- **Cause:** the move is `when: 'always'` and runs in `afterNextRender`, after the app's handler. It never checks whether the focus is still where the Tab found it.
+- **User action A, cancel:**
+  1. A popover holds a form. Its `openChangeDetails` handler does `if (invalid) { details.cancel(); invalidField.focus(); }`.
+  2. The user presses Tab on the last field.
+  3. On main the focus stays on the invalid field. On the branch it jumps to the element after the trigger, and the popover stays open.
+- **User action B, controlled:** `[open]` stays true and the `openChange` handler calls `otherField.focus()`. Main leaves the focus there; the branch takes it away. The app's own `focus-out` is ignored meanwhile, because `tabbingOut` is `'yes'`.
+- **Variant, by reading only:** the details handler cancels and opens a dialog imperatively with `api.open()`.
+  - The dialog's initial-focus hook is queued before the Tab's move, so the Tab's move runs last and can override the dialog's `initialFocus`.
+  - A dialog opened through a signal input queues its hook later and wins.
+- **Not new:** when the close is accepted, main also overrides the app's focus.
+- **Base UI:** from memory, not checked, its portal guards focus the neighbour first and then ask, so a focus set in the handler wins there.
+- **Explicit form:** a new `BrnFocusWhen`, for example `'unless-moved'`. It needs the element that was focused when the Tab was observed, taken before the app is asked. Reading it at command time is too late for the details handler. The mover then moves only if that element is still focused or the focus is dropped.
+
+**2. No test covers an app that moves the focus in its handler.**
+- **Severity:** should fix (item 5).
+- **Where:** `brn-popover-tab-refused.spec.ts:28-32`. The handler only records, cancels or closes, so finding 1 passes every test.
+- **Add:** cancel plus focus on a field inside; controlled and kept open plus focus on a field outside.
+
+**3. The new meaning of `'lost'` also reaches the context menu, without a test.**
+- **Severity:** note.
+- **Where:** `brn-popover-focus-mover.ts:108-116`; `model/brn-popover-moves.ts:187-193`. The only sender is `libs/brain/context-menu-next/src/lib/brn-context-menu-trigger.ts:296`.
+- **User action:** open a context menu, move into its submenu, then long-press the area again on a touch screen.
+  - If the focus is still in the submenu, main counts it as elsewhere and leaves it.
+  - The branch moves it to the root popup.
+- That is arguably better, because the menu was just opened again. A right-click normally moves the focus out of the submenu on mouse down, so it should not differ. I did not verify that the submenu is still open at that moment.
+- **Suggested:** one test, or a sentence in the handoff.
+
+**4. In a trapped menu whose close is refused, Tab can go to a toast button.**
+- **Severity:** note.
+- **Where:** `brn-popover-page-state.ts:176`, reached from `model/brn-popover-nested.ts:49`.
+- **User action:** `<div brnMenu modal="trap-focus">` whose app cancels the close, with a toast in an `[aria-live]` region that has a button. Press Tab. Main keeps the focus in the menu. The branch moves it to the toast's button, because live regions are not made inert.
+- Review 20 named this as a variant. I did not find it in the handoff's list of open points.
+
+## The six questions
+
+**1. Worse than origin/main?**
+- Finding 1, and the small cases in findings 3 and 4.
+- Better than main:
+  - A late close no longer pulls the user back, because the owed move is `'lost'` instead of `'always'`.
+  - A focus in a nested popup is taken along.
+- I saw nothing that makes the known older faults worse.
+
+**2. Are the events true?** Yes.
+- `focus-beside-finished` is sent only after the mover has run its own `after-trigger` or `before-trigger` command (`brn-popover-focus-mover.ts:194-199`), and only to its own popover.
+- The name says that the command finished, not that an element was found. It therefore stays true with no neighbour, with `closeOnFocusOut` off, and after a close. The model ignores it in `closed`, `closing` and `suspended`, and while `tabbingOut` is `'no'`.
+- A `'lost'` command that decides not to move sends nothing, which is right.
+- `BrnPopoverOutsideEvent` does not list it.
+
+**3. Can `tabbingOut` stick, or a real focus-out be swallowed?**
+- **Sticking:** I found no path. The move is `'always'`, `cancel-focus-frame` does not cancel it, and the report is sent even without a trigger or target. It is lost only when the popover is destroyed. Every reopen starts at `'no'` (`model/brn-popover-steps.ts:160`).
+- **Swallowing:** only between the Tab and the next render. A focus-out in that window belongs to the move, or to the app's handler (finding 1). The app has already been asked in both cases.
+
+**4. Twice, pulled back or lost?**
+- **Twice:** no, when the app closes in its handler or later. The `'always'` hook runs first, and the `'lost'` hook then sees the focus elsewhere. A user who comes back in before a late close is moved a second time, on purpose.
+- **Pulled back:** only finding 1.
+- **Lost:** no new case, only the recorded ones.
+
+**5. `inFamily` for the other users of `'lost'`**
+- **Read for every `when`:** for `'always'` the value is unused, so there is no effect.
+- **Navigation menu final focus:** unchanged in the normal DOM. `'final'` is issued after `leave-tree` (`model/brn-popover-steps.ts:263-269`), so the popup is no longer in the tree and `within` only answers for the popup itself. `'lost'` already covered that.
+- **Popup inside a shadow root:** both users change, because `inFamily` sees the deep active element and `brnActiveFocus` does not.
+  - Navigation menu: Escape now returns the focus to the trigger, which is better.
+  - Context menu: a repeated area press can reset the focus from an item to the popup.
+- **`model/brn-popover-moves.ts`:** changes for a focus in a nested popup, see finding 3.
+
+**6. Would the tests fail?**
+
+| Test | Fails when |
+|---|---|
+| Cancelled or kept open, both directions | the move is missing, or the app is asked twice |
+| "moves the focus once…", "leaves the user where they went" | the owed move is `'always'` |
+| "moves once when the app closes in its handler" | the second move is `'always'` (it counts focus events) |
+| "takes the focus along from a popover inside", trapped submenu | the family check goes, or `leave-tree` comes first |
+| "came back before the app closes", trapped menu and select rows | the owed move is `null` |
+| New trigger id | the trigger is stored at Tab time |
+| "found nothing to go to" | the report is sent only on success |
+| Panel opened after a trapped Tab | the owed move is `'always'` |
+| Table, controlled rows | the target, `'lost'`, the order or the count changes |
+
+- These should also pass on main, so they only guard existing behaviour: menu and select rows with modal `false` and `true`, the cancelled Shift+Tab in the menu, and "moves the focus to … when the popover closes".
+- No assertion was weakened or removed. Ten table cells changed (`focus-guard` and `popup-tab` in the five `held` rows). Each gained the new `focus` command.
+
+## Checklist
+
+1. Stored state outside the model: none found. The `nested` constant in the mover lives for one command only.
+2. Re-derived modes: finding 1.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none in the model. The new event has a cell in every row, `tabbingOut` is compared for all open rows, and there is no new `default:` or optional field. Test gap: finding 2.
+6. Coordination outside a model: none found. `inFamily` only reads the overlay tree.
+7. Ratchet: none found in the diff. Nothing under `tools/` changed, and there is no new `eslint-disable`.
+
+## Not verified
+
+- No finding was reproduced in a browser. The order of the render hooks comes from reading the code.
+- The "would it fail" answers come from reading; I did not mutate the code.
+- The ratchet report was not run.
+- I did not check the submenu's state during a repeated long press, Base UI's source, `libs/helm`, or per-browser and screen-reader behaviour.
