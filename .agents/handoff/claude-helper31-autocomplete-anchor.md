@@ -4,13 +4,15 @@ Read this first, then `helper31-autocomplete.md`, `helper31-form-control.md` and
 
 ## Branches
 
-| Branch                                | Sha           | State                                                                                                                                       |
-| ------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `claude/helper31-empty-value`         | `bc0fb5032`   | Done, pull request 265 (`claude/empty-value`). Last fully gated sha: the same, 29 checks                                                    |
-| `claude/helper31-autocomplete-ring`   | `da6a7b190`   | Done, pull request 259. Last fully gated sha: the same, with Playwright                                                                     |
-| `claude/helper31-autocomplete-anchor` | `2227e3902`   | Merged, pull request 278                                                                                                                    |
-| `claude/helper31-autocomplete-press`  | `4182d6ed7`   | Fully gated on that sha. Pull request body: `helper31-press-pr-body.md`                                                                     |
-| `claude/helper31-autocomplete-keys`   | see `git log` | `skipDisabledItems` and `jumpKeys`. Gated at `c4a781712`; press, main and `claude/helper33-traces` are merged in since. Merge it after both |
+| Branch                                | Sha            | State                                                                                                        |
+| ------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------ |
+| `claude/helper31-empty-value`         | `bc0fb5032`    | Done, pull request 265 (`claude/empty-value`). Last fully gated sha: the same, 29 checks                     |
+| `claude/helper31-autocomplete-ring`   | `da6a7b190`    | Done, pull request 259. Last fully gated sha: the same, with Playwright                                      |
+| `claude/helper31-autocomplete-anchor` | `2227e3902`    | Merged, pull request 278                                                                                     |
+| `claude/helper31-autocomplete-press`  | `08151310a`    | Fully gated on that sha. Draft pull request 290, body in `helper31-press-pr-body.md`                         |
+| `claude/helper31-form-control-focus`  | not pushed yet | `form-control-next`: a removed region, one blur for a region inside the host, `registerPart`                 |
+| `claude/helper31-autocomplete-list`   | not pushed yet | The autocomplete list: `id`, scroll after the render                                                         |
+| `claude/helper31-autocomplete-keys`   | see `git log`  | `skipDisabledItems` and `jumpKeys`, with press, main and `claude/helper33-traces` in it. Merge it after both |
 
 `claude/helper31-slider` has no work that is not on main. All other `claude/helper31-*` branches are merged.
 

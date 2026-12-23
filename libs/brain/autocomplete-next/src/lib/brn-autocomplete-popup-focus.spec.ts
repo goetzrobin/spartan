@@ -39,7 +39,7 @@ class InPopupHost {
 	imports: [BrnAutocompleteImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnAutocomplete defaultOpen>
+		<div brnAutocomplete defaultOpen (touched)="touched = touched + 1">
 			<input brnAutocompleteInput data-testid="input" />
 			<div brnAutocompletePopup *brnAutocompletePortal data-testid="popup">
 				<div brnAutocompleteList><div brnAutocompleteItem value="One" data-testid="item">One</div></div>
@@ -48,7 +48,9 @@ class InPopupHost {
 		</div>
 	`,
 })
-class BesideHost {}
+class BesideHost {
+	public touched = 0;
+}
 
 @Component({
 	imports: [BrnAutocompleteImports],
@@ -145,6 +147,18 @@ describe('the focus in the popup, ComboboxPopup.tsx onFocus and ComboboxTrigger.
 		}
 		get('own').focus();
 		await focused('own');
+	});
+
+	it('is touched when the focus goes from an input beside the popup into the popup, ComboboxInput.tsx onBlur', async () => {
+		const created = TestBed.createComponent(BesideHost);
+		fixture = created;
+		await settle(created);
+		get('input').focus();
+		await settle(created);
+		expect(created.componentInstance.touched).toBe(0);
+		get('own').focus();
+		await focused('own');
+		expect(created.componentInstance.touched).toBe(1);
 	});
 
 	it('leaves the focus on an item of an inline list, which has no popup', async () => {

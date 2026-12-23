@@ -7,6 +7,7 @@ import {
 	computed,
 	inject,
 	input,
+	untracked,
 } from '@angular/core';
 import { brnComboboxKeyHandled, brnComboboxListId, brnComboboxPressHighlighted } from '@spartan-ng/brain/combobox-next';
 import {
@@ -51,7 +52,9 @@ export class BrnAutocompletePopup implements OnDestroy {
 		positionerClass: this.positionerClass,
 		initialFocus: null,
 	});
-	private readonly _leaveControl = this._store.control.focusRegions.register(this._element);
+	private readonly _leaveControl = untracked(this._store.inputInsidePopup)
+		? this._store.control.focusRegions.register(this._element)
+		: () => undefined;
 
 	ngOnDestroy(): void {
 		this._leaveControl();

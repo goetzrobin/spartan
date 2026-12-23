@@ -120,7 +120,7 @@ In `autocomplete-next`:
 - With the input inside the popup, it gets the focus however the popup opens. After a tap on the trigger the popup itself gets it.
 - The popup and our own list hand their focus on to the input, except after a tap. A listbox or button of the app keeps it.
 - Tab leaves a list that scrolls.
-- The field is touched when the focus leaves the trigger and the popup, not when it goes from one to the other.
+- With the input inside the popup, the field is not marked as touched when the focus goes from the trigger into the popup.
 
 New model events: `input-area-pressed` and `popup-focused`; `trigger-pressed` carries the press input. Every row of the
 transition table has a cell for each. Existing cells and assertions changed: none. `combobox-next` exports
@@ -135,11 +135,16 @@ transition table has a cell for each. Existing cells and assertions changed: non
 
 ## Other information
 
-All checks passed at `4182d6ed7`: static checks, ratchet, lint, tools, build, cli, the brain suite of autocomplete (3,981), helm,
-the anchor tests of combobox, and Playwright for `autocomplete-next` (32). Later commits change `.agents/handoff` only.
+All checks passed at `08151310a`, with main at `0dc37cedb` in it: static checks, ratchet, lint, tools, build, cli, the brain suite
+of autocomplete, helm, the anchor tests of combobox, and Playwright for `autocomplete-next`. Later commits change
+`.agents/handoff` only.
 
-Recorded difference: the default of `mousedown` on the trigger is always prevented when the input is in the popup. Base UI never
-prevents it there. In Base UI the field is also touched when the focus goes from the input to another element of the popup.
+Recorded difference: the default of `mousedown` on the trigger is always prevented when the input is in the popup. Base UI does
+not prevent it there.
+
+Since the reviews, difference (a) is gone: an input beside the popup counts as touched when the focus goes from it into the
+popup, as in Base UI and as on main. What is left, and is the same as on main: an input inside the popup does not mark the field
+when the focus goes from it to the trigger or to a button in the popup. Base UI does.
 
 The review below was made at `343bbac62`. Its findings 1 and 2 are fixed since, each with a test that failed before. Finding 3 is
 a recorded limit that Base UI has too. Findings 4, 6 and 7 are open.
