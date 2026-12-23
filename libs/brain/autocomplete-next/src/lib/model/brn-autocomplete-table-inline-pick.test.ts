@@ -253,7 +253,7 @@ export const INLINE_PICK_ROWS: Record<Rows, Record<ColumnName, string>> = {
 		'input-pressed/disabled': 'inline "a" [a*@0/keyboard b d] keyboard | - | -',
 		'input-area-pressed': 'inline "a" [a*@0/keyboard b d] pointer | handled | focus input',
 		'input-area-pressed/click-open': 'inline "a" [a*@0/keyboard b d] pointer | handled | focus input',
-		'input-area-pressed/disabled': 'inline "a" [a*@0/keyboard b d] keyboard | handled | -',
+		'input-area-pressed/disabled': 'same | handled | -',
 		'trigger-pressed': 'inline "a" [a*@0/keyboard b d] keyboard | - | focus input',
 		'trigger-pressed/read-only': 'inline "a" [a*@0/keyboard b d] keyboard | - | -',
 		'item-hovered': 'inline "a" [a b*@1/pointer d] pointer | - | report b@1 pointer',

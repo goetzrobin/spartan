@@ -275,6 +275,7 @@ function livePath<Key, Value, Cause>(
 	event: BrnAutocompleteEvent<Key, Value, Cause>,
 	context: Context<Key, Value>,
 ): Step<Key, Value, Cause> {
+	if (event.type === 'input-area-pressed' && context.disabled) return brnAutocompleteInputAreaPressed(state, context);
 	return live(
 		brnAutocompletePickEnded(brnAutocompleteDisarmed(brnAutocompleteOpeningAnswered(state, event), event), event),
 		event,

@@ -26,19 +26,41 @@ class GroupHost {
 	public readonly disabled = signal(false);
 }
 
+@Component({
+	imports: [BrnAutocompleteImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnAutocomplete openOnInputClick [readOnly]="readOnly()">
+			<div brnAutocompleteInputGroup data-testid="group" style="padding: 20px">
+				<button brnAutocompleteTrigger data-testid="trigger">Open</button>
+			</div>
+			<div brnAutocompletePopup *brnAutocompletePortal>
+				<div brnAutocompleteInputGroup data-testid="inner" style="padding: 20px">
+					<input brnAutocompleteInput data-testid="input" />
+				</div>
+				<div brnAutocompleteList><div brnAutocompleteItem value="One">One</div></div>
+			</div>
+		</div>
+	`,
+})
+class InPopupHost {
+	public readonly readOnly = signal(false);
+}
+
 const AFTER_ANY_OPEN_MS = 100;
 
 describe('a press on the input group, handleInputPress.ts', () => {
-	let fixture: ComponentFixture<GroupHost>;
+	let fixture: ComponentFixture<unknown>;
 
 	afterEach(() => {
 		fixture.destroy();
 	});
 
 	async function create(setup: (host: GroupHost) => void = () => undefined): Promise<void> {
-		fixture = TestBed.createComponent(GroupHost);
-		setup(fixture.componentInstance);
-		await settle(fixture);
+		const created = TestBed.createComponent(GroupHost);
+		fixture = created;
+		setup(created.componentInstance);
+		await settle(created);
 	}
 
 	async function pressed(id: string, options = {}): Promise<void> {
@@ -93,5 +115,39 @@ describe('a press on the input group, handleInputPress.ts', () => {
 		await pressed('icon');
 		expect(document.activeElement).not.toBe(get('input'));
 		expect(listbox()).toBeNull();
+	});
+
+	it('focuses the input that comes with the popup when the group around the trigger opens it', async () => {
+		fixture = TestBed.createComponent(InPopupHost);
+		await settle(fixture);
+		await pressed('group', { position: { x: 4, y: 4 } });
+		await until(fixture, () => {
+			expect(document.activeElement).toBe(get('input'));
+		});
+		await userEvent.keyboard('o');
+		expect(get('input')).toHaveProperty('value', 'o');
+	});
+
+	it('focuses the input inside the popup when the group around it is pressed', async () => {
+		fixture = TestBed.createComponent(InPopupHost);
+		await settle(fixture);
+		await userEvent.click(get('trigger'));
+		await until(fixture, () => {
+			expect(document.activeElement).toBe(get('input'));
+		});
+		await pressed('inner', { position: { x: 4, y: 4 } });
+		expect(document.activeElement).toBe(get('input'));
+		expect(listbox()).not.toBeNull();
+	});
+
+	it('focuses and opens when the autocomplete is read-only, as Base UI does', async () => {
+		const created = TestBed.createComponent(InPopupHost);
+		fixture = created;
+		created.componentInstance.readOnly.set(true);
+		await settle(created);
+		await pressed('group', { position: { x: 4, y: 4 } });
+		await until(fixture, () => {
+			expect(listbox()).not.toBeNull();
+		});
 	});
 });

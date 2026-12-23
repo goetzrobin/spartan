@@ -141,7 +141,8 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		this.popover.behavior.use({
 			outsidePress: brnDragOutsidePress,
 			announces: () => true,
-			initialFocus: () => false,
+			initialFocus: () =>
+				untracked(this.inputInsidePopup) ? (input) => (input === 'touch' ? true : (this.input() ?? true)) : false,
 			finalFocus: () => (this.inputInsidePopup() ? BRN_FINAL_FOCUS_TRIGGER : { kind: 'none' }),
 			announced: (announcement) => {
 				this._announced(announcement);

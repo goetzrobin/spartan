@@ -1276,3 +1276,63 @@ No blocker. All seven checklist items are clean; the verdict rests on finding 1,
 6. Coordination outside a model: none found; the last registered group wins inside the registry model.
 7. Ratchet: none found; the three commits touch nothing under `tools/`. I did not run the ratchet, as instructed.
 ```
+
+## A press on the input group, at `00d24997e`
+
+1 and 2 are fixed, red tests first. 3 is a known limit, the same as in Base UI and combobox. 4: read-only, the input inside the
+popup and a group inside the popup have tests now.
+
+```text
+explicit-state: changes needed
+
+Read only. I ran no tests, so everything below is traced from code.
+
+**1. Should fix: with the input inside the popup, a group press opens the popup but never focuses the input** (item 6)
+- Where: `libs/brain/autocomplete-next/src/lib/brn-autocomplete-parts.ts:138-144`, together with `brn-autocomplete-store.ts:144` (`initialFocus: () => false`).
+- Steps: `openOnInputClick`, a group around the trigger, the input in the popup. With the popup closed, press the group's padding.
+- Wrong result: `focus-input` runs inside `send`, before `owner-open` mounts the popup, so `input()` is null. Nothing focuses it later. The dialog opens, focus stays where it was, and typing goes nowhere.
+- Why the trigger works: it sends to the popover first and `trigger-pressed` second.
+- Expected: Base UI focuses the input through its default initial focus (`ComboboxPopup.tsx`). `combobox-next` does too, and its [cbx-50] tests the same case for chips.
+- Base branch: a group press did nothing there, so this is new. The `initialFocus: false` behind it is older.
+- Fix: use combobox's `initialFocus` rule (`brn-combobox-store.ts:150`): the input when it is in the popup, the popup itself on touch, otherwise `false`. Add the matching browser test. The `closed/in-popup` cell can stay.
+
+**2. Note: a press on a disabled group cancels a waiting submit** (item 5)
+- Where: `model/brn-autocomplete-pick.ts:54`; cells `input-area-pressed/disabled` in `brn-autocomplete-table-submit.test.ts:63,161,257`.
+- Steps: `submitOnItemClick` with a value the app accepts late. Pick an item, the app disables the autocomplete while it saves, press the padding, then the value arrives.
+- Wrong result: no submit is requested, although the press should do nothing.
+- These cells repeat `input-pressed/disabled`. A disabled input gets no click, but its group does get the mousedown, so here the cell is reachable. `open/pick` (`:103`) and `closed/arrow-opening` are dropped the same way.
+- Base branch: no, it had no group event.
+- Fix: skip the disarming steps for this event when `context.disabled`, and change the cells. Otherwise record it as intended.
+
+**3. Note: an autocomplete nested in the DOM of another one's group**
+- Steps: press the inner group's padding.
+- Result: the inner input is focused, then the event bubbles. The outer group accepts the target too, takes the focus, and opens with `openOnInputClick`.
+- Base UI and `combobox-next` have the same code path. The base branch does not.
+- Fix, if wanted: ignore targets inside a nested group, in the shared helper, and record the difference.
+
+**4. Note: missing tests**
+- No browser test covers read-only, the trigger or clear button in the group, a group inside the popup, or input-in-popup. The table has no read-only column for this event.
+
+**Traced and sound**
+- **Read-only:** focuses and opens, as Base UI does.
+- **Inline:** focuses only; the open request is dropped, and the left highlight returns through `input-focused`.
+- **Open:** no second open request; modality becomes `pointer`, as for `input-pressed`.
+- **Pick or submit while enabled:** ended, as for a press on the input.
+- **Closing:** reopens only with `openOnInputClick`.
+- **Destroyed:** nothing.
+- **Table:** apart from finding 2, the cells I compared with `update` are right, not only generated.
+- **Trigger, clear and app controls:** left alone, including an icon inside a button. The selector equals Base UI's.
+- **Right and middle button, touch:** they act like the left button, as in Base UI's `handleInputPress` (no button check) and combobox.
+- **Group inside the popup:** focuses the input there.
+- **Nested autocomplete in another's popup:** each group uses its nearest store. The outer group does not contain the press.
+- **Anchor with `trigger: null`:** falls back to the first trigger.
+
+**Checklist**
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found; `input-area-pressed` comes from the directive that observed it, and `owner-open` goes to its own popover.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none missing, no `default:`, no optional field; finding 2 questions three decided cells.
+6. Coordination outside a model: finding 1 (focus depends on the order of two sends); finding 3.
+7. Ratchet: none found; the diff touches nothing under `tools/`, and no test or rule is weakened. I did not run the ratchet.
+```

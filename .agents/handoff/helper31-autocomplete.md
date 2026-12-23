@@ -284,6 +284,10 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   (`AriaCombobox.tsx:1419`), combobox and 1.x. The press also
   focuses the input, or keeps the focus there, and opens the popup with `openOnInputClick` (`handleInputPress.ts`): the event
   `input-area-pressed`. A button, a link or a field of the app in the group is left alone (`brnComboboxInputAreaTarget`).
+- With the input inside the popup, the popup focuses it when it opens (`initialFocus`, as combobox has it; on touch the popup
+  itself, so that no keyboard comes up). Before, only a press on the trigger did. A press on a disabled group changes nothing.
+- Known limit, as in Base UI and combobox: an autocomplete whose group stands in the DOM inside the group of another one. A press
+  on the inner group reaches the outer one too, which takes the focus.
 - The helm default is `align: 'start'` and `sideOffset: 6`, as in 1.x, combobox and shadcn. `provideHlmAutocompleteConfig`
   changes it for an app, and `[align]` and `[sideOffset]` for one autocomplete.
 - A clear button belongs into `<hlm-input-group-addon align="inline-end">`, as in 1.x and in shadcn's `ComboboxInput` (read

@@ -150,7 +150,7 @@ export const CLOSED_ROWS: Record<'closed' | 'closed/arrow-opening', Record<Colum
 		'input-pressed/disabled': 'closed "a" [a b d] | - | -',
 		'input-area-pressed': 'closed "a" [a b d] | handled | focus input',
 		'input-area-pressed/click-open': 'closed "a" [a b d] | handled | focus input, open input-press',
-		'input-area-pressed/disabled': 'closed "a" [a b d] | handled | -',
+		'input-area-pressed/disabled': 'same | handled | -',
 		'trigger-pressed': 'closed "a" [a b d] | - | focus input',
 		'trigger-pressed/read-only': 'closed "a" [a b d] | - | -',
 		'item-hovered': 'closed "a" [a b d] | - | -',

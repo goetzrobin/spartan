@@ -161,7 +161,7 @@ export const INLINE_MORE_ROWS: Record<'inline/reordering' | 'inline/awaiting-sub
 		'input-pressed/disabled': 'inline "a" [a b d] pointer | - | -',
 		'input-area-pressed': 'inline "a" [a b d] pointer | handled | focus input',
 		'input-area-pressed/click-open': 'inline "a" [a b d] pointer | handled | focus input',
-		'input-area-pressed/disabled': 'inline "a" [a b d] pointer | handled | -',
+		'input-area-pressed/disabled': 'same | handled | -',
 		'trigger-pressed': 'inline "a" [a b d] pointer | - | focus input',
 		'trigger-pressed/read-only': 'inline "a" [a b d] pointer | - | -',
 		'item-hovered': 'inline "a" [a b*@1/pointer d] submits="Cherry" pointer | - | report b@1 pointer',
