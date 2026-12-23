@@ -175,6 +175,25 @@ describe('the limits of a typed value', () => {
 	] as const)('%s: takes %s with a minimum of %s and a maximum of %s: %s', (mode, value, min, max, allowed) => {
 		expect(brnDatePickerAllowed(limits, selection(mode, value, min, max))).toBe(allowed);
 	});
+
+	it.each([
+		[true, june(15), june(20), false],
+		[true, june(17), june(20), true],
+		[false, june(15), june(20), true],
+	])(
+		'range: with excludeDisabled %s takes %s to %s over a disabled day: %s',
+		(excludeDisabled, start, end, allowed) => {
+			const rules = {
+				mode: 'range',
+				required: false,
+				min: 0,
+				max: null,
+				excludeDisabled,
+				resetOnSelect: false,
+			} as const;
+			expect(brnDatePickerAllowed(limits, brnCalendarSelectionOf<Date>(rules, range(start, end)))).toBe(allowed);
+		},
+	);
 });
 
 describe('a pick that completes the value', () => {

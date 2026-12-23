@@ -39,8 +39,8 @@ values.
   both ends are needed. Start a required form control with `null`: Angular counts `{ start: null, end: null }` as filled. An empty range is never `{}`.
 - A value of your own is shown and submitted as you give it: two swapped ends stay swapped. Only a range with an end and
   no start counts as the range of that day. Typed ends are put in order.
-- `excludeDisabled` on the calendar holds for presses only. A typed range may still have disabled days between its ends;
-  the ends themselves are always checked.
+- With `excludeDisabled` a range may not have disabled days between its ends. A press that would make one starts a new
+  range, and a typed one is refused. Without it only the ends are checked.
 
 ## Time zone
 
