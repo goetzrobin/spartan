@@ -29,7 +29,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 	host: {
 		type: 'button',
 		'[attr.tabindex]': '_tabindex()',
-		'[attr.role]': '_store.inputInsidePopup() ? "combobox" : null',
+		'[attr.role]': '_role()',
 		'[attr.aria-haspopup]': '_store.inputInsidePopup() ? "dialog" : "listbox"',
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
@@ -79,6 +79,7 @@ export class BrnComboboxTrigger implements OnInit, AfterViewChecked, OnDestroy {
 	});
 
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
+	protected readonly _role = computed(() => (this._store.inputInsidePopup() ? 'combobox' : null));
 	protected readonly _tabindex = computed(() => (this._store.inputInsidePopup() ? '0' : '-1'));
 	protected readonly _invalid = computed(
 		() => this.ariaInvalid() ?? (this._store.control.invalid() && !this._disabled()),
@@ -103,7 +104,12 @@ export class BrnComboboxTrigger implements OnInit, AfterViewChecked, OnDestroy {
 
 	ngAfterViewChecked(): void {
 		const disabled = this._disabled() ? '' : null;
-		brnKeepAttributes(this.element, { disabled, 'data-disabled': disabled, tabindex: this._tabindex() });
+		brnKeepAttributes(this.element, {
+			role: this._role(),
+			disabled,
+			'data-disabled': disabled,
+			tabindex: this._tabindex(),
+		});
 	}
 
 	ngOnDestroy(): void {

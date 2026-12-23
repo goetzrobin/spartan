@@ -17,7 +17,7 @@ export class HlmComboboxEmpty {
 @Directive({
 	selector: 'button[hlmComboboxClear]',
 	exportAs: 'hlmComboboxClear',
-	hostDirectives: [{ directive: BrnComboboxClear, inputs: ['disabled'] }],
+	hostDirectives: [{ directive: BrnComboboxClear, inputs: ['disabled', 'tabindex'] }],
 	host: { 'data-slot': 'combobox-clear' },
 })
 export class HlmComboboxClear {}
