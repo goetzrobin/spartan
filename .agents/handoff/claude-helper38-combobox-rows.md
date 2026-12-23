@@ -123,10 +123,10 @@ The handoff's "34 red first" is confirmed: with the old `removed-names-2.ts`, 34
 
 ## To continue from here
 
-- **Last gated sha:** `0a3d152a9`, before the changes after the review.
+- **Last gated sha:** `7415757ea`: lint, typecheck, format, commitlint, cli 2333, tools with the docs snapshot, helm baseline, ratchet, ratchet tests 88, fence 671, migration tests, migration docs, stories, parity. Only this file changed since.
 - **Waits on:** `claude/helper38-type-binding`.
 - **Checks not run:** builds, e2e, the check on a real 1.x app.
-- **Next:** 1. the gate on the tip, 2. the pull request after type-binding, 3. the unit below.
+- **Next:** 1. merge main when type-binding is merged and run the gate, 2. open the pull request, 3. the unit below.
 
 ### The unit on the tooltip of an input group button
 
