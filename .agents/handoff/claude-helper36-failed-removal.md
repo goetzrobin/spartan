@@ -38,4 +38,10 @@ request is open.
 - `review-39`: changes needed, on the first version. Its findings 1 to 4 are fixed.
 - `review-40`: the library code is right, two tests had to change. Both did: the panels outside the presence, in both
   orders (fails when the runner reports every panel), and the errors of the two-panel test. No review has seen these tests.
-- NOT RUN on this version: the whole gate, the full suites, the e2e specs.
+- Full gate at `6029077ca`: all 17 checks, 6090 brain and 23 helm tests of tabs, accordion and collapsible, their 55 e2e
+  tests. NOT RUN: the whole brain and helm suites and the full `pnpm run build`. The commit after it changes this file
+  only.
+
+## Next
+
+When pull request 283 is in main: merge main, run the gate again, open the pull request with `review-39` and `review-40`.
