@@ -2098,6 +2098,18 @@ describe('collapsible model', () => {
 		);
 	});
 
+	test('a mount that is due is made in every phase, and a due mount is never asked for again', () => {
+		for (const state of Object.values<TestState>(starts)) {
+			if (state.kind === 'destroyed' || state.presence.kind !== 'attached') continue;
+			const waiting: TestState = { ...state, presence: { ...state.presence, keepMounted: true, mounted: 'due' } };
+			const step = nextBrnCollapsibleState(waiting, { type: 'mount-due', presence: PRESENCE }, context);
+			expect(step.commands).toEqual([{ type: 'mount-panel', presence: PRESENCE }]);
+			expect(rowOf(step.state)).toBe(rowOf(waiting).replace('+due', ''));
+			const asked = nextBrnCollapsibleState(waiting, { type: 'content-changed', panel: 'q' }, context);
+			expect(asked).toEqual({ state: waiting, commands: [] });
+		}
+	});
+
 	test('a mount that is no longer wanted when it is due creates nothing, and leaves nothing to remove', () => {
 		const due: TestEvent = { type: 'mount-due', presence: PRESENCE };
 		const keep = (keepMounted: boolean): TestEvent => ({
