@@ -2173,3 +2173,79 @@ Reviewed 1ef91581c by reading only. The three corrections do what the commit mes
 - I did not check real browser or screen reader behaviour, shadow roots, or a portal container placed before the trigger in the page.
 - I did not check Tab with Ctrl, Alt or Meta held, or a Tab the app has already prevented. `_tab` looks at neither, unchanged from the previous commit.
 - I did not recheck the 23 ported traces or the rest of f70da6cfe.
+
+## Scroll reset, `db0a8ef33`
+
+explicit-state: changes needed
+
+I judged this by reading only. I ran nothing: no tests, lint, ratchet or mutations.
+
+## Findings
+
+**1. blocker – `libs/brain/combobox-next/src/lib/brn-combobox-scroller.ts:1` – items 1 and 7**
+
+- **What:** `const SCROLLS = new Set([...])` is a mutable module-level container. AGENTS.md forbids a module-level `Set`.
+- **Failure:** `overlay-no-module-state` covers `libs/brain/*-next/src/**/*.ts`. Its own spec lists `const KEYS = new Set(["Escape"]);` as invalid (`tools/eslint-rules/rules/__tests__/overlay-no-module-state.spec.ts:26`). The `combobox-next` baseline should be 0, so `pnpm ratchet` should fail with 0 -> 1.
+- **Hidden state:** none in practice, because nothing writes to it. It only has the shape of shared mutable state.
+- **Explicit form:** type it `ReadonlySet<string>`, which the rule accepts, or compare `overflowY` with `'auto'` and `'scroll'` as upstream does.
+
+**2. should fix – `brn-combobox-scroller.ts:8` – shadow roots, not a checklist item**
+
+- **What:** the walk uses `popup.contains(element)` and `parentElement`, and neither crosses a shadow root. Upstream uses its shadow-aware `contains` and `getOverflowAncestors`.
+- **Failure A:** an app component with `ViewEncapsulation.ShadowDom` inside the popup renders the list. `popup.contains(list)` is false on the first step, so the scroller is `null` and typing never resets.
+- **Failure B:** the list is slotted into a shadow-DOM scroll area. `parentElement` skips the scroller in the shadow tree, so nothing resets, or an outer scroller does.
+- **Fix:** use `brnComposedContains` (`libs/brain/core/src/helpers/composed-contains.ts`) and step through `assignedSlot`, parent, then host. Add a test.
+
+**3. should fix – `model/brn-combobox-input.ts:69`, `brn-combobox-runner.ts:67-75` – order against scroll-into-view**
+
+- **What:** `reset-scroll` runs first. The highlight's `scroll-into-view` then runs in the same send, before Angular has hidden the filtered-out options (`[attr.hidden]` is a host binding). Upstream defers the highlight index until the filtered items are derived.
+- **Failure:** `autoHighlight`, 25 alpha and 25 beta items, type `b`.
+  - The reset sets 0, then beta-0 is scrolled into view at its old offset (about 420px).
+  - After rendering, the content is 500px high and the maximum scroll is 400.
+  - By my reading, only the browser's scroll anchoring brings this back to 0.
+  - With `overflow-anchor: none`, or in an engine without scroll anchoring, the list ends at the bottom with the highlighted first match out of view. That is the opposite of what the commit promises.
+- **Test gap:** the suite runs only Chromium (`libs/brain/vite.config.mts:45`), so the cbx-505 tests cannot see it.
+- **Status:** the early scroll is older than this commit, and the 420/400 figures are derived, not observed. To confirm, add `overflow-anchor: none` to the second cbx-505 case.
+- **Explicit form:** scroll the new highlight after the list has rendered, through a command and a true "rendered" event.
+
+**4. should fix – migration row `typing-resets-scroll` (`migrating-to-2.data.ts:1394`, `combobox-1x.json:684`)**
+
+- **What:** "The list keeps its scroll position while the user types" is not true for all of 1.x. With `[autoHighlight]="true"`, each search change calls `setFirstItemActive()` (`libs/brain/combobox/src/lib/brn-combobox.ts:174-188`; the multiple variant has the same guard at line 182). `setActiveStyles()` then calls `scrollIntoView({ block: 'nearest' })` (`brn-combobox-item.ts:71-78`).
+- **Effect:** an app using `autoHighlight` reads a wrong "from". The statement does hold for the default, `false`.
+- **Fix:** add "unless `autoHighlight` is on" to `from`. The note could also say that autofill does not reset. Otherwise the row stands alone.
+
+**5. note – `brn-combobox-scroll-reset.spec.ts`, cbx-508**
+
+- The test never checks that typing took effect. If the input lost focus, no edit would happen and it would still pass. Upstream has the same weakness. Assert the filtered option count or the input value.
+
+**6. note – "only the nearest scroller" is untested**
+
+- The migration note claims it, but no test has two real scrollers inside the popup. cbx-507 is rightly left open for `inline`, but a scrollable list inside a scrollable viewport can be tested now. A version that resets every scroller up to the popup would pass all the current tests.
+
+**7. note – `combobox-traces.md`, cbx-505**
+
+- The note honestly says the reset alone does not break the test, so this trace gives no evidence for this feature. "Covered" is also too strong while finding 3 is open.
+
+## Checklist
+
+1. Stored state outside the model: `brn-combobox-scroller.ts:1` (finding 1). Reading layout on demand in the scroller lookup is not stored state.
+2. Re-derived modes: none found. `typed` comes from the event.
+3. Untrue events: none found. There is no new event, and `reset-scroll` is a command from `input-edited` and `composition-ended`.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state kind or event, and the runner and fixture switches both handle the command.
+6. Coordination outside a model: none found. Each combobox uses its own list and popup.
+7. Ratchet: no baseline was raised by hand and no allowlist grew, but finding 1 should add an uncounted violation. The parity count goes from 603 to 610, which matches the seven traces closed.
+
+## Checked and fine
+
+- **Transition table:** a scripted comparison of every changed table file found only `, reset scroll` added. No state, result or other command changed.
+- **When it resets:** typed edits, deletions and composition commits reset. Autofill, app-set text, read-only and mid-composition input do not. This matches upstream.
+- **Controlled text the app refuses:** the list still resets. Upstream does too, unless the change is cancelled, and our output has no cancel.
+- **Two lists:** the last registered list is the one reset.
+
+## Not checked
+
+- Whether the tests pass, or whether the mutations named in the trace notes really fail them.
+- Nested popups, chips, an input inside the popup, and controlled `open`, beyond reading the model and table. The new spec has no browser test for the first three; `[open]="true"` appears only in the cbx-508 test.
+- Real IME or autofill behaviour, and any engine other than Chromium.
+- A list used without `brnComboboxPopup`. Upstream then stops at `role="dialog"`; ours resets nothing.

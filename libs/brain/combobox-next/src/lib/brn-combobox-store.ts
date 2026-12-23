@@ -96,12 +96,11 @@ export class BrnComboboxStore implements BrnFormControlGovernor<unknown> {
 		keepMounted: (keep) => {
 			this.popover.behaviorKeepChanged(keep);
 		},
-		awaitListRender: () => {
-			afterNextRender(() => this.send({ type: 'list-changes-rendered' }), { injector: this._injector });
+		afterRender: (done) => {
+			afterNextRender(done, { injector: this._injector });
 		},
-		renameTriggers: () => {
-			this._options.renameTriggers();
-		},
+		isHighlighted: (key) => untracked(this.highlighted) === key,
+		renameTriggers: this._options.renameTriggers,
 		send: (event) => {
 			this.send(event);
 		},

@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnComboboxImports } from '../index';
 import { find, get, settle, until, visibleOptions } from './brn-combobox-testing.test';
@@ -49,7 +49,7 @@ class ScrollHost {
 		>
 			<input brnComboboxInput data-testid="input" />
 			<div brnComboboxPopup *brnComboboxPortal data-testid="popup">
-				<div brnComboboxList data-testid="list" style="max-height: 100px; overflow-y: auto">
+				<div brnComboboxList data-testid="list" style="max-height: 100px; overflow-y: auto; overflow-anchor: none">
 					@for (item of shown(); track item) {
 						<div brnComboboxItem [value]="item" style="height: 20px">{{ item }}</div>
 					}
@@ -90,6 +90,35 @@ class ControlledHost {
 class DialogHost {
 	public readonly items = MANY;
 }
+
+@Component({
+	selector: 'brn-shadowed-list',
+	imports: [BrnComboboxImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	encapsulation: ViewEncapsulation.ShadowDom,
+	template: `
+		<div brnComboboxList data-testid="list" style="max-height: 100px; overflow-y: auto">
+			@for (item of items; track item) {
+				<div brnComboboxItem [value]="item" style="height: 20px">{{ item }}</div>
+			}
+		</div>
+	`,
+})
+class ShadowedList {
+	public readonly items = MANY;
+}
+
+@Component({
+	imports: [BrnComboboxImports, ShadowedList],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnCombobox>
+			<input brnComboboxInput data-testid="input" />
+			<div brnComboboxPopup *brnComboboxPortal data-testid="popup"><brn-shadowed-list data-testid="shadowed" /></div>
+		</div>
+	`,
+})
+class ShadowHost {}
 
 describe('ComboboxRoot.test.tsx › scroll reset on input value change', () => {
 	let fixture: ComponentFixture<unknown>;
@@ -168,13 +197,14 @@ describe('ComboboxRoot.test.tsx › scroll reset on input value change', () => {
 	});
 
 	it.each([
-		{ items: MANY, text: 'item-1' },
-		{ items: MIXED, text: 'b' },
-	])('keeps the auto-highlighted first item in view after typing $text [cbx-505]', async ({ items, text }) => {
+		{ items: MANY, text: 'item-1', style: SCROLLS },
+		{ items: MIXED, text: 'b', style: SCROLLS },
+		{ items: MIXED, text: 'b', style: `${SCROLLS}; overflow-anchor: none` },
+	])('keeps the auto-highlighted first item in view after typing $text [cbx-505]', async ({ items, text, style }) => {
 		await open(ScrollHost, (host) => {
 			host.items.set(items);
 			host.autoHighlight.set(true);
-			host.list.set(SCROLLS);
+			host.list.set(style);
 		});
 		await scrollThenType('list', text);
 		expect(visibleOptions()[0]?.hasAttribute('data-highlighted')).toBe(true);
@@ -199,6 +229,42 @@ describe('ComboboxRoot.test.tsx › scroll reset on input value change', () => {
 		expect(get('list').scrollTop).toBe(0);
 	});
 
+	it('resets only the nearest of two scrollable elements in the popup', async () => {
+		await open(ScrollHost, (host) => {
+			host.viewport.set('height: 60px; overflow-y: auto; overflow-anchor: none');
+			host.list.set(SCROLLS);
+		});
+		get('viewport').scrollTop = 20;
+		await scrollThenType('list', 'item-1');
+		expect(get('list').scrollTop).toBe(0);
+		expect(get('viewport').scrollTop).toBe(20);
+	});
+
+	it('resets a list inside a component with a shadow root in the popup', async () => {
+		await open(ShadowHost);
+		const list = get('shadowed').shadowRoot?.querySelector<HTMLElement>('[data-testid="list"]') ?? null;
+		if (list === null) throw new Error('no list in the shadow root');
+		list.scrollTop = 40;
+		expect(list.scrollTop).toBe(40);
+		await userEvent.keyboard('item-1');
+		await settle(fixture);
+		expect(list.scrollTop).toBe(0);
+	});
+
+	it('scrolls to the item that is highlighted once the list has rendered, not to one before it', async () => {
+		await open(ScrollHost, (host) => {
+			host.list.set(SCROLLS);
+		});
+		const scrolled = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
+		for (let press = 0; press < 3; press += 1) {
+			get('input').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+		}
+		await settle(fixture);
+		const contexts = [...scrolled.mock.contexts];
+		scrolled.mockRestore();
+		expect(contexts).toEqual([visibleOptions()[2]]);
+	});
+
 	it('does not reset a surrounding dialog [cbx-508]', async () => {
 		await open(DialogHost);
 		const dialog = get('dialog');
@@ -207,6 +273,7 @@ describe('ComboboxRoot.test.tsx › scroll reset on input value change', () => {
 		expect(scrolled).toBeGreaterThan(0);
 		await userEvent.keyboard('item-1');
 		await settle(fixture);
+		expect(visibleOptions()).toHaveLength(11);
 		expect(dialog.scrollTop).toBe(scrolled);
 	});
 });

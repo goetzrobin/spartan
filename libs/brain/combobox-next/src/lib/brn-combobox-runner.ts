@@ -32,7 +32,8 @@ export interface BrnComboboxRunTarget {
 	chip(index: number): HTMLElement | null;
 	renameTriggers(): void;
 	keepMounted(keep: boolean): void;
-	awaitListRender(): void;
+	afterRender(done: () => void): void;
+	isHighlighted(key: Item): boolean;
 	send(event: BrnComboboxProgramEvent): void;
 }
 
@@ -65,7 +66,10 @@ export function brnRunComboboxCommand(command: BrnComboboxProgramCommand, target
 			return;
 		}
 		case 'scroll-into-view': {
-			command.key.element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+			const { key } = command;
+			target.afterRender(() => {
+				if (target.isHighlighted(key)) key.element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+			});
 			return;
 		}
 		case 'reset-scroll': {
@@ -100,7 +104,9 @@ export function brnRunComboboxCommand(command: BrnComboboxProgramCommand, target
 			return;
 		}
 		case 'await-list-render': {
-			target.awaitListRender();
+			target.afterRender(() => {
+				target.send({ type: 'list-changes-rendered' });
+			});
 			return;
 		}
 		case 'forward-focus': {

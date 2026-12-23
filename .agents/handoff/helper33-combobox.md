@@ -47,8 +47,9 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
 - The three open cases under cbx-297 stay recorded differences, behind the open traces. There is no model event for a
   removed input: Base UI keeps the last `inputInsidePopup` too (ComboboxInput.tsx, `setInputElement`).
 - Scroll reset: a typed edit sends the command `reset-scroll`, the runner scrolls the nearest scroller between the list and the
-  popup (`brn-combobox-scroller.ts`) to the top. Closes cbx-501 to 506 and 508; cbx-507 needs `inline`. The store is at 300 lines:
-  split it before the next line.
+  popup (`brn-combobox-scroller.ts`) to the top. Closes cbx-501 to 506 and 508; cbx-507 needs `inline`. The highlighted item is
+  scrolled into view after the render, and only if it is still the highlighted one: before it, its place was the one of the
+  unfiltered list. The store is at 299 lines: split it before the next change.
 - `brn-combobox-parts-conformance.spec.ts` closes cbx-268 and cbx-658. Waiting for an engine option that exempts an element from
   the outside press only: cbx-8, 9, 14, 15, 16, 28 (red test for cbx-9: `helper33-combobox-tests/brn-combobox-chip-press.spec.ts`).
   cbx-654 to 656 need a public filter helper (`useFilter`), which needs a design first.

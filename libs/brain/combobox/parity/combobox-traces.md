@@ -1381,7 +1381,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 4. `cbx-504` **skips clipping ancestors when finding the scroll container** (browser; covered)
    `brn-combobox-scroll-reset.spec.ts`. Fails when the first element that is not `overflow-y: visible` is reset, also a clipping one.
 5. `cbx-505` **keeps the auto-highlighted first item in view after the query changes** (browser; covered)
-   `brn-combobox-scroll-reset.spec.ts`. Fails when typing highlights the last match; the reset alone does not break it.
+   `brn-combobox-scroll-reset.spec.ts`. Fails when the highlighted match is scrolled into view before the filtered list has rendered (the case with `overflow-anchor: none`).
 6. `cbx-506` **resets the scroll container when filtering reorders retained items** (browser; covered)
    `brn-combobox-scroll-reset.spec.ts`. Fails when typing does not reset the scroll. There is no `filteredItems` input: the app reorders the items itself, with `[filter]="null"`.
 7. `cbx-507` **resets only the nearest scrollable wrapper when composed in a scrollable dialog** (browser; gap)
