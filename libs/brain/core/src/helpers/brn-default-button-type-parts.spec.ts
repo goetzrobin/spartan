@@ -46,6 +46,8 @@ interface Place {
 	/** The template around the part. A button in it with the test id `start` is pressed first. */
 	around: (part: string) => string;
 	attributes?: string;
+	/** The submits of a click with the type `submit`: 1, or 0 for a part that prevents the default of the click. */
+	submits?: 0;
 }
 
 /** Where each part without a static type stands in a form. */
@@ -75,6 +77,7 @@ const PLACES = new Map<string, Place>(
 		BrnComboboxChipRemove: {
 			around: (part) =>
 				`<form><div brnCombobox multiple [defaultValue]="['a']"><div brnComboboxChips><div brnComboboxChip>a ${part}</div></div></div></form>`,
+			submits: 0,
 		},
 		BrnComboboxClear: { around: root('Combobox') },
 		BrnComboboxItem: { around: listItem('Combobox'), attributes: 'value="a"' },
@@ -237,7 +240,7 @@ describe('a part of 2.0 on a button in a form', () => {
 	it.each([...PLACES.keys()])('%s submits it with the type submit', async (name) => {
 		(await show(name, 'button', 'type="submit"')).click();
 
-		expect(submitted).toHaveBeenCalledTimes(1);
+		expect(submitted).toHaveBeenCalledTimes(PLACES.get(name)?.submits ?? 1);
 	});
 
 	it.each([...PLACES.keys()])('%s keeps the type of a directive of the user', async (name) => {

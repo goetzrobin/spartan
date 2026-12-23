@@ -1,12 +1,12 @@
 # The parts with a static type use the shared function
 
-Branch `claude/helper38-static-type`, on `claude/helper38-type-binding` `3871b6d8d`.
+Branch `claude/helper38-static-type`, on `claude/helper38-type-binding` `ec74168f4`, which holds main `482e2bdd0`.
 
 ## What changes for an app
 
-17 parts wrote `type: 'button'` as a static host attribute. They call `brnDefaultButtonType()` in the constructor now, as the other button parts do.
+21 parts wrote `type: 'button'` as a static host attribute. They call `brnDefaultButtonType()` in the constructor now, as the other button parts do.
 
-In a template nothing changes: `type`, `[type]` and `[attr.type]` of the app won before, and they win now. This was checked for all 17 before the change. Three narrower cases change:
+In a template nothing changes: `type`, `[type]` and `[attr.type]` of the app won before, and they win now. This was checked before the change for the first 17. Three narrower cases change:
 
 | Case                                                                                                   | Static host type              | Function |
 | ------------------------------------------------------------------------------------------------------ | ----------------------------- | -------- |
@@ -19,44 +19,41 @@ So the gain is small: the result no longer depends on the order of the imports, 
 
 ## The parts
 
-Checkbox button, radio button, switch button, select trigger, date picker trigger, calendar (day, month cell, year cell, view trigger, previous month, next month), message scroller button, questionnaire (next, previous, skip), toast (action, close).
+Checkbox button, radio button, switch button, select trigger, date picker trigger, calendar (day, month cell, year cell, view trigger, previous month, next month), message scroller button, questionnaire (next, previous, skip), toast (action, close), combobox (trigger, clear, chip remove), tabs paginator.
 
 The last two rows were measured on a test directive, not on each part.
 
 ## Not changed
 
-| Part                                                              | Why                                                                                                                                |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `BrnAutocompleteClear`, `BrnAutocompleteTrigger`                  | after `claude/helper31-autocomplete-anchor` is merged, as agreed with helper31, with a test of the server HTML of the clear button |
-| `BrnDatePickerClear`                                              | helper34 adds the call in their next unit                                                                                          |
-| `BrnComboboxTrigger`, `BrnComboboxClear`, `BrnComboboxChipRemove` | helper33 and helper36 agreed; not converted yet, see the next steps                                                                |
-| `BrnTabsPaginator`                                                | as above                                                                                                                           |
+| Part                                             | Why                                                                                                                                |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `BrnAutocompleteClear`, `BrnAutocompleteTrigger` | after `claude/helper31-autocomplete-anchor` is merged, as agreed with helper31, with a test of the server HTML of the clear button |
+| `BrnDatePickerClear`                             | helper34 adds the call in their next unit                                                                                          |
 
 They keep the static type. The spec over all parts still accepts a static type for them; that exception goes when the last one moves.
 
 ## Tests
 
-- `brn-default-button-type-parts.spec.ts`: a place in a form for each of the 17, and a new case for every part, "keeps the type of a directive of the user". Red first: exactly the 17 failed, the parts that already used the function passed.
+- `brn-default-button-type-parts.spec.ts`: a place in a form for each of the 21, and a new case for every part, "keeps the type of a directive of the user". Red first for the first 17: exactly those failed, and the parts that already used the function passed. The combobox parts and the tabs paginator were moved later, without a red run of their own.
+- `BrnComboboxChipRemove` with `type="submit"` does not submit, before and after: its model prevents the default of the click. Base UI does not on a click (`combobox/chip-remove/ComboboxChipRemove.mjs`). The spec says so with `submits: 0`; the behaviour is not changed here.
 - `brn-select-trigger-type.spec.ts`, asked for by helper32: a select trigger with `type="submit"` keeps it, opens on a click and submits the form.
 
 ---
 
 ## To continue from here
 
-- **Last gated sha:** none. The tip is work in progress. The last gated state below it is `3871b6d8d` of type-binding.
+- **Last gated sha:** none yet for this branch. The last gated state below it is `3871b6d8d` of type-binding, without the merge of main `482e2bdd0`.
 - **Waits on:** `claude/helper38-type-binding`, then `claude/helper31-autocomplete-anchor` for the two autocomplete parts.
 - **Review:** not reviewed yet.
 - **Checks not run:** lint and the type check outside the push hook, ratchet after the change (before it: every count at its baseline), calendar, date picker, form control and field suites, helm, cli, docs snapshot, parity, builds, e2e.
 
-Run on the 17 parts, passed: `brn-default-button-type` 200 (before the four places named below were added), select 6684, checkbox 702, radio group 762, switch 199, message scroller 476, toast 943. Questionnaire: 505 passed and 3 stored server pages differed only in the order of the attributes. They were regenerated, and that spec passes.
-
-**Known red:** the parts spec has places for `BrnComboboxTrigger`, `BrnComboboxClear`, `BrnComboboxChipRemove` and `BrnTabsPaginator` already, but these four still have the static type. That spec was not run since. "keeps the type of a directive of the user" should fail for them until step 1 is done. The place of the chip remove button and of the paginator may need a change, because a part that prevents the default or is disabled does not submit.
+Run on the 17 parts, passed: `brn-default-button-type` 216 with all 21, select 6684, checkbox 702, radio group 762, switch 199, message scroller 476, toast 943. Questionnaire: 505 passed and 3 stored server pages differed only in the order of the attributes. They were regenerated, and that spec passes.
 
 ### Next three steps
 
-1. Move the last four parts. helper33 and helper36 agreed. In `brn-combobox-trigger.ts` and `brn-tabs-paginated-parts.ts` the call goes into the constructor that is there. helper33 will add another constructor call to `BrnComboboxClear`: keep both.
-2. Run the parts spec, the suites of the changed libraries and the ratchet, then have a fresh agent do the explicit-state review.
-3. Merge main, run the gate, tick the review in the body below and open the pull request after type-binding.
+1. A fresh agent does the explicit-state review; fix what it finds and add its text here.
+2. Run the suites of calendar, date picker, combobox and tabs, then the gate, and tick the review in the body below.
+3. Open the pull request after type-binding. Then the two autocomplete parts, when the anchor branch is merged.
 
 ### Open with the owner
 
@@ -198,5 +195,5 @@ These parts use `brnDefaultButtonType()` as the other button parts do. The type 
 
 Explicit-state review: TO DO before opening.
 
-Not in here: the two autocomplete parts, which wait for the anchor branch of autocomplete, and `BrnDatePickerClear`, which gets the call in a unit of the date picker. Combobox and tabs are ticked for the last step, which is not done yet.
+Not in here: the two autocomplete parts, which wait for the anchor branch of autocomplete, and `BrnDatePickerClear`, which gets the call in a unit of the date picker.
 ```
