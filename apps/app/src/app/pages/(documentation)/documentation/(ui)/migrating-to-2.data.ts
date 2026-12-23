@@ -396,7 +396,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'hlm-autocomplete-input with placeholder, showSearch, showClear and inputId',
 				to: 'an hlmAutocompleteInputGroup around input[hlmAutocompleteInput] and an hlm-input-group-addon with button[hlmAutocompleteClear]',
 				by: 'agent',
-				note: 'The parts are native elements in 2.0.',
+				note: 'The parts are native elements in 2.0. In 1.x Tab stopped at the clear button; in 2.0 it does not, as in Base UI. Escape in the input clears the text while the popup is closed.',
 				step: 'Write the input as a native input with hlmAutocompleteInput and put placeholder and id on it. Where the app showed the search icon, add it in an <hlm-input-group-addon>. It was on without showSearch, too. Where it showed the clear button, add <hlm-input-group-addon align="inline-end"><button hlmAutocompleteClear aria-label="Clear"><ng-icon name="lucideX" /></button></hlm-input-group-addon>. The addon comes from HlmInputGroupImports and has the padding; hlmAutocompleteClear looks like the button of 1.x by itself. Do not add hlmInputGroupButton or hlmBtn to it: they take its tabindex away, so Tab would stop at it. The icons need NgIcon in imports and provideIcons({ lucideSearch, lucideX }), which the 1.x component had inside.',
 			},
 			{
