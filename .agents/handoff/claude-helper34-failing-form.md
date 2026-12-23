@@ -6,24 +6,26 @@ Details, design notes and older open items are in `helper34-calendar.md`. Review
 
 They stand on each other in this order; each one contains those above it. Pull requests go in the same order.
 
-| branch                          | what                                    | last full gate                                    |
-| ------------------------------- | --------------------------------------- | ------------------------------------------------- |
-| `claude/helper34-picker-months` | months and hidden days on the picker    | `065c8fcbe`, its head, main `482e2bdd0` merged in |
-| `claude/helper34-failing-form`  | change-settled                          | `f577d3b04`; the head `988ca3117` is not gated    |
-| `claude/helper34-clear-button`  | disabled buttons, clear is no tab stop  | not gated                                         |
-| `claude/helper34-day-labels`    | "Today" and "selected" in the day names | not gated                                         |
+| branch                          | what                                    | last full gate                                        |
+| ------------------------------- | --------------------------------------- | ----------------------------------------------------- |
+| `claude/helper34-picker-months` | months and hidden days on the picker    | `065c8fcbe`, its head: green                          |
+| `claude/helper34-failing-form`  | change-settled                          | `988ca3117`, its head: green, main `482e2bdd0` merged |
+| `claude/helper34-clear-button`  | disabled buttons, clear is no tab stop  | not gated                                             |
+| `claude/helper34-day-labels`    | "Today" and "selected" in the day names | not gated                                             |
+| `claude/helper34-month-motion`  | `animate`: the months slide             | not gated                                             |
 
+In the gate of `988ca3117` the lint step was killed for lack of memory, with no lint error. Run again alone, it passed.
 Merged: range (256), limits (262), multiple (246), the calendar (238). `claude/helper34-caret-test` is one old test commit.
 
 ## Checks not run
 
-- change-settled: after `f577d3b04` came two merges of main, three tests with "limit" in the title and the handoff. Those tests and
-  the type check passed; the full gate, the build and the browser tests did not run on `988ca3117`.
-- clear button (`163fb00af`): ran the helm date picker specs (56) and, before the review's fixes, the brain date picker specs
-  (896), ESLint, prettier and both type checks. The full gate and the browser tests did not run. Review 40 read the version
-  before the fixes.
-- day labels: ran the helm calendar and date picker specs (578), ESLint, prettier, the type check and the parity check. No
-  review yet, no full gate, and `calendar-next.spec.ts` of the browser tests was changed but not run.
+- clear button (`4ae0d7df1`): ran the helm date picker specs (58), ESLint, prettier, the type checks. After the fixes of the
+  reviews: not the brain date picker specs, no full gate, no browser tests.
+- day labels (`db3739bb6`): ran the helm calendar and date picker specs before the last fix, and the two specs it touches after
+  it. No full gate. `calendar-next.spec.ts` of the browser tests was changed and not run.
+- month motion: ran the helm calendar specs (542), the server specs and the table of the slide (22), ESLint, prettier, the type
+  checks and the parity check. No full gate. The three new browser tests and the new story did not run yet, so the entry
+  `calendar-next--animate: 0` in the accessibility baseline is not proven.
 
 ## Reviews
 
@@ -36,6 +38,8 @@ Merged: range (256), limits (262), multiple (246), the calendar (238). `claude/h
 | 38     | `2c5a00cf0` | changes needed: the calendar told a place it did not store, wrong when the day opened again. Fixed                               |
 | 39     | `01141920f` | explicit-state pass, would merge. Its first finding is the accepted limit "worse than main"                                      |
 | 40     | `442cc232f` | clear button: explicit-state pass, changes needed: `data-disabled` was lost as well. Findings 1, 2, 3 and 5 fixed in `163fb00af` |
+| 41     | `b0572136b` | clear button and day labels: explicit-state pass, changes needed: the middle of a range was not called selected. Fixed           |
+| 42     | `3eb08d3f6` | sliding months: changes needed. Findings 1 to 6 and 8 to 11 fixed, 7 is in the README. No review has read the fixes              |
 
 ## Open decisions
 
@@ -50,8 +54,9 @@ Merged: range (256), limits (262), multiple (246), the calendar (238). `claude/h
 
 ## Next three steps
 
-1. Gate `claude/helper34-failing-form`, then the clear button, then the day labels, and get the day labels reviewed.
-2. The month animation (`rdp-232` to `rdp-286`, 55 of the 85 open react-day-picker traces).
+1. Run the full gate on `claude/helper34-month-motion`, which contains all the others, and a short review of its last fixes.
+2. The other open react-day-picker traces (30): the month select names (`rdp-71`, `72`), a focused day that closes (`rdp-655`),
+   label functions (`rdp-134`, `135`, `204`), the Persian day picker (`rdp-906` to `913`). Several wait for the owner.
 3. The root `[id]` that changes while the popup is open (`helper34-tests/brn-date-picker-root-id.spec.ts.txt`), when
    `ownerRenamed()` is on main. After that the queue in `helper34-calendar.md`.
 
@@ -129,6 +134,16 @@ Title: `feat(calendar): name today and the selected days as react-day-picker doe
 **What is the new behavior?** The button of today is called "Today, Monday, November 21, 2022" and a selected day ends with ", selected".
 `todayLabel` and `selectedLabel` change the words; an empty one is left out. Closes `rdp-194` and `rdp-195` (942 to 944). An app in
 another language sets both, like the other labels, or gets the English words.
+
+## Pull request text: month motion
+
+Title: `feat(calendar): slide the months when animate is set`. Tick: Feature, calendar, all four items. Breaking change: No, off by
+default.
+
+**What is the new behavior?** `animate` on `hlm-calendar` slides the old month out and the new one in, as `animate` of react-day-picker.
+The old month is an inert copy that goes when the animation of its caption ends. Closes `rdp-228` to `rdp-286` (944 to 1,003 traces).
+Different from upstream, on purpose: without a running animation (reduced motion) the copy goes at once, where upstream
+waits for an event that never comes; and an untouched calendar that follows a late value does not slide.
 
 ## Known limits of change-settled
 
