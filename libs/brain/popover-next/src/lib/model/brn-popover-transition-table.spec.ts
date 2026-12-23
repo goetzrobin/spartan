@@ -62,7 +62,7 @@ type Variant =
 	| 'program-open/follow'
 	| 'trigger-id-input/unmounted'
 	| 'trigger-id-input/none'
-	| 'outside-press/pressing'
+	| 'outside-press/focus-to-come'
 	| 'outside-press/control'
 	| 'outside-press/added'
 	| 'outside-press/added/ignored'
@@ -387,11 +387,11 @@ const columns: { readonly [Key in Column]: Sent } = {
 	'press-released-outside': { event: { type: 'press-released-outside' }, context: {} },
 	'press-released-inside': { event: { type: 'press-released-inside' }, context: {} },
 	'outside-press': {
-		event: { type: 'outside-press', pressed: { kind: 'none' }, target: 'page', moment: 'released' },
+		event: { type: 'outside-press', pressed: { kind: 'none' }, target: 'page', moment: 'focus-settled' },
 		context: {},
 	},
-	'outside-press/pressing': {
-		event: { type: 'outside-press', pressed: { kind: 'none' }, target: 'page', moment: 'pressing' },
+	'outside-press/focus-to-come': {
+		event: { type: 'outside-press', pressed: { kind: 'none' }, target: 'page', moment: 'focus-to-come' },
 		context: {},
 	},
 	'outside-press/control': {
@@ -399,16 +399,16 @@ const columns: { readonly [Key in Column]: Sent } = {
 			type: 'outside-press',
 			pressed: { kind: 'control', element: document.createElement('button') },
 			target: 'page',
-			moment: 'released',
+			moment: 'focus-settled',
 		},
 		context: {},
 	},
 	'outside-press/added': {
-		event: { type: 'outside-press', pressed: { kind: 'none' }, target: 'added', moment: 'released' },
+		event: { type: 'outside-press', pressed: { kind: 'none' }, target: 'added', moment: 'focus-settled' },
 		context: {},
 	},
 	'outside-press/added/ignored': {
-		event: { type: 'outside-press', pressed: { kind: 'none' }, target: 'added', moment: 'released' },
+		event: { type: 'outside-press', pressed: { kind: 'none' }, target: 'added', moment: 'focus-settled' },
 		context: { ignoresAdded: true },
 	},
 	'escape-key': { event: { type: 'escape-key' }, context: {} },
@@ -661,7 +661,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': ['closed'],
 		'press-released-inside': ['closed'],
 		'outside-press': ['closed'],
-		'outside-press/pressing': ['closed'],
+		'outside-press/focus-to-come': ['closed'],
 		'outside-press/control': ['closed'],
 		'outside-press/added': ['closed'],
 		'outside-press/added/ignored': ['closed'],
@@ -907,7 +907,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -1390,7 +1390,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': ['open/hovering/held'],
 		'press-released-inside': ['open/hovering/held'],
 		'outside-press': ['open/hovering/held'],
-		'outside-press/pressing': ['open/hovering/held'],
+		'outside-press/focus-to-come': ['open/hovering/held'],
 		'outside-press/control': ['open/hovering/held'],
 		'outside-press/added': ['open/hovering/held'],
 		'outside-press/added/ignored': ['open/hovering/held'],
@@ -1647,7 +1647,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -2180,7 +2180,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -2813,7 +2813,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -3470,7 +3470,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': ['open/hovering/crossing/held/trough'],
 		'press-released-inside': ['open/hovering/crossing/held/trough'],
 		'outside-press': ['open/hovering/crossing/held/trough'],
-		'outside-press/pressing': ['open/hovering/crossing/held/trough'],
+		'outside-press/focus-to-come': ['open/hovering/crossing/held/trough'],
 		'outside-press/control': ['open/hovering/crossing/held/trough'],
 		'outside-press/added': ['open/hovering/crossing/held/trough'],
 		'outside-press/added/ignored': ['open/hovering/crossing/held/trough'],
@@ -3739,7 +3739,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': ['open/hovering/crossing/held/triangle'],
 		'press-released-inside': ['open/hovering/crossing/held/triangle'],
 		'outside-press': ['open/hovering/crossing/held/triangle'],
-		'outside-press/pressing': ['open/hovering/crossing/held/triangle'],
+		'outside-press/focus-to-come': ['open/hovering/crossing/held/triangle'],
 		'outside-press/control': ['open/hovering/crossing/held/triangle'],
 		'outside-press/added': ['open/hovering/crossing/held/triangle'],
 		'outside-press/added/ignored': ['open/hovering/crossing/held/triangle'],
@@ -4107,7 +4107,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -4746,7 +4746,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -5447,7 +5447,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -6009,7 +6009,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': ['open/hovering/nested/held'],
 		'press-released-inside': ['open/hovering/nested/held'],
 		'outside-press': ['open/hovering/nested/held'],
-		'outside-press/pressing': ['open/hovering/nested/held'],
+		'outside-press/focus-to-come': ['open/hovering/nested/held'],
 		'outside-press/control': ['open/hovering/nested/held'],
 		'outside-press/added': ['open/hovering/nested/held'],
 		'outside-press/added/ignored': ['open/hovering/nested/held'],
@@ -6318,7 +6318,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -6923,7 +6923,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -7394,7 +7394,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': ['open/hovering/interacted/held'],
 		'press-released-inside': ['open/hovering/interacted/held'],
 		'outside-press': ['open/hovering/interacted/held'],
-		'outside-press/pressing': ['open/hovering/interacted/held'],
+		'outside-press/focus-to-come': ['open/hovering/interacted/held'],
 		'outside-press/control': ['open/hovering/interacted/held'],
 		'outside-press/added': ['open/hovering/interacted/held'],
 		'outside-press/added/ignored': ['open/hovering/interacted/held'],
@@ -7639,7 +7639,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -8169,7 +8169,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-nested-return',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -8761,7 +8761,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -9356,7 +9356,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -9877,7 +9877,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-nested-return',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -10469,7 +10469,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -11004,7 +11004,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -11530,7 +11530,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -12053,7 +12053,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -12575,7 +12575,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -13067,7 +13067,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-nested-return',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -13675,7 +13675,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -14286,7 +14286,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'cancel-timer',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -14789,7 +14789,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -15233,7 +15233,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -15724,7 +15724,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -16236,7 +16236,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -16772,7 +16772,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -17331,7 +17331,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -17911,7 +17911,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -18363,7 +18363,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -18858,7 +18858,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -19379,7 +19379,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -19924,7 +19924,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -20493,7 +20493,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -21070,7 +21070,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -21522,7 +21522,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -22017,7 +22017,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -22538,7 +22538,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -23083,7 +23083,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -23652,7 +23652,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -24222,7 +24222,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -24666,7 +24666,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -25163,7 +25163,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -25681,7 +25681,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -26237,7 +26237,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -26820,7 +26820,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -27421,7 +27421,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -27936,7 +27936,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -28484,7 +28484,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -29059,7 +29059,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -29660,7 +29660,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -30286,7 +30286,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -30925,7 +30925,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -31449,7 +31449,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -31997,7 +31997,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -32578,7 +32578,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -33185,7 +33185,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -33822,7 +33822,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -34458,7 +34458,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -34982,7 +34982,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -35530,7 +35530,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -36111,7 +36111,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -36718,7 +36718,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -37355,7 +37355,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -37983,7 +37983,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -38495,7 +38495,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -39055,7 +39055,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -39638,7 +39638,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -40247,7 +40247,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -40886,7 +40886,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 			'stop-hover-exit-tracking',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -41501,7 +41501,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': ['closing/hover-ended'],
 		'press-released-inside': ['closing/hover-ended'],
 		'outside-press': ['closing/hover-ended'],
-		'outside-press/pressing': ['closing/hover-ended'],
+		'outside-press/focus-to-come': ['closing/hover-ended'],
 		'outside-press/control': ['closing/hover-ended'],
 		'outside-press/added': ['closing/hover-ended'],
 		'outside-press/added/ignored': ['closing/hover-ended'],
@@ -41691,7 +41691,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': ['closing/dismissed'],
 		'press-released-inside': ['closing/dismissed'],
 		'outside-press': ['closing/dismissed'],
-		'outside-press/pressing': ['closing/dismissed'],
+		'outside-press/focus-to-come': ['closing/dismissed'],
 		'outside-press/control': ['closing/dismissed'],
 		'outside-press/added': ['closing/dismissed'],
 		'outside-press/added/ignored': ['closing/dismissed'],
@@ -41869,7 +41869,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': ['destroyed'],
 		'press-released-inside': ['destroyed'],
 		'outside-press': ['destroyed'],
-		'outside-press/pressing': ['destroyed'],
+		'outside-press/focus-to-come': ['destroyed'],
 		'outside-press/control': ['destroyed'],
 		'outside-press/added': ['destroyed'],
 		'outside-press/added/ignored': ['destroyed'],
@@ -42003,7 +42003,7 @@ const table: { readonly [Key in Row]: { readonly [Key in Column]: Outcome } } = 
 		'press-released-outside': ['suspended'],
 		'press-released-inside': ['suspended'],
 		'outside-press': ['suspended'],
-		'outside-press/pressing': ['suspended'],
+		'outside-press/focus-to-come': ['suspended'],
 		'outside-press/control': ['suspended'],
 		'outside-press/added': ['suspended'],
 		'outside-press/added/ignored': ['suspended'],
@@ -44315,7 +44315,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -44729,7 +44729,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -45122,7 +45122,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -45519,7 +45519,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 			'focus',
 			'owner-changed/closing',
 		],
-		'outside-press/pressing': [
+		'outside-press/focus-to-come': [
 			'closing/dismissed',
 			'leave-tree',
 			'cancel-focus-frame',
@@ -45930,7 +45930,7 @@ const areaTable: { readonly [Key in AreaRow]: { readonly [Key in Column]: AreaOu
 		'press-released-outside': ['closing/dismissed'],
 		'press-released-inside': ['closing/dismissed'],
 		'outside-press': ['closing/dismissed'],
-		'outside-press/pressing': ['closing/dismissed'],
+		'outside-press/focus-to-come': ['closing/dismissed'],
 		'outside-press/control': ['closing/dismissed'],
 		'outside-press/added': ['closing/dismissed'],
 		'outside-press/added/ignored': ['closing/dismissed'],
@@ -46160,7 +46160,7 @@ const endTable: { readonly [Key in EndRow]: { readonly [Key in Column]: EndOutco
 		'press-released-outside': ['closing/dismissed then suspended'],
 		'press-released-inside': ['closing/dismissed then suspended'],
 		'outside-press': ['closing/dismissed then suspended'],
-		'outside-press/pressing': ['closing/dismissed then suspended'],
+		'outside-press/focus-to-come': ['closing/dismissed then suspended'],
 		'outside-press/control': ['closing/dismissed then suspended'],
 		'outside-press/added': ['closing/dismissed then suspended'],
 		'outside-press/added/ignored': ['closing/dismissed then suspended'],
@@ -46325,7 +46325,7 @@ const endTable: { readonly [Key in EndRow]: { readonly [Key in Column]: EndOutco
 		'press-released-outside': ['closing/hover-ended then suspended'],
 		'press-released-inside': ['closing/hover-ended then suspended'],
 		'outside-press': ['closing/hover-ended then suspended'],
-		'outside-press/pressing': ['closing/hover-ended then suspended'],
+		'outside-press/focus-to-come': ['closing/hover-ended then suspended'],
 		'outside-press/control': ['closing/hover-ended then suspended'],
 		'outside-press/added': ['closing/hover-ended then suspended'],
 		'outside-press/added/ignored': ['closing/hover-ended then suspended'],
@@ -46533,7 +46533,7 @@ const requestTable: { readonly [Key in RequestRow]: { readonly [Key in Column]: 
 		'press-released-outside': ['closed +requested'],
 		'press-released-inside': ['closed +requested'],
 		'outside-press': ['closed +requested'],
-		'outside-press/pressing': ['closed +requested'],
+		'outside-press/focus-to-come': ['closed +requested'],
 		'outside-press/control': ['closed +requested'],
 		'outside-press/added': ['closed +requested'],
 		'outside-press/added/ignored': ['closed +requested'],
@@ -46683,7 +46683,7 @@ const requestTable: { readonly [Key in RequestRow]: { readonly [Key in Column]: 
 		'press-released-outside': ['closing/dismissed +requested'],
 		'press-released-inside': ['closing/dismissed +requested'],
 		'outside-press': ['closing/dismissed +requested'],
-		'outside-press/pressing': ['closing/dismissed +requested'],
+		'outside-press/focus-to-come': ['closing/dismissed +requested'],
 		'outside-press/control': ['closing/dismissed +requested'],
 		'outside-press/added': ['closing/dismissed +requested'],
 		'outside-press/added/ignored': ['closing/dismissed +requested'],
@@ -46886,7 +46886,7 @@ const requestTable: { readonly [Key in RequestRow]: { readonly [Key in Column]: 
 		'press-released-outside': ['closed +requested'],
 		'press-released-inside': ['closed +requested'],
 		'outside-press': ['closed +requested'],
-		'outside-press/pressing': ['closed +requested'],
+		'outside-press/focus-to-come': ['closed +requested'],
 		'outside-press/control': ['closed +requested'],
 		'outside-press/added': ['closed +requested'],
 		'outside-press/added/ignored': ['closed +requested'],
@@ -47452,7 +47452,7 @@ describe('a released close request against every event of the main table', () =>
 			'item-press/bubbles',
 			'parent-item-press',
 			'outside-press',
-			'outside-press/pressing',
+			'outside-press/focus-to-come',
 			'outside-press/control',
 			'outside-press/added',
 			'escape-key',

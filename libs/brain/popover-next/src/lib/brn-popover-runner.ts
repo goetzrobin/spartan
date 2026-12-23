@@ -174,6 +174,7 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'enter-tree': {
+				this._focus.dropReturn();
 				this._enterTree();
 				return;
 			}

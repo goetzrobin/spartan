@@ -5,14 +5,15 @@ import { cdp, userEvent } from 'vitest/browser';
 import { type BrnFinalFocus, BrnPopover, BrnPopoverImports } from '../index';
 import { find, get, settle, until } from './brn-popover-dismiss-testing.test';
 import { brnChangeDetectionModes } from './brn-popover-test-modes';
+import { toBrnTriggerId } from './model/brn-popover-model';
 
-@Directive({ selector: '[returnsLostFocus]' })
+@Directive({ selector: '[brnReturnsLostFocus]' })
 class ReturnsLostFocus {
-	public readonly returnsLostFocus = input.required<boolean>();
+	public readonly brnReturnsLostFocus = input.required<boolean>();
 
 	constructor() {
 		inject(BrnPopover).behavior.add({
-			finalFocus: () => ({ kind: 'trigger', when: this.returnsLostFocus() ? 'lost' : 'always', blockedBy: [] }),
+			finalFocus: () => ({ kind: 'trigger', when: this.brnReturnsLostFocus() ? 'lost' : 'always', blockedBy: [] }),
 		});
 	}
 }
@@ -21,9 +22,17 @@ class ReturnsLostFocus {
 	imports: [BrnPopoverImports, ReturnsLostFocus],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnPopover #popover="brnPopover" outsidePress="sloppy" [returnsLostFocus]="lost()" [finalFocus]="finalFocus()">
+		<div
+			brnPopover
+			#popover="brnPopover"
+			outsidePress="sloppy"
+			[brnReturnsLostFocus]="lost()"
+			[finalFocus]="finalFocus()"
+		>
 			<button brnPopoverTrigger data-testid="trigger">Open</button>
-			<div brnPopoverPopup *brnPopoverPortal data-testid="popup"><input data-testid="field" /></div>
+			<div brnPopoverPopup *brnPopoverPortal data-testid="popup">
+				<input data-testid="field" />
+			</div>
 		</div>
 		<p data-testid="text" style="position: fixed; top: 300px; left: 20px">Plain text of the page</p>
 		<label data-testid="label" for="labelled" style="position: fixed; top: 500px; left: 20px">Label</label>
@@ -41,6 +50,15 @@ class ReturnsLostFocus {
 				</div>
 			</div>
 		</div>
+		<div data-testid="container" tabindex="-1" style="position: fixed; top: 590px; left: 20px">
+			<p data-testid="container-text">Text in a container</p>
+		</div>
+		<button data-testid="shows" style="position: fixed; top: 480px; left: 20px" (click)="shown.set(true)">Show</button>
+		@if (shown()) {
+			<div brnPopover outsidePress="sloppy" [defaultOpen]="true" (openChangeComplete)="shown.set($event)">
+				<div brnPopoverPopup *brnPopoverPortal><input data-testid="removed-field" /></div>
+			</div>
+		}
 		<button data-testid="other" style="position: fixed; top: 350px; left: 20px">Other</button>
 		<button data-testid="chosen" style="position: fixed; top: 400px; left: 20px">Chosen</button>
 		<button data-testid="again" style="position: fixed; top: 450px; left: 20px" (click)="popover.api.open()">
@@ -50,6 +68,7 @@ class ReturnsLostFocus {
 })
 class PressHost {
 	public readonly lost = signal(false);
+	public readonly shown = signal(false);
 	public readonly finalFocus = signal<BrnFinalFocus>(true);
 }
 
@@ -237,19 +256,62 @@ describe.each(brnChangeDetectionModes)('focus after a press that closes the popo
 		expect(focused()).toBe('field');
 	});
 
-	it('moves no focus when the popover is destroyed before the frame', async () => {
+	it('still goes to the custom `finalFocus` when the page around the popover is gone before the frame', async () => {
 		const outside = document.body.appendChild(document.createElement('button'));
-		const focus = vi.fn();
-		outside.addEventListener('focus', focus);
 		await open();
 		fixture.componentInstance.finalFocus.set(outside);
 		await settle(fixture);
 		const runFrames = holdFrames();
 		press();
 		fixture.destroy();
+		expect(document.activeElement).not.toBe(outside);
+		runFrames();
+		expect(document.activeElement).toBe(outside);
+		outside.remove();
+	});
+
+	it('returns to what had it before, when the owner removes the popover as soon as it has closed', async () => {
+		TestBed.configureTestingModule({ providers });
+		fixture = TestBed.createComponent(PressHost);
+		await settle(fixture);
+		get('shows').focus();
+		get('shows').click();
+		await until(fixture, () => focused() === 'removed-field');
+		await pressOn(get('text'), 'left');
+		await until(fixture, () => find('removed-field') === null);
+		await pause(300);
+		expect(fixture.componentInstance.shown()).toBe(false);
+		expect(focused()).toBe('shows');
+	});
+
+	it('goes to the custom `finalFocus` also when a label was pressed, as in Base UI', async () => {
+		await open();
+		fixture.componentInstance.finalFocus.set(get('chosen'));
+		await settle(fixture);
+		await pressOn(get('label'), 'left');
+		await closed();
+		expect(focused()).toBe('chosen');
+	});
+
+	it('stays on an element with `tabindex="-1"` whose text was pressed, as in Base UI', async () => {
+		await open();
+		await pressOn(get('container-text'), 'left');
+		await closed();
+		expect(focused()).toBe('container');
+	});
+
+	it('drops the waiting return when a hover opens the popover again, which takes no focus', async () => {
+		await open();
+		fixture.componentInstance.finalFocus.set(get('chosen'));
+		await settle(fixture);
+		const runFrames = holdFrames();
+		press();
+		const trigger = toBrnTriggerId(get('trigger').id);
+		const popover = fixture.debugElement.children[0]?.injector.get(BrnPopover);
+		popover?.send({ type: 'hover-enter', trigger, delay: 0, via: 'hover', warm: false });
+		await until(fixture, () => popover?.isOpen() === true);
 		runFrames();
 		await pause(100);
-		outside.remove();
-		expect(focus).not.toHaveBeenCalled();
+		expect(focused()).not.toBe('chosen');
 	});
 });

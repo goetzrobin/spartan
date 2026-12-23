@@ -95,7 +95,7 @@ describe('BrnPopover model, focus after close', () => {
 	it('returns focus to the trigger on a press on the page root [ngp-17]', () => {
 		const steps = run([
 			press,
-			{ type: 'outside-press', pressed: { kind: 'none' }, target: 'page', moment: 'released' },
+			{ type: 'outside-press', pressed: { kind: 'none' }, target: 'page', moment: 'focus-settled' },
 		]);
 		expect(focusOf(steps[1])).toEqual([
 			{
@@ -115,7 +115,7 @@ describe('BrnPopover model, focus after close', () => {
 		expect(
 			focusOf(
 				run(
-					[press, { type: 'outside-press', pressed: { kind: 'none' }, target: 'page', moment: 'released' }],
+					[press, { type: 'outside-press', pressed: { kind: 'none' }, target: 'page', moment: 'focus-settled' }],
 					blocked,
 				)[1],
 			),
@@ -156,7 +156,7 @@ describe('BrnPopover model, focus after close', () => {
 			[
 				press,
 				{ type: 'popup-press' },
-				{ type: 'outside-press', pressed: { kind: 'none' }, target: 'page', moment: 'released' },
+				{ type: 'outside-press', pressed: { kind: 'none' }, target: 'page', moment: 'focus-settled' },
 			],
 			trap,
 		);
@@ -170,7 +170,7 @@ describe('BrnPopover model, focus after close', () => {
 			type: 'outside-press',
 			pressed: { kind: 'none' },
 			target: 'page',
-			moment: 'pressing',
+			moment: 'focus-to-come',
 		};
 		const typesOf = (steps: BrnPopoverStep[]) =>
 			steps.at(-1)?.commands.flatMap(({ type }) => (type.startsWith('focus') ? [type] : [])) ?? [];
@@ -179,7 +179,7 @@ describe('BrnPopover model, focus after close', () => {
 
 		it('waits for the next frame, and returns the focus if it is lost then', () => {
 			expect(whens(run([press, text]))).toEqual(['next-frame-if-lost']);
-			expect(whens(run([press, { ...text, moment: 'released' }]))).toEqual(['always']);
+			expect(whens(run([press, { ...text, moment: 'focus-settled' }]))).toEqual(['always']);
 		});
 
 		it('with when lost, waits and then looks whether the focus is lost', () => {

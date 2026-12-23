@@ -23,11 +23,11 @@ export function brnOutsidePressMoment(moment: BrnOverlayPressMoment): BrnOutside
 		case 'press':
 		case 'tap':
 		case 'lift': {
-			return 'pressing';
+			return 'focus-to-come';
 		}
 		case 'click':
 		case 'drag': {
-			return 'released';
+			return 'focus-settled';
 		}
 	}
 }

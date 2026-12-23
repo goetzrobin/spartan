@@ -147,7 +147,7 @@ describe('a refused close request', () => {
 		type: 'outside-press',
 		pressed: { kind: 'none' },
 		target: 'page',
-		moment: 'released',
+		moment: 'focus-settled',
 	};
 
 	it('keeps the late hold of an earlier allowed close that the parent applies after the refusal', () => {

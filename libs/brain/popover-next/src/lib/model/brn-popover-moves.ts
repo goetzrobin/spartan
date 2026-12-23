@@ -202,7 +202,7 @@ export function brnOutsidePressFocus({ pressed, moment }: BrnOutsidePressed): Br
 			return { target: 'pressed-control', control: pressed.element };
 		}
 		case 'none': {
-			return moment === 'pressing' ? 'final-after-press' : 'final';
+			return moment === 'focus-to-come' ? 'final-after-press' : 'final';
 		}
 	}
 }

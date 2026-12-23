@@ -4,7 +4,7 @@ import type { BrnPopoverContext, BrnPopoverModality } from './brn-popover-model'
 
 export type BrnOutsideTarget = 'page' | 'added';
 
-export type BrnOutsidePressMoment = 'pressing' | 'released';
+export type BrnOutsidePressMoment = 'focus-to-come' | 'focus-settled';
 
 export interface BrnOutsidePressed {
 	pressed: BrnPressedControl;
