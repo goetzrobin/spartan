@@ -7,10 +7,22 @@ import {
 	hasHelmAttribute,
 	hasInputOtpInputDirective,
 	parseAttributes,
+	type ParsedAttribute,
 	splitInputAttributes,
 } from '../../migrate-input-otp/utils';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
 import { codeOf2 } from '../utils/code-of-1x';
+
+const INPUTS_ONLY_IN_1X = ['inputClass', 'inputStyles', 'inputAutocomplete'];
+
+/** What a brain input-otp has that is of 1.x for sure, or null. */
+function partOnlyIn1x(attributes: ParsedAttribute[], inner: string): string | null {
+	const names = attributes.map(({ name }) => name.replace(/[[\]]/g, ''));
+	const input = INPUTS_ONLY_IN_1X.find((only) => names.includes(only));
+	if (input !== undefined) return `the ${input} input`;
+	if (/<brn-input-otp-slot(?![\w-])/.test(inner)) return 'a <brn-input-otp-slot>';
+	return inner.trim() === '' ? 'no input inside' : null;
+}
 
 export const inputOtpHealthcheck: Healthcheck = {
 	name: 'Input OTP directives',
@@ -52,7 +64,18 @@ export const inputOtpHealthcheck: Healthcheck = {
 				}
 
 				// in 2.0 each slot has its input, and the attributes stay on the root
-				if (isCodeOf2(file, 'input-otp')) continue;
+				if (isCodeOf2(file, 'input-otp')) {
+					const found = partOnlyIn1x(attrs, element.inner);
+					if (found === null) continue;
+					failure(
+						`${file}: brain <brn-input-otp> usage has ${found}, which 2.0 does not have. ` +
+							'The health check cannot rewrite it, because each slot is an input of its own in 2.0. ' +
+							'Fix: put an `<input brnInputOtpInput />` for each character inside `<brn-input-otp>` by hand.',
+						HealthcheckSeverity.Error,
+						false,
+					);
+					continue;
+				}
 
 				const { inputAttrs } = splitInputAttributes(attrs);
 
