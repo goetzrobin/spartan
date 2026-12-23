@@ -1,12 +1,14 @@
 import { visitNotIgnoredFiles } from '@nx/devkit';
 import { migrateScrollAreaGenerator } from '../../migrate-scroll-area/generator';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
+import { codeOf2 } from '../utils/code-of-1x';
 
 export const scrollAreaHealthcheck: Healthcheck = {
 	name: 'Helm Scroll Area',
 	async detect(tree, failure) {
+		const isCodeOf2 = codeOf2(tree);
 		visitNotIgnoredFiles(tree, '/', (file) => {
-			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
+			if ((!file.endsWith('.ts') && !file.endsWith('.html')) || isCodeOf2(file, 'scroll-area')) {
 				return;
 			}
 

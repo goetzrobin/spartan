@@ -1,0 +1,41 @@
+explicit-state: pass
+
+**Findings:** none. I could not disprove any of the five claims. This was done by reading only: nothing was run, so checklist item 7 rests on the diff, not on a ratchet report. Reviewed `origin/main` (4ad2a7d0b)...048633ed2, 10 files, all under `libs`. Line numbers are at 048633ed2. `model/` means `libs/brain/popover-next/src/lib/model/`.
+
+**Name in the pull request (not a finding)**
+- `BrnPopoverModality` is not exported by name, but its shape is public. `BrnPopoverState` is exported (`libs/brain/popover-next/src/index.ts:67`), its open state carries `modality` (`model/brn-popover-model.ts:147`), and `BrnPopoverApi.state` exposes it (`libs/brain/popover-next/src/lib/brn-popover-api.ts:12`).
+- App code that reads `api.state().modality.blocksPage` stops compiling. The replacement is `modality.modal === true`. A plain truthiness check would be wrong, because `'trap-focus'` is truthy.
+- `brnConfiguredModal` was never exported from the index, so removing it is internal.
+
+**The five claims**
+1. **No behaviour or table outcome changes: holds.**
+   - All 57 changed lines in `model/brn-popover-transition-table.spec.ts` are the same swap: `{ focus: 'free', blocksPage: false, scrollLock: 'none' }` to `{ focus: 'free', modal: false, scrollLock: 'none' }`. No command, row or column changed.
+   - `modal: false` is the only correct value there, since `'trap-focus'` always gives `focus: 'trapped'` (`model/brn-popover-steps.ts:86-90`).
+   - The table had no `trapped`/`false` or `free`/`true` fixture. Its main part compares row names built from `focus` and `scrollLock`, so it never sees this field.
+   - Those two combinations are in `model/brn-popover-open-mode.spec.ts:533,535`. They correctly became `free` with `modal: true`, and `trapped` with `modal: 'trap-focus'`.
+2. **Every reader asks the equivalent question: holds.**
+   - The old field was `context.modal === true`. The three boolean readers now test `modal === true` or `!== true`: `model/brn-popover-steps.ts:170`, `:178` and `model/brn-popover-moves.ts:95`. No reader relies on truthiness.
+   - The fourth reader, `model/brn-overlay-press-policy.ts:57`, passes the recorded value. The removed function returned that same value for every reachable state.
+3. **`modal` stays the opening value: holds.**
+   - `openState` is the only code that builds an open state (`model/brn-popover-steps.ts:140-162`).
+   - Only two places rewrite `modality` while open. Both spread it and replace one other field: `focus` (`model/brn-popover-moves.ts:101`) and `scrollLock` (`model/brn-popover-placed-by.ts:50`).
+   - The closing state has no `modality`. Reopening while closing calls `openState` with the current context (`model/brn-popover-reopen.ts:24`), so it records the setting at the reopen. That is the same as before, and `model/brn-popover-open-mode.spec.ts` checks it through the commands ("the new setting applies at the next open, also when it reopens while closing").
+4. **No lost coverage: holds.**
+   - The removed test checked that the function reversed `brnModality` for three settings, each with and without a close part.
+   - The same six combinations now run through real opens in `model/brn-popover-outside-press.spec.ts:26-47`, each with three later settings.
+   - `model/brn-popover-open-mode.spec.ts:527-537` checks the recorded value for press and hover opens. `model/brn-popover-outside-press.spec.ts:51-72` checks the value given to the policy.
+   - The changed `trapped` case adds a step and an assertion. The old final assertion is still there, at the new index.
+5. **Nothing else reads the old names: holds.** A search of the whole tree at 048633ed2 finds `blocksPage` and `brnConfiguredModal` only in history notes under `.agents/handoff/`. There are none in `libs`, `apps`, `tools` or the docs. The one fixture outside popover-next is updated (`libs/brain/navigation-menu-next/src/lib/model/brn-navigation-menu-lock.spec.ts:163`).
+
+**Already there before this change (not counted in the verdict)**
+- Some code reads the live setting (`activeModal()`), not the recorded one: `aria-modal` and the focus keeper (`libs/brain/popover-next/src/lib/brn-popover-parts.ts:36,64`), `holdsFocus` (`libs/brain/popover-next/src/lib/brn-popover.ts:173`) and the drawer keyboard (`libs/brain/drawer-next/src/lib/brn-drawer-keyboard-part.ts:176`).
+- If `modal` changes while the overlay is open, these can disagree with the backdrop and inert state, which follow the opening value. `state.modality.modal` now makes a follow-up possible. The diff neither causes nor worsens this.
+
+**Checklist**
+1. Stored state outside the model: none found. The value is a field of the open state, set in `openState`.
+2. Re-derived modes: none found. The diff removes one (`brnConfiguredModal`).
+3. Untrue events: none found. No event or send changed.
+4. Intercepted outputs: none found.
+5. Transition table: none found. No new state kind or event type, and every listed outcome is unchanged apart from the field name.
+6. Coordination outside a model: none found. `brnOpenPressPolicy` still reads only the open state, the settings and the cover it is given.
+7. Ratchet: none found. No file under `tools/` changed, there is no new suppression, and no assertion was weakened. The ratchet was not run, as instructed.

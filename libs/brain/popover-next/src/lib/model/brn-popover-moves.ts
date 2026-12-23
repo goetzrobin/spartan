@@ -92,7 +92,7 @@ export function brnContentReplaced(state: OpenState): BrnPopoverStep {
 }
 
 function focusWithCloseParts(modality: BrnPopoverModality, closePart: boolean): BrnFocusScope {
-	if (!modality.blocksPage) return modality.focus;
+	if (modality.modal !== true) return modality.focus;
 	return closePart ? 'trapped' : 'free';
 }
 
