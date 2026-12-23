@@ -9,7 +9,7 @@ import { get, listbox, settle, until, wait } from './brn-autocomplete-testing.te
 	imports: [BrnAutocompleteImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnAutocomplete [openOnInputClick]="opens()" [disabled]="disabled()" [readOnly]="readOnly()">
+		<div brnAutocomplete [openOnInputClick]="opens()" [disabled]="disabled()">
 			<div brnAutocompleteInputGroup data-testid="group" style="padding: 20px">
 				<span data-testid="icon">icon</span>
 				<input brnAutocompleteInput data-testid="input" />
@@ -24,7 +24,6 @@ import { get, listbox, settle, until, wait } from './brn-autocomplete-testing.te
 class GroupHost {
 	public readonly opens = signal(false);
 	public readonly disabled = signal(false);
-	public readonly readOnly = signal(false);
 }
 
 const AFTER_ANY_OPEN_MS = 100;
