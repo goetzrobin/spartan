@@ -108,6 +108,33 @@ describe('the items of a filterable menu', () => {
 			expect(shownItems()).toEqual([]);
 		});
 
+		it('filters open items again for each locale the app sets [menu-782]', async () => {
+			const menu = await renderFilterMenu((host) => {
+				host.items.set(['Räume', 'Delete']);
+				host.locale.set('en');
+			});
+			fixture = menu;
+			await query('raum');
+			expect(shownItems()).toEqual(['Räume']);
+			menu.componentInstance.locale.set('sv');
+			await until(fixture, () => expect(shownItems()).toEqual([]));
+			menu.componentInstance.locale.set('en');
+			await until(fixture, () => expect(shownItems()).toEqual(['Räume']));
+		});
+
+		it('leaves an empty menu once the last item goes away [menu-787]', async () => {
+			const menu = await renderFilterMenu();
+			fixture = menu;
+			await press(fixture, '{ArrowDown}');
+			expect(activeItem()).toBe('Rename');
+			expect(get('empty').textContent.trim()).toBe('');
+			menu.componentInstance.items.set([]);
+			await until(fixture, () => expect(get('empty').textContent.trim()).toBe('No actions found.'));
+			expect(field().hasAttribute('aria-activedescendant')).toBe(false);
+			await press(fixture, '{ArrowDown}');
+			expect(field().hasAttribute('aria-activedescendant')).toBe(false);
+		});
+
 		it('prefers the label over the rendered text [menu-289]', async () => {
 			await render(ItemKindsHost);
 			await query('app');
