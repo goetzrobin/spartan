@@ -144,7 +144,12 @@ export class BrnSelectTrigger implements OnChanges, OnInit, AfterViewChecked, On
 
 	ngAfterViewChecked(): void {
 		const disabled = this._disabled() ? '' : null;
-		brnKeepAttributes(this._element, { disabled, 'data-disabled': disabled, tabindex: this._tabindex() });
+		brnKeepAttributes(this._element, {
+			role: 'combobox',
+			disabled,
+			'data-disabled': disabled,
+			tabindex: this._tabindex(),
+		});
 	}
 
 	ngOnDestroy(): void {
