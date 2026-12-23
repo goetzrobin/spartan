@@ -13,6 +13,7 @@ import { BrnComboboxTrigger } from './lib/brn-combobox-trigger';
 
 export * from './lib/brn-combobox';
 export * from './lib/brn-combobox-anchor';
+export { BrnComboboxAnchorRegistry } from './lib/brn-combobox-anchor-registry';
 export * from './lib/brn-combobox-chips';
 export * from './lib/brn-combobox-collection';
 export * from './lib/brn-combobox-config';
@@ -30,6 +31,7 @@ export * from './lib/brn-combobox-popup';
 export * from './lib/brn-combobox-runner';
 export * from './lib/brn-combobox-scroller';
 export * from './lib/brn-combobox-trigger';
+export type { BrnComboboxAnchorRole } from './lib/model/brn-combobox-anchor-elements';
 export * from './lib/model/brn-combobox-derived';
 export * from './lib/model/brn-combobox-highlight';
 export * from './lib/model/brn-combobox-input';

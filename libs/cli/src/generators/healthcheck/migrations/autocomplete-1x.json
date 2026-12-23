@@ -101,10 +101,10 @@
 			"kind": "selector",
 			"lib": "helm",
 			"from": "hlm-autocomplete-input with placeholder, showSearch, showClear and inputId",
-			"to": "an hlmAutocompleteInputGroup around input[hlmAutocompleteInput] and button[hlmAutocompleteClear]",
+			"to": "an hlmAutocompleteInputGroup around input[hlmAutocompleteInput] and an hlm-input-group-addon with button[hlmAutocompleteClear]",
 			"by": "agent",
-			"step": "Write the input as a native input with hlmAutocompleteInput and put placeholder and id on it. Add the search icon and the clear button to the group where the app showed them.",
-			"note": "The parts are native elements in 2.0."
+			"step": "Write the input as a native input with hlmAutocompleteInput and put placeholder and id on it. Where the app showed the search icon, add it in an <hlm-input-group-addon>. It was on without showSearch, too. Where it showed the clear button, add <hlm-input-group-addon align=\"inline-end\"><button hlmAutocompleteClear aria-label=\"Clear\"><ng-icon name=\"lucideX\" /></button></hlm-input-group-addon>. The addon comes from HlmInputGroupImports and has the padding; hlmAutocompleteClear looks like the button of 1.x by itself. Do not add hlmInputGroupButton or hlmBtn to it: they take its tabindex away, so Tab would stop at it. The icons need NgIcon in imports and provideIcons({ lucideSearch, lucideX }), which the 1.x component had inside.",
+			"note": "The parts are native elements in 2.0. In 1.x Tab stopped at the clear button; in 2.0 it does not, as in Base UI. Escape in the input clears the text while the popup is closed."
 		},
 		{
 			"id": "content-part",
@@ -161,7 +161,16 @@
 			"from": "Home, End, PageUp and PageDown move the active option",
 			"to": "Home and End move the caret in the text; PageUp and PageDown do nothing in the list",
 			"by": "notice",
-			"note": "As Base UI. ArrowDown and ArrowUp move through the options and wrap."
+			"note": "As Base UI. ArrowDown and ArrowUp move through the options; the row arrows-past-the-ends says what they do at the ends."
+		},
+		{
+			"id": "arrows-past-the-ends",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "ArrowDown on the last option goes to the first one, and ArrowUp on the first option goes to the last one",
+			"to": "The first press past an end takes the highlight away, and the next press goes to the other end",
+			"by": "notice",
+			"note": "As Base UI, so that a user can return to the text without an active option. With autoHighlight on the root the arrow keys go straight to the other end; [loopFocus]=\"false\" stops them at the ends."
 		},
 		{
 			"id": "disabled-options-highlight",
@@ -219,6 +228,26 @@
 			"to": "A press on an element that was added directly to `<body>` while the popup was open leaves the popup open, unless the press moves focus from the autocomplete to that element",
 			"by": "notice",
 			"note": "As Base UI, because such an element usually belongs to a widget that opened later and added its own container to `<body>`. An element that was added inside the app, or inside a container that `<body>` already had, still closes the popup. To close it on every press, read the `BrnAutocomplete` instance, for example with `viewChild(BrnAutocomplete)`, and call `api.close()` on it in a handler of the added element."
+		},
+		{
+			"id": "sym-anchor",
+			"kind": "symbol",
+			"lib": "brain",
+			"from": "BrnAutocompleteAnchor",
+			"to": "BrnAutocompleteInputGroup",
+			"by": "agent",
+			"step": "Write brnAutocompleteInputGroup in place of brnAutocompleteAnchor on the box around the input.",
+			"note": "The popup stands at the input group and has its width. Without a group it follows the input."
+		},
+		{
+			"id": "css-autocomplete-width",
+			"kind": "behaviour",
+			"lib": "brain",
+			"from": "--brn-autocomplete-width holds the width of the anchor",
+			"to": "--anchor-width holds the width of the anchor",
+			"by": "agent",
+			"step": "Replace --brn-autocomplete-width with --anchor-width in the classes and styles of the popup.",
+			"note": "The helm content uses the new name already."
 		}
 	]
 }

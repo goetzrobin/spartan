@@ -22,6 +22,11 @@ const REWRITTEN: [name: string, before: string, after: string][] = [
 		'<form><button type="submit" brnButton>Save</button></form>',
 	],
 	[
+		'a plain button with a tooltip',
+		'<form><button hlmTooltip="Save it">Save</button><button [brnTooltip]="text">Save</button></form>',
+		'<form><button type="submit" hlmTooltip="Save it">Save</button><button type="submit" [brnTooltip]="text">Save</button></form>',
+	],
+	[
 		'a button deep in the form and in the blocks of Angular',
 		'<form [formGroup]="f"><div>@if (a) {<p *ngIf="b"><ng-template [ngIf]="c"><button hlmBtn>x</button></ng-template></p>}</div></form>',
 		'<form [formGroup]="f"><div>@if (a) {<p *ngIf="b"><ng-template [ngIf]="c"><button type="submit" hlmBtn>x</button></ng-template></p>}</div></form>',
@@ -80,6 +85,16 @@ const UNTOUCHED: [name: string, template: string][] = [
 	['a button in a comment', '<form><!-- <button hlmBtn>x</button> --></form>'],
 	['the trigger of a dialog', '<form><button hlmBtn hlmDialogTrigger>x</button></form>'],
 	['the trigger of a dropdown menu', '<form><button hlmBtn [hlmDropdownMenuTrigger]="menu">x</button></form>'],
+	['a trigger with a tooltip', '<form><button hlmTooltip="Open" hlmDialogTrigger>x</button></form>'],
+	['a tooltip on another element', '<form><span hlmTooltip="Save">x</span></form>'],
+	['a part of 2.0 with a tooltip', '<form><button brnMenubarTrigger hlmTooltip="a">x</button></form>'],
+	['a close button of 2.0', '<form><button hlmPopoverClose>x</button></form>'],
+	['a directive of the user that ends in Close', '<form><button [hlmAutoClose]="false">x</button></form>'],
+	[
+		'a reference and an output in a tag it cannot read',
+		'<form><button class="a"#hlmTooltip (hlmDialogClose)="b()">x</button></form>',
+	],
+	['a reference to a tooltip', '<form><button #hlmTooltip>x</button></form>'],
 	['a trigger of the CDK', '<form><button hlmBtn [cdkMenuTriggerFor]="menu">x</button></form>'],
 	['a menu trigger of an early release', '<form><button hlmBtn [brnMenuTriggerFor]="menu">x</button></form>'],
 	['a part that only 2.0 has', '<form><button hlmBtn brnMenuTrigger>x</button></form>'],
@@ -89,6 +104,15 @@ const UNTOUCHED: [name: string, template: string][] = [
 ];
 
 const REPORTED: [name: string, reason: string, template: string][] = [
+	[
+		'the trigger of a 2.0 tooltip',
+		'the trigger of a 2.0 tooltip',
+		'<form><hlm-tooltip><button hlmTooltipTrigger>x</button></hlm-tooltip></form>',
+	],
+	['a plain close button of a drawer', 'hlmDrawerClose', '<form><button hlmDrawerClose>Cancel</button></form>'],
+	['a tag it cannot read with a tooltip', 'cannot be read', '<form><button class="a"hlmTooltip="b">x</button></form>'],
+	['a plain close button', 'hlmSheetClose', '<form><button hlmSheetClose>Cancel</button></form>'],
+	['a plain close button of brain', 'brnDialogClose', '<form><button brnDialogClose>Cancel</button></form>'],
 	['a close button of brain', 'brnDialogClose', '<form><button hlmBtn brnDialogClose>Cancel</button></form>'],
 	['a tag it cannot read', 'cannot be read', '<form><button class="a"hlmBtn>x</button></form>'],
 	['a close button', 'hlmDialogClose', '<form><button hlmBtn hlmDialogClose>Cancel</button></form>'],
@@ -294,7 +318,7 @@ describe('the type of a 1.x button in a form', () => {
 		expect(tree.read('app/a.ts', 'utf-8')).toBe(code);
 	});
 
-	it('is written by the whole health check, and not on the triggers that another fix renames', async () => {
+	const fixEverything = async () => {
 		vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ version: '9.9.9' }) }));
 		writeJson(tree, 'components.json', {
 			componentsPath: 'libs/ui',
@@ -303,19 +327,42 @@ describe('the type of a 1.x button in a form', () => {
 			importAlias: ALIAS,
 			style: 'vega',
 		});
-		tree.write(
-			PAGE,
-			'<form><button hlmBtn>Save</button><button hlmBtn hlmDialogTrigger>A</button><button hlmBtn [brnMenuTriggerFor]="m">B</button></form>',
-		);
 		try {
 			await healthcheckGenerator(tree, { skipFormat: true, autoFix: true });
 		} finally {
 			vi.unstubAllGlobals();
 		}
+		return tree.read(PAGE, 'utf-8') ?? '';
+	};
 
-		const page = tree.read(PAGE, 'utf-8') ?? '';
+	it('is written by the whole health check, and not on the triggers that another fix renames', async () => {
+		tree.write(
+			PAGE,
+			'<form><button hlmBtn>Save</button><button hlmBtn hlmDialogTrigger>A</button><button hlmBtn [brnMenuTriggerFor]="m">B</button></form>',
+		);
+		const page = await fixEverything();
+
 		expect(page.match(/type="submit"/g)).toHaveLength(1);
 		expect(page).toContain('<button type="submit" hlmBtn>Save</button>');
+		expect(applied()).toContain('button-type');
+	});
+
+	it('is written by the whole health check before the fix of the tooltip makes the button a trigger', async () => {
+		writeJson(tree, 'tsconfig.base.json', {
+			compilerOptions: { paths: { '@spartan-ng/helm/tooltip': ['./libs/ui/tooltip/src/index.ts'] } },
+		});
+		tree.write(
+			'libs/ui/tooltip/src/index.ts',
+			'export class HlmTooltipTrigger {}\nexport const HlmTooltipImports = [HlmTooltipProvider, HlmTooltip, HlmTooltipTrigger, HlmTooltipPortal, HlmTooltipContent, HlmTooltipArrow] as const;\n',
+		);
+		tree.write(
+			'app/page.ts',
+			"import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';\n@Component({ imports: [HlmTooltipImports], templateUrl: './page.html' })\nexport class Page {}\n",
+		);
+		tree.write(PAGE, '<form><button hlmTooltip="A">A</button><button hlmBtn hlmTooltip="B">B</button></form>');
+		const page = await fixEverything();
+
+		expect(page.match(/<button type="submit"[^>]* hlmTooltipTrigger/g)).toHaveLength(2);
 		expect(applied()).toContain('button-type');
 	});
 
@@ -378,6 +425,36 @@ describe('the type of a 1.x button in a form', () => {
 			expect(applied()).toBeUndefined();
 		});
 
+		it.each([
+			['tooltip', 'hlmTooltip="a"', true],
+			['dialog', 'hlmDialogClose', false],
+			['sheet', 'hlmSheetClose', false],
+			['drawer', 'hlmDrawerClose', false],
+		])('but on 1.x in a component that imports the 2.0 %s, for that part only', async (library, part, isWritten) => {
+			withBrain('^1.11.3');
+			tree.write('app/page.ts', `import { A } from '@spartan-ng/helm/${library}-next';\n`);
+			const other = '<form><button hlmBtn>a</button></form>\n';
+			tree.write(PAGE, `${other}<form><button ${part}>x</button></form>`);
+			const [found, ...rest] = await details();
+
+			expect(rest).toEqual([]);
+			expect(found).toContain(`${PAGE}:2`);
+			// nothing is recorded on 1.x, so the generator does not end the check
+			expect(found).not.toContain('migrate-button-type');
+			await fix();
+			expect(tree.read(PAGE, 'utf-8')).toBe(
+				`${other}<form><button${isWritten ? ' type="submit"' : ''} ${part}>x</button></form>`,
+			);
+		});
+
+		it('and names the generator that ends it on 2.0', async () => {
+			tree.write(PAGE, '<form><button hlmDialogClose hlmBtn>x</button></form>');
+			const [found] = await details();
+
+			expect(found).toContain('<button hlmBtn>');
+			expect(found).toContain('nx g @spartan-ng/cli:migrate-button-type');
+		});
+
 		it('and again when a person asks for it', () => {
 			writeJson(tree, 'components.json', { appliedMigrations: ['button-type'] });
 			expect(migrateButtonType(tree)).toEqual({ changed: [], left: [] });
@@ -392,6 +469,9 @@ interface Part {
 	uses: string[];
 }
 
+/** The class that starts at an offset, up to the brace that ends it. */
+const classAt = (code: string, start: number) => code.slice(start, code.indexOf('\n}', start));
+
 /** The directives of the brain and helm libraries by class, with the attributes that apply each to a button. */
 function partsOf(isNext: boolean): Map<string, Part> {
 	const parts = new Map<string, Part>();
@@ -405,7 +485,7 @@ function partsOf(isNext: boolean): Map<string, Part> {
 			const files = readdirSync(source, { recursive: true, encoding: 'utf-8' });
 			for (const file of files.filter((path) => /(?<!\.spec|\.test)\.ts$/.test(path))) {
 				const code = readFileSync(join(source, file), 'utf-8');
-				for (const [, config, name, parent] of code.matchAll(
+				for (const { 0: written, 1: config, 2: name, 3: parent, index } of code.matchAll(
 					/@(?:Directive|Component)\(\{([\s\S]*?)\n\}\)\s*export (?:abstract )?class (\w+)(?:<[^{]*?>)?(?:\s+extends (\w+))?/g,
 				)) {
 					const selector = /selector:\s*(['"`])([\s\S]*?)\1/.exec(config)?.[2] ?? '';
@@ -415,7 +495,9 @@ function partsOf(isNext: boolean): Map<string, Part> {
 							const [, element, attribute] = /^\s*([\w-]*)\[([\w-]+)\]/.exec(one) ?? [];
 							return attribute !== undefined && (element === '' || element === 'button') ? [attribute] : [];
 						}),
-						setsType: /(?:^|[\s{,])(?:type: 'button'|'\[(?:attr\.)?type\]':)/.test(config),
+						setsType:
+							/(?:^|[\s{,])(?:type: 'button'|'\[(?:attr\.)?type\]':)/.test(config) ||
+							classAt(code, index + written.length).includes('brnDefaultButtonType()'),
 						uses: [...(hosted.match(/\b(?:Brn|Hlm|Cdk)\w+/g) ?? []), ...(parent ? [parent] : [])],
 					});
 				}

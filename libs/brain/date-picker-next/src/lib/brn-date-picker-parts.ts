@@ -49,7 +49,10 @@ export class BrnDatePickerCalendar<D> implements BrnCalendarOwner<D>, BrnFormCon
 	public readonly excludeDisabled = this._store.options.excludeDisabled;
 	public readonly min = this._store.options.min;
 	public readonly max = this._store.options.max;
+	public readonly startMonth = this._store.options.startMonth;
+	public readonly endMonth = this._store.options.endMonth;
 	public readonly dateDisabled = this._store.options.dateDisabled;
+	public readonly dateHidden = this._store.options.dateHidden;
 	public readonly disabled = this._store.control.disabled;
 	public readonly readOnly = this._store.control.readonly;
 	public readonly required = this._store.control.required;
