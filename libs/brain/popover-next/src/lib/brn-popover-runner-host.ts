@@ -38,7 +38,14 @@ export interface BrnPopoverRunnerHost {
 	readonly reports: Pick<BrnPopoverReports, 'complete' | 'owe' | 'withdraw' | 'destroy'>;
 	readonly behavior: Pick<
 		BrnPopoverBehaviors,
-		'ownerChanged' | 'hoverExit' | 'mounted' | 'announced' | 'closeOnOutsidePress' | 'outsidePress' | 'closeWatcher'
+		| 'ownerChanged'
+		| 'hoverExit'
+		| 'mounted'
+		| 'announced'
+		| 'closeOnOutsidePress'
+		| 'outsidePress'
+		| 'closeWatcher'
+		| 'refusesClose'
 	>;
 	viewport(): BrnPopoverViewportRef | null;
 	hoverExit(command: BrnHoverExitCommand): void;

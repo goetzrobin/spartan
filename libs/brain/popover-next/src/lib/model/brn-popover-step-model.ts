@@ -62,6 +62,7 @@ export interface BrnPopoverContext {
 	closeOnOutsidePress: boolean;
 	ignoresAdded: boolean;
 	closeOnFocusOut: boolean;
+	refusesClose: readonly BrnPopoverChangeReason[];
 	programPinReleasedBy: BrnProgramPinRelease;
 	popupPress: BrnPopupPress;
 	hasChildren: boolean;

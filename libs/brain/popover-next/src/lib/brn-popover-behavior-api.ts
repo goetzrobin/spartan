@@ -12,6 +12,7 @@ import type {
 	BrnHoverOpenFocus,
 	BrnModalScrollLock,
 	BrnOwnerRemoved,
+	BrnPopoverChangeReason,
 	BrnPopoverCommand,
 	BrnPopoverContext,
 	BrnProgramPinRelease,
@@ -33,6 +34,7 @@ export type BrnPopoverBehaviorContext = Pick<
 	| 'closeOnOutsidePress'
 	| 'ignoresAdded'
 	| 'closeOnFocusOut'
+	| 'refusesClose'
 	| 'programPinReleasedBy'
 	| 'popupPress'
 	| 'ownerRemoved'
@@ -54,6 +56,7 @@ export interface BrnPopoverBehavior {
 	closeWatcher(): boolean;
 	ignoresAdded(): boolean;
 	closeOnFocusOut(): boolean;
+	refusesClose(): readonly BrnPopoverChangeReason[];
 	programPinReleasedBy(): BrnProgramPinRelease;
 	popupPress(): BrnPopupPress;
 	modalScrollLock(): BrnModalScrollLock;

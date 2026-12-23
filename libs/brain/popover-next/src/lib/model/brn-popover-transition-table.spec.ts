@@ -17,6 +17,7 @@ import {
 	type BrnInputSource,
 	type BrnLeavingReturn,
 	type BrnPinnedSince,
+	type BrnPopoverChangeReason,
 	type BrnPopoverCommand,
 	type BrnPopoverContext,
 	type BrnPopoverEvent,
@@ -49135,4 +49136,94 @@ describe('an open popover while a Tab moves the focus out of it, against every e
 			}
 		},
 	);
+});
+
+const refusesClose: readonly BrnPopoverChangeReason[] = [
+	'trigger-press',
+	'trigger-hover',
+	'trigger-focus',
+	'escape-key',
+	'outside-press',
+	'focus-out',
+];
+
+const refusedColumns: readonly Column[] = [
+	'trigger-press',
+	'trigger-press/held',
+	'trigger-press/closes',
+	'outside-press',
+	'outside-press/focus-to-come',
+	'outside-press/control',
+	'outside-press/added',
+	'escape-key',
+	'escape-key/bubbles',
+	'focus-out',
+	'focus-guard',
+	'focus-guard/before-trigger',
+	'hover-leave/focus-disabled-trigger/dismisses',
+	'hover-leave/focus-elsewhere/dismisses',
+	'parent-released/now',
+	'trigger-unhighlighted/now',
+	'popup-tab',
+	'popup-tab/backward',
+	'popup-tab/backward-bubbles',
+];
+
+describe('a popover whose library does not take some closes, against every event of the main table', () => {
+	const refusing = (start: Start): Start => ({ ...start, context: { ...start.context, refusesClose } });
+
+	it('refuses in these columns, and in no other', () => {
+		const refused = (Object.keys(columns) as Column[]).filter((column) =>
+			(Object.keys(starts) as Row[]).some(
+				(row) =>
+					stepFrom(starts[row], column).request !== null && stepFrom(refusing(starts[row]), column).request === null,
+			),
+		);
+		expect(refused).toEqual(refusedColumns);
+	});
+
+	it.each(Object.keys(starts) as Row[])(
+		'ends where a close that the app cancels ends, and asks nobody, from %s',
+		(row) => {
+			for (const column of Object.keys(columns) as Column[]) {
+				const asked = stepFrom(starts[row], column);
+				const step = stepFrom(refusing(starts[row]), column);
+				if (asked.request === null || step.request !== null) {
+					expect([column, step]).toEqual([column, asked]);
+					continue;
+				}
+				const cancelled = asked.refused.kind === 'step' ? asked.refused : { state: starts[row].state, commands: [] };
+				expect([column, step.state, step.commands]).toEqual([column, cancelled.state, cancelled.commands]);
+			}
+		},
+	);
+
+	it.each(Object.keys(starts) as Row[])('asks for no close with a reason that is not taken, from %s', (row) => {
+		for (const column of Object.keys(columns) as Column[]) {
+			const step = stepFrom(refusing(starts[row]), column);
+			if (step.request === null || step.request.open || step.refused.kind === 'not-cancelable') continue;
+			expect([column, refusesClose.includes(step.request.reason)]).toEqual([column, false]);
+		}
+	});
+
+	it.each(Object.keys(starts) as Row[])('can refuse any reason a close asks with, from %s', (row) => {
+		for (const column of Object.keys(columns) as Column[]) {
+			const { state, context } = starts[row];
+			const asked = stepFrom(starts[row], column);
+			if (asked.request === null || asked.request.open || columns[column].event.type === 'owner-close') continue;
+			const step = stepFrom({ state, context: { ...context, refusesClose: [asked.request.reason] } }, column);
+			const kept = { unchanged: { state, commands: [], request: null }, 'not-cancelable': asked, step: null };
+			const expected = kept[asked.refused.kind] ?? { ...asked.refused, kind: undefined, request: null };
+			expect([column, step]).toEqual([column, expected]);
+		}
+	});
+
+	it('takes a close of its owner for every reason', () => {
+		for (const reason of ['none', 'input-clear'] as const) {
+			const start = starts['open/pinned/trigger-press/free/none/untracked'];
+			const context: BrnPopoverContext = { ...start.context, refusesClose: [reason] };
+			const step = nextBrnPopoverState(start.state, { type: 'owner-close', reason }, context);
+			expect(step.request).toMatchObject({ open: false, reason });
+		}
+	});
 });

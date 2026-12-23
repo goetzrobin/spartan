@@ -26,6 +26,7 @@ import type {
 	BrnModalScrollLock,
 	BrnOwnerRemoved,
 	BrnPopoverChange,
+	BrnPopoverChangeReason,
 	BrnPopoverStep,
 	BrnProgramPinRelease,
 	BrnTriggerFocused,
@@ -89,6 +90,10 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 
 	public closeOnFocusOut(): boolean {
 		return this._source.closeOnFocusOut?.() ?? true;
+	}
+
+	public refusesClose(): readonly BrnPopoverChangeReason[] {
+		return this._source.refusesClose?.() ?? [];
 	}
 
 	public programPinReleasedBy(): BrnProgramPinRelease {
@@ -210,6 +215,7 @@ export class BrnPopoverBehaviors implements BrnPopoverBehavior {
 			closeOnOutsidePress: this.closeOnOutsidePress(),
 			ignoresAdded: this.ignoresAdded(),
 			closeOnFocusOut: this.closeOnFocusOut(),
+			refusesClose: this.refusesClose(),
 			programPinReleasedBy: this.programPinReleasedBy(),
 			popupPress: this.popupPress(),
 			bubbles: this.bubbles(),

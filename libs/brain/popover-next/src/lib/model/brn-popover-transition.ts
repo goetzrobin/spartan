@@ -33,6 +33,7 @@ import { brnPageEventWhileOpen } from './brn-popover-page-events';
 import { brnPlacementStep } from './brn-popover-placed-by';
 import { brnPressWhileOpen } from './brn-popover-press';
 import { brnRefusalSettled } from './brn-popover-refusal';
+import { brnCloseTaken } from './brn-popover-refuses-close';
 import { brnParentReleaseReason, dismissWhileOpen, focusOutWhileOpen, releaseWhileOpen } from './brn-popover-release';
 import { brnReleasedWhileOpen } from './brn-popover-release-gesture';
 import { brnPayloadChanged, brnRecycleTrigger, brnRenameTrigger } from './brn-popover-rename';
@@ -84,7 +85,7 @@ export function nextBrnPopoverState(
 ): BrnPopoverStep {
 	const settled = brnSettled(state, event, stepFor(state, event, context), context);
 	const step = { ...settled, commands: brnWithOwnerChange(state, settled.state, event, settled.commands) };
-	return brnRefusalSettled(state, event, step, context);
+	return brnCloseTaken(state, event, brnRefusalSettled(state, event, step, context), context);
 }
 
 function fromOpen(state: OpenState, event: BrnStateEvent, context: BrnPopoverContext): BrnPopoverStep {
