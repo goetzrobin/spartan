@@ -27,6 +27,7 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 	providers: [provideBrnPopoverFamily('brnAutocomplete'), { provide: BRN_AUTOCOMPLETE_IN_POPUP, useValue: true }],
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
+		tabindex: '-1',
 		'[id]': '_popover.contentId()',
 		'[attr.data-instant]': '_instant()',
 		'[attr.role]': '_store.inputInsidePopup() ? "dialog" : "presentation"',

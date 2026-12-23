@@ -94,7 +94,7 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onMouseDown(event: MouseEvent): void {
-		event.preventDefault();
+		if (this._cell.lastInput() !== 'touch') event.preventDefault();
 	}
 
 	protected onClick(event: MouseEvent): void {
@@ -102,6 +102,6 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 		if (trigger === null || this._disabled()) return;
 		const input = event.detail === 0 ? 'keyboard' : this._cell.lastInput();
 		this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate', release: 'consumed' }, event);
-		this._store.send({ type: 'trigger-pressed' });
+		this._store.send({ type: 'trigger-pressed', input });
 	}
 }
