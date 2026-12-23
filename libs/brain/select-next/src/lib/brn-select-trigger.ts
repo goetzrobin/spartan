@@ -1,4 +1,5 @@
 import {
+	type AfterViewChecked,
 	Directive,
 	ElementRef,
 	type OnChanges,
@@ -11,7 +12,14 @@ import {
 	input,
 	untracked,
 } from '@angular/core';
-import { BrnIds, type BrnUnset, brnFocusStaysInside, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import {
+	BrnIds,
+	type BrnUnset,
+	brnFocusStaysInside,
+	brnKeepAttributes,
+	brnOptional,
+	brnOptionalBoolean,
+} from '@spartan-ng/brain/core';
 import { BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
@@ -60,7 +68,7 @@ const SOURCE_PREFIX = 'brn-select-trigger';
 		'[attr.data-filled]': '_select.filled() ? "" : null',
 		'[attr.data-focused]': '_select.control.focused() ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
-		'[attr.tabindex]': '_disabled() ? "-1" : "0"',
+		'[attr.tabindex]': '_tabindex()',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(mousedown)': 'onMouseDown($event)',
 		'(click)': 'onClick($event)',
@@ -69,7 +77,7 @@ const SOURCE_PREFIX = 'brn-select-trigger';
 		'(blur)': 'onBlur($event)',
 	},
 })
-export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
+export class BrnSelectTrigger implements OnChanges, OnInit, AfterViewChecked, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
@@ -103,6 +111,7 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 	});
 
 	protected readonly _disabled = computed(() => this.disabled() || this._select.control.disabled());
+	protected readonly _tabindex = computed(() => (this._disabled() ? '-1' : '0'));
 	protected readonly _popupSide = computed(() =>
 		this._popover.isOpen() || this._popover.endingStyle() ? (this._popover.api.placement()?.side ?? null) : null,
 	);
@@ -131,6 +140,11 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 	public renamed(): void {
 		this._cell.rename(toBrnTriggerId(untracked(this._ownId)));
 		this._labelTargetNamed();
+	}
+
+	ngAfterViewChecked(): void {
+		const disabled = this._disabled() ? '' : null;
+		brnKeepAttributes(this._element, { disabled, 'data-disabled': disabled, tabindex: this._tabindex() });
 	}
 
 	ngOnDestroy(): void {
