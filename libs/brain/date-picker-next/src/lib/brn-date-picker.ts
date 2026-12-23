@@ -24,6 +24,7 @@ import {
 	BRN_FORM_CONTROL_OPTIONS,
 	BrnFormControl,
 	type BrnFormControlOptions,
+	brnMultipleStart,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_POPOVER_ANCHOR_SOURCE, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 import { type BrnDatePickerFormat, type BrnDatePickerParse, injectBrnDatePickerConfig } from './brn-date-picker-config';
@@ -38,10 +39,12 @@ import { BrnDatePickerStore, provideBrnDatePickerStore } from './brn-date-picker
 
 function brnDatePickerControlOptions<D>(): BrnFormControlOptions<BrnCalendarValue<D>> {
 	const dates = injectDateAdapter<D>();
+	const injector = inject(Injector);
 	return {
 		idPrefix: 'brn-date-picker-',
 		equalProposal: 'refused',
 		empty: null,
+		start: () => brnMultipleStart(injector.get(BrnDatePicker).mode() === 'multiple'),
 		labelTarget: false,
 		filled: brnCalendarValueFilled,
 		parse: (raw) => brnCalendarValueFrom<D>(raw),
@@ -156,6 +159,7 @@ export class BrnDatePicker<D> implements OnChanges {
 	public readonly dates = computed(() => this._injector.get<BrnDatePickerStore<D>>(BrnDatePickerStore).values.dates());
 
 	ngOnChanges(changes: SimpleChanges<BrnDatePicker<D>>): void {
+		if (changes.mode !== undefined && !changes.mode.firstChange) this._control.startChanged();
 		if (changes.timeZone !== undefined && !changes.timeZone.firstChange) {
 			this._injector.get<BrnDatePickerStore<D>>(BrnDatePickerStore).zoneChanged(changes.timeZone.previousValue);
 		}
