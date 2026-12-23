@@ -432,6 +432,9 @@ the first frame it shows") fails now and then by one pixel. Measured on 22 Dec w
 key the submenu stood at 691 and the right edge of its trigger at 690.819, while the opening animation of the menu
 still ran. In every other frame of 40 runs both edges were equal. The test waits until `data-starting-style` is gone,
 which is the start of that animation and not its end, and it rounds both edges, so a fraction can read as one pixel.
+Measured again on 23 Dec, 80 runs each with two workers of this one test: main 5b9714a07 59 of 80 failed, main merged
+into the press focus unit (d1e5c63f4) 56 of 80. Always the frames after ArrowRight, the submenu 1 to 3 pixels left of
+the right edge of its trigger. Not measured: whether main got worse since 987b72e4d or the load of the machine differs.
 Two answers, not decided: the test waits for the animations of the menu, or the submenu follows a trigger that moves in
 the same frame.
 
@@ -531,7 +534,11 @@ Cause, measured on main 23c26bca3 with zone.js: `pointerdown`, focus on the trig
   container with `tabindex="-1"` leaves it on the container. On main the trigger takes it.
 - Not checked: iOS, Android, Safari, Firefox. After a touchend a browser may send mousedown later than one frame.
 
-Known limits, from the two reviews in `helper30-engine-reviews/press-focus-review-*`:
+- Where the focus returns is looked up at the frame, also the trigger of the popover around it, so an opener that the
+  close removes is no dead end (review 3, finding 2). A press inside the outer popup focuses that popup, as Base UI.
+- A browser that refuses the frame is its own event, `frame-refused`; the focus then moves at once.
+
+Known limits, from the three reviews in `helper30-engine-reviews/press-focus-review-*`:
 
 - A pen that the browser treats like a finger, and a `touchend` whose mousedown comes later than one frame: the focus is
   lost, as on main with zone.js.
@@ -540,7 +547,9 @@ Known limits, from the two reviews in `helper30-engine-reviews/press-focus-revie
 - A popover closes on the press, the focus is in a popover inside it, and the page prevents the mousedown: the focus is
   not returned.
 - `enter-tree` withdraws the waiting return in the runner, not by a command of its own. A command would change the listed
-  outcome of every opening in the table.
+  outcome of every opening in the table. Review 2 and review 3 both ask for the command; for the lead to decide.
+- An overlay that the app opens between the press and the frame remembers the body, so it has nothing of its own to return
+  to when it closes.
 
 ## Item 40: a popup that the app opens on `mousedown` loses its first focus with zone.js
 
