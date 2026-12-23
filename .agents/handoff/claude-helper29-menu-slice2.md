@@ -14,8 +14,9 @@ State on 23 December 2026, 14:00 UTC. The branch holds slice 1 (`claude/helper29
 
 5. `c55ff9185`: `aria-expanded` and VoiceOver on submenu triggers; tests for the container of a portal.
 6. The fixes after the second review (the commit "know when the focus is in a submenu").
+7. Arrow keys of a menu inside a toolbar stay in the menu (`menu-798`).
 
-Ran green: all specs of menu, context-menu, menubar and navigation-menu (209 files) on `85a128c4d`; after it the specs each commit
+Ran green: all specs of menu, context-menu, menubar and navigation-menu (214 files) on `68a2d06dd`; after it the specs each commit
 touched. On each commit: tsc of the brain specs, eslint, prettier, `pnpm ratchet`, `pnpm parity menu --check`.
 
 ## How it works
@@ -36,7 +37,7 @@ touched. On each commit: tsc of the brain specs, eslint, prettier, `pnpm ratchet
 
 ## Half done, and where
 
-- **The proof of the new traces is not finished.** `parity/menu-traces.md` counts them already (858 -> 983 of 1,086), because the
+- **The proof of the new traces is not finished.** `parity/menu-traces.md` counts them already (858 -> 985 of 1,086), because the
   parity check fails when a tagged test and its note disagree. For each trace a change in the code must still be shown to turn its
   test red. Proven so far, on `3b3367fb6`: `menu-166`, `167`, `170` to `172`, `193`, `222`, `223`, `226`, `242` to `249`, `252`, `265`,
   `335`, `337`, `360`, `382` to `384`.
