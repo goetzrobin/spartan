@@ -3,6 +3,25 @@
 Read this first if you take over the calendars, the invalid-date question or the checks of main. No code of helper37 is
 unfinished. What is left waits for the owner or for another pull request.
 
+## Resumed on 23 December, 10:45 UTC
+
+Question 8 and the drawer test are settled (`state-2026-12-23.md`, old numbers 8 and 15).
+
+- **Question 8 is built** on `claude/helper37-invalid-dates`, on top of `claude/helper34-picker-months`, which must be
+  merged first. The parked tests are real specs now: `hlm-calendar-invalid.spec.ts`, `hlm-date-picker-invalid.spec.ts`,
+  `brn-calendar-invalid.spec.ts` and `brn-calendar-valid.spec.ts`. State of the gate and the review: see the end of this
+  section.
+- **How it works:** `model/brn-calendar-valid.ts` leaves invalid dates out where the calendar and the date picker build
+  their context, so the model never sees one. `brnRequireCalendarDate` throws the named error for `month` and
+  `defaultFocusedDate`, also for the `month` of the grid, the label and the two selects.
+- **Changed assertion:** one, `brn-date-picker-zone.spec.ts`: the field is empty for an invalid value, not "NaN/NaN/NaN".
+- **Known limits:** Angular's own `Validators.required` sees the raw value of the form control, so an invalid Date passes
+  it; our `data-filled` and our `required` rules do not count it. An invalid start of a range is as no start: the range
+  is the end alone, as before for `start: null`.
+- **Next:** the drawer test (old number 15), then the migration row of old number 10.
+
+Gate and review: not finished at this commit.
+
 ## Done, on main
 
 | Pull request            | What                                                                                                 |
