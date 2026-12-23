@@ -285,6 +285,15 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'size', value: "'default'" },
 		],
 	},
+	'calendar-next/animate': {
+		description: 'The old month slides out while the new one slides in.',
+		notes: {
+			try: 'Press the two month buttons, also twice in a row. Then click a day and press Page Down.',
+			expect:
+				'The weeks slide to the side of the button and the month name fades. The buttons stay in place and work during the slide. With the focus on a day, or with reduced motion, the month changes at once.',
+		},
+		args: [],
+	},
 	'calendar-next/default': {
 		description: 'One day can be selected.',
 		notes: {

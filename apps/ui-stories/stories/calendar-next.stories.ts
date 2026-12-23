@@ -164,6 +164,24 @@ export const NavLayout: Story<BrnCalendarRoot<Date>> = {
 	}),
 };
 
+/** The old month slides out while the new one slides in. */
+export const Animate: Story<BrnCalendarRoot<Date>> = {
+	notes: {
+		try: 'Press the two month buttons, also twice in a row. Then click a day and press Page Down.',
+		expect:
+			'The weeks slide to the side of the button and the month name fades. The buttons stay in place and work during the slide. With the focus on a day, or with reduced motion, the month changes at once.',
+	},
+	render: () => ({
+		props: { today: new Date(2026, 5, 15), around: { navLabel: 'Second calendar' } },
+		template: `
+    <div class='flex flex-wrap items-start gap-6'>
+      <hlm-calendar id='animate' class='rounded-lg border' animate [numberOfMonths]='2' [today]='today' />
+      <hlm-calendar id='animate-around' class='rounded-lg border' animate navLayout='around' [labels]='around' [today]='today' />
+    </div>
+    `,
+	}),
+};
+
 /** The number of each week before its days, a calendar printed in another numbering system, and a range beside week numbers. */
 export const WeekNumbers: Story<BrnCalendarRoot<Date>> = {
 	notes: {

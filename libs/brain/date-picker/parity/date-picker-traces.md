@@ -1251,155 +1251,155 @@ Onto neither: a TypeScript test of React props.
 
 ## packages/react-day-picker/src/useAnimation.test.tsx
 
-Maps onto components (hlm-calendar month change), but we have no month-change animation at all, so it is a missing feature.
+Maps onto components: `animate` of hlm-calendar. The brain directive brnCalendarMonth puts a copy of the old month into the new one until its animation ends. The four class names of a part (rdp-caption_after_enter, ...) are values of its data-motion attribute (enter-after, enter-before, exit-after, exit-before). The first animated month in the document is the outer, entering one, as upstream.
 
 ### useAnimation › animate prop is falsy
 
-228. `rdp-228` **does not render animated month containers** (browser; not applicable)
-     We have no animate option, so there are no animated containers to leave out.
-229. `rdp-229` **does not render animated caption containers** (browser; not applicable)
-     We have no animate option, so there are no animated containers to leave out.
-230. `rdp-230` **does not render animated weekday containers** (browser; not applicable)
-     We have no animate option, so there are no animated containers to leave out.
-231. `rdp-231` **does not render animated week containers** (browser; not applicable)
-     We have no animate option, so there are no animated containers to leave out.
+228. `rdp-228` **does not render animated month containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "animates nothing without the input".
+229. `rdp-229` **does not render animated caption containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "animates nothing without the input".
+230. `rdp-230` **does not render animated weekday containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "animates nothing without the input".
+231. `rdp-231` **does not render animated week containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "animates nothing without the input".
 
 ### useAnimation › animate prop is true › when rendering two months
 
-232. `rdp-232` **renders two animated month containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-233. `rdp-233` **renders two animated caption containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-234. `rdp-234` **renders two animated weekday containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-235. `rdp-235` **renders two animated week containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
+232. `rdp-232` **renders two animated month containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "renders two animated month, caption, weekday and week containers".
+233. `rdp-233` **renders two animated caption containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "renders two animated month, caption, weekday and week containers".
+234. `rdp-234` **renders two animated weekday containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "renders two animated month, caption, weekday and week containers".
+235. `rdp-235` **renders two animated week containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "renders two animated month, caption, weekday and week containers".
 
 ### useAnimation › animate prop is true › when rendering two months › when navigating to the next month
 
-236. `rdp-236` **keeps snapshots for four animated month containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-237. `rdp-237` **keeps snapshots for four animated caption containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-238. `rdp-238` **keeps snapshots for four animated weekday containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-239. `rdp-239` **keeps snapshots for four animated week containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
+236. `rdp-236` **keeps snapshots for four animated month containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "keeps snapshots for four animated containers of each kind".
+237. `rdp-237` **keeps snapshots for four animated caption containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "keeps snapshots for four animated containers of each kind".
+238. `rdp-238` **keeps snapshots for four animated weekday containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "keeps snapshots for four animated containers of each kind".
+239. `rdp-239` **keeps snapshots for four animated week containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "keeps snapshots for four animated containers of each kind".
 
 ### useAnimation › animate prop is true › when navigating while a month is exiting
 
-240. `rdp-240` **keeps February as the exiting month** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-241. `rdp-241` **shows March as the entering month** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
+240. `rdp-240` **keeps February as the exiting month** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "keeps February as the exiting month and shows March as the entering month".
+241. `rdp-241` **shows March as the entering month** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "keeps February as the exiting month and shows March as the entering month".
 
 ### useAnimation › animate prop is true › when navigating while a month is exiting › when navigating again
 
-242. `rdp-242` **keeps February as the exiting month** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-243. `rdp-243` **shows April as the entering month** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
+242. `rdp-242` **keeps February as the exiting month** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when navigating again".
+243. `rdp-243` **shows April as the entering month** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when navigating again".
 
 ### useAnimation › animate prop is true › when navigating after a previous animation ends
 
-244. `rdp-244` **shows April as the exiting month** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-245. `rdp-245` **shows May as the entering month** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-246. `rdp-246` **renders two animated month containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-247. `rdp-247` **renders two animated caption containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-248. `rdp-248` **renders two animated weekday containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-249. `rdp-249` **renders two animated week containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-250. `rdp-250` **clears the previous caption enter class** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-251. `rdp-251` **clears the previous weeks enter class** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
+244. `rdp-244` **shows April as the exiting month** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "after a previous animation ends".
+245. `rdp-245` **shows May as the entering month** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "after a previous animation ends".
+246. `rdp-246` **renders two animated month containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "after a previous animation ends".
+247. `rdp-247` **renders two animated caption containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "after a previous animation ends".
+248. `rdp-248` **renders two animated weekday containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "after a previous animation ends".
+249. `rdp-249` **renders two animated week containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "after a previous animation ends".
+250. `rdp-250` **clears the previous caption enter class** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "after a previous animation ends".
+251. `rdp-251` **clears the previous weeks enter class** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "after a previous animation ends".
 
 ### useAnimation › animate prop is true › when entering month is after the exiting month
 
-252. `rdp-252` **marks the exiting caption before exit** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-253. `rdp-253` **marks the entering caption after enter** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-254. `rdp-254` **marks the exiting weeks before exit** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-255. `rdp-255` **marks the entering weeks after enter** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
+252. `rdp-252` **marks the exiting caption before exit** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "marks the exiting parts before exit, the entering ones after enter".
+253. `rdp-253` **marks the entering caption after enter** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "marks the exiting parts before exit, the entering ones after enter".
+254. `rdp-254` **marks the exiting weeks before exit** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "marks the exiting parts before exit, the entering ones after enter".
+255. `rdp-255` **marks the entering weeks after enter** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "marks the exiting parts before exit, the entering ones after enter".
 
 ### useAnimation › animate prop is true › when entering month is before the exiting month
 
-256. `rdp-256` **marks the exiting caption after exit** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-257. `rdp-257` **marks the entering caption before enter** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-258. `rdp-258` **marks the exiting weeks after exit** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-259. `rdp-259` **marks the entering weeks before enter** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
+256. `rdp-256` **marks the exiting caption after exit** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "marks the exiting parts after exit, the entering ones before enter".
+257. `rdp-257` **marks the entering caption before enter** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "marks the exiting parts after exit, the entering ones before enter".
+258. `rdp-258` **marks the exiting weeks after exit** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "marks the exiting parts after exit, the entering ones before enter".
+259. `rdp-259` **marks the entering weeks before enter** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "marks the exiting parts after exit, the entering ones before enter".
 
 ### useAnimation › animate prop is true › when a month is exiting
 
-260. `rdp-260` **renders one animated nav container** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-261. `rdp-261` **renders two animated month containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-262. `rdp-262` **renders two animated caption containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-263. `rdp-263` **renders two animated weekday containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-264. `rdp-264` **renders two animated week containers** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-265. `rdp-265` **isolates the root container** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-266. `rdp-266` **places the nav container above the exiting month** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-267. `rdp-267` **positions the exiting month container relatively** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-268. `rdp-268` **hides overflow for the exiting month container** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-269. `rdp-269` **hides overflow for the entering month container** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-270. `rdp-270` **disables pointer events for the entering month container** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-271. `rdp-271` **positions the entering month container absolutely** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-272. `rdp-272` **hides the entering month from assistive technology** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-273. `rdp-273` **hides the exiting weekday container** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-274. `rdp-274` **marks the entering caption after enter** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-275. `rdp-275` **marks the entering weeks after enter** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
+260. `rdp-260` **renders one animated nav container** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when a month is exiting".
+261. `rdp-261` **renders two animated month containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when a month is exiting".
+262. `rdp-262` **renders two animated caption containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when a month is exiting".
+263. `rdp-263` **renders two animated weekday containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when a month is exiting".
+264. `rdp-264` **renders two animated week containers** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when a month is exiting".
+265. `rdp-265` **isolates the root container** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "isolates the root and places the nav above the exiting month".
+266. `rdp-266` **places the nav container above the exiting month** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "isolates the root and places the nav above the exiting month".
+267. `rdp-267` **positions the exiting month container relatively** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "positions the months, hides what overflows".
+268. `rdp-268` **hides overflow for the exiting month container** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "positions the months, hides what overflows".
+269. `rdp-269` **hides overflow for the entering month container** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "positions the months, hides what overflows".
+270. `rdp-270` **disables pointer events for the entering month container** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "positions the months, hides what overflows".
+271. `rdp-271` **positions the entering month container absolutely** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "positions the months, hides what overflows".
+272. `rdp-272` **hides the entering month from assistive technology** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "positions the months, hides what overflows".
+273. `rdp-273` **hides the exiting weekday container** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "positions the months, hides what overflows".
+274. `rdp-274` **marks the entering caption after enter** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "marks the entering caption and weeks after enter".
+275. `rdp-275` **marks the entering weeks after enter** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "marks the entering caption and weeks after enter".
 
 ### useAnimation › animate prop is true › when a month is exiting › when the animation ends
 
-276. `rdp-276` **keeps one animated nav container** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-277. `rdp-277` **keeps one animated month container** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-278. `rdp-278` **keeps one animated caption container** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-279. `rdp-279` **keeps one animated weekday container** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-280. `rdp-280` **keeps one animated week container** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-281. `rdp-281` **clears root isolation** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-282. `rdp-282` **clears nav stacking** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-283. `rdp-283` **clears relative month positioning** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-284. `rdp-284` **clears month overflow clipping** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-285. `rdp-285` **clears the caption enter class** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
-286. `rdp-286` **clears the weeks enter class** (browser; missing feature)
-     No month-change animation: hlm-calendar swaps the grid at once, no animate input, no entering/exiting month containers.
+276. `rdp-276` **keeps one animated nav container** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when the animation ends".
+277. `rdp-277` **keeps one animated month container** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when the animation ends".
+278. `rdp-278` **keeps one animated caption container** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when the animation ends".
+279. `rdp-279` **keeps one animated weekday container** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when the animation ends".
+280. `rdp-280` **keeps one animated week container** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when the animation ends".
+281. `rdp-281` **clears root isolation** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when the animation ends".
+282. `rdp-282` **clears nav stacking** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when the animation ends".
+283. `rdp-283` **clears relative month positioning** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when the animation ends".
+284. `rdp-284` **clears month overflow clipping** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when the animation ends".
+285. `rdp-285` **clears the caption enter class** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when the animation ends".
+286. `rdp-286` **clears the weeks enter class** (browser; covered)
+     hlm-calendar-motion.react-day-picker.spec.ts: "when the animation ends".
 
 ## packages/react-day-picker/src/useDayPicker.test.tsx
 

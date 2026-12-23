@@ -499,6 +499,13 @@
 			"args": []
 		},
 		{
+			"id": "calendar-next--animate",
+			"route": "/test/calendar-next/animate",
+			"source": "apps/ui-stories/stories/calendar-next.stories.ts",
+			"story": "Animate",
+			"args": []
+		},
+		{
 			"id": "calendar-next--default",
 			"route": "/test/calendar-next/default",
 			"source": "apps/ui-stories/stories/calendar-next.stories.ts",

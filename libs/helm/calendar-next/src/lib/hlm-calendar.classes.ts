@@ -32,14 +32,20 @@ const NAV_BUTTON_CLASS = hlm(
 );
 const NAV_CLASS = 'absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1';
 const MONTH_CLASS = 'flex w-full flex-col gap-4';
-const CAPTION_ROW_CLASS = 'flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)';
 
 export const HLM_CALENDAR_VIEW_TRIGGER_CLASS = hlm(
 	buttonVariants({ variant: 'ghost' }),
 	'h-(--cell-size) py-0 select-none aria-disabled:opacity-50',
 );
 
+const MOTION_CLASS =
+	'data-motion:duration-300 data-motion:ease-in-out data-motion:fill-mode-forwards motion-reduce:data-motion:animate-none data-[motion^=enter]:animate-in data-[motion^=exit]:animate-out';
+
+export const HLM_CALENDAR_CAPTION_MOTION_CLASS = `${MOTION_CLASS} data-[motion^=enter]:fade-in data-[motion^=exit]:fade-out`;
+export const HLM_CALENDAR_WEEKS_CLASS = `${MOTION_CLASS} data-[motion=enter-after]:slide-in-from-end data-[motion=enter-before]:slide-in-from-start data-[motion=exit-after]:slide-out-to-end data-[motion=exit-before]:slide-out-to-start`;
+
 export const HLM_CALENDAR_UI_CLASSES = {
+	weeks: HLM_CALENDAR_WEEKS_CLASS,
 	day: HLM_CALENDAR_DAY_BUTTON_CLASS,
 	viewCell: HLM_CALENDAR_VIEW_CELL_BUTTON_CLASS,
 	viewTrigger: HLM_CALENDAR_VIEW_TRIGGER_CLASS,
@@ -56,6 +62,8 @@ export function hlmCalendarCaptionClass(layout: HlmCalendarCaptionLayout): strin
 			: 'spartan-calendar-caption-label [&>ng-icon]:text-muted-foreground flex items-center gap-1 rounded-(--cell-radius) text-sm [&>ng-icon]:text-[length:--spacing(3.5)]',
 	);
 }
+
+const CAPTION_ROW_CLASS = `flex h-(--cell-size) w-full items-center justify-center px-(--cell-size) ${HLM_CALENDAR_CAPTION_MOTION_CLASS}`;
 
 export interface HlmCalendarLayoutClasses {
 	readonly previous: string;

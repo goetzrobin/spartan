@@ -13,6 +13,7 @@ const STORIES = [
 	'right-to-left',
 	'nav-layout',
 	'week-numbers',
+	'animate',
 ];
 
 interface Box {
@@ -223,6 +224,55 @@ test.describe('calendar-next', () => {
 			await calendar.getByRole('button', { name: 'Go to the next month' }).click();
 			await expect(calendar.getByRole('grid', { name: 'July 2026' })).toBeVisible();
 		}
+	});
+
+	test('slides the old months out under working month buttons, and leaves none behind', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--animate');
+		const calendar = page.locator('#animate');
+		const months = calendar.locator('[data-animated-month]');
+		await expect(months).toHaveCount(2);
+		const next = calendar.getByRole('button', { name: 'Go to the next month' });
+		await next.click();
+		await next.click();
+		await expect(calendar.getByRole('grid', { name: 'August 2026' })).toBeVisible();
+		await expect(calendar.getByRole('grid', { name: 'September 2026' })).toBeVisible();
+		await expect(months).toHaveCount(2);
+		await expect(calendar).toHaveCSS('isolation', 'auto');
+	});
+
+	test('runs the animations of the styles, and none with reduced motion', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--animate');
+		await page.addStyleTag({ content: '[data-motion] { animation-duration: 60s !important; }' });
+		const calendar = page.locator('#animate-around');
+		const running = (): Promise<string[]> =>
+			calendar.evaluate((element) =>
+				Array.from(element.querySelectorAll('[data-motion]')).flatMap((part) =>
+					part
+						.getAnimations()
+						.map((animation) => `${part.getAttribute('data-motion')} ${(animation as CSSAnimation).animationName}`),
+				),
+			);
+		await calendar.getByRole('button', { name: 'Go to the next month' }).click();
+		await expect
+			.poll(running)
+			.toEqual(['exit-before exit', 'exit-before exit', 'enter-after enter', 'enter-after enter']);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await expect(calendar.locator('[data-animated-month]')).toHaveCount(1);
+		await calendar.getByRole('button', { name: 'Go to the next month' }).click();
+		await expect(calendar.getByRole('grid', { name: 'August 2026' })).toBeVisible();
+		await expect(calendar.locator('[data-animated-month]')).toHaveCount(1);
+	});
+
+	test('takes a press on both month buttons around the caption during a slide', async ({ page }) => {
+		await gotoStory(page, 'calendar-next--animate');
+		await page.addStyleTag({ content: '[data-motion] { animation-duration: 60s !important; }' });
+		const calendar = page.locator('#animate-around');
+		const previous = calendar.getByRole('button', { name: 'Go to the previous month' });
+		await previous.click();
+		await previous.click();
+		await expect(calendar.getByRole('grid', { name: 'April 2026' })).toBeVisible();
+		await calendar.getByRole('button', { name: 'Go to the next month' }).click();
+		await expect(calendar.getByRole('grid', { name: 'May 2026' })).toBeVisible();
 	});
 
 	test('shows the number of each week before its days, in the numbering system', async ({ page }) => {

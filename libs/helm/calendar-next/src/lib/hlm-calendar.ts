@@ -1,8 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, viewChildren } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucideChevronRight } from '@ng-icons/lucide';
-import { BrnCalendarImports, BrnCalendarRoot, injectBrnCalendarConfig } from '@spartan-ng/brain/calendar-next';
+import {
+	BrnCalendarImports,
+	BrnCalendarMonth,
+	BrnCalendarRoot,
+	injectBrnCalendarConfig,
+} from '@spartan-ng/brain/calendar-next';
 import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import { classes } from '@spartan-ng/helm/utils';
 import { HlmCalendarCaptionSelects } from './hlm-calendar-caption-selects';
@@ -74,21 +79,31 @@ import {
 		class: 'block w-fit',
 		'[attr.lang]': 'lang() ?? settings.locale()',
 		'[attr.data-nav-layout]': 'navLayout() ?? null',
+		'[style.isolation]': '_sliding() ? "isolate" : null',
 	},
 	template: `
 		<brn-calendar-inputs />
 		<ng-template #previous>
-			<button brnCalendarPreviousMonth [class]="_class().previous" [attr.aria-label]="_previousLabel()">
+			<button
+				brnCalendarPreviousMonth
+				[class]="_class().previous"
+				[style]="_raised()"
+				[attr.aria-label]="_previousLabel()"
+			>
 				<ng-icon name="lucideChevronLeft" class="spartan-rtl-flip" />
 			</button>
 		</ng-template>
 		<ng-template #next>
-			<button brnCalendarNextMonth [class]="_class().next" [attr.aria-label]="_nextLabel()">
+			<button brnCalendarNextMonth [class]="_class().next" [style]="_raised()" [attr.aria-label]="_nextLabel()">
 				<ng-icon name="lucideChevronRight" class="spartan-rtl-flip" />
 			</button>
 		</ng-template>
 		<ng-template #nav>
-			<nav [class]="_class().nav" [attr.aria-label]="settings.navLabel()">
+			<nav
+				[class]="_class().nav"
+				[style]="_sliding() ? 'z-index: 1; pointer-events: none' : null"
+				[attr.aria-label]="settings.navLabel()"
+			>
 				<ng-container [ngTemplateOutlet]="previous" />
 				<ng-container [ngTemplateOutlet]="next" />
 			</nav>
@@ -121,9 +136,9 @@ import {
 				</div>
 			}
 			@for (month of _shownMonths(); track $index) {
-				<div [class]="_class().month">
+				<div [brnCalendarMonth]="month" [animate]="animate() === true" [class]="_class().month">
 					<ng-container [ngTemplateOutlet]="navLayout() === 'around' && $first ? previous : null" />
-					<div [class]="_class().caption">
+					<div brnCalendarMotionPart="caption" [class]="_class().caption">
 						@if (settings.captionLayout() === 'label') {
 							<span brnCalendarLabel [class]="_captionClass()" [month]="month">
 								@if (_text.gridLabel(month); as label) {
@@ -236,6 +251,13 @@ export class HlmCalendar<D> {
 
 	/** Lists the years of the year select from the last to the first. */
 	public readonly reverseYears = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+
+	/** Slides the old month out and the new one in. Not while a day has the focus, and not with reduced motion. */
+	public readonly animate = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+
+	private readonly _months = viewChildren(BrnCalendarMonth);
+	protected readonly _sliding = computed(() => this._months().some((month) => month.motion() !== null));
+	protected readonly _raised = computed(() => (this._sliding() ? 'z-index: 1; pointer-events: auto' : null));
 
 	public readonly settings = injectHlmCalendarSettings({
 		captionLayout: this.captionLayout,

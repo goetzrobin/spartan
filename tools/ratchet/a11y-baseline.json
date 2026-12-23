@@ -70,6 +70,7 @@
 	"button-next--pending": 0,
 	"calendar--default": 1,
 	"calendar--range-multiple-months": 1,
+	"calendar-next--animate": 0,
 	"calendar-next--default": 0,
 	"calendar-next--disabled-dates": 0,
 	"calendar-next--modifiers": 0,
