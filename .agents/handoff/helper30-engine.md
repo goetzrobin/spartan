@@ -541,7 +541,11 @@ Cause, measured on main 23c26bca3 with zone.js: `pointerdown`, focus on the trig
   close removes is no dead end (review 3, finding 2). A press inside the outer popup focuses that popup, as Base UI.
 - A browser that refuses the frame is its own event, `frame-refused`; the focus then moves at once.
 
-Known limits, from the three reviews in `helper30-engine-reviews/press-focus-review-*`:
+Review 4 (`press-focus-review-4-efab92dd1.md`) passes 7b16f975f and efab92dd1. Its notes are open, for the next unit
+that touches the mover: every `focus` command still withdraws the waiting return, which is now redundant; the captured
+`before` in `_owe` looks unused; a return to a removed trigger can end on the body when the popover opened from there.
+
+Known limits, from the reviews in `helper30-engine-reviews/press-focus-review-*`:
 
 - A pen that the browser treats like a finger, and a `touchend` whose mousedown comes later than one frame: the focus is
   lost, as on main with zone.js.
