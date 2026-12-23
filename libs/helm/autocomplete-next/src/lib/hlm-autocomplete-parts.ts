@@ -22,7 +22,7 @@ export class HlmAutocompleteEmpty {
 @Directive({
 	selector: 'button[hlmAutocompleteClear]',
 	exportAs: 'hlmAutocompleteClear',
-	hostDirectives: [{ directive: BrnAutocompleteClear, inputs: ['disabled'] }],
+	hostDirectives: [{ directive: BrnAutocompleteClear, inputs: ['disabled', 'tabindex'] }],
 	host: { 'data-slot': 'autocomplete-clear' },
 })
 export class HlmAutocompleteClear {}

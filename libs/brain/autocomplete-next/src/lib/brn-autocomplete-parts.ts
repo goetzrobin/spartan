@@ -6,9 +6,9 @@ import {
 	computed,
 	Directive,
 	ElementRef,
-	HostAttributeToken,
 	inject,
 	input,
+	numberAttribute,
 	type OnDestroy,
 	type OnInit,
 } from '@angular/core';
@@ -20,6 +20,8 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
+
+const NO_TAB_STOP = -1;
 
 @Directive({
 	selector: '[brnAutocompleteEmpty]',
@@ -40,7 +42,7 @@ export class BrnAutocompleteEmpty {
 	exportAs: 'brnAutocompleteClear',
 	host: {
 		type: 'button',
-		tabindex: '-1',
+		'[attr.tabindex]': 'tabindex()',
 		'[attr.hidden]': '_store.inputValue() === "" ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
@@ -51,12 +53,14 @@ export class BrnAutocompleteEmpty {
 })
 export class BrnAutocompleteClear implements OnInit, AfterViewChecked, OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly tabindex = input<number, unknown>(NO_TAB_STOP, {
+		transform: (value) => numberAttribute(value, NO_TAB_STOP),
+	});
 
 	protected readonly _store = inject(BrnAutocompleteStore);
 	protected readonly _popover = inject(BrnPopover);
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	private readonly _ownTabindex = inject(new HostAttributeToken('tabindex'), { optional: true });
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,
 		disabled: () => this._disabled(),
@@ -71,8 +75,7 @@ export class BrnAutocompleteClear implements OnInit, AfterViewChecked, OnDestroy
 
 	ngAfterViewChecked(): void {
 		const disabled = this._disabled() ? '' : null;
-		const tabindex = this._element.getAttribute('tabindex') ?? this._ownTabindex ?? '-1';
-		brnKeepAttributes(this._element, { disabled, 'data-disabled': disabled, tabindex });
+		brnKeepAttributes(this._element, { disabled, 'data-disabled': disabled, tabindex: `${this.tabindex()}` });
 	}
 
 	ngOnDestroy(): void {
