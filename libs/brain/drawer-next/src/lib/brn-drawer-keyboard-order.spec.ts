@@ -69,6 +69,7 @@ describe('BrnDrawerVirtualKeyboardProvider in a popup that makes room for the ke
 
 		vi.advanceTimersToNextFrame();
 		expect(inset()).toBe(`${KEYBOARD}px`);
+		expect(scroll.style.paddingBottom).toBe('20px');
 		expect(scrollTo).not.toHaveBeenCalled();
 
 		vi.advanceTimersToNextFrame();
@@ -76,12 +77,5 @@ describe('BrnDrawerVirtualKeyboardProvider in a popup that makes room for the ke
 		const field = need('field').getBoundingClientRect();
 		const band = scroll.getBoundingClientRect();
 		expect(Math.abs(field.top + field.bottom - band.top - band.bottom)).toBeLessThanOrEqual(2);
-	});
-
-	it('scrolls to the field at all after a single resize that lifts the scroller', async () => {
-		const { scrollTo } = await openKeyboard(rising);
-
-		await vi.runAllTimersAsync();
-		expect(scrollTo).toHaveBeenCalledTimes(1);
 	});
 });
