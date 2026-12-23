@@ -29,7 +29,7 @@ function panel(): HTMLElement | null {
 	template: `
 		<div brnTabs defaultValue="a" (valueChange)="changes.push($event)">
 			<div brnTabsList aria-label="Tabs">
-				<button brnTabsTrigger value="a">A</button>
+				<button brnTabsTrigger value="a" data-away>A</button>
 				<button brnTabsTrigger value="b" data-press>B</button>
 			</div>
 			<div *brnTabsPresence="'b'" brnTabsPanel class="enters">{{ text() }}</div>
@@ -236,6 +236,34 @@ describe('a panel that is created', () => {
 		expect(panel()?.textContent).toBe('Panel');
 		expect(panel()).not.toHaveAttribute('data-starting-style');
 		expect(panel()).not.toHaveAttribute('hidden');
+	});
+
+	it('is at its starting style until a check gets through when a binding of its content fails', async () => {
+		const fixture = TestBed.createComponent(Uncontrolled);
+		await settle(fixture);
+		fixture.componentInstance.fails.set(true);
+		pressed();
+		expect(() => {
+			fixture.detectChanges();
+		}).toThrow('binding failed');
+		for (let frame = 0; frame < 4; frame++) await new Promise((resolve) => requestAnimationFrame(resolve));
+		expect(panel()).toHaveAttribute('data-starting-style');
+		fixture.componentInstance.fails.set(false);
+		await settle(fixture);
+		await settle(fixture);
+		expect(panel()).not.toHaveAttribute('data-starting-style');
+	});
+
+	it('leaves again when its tab is left in the handler that selected it', async () => {
+		const fixture = TestBed.createComponent(Uncontrolled);
+		await settle(fixture);
+		pressed();
+		document.querySelector<HTMLElement>('[data-away]')?.click();
+		expect(panel()).not.toBeNull();
+		fixture.detectChanges();
+		expect(panel()).not.toHaveAttribute('data-starting-style');
+		for (let pass = 0; pass < 4; pass++) await settle(fixture);
+		expect(panel()).toBeNull();
 	});
 
 	it('shows what its parent shows when it is created while the parent is checked', async () => {

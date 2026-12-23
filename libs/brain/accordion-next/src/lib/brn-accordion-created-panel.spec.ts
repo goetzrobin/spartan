@@ -233,6 +233,22 @@ describe('a panel that is created', () => {
 		expect(panel()).not.toHaveAttribute('hidden');
 	});
 
+	it('is at its starting style until a check gets through when a binding of its content fails', async () => {
+		const fixture = TestBed.createComponent(Uncontrolled);
+		await settle(fixture);
+		fixture.componentInstance.fails.set(true);
+		pressed();
+		expect(() => {
+			fixture.detectChanges();
+		}).toThrow('binding failed');
+		for (let frame = 0; frame < 4; frame++) await new Promise((resolve) => requestAnimationFrame(resolve));
+		expect(panel()).toHaveAttribute('data-starting-style');
+		fixture.componentInstance.fails.set(false);
+		await settle(fixture);
+		await settle(fixture);
+		expect(panel()).not.toHaveAttribute('data-starting-style');
+	});
+
 	it('shows what its parent shows when it is created while the parent is checked', async () => {
 		const fixture: ComponentFixture<Controlled> = TestBed.createComponent(Controlled);
 		await settle(fixture);
