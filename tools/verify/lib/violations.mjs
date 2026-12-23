@@ -1,29 +1,37 @@
 const MODES = { zone: 'with zone.js', zoneless: 'zoneless' };
 
 const modeOf = (test) => test.mode ?? 'zone';
-const rulesOf = (test) => test.a11y.flatMap((check) => check.violations.map((violation) => violation.id)).sort();
 const placeOf = (test) => JSON.stringify([test.component, test.file, test.path, test.title]);
+const countOf = (tests) => tests.reduce((total, test) => total + findingsOf(test).length, 0);
+const sameList = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
 
-function findingsOf(tests) {
-	return tests
-		.flatMap((test) => rulesOf(test).map((rule) => `${placeOf(test)} ${rule}`))
-		.sort()
-		.join('\n');
+function findingsOf(test) {
+	return test.a11y.flatMap((check, index) =>
+		check.violations.map((violation) => JSON.stringify([placeOf(test), index, check.context, violation.id])),
+	);
+}
+
+function numberOf(tests) {
+	const places = new Set(tests.map(placeOf)).size;
+	const noun = tests.every((test) => test.component === '_pages') ? 'page' : 'test';
+	return `${places} ${noun}${places === 1 ? '' : 's'}`;
 }
 
 /** A run holds each test once per change detection mode, so a sum over all tests counts a violation twice. */
 export function violationsText(tests) {
-	const found = tests.filter((test) => rulesOf(test).length > 0);
+	const checked = tests.filter((test) => test.a11y.length > 0);
+	const found = checked.filter((test) => findingsOf(test).length > 0);
 	if (found.length === 0) return '0';
-	const places = new Set(found.map(placeOf)).size;
-	const noun = found.every((test) => test.component === '_pages') ? 'page' : 'test';
-	const where = `on ${places} ${noun}${places === 1 ? '' : 's'}`;
+	const where = `on ${numberOf(found)}`;
 	const runs = Object.keys(MODES)
-		.map((mode) => ({ mode, tests: tests.filter((test) => modeOf(test) === mode && test.a11y.length > 0) }))
+		.map((mode) => ({ mode, tests: checked.filter((test) => modeOf(test) === mode) }))
 		.filter((run) => run.tests.length > 0);
-	const count = (run) => run.tests.reduce((total, test) => total + rulesOf(test).length, 0);
-	if (runs.length === 2 && findingsOf(runs[0].tests) === findingsOf(runs[1].tests)) {
-		return `${count(runs[0])} in each mode, ${where}`;
-	}
-	return `${runs.map((run) => `${count(run)} ${MODES[run.mode]}`).join(', ')}, ${where}`;
+	if (runs.length === 1) return `${countOf(runs[0].tests)} ${MODES[runs[0].mode]}, ${where}`;
+
+	const [zone, zoneless] = runs.map((run) => new Set(run.tests.map(placeOf)));
+	const once = checked.filter((test) => !zone.has(placeOf(test)) || !zoneless.has(placeOf(test)));
+	const missing = once.length > 0 ? `; ${numberOf(once)} checked in one mode only` : '';
+	const [first, second] = runs.map((run) => run.tests.flatMap(findingsOf));
+	if (sameList(first, second)) return `${first.length} in each mode, ${where}${missing}`;
+	return `${runs.map((run) => `${countOf(run.tests)} ${MODES[run.mode]}`).join(', ')}, ${where}${missing}`;
 }

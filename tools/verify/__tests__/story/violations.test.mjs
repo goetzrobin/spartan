@@ -35,7 +35,8 @@ describe('the violations of a run', () => {
 	});
 
 	it('gives the count of each mode when they differ', () => {
-		const tests = [...both('kbd--default', 'color-contrast'), page('menu--default', 'zoneless', ['region'])];
+		const menu = [page('menu--default', 'zone', []), page('menu--default', 'zoneless', ['region'])];
+		const tests = [...both('kbd--default', 'color-contrast'), ...menu];
 		assert.equal(violationsText(tests), '1 with zone.js, 2 zoneless, on 2 pages');
 	});
 
@@ -54,6 +55,35 @@ describe('the violations of a run', () => {
 		assert.equal(violationsText(otherPage), '1 with zone.js, 1 zoneless, on 2 pages');
 		const otherRule = [page('a', 'zone', ['region']), page('a', 'zoneless', ['list'])];
 		assert.equal(violationsText(otherRule), '1 with zone.js, 1 zoneless, on 1 page');
+	});
+
+	it('says when a page has no check in one of the modes', () => {
+		const failed = { ...page('a', 'zoneless', []), status: 'failed', a11y: [] };
+		const tests = [page('a', 'zone', ['region']), failed, ...both('b')];
+		assert.equal(violationsText(tests), '1 with zone.js, 0 zoneless, on 1 page; 1 page checked in one mode only');
+		const more = [...tests, page('c', 'zone', [])];
+		assert.match(violationsText(more), /; 2 pages checked in one mode only$/);
+	});
+
+	it('does not say that both modes agree when they found it in another check', () => {
+		const check = (context, ids) => ({ context, violations: ids.map((id) => ({ id })), passes: 1 });
+		const test = (mode, closed, open) => ({
+			...page('opens', mode, []),
+			a11y: [check('closed', closed), check('open', open)],
+		});
+		const tests = [test('zone', ['region'], []), test('zoneless', [], ['region'])];
+		assert.equal(violationsText(tests), '1 with zone.js, 1 zoneless, on 1 page');
+	});
+
+	it('compares how often a rule was found', () => {
+		const tests = [page('a', 'zone', ['region', 'region']), page('a', 'zoneless', ['region'])];
+		assert.equal(violationsText(tests), '2 with zone.js, 1 zoneless, on 1 page');
+	});
+
+	it('does not depend on the order of the results', () => {
+		const zone = ['b', 'c', 'a'].map((title) => page(title, 'zone', ['region']));
+		const zoneless = ['c', 'a', 'b'].map((title) => page(title, 'zoneless', ['region']));
+		assert.equal(violationsText([...zone, ...zoneless]), '3 in each mode, on 3 pages');
 	});
 
 	it('gives no count for a mode whose tests made no check', () => {
