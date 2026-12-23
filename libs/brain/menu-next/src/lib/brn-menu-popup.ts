@@ -10,6 +10,7 @@ import {
 	input,
 	isDevMode,
 } from '@angular/core';
+import { brnCompositeRootReads } from '@spartan-ng/brain/composite-next';
 import { brnFocusStaysInside } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_PORTAL_OWNER,
@@ -186,6 +187,7 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
+		if (brnCompositeRootReads(event, this._element)) event.stopPropagation();
 		if (event.defaultPrevented || brnMenuComposing(event)) return;
 		if (event.key === 'Tab') {
 			event.preventDefault();

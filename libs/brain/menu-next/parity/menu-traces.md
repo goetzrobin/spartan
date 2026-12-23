@@ -1591,8 +1591,8 @@ A family (`describe.for`, `it.each`) is one line.
 4. `menu-545` **should not open the menu when clicked** (browser; covered)
    brain: "does not open from a disabled trigger".
 
-5. `menu-546` **removes the hover mouseup listener when unmounted before mouseup** (browser; gap)
-   Missing: no menu test for this yet.
+5. `menu-546` **removes the hover mouseup listener when unmounted before mouseup** (browser; covered)
+   brn-menu-trigger-destroyed.spec.ts: "stops listening for the mouseup of its page once it is gone".
 6. `menu-547` **a hover-opened menu in a shadow root $name** (browser; covered)
    brn-menu-trigger-shadow-release.spec.ts: "a hover-opened menu in a shadow root $name".
    The trigger that opened the menu by hover sends press-released-outside for a document mouseup outside
@@ -1643,8 +1643,8 @@ A family (`describe.for`, `it.each`) is one line.
 21. `menu-797` **does not move toggle group focus with arrow keys pressed inside the menu** (browser; covered)
     brn-menu-trigger-toggle-group.spec.ts: "does not move toggle group focus with arrow keys pressed inside the menu".
     New upstream in v1.10.0 (#6070). A trigger inside a toggle group: arrow keys pressed in the open menu do not reach the group's roving focus.
-22. `menu-798` **does not move toolbar focus with arrow keys pressed inside the menu but lets other keys through when $name** (browser; gap)
-    New upstream in v1.10.0 (#6070), the successor of `menu-433`. A trigger inside a toolbar: arrow keys in the open menu stay out of the toolbar's roving focus, other keys reach it.
+22. `menu-798` **does not move toolbar focus with arrow keys pressed inside the menu but lets other keys through when $name** (browser; covered)
+    brn-menu-trigger-toolbar.spec.ts: "keeps the arrow keys of a menu portaled ... it from moving its focus".
 
 ## Shared suite: popupConformanceTests
 
