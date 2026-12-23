@@ -89,18 +89,15 @@ warning and these notes).
 ## The starting style of a panel that is created
 
 - `tab-49` failed about one time in some hundred runs: a new panel was in the page before its `data-starting-style` was
-  rendered, at opacity 1. The model now asks for a render of the new view right after the creation
-  (`render-panel`, `render-presence`), so the attribute is there in the same task, as in Base UI
-  (`useTransitionStatus.ts:31` sets it during render).
-- Only a panel that ENTERS is rendered there. One that is open from the start waits for its parent, or its content could
-  not read a sibling that comes later in the template.
-- The render is `untracked`. Without it, an app's effect that opens the panel depends on the state of the primitive.
-- An error in a binding of a new panel now comes out of `select()`, `toggle()` or `openAll()` itself, not of the next
-  change detection. The accordion sends its changed defaults also when the changed value throws.
+  rendered, at opacity 1. The panel now has `data-starting-style` as a static host attribute too, so Angular writes it
+  when it creates the element, and the binding takes it away in the first check unless the panel enters. Base UI has it
+  from the first render as well (`useTransitionStatus.ts:31`).
 - Who had it: zoneless apps, in tabs, accordion and collapsible, for 2 to 11 ms after the click. With zone.js, change
   detection ran in the same task already, when the change came from inside the zone.
-- Tabs: the panel registers behind the creation step, so until then its slot, its open state and its tab id come from the
-  presence around it. `data-index` is -1 until then, as in Base UI.
+- Tried and taken back: rendering the new view in the step that creates it. An app's effect that opened the panel then
+  depended on the state of the primitive, a new tab panel was inert at first, content could not read a sibling that
+  comes later, and the accordion lost changed inputs when a binding threw (`review-33`, `review-34`). Do not go back to
+  it. `*-panel-content.spec.ts` holds the cases.
 - Open, for the owner: a helm collapsible that is removed while closed never runs an enter TRANSITION, with zone.js and
   without. `brnClasses` (core, `brn-classes.ts:122-130`) puts `transition: none !important` on every element it styles
   first, until the next frame. The collapsible measures its new panel before that and finds no motion. Red test:
@@ -118,8 +115,6 @@ warning and these notes).
   (`radio-group-next/src/lib/brn-radio-indicator-presence.ts:48`,
   `select-next/src/lib/brn-select-item-indicator-program.ts:67`, `core/src/time/brn-indicator-presence.ts:89`), so they
   may show the same gap before their starting style.
-- Reviews: `review-33` found four regressions of the first version (the effect, a new tab panel that was inert at first,
-  the render before later siblings, the skipped defaults). All four have a test that was red (`*-rendered-panel.spec.ts`).
 
 ## Gotchas
 
