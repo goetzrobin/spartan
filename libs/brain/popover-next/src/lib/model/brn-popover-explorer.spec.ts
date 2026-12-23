@@ -10,6 +10,7 @@ interface World {
 	readonly mounted: boolean;
 	readonly shown: boolean;
 	readonly inTree: boolean;
+	readonly returnOwed: boolean;
 	readonly positioning: boolean;
 	readonly scrollLocked: boolean;
 	readonly outsideInert: boolean;
@@ -138,6 +139,7 @@ const closedWorld: World = {
 	mounted: false,
 	shown: false,
 	inTree: false,
+	returnOwed: false,
 	positioning: false,
 	scrollLocked: false,
 	outsideInert: false,
@@ -174,6 +176,7 @@ function apply(world: World, step: BrnPopoverStep): { world: World; problems: st
 			}
 			case 'enter-tree': {
 				if (next.inTree) problems.push('enters the overlay tree twice');
+				if (next.returnOwed) problems.push('opens while it still owes the focus of its last close');
 				next = { ...next, inTree: true };
 				break;
 			}
@@ -232,7 +235,20 @@ function apply(world: World, step: BrnPopoverStep): { world: World; problems: st
 				next = { ...next, scrollLocked: false };
 				break;
 			}
-			case 'focus':
+			case 'focus': {
+				const waits = command.target === 'trigger' || command.target === 'before-open';
+				next = { ...next, returnOwed: waits && command.when === 'next-frame-if-lost' };
+				break;
+			}
+			case 'focus-final-after-press': {
+				next = { ...next, returnOwed: true };
+				break;
+			}
+			case 'withdraw-owed-focus':
+			case 'cancel-focus-frame': {
+				next = { ...next, returnOwed: false };
+				break;
+			}
 			case 'emit-change-complete': {
 				break;
 			}

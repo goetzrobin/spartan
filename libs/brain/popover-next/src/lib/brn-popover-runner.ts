@@ -174,7 +174,6 @@ export class BrnPopoverRunner {
 				return;
 			}
 			case 'enter-tree': {
-				this._focus.dropReturn();
 				this._enterTree();
 				return;
 			}
@@ -182,8 +181,9 @@ export class BrnPopoverRunner {
 				this._leave();
 				return;
 			}
+			case 'withdraw-owed-focus':
 			case 'cancel-focus-frame': {
-				this._focus.cancelFrames();
+				this._focus.withdraw(command);
 				return;
 			}
 			case 'release-children': {

@@ -58,6 +58,7 @@ export type BrnPopoverCommand =
 	| { type: 'restore-outside' }
 	| { type: 'start-positioning'; anchor: BrnTriggerId | null }
 	| { type: 'stop-positioning' }
+	| { type: 'withdraw-owed-focus' }
 	| { type: 'enter-tree' }
 	| { type: 'leave-tree' }
 	| { type: 'cancel-focus-frame' }

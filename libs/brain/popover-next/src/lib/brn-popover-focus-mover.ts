@@ -82,12 +82,8 @@ export class BrnFocusMover {
 		this._returnTo.send({ type: 'focus-seen-at-press', element: outside ? active : body });
 	}
 
-	public cancelFrames(): void {
-		this._frames.cancelAll();
-		this.dropReturn();
-	}
-
-	public dropReturn(): void {
+	public withdraw(command: Extract<BrnPopoverCommand, { type: 'withdraw-owed-focus' | 'cancel-focus-frame' }>): void {
+		if (command.type === 'cancel-focus-frame') this._frames.cancelAll();
 		this._owed.withdraw(this);
 	}
 
@@ -96,7 +92,7 @@ export class BrnFocusMover {
 	}
 
 	run(command: Extract<BrnPopoverCommand, { type: 'focus' }>): void {
-		this.dropReturn();
+		this._owed.withdraw(this);
 		if (command.target === 'pressed-control') {
 			this.moveToControl(command.control);
 			return;
