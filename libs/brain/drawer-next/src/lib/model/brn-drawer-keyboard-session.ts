@@ -142,7 +142,7 @@ export function brnDrawerKeyboardPageMeasured<N>(
 	if (context.nestedOpen || field === null || !contained) return brnDrawerKeyboardInsetCleared(session);
 	return brnDrawerKeyboardThen(brnDrawerKeyboardWindowRestore(session, scroll, reading, context), (restored) => ({
 		session: restored,
-		commands: [{ type: 'measure-alignment', root: restored.root, field }],
+		commands: [{ type: 'measure-viewport' }],
 	}));
 }
 
@@ -176,27 +176,34 @@ function brnDrawerKeyboardSlackSet<N>(
 	};
 }
 
-export function brnDrawerKeyboardAlignmentMeasured<N>(
+export function brnDrawerKeyboardViewportMeasured<N>(
 	session: Session<N>,
 	reading: BrnDrawerKeyboardViewportReading,
-	scroller: BrnDrawerKeyboardScroller<N>,
 	context: BrnDrawerKeyboardContext,
 ): Step<N> {
 	const field = session.field;
 	const detected = brnDrawerKeyboardDetected(session, reading, context);
 	const viewport = detected.viewport;
 	if (field === null || viewport === null) return brnDrawerKeyboardInsetCleared(detected.session);
-	const insetCommand: BrnDrawerKeyboardCommand<N> = {
-		type: 'set-inset',
-		root: session.root,
-		inset: inset(reading, viewport),
+	return {
+		session: detected.session,
+		commands: [
+			{ type: 'set-inset', root: session.root, inset: inset(reading, viewport) },
+			{ type: 'measure-scroller', root: session.root, field, viewport },
+		],
 	};
-	if (scroller.kind === 'none') {
-		const restored = brnDrawerKeyboardSlackRestored(detected.session);
-		return { session: restored.session, commands: [insetCommand, ...restored.commands] };
-	}
+}
+
+export function brnDrawerKeyboardScrollerMeasured<N>(
+	session: Session<N>,
+	viewport: BrnDrawerKeyboardViewport,
+	scroller: BrnDrawerKeyboardScroller<N>,
+): Step<N> {
+	const field = session.field;
+	if (field === null) return brnDrawerKeyboardInsetCleared(session);
+	if (scroller.kind === 'none') return brnDrawerKeyboardSlackRestored(session);
 	const overlap = scroller.bottom - viewport.bottom;
-	const slack = brnDrawerKeyboardSlackSet(detected.session, scroller, overlap > 1 ? overlap : 0);
+	const slack = brnDrawerKeyboardSlackSet(session, scroller, overlap > 1 ? overlap : 0);
 	const band: BrnDrawerKeyboardBand = {
 		top: brnPx(Math.max(scroller.top, viewport.top)),
 		bottom: brnPx(Math.min(scroller.bottom, viewport.bottom)),
@@ -204,7 +211,7 @@ export function brnDrawerKeyboardAlignmentMeasured<N>(
 	};
 	return {
 		session: slack.session,
-		commands: [insetCommand, ...slack.commands, { type: 'measure-scroll', scroller: scroller.scroller, field, band }],
+		commands: [...slack.commands, { type: 'measure-scroll', scroller: scroller.scroller, field, band }],
 	};
 }
 

@@ -132,7 +132,9 @@ not do what an upstream library or 1.x does, each with the reason.
     `openChange`.
 19. **Lazy content stays** (`old-acc-1` to `old-acc-7`). `brnAccordionPanelLazy` is 1.x's, with no Base UI
     counterpart: its template renders the first time the item is open and then stays, where a presence renders
-    and removes the whole panel.
+    and removes the whole panel. If its content throws while it is created, it is not tried again. A presence is
+    tried again on the next open, but only after it was closed completely, so not one that is kept mounted. `valueChange` is
+    emitted before what an item creates: in the same call, or once the new value comes back when `value` is controlled.
 
 Each note holds the layer and one status:
 

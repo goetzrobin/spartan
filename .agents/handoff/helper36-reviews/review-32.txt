@@ -1,0 +1,92 @@
+explicit-state: pass
+
+Reviewed: `git diff 75d312d2a 43151c689` (`fe2a36a90`, `43151c689`). Line numbers are those of `43151c689`.
+
+All seven checklist items are "none found". The blocker of review-31 is fixed. What remains is one wrong reference in the handoff note and seven notes.
+
+## Findings
+
+1. **`.agents/handoff/claude-helper36-sweep.md:79`: the reference leads nowhere. Severity: should fix (documentation).**
+   - The note says "This is rule 3 of the joint rules in `helper34-calendar.md`". At `43151c689` that file has no joint rules. The word "joint" does not occur in it, and its only item 3 is "Month animation". I also found no version with that word on any branch in this clone.
+   - Fix: state the rule here, or point to the `brnProgram` paragraph of `AGENTS.md` if that is the rule meant.
+
+2. **`libs/brain/tabs-next/parity/tabs-next-traces.md:440`: one uncontrolled case contradicts the sentence. Severity: note.**
+   - The text says `valueChange` is emitted before the panel is created. That is true for a click, a focus, `select()` and an automatic move to another tab.
+   - It is not true for the first automatic selection when the first tab has the value `0` and neither `value` nor `defaultValue` is set:
+     - `BRN_TABS_IMPLICIT_VALUE` is `0` (`brn-tabs-model.ts:193`), so a presence for `0` is already selected when it registers. It is queued and created in its own `ngOnInit` (`brnTabsPresenceAdded`, `brnTabsPresencePlaced`).
+     - `valueChange` with reason `initial` follows later, from `parts-settled` (the end of `brnTabsResolved` in `brn-tabs-selection.ts`).
+   - This comes from reading; I did not run it.
+   - Proposed: "When a change creates a panel, `valueChange` is emitted before it: ...". Excluding the initial selection in words would also do.
+
+3. **The three parity sentences use "bound" for "controlled". Severity: note.**
+   - Places: `collapsible-next-traces.md:22-23`, `accordion-next-traces.md:136-137`, `tabs-next-traces.md:440-441`.
+   - A binding whose value is `undefined` is uncontrolled in all three (`brn-collapsible.ts` `_context()`, `brn-accordion.ts:106`, `brn-tabs.ts` `_valueEvent()`). "When `open` / `value` is controlled" would be exact.
+
+4. **The controlled half of the sentence has no test in the failing-panel specs. Severity: note.**
+   - The order tests there (`brn-collapsible-failing-panel.spec.ts:60`, `brn-accordion-failing-panel.spec.ts:74`, `brn-tabs-failing-panel.spec.ts:39`) all cover uncontrolled use, and nothing in those files binds `open` or `value`.
+   - The sentence is right by reading the models.
+
+5. **`.agents/handoff/claude-helper36-sweep.md:84-85`: the first "Open, on main too" point is true but too wide and too short. Severity: note.**
+   - The heading covers all three libraries, but review-30, finding 1, is about the accordion only: turning the root `keepMounted` off can unmount several items in one step. A collapsible model tracks one presence, so it cannot happen there.
+   - The note leaves out the worse result: the next open creates a second view beside the one that stayed.
+   - "On main too" fits the code. `brnAccordionSettled` on main puts the commands of all items into one list, and `brnProgram` there skips the rest of a list after a throw.
+
+6. **`.agents/handoff/claude-helper36-sweep.md:86-89`: the `tab-49` explanation is plausible, but two sentences are more certain than the code allows. Severity: note.**
+   - Confirmed by reading: `mount()` inserts the view, and `data-starting-style` is a host binding that needs a later change detection. In between, the test's CSS gives opacity 1. Main has the same binding and the same insertion, so "on main too" holds for the cause.
+   - "When the attribute comes, the panel fades out" holds only if the browser computed a style before the attribute came. Otherwise the panel starts at 0 and only fades in. The test accepts the end of either transition.
+   - The reproduction (read the opacity in the same task) needs change detection that is scheduled. With zone.js, a tick can run before the click call returns.
+   - The failure rate and the cancelled transition cannot be judged by reading.
+
+7. **`b6b0fc354` stays red on its own. Severity: note.**
+   - Review-31 asked for the fix in that commit. It is in `fe2a36a90` instead, so the collapsible coverage tests still fail at `b6b0fc354`, `0687ccf41` and `75d312d2a`. This matters only for a bisect, or if the commits are not squashed.
+
+8. **`.agents/handoff/README.md` (the paragraph with O1 to O11, near line 426) is still out of date. Severity: note, outside the diff.**
+   - It lists O6, O7 and the collapsible part of O8 as "Open, not assigned". Review-29, finding 6, said this work fixes them. The new handoff section was the natural place to correct it.
+
+## Is review-31 answered?
+
+| Finding | Answer |
+|---|---|
+| 1, blocker: coverage test | Yes. See below. |
+| 2, parity sentences | Yes. All three now cover both uses. Small gaps in findings 2 and 3 above. |
+| 3, meaning of `'created'` | Partly. The handoff note (line 78) says it also holds after a creation that threw. The type in `libs/brain/core/pure/src/view-creation.ts:1` says nothing. It was a note, so this is acceptable. |
+| 4, old words | Yes. All five row and column names and both helpers are renamed, and none is left in `libs`, `apps` or `tools`. The local variables called `due` and the events `mount-due` / `lazy-due` are right as they are. |
+| 5, commit messages | Yes, for this step. The body of `fe2a36a90` names the parity notes and the row names. The older messages are unchanged. |
+
+**The repaired coverage test reads the declared union.**
+- `brn-collapsible-transition-table.spec.ts:1844` reads `core/pure/src/view-creation.ts`, the only file that declares `BrnViewCreation`. The path has the same base as the other `commands.readFile` calls; `filter-next` already reads a `core/pure/src` file this way.
+- The declaration is one line that starts with `export type BrnViewCreation =`, so `literals` finds it and gives `absent`, `created`, `queued`. The assertions on that list and on the views in the start states are unchanged.
+- The new error text of `literals` no longer names a file. It is true, only less helpful.
+
+**Nothing was weakened.**
+- For the six changed source and test files of accordion and tabs, I applied the renames to the old text and compared. All six are identical to the new files. No cell, assertion, row or column changed beyond a name.
+- In collapsible, only the error text and the file that is read changed.
+
+**Parity sentences against the code**
+
+| Library | Uncontrolled | Controlled |
+|---|---|---|
+| Collapsible | The emit runs, then the queued `mount-due`, in the same `send` | `brnCollapsibleChangeAnnounced` only emits (a found match also starts its reveal wait); the panel is queued by `expanded-input-changed` |
+| Accordion | The same, through `brnAccordionCreationsQueued` | `brnAccordionValueAnnounced` returns only the emits; the panel or lazy content is queued by `value-input-changed` |
+| Tabs | The same, except finding 2 | `brnTabsChangeAnswered` returns only the emits; the panel is queued by `value-input-changed` |
+
+**The other sentences of the handoff note are true.** The queue commands come first in all three models, tabs lazy content uses `mount-due`, and all five `mount()` / `render()` methods check their own `DestroyRef` first.
+
+**Added files:** I found no machine path, email address, URL or credential in any added line under `.agents`.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. The coverage check of the collapsible table works again, by reading.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The diff touches nothing under `tools/` and adds no suppression.
+
+## Not checked
+
+- I ran no vitest, Playwright, typecheck, lint, format check, build or `pnpm ratchet`. I have not seen the repaired test pass. I did run commitlint on the two commits, and it passes.
+- I did not reproduce the `tab-49` failure, the leftover panels or the case in finding 2.
+- I read review-28, 29 and 30 for paths and references, and did not verify their measurements again.
+- I did not review behaviour from before this diff, or the helm libraries, which it does not touch.

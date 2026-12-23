@@ -17,6 +17,12 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'[attr.data-disabled]': '_store.control.disabled() ? "" : null',
 		'[attr.data-readonly]': '_store.control.readonly() ? "" : null',
 		'[attr.data-placeholder]': '_store.filled() ? null : ""',
+		'[attr.data-touched]': '_store.control.touched() ? "" : null',
+		'[attr.data-dirty]': '_store.control.dirty() ? "" : null',
+		'[attr.data-valid]': '_store.control.valid() === true ? "" : null',
+		'[attr.data-invalid]': '_store.control.invalid() ? "" : null',
+		'[attr.data-filled]': '_store.filled() ? "" : null',
+		'[attr.data-focused]': '_store.control.focused() ? "" : null',
 		'(mousedown)': 'onMouseDown($event)',
 	},
 })

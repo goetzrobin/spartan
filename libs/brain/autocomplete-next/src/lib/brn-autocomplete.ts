@@ -32,6 +32,7 @@ import {
 import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
 import { injectBrnAutocompleteConfig } from './brn-autocomplete-config';
+import { BRN_AUTOCOMPLETE_IN_POPUP } from './brn-autocomplete-input';
 import { BrnAutocompleteInputs } from './brn-autocomplete-inputs';
 import { BRN_AUTOCOMPLETE_OPTIONS, type BrnAutocompleteOptions } from './brn-autocomplete-options';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
@@ -125,6 +126,7 @@ function brnAutocompleteControlOptions(): BrnFormControlOptions<string> {
 		BrnAutocompleteStore,
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnAutocompleteStore },
 		{ provide: BRN_POPOVER_MODAL, useValue: false },
+		{ provide: BRN_AUTOCOMPLETE_IN_POPUP, useValue: null },
 	],
 	hostDirectives: [
 		{

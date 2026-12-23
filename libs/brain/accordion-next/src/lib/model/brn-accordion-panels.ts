@@ -76,6 +76,7 @@ function lifted<R extends BrnAccordionRefs>(
 			return { commands: [], asks: [{ expanded: command.expanded, reason: command.reason, source: command.source }] };
 		}
 		case 'announce-change':
+		case 'queue-mount':
 		case 'mount-panel':
 		case 'unmount-panel':
 		case 'measure-panel':
