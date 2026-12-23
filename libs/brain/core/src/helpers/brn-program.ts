@@ -1,4 +1,5 @@
-import { computed, type Signal, signal, untracked } from '@angular/core';
+import { assertInInjectionContext, computed, type Signal, signal, untracked } from '@angular/core';
+import { BRN_PROGRAM_DEFAULTS, injectBrnProgramConfig } from './brn-program-config';
 
 export interface BrnProgramStep<State, Command, Result> {
 	readonly state: State;
@@ -27,19 +28,34 @@ export interface BrnProgramDefinition<State, Event, Command, Result> {
 	run(command: Command): void;
 }
 
+function loopError(roundLimit: number): Error {
+	const message = `A program did not come to rest after ${roundLimit} rounds of events that followed from one event. The answer to each event sends the next one, for example a handler that opens on close and closes on open, or a long list is worked off one entry per round. The events that still waited were dropped. Fix: stop sending an event from the handler of the change that it causes, or raise \`roundLimit\` with \`provideBrnProgramConfig\` when the work does come to an end.`;
+	return Object.assign(new Error(message), { name: 'BrnProgramLoopError' });
+}
+
+function inInjectionContext(): boolean {
+	try {
+		assertInInjectionContext(brnProgram);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 type BrnProgramAttempt<Result> = { kind: 'stepped'; result: Result } | { kind: 'failed'; error: unknown };
 
 function thrownTogether(errors: readonly unknown[]): unknown {
 	if (errors.length === 1) return errors[0];
 	return new AggregateError(
 		errors,
-		`${errors.length} errors were thrown while a program handled one event. An error stops the commands behind it in the same step, not the events that wait. Fix: read each error in the \`errors\` property.`,
+		`${errors.length} errors were thrown while a program handled one event. An error stops the commands behind it in the same step. The events that wait are still handled, unless one of the errors is a BrnProgramLoopError. Fix: read each error in the \`errors\` property.`,
 	);
 }
 
 export function brnProgram<State, Event, Command, Result>(
 	definition: BrnProgramDefinition<State, Event, Command, Result>,
 ): BrnProgram<State, Event, Result> {
+	const { roundLimit } = inInjectionContext() ? injectBrnProgramConfig() : BRN_PROGRAM_DEFAULTS;
 	const cell = signal<BrnProgramCell<State>>({ state: definition.initial, disposed: false });
 	const queue: Event[] = [];
 	const step = (event: Event, errors: unknown[]): Result => {
@@ -59,11 +75,21 @@ export function brnProgram<State, Event, Command, Result>(
 			return { kind: 'failed', error };
 		}
 	};
-	const stepQueued = (errors: unknown[]): void => {
-		for (let queued = queue[0]; queued !== undefined && !untracked(cell).disposed; queued = queue[0]) {
+	const stepRound = (errors: unknown[]): void => {
+		for (const queued of [...queue]) {
+			if (untracked(cell).disposed) return;
 			const next = attempt(queued, errors);
 			if (next.kind === 'failed') errors.push(next.error);
 			queue.shift();
+		}
+	};
+	const stepQueued = (errors: unknown[]): void => {
+		for (let round = 1; queue.length > 0 && !untracked(cell).disposed; round++) {
+			if (round > roundLimit) {
+				errors.push(loopError(roundLimit));
+				return;
+			}
+			stepRound(errors);
 		}
 	};
 	return {

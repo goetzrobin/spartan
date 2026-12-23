@@ -1,0 +1,51 @@
+# Handoff: claude/helper30-round-limit
+
+Branch from main 482e2bdd0. The owner approved a round limit (question 14), then 10,000 rounds, and asked to make it
+configurable.
+
+## Done
+
+`brnProgram`: after 10,000 rounds that follow from one event, `send` throws an `Error` with the name
+`BrnProgramLoopError` and drops what waits. No class: the ratchet counts classes that extend another one.
+
+- A round is a generation: all events sent while the events of one round are handled form the next one. So 500 events sent
+  in one step are one round.
+- The error follows the rule of `send`: alone it is thrown as it is, with errors of commands as one `AggregateError`.
+- The next `send` starts with its own rounds.
+- Why not 100: finite lists need rounds too. With 100, a group of 101 checkboxes whose handler toggles the other 100
+  throws and stays stuck, and so do 34 proposals to a form control from one handler. Both are tests now
+  (`brn-checkbox-group-many.spec.ts`, `brn-form-control-many-proposals.spec.ts`), run with real components.
+
+## The option, for the docs
+
+| Option       | Where                                     | Type                    | Default | What it does                                                                                                                                                                                               |
+| ------------ | ----------------------------------------- | ----------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `roundLimit` | `provideBrnProgramConfig({ roundLimit })` | whole number, 1 or more | `10000` | How many rounds of events may follow from one event before a program stops with a `BrnProgramLoopError`. Raise it when long work that does come to an end is stopped. Another value throws a `RangeError`. |
+
+- Built on `brnConfig`, like the other options: app-wide, or for a part of the page in the providers of a component.
+- `brnProgram` reads it where Angular allows `inject`, which is where nearly every program is created. A program created
+  outside of an injection context has the default. Known ones: `BrnDialogRef` and `BrnMenuHandle`; their programs run no
+  command that sends, so they cannot loop. Found by reading, not by a run over all suites.
+
+## Known limit, tested
+
+A loop in which every event sends two doubles its work per round, so it hangs the page long before round 10,000, as on
+main. The test "known limit: a loop that sends two events per event doubles its work ..." shows it with small limits. A cap
+on the number of events would stop it; the lead said not to add one without the owner.
+
+## Proposed change of AGENTS.md (not edited here)
+
+"Only `dispose` drops events." becomes: "Only `dispose` and the round limit drop events: after 10,000 rounds that follow
+from one event (`provideBrnProgramConfig({ roundLimit })`) `send` throws a `BrnProgramLoopError`."
+
+## Not what the parked test proves
+
+An app that opens on close and closes on open is not stopped by this branch: on main `BrnPopover.send` calls itself and
+does not go through a program. That test is part of the queue unit, `claude/helper30-popover-queue`.
+
+## Reviews
+
+`helper30-engine-reviews/round-limit-review-1-9a15a030c.md` (limit 100): "changes needed"; led to the number above. The
+review of the present code: see the end of this file.
+
+## Checks
