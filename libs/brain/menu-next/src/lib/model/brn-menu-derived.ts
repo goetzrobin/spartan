@@ -1,7 +1,7 @@
 import type { BrnPressInput } from '@spartan-ng/brain/core';
 import { type BrnFilterState, type BrnHighlightReason, brnFilterInputValue } from '@spartan-ng/brain/core/pure';
 import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
-import type { BrnMenuSubmenuReason } from './brn-menu-focus-state';
+import type { BrnMenuSubmenuLeft, BrnMenuSubmenuReason } from './brn-menu-focus-state';
 import { brnMenuHighlightReason } from './brn-menu-highlight';
 import {
 	type BrnMenuEvent,
@@ -57,9 +57,24 @@ export function brnMenuReturnReason(closed: BrnPopoverChangeReason | null): BrnM
 	return closed === 'list-navigation' || closed === 'escape-key' ? 'keyboard' : 'none';
 }
 
-/** Whether a submenu closed because another item was highlighted, or its own was filtered out. */
-export function brnMenuClosedByHighlight(reason: BrnPopoverChangeReason): boolean {
-	return reason === 'none' || reason === 'trigger-hover' || reason === 'sibling-open';
+/** A new highlight closes a submenu when another item gets it, or when the query filters its own item out. */
+export function brnMenuSubmenuLeft(focused: boolean, closed: BrnPopoverChangeReason): BrnMenuSubmenuLeft {
+	if (!focused) return 'without-focus';
+	return closed === 'none' || closed === 'trigger-hover' || closed === 'sibling-open' ? 'by-highlight' : 'otherwise';
+}
+
+const RETURNS_FOCUS: readonly BrnPopoverChangeReason[] = [
+	'escape-key',
+	'list-navigation',
+	'close-press',
+	'close-watcher',
+	'imperative-action',
+	'trigger-press',
+];
+
+/** Whether the focus goes back to the trigger when a submenu closes: not when an item, a press or Tab takes it elsewhere. */
+export function brnMenuReturnsFocus(closed: BrnPopoverChangeReason): boolean {
+	return RETURNS_FOCUS.includes(closed);
 }
 
 export function brnMenuOpenedBy(input: BrnPressInput | null): BrnMenuOpenedBy {

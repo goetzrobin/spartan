@@ -25,6 +25,16 @@ export type BrnMenuInputFocus = 'settled' | 'returning';
 /** Why the focus went into a submenu, or left it: `keyboard` when an arrow key or Escape moved it. */
 export type BrnMenuSubmenuReason = Exclude<BrnHighlightReason, 'pointer'>;
 
+/** What a submenu that closes does with the focus: it had none, a new highlight closed it, or something else did. */
+export type BrnMenuSubmenuLeft = 'without-focus' | 'by-highlight' | 'otherwise';
+
+/**
+ * Whether a submenu has the focus: `awaited` once a key opened it, `inside` once the focus is seen there. Until the
+ * focus is back nothing here is highlighted automatically, because a new highlight closes the submenu.
+ */
+export type BrnMenuSubmenuFocus<Item> =
+	{ readonly kind: 'none' } | { readonly kind: 'awaited' | 'inside'; readonly item: Item };
+
 /**
  * What the input shows: the query, or the text of an IME composition in progress. After a composition,
  * `composed` keeps the reported text until the next key, press, edit, clear or close, because some browsers
@@ -57,8 +67,7 @@ export interface BrnMenuVirtualFocus<Item, Input> {
 	readonly draft: BrnMenuInputDraft;
 	readonly rendering: BrnMenuFilterRendering;
 	readonly inputFocus: BrnMenuInputFocus;
-	/** The item whose submenu has the focus. Until the focus is back, nothing here is highlighted automatically. */
-	readonly inSubmenu: Item | null;
+	readonly submenuFocus: BrnMenuSubmenuFocus<Item>;
 }
 
 export type BrnMenuFocus<Item, Input> = BrnMenuRovingFocus<Item> | BrnMenuVirtualFocus<Item, Input>;
@@ -99,7 +108,7 @@ export function brnMenuVirtualFocus<Item, Input>(matching: BrnFilterMatching): B
 		draft: { kind: 'committed' },
 		rendering: 'settled',
 		inputFocus: 'settled',
-		inSubmenu: null,
+		submenuFocus: { kind: 'none' },
 	};
 }
 

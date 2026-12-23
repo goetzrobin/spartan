@@ -20,6 +20,8 @@ import {
 	type BrnMenuFilterCommand,
 	type BrnMenuFilterEvent,
 	type BrnMenuFocus,
+	type BrnMenuFocusModel,
+	type BrnMenuSubmenuLeft,
 	type BrnMenuSubmenuReason,
 	brnMenuFocusHighlighted,
 	brnMenuFocusItems,
@@ -133,9 +135,9 @@ export type BrnMenuEvent<Item, Input = never> =
 	| { readonly type: 'popup-pointer-left' }
 	| { readonly type: 'submenu-pointer-entered'; readonly item: Item | null }
 	| { readonly type: 'submenu-activated'; readonly item: Item; readonly reason: BrnMenuSubmenuReason }
-	| { readonly type: 'submenu-entered'; readonly item: Item }
+	| { readonly type: 'submenu-entered'; readonly item: Item; readonly focusModel: BrnMenuFocusModel }
 	| { readonly type: 'submenu-left'; readonly item: Item; readonly reason: BrnMenuSubmenuReason }
-	| { readonly type: 'focused-submenu-closed'; readonly item: Item }
+	| { readonly type: 'submenu-closed'; readonly item: Item; readonly left: BrnMenuSubmenuLeft }
 	| { readonly type: 'focused-submenu-trigger-pointed'; readonly item: Item }
 	| { readonly type: 'popup-unmounted' }
 	| { readonly type: 'rest-elapsed'; readonly item: Item | null }
@@ -202,7 +204,6 @@ export type BrnMenuPointerResult = 'free' | 'blocked' | 'deferred' | 'focus' | '
 
 export interface BrnMenuResult {
 	readonly pointer: BrnMenuPointerResult;
-	/** What a key pressed in the filter input did. */
 	readonly key: BrnFilterKeyResult;
 }
 

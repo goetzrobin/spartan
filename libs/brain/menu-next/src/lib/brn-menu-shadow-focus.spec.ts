@@ -57,10 +57,11 @@ class PlainParent implements ShadowHost {
 				<input brnMenuInput aria-label="Filter actions" data-testid="input" />
 				<div brnMenuList>
 					<div brnMenuItem>First</div>
-					<div brnSubmenu>
+					<div brnSubmenu #submenu="brnSubmenu">
 						<div brnSubmenuTrigger data-testid="more">More</div>
 						<div brnMenuPopup *brnMenuPortal="let _; container: root()" data-testid="submenu">
 							<div brnMenuItem data-testid="child">Child</div>
+							<button data-testid="close" (click)="submenu.api.close()">Close</button>
 						</div>
 					</div>
 				</div>
@@ -147,6 +148,17 @@ describe('the focus of menus in a shadow root', () => {
 			expect(get('input').getAttribute('aria-activedescendant')).toBe(get('more').id);
 		});
 	}
+
+	it('goes back to the filter input when the app closes a submenu that animates out', async () => {
+		await render(FilterParent);
+		await until(fixture, () => expect(focused()).toBe('input'));
+		await press(fixture, '{ArrowDown}{ArrowDown}{ArrowRight}');
+		await until(fixture, () => expect(focusedInside()).toBe('child'));
+		inside('close').click();
+		await settle(fixture);
+		expect(inside('submenu').hasAttribute('data-ending-style')).toBe(true);
+		await until(fixture, () => expect(focused()).toBe('input'));
+	});
 
 	it('stays in a submenu when the mouse crosses the menu it is in', async () => {
 		await render(FilterParent);

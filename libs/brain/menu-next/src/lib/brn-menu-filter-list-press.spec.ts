@@ -26,6 +26,21 @@ import { focused, get, pointer, settle, until } from './brn-menu-testing.test';
 })
 class ListHost {}
 
+@Component({
+	imports: [BrnMenuImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnMenu brnMenuFilterProvider [modal]="false">
+			<button brnMenuTrigger data-testid="trigger">Actions</button>
+			<div brnMenuPopup *brnMenuPortal data-testid="popup">
+				<input brnMenuInput aria-label="Filter actions" data-testid="input" />
+				<div brnMenuItem>Apple</div>
+			</div>
+		</div>
+	`,
+})
+class ListlessHost {}
+
 describe('the focus after a press in the popup of a filterable menu', () => {
 	let fixture: ComponentFixture<ListHost>;
 
@@ -91,4 +106,16 @@ describe('the focus after a press in the popup of a filterable menu', () => {
 		await settle(fixture);
 		expect(focused()).toBe('extra');
 	});
+});
+
+it('keeps the focus on the popup after a touch opening without a list, so no keyboard opens', async () => {
+	const fixture = TestBed.createComponent(ListlessHost);
+	await settle(fixture);
+	const finger = { bubbles: true, pointerType: 'touch', width: 20, height: 20, pressure: 0.5 };
+	get('trigger').dispatchEvent(new PointerEvent('pointerdown', finger));
+	get('trigger').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+	await until(fixture, () => expect(focused()).toBe('popup'));
+	await settle(fixture, 50);
+	expect(focused()).toBe('popup');
+	fixture.destroy();
 });

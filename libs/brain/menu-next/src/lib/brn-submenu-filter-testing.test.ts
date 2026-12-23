@@ -28,6 +28,7 @@ const EXIT = `
 				<button brnMenuTrigger data-testid="trigger">Actions</button>
 				<div brnMenuPopup *brnMenuPortal data-testid="popup">
 					<input brnMenuInput aria-label="Filter actions" data-testid="input" />
+					<button data-testid="extra" style="display: block">Edit</button>
 					<div brnMenuList data-testid="list">
 						<div
 							brnSubmenu
@@ -66,7 +67,9 @@ const EXIT = `
 								<div brnMenuItem data-testid="copy">Copy link</div>
 							</div>
 						</div>
-						<div brnMenuItem data-testid="rename">{{ renameText() }}</div>
+						@if (withRename()) {
+							<div brnMenuItem data-testid="rename">{{ renameText() }}</div>
+						}
 					</div>
 				</div>
 			</div>
@@ -80,6 +83,7 @@ export class FilterParentHost {
 	public readonly parentAutoHighlight = signal<BrnMenuAutoHighlight>(false);
 	public readonly modal = signal(false);
 	public readonly renameText = signal('Rename');
+	public readonly withRename = signal(true);
 	public readonly exiting = signal('');
 	public readonly controlled = signal(false);
 	public readonly folderOpen = signal<boolean | undefined>(undefined);

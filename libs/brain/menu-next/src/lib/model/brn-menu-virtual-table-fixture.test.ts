@@ -104,10 +104,15 @@ export const starts = {
 	}),
 	'browsing/none/open/pending': virtually(...registered, ...opened, ...browsing, { type: 'items-changed' }),
 	'browsing/none/open/returning': virtually(...registered, ...opened, ...browsing, { type: 'input-focus-asked' }),
-	'browsing/none/open/in-submenu': virtually(...registered, ...opened, ...browsing, {
+	'browsing/none/open/submenu-awaited': virtually(...registered, ...opened, ...browsing, {
 		type: 'submenu-activated',
 		item: 'c',
 		reason: 'keyboard',
+	}),
+	'browsing/none/open/in-submenu': virtually(...registered, ...opened, ...browsing, {
+		type: 'submenu-entered',
+		item: 'c',
+		focusModel: 'roving',
 	}),
 	'browsing/none/open/unhighlighted': virtually(...registered, { type: 'opened', by: 'program' }, ...browsing),
 	'browsing/none/open/composing': virtually(
@@ -146,6 +151,12 @@ export const columns = {
 	'rendered/auto-highlight': sent(rendered, { autoHighlight: 'always' }),
 	'items-settled/auto-highlight': sent({ type: 'items-settled' }, { autoHighlight: 'always' }),
 	'filter/item-changed/auto-highlight': sent(filtered({ type: 'item-changed', entry: entryOf('c', 'Cherries') }), {
+		autoHighlight: 'always',
+	}),
+	'filter/value-changed/auto-highlight': sent(filtered({ type: 'value-changed', value: 'pp' }), {
+		autoHighlight: 'always',
+	}),
+	'filter/input-edited/auto-highlight': sent(filtered({ type: 'input-edited', value: 'pp', composing: false }), {
 		autoHighlight: 'always',
 	}),
 	'item-unregistered/auto-highlight': sent({ type: 'item-unregistered', item: 'b' }, { autoHighlight: 'always' }),

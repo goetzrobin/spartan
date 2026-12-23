@@ -143,8 +143,11 @@ export function brnMenuInputStepped<Item, Input>(
 		case 'input-focus-asked': {
 			return focusReturned(focus);
 		}
+		case 'submenu-closed': {
+			const returns = event.left === 'by-highlight' && focus.filter.kind === 'open';
+			return returns ? focusReturned(focus) : { focus, commands: [] };
+		}
 		case 'submenu-left':
-		case 'focused-submenu-closed':
 		case 'focused-submenu-trigger-pointed': {
 			return focus.filter.kind === 'open' ? focusReturned(focus) : { focus, commands: [] };
 		}

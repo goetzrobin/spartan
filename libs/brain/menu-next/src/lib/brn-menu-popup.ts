@@ -135,15 +135,12 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	protected onFocusIn(event: FocusEvent): void {
-		if (this._menu.filter !== null) {
-			if (event.target !== this._element || this._list() === null || !this._popover.isOpen()) return;
-			this._menu.send({ type: 'input-focus-asked' }, event);
-			return;
-		}
 		const parent = this._menu.parent;
-		if (parent === null || brnFocusStaysInside(this._element, event)) return;
-		const item = parent.itemOpening(this._menu);
-		if (item !== null) parent.send({ type: 'submenu-entered', item }, event);
+		const item = parent?.itemOpening(this._menu) ?? null;
+		if (parent !== null && item !== null && !brnFocusStaysInside(this._element, event)) {
+			parent.send({ type: 'submenu-entered', item, focusModel: this._menu.focusModel }, event);
+		}
+		if (event.target === this._element && this._passesFocusOn()) this._menu.send({ type: 'input-focus-asked' }, event);
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
@@ -166,6 +163,13 @@ export class BrnMenuPopup implements OnDestroy {
 			point: { x: event.clientX, y: event.clientY },
 			rows: this._menu.items().map((item) => item.element.getBoundingClientRect()),
 		});
+	}
+
+	/** A popup without a list keeps the focus a finger or a pen brought: in the input it would open the keyboard. */
+	private _passesFocusOn(): boolean {
+		if (this._menu.filter === null || !this._popover.isOpen()) return false;
+		const opened = this._menu.openedWith();
+		return this._list() !== null || (opened !== 'touch' && opened !== 'pen');
 	}
 
 	private _focusIsElsewhere(): boolean {

@@ -1,11 +1,11 @@
 import type { BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
 import { brnMenuPopupFocused } from './brn-menu-dom';
 import type { BrnMenuStore } from './brn-menu-store';
-import { brnMenuClosedByHighlight, brnMenuReturnReason } from './model/brn-menu-derived';
+import { brnMenuReturnsFocus, brnMenuSubmenuLeft } from './model/brn-menu-derived';
 
 /**
  * Tells the menu a submenu is in what became of it: its trigger stays while it shows, and the focus comes back. For a
- * popup in a shadow root the popover cannot tell that the focus was in it, so a key that closes it returns the focus here.
+ * popup in a shadow root the popover cannot tell that the focus was in it, so the focus is returned here.
  */
 export function brnSubmenuAnnounced(submenu: BrnMenuStore, announcement: BrnPopoverAnnouncement): void {
 	const parent = submenu.parent;
@@ -17,12 +17,11 @@ export function brnSubmenuAnnounced(submenu: BrnMenuStore, announcement: BrnPopo
 		}
 		case 'announce-closed': {
 			const item = parent?.itemOpening(submenu) ?? null;
-			if (item === null || !brnMenuPopupFocused(submenu.content())) return;
-			if (brnMenuClosedByHighlight(announcement.reason)) parent?.send({ type: 'focused-submenu-closed', item });
-			else if (
-				brnMenuReturnReason(announcement.reason) === 'keyboard' &&
-				submenu.content()?.getRootNode() instanceof ShadowRoot
-			) {
+			if (item === null) return;
+			const left = brnMenuSubmenuLeft(brnMenuPopupFocused(submenu.content()), announcement.reason);
+			parent?.send({ type: 'submenu-closed', item, left });
+			const inShadow = submenu.content()?.getRootNode() instanceof ShadowRoot;
+			if (inShadow && left === 'otherwise' && brnMenuReturnsFocus(announcement.reason)) {
 				item.element.focus({ preventScroll: true });
 			}
 			return;

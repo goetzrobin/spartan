@@ -1,31 +1,42 @@
-import type { BrnMenuVirtualFocus } from './brn-menu-focus-state';
+import type { BrnMenuSubmenuFocus, BrnMenuVirtualFocus } from './brn-menu-focus-state';
 import type { BrnMenuEvent } from './brn-menu-model';
 
-/** The item whose submenu has the focus after an event, before a new highlight takes it back. */
+const NONE = { kind: 'none' } as const;
+
+function without<Item>(focus: BrnMenuSubmenuFocus<Item>, item: Item): BrnMenuSubmenuFocus<Item> {
+	return focus.kind !== 'none' && focus.item === item ? NONE : focus;
+}
+
+/** Whether a submenu has the focus after an event. A key or an edit in the input shows that the focus is in the input. */
 export function brnMenuSubmenuFocused<Item, Input>(
 	focus: BrnMenuVirtualFocus<Item, Input>,
 	event: BrnMenuEvent<Item, Input>,
-): Item | null {
+): BrnMenuSubmenuFocus<Item> {
 	switch (event.type) {
-		case 'submenu-activated':
+		case 'submenu-activated': {
+			return focus.filter.kind === 'open' ? { kind: 'awaited', item: event.item } : NONE;
+		}
 		case 'submenu-entered': {
-			return focus.filter.kind === 'open' ? event.item : null;
+			return focus.filter.kind === 'open' ? { kind: 'inside', item: event.item } : NONE;
+		}
+		case 'filter': {
+			return event.event.type === 'input-edited' ? NONE : focus.submenuFocus;
 		}
 		case 'submenu-left':
-		case 'focused-submenu-closed':
 		case 'focused-submenu-trigger-pointed':
 		case 'input-focused':
+		case 'input-key-pressed':
 		case 'opened':
 		case 'closed':
 		case 'hidden':
 		case 'destroyed': {
-			return null;
+			return NONE;
 		}
+		case 'submenu-closed':
 		case 'item-hidden':
 		case 'item-unregistered': {
-			return focus.inSubmenu === event.item ? null : focus.inSubmenu;
+			return without(focus.submenuFocus, event.item);
 		}
-		case 'filter':
 		case 'item-registered':
 		case 'opening':
 		case 'popup-mounted':
@@ -46,14 +57,13 @@ export function brnMenuSubmenuFocused<Item, Input>(
 		case 'idle-elapsed':
 		case 'input-rendered':
 		case 'input-removed':
-		case 'input-key-pressed':
 		case 'input-focus-asked':
 		case 'input-focus-returned':
 		case 'auto-highlight-changed':
 		case 'items-changed':
 		case 'content-mutated':
 		case 'items-settled': {
-			return focus.inSubmenu;
+			return focus.submenuFocus;
 		}
 	}
 }
