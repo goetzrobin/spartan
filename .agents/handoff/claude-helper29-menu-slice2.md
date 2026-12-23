@@ -33,8 +33,10 @@ Ran green: all specs of menu, context-menu, menubar and navigation-menu (203 fil
 
 ## Half done, and where
 
-- The proof of each trace is running: a change in the code that must turn its test red. `parity/menu-traces.md` is updated only for
-  proven traces, so it is behind the tests. A test names its trace in its title.
+- **The proof of the new traces is not finished.** `parity/menu-traces.md` counts them already (858 -> 974 of 1,086), because the
+  parity check fails when a tagged test and its note disagree. For each trace a change in the code must still be shown to turn its
+  test red. Proven so far, on `3b3367fb6`: `menu-166`, `167`, `170` to `172`, `193`, `222`, `223`, `226`, `242` to `249`, `252`, `265`,
+  `335`, `337`, `360`, `382` to `384`.
 - Changed cells of the virtual table, each read: 137 gained `items-unhighlighted`; in 14 `key-moved` no longer wraps; 138 lost `:ring`,
   because an input that goes away or is replaced does not count as focused.
 - Known differences: a submenu that closes by hover after a `closeDelay` reports the highlight reason `keyboard`, Base UI `none`.
