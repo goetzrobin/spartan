@@ -7,6 +7,7 @@ import {
 	brnCalendarValueFrom,
 	brnCalendarValuesEqual,
 } from './model/brn-calendar-selection';
+import { brnCalendarValidValue } from './model/brn-calendar-valid';
 
 export type BrnCalendarDateDisabled<D> = BrnCalendarMatchers<D>;
 export type BrnCalendarDateHidden<D> = BrnCalendarMatchers<D>;
@@ -18,7 +19,7 @@ export function brnCalendarControlOptions<D>(dates: BrnCalendarDates<D>): BrnFor
 		idPrefix: 'brn-calendar-',
 		equalProposal: 'refused',
 		empty: null,
-		filled: brnCalendarValueFilled,
+		filled: (value) => brnCalendarValueFilled(brnCalendarValidValue(dates, value)),
 		parse: (raw) => brnCalendarValueFrom<D>(raw),
 		parseInput: (raw) => (raw === undefined ? undefined : brnCalendarValueFrom<D>(raw)),
 		equal: (a, b) => brnCalendarValuesEqual(dates, a, b),

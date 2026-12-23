@@ -34,7 +34,7 @@ const values = [
 	['a form control', '[formControl]="given"', new FormControl(bad)],
 ] as const;
 
-describe.each(zones)('option B, a date picker with an invalid date, %s', (_zone, providers) => {
+describe.each(zones)('a date picker with an invalid date, %s', (_zone, providers) => {
 	it.each(values)('leaves the text field empty: %s', async (_name, attributes, given) => {
 		await shown(attributes, given, inputGroup(), providers);
 		expect(field()).toHaveValue('');

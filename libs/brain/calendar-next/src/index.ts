@@ -1,6 +1,6 @@
 export * from './lib/brn-calendar-cell';
 export * from './lib/brn-calendar-config';
-export type { BrnCalendarLimitSource } from './lib/brn-calendar-context';
+export { brnCalendarValidLimits, type BrnCalendarLimitSource } from './lib/brn-calendar-context';
 export * from './lib/brn-calendar-control';
 export * from './lib/brn-calendar-day';
 export * from './lib/brn-calendar-grid';
@@ -24,6 +24,7 @@ export * from './lib/model/brn-calendar-place';
 export * from './lib/model/brn-calendar-range';
 export * from './lib/model/brn-calendar-selection';
 export * from './lib/model/brn-calendar-steps';
+export * from './lib/model/brn-calendar-valid';
 export * from './lib/model/brn-calendar-view-cells';
 export * from './lib/model/brn-calendar-view-keys';
 export * from './lib/model/brn-calendar-view-steps';
