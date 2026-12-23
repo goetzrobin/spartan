@@ -34,12 +34,23 @@ describe.each([
 
 	it.each<[string, BrnCalendarValue<Date>, BrnCalendarValue<Date>]>([
 		['one date', bad, null],
-		['another invalid date', bad, new Date(Number.NaN)],
 		['a list', [bad, ok], [ok]],
+		['a list with nothing else', [bad], []],
 		['a range', { start: ok, end: bad }, { start: ok, end: null }],
-	])('is the same as the value without it: %s', (_kind, invalid, without) => {
+		['a range with nothing else', { start: bad, end: null }, null],
+	])('differs from the value without it, so a correction counts: %s', (_kind, invalid, without) => {
 		const { equal } = options();
-		expect(equal(invalid, without)).toBe(true);
+		expect(equal(invalid, without)).toBe(false);
+		expect(equal(without, invalid)).toBe(false);
+	});
+
+	it.each<[string, BrnCalendarValue<Date>, BrnCalendarValue<Date>]>([
+		['one date', bad, new Date(Number.NaN)],
+		['a list', [bad, ok], [new Date(Number.NaN), ok]],
+		['a range', { start: ok, end: bad }, { start: ok, end: new Date(Number.NaN) }],
+	])('is the same as a value with another invalid one in its place: %s', (_kind, invalid, again) => {
+		const { equal } = options();
+		expect(equal(invalid, again)).toBe(true);
 	});
 
 	it('is not filled by an invalid date alone', () => {

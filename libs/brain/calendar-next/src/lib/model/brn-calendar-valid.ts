@@ -6,7 +6,12 @@ import {
 	type BrnCalendarMatchers,
 } from './brn-calendar-matchers';
 import type { BrnCalendarModifiers } from './brn-calendar-model';
-import { brnCalendarIsList, brnCalendarIsRange, type BrnCalendarValue } from './brn-calendar-selection';
+import {
+	brnCalendarIsList,
+	brnCalendarIsRange,
+	type BrnCalendarSameDates,
+	type BrnCalendarValue,
+} from './brn-calendar-selection';
 
 type Clock<D> = Pick<BrnCalendarDates<D>, 'getTime'>;
 
@@ -16,6 +21,13 @@ export function brnCalendarIsValid<D>(dates: Clock<D>, date: D): boolean {
 
 export function brnCalendarValidDate<D>(dates: Clock<D>, date: D | null | undefined): D | undefined {
 	return date !== null && date !== undefined && brnCalendarIsValid(dates, date) ? date : undefined;
+}
+
+export function brnCalendarSameOrInvalid<D>(dates: Clock<D>, same: BrnCalendarSameDates<D>): BrnCalendarSameDates<D> {
+	return (one, other) => {
+		const valid = brnCalendarIsValid(dates, one);
+		return valid === brnCalendarIsValid(dates, other) && (!valid || same(one, other));
+	};
 }
 
 export function brnRequireCalendarDate<D>(dates: Clock<D>, name: string, date: D | undefined): D | undefined {

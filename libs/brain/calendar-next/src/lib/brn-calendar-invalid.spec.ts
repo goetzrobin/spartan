@@ -1,5 +1,6 @@
+import { By } from '@angular/platform-browser';
 import { render } from '@testing-library/angular';
-import { BrnCalendarImports } from '../index';
+import { BrnCalendarImports, BrnCalendarRoot } from '../index';
 import { at, dayButton, days, label, renderCalendar, text } from './brn-calendar-host.test';
 import type { BrnCalendarMode, BrnCalendarValue } from './model/brn-calendar-selection';
 
@@ -42,6 +43,21 @@ describe('a calendar whose value holds an invalid date', () => {
 		await update();
 		expect(picked()).toHaveLength(0);
 		expect(text(label())).toBe('June 2025');
+	});
+});
+
+describe('a calendar after the app corrects an invalid value', () => {
+	it.each<[string, BrnCalendarMode, BrnCalendarValue<Date>, BrnCalendarValue<Date>]>([
+		['one date to none', 'single', bad, null],
+		['a list to its good dates', 'multiple', [bad, june(10)], [june(10)]],
+		['a range to its good end', 'range', { start: june(10), end: bad }, { start: june(10), end: null }],
+	])('holds the corrected one: %s', async (_name, mode, invalid, corrected) => {
+		const { fixture, host, update } = await calendarOf(mode, invalid);
+		const root = fixture.debugElement.query(By.directive(BrnCalendarRoot)).injector.get(BrnCalendarRoot);
+		expect(root.value()).toEqual(invalid);
+		host.value.set(corrected);
+		await update();
+		expect(root.value()).toEqual(corrected);
 	});
 });
 
