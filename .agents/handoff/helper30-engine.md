@@ -474,18 +474,40 @@ outer list. `leave-tree`, `unlock-scroll` and `hide-backdrop` run first, then th
 
 ### Proposal
 
-1. `send` decides and stores at once, as today, and returns the same answer as today. Only the work waits: the
-   commands, `openChange`, the animation watch and the bubbles of one `send` are one list. A list that arrives while
-   another one runs waits for the end of that one.
-2. The queue is `brnProgram`: an event is a list of work, a command is one piece of it. So the rule for a throw is the
-   one of `brnProgram`, not a second one.
-3. One queue for the page, not one per popover: with one per popover, a popover that the content of another opens in
-   ngOnInit still enters the tree before the one around it (the fifth test of helper35).
+1. `send` decides and stores at once and returns the same answer as today. Only the work waits: the commands,
+   `openChange`, the animation watch and the bubbles of one `send` are one list. A list that arrives while another one of
+   the same popover runs waits for the end of that one.
+2. The queue is `brnProgram`: an event is a list of work, a command is one piece of it. So a throw follows the rule of
+   `brnProgram`. The popover itself cannot be a `brnProgram`: it asks the app between the step and the new state, and its
+   callers need the answer at once, where `brnProgram` says `queued`.
+3. One queue per popover, not one for the page. Tried for the page: a menu that closes tells the outer level first,
+   the menubar reports the next menu before the old one closed, and four tests of nested navigation menus fail.
 4. `ngOnDestroy` puts its clean-up in the same queue, so that nothing runs after it.
-5. `cancel-focus-frame` also stops a focus that waits for a render. Own commit: the fault is there without the queue.
+5. `cancel-focus-frame` also stops a focus that waits for a render. Own commit: the fault is there without the queue. Red
+   test: `.agents/handoff/helper30-open-close-focus.spec.ts.txt`.
 
-Red test of point 5, red in both modes on f270a9a54: `.agents/handoff/helper30-open-close-focus.spec.ts.txt`.
-Measurements and the list of callers follow once the suites have run on the prototype.
+### Callers that read the answer
+
+Menu, submenu, menubar and context menu triggers, five places of the combobox, the drawer swipe, Escape and the close
+watcher. No answer changes, because the decision does not wait. No state, no event, no table cell is added.
+
+### Measured, on f270a9a54
+
+- Events that reach a popover while it runs its own commands, in the suites of all engine users: `hover-leave` and
+  `hover-aim` during `track-hover-exit`, `hover-leave` during `unmount-view`, `behavior-placement-changed` during
+  `announce-positioned`, and `program-close` during `mount-view`. Only the last one changes the kind of the state.
+- Prototype, one queue per popover: popover, tooltip, hover card, dialogs, menus, menubar and navigation menu pass, and 8
+  of the 10 tests of helper35. The model specs were not run, the model is untouched. Select, combobox, autocomplete and
+  date picker were not run.
+
+### Left open by it
+
+- The other 2 of the 10: the content of one popover opens a second, unrelated one in ngOnInit. Escape closes the first one
+  first. As on main. Base UI has no test for it.
+- An event sent from an `openChangeDetails` handler is still decided on the state before the request. Base UI does the
+  same (`store.ts:482-503`); there the change that asked is stored last.
+- An app that opens in `openChange(false)` and closes in `openChange(true)` ends in a stack overflow today. With the queue
+  it would run for ever and hang the page. So the round limit of `brnProgram` has to come first, or with it.
 
 ## The final focus after a close on the press (built)
 
