@@ -22,6 +22,7 @@ export class BrnTabsPresence<T = unknown> implements BrnTabsPresenceRef, OnChang
 	private readonly _template = inject<TemplateRef<unknown>>(TemplateRef);
 	private readonly _viewContainer = inject(ViewContainerRef);
 	private readonly _changes = inject(ChangeDetectorRef);
+	private readonly _destroyRef = inject(DestroyRef);
 
 	public readonly value = input.required<T>({ alias: 'brnTabsPresence' });
 	public readonly keepMounted = input<boolean, unknown>(false, {
@@ -30,7 +31,7 @@ export class BrnTabsPresence<T = unknown> implements BrnTabsPresenceRef, OnChang
 	});
 
 	constructor() {
-		inject(DestroyRef).onDestroy(() => {
+		this._destroyRef.onDestroy(() => {
 			this.tabs.send({ type: 'presence-removed', presence: this });
 		});
 	}
@@ -54,6 +55,7 @@ export class BrnTabsPresence<T = unknown> implements BrnTabsPresenceRef, OnChang
 	}
 
 	public mount(): void {
+		if (this._destroyRef.destroyed) return;
 		this._viewContainer.createEmbeddedView(this._template);
 		this._changes.markForCheck();
 	}

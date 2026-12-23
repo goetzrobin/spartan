@@ -41,3 +41,4 @@ export * from './time-outcomes';
 export * from './transition-vocabulary';
 export * from './typeahead';
 export * from './unhighlight-cause';
+export * from './view-creation';

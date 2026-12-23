@@ -7,13 +7,27 @@ import {
 	hasHelmAttribute,
 	hasInputOtpInputDirective,
 	parseAttributes,
+	type ParsedAttribute,
 	splitInputAttributes,
 } from '../../migrate-input-otp/utils';
 import { type Healthcheck, HealthcheckSeverity } from '../healthchecks';
+import { codeOf2 } from '../utils/code-of-1x';
+
+const INPUTS_ONLY_IN_1X = ['inputClass', 'inputStyles', 'inputAutocomplete'];
+
+/** What a brain input-otp has that is of 1.x for sure, or null. */
+function partOnlyIn1x(attributes: ParsedAttribute[], inner: string): string | null {
+	const names = attributes.map(({ name }) => name.replace(/[[\]]/g, ''));
+	const input = INPUTS_ONLY_IN_1X.find((only) => names.includes(only));
+	if (input !== undefined) return `the ${input} input, which 2.0 does not have`;
+	if (/<brn-input-otp-slot(?![\w-])/.test(inner)) return 'a <brn-input-otp-slot>, which 2.0 does not have';
+	return inner.trim() === '' ? 'no input inside, and 2.0 needs one for each character' : null;
+}
 
 export const inputOtpHealthcheck: Healthcheck = {
 	name: 'Input OTP directives',
 	async detect(tree, failure) {
+		const isCodeOf2 = codeOf2(tree);
 		visitNotIgnoredFiles(tree, '/', (file) => {
 			if (!file.endsWith('.ts') && !file.endsWith('.html')) {
 				return;
@@ -45,6 +59,20 @@ export const inputOtpHealthcheck: Healthcheck = {
 							'Fix: use `<hlm-input-otp>`, or accept the fix that `nx g @spartan-ng/cli:healthcheck` offers.',
 						HealthcheckSeverity.Error,
 						true,
+					);
+					continue;
+				}
+
+				// in 2.0 each slot has its input, and the attributes stay on the root
+				if (isCodeOf2(file, 'input-otp')) {
+					const found = partOnlyIn1x(attrs, element.inner);
+					if (found === null) continue;
+					failure(
+						`${file}: brain <brn-input-otp> usage has ${found}. ` +
+							'The health check cannot rewrite it, because each slot is an input of its own in 2.0. ' +
+							'Fix: put an `<input brnInputOtpInput />` for each character inside `<brn-input-otp>` by hand.',
+						HealthcheckSeverity.Error,
+						false,
 					);
 					continue;
 				}

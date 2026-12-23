@@ -72,6 +72,24 @@ warning and these notes).
   after it mounts (`useSetFieldFocused.ts:32-43`). A thumb in a `@defer` block that hydrates later is not heard before.
 - With `focusRegion: 'root'` a removed thumb lets go of the focus only through the `focusout` of the browser, as on main.
 
+## Panels that throw while they are created (collapsible, accordion, tabs)
+
+- A view is created in a step of its own: the model lists `queue-mount` / `queue-lazy` in front of the list, the event
+  `mount-due` / `lazy-due` creates it. `view: BrnViewCreation` is `absent`, `queued` or `created`; `created` also after a
+  creation that threw. The rule behind it, agreed with helper31 and helper34: if one step has several
+  commands that can throw, each gets a step of its own; the list only queues them.
+- A handler can destroy the view while its panel is queued, and the detach event waits behind the mount. So each
+  directive asks its own `DestroyRef` first.
+- Reviews: `review-28` (found that leak in the first version), `review-29`, `review-30` (a pass), `review-31` (the shared type)
+  and `review-32` (a pass, on the step after it).
+- Open, on main too, accordion only: turning the root `keepMounted` off can take several panels away in one step. If the
+  content of one throws while it is destroyed, the later ones stay, and the next open creates a second one beside each
+  (`review-30`, finding 1; seen on the models, not in a browser).
+- Open, on main too: `tab-49` fails about one time in some hundred runs. A new tab panel is in the page before its
+  `data-starting-style` is rendered, at opacity 1. When the attribute comes after a style was computed, the panel fades out for 1 ms, and the test
+  passes on the end of that transition. If the attribute goes before the fade has moved, the browser cancels it, and
+  there is no enter animation. To see it: click a tab and read `getComputedStyle(panel).opacity` in the same task.
+
 ## Gotchas
 
 - A drag of the drawer is measured from its first move, not from the press (`baseline: 'first-move'`). A model spec that

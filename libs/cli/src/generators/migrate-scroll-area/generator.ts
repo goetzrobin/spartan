@@ -2,22 +2,26 @@ import { formatFiles, type Tree, visitNotIgnoredFiles } from '@nx/devkit';
 import { isImported } from '@schematics/angular/utility/ast-utils';
 import ts from 'typescript';
 import { applyChangesToString, ChangeType, type StringChange } from '../../utils/string-change';
+import { codeOf2 } from '../healthcheck/utils/code-of-1x';
 import type { MigrateScrollAreaGeneratorSchema } from './schema';
 
 export async function migrateScrollAreaGenerator(tree: Tree, { skipFormat }: MigrateScrollAreaGeneratorSchema) {
-	replaceImports(tree);
-	replaceSelector(tree);
+	// 2.0 has <hlm-scroll-area> again, without ngx-scrollbar
+	const isCodeOf2 = codeOf2(tree);
+	const skip = (path: string) => isCodeOf2(path, 'scroll-area');
+	replaceImports(tree, skip);
+	replaceSelector(tree, skip);
 
 	if (!skipFormat) {
 		await formatFiles(tree);
 	}
 }
 
-function replaceSelector(tree: Tree) {
+function replaceSelector(tree: Tree, skip: (path: string) => boolean) {
 	// if the element is `<hlm-scroll-area` then we need to replace it with `<ng-scrollbar hlm`
 	// we also need to replace the closing tag `</hlm-scroll-area>` with `</ng-scrollbar>`
 	visitNotIgnoredFiles(tree, '.', (path) => {
-		if (!path.endsWith('.html') && !path.endsWith('.ts')) {
+		if ((!path.endsWith('.html') && !path.endsWith('.ts')) || skip(path)) {
 			return;
 		}
 
@@ -34,12 +38,12 @@ function replaceSelector(tree: Tree) {
 	});
 }
 
-function replaceImports(tree: Tree) {
+function replaceImports(tree: Tree, skip: (path: string) => boolean) {
 	// ng modules or standalone components will have import arrays that may need updated.
 	// if the import is `HlmScrollAreaModule` then we need to also import `NgScrollbarModule`,
 	// if the import is `HlmScrollAreaComponent` we need to rename it to `HlmScrollAreaDirective` and add the `NgScrollbarModule` import.
 	visitNotIgnoredFiles(tree, '.', (path) => {
-		if (!path.endsWith('.ts')) {
+		if (!path.endsWith('.ts') || skip(path)) {
 			return;
 		}
 
