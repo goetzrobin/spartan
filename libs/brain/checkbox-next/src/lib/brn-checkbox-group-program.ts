@@ -111,8 +111,11 @@ export class BrnCheckboxGroupProgram implements BrnFormControlGovernor<readonly 
 		switch (command.type) {
 			case 'propose-change': {
 				untracked(() => this._control()).propose(command.value, 'none', command.cause, (outcome) => {
-					command.settle(outcome);
-					this._program.send({ type: 'change-settled', id: command.id, outcome });
+					try {
+						command.settle(outcome);
+					} finally {
+						this._program.send({ type: 'change-settled', id: command.id, outcome });
+					}
 				});
 				return;
 			}

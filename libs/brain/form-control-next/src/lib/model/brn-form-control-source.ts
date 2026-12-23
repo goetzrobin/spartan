@@ -41,6 +41,6 @@ export function brnFormWriteSeen<Value, Cause, Change, Touch, State extends Live
 	if (event.type !== 'form-value-written' || before.formWrite.kind === 'seen') return { state: after, commands: [] };
 	return {
 		state: { ...after, formWrite: { kind: 'seen' } },
-		commands: [{ type: 'relay-form-written', value: after.value }],
+		commands: [{ type: 'relay-form-written', value: event.value }],
 	};
 }

@@ -4,6 +4,7 @@ import type {
 	BrnFormControlEvent,
 	BrnFormControlReady,
 	BrnFormControlState,
+	BrnFormControlWrite,
 } from './brn-form-control-model';
 import { brnOwnerAnswer } from './brn-form-control-owner';
 import { nextBrnFormControlState } from './brn-form-control-steps';
@@ -77,9 +78,37 @@ export function asked(): void {
 	return undefined;
 }
 
+type TestReporting = Extract<TestReady['pending'], { readonly kind: 'reporting' }>;
+
+function reporting(change: Partial<TestReporting> = {}): Pick<TestReady, 'pending' | 'proposals' | 'value'> {
+	return {
+		value: true,
+		proposals: PENDING_ID,
+		pending: {
+			kind: 'reporting',
+			id: PENDING_ID,
+			value: true,
+			settle: asked,
+			reported: { kind: 'change', changes: true, touches: false },
+			told: { disabled: false, readonly: false, own: false, role: 'own' },
+			held: { kind: 'none' },
+			queued: [],
+			...change,
+		},
+	};
+}
+
 const awaited: Pick<TestReady, 'owner'> = {
 	owner: { kind: 'input', answer: { kind: 'awaited', id: AWAITED_ID, value: true } },
 };
+
+const RESUMED = { held: { kind: 'none' }, heard: { kind: 'everything' } } as const;
+const UNTOLD = { kind: 'only', told: { disabled: false, readonly: false, own: false, role: 'own' } } as const;
+
+const waiting = [
+	{ value: true, reason: 'keyboard', cause: 'second', settle: asked },
+	{ value: false, reason: 'input-clear', cause: 'third', settle: asked },
+] as const;
 
 export const starts = {
 	configuring,
@@ -187,6 +216,77 @@ export const starts = {
 			queued: [{ value: true, reason: 'keyboard', cause: 'second', settle: asked }],
 		},
 	},
+	'ready/form/reporting': { ...ready, ...reporting(), owner: form },
+	'ready/input-and-form/reporting': { ...ready, ...reporting(), owner: inputAndForm },
+	'ready/form/reporting/touches': {
+		...ready,
+		...reporting({ reported: { kind: 'change', changes: true, touches: true } }),
+		owner: form,
+		touched: true,
+	},
+	'ready/form/reporting/equal': { ...ready, ...reporting({ reported: { kind: 'equal' } }), owner: form },
+	'ready/form/reporting/held': { ...ready, ...reporting({ held: { kind: 'value', value: false } }), owner: form },
+	'ready/form/reporting/disabled-since': {
+		...ready,
+		...reporting(),
+		owner: form,
+		disabledByForm: true,
+	},
+	'ready/form/reporting/queued': {
+		...ready,
+		...reporting({ queued: [{ value: false, reason: 'keyboard', cause: 'second', settle: asked }] }),
+		owner: form,
+	},
+	'ready/form/reporting/held-and-queued': {
+		...ready,
+		...reporting({
+			held: { kind: 'value', value: false },
+			queued: [{ value: false, reason: 'keyboard', cause: 'second', settle: asked }],
+		}),
+		owner: form,
+	},
+
+	'ready/resuming': { ...ready, pending: { kind: 'resuming', turn: 'next', ...RESUMED, queued: [] } },
+	'ready/resuming/held': {
+		...ready,
+		pending: { kind: 'resuming', turn: 'next', ...RESUMED, held: { kind: 'value', value: true }, queued: [] },
+	},
+	'ready/input-and-form/resuming/held': {
+		...ready,
+		owner: inputAndForm,
+		pending: { kind: 'resuming', turn: 'next', ...RESUMED, held: { kind: 'value', value: true }, queued: [] },
+	},
+	'ready/resuming/untold': {
+		...ready,
+		disabledByForm: true,
+		readonly: true,
+		pending: { kind: 'resuming', turn: 'next', ...RESUMED, heard: UNTOLD, queued: [] },
+	},
+	'ready/resuming/untold-readonly': {
+		...ready,
+		disabledByForm: true,
+		readonly: true,
+		pending: {
+			kind: 'resuming',
+			turn: 'next',
+			...RESUMED,
+			heard: { kind: 'only', told: { disabled: true, readonly: false, own: true, role: 'own' } },
+			queued: [],
+		},
+	},
+	'ready/resuming/queued': {
+		...ready,
+		pending: { kind: 'resuming', turn: 'next', ...RESUMED, queued: waiting },
+	},
+	'ready/resuming/answering': {
+		...ready,
+		pending: { kind: 'resuming', turn: 'answering', ...RESUMED, queued: waiting },
+	},
+	'ready/resuming/answering-same': {
+		...ready,
+		pending: { kind: 'resuming', turn: 'answering', ...RESUMED, queued: [...waiting].reverse() },
+	},
+
 	'ready/input/awaiting-answer': { ...ready, ...awaited },
 	'ready/input/announcing/awaiting-answer': {
 		...ready,
@@ -328,6 +428,14 @@ export const columns = {
 	'change-governed/repeated': { type: 'change-governed', id: PENDING_ID, outcome: 'repeated' },
 	'change-governed/equal': { type: 'change-governed', id: PENDING_ID, outcome: 'equal' },
 	'change-governed/stale': { type: 'change-governed', id: STALE_ID, outcome: 'emitted' },
+	'change-governed/failed': { type: 'change-governed', id: PENDING_ID, outcome: 'failed' },
+	'change-governed/destroyed': { type: 'change-governed', id: PENDING_ID, outcome: 'destroyed' },
+	'change-reported': { type: 'change-reported', id: PENDING_ID, write: 'written' },
+	'change-reported/failed': { type: 'change-reported', id: PENDING_ID, write: 'failed' },
+	'change-reported/stale': { type: 'change-reported', id: STALE_ID, write: 'written' },
+	'queue-resumed': { type: 'queue-resumed' },
+	'waiting-change-due': { type: 'waiting-change-due' },
+	'held-write-released': { type: 'held-write-released' },
 	'program-value-set': { type: 'program-value-set', value: true },
 	focused: { type: 'focused', visible: true },
 	'focused/pointer': { type: 'focused', visible: false },
@@ -347,6 +455,11 @@ export const columns = {
 export type ColumnName = keyof typeof columns;
 
 function featureOf(state: TestReady): string | null {
+	if (state.pending.kind === 'resuming' && state.pending.heard.kind === 'only') {
+		const disabledTold = state.pending.heard.told.disabled === brnSettingsDisabled(state);
+		return disabledTold ? 'resuming/untold-readonly' : 'resuming/untold';
+	}
+	if (state.pending.kind === 'reporting' && state.disabledByForm) return 'reporting/disabled-since';
 	if (state.disabledByGovernor) return 'disabled/governor';
 	if (state.disabledByField) return 'disabled/field';
 	if (brnSettingsDisabled(state)) return 'disabled';
@@ -354,6 +467,13 @@ function featureOf(state: TestReady): string | null {
 	if (state.focus.kind === 'focused') return 'focused';
 	if (state.label.kind === 'marked') return 'labelled';
 	switch (state.pending.kind) {
+		case 'resuming': {
+			if (state.pending.held.kind === 'value') return 'resuming/held';
+			const [first] = state.pending.queued;
+			if (first === undefined) return 'resuming';
+			if (state.pending.turn === 'next') return 'resuming/queued';
+			return first.value ? 'resuming/answering' : 'resuming/answering-same';
+		}
 		case 'none': {
 			return state.fieldReport.kind === 'awaiting-render' ? 'awaiting-render' : null;
 		}
@@ -364,6 +484,13 @@ function featureOf(state: TestReady): string | null {
 		case 'governing': {
 			if (state.pending.settle !== null) return 'governing/asked';
 			return state.pending.queued.length > 0 ? 'governing/queued' : 'governing';
+		}
+		case 'reporting': {
+			if (state.pending.held.kind === 'value')
+				return state.pending.queued.length > 0 ? 'reporting/held-and-queued' : 'reporting/held';
+			if (state.pending.queued.length > 0) return 'reporting/queued';
+			if (state.pending.reported.kind === 'equal') return 'reporting/equal';
+			return state.pending.reported.touches ? 'reporting/touches' : 'reporting';
 		}
 	}
 }
@@ -408,6 +535,17 @@ function columnContext(column: ColumnName, under: BrnFormControlContext<boolean>
 	return column === 'change-proposed/same-reported' ? { ...under, equalProposal: 'reported' } : under;
 }
 
+export function governedStart(state: TestState): TestState {
+	if (state.kind !== 'ready') return state;
+	const { pending } = state;
+	if (pending.kind === 'reporting') {
+		return { ...state, pending: { ...pending, told: { ...pending.told, role: 'governed' } } };
+	}
+	if (pending.kind !== 'resuming' || pending.heard.kind !== 'only') return state;
+	const heard = { ...pending.heard, told: { ...pending.heard.told, role: 'governed' } } as const;
+	return { ...state, pending: { ...pending, heard } };
+}
+
 export function outcomeOf(
 	row: Row,
 	column: ColumnName,
@@ -421,4 +559,39 @@ export function outcomeOf(
 		JSON.stringify(changes(before, step.state)),
 		JSON.stringify(step.commands),
 	].join(' | ');
+}
+
+type TestStep = ReturnType<typeof nextBrnFormControlState<boolean, string, string, string>>;
+type TestCommand = TestStep['commands'][number];
+
+const BETWEEN_STEPS = new Set<TestCommand['type']>(['release-held-write', 'resume-queue', 'answer-waiting-change']);
+
+function answersTo(command: TestCommand, write: BrnFormControlWrite): readonly TestEvent[] {
+	if (command.type === 'report-change') return [{ type: 'change-reported', id: command.id, write }];
+	if (command.type === 'release-held-write') return [{ type: 'held-write-released' }];
+	if (command.type === 'resume-queue') return [{ type: 'queue-resumed' }];
+	return command.type === 'answer-waiting-change' ? [{ type: 'waiting-change-due' }] : [];
+}
+
+function stepped(
+	step: TestStep,
+	events: readonly TestEvent[],
+	under: BrnFormControlContext<boolean>,
+	write: BrnFormControlWrite,
+): TestStep {
+	const [event, ...later] = events;
+	if (event === undefined) return step;
+	const next = nextBrnFormControlState(step.state, event, under);
+	const answers = next.commands.flatMap((command) => answersTo(command, write));
+	const seen = next.commands.filter(({ type }) => !BETWEEN_STEPS.has(type));
+	return stepped({ ...next, commands: [...step.commands, ...seen] }, [...later, ...answers], under, write);
+}
+
+export function reportedAfter(
+	state: TestState,
+	event: TestEvent,
+	under: BrnFormControlContext<boolean>,
+	write: BrnFormControlWrite = 'written',
+): TestStep {
+	return stepped({ state, commands: [], result: { decision: 'ignored' } }, [event], under, write);
 }
