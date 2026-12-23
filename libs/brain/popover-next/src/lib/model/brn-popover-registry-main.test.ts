@@ -14,7 +14,7 @@ const id = (name: string): BrnTriggerId => toBrnTriggerId(name);
 
 /** What the popover of either world made of the events it heard. */
 class Popover {
-	private readonly _told: { state: BrnPopoverState } = { state: initialBrnPopoverState() };
+	private readonly _told: { state: BrnPopoverState } = { state: initialBrnPopoverState(false, context) };
 
 	public hear(event: BrnPopoverEvent): void {
 		this._told.state = nextBrnPopoverState(this._told.state, event, context).state;
