@@ -1,5 +1,6 @@
 import type { BrnCloseReaction } from '@spartan-ng/brain/core';
 import type { BrnFocusScope, BrnScrollLock } from './brn-popover-model';
+import type { BrnPopoverContext } from './brn-popover-step-model';
 
 export type BrnCloseExit = 'unmount' | 'hold';
 
@@ -23,6 +24,6 @@ export type BrnProgramPinRelease = 'owner-leave' | 'any-leave';
 
 export interface BrnPopoverModality {
 	focus: BrnFocusScope;
-	blocksPage: boolean;
+	modal: BrnPopoverContext['modal'];
 	scrollLock: BrnScrollLock;
 }

@@ -160,7 +160,7 @@ function popover(state: Partial<Extract<BrnPopoverState, { kind: 'open' }>>): Br
 		entering: { kind: 'none' },
 		switchedFrom: null,
 		pendingTrigger: null,
-		modality: { focus: 'free', blocksPage: false, scrollLock: 'none' },
+		modality: { focus: 'free', modal: false, scrollLock: 'none' },
 		hoverFocus: 'none',
 		mode: { kind: 'hovering', phase: 'impatient' },
 		placedBy: 'engine',
