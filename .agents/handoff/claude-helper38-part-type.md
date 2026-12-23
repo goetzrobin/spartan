@@ -6,17 +6,18 @@ A native button without a type submits the form around it. These parts of 2.0 le
 
 Submits for one click on a plain button in a form, rendered in Chromium before the change. Base UI is `@base-ui/react` 1.10.0, lines of the compiled package.
 
-| Part                                                                | 2.0 before | 1.x                          | Base UI sets button                                          |
-| ------------------------------------------------------------------- | ---------- | ---------------------------- | ------------------------------------------------------------ |
-| trigger of dialog, alert dialog, sheet, drawer                      | 1          | 0                            | `dialog/trigger/DialogTrigger.mjs:54`, `useButton`           |
-| trigger of popover                                                  | 1          | 0                            | `popover/trigger/PopoverTrigger.mjs:91`, `useButton`         |
-| close of dialog, sheet, drawer                                      | 1          | 1                            | `dialog/close/DialogClose.mjs:30`, `useButton`               |
-| close of popover, `brnAlertDialogClose`                             | 1          | no such part                 | `popover/close/PopoverClose.mjs:29`, `useButton`             |
-| trigger of menubar                                                  | 1          | 0                            | `menubar/MenubarTrigger.mjs:47`, `useRenderElement`          |
-| trigger of tooltip                                                  | 1          | 1                            | `tooltip/trigger/TooltipTrigger.mjs:154`, `useRenderElement` |
-| item, check item and sub trigger of menu, in a form inside the menu | 1          | not run, the CDK sets button | only with `nativeButton`, `menu/item/useMenuItem.mjs:24`     |
-| item of command                                                     | 1          | 0                            | no such part                                                 |
-| button, first, last, next and previous of pagination                | 1          | no such part                 | no such part                                                 |
+| Part                                                                | 2.0 before | 1.x                          | Base UI sets button                                                                            |
+| ------------------------------------------------------------------- | ---------- | ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| trigger of dialog, alert dialog, sheet, drawer                      | 1          | 0                            | `dialog/trigger/DialogTrigger.mjs:54`, `useButton`                                             |
+| trigger of popover                                                  | 1          | 0                            | `popover/trigger/PopoverTrigger.mjs:91`, `useButton`                                           |
+| close of dialog, sheet, drawer                                      | 1          | 1                            | `dialog/close/DialogClose.mjs:30`, `useButton`                                                 |
+| close of popover, `brnAlertDialogClose`                             | 1          | no such part                 | `popover/close/PopoverClose.mjs:29`, `useButton`                                               |
+| trigger of menubar                                                  | 1          | 0                            | `menubar/MenubarTrigger.mjs:47`, `useRenderElement`                                            |
+| trigger of tooltip                                                  | 1          | 1                            | `tooltip/trigger/TooltipTrigger.mjs:154`, `useRenderElement`                                   |
+| item, check item and sub trigger of menu, in a form inside the menu | 1          | not run, the CDK sets button | only with `nativeButton`, `menu/item/useMenuItem.mjs:24`                                       |
+| item of command                                                     | 1          | 0                            | no such part                                                                                   |
+| button, first, last, next and previous of pagination                | 1          | no such part                 | no such part                                                                                   |
+| option of select, combobox, autocomplete                            | 1          | set none                     | only with `nativeButton`, `select/item/SelectItem.mjs:24`, `combobox/item/ComboboxItem.mjs:28` |
 
 `internals/use-button/useButton.mjs:183` writes the type for `useButton`. `internals/useRenderElement.mjs:143` writes it on every element Base UI renders as a button, so the tooltip trigger has it as well. The reviewer remembered this differently and asked to check it: it holds.
 
@@ -61,13 +62,12 @@ For `dialog-1x.json`, `sheet-1x.json` and `drawer-1x.json`:
 
 ## Open
 
-1. **Options of select, combobox and autocomplete.** A `<button brnSelectItem>`, `<button brnComboboxItem>` or `<button brnAutocompleteItem>` in a form submits it. Base UI gives an option the type only with `nativeButton`, as a menu item, and 1.x gave none. They were not in the agreed list, so they are named with this reason in the test. One call in each would close it.
-2. **One way for all parts.** These set a static `type: 'button'` in their host and can move to the same function: in brain autocomplete (clear, trigger), calendar (day, month buttons, view parts), checkbox button, combobox (chip remove, clear, trigger), date picker (clear, trigger), message scroller button, questionnaire (next, previous, skip), radio button, select trigger, switch button, tabs paginator, toast (action, close). Their selectors ask for a `button`, so the static type is on no other element.
-3. **`[attr.type]` loses** on the parts that bind the type themselves: button, menu trigger, navigation menu trigger, tabs trigger. The tabs trigger is a button also with a static `type="submit"`.
+1. **One way for all parts.** These set a static `type: 'button'` in their host and can move to the same function: in brain autocomplete (clear, trigger), calendar (day, month buttons, view parts), checkbox button, combobox (chip remove, clear, trigger), date picker (clear, trigger), message scroller button, questionnaire (next, previous, skip), radio button, select trigger, switch button, tabs paginator, toast (action, close). Their selectors ask for a `button`, so the static type is on no other element.
+2. **`[attr.type]` loses** on the parts that bind the type themselves: button, menu trigger, navigation menu trigger, tabs trigger. The tabs trigger is a button also with a static `type="submit"`.
 
 ## Reviews
 
-Two agents that did not write the code. The first did the explicit-state review; its last section, marked by it as not for publication, is left out. After it, findings 1 and 4 and the comment of 5 were done, and 3 is open point 1; it has not seen that commit. The other two texts are on the check.
+Two agents that did not write the code. The first did the explicit-state review. One section at its end is left out, because the reviewer itself marked it as not for publication: it was about its own test runs on this machine (a run that ended for lack of memory, a shared test cache, the clean-up of its files), not about the change. After the review its findings 1, 3 and 4 and the comment of 5 were done; it has not seen those commits. The other two texts are on the check.
 
 **Does the explicit-state rule accept the DOM write in the constructor? Yes.**
 
