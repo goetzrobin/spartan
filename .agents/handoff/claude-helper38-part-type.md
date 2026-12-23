@@ -338,15 +338,15 @@ I did not review the other changes since my last review: the calendar and date p
 
 ## To continue from here
 
-- **Last gated sha:** `e30962d90`. The commit with this section changes only this file.
-- **Waits on:** `claude/helper38-button-type` (PR 264, `3e5e9397e`). Waiting on this one: type-binding, then static-type.
+- **Last gated sha:** `001fd9569`, with main `482e2bdd0` in it: lint, typecheck, format, commitlint, cli 2231, tools with the docs snapshot, helm baseline, ratchet, ratchet tests 88, fence 647, migration tests, migration docs, stories, parity, and the brain button type specs. Only this file changed since.
+- **Waits on:** nothing any more, PR 264 is merged. Waiting on this one: type-binding, then static-type.
 - **Review:** two agents, both ready. Their texts are above.
 - **Checks not run:** builds and e2e.
 
 ### Next three steps
 
-1. Wait until PR 264 is merged, then merge main into this branch.
-2. Run the gate again on the merged state and open the pull request with the body below.
+1. Open the pull request with the body below.
+2. If main has moved, merge it and run the gate again.
 3. Go on with `claude/helper38-type-binding`.
 
 ### Open with the owner
