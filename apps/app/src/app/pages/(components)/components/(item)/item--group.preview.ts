@@ -30,7 +30,7 @@ import { HlmItemImports } from '@spartan-ng/helm/item';
 					</hlm-item-content>
 
 					<hlm-item-actions>
-						<button hlmBtn variant="ghost" size="icon" class="rounded-full">
+						<button hlmBtn variant="ghost" size="icon" class="rounded-full" aria-label="Add person">
 							<ng-icon name="lucidePlus" />
 						</button>
 					</hlm-item-actions>
