@@ -24,7 +24,6 @@ import {
 import {
 	type BrnDrawerKeyboardSessionStep,
 	brnDrawerKeyboardAlignStarted,
-	brnDrawerKeyboardAlignmentMeasured,
 	brnDrawerKeyboardCaptured,
 	brnDrawerKeyboardCleanedUp,
 	brnDrawerKeyboardDetected,
@@ -32,7 +31,9 @@ import {
 	brnDrawerKeyboardPreemptConsumed,
 	brnDrawerKeyboardReleased,
 	brnDrawerKeyboardScrollMeasured,
+	brnDrawerKeyboardScrollerMeasured,
 	brnDrawerKeyboardThen,
+	brnDrawerKeyboardViewportMeasured,
 	brnDrawerKeyboardWindowRestore,
 } from './brn-drawer-keyboard-session';
 import type { BrnDrawerKeyboardViewportReading } from './brn-drawer-keyboard-viewport';
@@ -214,8 +215,11 @@ function nextActive<N>(
 		case 'page-measured': {
 			return active(brnDrawerKeyboardPageMeasured(session, event.contained, event.scroll, event.viewport, context));
 		}
-		case 'alignment-measured': {
-			return active(brnDrawerKeyboardAlignmentMeasured(session, event.viewport, event.scroller, context));
+		case 'viewport-measured': {
+			return active(brnDrawerKeyboardViewportMeasured(session, event.viewport, context));
+		}
+		case 'scroller-measured': {
+			return active(brnDrawerKeyboardScrollerMeasured(session, event.viewport, event.scroller));
 		}
 		case 'scroll-measured': {
 			return active(brnDrawerKeyboardScrollMeasured(session, event.scroller, event.band, event.reading, context));

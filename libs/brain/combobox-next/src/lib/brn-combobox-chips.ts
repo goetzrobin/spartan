@@ -14,6 +14,7 @@ import type { BrnComboboxResult } from './model/brn-combobox-model';
 	exportAs: 'brnComboboxChips',
 	host: {
 		'[attr.role]': '_store.selectedValues().length > 0 ? "toolbar" : null',
+		'[attr.data-matches-spartan-invalid]': '_store.control.invalid() ? "true" : null',
 		'(mousedown)': 'onMouseDown($event)',
 	},
 })

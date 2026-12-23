@@ -87,6 +87,7 @@
 				"autocomplete-next--default",
 				"autocomplete-next--inline-completion",
 				"autocomplete-next--inline-list",
+				"autocomplete-next--invalid",
 				"autocomplete-next--in-a-form",
 				"autocomplete-next--async"
 			],

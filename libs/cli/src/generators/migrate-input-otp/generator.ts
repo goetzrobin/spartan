@@ -1,5 +1,6 @@
 import { formatFiles, logger, type Tree, visitNotIgnoredFiles } from '@nx/devkit';
 import { dirname, join } from 'node:path';
+import { codeOf2 } from '../healthcheck/utils/code-of-1x';
 import type { MigrateInputOtpGeneratorSchema } from './schema';
 import {
 	addAttributesToExistingInput,
@@ -24,6 +25,7 @@ export async function migrateInputOtpGenerator(tree: Tree, { skipFormat }: Migra
 }
 
 function migrateMarkup(tree: Tree) {
+	const isCodeOf2 = codeOf2(tree);
 	const files = collectFiles(tree);
 	const templateOwners = mapTemplateOwners(files);
 	const updatedContents = new Map(files);
@@ -34,7 +36,7 @@ function migrateMarkup(tree: Tree) {
 			continue;
 		}
 
-		const migrated = migrateInputOtpElements(content);
+		const migrated = migrateInputOtpElements(content, isCodeOf2(filePath, 'input-otp'));
 
 		if (migrated.content !== content) {
 			updatedContents.set(filePath, migrated.content);
@@ -100,7 +102,8 @@ function migrateMarkup(tree: Tree) {
 	}
 }
 
-function migrateInputOtpElements(content: string): { content: string; hasBrainUsage: boolean } {
+/** In 2.0 (`isOf2`) the brain element has an input for each slot, and the attributes stay on the root. */
+function migrateInputOtpElements(content: string, isOf2: boolean): { content: string; hasBrainUsage: boolean } {
 	const replacements: Array<{ start: number; end: number; text: string }> = [];
 	let hasBrainUsage = false;
 
@@ -123,6 +126,8 @@ function migrateInputOtpElements(content: string): { content: string; hasBrainUs
 			replacements.push({ start: element.start, end: element.end, text });
 			continue;
 		}
+
+		if (isOf2) continue;
 
 		hasBrainUsage = true;
 
