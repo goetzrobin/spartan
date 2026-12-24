@@ -1,4 +1,5 @@
 import { booleanAttribute, computed, Directive, input } from '@angular/core';
+import { brnDefaultButtonType } from '@spartan-ng/brain/core';
 import { brnQuestionnaireButtonViews } from './brn-questionnaire-button-views';
 import { brnQuestionnaireParent } from './brn-questionnaire-program';
 
@@ -6,7 +7,6 @@ import { brnQuestionnaireParent } from './brn-questionnaire-program';
 	selector: 'button[brnQuestionnaireNext]',
 	exportAs: 'brnQuestionnaireNext',
 	host: {
-		type: 'button',
 		'[attr.aria-hidden]': '!visible() || null',
 		'[attr.hidden]': '!visible() || null',
 		'[attr.inert]': '!visible() || null',
@@ -31,6 +31,10 @@ export class BrnQuestionnaireNext {
 	public readonly visible = computed(() => this._views.visible().next);
 	public readonly status = this._views.status;
 	public readonly shortcut = computed(() => (this.visible() && !this.disabled() ? 'Enter' : null));
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	protected _clicked(event: Event): void {
 		if (event.defaultPrevented) return;

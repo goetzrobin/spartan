@@ -253,10 +253,11 @@ function lazyFollowed<R extends BrnAccordionRefs>(entry: Entry<R>, open: boolean
 }
 
 function queues<R extends BrnAccordionRefs>(command: BrnAccordionCommand<R>): boolean {
-	return command.type === 'panel-command' && command.command.type === 'queue-mount';
+	if (command.type !== 'panel-command') return false;
+	return command.command.type === 'queue-mount' || command.command.type === 'queue-unmount';
 }
 
-export function brnAccordionCreationsQueued<R extends BrnAccordionRefs>(step: Step<R>): Step<R> {
+export function brnAccordionQueuedFirst<R extends BrnAccordionRefs>(step: Step<R>): Step<R> {
 	const state = step.state;
 	if (state.kind === 'destroyed') return step;
 	const lazies = state.entries.flatMap((entry) =>

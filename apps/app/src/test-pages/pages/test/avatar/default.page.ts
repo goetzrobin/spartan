@@ -17,7 +17,7 @@ export const routeMeta: RouteMeta = {
 		<spartan-test-shell>
 			<hlm-avatar>
 				<img src="/mountains.jpg" alt="Spartan logo. A red spearhead with the Angular A" hlmAvatarImage />
-				<span class="bg-sky-600 text-sky-50" hlmAvatarFallback>MT</span>
+				<span class="bg-sky-800 text-white" hlmAvatarFallback>MT</span>
 			</hlm-avatar>
 		</spartan-test-shell>
 	`,
