@@ -177,7 +177,7 @@ describe('BrnDialog with a styled backdrop', () => {
 	it('gives the backdrop the provided class and lets it finish its exit animation', async () => {
 		const style = document.createElement('style');
 		style.textContent = `
-			.cover[data-closed] { animation: brn-cover-out 150ms linear forwards !important; }
+			.cover[data-closed] { animation: brn-cover-out 150ms linear forwards paused !important; }
 			@keyframes brn-cover-out { from { opacity: 1; } to { opacity: 0; } }
 		`;
 		document.head.append(style);
@@ -190,7 +190,8 @@ describe('BrnDialog with a styled backdrop', () => {
 		await userEvent.click(get('close'));
 		await settle(fixture);
 		expect(backdrop()?.hasAttribute('data-closed')).toBe(true);
-		await new Promise<void>((resolve) => setTimeout(resolve, 250));
+		for (const animation of backdrop()?.getAnimations() ?? []) animation.finish();
+		await settle(fixture);
 		expect(backdrop()).toBeNull();
 		style.remove();
 		fixture.destroy();
