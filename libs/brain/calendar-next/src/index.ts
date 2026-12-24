@@ -1,5 +1,6 @@
 export * from './lib/brn-calendar-cell';
 export * from './lib/brn-calendar-config';
+export type { BrnCalendarLimitSource } from './lib/brn-calendar-context';
 export * from './lib/brn-calendar-control';
 export * from './lib/brn-calendar-day';
 export * from './lib/brn-calendar-grid';

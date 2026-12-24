@@ -1,11 +1,11 @@
 import { Directive, inject } from '@angular/core';
+import { brnDefaultButtonType } from '@spartan-ng/brain/core';
 import { BRN_CALENDAR, type BrnCalendarRef } from './brn-calendar-token';
 
 @Directive({
 	selector: 'button[brnCalendarPreviousMonth]',
 	exportAs: 'brnCalendarPreviousMonth',
 	host: {
-		type: 'button',
 		'[attr.tabindex]': '_calendar.previousDisabled() ? "-1" : null',
 		'[attr.aria-disabled]': '_calendar.previousDisabled() ? "true" : null',
 		'[attr.data-disabled]': '_calendar.previousDisabled() ? "" : null',
@@ -14,13 +14,16 @@ import { BRN_CALENDAR, type BrnCalendarRef } from './brn-calendar-token';
 })
 export class BrnCalendarPreviousMonth<D> {
 	protected readonly _calendar = inject(BRN_CALENDAR) as BrnCalendarRef<D>;
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 }
 
 @Directive({
 	selector: 'button[brnCalendarNextMonth]',
 	exportAs: 'brnCalendarNextMonth',
 	host: {
-		type: 'button',
 		'[attr.tabindex]': '_calendar.nextDisabled() ? "-1" : null',
 		'[attr.aria-disabled]': '_calendar.nextDisabled() ? "true" : null',
 		'[attr.data-disabled]': '_calendar.nextDisabled() ? "" : null',
@@ -29,4 +32,8 @@ export class BrnCalendarPreviousMonth<D> {
 })
 export class BrnCalendarNextMonth<D> {
 	protected readonly _calendar = inject(BRN_CALENDAR) as BrnCalendarRef<D>;
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 }

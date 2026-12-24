@@ -11,6 +11,7 @@ import {
 	type Signal,
 	viewChild,
 } from '@angular/core';
+import { brnDefaultButtonType } from '@spartan-ng/brain/core';
 import { injectBrnToastProvider } from './brn-toast-provider';
 import { type BrnToastRoot, injectBrnToastRoot } from './brn-toast-root';
 import { brnToastActionRendered, type BrnToastLabelSource } from './model/brn-toast-labels';
@@ -40,7 +41,6 @@ function actionBindings(root: BrnToastRoot, disabled: Signal<boolean>): BrnToast
 	selector: 'button[brnToastAction]',
 	exportAs: 'brnToastAction',
 	host: {
-		type: 'button',
 		'[attr.data-type]': '_root.type()',
 		'[attr.id]': '_action.id()',
 		'[disabled]': '_action.disabled()',
@@ -54,6 +54,10 @@ export class BrnToastAction {
 	public readonly disabled = input(false, { transform: booleanAttribute });
 
 	protected readonly _action = actionBindings(this._root, this.disabled);
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 }
 
 @Component({
@@ -113,7 +117,6 @@ export class BrnToastActionElement {
 	selector: 'button[brnToastClose]',
 	exportAs: 'brnToastClose',
 	host: {
-		type: 'button',
 		'[attr.data-type]': '_root.type()',
 		'[attr.aria-hidden]': '_root.closeHidden() ? "true" : null',
 		'(click)': '_root.close()',
@@ -124,6 +127,10 @@ export class BrnToastActionElement {
 export class BrnToastClose {
 	protected readonly _root = injectBrnToastRoot('BrnToastClose');
 	private readonly _provider = injectBrnToastProvider('BrnToastClose');
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	protected _focusChanged(focus: BrnToastCloseFocus): void {
 		this._provider.send({ type: 'close-focus-changed', id: this._root.id(), focus });

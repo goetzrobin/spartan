@@ -1,6 +1,6 @@
 import { computed, DestroyRef, Directive, inject, type OnInit, untracked } from '@angular/core';
 import { BRN_COMPOSITE_ROOT, BrnCompositeItem, brnCompositeTabIndex } from '@spartan-ng/brain/composite-next';
-import { BrnIds } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, BrnIds } from '@spartan-ng/brain/core';
 import { BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import { brnRadioIsArrowKey } from './brn-radio-group-dom';
 import { BRN_RADIO_GROUP, type BrnRadioButtonRef, type BrnRadioRef, injectBrnRadio } from './brn-radio-group-token';
@@ -17,7 +17,6 @@ const SOURCE_PREFIX = 'brn-radio-button';
 	hostDirectives: [BrnCompositeItem, BrnRadioPart],
 	host: {
 		role: 'radio',
-		type: 'button',
 		'[id]': '_radio.buttonId()',
 		'[disabled]': '_radio.disabled()',
 		'[attr.tabindex]': '_tabIndex()',
@@ -56,6 +55,10 @@ export class BrnRadioButton implements BrnRadioButtonRef, OnInit {
 			this._radio.disabled(),
 		);
 	});
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngOnInit(): void {
 		this._program.send({ type: 'button-attached', button: this });

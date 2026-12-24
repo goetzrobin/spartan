@@ -1,16 +1,18 @@
 import {
+	booleanAttribute,
 	ChangeDetectionStrategy,
 	Component,
+	computed,
+	DestroyRef,
 	Directive,
 	ElementRef,
-	type OnDestroy,
-	type OnInit,
-	booleanAttribute,
-	computed,
 	inject,
 	input,
+	type OnDestroy,
+	type OnInit,
 } from '@angular/core';
-import type { BrnOrientation } from '@spartan-ng/brain/core';
+import { BrnComboboxAnchorRegistry } from '@spartan-ng/brain/combobox-next';
+import { brnDefaultButtonType, type BrnOrientation } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -37,7 +39,6 @@ export class BrnAutocompleteEmpty {
 	selector: 'button[brnAutocompleteClear]',
 	exportAs: 'brnAutocompleteClear',
 	host: {
-		type: 'button',
 		tabindex: '-1',
 		'[attr.hidden]': '_store.inputValue() === "" ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
@@ -60,6 +61,10 @@ export class BrnAutocompleteClear implements OnInit, OnDestroy {
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'ignored',
 	});
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(`${this._store.control.controlId()}-clear`));
@@ -122,6 +127,13 @@ export class BrnAutocompleteSeparator {
 	},
 })
 export class BrnAutocompleteInputGroup {
+	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _store = inject(BrnAutocompleteStore);
 	protected readonly _popover = inject(BrnPopover);
+
+	constructor() {
+		const destroyRef = inject(DestroyRef);
+		destroyRef.onDestroy(this._popover.parts.registerInside(this.element));
+		destroyRef.onDestroy(inject(BrnComboboxAnchorRegistry).register(this.element, 'input-group'));
+	}
 }
