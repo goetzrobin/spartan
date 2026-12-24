@@ -1,5 +1,5 @@
 import { brnCalendarSameDay } from './brn-calendar-dates';
-import { brnCalendarDaysStep, brnCalendarMonthReplaced, brnCalendarWantedBeyond } from './brn-calendar-day-steps';
+import { brnCalendarDaysStep, brnCalendarWantedBeyond } from './brn-calendar-day-steps';
 import { brnCalendarFocusMissed } from './brn-calendar-missing';
 import type {
 	BrnCalendarAskingState,
@@ -14,6 +14,8 @@ import {
 	brnCalendarPlace,
 	brnCalendarShows,
 } from './brn-calendar-place';
+import { brnCalendarMonthReplaced } from './brn-calendar-replaced';
+import { brnCalendarChangeSettled } from './brn-calendar-settling';
 import { brnCalendarIgnored } from './brn-calendar-view-steps';
 import { brnCalendarZoneChanged } from './brn-calendar-zone';
 
@@ -169,6 +171,9 @@ export function brnCalendarAskingStep<D, Cause>(
 	context: BrnCalendarContext<D>,
 ): BrnCalendarStep<D, Cause> {
 	switch (event.type) {
+		case 'change-settled': {
+			return brnCalendarChangeSettled(state, event, context);
+		}
 		case 'time-zone-input': {
 			return brnCalendarZoneChanged(state, event.previous, context);
 		}

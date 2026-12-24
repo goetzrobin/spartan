@@ -1,6 +1,7 @@
 import {
 	afterNextRender,
 	computed,
+	DestroyRef,
 	Directive,
 	ElementRef,
 	forwardRef,
@@ -204,10 +205,8 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 				daysMark: this.daysMark,
 				control: this._control,
 				selectionKept: (cause) => this._owner?.selectionKept(cause),
-				focusedDateChange: this.focusedDateChange,
-				monthChange: this.monthChange,
-				nextClick: this.nextClick,
-				prevClick: this.prevClick,
+				changeSettled: (outcome, moved, previous) => this.send({ type: 'change-settled', outcome, moved, previous }),
+				calendar: this,
 				key: (date) => this.key(date),
 				monthKey: (month) => this.monthKey(month),
 				afterRender: (callback) => {
@@ -249,6 +248,7 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly viewYears = computed(() => brnCalendarViewYears(this.state(), this.context(), this.place()));
 
 	constructor() {
+		inject(DestroyRef).onDestroy(this._program.dispose);
 		this._zones.watchOwner((previous) => this.send({ type: 'time-zone-input', previous }));
 	}
 

@@ -1,4 +1,5 @@
 import type { BrnDecision, BrnModifierKey, BrnTextDirection } from '@spartan-ng/brain/core';
+import type { BrnFormControlOutcome } from '@spartan-ng/brain/form-control-next';
 import type { BrnCalendarLimits, BrnCalendarSearchStep } from './brn-calendar-availability';
 import type { BrnCalendarDates } from './brn-calendar-dates';
 import type { BrnCalendarMatchers } from './brn-calendar-matchers';
@@ -72,10 +73,21 @@ export type BrnCalendarFocusSeen<D> =
 
 export type BrnCalendarFocusKnown<D> = BrnCalendarFocusSeen<D> | { readonly kind: 'not-attempted' };
 
+export interface BrnCalendarMoveTold<D> {
+	readonly focused: D | null;
+	readonly month: D | null;
+}
+
 export type BrnCalendarEvent<D, Cause> =
 	| { readonly type: 'day-focused'; readonly date: D }
 	| { readonly type: 'days-blurred' }
 	| { readonly type: 'day-focus-missed'; readonly date: D; readonly focus: BrnCalendarFocusSeen<D> }
+	| {
+			readonly type: 'change-settled';
+			readonly outcome: BrnFormControlOutcome;
+			readonly moved: BrnCalendarMoveTold<D>;
+			readonly previous: BrnCalendarDates<D>;
+	  }
 	| { readonly type: 'month-input' }
 	| { readonly type: 'time-zone-input'; readonly previous: BrnCalendarDates<D> }
 	| {
@@ -120,6 +132,7 @@ export type BrnCalendarCommand<D, Cause> =
 			readonly selection: BrnCalendarSelection<D>;
 			readonly reason: BrnCalendarChangeReason;
 			readonly cause: Cause;
+			readonly moved: BrnCalendarMoveTold<D>;
 	  }
 	| { readonly type: 'report-kept'; readonly cause: Cause }
 	| { readonly type: 'prevent-default'; readonly cause: Cause }

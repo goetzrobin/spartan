@@ -1,0 +1,97 @@
+explicit-state: pass
+
+Commit 01141920f, read in source only. "Verified" means traced line by line, not seen in a test or a browser. The only thing I ran was a read-only script that compares the table cells with the parent commit. I wrote the findings before opening reviews 37 and 38. For 35 and 36 I only searched for a few terms afterwards. Paths are relative to `libs/brain/calendar-next/src/lib/` unless given in full.
+
+I would merge it. No finding blocks. Finding 1 should be fixed, or written into the handoff's limits.
+
+## Findings
+
+**1. Should fix, or list as a limit · new · verified in source · does not block**
+**The handler closes the picked day and then sends `month-picked`, `year-picked` or a key: the parent hears nothing about where the calendar is**
+
+- **Where:** `model/brn-calendar-steps.ts`, `announced`. Only `day-focused`, `day-pressed` and `view-opened` go through `placing`. `month-picked`, `year-picked` and `key-pressed` return the step as it is. They compare with the derived place (`brnCalendarMoved`, `origin`), which the limits have already moved. They then store that place without a word. When `change-settled` arrives, `heldTold` in `model/brn-calendar-settling.ts` finds nothing left to tell.
+- **Case A, own month, June shown, last told 15 June:**
+  - Pick 1 July. The state is `arriving`, 1 July, July.
+  - The handler closes all of July and sends `month-picked` for August, position 0. That is a declared outside event, and also what `brnCalendarMonthSelect.pick` sends.
+  - The place is already 1 August. The step wants 1 August, emits nothing, and stores 1 August in August.
+  - `change-settled` carries 1 July and July. Neither matches, and the state equals the place, so nothing is told.
+  - Told now: only the value. The parent stays on 15 June and June while the calendar shows August.
+  - The parent commit told 1 July and July. That was also not the final place, but here the parent hears less.
+- **Case B, one day:** the handler closes only 1 July, then a key moves the calendar. Two keys show it: ArrowRight sent for 1 July, or Enter on 2 July. The state becomes 2 July without a word. The pick then tells July but no day. The parent commit told 1 July.
+- **Against the handoff:** it says that if a newer event has moved the calendar on, the pick tells nothing because it is no longer true. That is only safe if the newer event told its own place, and here it did not. The listed limits name `days-blurred` with a controlled month only.
+- **How likely:** it needs a handler that closes days and also moves the calendar itself. A user cannot easily cause it outside a handler, because focusing a day comes first and tells the place.
+- **Fix:** move `month-picked`, `year-picked` and `key-pressed` to the `placing` group. `placing` already skips what the step tells itself. I did not count how many table cells change. Add Case A to `brn-calendar-settled-closed.spec.ts`. Otherwise add these events to the limits.
+
+**2. Note · new · verified · does not block**
+**The commit message names too few causes for the new telling outside a pick**
+
+- **Where:** the commit message, "when min, max or dateDisabled has moved the calendar", and `placing` / `keptPlace` in `model/brn-calendar-steps.ts`.
+- `startMonth`, `endMonth`, `dateHidden` and `numberOfMonths` move the place too.
+- **The one an app can meet:** a responsive calendar goes from two months to one while the focus is on a July day of a June–July view. The next focus on another July day now also emits `monthChange` July. The parent commit emitted only the day.
+- The new emission is right, because the shown month did change. It is just not announced or tested.
+- **Fix:** add these inputs to the sentence, and add one test for `numberOfMonths`.
+
+**3. Note · new · verified · does not block**
+**`brnCalendarMonthReplaced` is no longer a public export**
+
+- **Where:** `model/brn-calendar-replaced.ts` and `libs/brain/calendar-next/src/index.ts`.
+- It used to live in `brn-calendar-day-steps.ts`, which the index exports in full. The new file is not in the index. Nothing in the repository imports it from outside, and it reads as an internal helper.
+- **Fix:** none needed if intended. Say so in the message.
+
+**4. Note · older · rule break verified, no failing path found · does not block**
+**`report-kept` still stands before the two emits**
+
+- **Where:** `model/brn-calendar-day-steps.ts`, `selecting` and `pickedAndMoved`.
+- The handoff says so openly. **Fix:** put it last, since nothing waits for its result.
+
+## Answers to the six checks
+
+**1. Less, wronger or told twice**
+- Less: finding 1. I found nothing else outside the listed limits.
+- Harmless repeats: a handler that leaves the picked day and comes back, and a parent that already set the controlled month inside the handler. The parent commit repeats the month in the second case too.
+- I found no loop with `[(month)]`. `change-settled` never proposes, and a `month-input` for the month already held moves nothing.
+
+**2. `change-settled`: focus, and a normal pick**
+- **Taking the focus:** `resting` and the view states send no `focus-day`. A blur in the handler is queued first, so the state is `resting` by the time the answer comes.
+- **Closing picker:** the answer reaches the calendar before the popup closes. The `focus-day` runs after the render and is stopped by `takesFocus`.
+- **Pending `focus-day`:** the old one fails on the closed day, and its report is ignored because the state holds another day. The new one runs after it.
+- **Calendar disabled in the handler:** the `focus-day` is dropped and the state goes to `resting`.
+- **Normal pick:** nothing extra is told or moved. Both sides use the same start of day, window and month comparison. I checked hidden days, `disableNavigation`, `preserveTime`, daylight saving, several months, a controlled month and `min`/`max`.
+
+**3. `day-focused`, `day-pressed`, `view-opened` in ordinary use**
+- Nothing extra. A first focus from `pristine`, an outside day, an arrival after a key, and a view opened without changed limits all keep the place or already tell it. Finding 2 is the one case outside the wording.
+
+**4. Handoff, migration row, commit message**
+- The handoff's table matches the parent commit's command order and the new code.
+- The 1.x statement and the migration row match `selectDate` of the 1.x single calendar: it sets the date, which runs the handler, and only then sets and tells the outer day. Both copies of the row have the same text.
+- "Ten cells" is right.
+- Gaps: finding 1 for the limits, finding 2 for the message.
+
+**5. Tables and tests**
+- I compared the existing outcome tables by script. In every changed cell but ten, the state, result and other commands are equal, and the removed emits equal the new `moved`.
+- The ten are `view-opened/cursor-out-of-range`, and they follow from the rule. The settled cells I read also follow from it.
+- No assertion is weakened. The two recorded limits in the failing-form spec became positive assertions, and `calendarTold` separates "carries" from told.
+- The new tests can fail. Two cases also pass on the parent commit and only pin behaviour: the pick on its own, and "the value handler throws", because an Angular output catches that error. The form listener case tests the fix.
+- No cell or test covers finding 1.
+
+**6. Rules, API, date picker**
+- `change-settled` is correctly not in `BrnCalendarOutsideEvent`. No input or output changed. New public types are the event, `BrnCalendarMoveTold` and the `moved` field. One export left (finding 3).
+- In the date picker a `failed` outcome reaches the calendar, and the new test covers the month.
+
+## Explicit-state checklist
+
+1. Stored state outside the model: none found. The settle callback in `brn-calendar-runner.ts` holds only constants of one proposal.
+2. Re-derived modes: none found that need a state kind. "Has the calendar moved on" is a comparison of the carried place with the state in `heldTold` and `askingTold`. Finding 1 comes from an event that stores without telling, not from a hidden mode.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. All 15 states have every `change-settled` column. There is no `default:` and no optional state field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. Nothing under `tools/` changed, and I saw no new disable comment or cast in the source diff.
+
+## Not checked
+
+- Tests, type check, lint, format, ratchet, commitlint and build were not run, and no browser was tried.
+- I did not repeat the handoff's "1.x (run)" line or its "about 150 cells" figure.
+- I did not try non-Gregorian or custom date adapters.
+- I did not work through the listed case of a pick and a zone change in one handler.
+- I did not follow the popover's own close commands.
