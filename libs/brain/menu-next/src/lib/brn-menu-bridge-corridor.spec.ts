@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
 import { BRN_SAFE_POLYGON_IDLE_MS, BRN_SAFE_POLYGON_REST_MS } from './brn-menu-store';
-import { find, focused, get, settle, until } from './brn-menu-testing.test';
+import { find, focused, get, holdClock, pass as passOn, releaseClock, settle, until } from './brn-menu-testing.test';
 
 interface Point {
 	readonly x: number;
@@ -49,7 +48,7 @@ describe('BrnSubmenu corridor', () => {
 	});
 
 	afterEach(() => {
-		vi.useRealTimers();
+		releaseClock();
 		fixture.destroy();
 	});
 
@@ -70,15 +69,7 @@ describe('BrnSubmenu corridor', () => {
 		return trigger;
 	}
 
-	/** From here only the test moves time on, so a slow machine cannot let the pointer rest on the way. */
-	function holdClock(): void {
-		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-	}
-
-	async function pass(ms: number): Promise<void> {
-		vi.advanceTimersByTime(ms);
-		await settle(fixture);
-	}
+	const pass = (ms: number) => passOn(fixture, ms);
 
 	async function leaveDownward(): Promise<DOMRect> {
 		const trigger = await openSubmenu();
