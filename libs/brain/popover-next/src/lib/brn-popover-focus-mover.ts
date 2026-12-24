@@ -9,8 +9,15 @@ import {
 	returnFocusOptions,
 	sourceInput,
 } from './brn-popover-focus-targets';
+import { type BrnFocusReturn, BrnPopoverOwedFocus } from './brn-popover-owed-focus';
 import { brnTabbableBeside } from './brn-popover-tabbables';
-import type { BrnFocusable, BrnPopupFocus, BrnPressedControl } from './model/brn-popover-focus-model';
+import type {
+	BrnFinalFocusWhen,
+	BrnFocusable,
+	BrnPopupFocus,
+	BrnPressedControl,
+	BrnReturnMove,
+} from './model/brn-popover-focus-model';
 import type { BrnFocusTarget, BrnInputSource, BrnPopoverCommand, BrnTriggerId } from './model/brn-popover-model';
 import {
 	BRN_NO_RETURN_TARGET,
@@ -41,8 +48,10 @@ export class BrnFocusMover {
 	);
 
 	private readonly _frames: BrnTimeExecutor<BrnFocusFrame>;
+	private readonly _owed: BrnPopoverOwedFocus;
 
 	constructor(private readonly _host: BrnFocusHost) {
+		this._owed = _host.injector.get(BrnPopoverOwedFocus);
 		this._frames = new BrnTimeExecutor<BrnFocusFrame>({
 			destroyRef: _host.injector.get(DestroyRef),
 			zone: _host.injector.get(NgZone),
@@ -73,8 +82,9 @@ export class BrnFocusMover {
 		this._returnTo.send({ type: 'focus-seen-at-press', element: outside ? active : body });
 	}
 
-	public cancelFrames(): void {
-		this._frames.cancelAll();
+	public withdraw(command: Extract<BrnPopoverCommand, { type: 'withdraw-owed-focus' | 'cancel-focus-frame' }>): void {
+		if (command.type === 'cancel-focus-frame') this._frames.cancelAll();
+		this._owed.withdraw(this);
 	}
 
 	public beforeOpen(): HTMLElement | null {
@@ -82,6 +92,7 @@ export class BrnFocusMover {
 	}
 
 	run(command: Extract<BrnPopoverCommand, { type: 'focus' }>): void {
+		this._owed.withdraw(this);
 		if (command.target === 'pressed-control') {
 			this.moveToControl(command.control);
 			return;
@@ -98,11 +109,15 @@ export class BrnFocusMover {
 	}
 
 	move(command: BrnTargetFocusCommand): void {
-		const when = command.when;
-		if (when === 'next-frame-if-dropped') {
+		if (command.when === 'next-frame-if-dropped') {
 			this._frames.run({ type: 'after-frame', token: command });
 			return;
 		}
+		if (command.when === 'next-frame-if-lost') {
+			this._owe(command, 'lost');
+			return;
+		}
+		const when = command.when;
 		afterNextRender(
 			{
 				write: () => {
@@ -134,16 +149,23 @@ export class BrnFocusMover {
 		);
 	}
 
-	moveFinal(command: Extract<BrnPopoverCommand, { type: 'focus-final' }>): void {
+	moveFinal(command: Extract<BrnPopoverCommand, { type: 'focus-final' | 'focus-final-after-press' }>): void {
 		const { reason, closeType, trigger, ring } = command;
+		const afterPress = command.type === 'focus-final-after-press';
 		const value = this._host.finalFocus();
 		const picked = typeof value === 'function' ? value(reason, closeType ?? '') : value;
 		const target = typeof value === 'function' && picked === null ? true : picked;
 		if (target === true) {
-			this.move({ type: 'focus', target: 'trigger', when: 'always', trigger, source: null, ring });
+			const toTrigger = { target: 'trigger', when: 'always', trigger, source: null, ring } as const;
+			if (afterPress) this._owe(toTrigger, 'always');
+			else this.move({ type: 'focus', ...toTrigger });
 			return;
 		}
 		if (!(target instanceof HTMLElement)) return;
+		if (afterPress) {
+			this._oweTo({ kind: 'within', element: target }, 'always', ring);
+			return;
+		}
 		afterNextRender(
 			{
 				write: () => {
@@ -152,6 +174,20 @@ export class BrnFocusMover {
 			},
 			{ injector: this._host.injector },
 		);
+	}
+
+	private _owe(command: BrnReturnMove, when: BrnFinalFocusWhen): void {
+		const now = () => this._host.triggerElement(command.trigger);
+		const [trigger, before] = [now(), this._returnTarget()];
+		const elements =
+			command.target === 'trigger'
+				? () => [now(), trigger, this._returnTarget(), before]
+				: () => [this._focusedBeforeOpen(), now(), trigger];
+		this._oweTo({ kind: 'first-connected', elements }, when, command.ring);
+	}
+
+	private _oweTo(to: BrnFocusReturn['to'], when: BrnFinalFocusWhen, ring: BrnFocusReturn['ring']): void {
+		this._owed.owe(this, { to, when, ring, popup: this._host.content() });
 	}
 
 	private _recover(lastTabbable: BrnFocusable | null): void {

@@ -230,7 +230,7 @@ export function openingCommands(
 			{ type: 'start-positioning', anchor: ownerTrigger(owner) },
 		);
 	}
-	commands.push({ type: 'enter-tree' }, ...followOrigin(owner, context));
+	commands.push({ type: 'withdraw-owed-focus' }, { type: 'enter-tree' }, ...followOrigin(owner, context));
 	if (owner.kind === 'area') commands.push(brnAreaReleaseTimer(owner.releaseDelay));
 	switch (mode.kind) {
 		case 'hovering': {

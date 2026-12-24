@@ -1,6 +1,7 @@
 import {
 	type BrnOverlayPressMoment,
 	brnDragPressPolicy,
+	brnOutsidePressMoment,
 	brnPopoverOutsidePress,
 	brnPressCloses,
 	brnRegisteredPressPolicy,
@@ -54,5 +55,17 @@ describe('when an outside press closes an overlay', () => {
 	it('names the drag policy only for an overlay without a backdrop', () => {
 		expect(brnDragPressPolicy('none')).toEqual({ mouse: 'intentional', touch: 'drag' });
 		expect(brnDragPressPolicy('backdrop')).toEqual({ mouse: 'intentional', touch: 'intentional' });
+	});
+});
+
+describe('whether the press has ended when it closes', () => {
+	it.each([
+		{ moment: 'press', during: 'focus-to-come' },
+		{ moment: 'tap', during: 'focus-to-come' },
+		{ moment: 'lift', during: 'focus-to-come' },
+		{ moment: 'click', during: 'focus-settled' },
+		{ moment: 'drag', during: 'focus-settled' },
+	] as const)('$moment: $during', ({ moment, during }) => {
+		expect(brnOutsidePressMoment(moment)).toBe(during);
 	});
 });
