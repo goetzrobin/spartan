@@ -1,4 +1,5 @@
 import { computed, DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
+import { brnDefaultButtonType } from '@spartan-ng/brain/core';
 import { brnListenPassively } from './brn-tabs-paging-dom';
 import { BRN_TABS_PAGING, type BrnTabsPagingRef } from './brn-tabs-token';
 import type { BrnTabsScrollDirection } from './model/brn-tabs-paging-model';
@@ -44,7 +45,6 @@ export class BrnTabsPaginatedContent {}
 	selector: 'button[brnTabsPaginator]',
 	exportAs: 'brnTabsPaginator',
 	host: {
-		type: 'button',
 		'aria-hidden': 'true',
 		tabindex: '-1',
 		'[attr.data-pagination]': 'toward() === "before" ? "previous" : "next"',
@@ -66,6 +66,7 @@ export class BrnTabsPaginator {
 	);
 
 	constructor() {
+		brnDefaultButtonType();
 		brnListenPassively(
 			inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
 			'touchstart',
