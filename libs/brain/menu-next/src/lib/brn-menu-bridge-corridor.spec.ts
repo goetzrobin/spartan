@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { BRN_SAFE_POLYGON_REST_MS } from './brn-menu-store';
-import { find, focused, get, settle, until, wait } from './brn-menu-testing.test';
+import { BRN_SAFE_POLYGON_IDLE_MS, BRN_SAFE_POLYGON_REST_MS } from './brn-menu-store';
+import { find, focused, get, settle, until } from './brn-menu-testing.test';
 
 interface Point {
 	readonly x: number;
@@ -35,6 +36,9 @@ interface Point {
 })
 class CorridorHost {}
 
+/** An abandoned submenu closes after its `closeDelay` of 0, a timer of its own that takes 1 ms at least. */
+const CLOSE_MS = 1;
+
 describe('BrnSubmenu corridor', () => {
 	let fixture: ComponentFixture<CorridorHost>;
 
@@ -45,6 +49,7 @@ describe('BrnSubmenu corridor', () => {
 	});
 
 	afterEach(() => {
+		vi.useRealTimers();
 		fixture.destroy();
 	});
 
@@ -65,8 +70,19 @@ describe('BrnSubmenu corridor', () => {
 		return trigger;
 	}
 
+	/** From here only the test moves time on, so a slow machine cannot let the pointer rest on the way. */
+	function holdClock(): void {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+	}
+
+	async function pass(ms: number): Promise<void> {
+		vi.advanceTimersByTime(ms);
+		await settle(fixture);
+	}
+
 	async function leaveDownward(): Promise<DOMRect> {
 		const trigger = await openSubmenu();
+		holdClock();
 		await moveTo({ x: trigger.left + trigger.width / 2, y: trigger.bottom + 1 });
 		return trigger;
 	}
@@ -76,11 +92,11 @@ describe('BrnSubmenu corridor', () => {
 		const row = get('item-1').getBoundingClientRect();
 
 		await moveTo({ x: trigger.left + 140, y: row.top + row.height / 2 });
-		await wait(BRN_SAFE_POLYGON_REST_MS / 2);
-		await settle(fixture);
+		await pass(BRN_SAFE_POLYGON_REST_MS - 1);
 		expect(find('submenu')).not.toBeNull();
 
-		await until(fixture, () => expect(find('submenu')).toBeNull());
+		await pass(1);
+		expect(find('submenu')).toBeNull();
 		expect(focused()).toBe('item-1');
 	});
 
@@ -89,7 +105,7 @@ describe('BrnSubmenu corridor', () => {
 		const row = get('item-1').getBoundingClientRect();
 
 		await moveTo({ x: trigger.left + 140, y: row.bottom + 4 });
-		await settle(fixture, BRN_SAFE_POLYGON_REST_MS * 4);
+		await pass(BRN_SAFE_POLYGON_REST_MS * 4);
 
 		expect(find('submenu')).not.toBeNull();
 	});
@@ -99,8 +115,11 @@ describe('BrnSubmenu corridor', () => {
 		const row = get('item-1').getBoundingClientRect();
 
 		await moveTo({ x: trigger.left + 140, y: row.bottom + 38 });
+		await pass(BRN_SAFE_POLYGON_IDLE_MS - 1);
+		expect(find('submenu')).not.toBeNull();
 
-		await until(fixture, () => expect(find('submenu')).toBeNull());
+		await pass(1 + CLOSE_MS);
+		expect(find('submenu')).toBeNull();
 		expect(find('root-menu')).not.toBeNull();
 	});
 
@@ -111,11 +130,13 @@ describe('BrnSubmenu corridor', () => {
 		expect(get('root-menu').contains(under)).toBe(false);
 		expect(get('submenu').contains(under)).toBe(false);
 
+		holdClock();
 		await moveTo(gap);
-		await settle(fixture);
+		await pass(BRN_SAFE_POLYGON_IDLE_MS - 1);
 		expect(find('submenu')).not.toBeNull();
 
-		await until(fixture, () => expect(find('submenu')).toBeNull());
+		await pass(1 + CLOSE_MS);
+		expect(find('submenu')).toBeNull();
 		expect(find('root-menu')).not.toBeNull();
 	});
 
