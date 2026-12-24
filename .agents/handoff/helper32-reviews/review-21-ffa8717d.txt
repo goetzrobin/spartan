@@ -1,0 +1,93 @@
+explicit-state: fail
+
+The verdict rests on findings 1, 2 and 3. Finding 1 is the known limit. Findings 2 and 3 have the same cause but fall outside the limit as it is written down: a caller who follows the comment of `ownerRenamed()` exactly still hits them.
+
+Nothing outside the tests calls `ownerRenamed()`, so no user is affected today. I found nothing worse than on main for the existing callers. I read the code and ran nothing.
+
+(The skill file names the second verdict `changes needed`; I used `fail` as you asked.)
+
+## Findings
+
+**1. Should fix. From review 20. KNOWN LIMIT. Confirmed by reading the full path.**
+`libs/brain/popover-next/src/lib/brn-popover-handle.ts:133-138`, judged at 183-199. Checklist 1 and 3.
+- **Scenario:** rows `[a, b]`, open from a. Button 0 shows b, the owner renames x to y, then button 1 shows a.
+- **Result:** the popover still knows `x-a`, which nobody holds. It gets `trigger-recycled x-a, kept: false`, although `y-a` is in the list.
+- **Hidden state:** the new name of the open row's id.
+- **Status:** the code is unchanged since review 20. It is now documented and pinned by tests. By the skill's rules it is still an untrue event.
+
+**2. Should fix. Same cause, NOT covered by the documented limit. Confirmed by reading.** `brn-popover-handle.ts:126-129`.
+A call at the recommended moment still fails if the open row is out of the list at that time.
+- **Scenario:**
+1. The list `[a, b, c]` is open from a and scrolls to `[b, c, d]`. At the end of that pass the popover gets `kept: false` and only remembers `x-a` (`owner.removed`, `model/brn-popover-rename.ts:126`).
+2. In a later pass the owner renames in its `ngOnChanges`, before any trigger changes. No trigger holds `x-a`, so line 136 returns without telling the popover.
+3. The list scrolls back, in that pass or a later one. The row is there as `y-a`, but the popover looks for `x-a`. The popup stays anchor-hidden.
+- **Without the rename:** the popup comes back with its row (`brn-popover-rename.spec.ts`, "hides and comes back with it").
+- **Same for a removed trigger:** the open trigger is removed in one pass, then the owner renames, then its replacement mounts. The popup does not go to the replacement.
+- **Earlier reviews:** 16 and 19 noted the removed-trigger form, and review 20 listed the scroll form only for a call in the middle of a pass. The new comment presents the middle of a pass as the only problem.
+
+**3. Should fix. Same cause, different result, NOT covered by the documented limit. Confirmed by reading.** `brn-popover-handle.ts:126-129`, judged at 192.
+"Or after all of them did" is not safe when the owner gives the old id to another trigger. The popup then moves to the wrong button instead of letting go.
+- **Scenario:** triggers `one` and `two`, open from `one`.
+1. `one` renames itself to `three`. All own changes are now done.
+2. The owner swaps the names `one` and `two`, so the second button now holds `one`.
+3. At the end `_triggers().has('one')` is true. `kept: true` is sent and the popup belongs to the second button.
+- **Without the owner's rename:** the popup follows its own button to `three`.
+- **Also in the order the comment recommends:** the batch ends at a microtask, not at the end of a change detection pass. Two synchronous passes, an own rename and then an owner swap in `ngOnChanges`, give the same result. The spec "stays with a trigger that changed its own name just before" uses exactly this double pass, but without a swap.
+- **Earlier reviews:** review 20 described this event sequence. It now contradicts the new comment, and no test shows it.
+
+**Fix for 1 to 3:** let the owner pass a mapping from old to new id, and translate the popover's id and the pending batch with it. If that stays a later unit, the comment has to state the real condition: at the moment of the call, a registered trigger must hold the id the popover knows or remembers. It should also name both results: the popup lets go or stays hidden, or it moves to the trigger that got the old id.
+
+**4. Note. Other gaps in the comment. Confirmed by reading.** `brn-popover-handle.ts:121-130`.
+- "The popover hears of it at once" is not true after a lone own rename of the open trigger. There it hears only in the microtask. The end state is right.
+- "Ends as it does without the rename" is not true with `triggerRenamed="close"`: the rename itself closes the popup. That is intended, but the comment does not say it.
+- "No trigger may hold the id" can be read as a prohibition. "It can happen that no trigger holds" is clearer.
+- "Pass" is not defined. It means everything until the next microtask.
+- What the comment says about `ngOnChanges` is right for an owner that is an ancestor of its triggers. Triggers connected only by `[handle]` have no such guarantee.
+
+**5. Note. New API, not the known limit. Confirmed by reading.** `brn-popover-handle.ts:133`.
+A hover-open that is still waiting is not renamed.
+- **Scenario:** the popover is closed and the pointer rests on `x-a` during the open delay. The owner renames, so `known` is null and nothing is sent. The timer still carries `x-a`, and the popover opens from an id nobody holds.
+- **Second case:** a waiting hover switch to another trigger while the popover is open.
+- **Comparison:** a trigger's own rename has the same gap on main. The model could already handle it (`renamePending`), but the handle never sends the event. It matters only once a hover trigger gives `ownerRenamed` a real body.
+
+**6. Note. Test gaps in `brn-popover-owner-rename-batch.spec.ts`.**
+- "Follows two renames by the owner in one pass" makes both calls before any batch is open. It never reaches line 137 and would pass if that line were deleted. It needs an own change or a removal before or between the calls.
+- The contrast tests check only `triggerId()`. They do not check that `x-a` or `x-b` is now held by `buttons[1]`.
+- There is no test for findings 2 and 3.
+
+**7. Note. Older, already in review 20.** After a lone own rename the trigger keeps its place in the list. On main it moved to the end. This affects a popup without a trigger and `triggerElements()[0]`. It is an improvement, but the pull request should mention it.
+
+## Question 1: is the comment true and complete?
+Only the comment and tests changed since 0fcb6b7a. The main statement is true when a registered trigger holds the open id at the time of the call. It is not complete, and both recommended moments can still fail:
+- before the own changes: findings 2 and 3
+- after the own changes: finding 3
+
+## Question 2: do the tests show what they name?
+
+| Test | Fails without what it names? |
+|---|---|
+| Known limit, swap and scroll back | Yes, it shows the limit as it is: popup open, `triggerId()` null, row held by `buttons[1]`. The contrast without the rename is there. |
+| Swap before the call | Yes, if the popover is not told. It does not guard the carry-over into the batch: it passes without line 137. |
+| Swap after the call | Yes, if the popover is not told. |
+| Two calls in one pass | Yes, if the second call is lost. Not for an open batch (finding 6). |
+| Closing popover | Yes. It fails if the handle uses the active trigger instead of the anchor trigger. |
+| Press on the evicted trigger closes the popup | Yes. The document listener runs in capture, before the test stops the click at the parent, so the button's own handler cannot be what closes it. If the evicted trigger counted as inside, the popup would stay open. |
+
+## Question 3: worse than on main for existing callers?
+None found. Autocomplete, combobox, date picker, drawer, hover card, menu, submenu, menubar, navigation menu, popover, select and tooltip all pass an empty `ownerRenamed`. Their own renames use `'trigger'`, which is main's path. Without a call to `ownerRenamed()`, the added branches do not run. Hover card and tooltip clear their registration only after unregistering, and the hover card's later `owner-gone` uses values read before that.
+
+## Checklist
+1. Stored state outside the model: findings 1 to 3. `ownerRenamed()` is a new writer to the existing mutable field `_beforeRenames` (`brn-popover-handle.ts:137`). No new mutable field.
+2. Re-derived modes: none found.
+3. Untrue events: `kept: false` for a row that is there (finding 1), `kept: true` for another button (finding 3).
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. The trigger cell table covers `rename/by-owner` and `registering/by-owner`.
+6. Coordination outside a model: findings 1 to 3. The handle, not a model, decides whether a change is a rename or a reused row. That design is older.
+7. Ratchet: none found in the diff. Nothing under `tools/` changed, there are no new disables, and no assertion is weaker. I did not run the ratchet.
+
+## Not checked
+- Tests, lint, type check, build and ratchet were not run. Statements about tests that would fail, and about Angular's hook order, come from reading and from knowledge of Angular.
+- Whether a planned caller will really rename while its open row is scrolled out.
+- Controlled mode where the app refuses the close that `triggerRenamed="close"` asks for.
+- `ownerRenamed()` called from inside a trigger's own registration.
+- I did not redo the performance figures and the full event tables of reviews 19 and 20.

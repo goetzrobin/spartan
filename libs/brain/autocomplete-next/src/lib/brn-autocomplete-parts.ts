@@ -60,6 +60,7 @@ export class BrnAutocompleteClear implements OnInit, OnDestroy {
 		payload: () => undefined,
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'ignored',
+		ownerRenamed: () => undefined,
 	});
 
 	constructor() {

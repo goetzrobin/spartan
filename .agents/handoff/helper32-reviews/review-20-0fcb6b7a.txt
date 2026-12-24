@@ -1,0 +1,100 @@
+explicit-state: fail
+
+Finding 1 of the last review is fixed. Finding 2 is fixed for the cases it described, but not when the open row's id is held by no trigger at the moment `ownerRenamed()` runs. The popup then lets go of a row it would keep without the owner's rename. Nothing calls `ownerRenamed()` outside the tests, so no user is affected today. I found nothing worse than main for the existing callers. I read the paths and ran nothing.
+
+## Findings
+
+**1. Should fix. New. Confirmed by reading. In a reused list, an owner rename in the middle of the pass can lose an open row that is still in the list.**
+`libs/brain/popover-next/src/lib/brn-popover-handle.ts:129-134`, judged at 178-193. Checklist 1 and 3.
+
+Cause: the open trigger is carried over only if some trigger holds the popover's known id at that moment. If the open button has already moved to another row and the button that will show the open row has not changed yet, nobody holds it. `trigger` is then undefined, and the popover keeps the old-name id.
+
+Scenario, in terms of the `Rows` helper of `brn-popover-owner-rename-batch.spec.ts`: rows `[b, c, d]`, popup open from b.
+1. `buttons[0].show('a')`: `x-b` is now held by nobody.
+2. `ownerRenamed('y')`: the buttons become `y-a`, `y-c`, `y-d`. The popover still knows `x-b`.
+3. `buttons[1].show('b')`, `buttons[2].show('c')`: row b is there as `y-b`.
+4. At the end of the pass the active id is `x-b`, its old entry is button 0, and no trigger has `x-b`. It sends `trigger-recycled x-b, kept: false`. The owner becomes null and the popup is anchor-hidden.
+
+Without the owner's rename, button 1 holds `x-b`, so `kept: true` is sent and the popup stays on row b.
+
+Same cause, other cases:
+- **Swap by own renames**, `[a, b]` to `[b, a]`, open from a, owner rename between the two: `kept: false` instead of `kept: true`.
+- **An owner rename that gives the old id to another trigger.** The open trigger `one` first renames itself to `three`, then the owner swaps `one` and `two`. Another button now holds `one`, so `kept: true` is sent and the popup moves to that button. Without the owner's rename it follows its own button to `three`.
+- **Scrolling down with the open row gone.** Letting go is right, but the popover remembers `x-a`, and the row comes back as `y-a`. The popup stays hidden. Without the owner's rename it reappears with its row (`brn-popover-rename.spec.ts`, "hides and comes back with it").
+
+The known-open list does not cover this. It speaks of a *removed* trigger that the popover remembers. Here the button is still registered and shows another row. The doc comment at lines 122-124 promises that such a trigger "is judged at its end, with the other changes of the pass", but that judgement compares an old-name id with new-name ids.
+
+Hidden state: "the new name of the open row's id", which the handle cannot work out from the triggers.
+
+Fix: let the owner pass the mapping, such as `ownerRenamed((id) => newId)`, and translate the popover's id and the whole pending batch with it. That would also close the known-open case of the remembered, removed trigger. Otherwise state that an owner rename in the middle of own renames is not supported, and correct the comment. In either case, add the scroll-up and swap cases to the batch spec.
+
+**2. Note. New. Confirmed by reading. Only the popover's current trigger is carried into the open batch.**
+`brn-popover-handle.ts:133`. All other keys of `_beforeRenames` keep their old names. This matters only if the popover moves to another trigger later in the same pass, for example when a waiting `triggerId` matches an id mounted inside the rename loop. If that trigger then renames itself in the same pass, the batch has no entry for it and the popover stays on an id nobody holds. This is contrived. Translating every entry would remove it.
+
+**3. Note. New. Confirmed by reading. The order of the triggers differs from main after a lone own rename, without `ownerRenamed()`.**
+`brn-popover-registered-triggers.ts:28-34`. Main deletes the old key and adds the new one, so the renamed trigger moves to the end. The branch keeps its place. This decides where a popup without a trigger sits, and what `triggerElements()[0]` returns. It is an improvement, and "keeps a popup without a trigger at the first one..." tests it. But "`triggerElements()` is again as on main" holds for the contents, not the order, so the pull request should say so.
+
+**4. Note. Test gaps.**
+- No test for finding 1. The scroll test covers only the direction where the open row leaves the list.
+- No test for two `ownerRenamed()` calls in one pass, or for a call while closing.
+- "a press on the evicted trigger is an outside press and closes" checks only that `outside-press` is sent, not that the popup closes.
+
+## Question 1: `ownerRenamed()` compared with the same pass without it
+
+"Before / middle / after" is the position of the call relative to the triggers' own changes.
+
+| Sequence | Result |
+|---|---|
+| Any own renames, call before all or after all of them | Same end, open trigger or another one |
+| List scrolls down, call in the middle, open row stays | Same: `kept: true`, or no event with the same end state |
+| List scrolls down, call in the middle, open row leaves | Same: lets go; see finding 1 for the way back |
+| List scrolls up, or swap by own renames, call in the middle | **Differs** when the open id is held by nobody (finding 1); the same when a trigger holds it |
+| Lone own rename of the open trigger, then the call | Same: one change, `trigger-renamed` to the final id |
+| Removal of another button, call, open button shows another row | Same: two changes, lets go (old finding 2, fixed) |
+| Open trigger removed, call before or after | Same, apart from the known remembered id |
+| Replacement registered before the removal, call at any point | Same: the replacement holds the new id, and removing the old trigger sends nothing |
+| Replacement registered after the removal, call after both | Same: owner null, popup sits at the replacement |
+| Swap by the owner | Stays with its element; the carried key overwrites the other trigger's entry correctly |
+| Two triggers on one id | The holder keeps it, and removing the other sends nothing (old finding 1, fixed) |
+| Closing | The owner is told the new id; own changes are not judged, as on main |
+
+- **The entry found for the new id:** it can be a button that took the row, not the original one. Then its recorded new name equals the active id and nothing is sent. The end state is the same, because `kept: true` changes nothing in follow mode, and in close mode the owner's rename has already asked for the close.
+- **Stale old key:** harmless. The popover no longer has that id, or the key is overwritten, as in a swap.
+- **Count of changes:** correct. Owner renames add nothing, and updating an existing entry does not raise the count.
+- **Two calls in one pass:** correct while a trigger holds the id. The second carries the entry on, and an own rename keeps its latest name. Finding 1 applies to each call.
+- **Nothing the previous review confirmed is broken.** Without `ownerRenamed()`, the added branches never run.
+
+## Question 2: places that register a trigger
+
+All are neutral: autocomplete (3), combobox (3), date picker (3), drawer swipe area, hover card, menu, submenu, menubar, navigation menu, popover, select and tooltip. In the date picker, the input and trigger rename in `ngDoCheck` with `'trigger'`, which is main's path. An unchanged id stops in the cell. The clear button never renames.
+
+## Question 3: tests
+
+- **`brn-popover-owner-rename-batch.spec.ts`:** the first three tests are real guards in their "middle of the pass" variant. "Loses a button" fails without the carry-over or without the kept removal count. "Scrolls out" fails if the batch is flushed, but passes without the carry-over. "Alone changes its row" fails if the recorded own rename is not updated. "Another one goes" would pass with the old flush too, so it guards only that the popover is told. The "without a rename" variants describe main.
+- **`brn-popover-owner-rename.spec.ts`, new cases:** "stays with the trigger that holds the name..." fails without holders-last. The two evicted-trigger tests fail if `triggerElements()` returns all registered triggers.
+- **`brn-popover-registered-triggers.spec.ts`:** yes. In "renames the holders last", the second expectation is the one that fails on plain list order.
+- **Base UI lines:** both are right. `popupTriggerMap.ts:59` is `this.idMap.set(id, element)`. `useDismiss.ts:410` reads the trigger elements, and the check itself is on line 413.
+
+## Checklist
+
+1. Stored state outside the model: finding 1. The branch adds another writer to the existing batch fields, but no new mutable field.
+2. Re-derived modes: none found.
+3. Untrue events: finding 1, `kept: false` for a row that is still in the list, or `kept: true` for another button.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. The cell table covers `rename/by-owner` and `registering/by-owner`.
+6. Coordination outside a model: none found beyond finding 1. Holding an id is now decided in pure list functions.
+7. Ratchet: none found in the diff. Nothing under `tools/` changed, with no new disables and no weakened assertions. I did not run the ratchet.
+
+## Older problems
+
+- The rename batch lives in mutable fields and a microtask in the handle, not in a model. Finding 1 comes from extending it.
+- In the navigation menu, `registeredAs()` reads the id from the item, so two triggers in one item can leave it null. The cause is on main.
+- An evicted trigger does not get its id back when the holder leaves. This is the same on main.
+
+## Not checked
+
+- No tests, lint, type check, build or ratchet were run. Statements about failing tests come from reading.
+- How often a real template puts `ownerRenamed()` in the middle of own renames. When the owner is an ancestor in the same template, it normally runs first.
+- Controlled mode where the app refuses the close that `triggerRenamed="close"` asks for.
+- `ownerRenamed()` called from inside a trigger's own registration.
+- The previous review's event table and timings: I relied on them and re-read only the changed paths.

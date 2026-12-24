@@ -1,0 +1,112 @@
+explicit-state: fail
+
+Rules 1, 3 and 5 hold. Rule 2 breaks in two orderings that this branch adds, and rule 4 has a small gap. Nothing calls `ownerRenamed()` outside the tests yet, so no user is affected today. I read the full path for every finding, but ran no tests.
+
+## Findings
+
+**1. Should fix, new, confirmed by reading. An owner rename gives an id shared by two triggers to the wrong one.**
+`libs/brain/popover-next/src/lib/brn-popover-handle.ts:130`, `brn-popover-registered-triggers.ts:17-26`. Checklist 6 and 1.
+- **Cause:** `ownerRenamed()` renames in list order, and the last trigger renamed to an id holds it. `brnWithTrigger` puts a newcomer before the trigger it displaced.
+- **Scenario:**
+1. A registers `x`, then B registers `x`. The list is `[B holds, A]`, and the popup is opened from B.
+2. The owner renames both to `y`. B takes `y`, then A takes it from B. A had lost the id and now holds it.
+3. The popover hears `trigger-renamed x -> y`, so anchor, payload and focus return move to A.
+4. If A is then destroyed, `trigger-removed y` is sent and the popup lets go, although B is still there. Without the rename, removing A sends nothing.
+- **Same pass:** this also breaks rule 2 when the replacement registers before `ownerRenamed()` and the old trigger is destroyed after it.
+- **The known list does not cover it.** It says a popup opened from the first trigger sits at the second. This is the reverse.
+- **Hidden state:** "who held the id before the rename" is lost to loop order.
+- **Fix:** rename the non-holders first and the holders last, or do the whole rename as one pure list step that keeps `holdsId`. Add a test with two triggers on one id.
+
+**2. Should fix, new, confirmed by reading. A removal before `ownerRenamed()` in the same pass is forgotten, so a reused row is reported as a rename.**
+`brn-popover-handle.ts:126` calls `_reportRenames()`, which resets `_removals` and `_beforeRenames` (lines 180-182). Checklist 3 and 1.
+- **Scenario:** `@for (...; track $index)` with handle triggers stands before `<div brnPopover [handle]>`, the layout of `RecycledRows` in `brn-popover-rename.spec.ts`. The rows are `[a, b]` and the popup is open from a. In one pass the list becomes `[b]` and the owner renames.
+1. Slot 1 is destroyed, so removals = 1.
+2. `ownerRenamed()` clears the count and renames slot 0 to `y-a`.
+3. Slot 0 then takes row b by its own rename to `y-b`.
+4. The microtask counts one change and sends `trigger-renamed y-a -> y-b`. The popup now shows row b.
+- **Without the owner rename:** the count is 2, `trigger-recycled kept: false` is sent, and the popup lets go of row a.
+- **Same cause, second case:** if only part of a reused list has changed when `ownerRenamed()` runs, that part is judged alone.
+- **Not affected:** triggers inside the popover element. The owner's `ngOnChanges` runs before their removals and renames.
+- **Hidden state:** "changes seen so far in this pass".
+- **Fix:** keep the removal count until the microtask, and translate the pending batch to the new ids instead of closing it.
+
+**3. Note, new, confirmed by reading. A remembered, removed trigger is not renamed when nothing holds its id yet.**
+`brn-popover-handle.ts:129-132`.
+- **Scenario:** in the same layout, the open trigger `first-one` is removed, then the owner renames, then a replacement registers as `second-one`. The popover still remembers `first-one`, so the anchor counts as hidden. Without the rename, the popup sits at the replacement.
+- The specs only cover `ownerRenamed()` running before the removal, or after the replacement is registered.
+- The handle cannot know the new name here. Either have the owner pass a name mapping, or document the required order.
+
+**4. Note. Test gaps.**
+- **Rule 3 has no test.** Nothing checks `elements()` or a press on a displaced trigger. Going back to `triggers().values()` would leave every new test green.
+- `registeredAs()` is untested for the navigation menu, and its null result is untested for the cell.
+- No test calls `ownerRenamed()` while the popover is closing, or with a displaced trigger still registered.
+
+**5. Note, new. Two descriptions are not exact.**
+- The comment at `brn-popover-handle.ts:50` says "in the order of registration". A trigger that takes a held id is inserted before the holder.
+- Rule 3 changes events for duplicate ids without `ownerRenamed()`. A press on a displaced trigger was an `outside-press` on main and is now inside. This follows from rule 3, but rule 1's text does not list it.
+
+**6. Note, older cause, confirmed by reading.** `brn-navigation-menu-trigger.ts:83` reads the id from the item. If one item briefly has two triggers and the old one is destroyed last, `_item.trigger.set(null)` makes `registeredAs()` null for the trigger that is still registered. On main that trigger is already unusable in this state.
+
+## Rule 1: sequences compared
+Events are the same on main and on the branch, in the same order.
+
+| Sequence | Events on both |
+|---|---|
+| List `[a,b,c]` to `[b,c,d]`, a open | mounted b, c, d; then recycled a, kept false |
+| Same, b open | mounted b, c, d; then recycled b, kept true. No `payload-changed` for b, because slot 0 already holds it |
+| Back to `[a,b,c]`, b open | `payload-changed b` with the other row's payload (known), mounted a, b, c, recycled b kept true |
+| Single own rename a to z | mounted z, renamed a to z |
+| Swap by own renames, a open | mounted b, mounted a, recycled a kept true |
+| Open trigger removed | removed a |
+| Removed, then replaced under the same id | removed a, mounted a |
+| Replaced, then the old one removed | mounted a, nothing for the old one |
+| Then the new one removed too | removed a; the old one does not regain the id |
+| Displaced trigger renamed | mounted new id; the holder keeps the old id |
+| Trigger takes b, then moves on to c | mounted b, mounted c; b is held by nobody |
+| Own rename plus removal of another trigger in one pass | mounted, removed, recycled kept false |
+
+## Other rules
+- **Rule 2:** every registered trigger is reached, displaced ones included. An open or closing owner is told at once, and so is a remembered trigger whose id is held by a replacement. A removal or replacement after `ownerRenamed()` ends as it would without the rename, apart from findings 1-3. With `triggerRenamed="close"` the popup closes, as intended.
+- **Rule 3:** holds. `insideElements` uses `triggerElements()`, which now returns all registered triggers.
+- **Rule 4:** holds in the cell, hover card and tooltip. For the navigation menu see finding 6.
+- **Rule 5:** no behaviour change found. Resetting the registration in the hover card and tooltip happens after unregistering, and the hover card's `owner-gone` microtask uses values captured earlier. One small difference: `show()` on a destroyed tooltip trigger now does nothing. On main it reached `open(id)`, which throws if the id is gone.
+
+## Cost
+Each mount, rename or removal is still linear in the list, so a whole list is quadratic, as on main. I timed a small standalone model of the two data structures in Node, not the real code, on a busy machine:
+
+| Triggers | Mount, main / branch | Rename all, main / branch |
+|---|---|---|
+| 100 | 0.4 / 2.0 ms | 0.8 / 0.8 ms |
+| 1000 | 25 / 47 ms | 47 / 90 ms |
+| 2000 | 120 / 243 ms | 376 / 469 ms |
+
+## Would each new test fail without what it names?
+**`brn-popover-owner-rename.spec.ts`: yes, except for these:**
+- "waited for its new id and is removed" also passes without the `trigger-renamed` event, because the pending `triggerId` moves the owner through `trigger-mounted`.
+- "takes the name of another one and is removed" guards the removal count, not who holds the id. It would pass even if the other trigger got the id back.
+- The "without a rename" variants, "took the name of another one and then gets its own" and "takes the name of another one and is removed" describe behaviour main already has. They are regression guards.
+
+**Other specs:**
+- `brn-popover-registered-triggers.spec.ts`: yes, all five.
+- Hover card and tooltip `registered-as` specs: yes. They fail without the reset in `ngOnDestroy`.
+- Cell transition table: yes for the new `by` and `namedBy` columns.
+- "hears of no other payload" in the rename spec: yes if a displaced trigger still counted as holder. It also passes on main.
+
+## Checklist
+1. Stored state outside the model: findings 1 and 2. `_registered` replaces the `_triggers` signal, so there is no additional field. `_renames`, `_beforeRenames` and `_removals` are older.
+2. Re-derived modes: none found.
+3. Untrue events: finding 2, a `trigger-renamed` for a reused row.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. The cell table covers `rename/by-owner` and `registering/by-owner`; no new `default:` or optional field.
+6. Coordination outside a model: finding 1.
+7. Ratchet: none found. Nothing under `tools/` changed, and no disables or weakened assertions in the diff. I did not run the ratchet.
+
+## Older problems
+- The rename batch lives in mutable fields plus a microtask in the handle, not in a model. Finding 2 comes from adding a second reader to it.
+- The navigation menu cause in finding 6.
+
+## Not checked
+- No tests, lint, type check, build or ratchet were run. Statements about test failures and Angular hook order come from reading and knowledge of Angular.
+- What happens when an app refuses the close that `triggerRenamed="close"` asks for in controlled mode.
+- `ownerRenamed()` called synchronously from inside a trigger's own registration.
+- The helm libraries and docs app beyond a search, which found no use of the changed types.

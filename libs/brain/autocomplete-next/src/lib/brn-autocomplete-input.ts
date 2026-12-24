@@ -101,6 +101,7 @@ export class BrnAutocompleteInput implements OnChanges, OnInit, OnDestroy {
 		payload: () => undefined,
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'ignored',
+		ownerRenamed: () => undefined,
 	});
 
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());

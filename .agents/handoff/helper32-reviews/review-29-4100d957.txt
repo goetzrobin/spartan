@@ -1,0 +1,152 @@
+explicit-state: fail
+
+The verdict rests on finding 1 alone. It is class B, very unlikely in a real app, and half pinned already. I confirmed it by reading the full path. Accepting it as a known limit with a test is enough; no code change is needed. I found nothing in class A. Commit b240169f does what it says, and I found nothing it makes worse than main. I read the code and ran nothing.
+
+Short names, all in `libs/brain/popover-next/src/lib/`:
+- `handle.ts` = `brn-popover-handle.ts`
+- `registered.ts` = `brn-popover-registered-triggers.ts`
+- `batch.spec` = `brn-popover-owner-rename-batch.spec.ts`
+- `limits.spec` = `brn-popover-owner-rename-limits.spec.ts`
+
+In the examples A is a trigger without an id of its own, so it uses the root id. B has an id of its own.
+
+## Findings
+
+**1. Should fix or accept. Class B. Older than b240169f (review 28, finding 4, where the focus part was only suspected). Confirmed by reading. Checklist 6.**
+After the pass the popup sits at A but has no owner, so closing it can put focus in the wrong place.
+
+1. The select is open by a press on B (`id="t"`). In one pass the root id goes `s` to `t`, and B is removed by an `@if`.
+2. The root's `ngOnChanges` runs before the `@if` (`brn-select.ts:151`), so the call comes first. B is the open trigger and keeps `t`; A steps back (`registered.ts:76-78`).
+3. B is removed while it holds `t` (`handle.ts:252-260`). The popover hears `trigger-removed t`, and the owner becomes `programOwner(null, null, t)` (`model/brn-popover-moves.ts:147`).
+4. The microtask gives `t` to A. The popup sits at A, but `triggerId()` is null.
+5. On close, `model/brn-popover-close-focus.ts:42` aims at `before-open` with no trigger. Focus goes to the element that had focus before the popup opened. If there is none, it goes to the first trigger in the list (`brn-popover-focus-mover.ts:189`, `brn-popover-registry.ts:117-121`).
+
+- **On main:** A takes `t` from B at once. B's removal is then ignored, because B no longer holds the id (main's `_unregister` returns early). The owner stays "trigger `t`", which is now A, and focus goes to A.
+- **Main does the same as the branch** if B is removed before the rename.
+- **How likely:** very unlikely. The new root id must equal another trigger's own id, the popup must be open from that trigger, and that trigger must go in the same pass. The harm is focus only; a press on A still closes the popup.
+- **Test:** `batch.spec:432` pins `triggerId()` null, but as wanted behaviour. It does not mention focus or that main is better.
+- **Hidden state:** "A stood back for the trigger of the popup".
+- **To close it:** add a test to `limits.spec` that names the focus. A real fix needs an engine event that hands the popup over to A.
+
+**2. Note, but please decide. Class C. The popup can still move to another trigger, one that takes the id in this same pass. No test through the handle. Confirmed by reading.**
+- **(a)** The popup is open from A. In one pass the root id goes `s` to `t`, A gets `id="u"`, and B's own id goes `b` to `t`. After the call the popover knows `t`. B then takes `t`, and `_reportRenames` sends `trigger-recycled, kept: true` (`handle.ts:243`). The popup is now at B.
+- **(b)** The same root rename, but A is removed and B takes `t` in the pass, either by itself or inside the call. The popup ends at B. The unit test `brn-popover-registered-triggers.spec.ts:106` wants this for the call.
+- **On main:** two changes are counted, so the popover remembers `s`. The popup stays open but hidden.
+- **Why not B:** without the root rename, main moves the popup to B as well (A `s` to `u`, B `b` to `s`). The branch only makes the renamed pass behave like the plain one, and a hidden open select is not better. If you count any move to another trigger as worse, as review 28 did, this is class B too.
+- **How likely:** very unlikely.
+
+**3. Note. Class C. New in b240169f. No test. Not worse than main. Confirmed by reading.**
+`inUse` (`handle.ts:154`) looks at every trigger with the new id, including the returning row itself. It judges at the time of the call, not at the end of the pass.
+- The row left earlier and comes back in the pass of the rename. If its new trigger registers under the new id before the call, the popup keeps the old id and stays hidden.
+- The same happens if another trigger has the new id during the call and gives it up later in the pass.
+- Main stays hidden in both. Before b240169f the popup followed the row.
+- **How likely:** the first case is the most plausible one in this review, but select calls before its children render, so it does not hit it. It depends on where the second pull request puts the call for combobox.
+
+**4. Note. Class C. Not worse than main. No test. Confirmed by reading.**
+The popup is open from B (`t`). B renames itself to `u` before the call, then the owner gives `t` to A. `_reportRenames` finds `t` held and sends `kept: true`, so the popup jumps from B to A. Main does the same. `batch.spec:413` tests only the other order. Select makes the call first, so it is safe.
+
+**5. Note. Class C. Not worse than main.**
+A trigger that is refused its id stays unfound after the popup closes, until the next `ownerRenamed()`. This also happens with a closing popup, because `kept` includes the closing state (`handle.ts:172`, `model/brn-popover-derived.ts:31`). On main the trigger is lost as well. The open case is pinned at `limits.spec:147`; the closing case is not.
+
+**6. Note. Checklist 1 and 2.**
+- `handle.ts:169-176` keeps `before` in a closure until the microtask.
+- `inUse` and `!inUse || removed?.id !== known` (`:154`, `:158`) work out a mode from several fields.
+- The unwritten states are "this trigger waits for its id" and "the popup keeps its old id".
+- An explicit form would be a list entry with `holds`, `waits` or `refused`. Main already uses such a microtask, so I do not call it a blocker.
+
+**7. Note. Tests and one comment.**
+- `batch.spec:354` and `:495` say the popup stays, but check only the order of the list.
+- `batch.spec:451` ("the same") does not check that B is no longer found.
+- `registered.ts:6` is not quite true, see question 5.
+
+## Question 1: review 28
+
+| Finding | State |
+|---|---|
+| 1a, trigger of the popup renamed and removed | Fixed. `batch.spec:442`, `:451` |
+| 1b, trigger had left before | Fixed. `batch.spec:462`, second call `:473` |
+| 2, popup moved to a trigger that shared the row's id | Fixed. `batch.spec:312` now waits and checks the anchor; the comment is true now |
+| 3, not found when the other one leaves later | Pinned. `limits.spec:128` |
+| 4, open from the removed one | State pinned (`batch.spec:432`). Focus part **open**, now confirmed: finding 1 |
+| 5, not found between call and microtask | Pinned. `limits.spec:138` |
+| 6, state in a closure | Open, note (finding 6) |
+| 7, popup without a trigger jumps | Fixed in `limits.spec:253`, which now measures the position. Same gap open in `batch.spec:354` |
+| 7, two comments | Fixed |
+
+## Question 2: is b240169f right?
+
+- **Payload of the removed row:** right. If the popup keeps its id, the payload keeps it too (`handle.ts:158`). If the stored payload belongs to another row, it is renamed as before. Tested at `batch.spec:462`.
+- **Batch of a running pass:** right. The changed trigger is stored under the id the popover knows after the call (`handle.ts:162`). A popup whose trigger took its own id before the call now follows it, even if B has the new id.
+- **Row back under its new id:** right if it registers after the call (`batch.spec:130`). If before, finding 3.
+- **`triggerRenamed="close"`:** right. A popup without an owner does not close on a rename, before or after this commit. If its trigger renamed itself first, it closes at the end of the pass, as on main. No test with `inUse`.
+- **Two calls in one pass:** right. Each microtask uses its own `before`. The first gives the ids; the second normally finds nothing. `batch.spec:483` covers a live trigger, not a popup whose trigger is gone. A popup that kept its old id is not followed by a later call, as on main.
+- **Closing popup:** right, it keeps the old id like an open one. No test. Side effect: finding 5.
+- **Worse than main now:** nothing from this commit. Finding 1 is older.
+
+## Question 3: without `ownerRenamed()`
+
+No component behaves differently that I could find.
+- Every shipped trigger passes `'trigger'` and an empty `ownerRenamed`.
+- Register, rename, payload change and removal send the same events in the same order. The list order is the same, and `brn-popover-registered-triggers.spec.ts:133` compares it with a map for all sequences of five changes.
+- Two harmless differences: removing a trigger that does not hold its id now recomputes `triggers()`, with the same content and no event. Hover card and tooltip triggers set themselves to `unregistered` on destroy.
+
+## Question 4: known limits
+
+"Yes" in the last column means the test shows its title and would fail if the limit were solved.
+
+| Test | Class | Worse than main | Shows title, fails if solved |
+|---|---|---|---|
+| `limits.spec:22` closed: the last trigger | C | No | Yes (state, not focus) |
+| `:29` suspended: the last trigger | C | No | Yes |
+| `:38` open by the api: focus fallback | C | No | Yes |
+| `:47` a hover that still waits to open | C | No | Yes |
+| `:56` open: a hover on another trigger | C | No | Yes |
+| `:64` controlled: unanswered request | C | No | Yes |
+| `:75` closing: a trigger renames itself | C | No | Yes |
+| `:83` open without a trigger: the successor renames itself | C | No | Yes |
+| `:99` press on the first, popup at the second | C | No | Yes. It sends the event itself, so a fix in a directive would not show |
+| `:128` not found when the other one leaves in a later pass | C (shared id at the end of the pass) | **Yes** | Yes |
+| `:138` nor before the end of the pass | C: only `handle.open(id)` inside the pass, which select and combobox never call | **Yes**, for that call | Yes |
+| `:147` the trigger that kept its id is not found | C | No, main loses it too | Yes |
+| `:157` an error of a trigger | C | No counterpart | Yes |
+| `:175` second call from the close handler | C | No counterpart | Yes |
+| `:185` multi-line inline trigger | C | No | Yes |
+| `:209` `triggerRenamed` close | C | **Yes**, but select and combobox have neither input | Yes |
+| `:219` enter animation plays again | C | No, main stays hidden | Yes |
+| `:253` popup without a trigger jumps | C | No | Yes, fixed since review 28 |
+| `brn-popover-rename.spec.ts:107` list scrolls back up | C | No | Yes |
+| `batch.spec:432` the other one is removed, open from it | **B** | **Yes** (owner and focus) | State yes; focus not shown and not called a limit |
+
+**Limits without a test**
+
+| Limit | Class | Worse than main |
+|---|---|---|
+| Focus after finding 1 | B | Yes |
+| Popup goes to a trigger that takes the id in this pass (finding 2) | C | Different; your decision |
+| Row back before the call, or the id freed after it (finding 3) | C | No |
+| B renames itself before the call (finding 4) | C | No |
+| Refused id with a closing popup (finding 5) | C | No |
+| A popup that kept its old id is not followed by later calls | C | No |
+
+## Question 5: comments
+
+- **True:** the comment on `ownerRenamed()` (`handle.ts:124-141`), including the new paragraph. "Open popup" also covers a closing one. "Not given back" is exact: a trigger that takes the id in this pass can still get it.
+- **True:** the comments on `remembered`, `brnHoldersAfterOwner` and `brnWithFreeIds`.
+- **Not quite true:** `registered.ts:6`, "the one that took it last holds it". After an owner rename the trigger of the open popup holds the id, else the last in the list.
+
+## Checklist
+
+1. Stored state outside the model: finding 6.
+2. Re-derived modes: finding 6.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. The trigger cell's table covers `namedBy` and the owner's rename.
+6. Coordination outside a model: findings 1 to 5. Who holds an id is decided in the handle, as on main.
+7. Ratchet: none found. Nothing under `tools/` differs from main, and there is no new `eslint-disable`, `@ts-ignore` or `as unknown as`.
+
+## Not checked
+
+- Tests, lint, type check, build and the ratchet were not run. What a test would do comes from reading.
+- Nothing was tried in a browser, including the focus in finding 1.
+- The second pull request does not exist here. For select I assumed the call replaces the loop at `brn-select.ts:151`. For combobox I did not settle the order; on main its triggers are renamed only when the input changes its place, not when the root id changes.
+- The popover's main transition table (unchanged on this branch), server rendering, and reviews 12 to 27 beyond the opening of 27.

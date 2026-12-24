@@ -74,6 +74,7 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 		payload: () => undefined,
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'toggles',
+		ownerRenamed: () => undefined,
 	});
 
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
@@ -96,7 +97,7 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	}
 
 	public renamed(): void {
-		this._cell.rename(toBrnTriggerId(this._ownId()));
+		this._cell.rename(toBrnTriggerId(this._ownId()), 'trigger');
 	}
 
 	ngOnDestroy(): void {

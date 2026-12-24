@@ -126,6 +126,7 @@ export class BrnComboboxInput implements OnInit, OnDestroy {
 		payload: () => undefined,
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'ignored',
+		ownerRenamed: () => undefined,
 	});
 
 	protected readonly _labelledBy = computed(() =>

@@ -1,0 +1,112 @@
+explicit-state: fail
+
+I read commit d0a175d1 with `git show`. The branch head has since moved to df16aec0 (merges from main), which I did not review. Read in full: the handle, the trigger cell and its model and spec, the new rename function and its spec, the popover trigger, and the rename, move and page-event models. For the select, hover card, tooltip and navigation menu triggers I read the registration and rename parts. I ran nothing.
+
+Neither of the first two findings is a regression from e21e6425 for lists that reuse their elements. Both are gaps in the new promise "an owner rename follows the element".
+
+## Findings
+
+**1. A trigger the owner renamed, then removed, is still reported as "renamed" if another trigger holds the new id.**
+- **Severity:** blocker by the skill's rule (untrue event). The practical damage is small.
+- **Where:** `libs/brain/popover-next/src/lib/model/brn-popover-trigger-renames.ts:34`, fed by `brn-popover-handle.ts:165`. Checklist items 3 and 2.
+- **Cause:** `registered(rename.to)` asks whether anyone has that id. It does not ask whether the renamed trigger still has it.
+- **Scenario:** a select is open from trigger T1, which has no id. In one pass the root id goes `first` -> `second`, T1's `@if` turns false, and a second `@if` mounts T2, also without an id.
+1. T1 is renamed to `second` and then removed. The state still says `first`, so `trigger-removed: second` is ignored.
+2. T2 registers as `second`.
+3. The microtask finds `second` registered and sends `trigger-renamed first -> second`.
+4. The open popover now belongs to T2, which was never the renamed trigger.
+- **Comparison:** without the root id change, the same swap of two `@if` blocks sends `trigger-removed: first` and the popover lets go. The result therefore depends on an unrelated rename. The same happens when T2 already exists and loses its own id in that pass.
+- **Fix:** compare by trigger, for example `this._triggers().get(rename.to) === entry`, and pass that fact in as an explicit value. If following a replacement is wanted, name it as its own outcome.
+- **Tests:** the spec row `owner / ['next'] / 2 changes: renamed` cannot tell the two cases apart, and no component test covers this.
+- **Confirmed** by reading the full path.
+
+**2. An owner swap plus removal of the other trigger makes the popover let go of a trigger that is still there.**
+- **Severity:** should fix. It is an untrue event from the state's point of view, but no owner in the repo can cause it today, because a select has only one trigger without an id. It needs a custom owner like the one in the new spec.
+- **Where:** `brn-popover-handle.ts:196`, `model/brn-popover-moves.ts:143`. Checklist items 3 and 6.
+- **Scenario:** the popover is open from A (`a`). The owner renames A -> `b` and B -> `a`, then B is removed in the same pass.
+1. `_unregister` immediately sends `trigger-removed: a`. In the state, `a` still means A.
+2. The popover drops its owner, or closes if `triggerRemoved` is `close`.
+3. The microtask then sees no active trigger and returns, so the rename to `b` is never reported.
+- The new swap test expects the popover to stay with its element. Adding a removal breaks that.
+- This is also the main thing still decided outside the pure function: removals are sent at once under the new ids, renames later under the old ones.
+- **Fix:** decide removals in the same end-of-pass step, or translate the removed id back to the id the state knows.
+- **Confirmed** by reading. The same path existed at e21e6425.
+
+**3. `registeredAs` in the hover card and tooltip never becomes null after destroy.**
+- **Severity:** should fix.
+- **Where:** `libs/brain/hover-card-next/src/lib/brn-hover-card-trigger.ts:73` and `:139`; `libs/brain/tooltip-next/src/lib/brn-tooltip-trigger.ts:110` and `:179`.
+- **Cause:** `ngOnDestroy` calls `brnUnregister(this._registration())`, which removes the handle entry but leaves the `_registration` / `_cell` signal at `registered`. `registeredAs()` keeps returning the old id.
+- **Effect today:** the only reader is the select's `_checkId`. It would be wrong only if a tooltip or hover card trigger had registered itself with the select's popover. I only suspect that is possible, through `inject(BrnPopover)`.
+- **Fix:** set the registration to `{ kind: 'unregistered' }` on destroy. No test covers `registeredAs` in either place.
+- The stale value is **confirmed**.
+
+**4. After "rename then remove", the payload is lost or belongs to another trigger.**
+- **Severity:** note.
+- **Where:** `brn-popover-handle.ts:67` and `:190`.
+- `_loose.removed` stores the new id, while the detached owner remembers the old one, so `payload()` returns null while the popup stays open. After an owner swap plus removal of the active trigger, the old id belongs to the other trigger and its payload is shown.
+- The select has no payload, so it is not affected. **Confirmed** by reading. It was the same at e21e6425.
+
+**5. `_checkId` misses a duplicate after an id was passed through.**
+- **Severity:** note. The handoff already lists the underlying cause as open.
+- **Where:** `libs/brain/select-next/src/lib/brn-select-trigger.ts:191`, `brn-popover-handle.ts:138-142`.
+- **Scenario:** E holds `x`. H takes `x` for a moment, which overwrites E's entry, and then moves on, which deletes `x`. A then takes `x`. The lookup finds nobody, so no error is thrown, although E and A both use `x`.
+- **Confirmed** by reading; rare.
+
+**6. When one trigger is renamed by both owner and itself, only the last cause counts.**
+- **Severity:** note, known from review 12.
+- **Where:** `brn-popover-handle.ts:137`.
+- **Scenario:** the owner renames all triggers, the active one also changes its own name, and another trigger is removed. That counts as two own changes, so the outcome is `gone`, although the element is still there. The test "changes its own name in the same pass" has no removal, so it does not show this.
+- **Confirmed** by reading.
+
+**7. The outcome `gone` is sent as `trigger-recycled`.**
+- **Severity:** note.
+- **Where:** `brn-popover-handle.ts:179-181`.
+- For an owner rename plus removal, nothing was recycled; the trigger was removed. The `trigger-recycled` path also skips the `triggerRemoved` setting, so a popover with `triggerRemoved="close"` stays open here but closes on a plain removal.
+- **Confirmed** by reading. e21e6425 did the same.
+
+## Answers to the specific questions
+
+- **Mixes of renames and removals:** wrong in findings 1 and 2, debatable in 6. The rest is right: several owner renames, an owner swap, another trigger's own rename or removal beside an owner rename, removal of the active trigger with its new id free, and a rename back to the same id.
+- **Lists that reuse their elements:** same as e21e6425 when every rename comes from the triggers. The count, the order of the checks and the events match.
+- **Still decided outside the pure function:**
+- which trigger was active
+- which cause wins when there are two
+- the count of own changes
+- the early return when the active trigger was not renamed
+- every removal (finding 2)
+- **`registeredAs`:**
+- Cell: correct once settled, and null after unregister. It gives the new id slightly before the handle has it. It can also name an id whose handle entry was overwritten (finding 5).
+- Hover card and tooltip: right while alive, stale after destroy (finding 3).
+- Navigation menu: right, and null after destroy. It does not rename after init, so the id cannot go stale. The value lives on the item, so two triggers in one item would share it.
+- **`_checkId`:** the leave-animation false alarm is fixed, and I found no new one in the select itself. The missed case is finding 5.
+- **Row `registering/by-owner`:** right in all 12 cells. The deleted test is covered by its `linked/other-id` cell, so nothing was weakened.
+- **Would the tests fail without the behaviour they name?**
+- "lets go of its trigger" fails on e396a73d: yes.
+- The leave-animation test fails on e396a73d: yes.
+- The swap test already passes on e396a73d. It guards the owner branch and would fail on the e21e6425 logic.
+- The two moved `expect(errors).toEqual([])` lines now check something.
+- The added wait in the scroll test is justified: the scroll listener is only attached after a frame.
+- **Migration row `scroll-strategy`:** true.
+- In 1.x a null strategy falls back to `block()`.
+- `provideHlmSelectConfig` accepts `scrollBehavior` and reaches every helm select below it.
+- Any scroll outside the popup closes the select.
+- The brain config also reaches tooltips, hover cards, comboboxes and the other popups, so "every popover, menu and dialog" is true but not complete.
+- The docs copy has the same text.
+
+## Checklist
+
+1. **Stored state outside the model:** the registration that stays `registered` after destroy (finding 3). `_renames`, `_beforeRenames` and `_removals` in the handle are older; no new mutable field.
+2. **Re-derived modes:** the pure function replaces the old conditions, but "is the renamed trigger still there" is worked out from the id (finding 1).
+3. **Untrue events:** findings 1, 2 and 7.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No `default:`, no optional state field, and the cell table is complete.
+6. **Coordination outside a model:** removals across triggers are decided in the handle (finding 2). `_checkId` compares two triggers in directive code, but only to throw an error.
+7. **Ratchet:** none found. No change under `tools/`, no new `eslint-disable`, no weakened test.
+
+## Not checked
+
+- No test, type check, lint, ratchet or build was run. The test verdicts come from reading.
+- Nothing was tried in a browser, including findings 1 and 2.
+- The merges after d0a175d1.
+- The combobox and autocomplete rename gap already listed in the handoff.
+- The saved review texts under `.agents/handoff/helper32-reviews/`. I read only review 12.

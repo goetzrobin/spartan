@@ -1,0 +1,114 @@
+explicit-state: fail
+
+The verdict rests on finding 1, which comes from a45cbad2, the newest commit. Findings 1, 3 and 4 of review 22 are fixed. Finding 2 is fixed for the two cases it named, but the fix causes finding 1. Nothing outside the tests calls `ownerRenamed()`, so no user is affected today. I found nothing worse than on main for the existing callers. I read the code and ran nothing.
+
+(The skill calls the second verdict `changes needed`; I used `fail` as asked.)
+
+`handle.ts` = `libs/brain/popover-next/src/lib/brn-popover-handle.ts`, `registered.ts` = `brn-popover-registered-triggers.ts`, `batch.spec` = `brn-popover-owner-rename-batch.spec.ts`, all in the same folder.
+
+## Findings
+
+**1. Should fix. New in a45cbad2. Future caller only. Confirmed by reading the full path.**
+`handle.ts:141-144`, `registered.ts:55-68`. Checklist 1, 3 and 6. After a rename by the owner, an id can end up with no holder although a live trigger has it.
+
+In the loop, an evicted trigger (one whose id another trigger took) first takes its new id as holder. It also evicts whoever held that id. Afterwards `brnStillEvicted` takes the id away from it again, without checking whether anyone else holds it.
+
+- **Case A, the evicted trigger ends with an id of its own and is still dead:**
+1. E gets its id `s` from the root. H has its own `id="s"` and holds it.
+2. The root renames `s` to `t`. H keeps `s`, and E becomes `t`, which nobody else has.
+3. E is still marked as evicted, so `triggers()` has no `t`. `handle.open('t')` throws "no trigger uses the id". A press on E opens a popup without an anchor.
+- On main the root's rename goes through `trigger.renamed()`, and E holds `t` afterwards. So this gets worse than main as soon as select calls `ownerRenamed()`.
+- **Case B, a trigger that was fine loses its id:**
+1. E is evicted on `s`, and H is gone or has moved to another id. T has its own id `t`, and the popup is open from T.
+2. The owner renames `s` to `t`. E takes `t` and evicts T.
+3. T's own `ownerRenamed` does nothing, because its id did not change (`model/brn-popover-trigger-cell.ts:126`). Then E is demoted.
+4. Nobody holds `t`. `known` and `to` are both `t`, so nothing is sent, and the open popup loses its anchor.
+- **Untrue event in both cases:** `trigger-mounted: t` was sent during the loop for an id nobody holds at the end. An open popover that waits for `t` (`pendingTrigger`) moves to it.
+- **Limit:** it needs two triggers that shared an id.
+- **Hidden state:** "this trigger may not take the id", decided after the fact instead of during the rename.
+- **Fix:** decide it during the rename. An evicted trigger gets the new id without holding it and without evicting anyone. The exception is when the holder of its old id kept that id and the new id is free; then it should hold it. Add a test for A and for B.
+
+**2. Should fix. Test gap, new. Confirmed by reading.**
+`batch.spec:232-240`, "one id for two old ones: the popup stays with its own trigger". The test does not test that.
+- The test maps `x-a` and `x-b` to `one`, but never changes the owner's name. Both triggers keep their old ids, and no trigger ever has the id `one`. It covers the same thing as the test at line 278 ("the id of the trigger wins").
+- When both triggers really take `one`, the outcome is different. Opened from the first, the second takes `one` last and the popup sits at the second. If the first then changes its own id, `one` is still held, so `kept: true` is sent and the popup stays at the second.
+- That is your known limit, but the title says the opposite.
+- **Fix:** let both triggers take the id, and expect the real outcome for each of the two.
+
+**3. Note. The comment. New.**
+`handle.ts:124-131`. It is true for triggers with unique ids. Still missing from the list in review 22:
+- `newId` must be one-to-one, or what happens if it is not.
+- A trigger must not have an unreported change of its own id at the call. It would count as the owner's rename.
+- `triggerRenamed="close"` closes the popup.
+- "An id that a trigger has now wins" is not true for an evicted trigger (finding 1).
+
+After an error in `newId`, the owner already has its new name while the triggers keep the old ids. The next call must then map from the older name. The comment does not say so.
+
+**4. Note. New API. Confirmed by reading; needs unusual code.**
+`handle.ts:135-151`. The snapshots taken before the loop overwrite whatever happened during it.
+- **An error in a trigger's own `ownerRenamed`:** the triggers before it have new ids and the rest have old ones. The popover, the batch and the removed payload are not updated. No microtask repairs it, because renames by the owner are not recorded. If the open trigger was already renamed, the popup loses its anchor. The comment promises safety only for `newId`, which is correct. No shipped trigger throws here.
+- **A trigger that is removed, or that renames itself as `'trigger'`, during the loop:** line 147 overwrites the new batch, with `null` if none was open, and line 145 overwrites the new removed payload.
+
+**5. Note. New API. Confirmed by reading; needs a handler that calls the handle synchronously.**
+`handle.ts:150` with `brn-popover.ts:249-257`. `ownerRenamed()` called again from the handler of the event it sends:
+- **`triggerRenamed="follow"`: right.** The new state is stored before any output fires, and this is the last step.
+- **`triggerRenamed="close"`: wrong.** `openChangeDetails` fires before the state is stored. The inner call still sees the old id `x-a`, which its `newId` leaves alone, so it sends nothing. The outer call then stores `y-a`, while the triggers are already `z-a`. The closing popup sits at an id nobody has, and its payload becomes `null`.
+
+**6. Note. Test gaps, new.**
+- No test for an evicted trigger whose holder was removed in an earlier pass (scenario B of review 22). The code handles it.
+- No test for an error thrown by a trigger, or for a nested call.
+- `brnEvictedTriggers`, `brnStillEvicted` and `brnRenamedKeys` have no direct unit test. They are only reached through the handle.
+
+## Question 1: review 22
+
+| Finding | State |
+|---|---|
+| 1 (payload of a removed trigger) | Fixed on the whole path, with a test. The removed id is translated, and no entry can hide the payload. |
+| 2 (popup moves to an evicted trigger) | Fixed for its scenarios A and B. A has a test (`batch.spec:298`). Side effect: finding 1. |
+| 3 (no test that the trigger's id wins) | Fixed, `batch.spec:271`. |
+| 4 (batch stored under the wrong id) | Fixed by `pending`, with a test at `batch.spec:278`. |
+| 6 and question 3 (comment) | Partly, see finding 3. |
+
+## Question 2: the new code
+
+| Point | Result |
+|---|---|
+| Order of the steps | Right for unique ids. All answers of `newId` are read before anything changes. |
+| Between the steps | Until the final event, the popover has the old id. A read of `payload()` in the loop can give `null`, as on main during a trigger's own rename. The payload of a removed trigger is `null` only between lines 145 and 150, where I saw no reader. |
+| `trigger-mounted` in the loop | Ignored while closed, closing or suspended. While open it matters only for a waiting `triggerId`. If the popover moves to the new id that way, the final event does no harm. |
+| Error in `newId` | No id, batch or payload changes. |
+| Error in a trigger | Finding 4. |
+| Nested call | Finding 5. |
+| Known trigger removed or replaced before the call | Right. |
+| Known trigger evicted before the call | Right, except finding 1. |
+| Two old ids, one new id | The last holder gets it, as on your known list. The batch entry of the open trigger is right. |
+
+## Question 3: the four answers
+
+| Answer | Explicit | Right | Tested |
+|---|---|---|---|
+| An id no trigger holds | Yes | Yes | Yes |
+| The old id | Yes | Yes | Yes |
+| One id for two | No, it follows from the order | As on your known list | No, finding 2 |
+| An error | Yes | Yes | Yes, for the known id and for the batch |
+
+## Question 4: would the new tests fail?
+Of the tests a45cbad2 adds, all fail without what they name, except the "one id for two" pair (finding 2). In the older groups, the swap "before" and "after" the call only guard that the popover is told, as review 22 said.
+
+## Question 5: worse than on main?
+None found. Every listed caller passes an empty `ownerRenamed` and renames as `'trigger'`, which behaves as on main. One difference: a renamed trigger keeps its place in the list instead of moving to the end. The merge of main left no trigger without the new fields.
+
+## Checklist
+1. Stored state outside the model: finding 1. `ownerRenamed()` also writes the existing mutable field `_beforeRenames`. No new mutable field.
+2. Re-derived modes: none found.
+3. Untrue events: finding 1 (`trigger-mounted` for an id nobody holds afterwards).
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. The trigger cell's table has a row and a column for the rename by the owner.
+6. Coordination outside a model: finding 1. The handle deciding between a rename and a reused row is older.
+7. Ratchet: none found. Nothing under `tools/` differs from main, and there is no new disable in the library code.
+
+## Not checked
+- Tests, lint, type check, build and ratchet were not run. What a test would do comes from reading.
+- An app that refuses the close from `triggerRenamed="close"`, and controlled mode.
+- The full bodies of the tooltip, hover card and navigation menu triggers. I read their registration code and changes.
+- The changes that came from main through the merge, beyond the missing-field check above.

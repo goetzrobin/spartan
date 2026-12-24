@@ -95,6 +95,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		payload: () => this.payload(),
 		closeDelay: () => this.closeDelay(),
 		press: (): BrnTriggerPress => 'toggles',
+		ownerRenamed: () => undefined,
 	});
 
 	protected readonly _native = this._element instanceof HTMLButtonElement;
@@ -113,7 +114,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		if (changes.handle !== undefined && !changes.handle.firstChange) throw new Error(TRIGGER_HANDLE_CHANGED);
 		if (changes.payload !== undefined && !changes.payload.firstChange) this._cell.payloadChanged();
 		if (changes.id === undefined || changes.id.firstChange) return;
-		this._cell.rename(this._requestedId());
+		this._cell.rename(this._requestedId(), 'trigger');
 	}
 
 	ngOnInit(): void {
