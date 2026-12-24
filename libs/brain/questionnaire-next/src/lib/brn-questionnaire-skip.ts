@@ -1,4 +1,5 @@
 import { booleanAttribute, computed, Directive, input } from '@angular/core';
+import { brnDefaultButtonType } from '@spartan-ng/brain/core';
 import { brnQuestionnaireButtonViews } from './brn-questionnaire-button-views';
 import { brnQuestionnaireParent } from './brn-questionnaire-program';
 
@@ -6,7 +7,6 @@ import { brnQuestionnaireParent } from './brn-questionnaire-program';
 	selector: 'button[brnQuestionnaireSkip]',
 	exportAs: 'brnQuestionnaireSkip',
 	host: {
-		type: 'button',
 		'[attr.aria-hidden]': '!visible() || null',
 		'[attr.hidden]': '!visible() || null',
 		'[attr.inert]': '!visible() || null',
@@ -28,6 +28,10 @@ export class BrnQuestionnaireSkip {
 
 	public readonly visible = computed(() => this._views.visible().skip);
 	public readonly status = this._views.status;
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	protected _clicked(event: Event): void {
 		if (event.defaultPrevented) return;
