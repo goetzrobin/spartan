@@ -63,22 +63,22 @@ class RadioGroupExample {
 				<label hlmFieldLabel>Billing Frequency *</label>
 				<hlm-radio-group formControlName="plan" class="text-sm font-medium">
 					<div hlmField orientation="horizontal" class="items-center gap-3">
-						<hlm-radio value="monthly">
+						<hlm-radio value="monthly" inputId="plan-monthly">
 							<hlm-radio-indicator indicator />
 						</hlm-radio>
-						<label hlmLabel class="font-normal">Monthly - $9.99</label>
+						<label hlmLabel for="plan-monthly" class="font-normal">Monthly - $9.99</label>
 					</div>
 					<div hlmField orientation="horizontal" class="items-center gap-3">
-						<hlm-radio value="annual">
+						<hlm-radio value="annual" inputId="plan-annual">
 							<hlm-radio-indicator indicator />
 						</hlm-radio>
-						<label hlmLabel class="font-normal">Annual - $99.99</label>
+						<label hlmLabel for="plan-annual" class="font-normal">Annual - $99.99</label>
 					</div>
 					<div hlmField orientation="horizontal" class="items-center gap-3">
-						<hlm-radio value="lifetime">
+						<hlm-radio value="lifetime" inputId="plan-lifetime">
 							<hlm-radio-indicator indicator />
 						</hlm-radio>
-						<label hlmLabel class="font-normal">Lifetime - $299.99</label>
+						<label hlmLabel for="plan-lifetime" class="font-normal">Lifetime - $299.99</label>
 					</div>
 				</hlm-radio-group>
 				@if (isInvalid()) {
@@ -114,22 +114,22 @@ class RadioGroupReactiveFormTester {
 				<label hlmFieldLabel>Billing Frequency *</label>
 				<hlm-radio-group formControlName="plan" class="text-sm font-medium">
 					<div hlmField orientation="horizontal" class="items-center gap-3">
-						<hlm-radio value="monthly">
+						<hlm-radio value="monthly" inputId="plan-monthly">
 							<hlm-radio-indicator indicator />
 						</hlm-radio>
-						<label hlmLabel class="font-normal">Monthly - $9.99</label>
+						<label hlmLabel for="plan-monthly" class="font-normal">Monthly - $9.99</label>
 					</div>
 					<div hlmField orientation="horizontal" class="items-center gap-3">
-						<hlm-radio value="annual">
+						<hlm-radio value="annual" inputId="plan-annual">
 							<hlm-radio-indicator indicator />
 						</hlm-radio>
-						<label hlmLabel class="font-normal">Annual - $99.99</label>
+						<label hlmLabel for="plan-annual" class="font-normal">Annual - $99.99</label>
 					</div>
 					<div hlmField orientation="horizontal" class="items-center gap-3">
-						<hlm-radio value="lifetime">
+						<hlm-radio value="lifetime" inputId="plan-lifetime">
 							<hlm-radio-indicator indicator />
 						</hlm-radio>
-						<label hlmLabel class="font-normal">Lifetime - $299.99</label>
+						<label hlmLabel for="plan-lifetime" class="font-normal">Lifetime - $299.99</label>
 					</div>
 				</hlm-radio-group>
 				<p hlmFieldDescription>Pick a plan to see the billing schedule.</p>

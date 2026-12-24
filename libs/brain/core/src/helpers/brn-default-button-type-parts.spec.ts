@@ -1,5 +1,7 @@
-import { Component, type Type } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { BrnSelect, BrnSelectTrigger } from '@spartan-ng/brain/select-next';
+import { userEvent } from 'vitest/browser';
 
 type Entry = Record<string, unknown>;
 
@@ -33,16 +35,21 @@ const root = (family: string) => (part: string) => `<form><div brn${family}>${pa
 const menuItem = (part: string) =>
 	`<div brnMenu defaultOpen><button brnMenuTrigger>Open</button><div brnMenuPopup *brnMenuPortal><form>${part}</form></div></div>`;
 const listItem = (family: string) => (part: string) => popup(family)(`<div brn${family}List>${part}</div>`);
+const calendar = (part: string) => `<form><div brnCalendarRoot #calendar="brnCalendarRoot">${part}</div></form>`;
+const calendarCell =
+	'{ date: calendar.focusedDate(), value: 1, selected: false, today: false, disabled: false, tabStop: true }';
+const questionnaire = (part: string) =>
+	`<form brnQuestionnaire><fieldset brnQuestionnaireItem name="a"></fieldset><fieldset brnQuestionnaireItem name="b"></fieldset>${part}</form>`;
+const toast = (part: string) =>
+	`<form><div brnToastProvider #provider="brnToastProvider"><button type="button" data-testid="start" (click)="provider.add({ title: 'a' })">Add</button><div brnToastViewport>@for (toast of provider.toasts(); track toast.id) {<div brnToastRoot [toast]="toast">${part}</div>}</div></div></form>`;
 const pagination = (part: string) => `<form><nav brnPagination page="2" pageCount="3">${part}</nav></form>`;
 
 interface Place {
-	/** The template around the part. */
+	/** The template around the part. A button in it with the test id `start` is pressed first. */
 	around: (part: string) => string;
 	attributes?: string;
-	/** Has an input or a host binding of its own for the type, so `[attr.type]` of the user does not reach it. */
-	ownsType?: boolean;
-	/** Is a button whatever type the user writes. */
-	alwaysButton?: boolean;
+	/** Pressed with a real pointer, for a part that takes a click from code as a key press. */
+	pressed?: 'pointer';
 }
 
 /** Where each part without a static type stands in a form. */
@@ -50,15 +57,37 @@ const PLACES = new Map<string, Place>(
 	Object.entries({
 		BrnAccordionTrigger: {
 			around: (part) => `<form><div brnAccordion><div brnAccordionItem><h3>${part}</h3></div></div></form>`,
-			ownsType: true,
 		},
 		BrnAlertDialogClose: { around: popup('AlertDialog') },
 		BrnAlertDialogTrigger: { around: root('AlertDialog') },
+		BrnAutocompleteClear: { around: root('Autocomplete') },
 		BrnAutocompleteItem: { around: listItem('Autocomplete'), attributes: 'value="a"' },
-		BrnButton: { around: (part) => `<form>${part}</form>`, ownsType: true },
-		BrnCollapsibleTrigger: { around: root('Collapsible'), ownsType: true },
+		BrnAutocompleteTrigger: { around: root('Autocomplete') },
+		BrnButton: { around: (part) => `<form>${part}</form>` },
+		BrnCalendarDay: {
+			around: (part) =>
+				calendar(
+					`<table brnCalendarGrid><tbody><tr><td [brnCalendarCell]="calendar.focusedDate()">${part}</td></tr></tbody></table>`,
+				),
+			attributes: '[brnCalendarDay]="calendar.focusedDate()"',
+		},
+		BrnCalendarMonthCell: { around: calendar, attributes: `[brnCalendarMonthCell]="${calendarCell}"` },
+		BrnCalendarNextMonth: { around: calendar },
+		BrnCalendarPreviousMonth: { around: calendar },
+		BrnCalendarViewTrigger: { around: calendar, attributes: 'brnCalendarViewTrigger="months"' },
+		BrnCalendarYearCell: { around: calendar, attributes: `[brnCalendarYearCell]="${calendarCell}"` },
+		BrnCheckboxButton: { around: root('CheckboxRoot') },
+		BrnCollapsibleTrigger: { around: root('Collapsible') },
+		BrnComboboxChipRemove: {
+			around: (part) =>
+				`<form><div brnCombobox multiple [defaultValue]="['a']"><div brnComboboxChips><div brnComboboxChip>a ${part}</div></div></div></form>`,
+			pressed: 'pointer',
+		},
+		BrnComboboxClear: { around: root('Combobox') },
 		BrnComboboxItem: { around: listItem('Combobox'), attributes: 'value="a"' },
+		BrnComboboxTrigger: { around: root('Combobox') },
 		BrnCommandItem: { around: (part) => `<form><div brnCommand><div brnCommandList>${part}</div></div></form>` },
+		BrnDatePickerTrigger: { around: root('DatePicker') },
 		BrnDialogClose: { around: popup('Dialog') },
 		BrnDialogTrigger: { around: root('Dialog') },
 		BrnDrawerClose: {
@@ -75,11 +104,14 @@ const PLACES = new Map<string, Place>(
 			around: (part) => menuItem(`<div brnMenuRadioGroup>${part}</div>`),
 			attributes: 'value="a"',
 		},
-		BrnMenuTrigger: { around: root('Menu'), ownsType: true },
+		BrnMenuTrigger: { around: root('Menu') },
+		BrnMessageScrollerButton: {
+			around: (part) =>
+				`<form><div brnMessageScrollerProvider><div brnMessageScroller><div brnMessageScrollerViewport><div brnMessageScrollerContent></div></div>${part}</div></div></form>`,
+		},
 		BrnNavigationMenuTrigger: {
 			around: (part) =>
 				`<form><nav brnNavigationMenu><ul brnNavigationMenuList><li brnNavigationMenuItem>${part}</li></ul></nav></form>`,
-			ownsType: true,
 		},
 		BrnPaginationButton: { around: pagination, attributes: 'page="1"' },
 		BrnPaginationFirst: { around: pagination },
@@ -88,23 +120,31 @@ const PLACES = new Map<string, Place>(
 		BrnPaginationPrevious: { around: pagination },
 		BrnPopoverClose: { around: popup('Popover') },
 		BrnPopoverTrigger: { around: root('Popover') },
+		BrnQuestionnaireNext: { around: questionnaire },
+		BrnQuestionnairePrevious: { around: questionnaire },
+		BrnQuestionnaireSkip: { around: questionnaire },
+		BrnRadioButton: { around: (part) => `<form><span brnRadioRoot value="a">${part}</span></form>` },
 		BrnSelectItem: { around: listItem('Select'), attributes: 'value="a"' },
+		BrnSelectTrigger: { around: root('Select') },
 		BrnSheetClose: { around: popup('Sheet') },
 		BrnSheetTrigger: { around: root('Sheet') },
 		BrnSubmenuTrigger: { around: (part) => menuItem(`<div brnSubmenu>${part}</div>`) },
+		BrnSwitchButton: { around: root('SwitchRoot') },
+		BrnTabsPaginator: {
+			around: (part) =>
+				`<form><div brnTabs><div brnTabsPaginatedList style="display: flex; width: 100px"><div brnTabsPaginatedViewport style="flex: 1 1 0; min-width: 0; overflow: hidden"><div brnTabsPaginatedTrack><div brnTabsPaginatedContent style="display: flex"><button brnTabsTrigger value="a" style="flex: none; width: 300px">a</button><button brnTabsTrigger value="b" style="flex: none; width: 300px">b</button></div></div></div>${part}</div></div></form>`,
+			attributes: 'brnTabsPaginator="after"',
+		},
 		BrnTabsTrigger: {
 			around: (part) => `<form><div brnTabs><div brnTabsList>${part}</div></div></form>`,
 			attributes: 'value="a"',
-			ownsType: true,
-			alwaysButton: true,
 		},
-		BrnToggle: { around: (part) => `<form>${part}</form>`, ownsType: true },
+		BrnToastAction: { around: toast },
+		BrnToastClose: { around: toast },
+		BrnToggle: { around: (part) => `<form>${part}</form>` },
 		BrnTooltipTrigger: { around: root('Tooltip') },
 	}),
 );
-
-const namesOf = (matches: (place: Place) => boolean) =>
-	[...PLACES].filter(([, place]) => matches(place)).map(([name]) => name);
 
 /** The parts that are no button, or a button that submits on purpose. */
 const OTHERS: Record<string, string> = {
@@ -148,6 +188,22 @@ const imports = [
 	...new Set(Object.values(ENTRIES).flatMap((entry) => Object.values(entry).filter((value) => definitionOf(value)))),
 ] as Type<unknown>[];
 
+@Directive({ selector: '[brnTestSubmits]', host: { type: 'submit' } })
+class Submits {}
+
+@Directive({ selector: 'a[brnTestTriggerLink]', hostDirectives: [BrnSelectTrigger] })
+class TriggerLink {}
+
+@Component({
+	selector: 'brn-test-trigger-link',
+	imports: [BrnSelect, TriggerLink],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnSelect><a brnTestTriggerLink data-testid="part">x</a></div>
+	`,
+})
+class LinkHost {}
+
 describe('a part of 2.0 on a button in a form', () => {
 	const submitted = vi.fn((event: Event) => {
 		event.preventDefault();
@@ -167,11 +223,15 @@ describe('a part of 2.0 on a button in a form', () => {
 		const attribute = parts.find((part) => part.name === name)?.attribute;
 		if (place === undefined || attribute === undefined)
 			throw new Error(`${name} has no place in a form or is not exported`);
-		const part = `<${element} ${attribute} ${place.attributes ?? ''} ${type} data-testid="part">x</${element}>`;
+		const attributes = place.attributes?.includes(attribute)
+			? place.attributes
+			: `${attribute} ${place.attributes ?? ''}`;
+		const part = `<${element} ${attributes} ${type} data-testid="part">x</${element}>`;
 		class Host {}
-		Component({ selector: 'brn-test-host', imports, template: place.around(part) })(Host);
+		Component({ selector: 'brn-test-host', imports: [Submits, ...imports], template: place.around(part) })(Host);
 		const fixture = TestBed.createComponent(Host);
 		await fixture.whenStable();
+		document.querySelector<HTMLElement>('[data-testid="start"]')?.click();
 		await expect.poll(() => document.querySelector('[data-testid="part"]')).not.toBeNull();
 		return document.querySelector<HTMLElement>('[data-testid="part"]') as HTMLElement;
 	};
@@ -186,7 +246,7 @@ describe('a part of 2.0 on a button in a form', () => {
 		expect([...known].filter((name) => !parts.some((part) => part.name === name))).toEqual([]);
 	});
 
-	it.each(namesOf(() => true))('%s does not submit it without a type', async (name) => {
+	it.each([...PLACES.keys()])('%s does not submit it without a type', async (name) => {
 		const part = await show(name, 'button', '');
 
 		expect(part.getAttribute('type')).toBe('button');
@@ -194,18 +254,34 @@ describe('a part of 2.0 on a button in a form', () => {
 		expect(submitted).not.toHaveBeenCalled();
 	});
 
-	it.each(namesOf((place) => place.alwaysButton !== true))('%s submits it with the type submit', async (name) => {
-		(await show(name, 'button', 'type="submit"')).click();
+	it.each([...PLACES.keys()])('%s submits it with the type submit', async (name) => {
+		const part = await show(name, 'button', 'type="submit"');
+		if (PLACES.get(name)?.pressed === 'pointer') await userEvent.click(part);
+		else part.click();
 
 		expect(submitted).toHaveBeenCalledTimes(1);
 	});
 
-	it.each(namesOf((place) => place.ownsType !== true))(
-		'%s keeps a type that is bound as an attribute, and sets none on a link',
+	it.each([...PLACES.keys()])('%s keeps the type of a directive of the user', async (name) => {
+		expect((await show(name, 'button', 'brnTestSubmits')).getAttribute('type')).toBe('submit');
+	});
+
+	it.each([...PLACES.keys()])(
+		'%s keeps a type that is bound as an attribute or a property, and sets none on a link',
 		async (name) => {
-			expect((await show(name, 'button', `[attr.type]="'submit'"`)).getAttribute('type')).toBe('submit');
-			TestBed.resetTestingModule();
+			for (const bound of ['[attr.type]', '[type]']) {
+				expect((await show(name, 'button', `${bound}="'submit'"`)).getAttribute('type')).toBe('submit');
+				TestBed.resetTestingModule();
+			}
 			expect((await show(name, 'a', '')).getAttribute('type')).toBeNull();
 		},
 	);
+
+	it('sets no type on a link that takes a part as a host directive', async () => {
+		await TestBed.createComponent(LinkHost).whenStable();
+
+		const link = document.querySelector('[data-testid="part"]');
+		expect(link?.getAttribute('role')).toBe('combobox');
+		expect(link?.hasAttribute('type')).toBe(false);
+	});
 });
