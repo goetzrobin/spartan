@@ -5,7 +5,7 @@ import { Component } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCalendar, lucideChevronDown, lucideX } from '@ng-icons/lucide';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmButtonImports } from '@spartan-ng/helm/button-next';
 import { HlmCalendarImports } from '@spartan-ng/helm/calendar-next';
 import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker-next';
 import { HlmFieldImports } from '@spartan-ng/helm/field-next';

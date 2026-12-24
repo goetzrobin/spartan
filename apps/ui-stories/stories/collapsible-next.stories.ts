@@ -1,5 +1,5 @@
 import { type BrnCollapsible } from '@spartan-ng/brain/collapsible-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmCollapsible, HlmCollapsibleImports } from '@spartan-ng/helm/collapsible-next';
 import { defineStories, type Story } from '../src/story';
 

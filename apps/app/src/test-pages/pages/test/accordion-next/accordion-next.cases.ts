@@ -3,7 +3,7 @@
 // Components and helpers the test pages in this folder share.
 import { Component, signal } from '@angular/core';
 import { HlmAccordionImports } from '@spartan-ng/helm/accordion-next';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmButtonImports } from '@spartan-ng/helm/button-next';
 
 @Component({
 	selector: 'accordion-next-button-state-sync',

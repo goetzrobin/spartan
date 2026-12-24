@@ -1,5 +1,5 @@
 import { type BrnMenubar } from '@spartan-ng/brain/menubar-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmMenubar, HlmMenubarImports } from '@spartan-ng/helm/menubar-next';
 import { defineStories, type Story } from '../src/story';
 

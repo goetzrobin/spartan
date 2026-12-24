@@ -3,7 +3,7 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmCheckbox } from '@spartan-ng/helm/checkbox-next';
 import { HlmFieldImports } from '@spartan-ng/helm/field-next';
 import { HlmInputImports } from '@spartan-ng/helm/input-next';

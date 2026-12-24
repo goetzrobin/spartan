@@ -1,6 +1,6 @@
 import type { BrnAlertDialog } from '@spartan-ng/brain/alert-dialog-next';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { defineStories, type Story } from '../src/story';
 
 export default defineStories<BrnAlertDialog>({

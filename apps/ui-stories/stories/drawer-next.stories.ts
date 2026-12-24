@@ -1,5 +1,5 @@
 import { type BrnDrawer, BrnDrawerVirtualKeyboardProvider } from '@spartan-ng/brain/drawer-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmDrawer, HlmDrawerImports } from '@spartan-ng/helm/drawer-next';
 import { defineStories, type Story } from '../src/story';
 

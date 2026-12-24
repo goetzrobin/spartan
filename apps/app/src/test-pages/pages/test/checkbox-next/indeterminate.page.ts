@@ -3,7 +3,7 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox-next';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import {
 	CheckboxNextControlledStory,

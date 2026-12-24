@@ -3,8 +3,8 @@ import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowRight, lucideBookOpen } from '@ng-icons/lucide';
 import { HlmBadge } from '@spartan-ng/helm/badge';
-import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmProgressImports } from '@spartan-ng/helm/progress';
+import { HlmButton } from '@spartan-ng/helm/button-next';
+import { HlmProgressImports } from '@spartan-ng/helm/progress-next';
 import { HlmSpinner } from '@spartan-ng/helm/spinner';
 import { injectExplorerParity } from './explorer-parity';
 import { explorerStoryPath } from './explorer-selection';
@@ -55,7 +55,7 @@ import { ExplorerStore } from './explorer-store';
 								[attr.aria-label]="row.component.title + ' traces done'"
 								data-explorer-count
 							>
-								<hlm-progress-indicator />
+								<hlm-progress-track><hlm-progress-indicator /></hlm-progress-track>
 							</hlm-progress>
 						} @else {
 							<div class="spartan-progress relative h-1.5 w-full overflow-hidden" aria-hidden="true"></div>

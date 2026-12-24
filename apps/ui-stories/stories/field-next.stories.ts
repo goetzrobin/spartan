@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { email, form, FormField, FormRoot, minLength, required } from '@angular/forms/signals';
 import { BrnForm, type BrnFormSubmitDetails } from '@spartan-ng/brain/field-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmCheckbox } from '@spartan-ng/helm/checkbox-next';
 import { HlmFieldImports } from '@spartan-ng/helm/field-next';
 import { HlmInputImports } from '@spartan-ng/helm/input-next';

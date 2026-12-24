@@ -3,31 +3,29 @@
 // Components and helpers the test pages in this folder share.
 import { Component, inject, signal } from '@angular/core';
 import { createBrnDialogHandle, injectBrnDialogContext } from '@spartan-ng/brain/dialog-next';
-import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmContextMenuImports } from '@spartan-ng/helm/context-menu';
+import { HlmButton } from '@spartan-ng/helm/button-next';
+import { HlmContextMenuImports } from '@spartan-ng/helm/context-menu-next';
 import { HlmDialogImports, HlmDialogService } from '@spartan-ng/helm/dialog-next';
-import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 
 @Component({
 	selector: 'dialog-next-context-menu-story',
-	imports: [HlmButton, HlmContextMenuImports, HlmDialogImports, HlmDropdownMenuImports],
+	imports: [HlmButton, HlmContextMenuImports, HlmDialogImports],
 	template: `
-		<div
-			id="context-area"
-			[hlmContextMenuTrigger]="menu"
-			class="border-border flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm"
-		>
-			Right click here
-		</div>
-
-		<ng-template #menu>
-			<hlm-dropdown-menu class="w-64">
-				<hlm-dropdown-menu-group>
-					<button inset hlmDropdownMenuItem>Save</button>
-					<button id="print-item" inset hlmDropdownMenuItem hlmDialogTrigger [handle]="print">Print</button>
-				</hlm-dropdown-menu-group>
-			</hlm-dropdown-menu>
-		</ng-template>
+		<ng-container hlmContextMenu>
+			<div
+				id="context-area"
+				hlmContextMenuTrigger
+				class="border-border flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm"
+			>
+				Right click here
+			</div>
+			<hlm-context-menu-content class="w-64" *hlmContextMenuPortal>
+				<hlm-context-menu-group>
+					<button inset hlmContextMenuItem>Save</button>
+					<button id="print-item" inset hlmContextMenuItem hlmDialogTrigger [handle]="print">Print</button>
+				</hlm-context-menu-group>
+			</hlm-context-menu-content>
+		</ng-container>
 
 		<ng-container hlmDialog [handle]="print">
 			<hlm-dialog-content id="print-dialog" class="sm:max-w-[425px]" *hlmDialogPortal>

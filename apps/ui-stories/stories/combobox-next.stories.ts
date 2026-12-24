@@ -38,20 +38,28 @@ export const Default: Story<BrnCombobox> = {
 export const Multiple: Story<BrnCombobox> = {
 	notes: {
 		try: 'Pick two fruits, then press Backspace in the empty input.',
-		expect: 'Each pick marks its item selected and keeps the list open. Backspace drops the last picked fruit.',
+		expect:
+			'Each pick adds a chip, shows a check mark on its item and keeps the list open. Backspace drops the last picked fruit.',
 	},
 	render: () => ({
+		props: { picked: [] as readonly unknown[] },
 		template: `
-    <div hlmCombobox multiple class='w-80'>
+    <div hlmCombobox multiple class='w-80' (valueChange)='picked = $event'>
       <div hlmComboboxChips>
+        @for (fruit of picked; track fruit) {
+          <div hlmComboboxChip>
+            {{ fruit }}
+            <button hlmComboboxChipRemove [attr.aria-label]="'Remove ' + fruit">×</button>
+          </div>
+        }
         <input hlmComboboxInput id='fruits' aria-label='Fruits' placeholder='Add fruits' />
       </div>
       <div hlmComboboxContent *hlmComboboxPortal>
         <div hlmComboboxEmpty>No fruit found.</div>
         <div hlmComboboxList>
-          <div hlmComboboxItem value='Apple'>Apple</div>
-          <div hlmComboboxItem value='Banana'>Banana</div>
-          <div hlmComboboxItem value='Mango'>Mango</div>
+          <div hlmComboboxItem value='Apple'>Apple<span hlmComboboxItemIndicator>✓</span></div>
+          <div hlmComboboxItem value='Banana'>Banana<span hlmComboboxItemIndicator>✓</span></div>
+          <div hlmComboboxItem value='Mango'>Mango<span hlmComboboxItemIndicator>✓</span></div>
         </div>
       </div>
     </div>

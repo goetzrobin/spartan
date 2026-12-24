@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { HlmBadge } from '@spartan-ng/helm/badge';
-import { HlmProgressImports } from '@spartan-ng/helm/progress';
-import { HlmScrollAreaImports } from '@spartan-ng/helm/scroll-area';
+import { HlmProgressImports } from '@spartan-ng/helm/progress-next';
+import { HlmScrollAreaImports } from '@spartan-ng/helm/scroll-area-next';
 import { HlmSpinner } from '@spartan-ng/helm/spinner';
-import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
-import { NgScrollbarModule } from 'ngx-scrollbar';
+import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group-next';
 import { filterExplorerTraces, injectExplorerParity } from './explorer-parity';
 import type { ExplorerTraceFilter } from './explorer-state';
 import { ExplorerStore } from './explorer-store';
@@ -12,7 +11,7 @@ import { ExplorerStore } from './explorer-store';
 /** The component's parity traces (`pnpm parity <inventory>`), done and open, with their ids. */
 @Component({
 	selector: 'spartan-explorer-traces',
-	imports: [HlmBadge, HlmProgressImports, HlmScrollAreaImports, HlmSpinner, HlmToggleGroupImports, NgScrollbarModule],
+	imports: [HlmBadge, HlmProgressImports, HlmScrollAreaImports, HlmSpinner, HlmToggleGroupImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	host: { class: 'flex min-h-0 flex-col' },
 	template: `
@@ -33,16 +32,15 @@ import { ExplorerStore } from './explorer-store';
 						</span>
 					</div>
 					<hlm-progress class="h-1.5" [value]="_percent()" aria-label="Traces done" data-explorer-count>
-						<hlm-progress-indicator />
+						<hlm-progress-track><hlm-progress-indicator /></hlm-progress-track>
 					</hlm-progress>
 				</div>
 				<hlm-toggle-group
-					type="single"
 					variant="outline"
 					size="sm"
 					aria-label="Show traces"
 					[nullable]="false"
-					[value]="_store.state().traceFilter"
+					[value]="[_store.state().traceFilter]"
 					(valueChange)="_filter($event)"
 				>
 					<button hlmToggleGroupItem value="all">All</button>
@@ -50,7 +48,7 @@ import { ExplorerStore } from './explorer-store';
 					<button hlmToggleGroupItem value="done">Done</button>
 				</hlm-toggle-group>
 			</div>
-			<ng-scrollbar hlm class="min-h-0 flex-1" appearance="compact">
+			<div hlmScrollArea class="min-h-0 flex-1">
 				<ol class="flex flex-col divide-y" data-explorer="traces">
 					@for (trace of _traces(); track trace.id) {
 						<li class="grid grid-cols-[6rem_1fr_auto] items-start gap-3 px-4 py-2" [attr.data-result]="trace.result">
@@ -71,7 +69,7 @@ import { ExplorerStore } from './explorer-store';
 						<li class="text-muted-foreground px-4 py-8 text-center text-sm">No traces here.</li>
 					}
 				</ol>
-			</ng-scrollbar>
+			</div>
 		} @else {
 			<div class="text-muted-foreground flex flex-1 items-center justify-center gap-2 text-sm">
 				@if (_parity.isLoading()) {
@@ -101,9 +99,10 @@ export class ExplorerTraces {
 		filterExplorerTraces(this._inventory()?.traces ?? [], this._store.state().traceFilter),
 	);
 
-	protected _filter(value: unknown): void {
-		if (value === 'all' || value === 'open' || value === 'done') {
-			this._store.dispatch({ type: 'trace-filter-selected', filter: value satisfies ExplorerTraceFilter });
+	protected _filter(value: readonly unknown[]): void {
+		const filter = value[0];
+		if (filter === 'all' || filter === 'open' || filter === 'done') {
+			this._store.dispatch({ type: 'trace-filter-selected', filter: filter satisfies ExplorerTraceFilter });
 		}
 	}
 }

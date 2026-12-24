@@ -15,20 +15,37 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, HlmComboboxImports],
 	template: `
 		<spartan-test-shell>
-			<div hlmCombobox multiple class="w-80">
+			<div hlmCombobox multiple class="w-80" (valueChange)="picked = $event">
 				<div hlmComboboxChips>
+					@for (fruit of picked; track fruit) {
+						<div hlmComboboxChip>
+							{{ fruit }}
+							<button hlmComboboxChipRemove [attr.aria-label]="'Remove ' + fruit">×</button>
+						</div>
+					}
 					<input hlmComboboxInput id="fruits" aria-label="Fruits" placeholder="Add fruits" />
 				</div>
 				<div hlmComboboxContent *hlmComboboxPortal>
 					<div hlmComboboxEmpty>No fruit found.</div>
 					<div hlmComboboxList>
-						<div hlmComboboxItem value="Apple">Apple</div>
-						<div hlmComboboxItem value="Banana">Banana</div>
-						<div hlmComboboxItem value="Mango">Mango</div>
+						<div hlmComboboxItem value="Apple">
+							Apple
+							<span hlmComboboxItemIndicator>✓</span>
+						</div>
+						<div hlmComboboxItem value="Banana">
+							Banana
+							<span hlmComboboxItemIndicator>✓</span>
+						</div>
+						<div hlmComboboxItem value="Mango">
+							Mango
+							<span hlmComboboxItemIndicator>✓</span>
+						</div>
 					</div>
 				</div>
 			</div>
 		</spartan-test-shell>
 	`,
 })
-export default class ComboboxNextMultipleTestPage {}
+export default class ComboboxNextMultipleTestPage {
+	protected picked = [] as readonly unknown[];
+}

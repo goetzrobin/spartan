@@ -1,5 +1,5 @@
 import { type BrnMenu, createBrnMenuHandle } from '@spartan-ng/brain/menu-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog-next';
 import { HlmDropdownMenu, HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu-next';
 import { defineStories, type Story } from '../src/story';

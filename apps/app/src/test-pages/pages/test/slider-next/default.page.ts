@@ -2,7 +2,7 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { HlmSliderImports } from '@spartan-ng/helm/slider-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
@@ -16,7 +16,7 @@ export const routeMeta: RouteMeta = {
 	imports: [SpartanTestShell, HlmSliderImports, HlmLabel],
 	template: `
 		<spartan-test-shell>
-			<h2 hlmLabel id="volume">Volume</h2>
+			<h2 hlmLabel [nativeLabel]="false" id="volume">Volume</h2>
 			<hlm-slider class="mt-4 w-80" aria-labelledby="volume" [defaultValue]="50" />
 		</spartan-test-shell>
 	`,
