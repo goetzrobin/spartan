@@ -196,9 +196,9 @@ describe('a date picker in another time zone', () => {
 		expect(submitted()).toBe('');
 	});
 
-	it('shows an invalid date of the parent as the format does, and submits nothing', async () => {
+	it('leaves the field empty for an invalid date of the parent, and submits nothing', async () => {
 		await picker(EAST, '', '[value]="value"', { value: new Date(Number.NaN) });
-		expect(field()).toHaveValue('NaN/NaN/NaN');
+		expect(field()).toHaveValue('');
 		expect(submitted()).toBe('');
 	});
 

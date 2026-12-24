@@ -129,11 +129,11 @@ export function brnCalendarSubmission<D>(
 	}
 }
 
-function isRange<D>(value: BrnCalendarValue<D>): value is BrnCalendarRange<D> {
+export function brnCalendarIsRange<D>(value: BrnCalendarValue<D>): value is BrnCalendarRange<D> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value) && 'start' in value && 'end' in value;
 }
 
-function isList<D>(value: BrnCalendarValue<D>): value is readonly D[] {
+export function brnCalendarIsList<D>(value: BrnCalendarValue<D>): value is readonly D[] {
 	return Array.isArray(value);
 }
 
@@ -143,12 +143,16 @@ export function brnCalendarSelectionOf<D>(
 ): BrnCalendarSelection<D> {
 	switch (rules.mode) {
 		case 'single': {
-			return { mode: 'single', value: isList(value) || isRange(value) ? null : value, required: rules.required };
+			return {
+				mode: 'single',
+				value: brnCalendarIsList(value) || brnCalendarIsRange(value) ? null : value,
+				required: rules.required,
+			};
 		}
 		case 'multiple': {
 			return {
 				mode: 'multiple',
-				value: isList(value) ? value : [],
+				value: brnCalendarIsList(value) ? value : [],
 				min: Math.max(rules.min, rules.required ? 1 : 0),
 				max: rules.max,
 			};
@@ -156,7 +160,7 @@ export function brnCalendarSelectionOf<D>(
 		case 'range': {
 			return {
 				mode: 'range',
-				value: isRange(value) ? brnCalendarRangeSelectionOf(value) : BRN_CALENDAR_NO_RANGE,
+				value: brnCalendarIsRange(value) ? brnCalendarRangeSelectionOf(value) : BRN_CALENDAR_NO_RANGE,
 				required: rules.required,
 				min: rules.min,
 				max: rules.max,
@@ -168,13 +172,15 @@ export function brnCalendarSelectionOf<D>(
 }
 
 export function brnCalendarValueFilled<D>(value: BrnCalendarValue<D>): boolean {
-	if (isList(value)) return value.length > 0;
-	if (isRange(value)) return value.start !== null || value.end !== null;
+	if (brnCalendarIsList(value)) return value.length > 0;
+	if (brnCalendarIsRange(value)) return value.start !== null || value.end !== null;
 	return value !== null;
 }
 
 function hasAnEnd<D>(value: BrnCalendarValue<D>): value is BrnCalendarValue<D> & Partial<BrnCalendarRange<D>> {
-	return typeof value === 'object' && value !== null && !isList(value) && ('start' in value || 'end' in value);
+	return (
+		typeof value === 'object' && value !== null && !brnCalendarIsList(value) && ('start' in value || 'end' in value)
+	);
 }
 
 export function brnCalendarValueFrom<D>(raw: unknown): BrnCalendarValue<D> {
@@ -185,7 +191,7 @@ export function brnCalendarValueFrom<D>(raw: unknown): BrnCalendarValue<D> {
 }
 
 function withoutEmptyRange<D>(value: BrnCalendarValue<D>): BrnCalendarValue<D> {
-	return isRange(value) && !brnCalendarValueFilled(value) ? null : value;
+	return brnCalendarIsRange(value) && !brnCalendarValueFilled(value) ? null : value;
 }
 
 export type BrnCalendarSameDates<D> = (a: D, b: D) => boolean;
@@ -201,26 +207,23 @@ export function brnCalendarValuesMatch<D>(
 ): boolean {
 	const a = withoutEmptyRange(first);
 	const b = withoutEmptyRange(second);
-	if (isList(a) || isList(b)) {
+	if (brnCalendarIsList(a) || brnCalendarIsList(b)) {
 		return (
-			isList(a) &&
-			isList(b) &&
+			brnCalendarIsList(a) &&
+			brnCalendarIsList(b) &&
 			a.length === b.length &&
 			a.every((entry, index) => sameOrBothNull(same, entry, b[index] ?? null))
 		);
 	}
-	if (isRange(a) || isRange(b)) {
-		return isRange(a) && isRange(b) && sameOrBothNull(same, a.start, b.start) && sameOrBothNull(same, a.end, b.end);
+	if (brnCalendarIsRange(a) || brnCalendarIsRange(b)) {
+		return (
+			brnCalendarIsRange(a) &&
+			brnCalendarIsRange(b) &&
+			sameOrBothNull(same, a.start, b.start) &&
+			sameOrBothNull(same, a.end, b.end)
+		);
 	}
 	return sameOrBothNull(same, a, b);
-}
-
-export function brnCalendarValuesEqual<D>(
-	dates: BrnCalendarDates<D>,
-	a: BrnCalendarValue<D>,
-	b: BrnCalendarValue<D>,
-): boolean {
-	return brnCalendarValuesMatch((one, other) => brnCalendarSameDay(dates, one, other), a, b);
 }
 
 export function brnCalendarPicking<D>(

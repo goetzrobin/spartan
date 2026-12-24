@@ -12,6 +12,8 @@ import {
 	type BrnCalendarDateDisabled,
 	type BrnCalendarDateHidden,
 	brnCalendarOptionalNumber,
+	brnCalendarSameOrInvalid,
+	brnCalendarValidValue,
 	type BrnCalendarValue,
 	brnCalendarValueFilled,
 	brnCalendarValueFrom,
@@ -40,16 +42,17 @@ import { BrnDatePickerStore, provideBrnDatePickerStore } from './brn-date-picker
 function brnDatePickerControlOptions<D>(): BrnFormControlOptions<BrnCalendarValue<D>> {
 	const dates = injectDateAdapter<D>();
 	const injector = inject(Injector);
+	const same = brnCalendarSameOrInvalid<D>(dates, (one, other) => dates.isEqual(one, other));
 	return {
 		idPrefix: 'brn-date-picker-',
 		equalProposal: 'refused',
 		empty: null,
 		start: () => brnMultipleStart(injector.get(BrnDatePicker).mode() === 'multiple'),
 		labelTarget: false,
-		filled: brnCalendarValueFilled,
+		filled: (value) => brnCalendarValueFilled(brnCalendarValidValue(dates, value)),
 		parse: (raw) => brnCalendarValueFrom<D>(raw),
 		parseInput: (raw) => (raw === undefined ? undefined : brnCalendarValueFrom<D>(raw)),
-		equal: (a, b) => brnCalendarValuesMatch((one, other) => dates.isEqual(one, other), a, b),
+		equal: (a, b) => brnCalendarValuesMatch(same, a, b),
 	};
 }
 

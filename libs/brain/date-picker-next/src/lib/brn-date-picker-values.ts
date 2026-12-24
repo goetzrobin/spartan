@@ -5,6 +5,8 @@ import {
 	brnCalendarSelectionOf,
 	brnCalendarSubmission,
 	brnCalendarSupports,
+	brnCalendarValidLimits,
+	brnCalendarValidValue,
 	type BrnCalendarValue,
 } from '@spartan-ng/brain/calendar-next';
 import type { BrnDateAdapter, BrnDateAdapterInZone } from '@spartan-ng/brain/date-time';
@@ -27,18 +29,23 @@ export class BrnDatePickerValues<D> {
 		const zone = this.options.timeZone();
 		return zone === undefined ? this._plain : this._inZone(zone);
 	});
-	private readonly _limits = computed(() => ({
-		dates: this._dates(),
-		min: this.options.min() ?? null,
-		max: this.options.max() ?? null,
-		...brnCalendarReachOf(this._dates(), this.options.startMonth() ?? null, this.options.endMonth() ?? null),
-		dateDisabled: this.options.dateDisabled() ?? false,
-		dateHidden: this.options.dateHidden() ?? false,
-	}));
+	private readonly _limits = computed(() => {
+		const dates = this._dates();
+		const limits = brnCalendarValidLimits(dates, this.options);
+		return {
+			dates,
+			min: limits.min() ?? null,
+			max: limits.max() ?? null,
+			...brnCalendarReachOf(dates, limits.startMonth() ?? null, limits.endMonth() ?? null),
+			dateDisabled: limits.dateDisabled() ?? false,
+			dateHidden: limits.dateHidden() ?? false,
+		};
+	});
+	private readonly _value = computed(() => brnCalendarValidValue(this._dates(), this.control.value()));
 	public readonly selection = computed(() => this._selectionOf(this.control.value()));
 	public readonly dates = computed(() => brnDatePickerDates(this.selection()));
 	public readonly context = computed<BrnDatePickerTextContext<BrnCalendarValue<D>>>(() => ({
-		value: this.dates().length === 0 ? null : this.control.value(),
+		value: this.dates().length === 0 ? null : this._value(),
 		outOfRange: this.options.outOfRange(),
 		disabled: this.control.disabled(),
 		readOnly: this.control.readonly(),
@@ -101,7 +108,7 @@ export class BrnDatePickerValues<D> {
 				excludeDisabled: this.options.excludeDisabled(),
 				resetOnSelect: false,
 			},
-			value,
+			brnCalendarValidValue(this._dates(), value),
 		);
 	}
 
@@ -116,8 +123,6 @@ export class BrnDatePickerValues<D> {
 
 	private _formatted(format: BrnDatePickerFormat<D>): BrnDatePickerFormat<D> {
 		const dates = this._dates();
-		return dates === this._plain
-			? format
-			: (date) => format(Number.isNaN(this._plain.getTime(date)) ? date : brnSameWallTime(dates, this._plain, date));
+		return dates === this._plain ? format : (date) => format(brnSameWallTime(dates, this._plain, date));
 	}
 }

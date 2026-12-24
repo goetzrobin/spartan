@@ -3,6 +3,47 @@
 Read this first if you take over the calendars, the invalid-date question or the checks of main. No code of helper37 is
 unfinished. What is left waits for the owner or for another pull request.
 
+## Resumed on 23 December, 10:45 UTC
+
+Question 8 and the drawer test are settled (`state-2026-12-23.md`, old numbers 8 and 15).
+
+- **Question 8 is built** on `claude/helper37-invalid-dates`, on top of `claude/helper34-picker-months`, which must be
+  merged first. The parked tests are real specs now: `hlm-calendar-invalid.spec.ts`, `hlm-date-picker-invalid.spec.ts`,
+  `brn-calendar-invalid.spec.ts` and `brn-calendar-valid.spec.ts`. State of the gate and the review: see the end of this
+  section.
+- **Pull request body:** `claude-helper37-invalid-dates-pr-body.md`, in the layout of the template.
+- **How it works:** `model/brn-calendar-valid.ts` leaves invalid dates out where the calendar and the date picker build
+  their context, so the model never sees one. `brnRequireCalendarDate` throws the named error for `month` and
+  `defaultFocusedDate`, also for the `month` of the grid, the label and the two selects.
+- **Changed assertion:** one, `brn-date-picker-zone.spec.ts`: the field is empty for an invalid value, not "NaN/NaN/NaN".
+- **Known limits:** Angular's own `Validators.required` sees the raw value of the form control, so an invalid Date passes
+  it; our `data-filled` and our `required` rules do not count it. An invalid start of a range is as no start: the range
+  is the end alone, as before for `start: null`.
+- **After the merge of main `61614b868` (PR 265):** two dates count as the same when both are invalid, or when both are valid
+  and equal (`brnCalendarSameOrInvalid`). Before that, an app that replaced an invalid value by `null` was not heard.
+- **More known limits:** after an invalid start, an emptied calendar is dirty, because `null` is another value than an
+  invalid date; the control and the field agree on it. To change it, the dirty comparison of `form-control-next` and
+  `field-next` has to change, which every component shares: a decision for the lead. A picker over an invalid value alone
+  has nothing to clear, so the app keeps its invalid date until it corrects it. If the app answers a typed date
+  with `null`, leaving the field asks for the same text again, as it already does over a valid value.
+- **Next:** merge in this order: `claude/helper34-picker-months`, `claude/helper37-invalid-dates`. The other two
+  branches of helper37 stand on main alone and can merge at any time.
+
+Review: a fresh agent found two serious faults, one with the Luxon adapter and one with an undefined modifier, and two
+smaller ones. All four are fixed, each with a red test first. The text is at the end of
+`claude-helper37-invalid-dates-review.md`. Its fifth finding is left as a known limit: a time zone that changes while
+`month` or `defaultFocusedDate` is invalid is lost. Full gate on `43a3c694d`: 21 of 21 checks, and the
+browser tests of calendar and date picker, 120 of 120 in each mode. After it only handoff files changed.
+
+**Newest gate, on `78875587e`**, with main `f03388bb0` and `claude/helper34-picker-months` `317824a28`: 21 of 21 checks, 11417
+brain and 818 helm tests, and the browser tests of calendar and date picker, 120 passed in each mode. 4 more are
+`test.skip` in the 1.x date picker spec, as before. After it only this file changed. The drawer test (PR 281) and the
+migration row (PR 282) are on main.
+
+- **Drawer test (old number 15) is done** on `claude/helper37-drawer-keyboard-test`, proof in
+  `claude-helper37-drawer-keyboard-order.md` there.
+- **Migration row (old number 10) is done** on `claude/helper37-tab-row`: `tab-selects-the-date`.
+
 ## Done, on main
 
 | Pull request            | What                                                                                                 |

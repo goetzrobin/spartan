@@ -229,9 +229,9 @@ export class BrnCalendarRoot<D> implements BrnCalendarRef<D>, OnChanges {
 	public readonly form = this._control.form;
 	public readonly rootId = computed(() => this._control.id() ?? this._generatedId);
 	public readonly dates = this._zones.dates;
-	public readonly limits = computed(() => brnCalendarLimitsOf(this, this._owner));
+	public readonly limits = computed(() => brnCalendarLimitsOf(this.dates(), this, this._owner));
 	public readonly context = computed<BrnCalendarContext<D>>(() =>
-		brnCalendarContextOf(this.dates(), this.today() ?? this._now, this._control.required(), this, this._owner),
+		brnCalendarContextOf(this.dates(), this._now, this._control.required(), this, this._owner),
 	);
 	public readonly submission = computed(() => brnCalendarSubmission(this.dates(), this.context().selection));
 	public readonly place = computed(() => brnCalendarPlace(this.state(), this.context()));

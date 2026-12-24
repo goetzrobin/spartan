@@ -87,7 +87,7 @@ const matchers = [
 	['after, with a before', { before: later, after: bad }, { before: later }],
 ] as const;
 
-describe.each(zones)('option B, a calendar with an invalid date, %s', (_zone, providers) => {
+describe.each(zones)('a calendar with an invalid date, %s', (_zone, providers) => {
 	it.each([
 		['month', '[month]="GIVEN"'],
 		['defaultFocusedDate', '[defaultFocusedDate]="GIVEN"'],
