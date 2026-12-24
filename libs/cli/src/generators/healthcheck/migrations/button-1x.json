@@ -31,7 +31,7 @@
 			"kind": "behaviour",
 			"lib": "both",
 			"from": "a button without a type attribute has the browser default, submit",
-			"to": "a button gets type=\"button\" unless its type input says otherwise",
+			"to": "a button gets type=\"button\" unless it has a type",
 			"by": "agent",
 			"note": "As Base UI's Button. A button inside a form that relied on the default to submit the form no longer submits it.",
 			"step": "Add type=\"submit\" to every brnButton or hlmButton button inside a form that should submit it and has no type."

@@ -11,7 +11,14 @@ import {
 	input,
 	untracked,
 } from '@angular/core';
-import { BrnIds, type BrnUnset, brnFocusStaysInside, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import {
+	BrnIds,
+	type BrnUnset,
+	brnDefaultButtonType,
+	brnFocusStaysInside,
+	brnOptional,
+	brnOptionalBoolean,
+} from '@spartan-ng/brain/core';
 import { BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
@@ -34,7 +41,6 @@ const SOURCE_PREFIX = 'brn-select-trigger';
 	exportAs: 'brnSelectTrigger',
 	host: {
 		role: 'combobox',
-		type: 'button',
 		'aria-haspopup': 'listbox',
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
@@ -118,6 +124,10 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 	public readonly describedBy = computed(() =>
 		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._select.control.fieldDescribedBy()),
 	);
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(this._ownId()));

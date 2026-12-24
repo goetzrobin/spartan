@@ -7,6 +7,6 @@ export type {
 	BrnButtonFocus,
 	BrnButtonState,
 } from './lib/model/brn-button-model';
-export type { BrnButtonHost, BrnButtonType } from './lib/model/brn-button-views';
+export type { BrnButtonHost } from './lib/model/brn-button-views';
 
 export const BrnButtonImports = [BrnButton] as const;

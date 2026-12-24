@@ -207,6 +207,16 @@
 			"by": "agent",
 			"note": "Removed, together with provideBrnTooltipDefaultOptions.",
 			"step": "Read the values that apply from the tooltip: inject(BrnTooltip).settings for the delays, and injectBrnPopover().settings for the position."
+		},
+		{
+			"id": "trigger-button-type",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "a plain button with a tooltip has the browser default, submit",
+			"to": "the trigger gives a native button the type button, unless it has a type",
+			"by": "script",
+			"note": "As Base UI. A button in a form that relied on the default to submit it no longer does.",
+			"step": "Add type=\"submit\" to a button with a tooltip that should submit its form and has no type."
 		}
 	]
 }

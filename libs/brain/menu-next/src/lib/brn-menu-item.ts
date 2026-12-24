@@ -17,6 +17,7 @@ import {
 import {
 	type BrnUnhighlightCause,
 	brnBooleanOrTrue,
+	brnDefaultButtonType,
 	brnOptionalBoolean,
 	brnPointerTypeOf,
 } from '@spartan-ng/brain/core';
@@ -161,6 +162,7 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 	);
 
 	constructor() {
+		brnDefaultButtonType();
 		this.menu.send({ type: 'item-registered', item: this.ref });
 		this.element.addEventListener(
 			'click',

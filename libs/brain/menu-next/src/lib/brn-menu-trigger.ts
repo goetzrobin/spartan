@@ -10,7 +10,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnMs, type BrnNativeButtonType, brnMs, brnPx, brnTextDirectionOf } from '@spartan-ng/brain/core';
+import { type BrnMs, brnDefaultButtonType, brnMs, brnPx, brnTextDirectionOf } from '@spartan-ng/brain/core';
 import {
 	BrnOverlayTree,
 	BrnPopoverIds,
@@ -59,7 +59,6 @@ export function brnMenuPressInput(event: PointerEvent): BrnPressInput {
 		'[attr.disabled]': '_disabled() && _native ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.role]': '_native ? null : "button"',
-		'[attr.type]': '_native ? type() : null',
 		'[attr.tabindex]': '_native ? null : _disabled() ? "-1" : "0"',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
@@ -73,7 +72,6 @@ export function brnMenuPressInput(event: PointerEvent): BrnPressInput {
 export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
-	public readonly type = input<BrnNativeButtonType>('button');
 	public readonly openOnHover = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly delay = input<BrnMs, unknown>(brnMs(100), { transform: brnMsInput('delay', 100) });
 	public readonly closeDelay = input<BrnMs, unknown>(brnMs(0), { transform: brnMsInput('closeDelay', 0) });
@@ -107,6 +105,10 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		const state = this._popover()?.api.state();
 		return state?.kind === 'open' && state.owner.trigger === this._cell.id();
 	});
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngOnChanges(changes: SimpleChanges<BrnMenuTrigger<Payload>>): void {
 		if (changes.handle !== undefined && !changes.handle.firstChange) throw new Error(TRIGGER_HANDLE_CHANGED);

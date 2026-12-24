@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import {
 	type BrnCalendarDateDisabled,
+	type BrnCalendarDateHidden,
 	brnCalendarOptionalNumber,
 	type BrnCalendarValue,
 	brnCalendarValueFilled,
@@ -23,6 +24,7 @@ import {
 	BRN_FORM_CONTROL_OPTIONS,
 	BrnFormControl,
 	type BrnFormControlOptions,
+	brnMultipleStart,
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_POPOVER_ANCHOR_SOURCE, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 import { type BrnDatePickerFormat, type BrnDatePickerParse, injectBrnDatePickerConfig } from './brn-date-picker-config';
@@ -37,10 +39,12 @@ import { BrnDatePickerStore, provideBrnDatePickerStore } from './brn-date-picker
 
 function brnDatePickerControlOptions<D>(): BrnFormControlOptions<BrnCalendarValue<D>> {
 	const dates = injectDateAdapter<D>();
+	const injector = inject(Injector);
 	return {
 		idPrefix: 'brn-date-picker-',
 		equalProposal: 'refused',
 		empty: null,
+		start: () => brnMultipleStart(injector.get(BrnDatePicker).mode() === 'multiple'),
 		labelTarget: false,
 		filled: brnCalendarValueFilled,
 		parse: (raw) => brnCalendarValueFrom<D>(raw),
@@ -69,7 +73,10 @@ function brnDatePickerOptions<D>(): BrnDatePickerOptions<D> {
 		parse: () => picker.parse() ?? picker.config.parse,
 		min: picker.min,
 		max: picker.max,
+		startMonth: picker.startMonth,
+		endMonth: picker.endMonth,
 		dateDisabled: picker.dateDisabled,
+		dateHidden: picker.dateHidden,
 	};
 }
 
@@ -130,7 +137,13 @@ export class BrnDatePicker<D> implements OnChanges {
 	});
 	public readonly min = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
 	public readonly max = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
+	public readonly startMonth = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
+	public readonly endMonth = input<D | undefined, BrnUnset<D>>(undefined, { transform: brnOptional });
 	public readonly dateDisabled = input<BrnCalendarDateDisabled<D> | undefined, BrnUnset<BrnCalendarDateDisabled<D>>>(
+		undefined,
+		{ transform: brnOptional },
+	);
+	public readonly dateHidden = input<BrnCalendarDateHidden<D> | undefined, BrnUnset<BrnCalendarDateHidden<D>>>(
 		undefined,
 		{ transform: brnOptional },
 	);
@@ -146,6 +159,7 @@ export class BrnDatePicker<D> implements OnChanges {
 	public readonly dates = computed(() => this._injector.get<BrnDatePickerStore<D>>(BrnDatePickerStore).values.dates());
 
 	ngOnChanges(changes: SimpleChanges<BrnDatePicker<D>>): void {
+		if (changes.mode !== undefined && !changes.mode.firstChange) this._control.startChanged();
 		if (changes.timeZone !== undefined && !changes.timeZone.firstChange) {
 			this._injector.get<BrnDatePickerStore<D>>(BrnDatePickerStore).zoneChanged(changes.timeZone.previousValue);
 		}

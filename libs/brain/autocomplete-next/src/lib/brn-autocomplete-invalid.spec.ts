@@ -11,7 +11,7 @@ import { get, settle } from './brn-autocomplete-testing.test';
 	imports: [BrnAutocompleteImports, ReactiveFormsModule],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div brnAutocomplete [formControl]="control">
+		<div brnAutocomplete [formControl]="control" [readOnly]="readOnly()">
 			<input
 				brnAutocompleteInput
 				data-testid="input"
@@ -27,6 +27,7 @@ class BesideHost {
 	public readonly override = signal<boolean | undefined>(undefined);
 	public readonly partDisabled = signal(false);
 	public readonly inputDisabled = signal(false);
+	public readonly readOnly = signal(false);
 }
 
 @Component({
@@ -255,6 +256,16 @@ describe('an invalid autocomplete', () => {
 		created.componentInstance.partDisabled.set(true);
 		await settle(fixture);
 		expect(marks('trigger')).toEqual([null, '', 'true']);
+	});
+
+	it('announces a read-only input and the trigger beside it as invalid, as Base UI does', async () => {
+		const host = await beside();
+		host.control.markAsTouched();
+		host.readOnly.set(true);
+		await settle(fixture);
+		expect(get('input').hasAttribute('data-readonly')).toBe(true);
+		expect(marks('input')).toEqual(INVALID);
+		expect(marks('trigger')).toEqual(['true', '', null]);
 	});
 
 	it('announces a read-only trigger as invalid, as Base UI does', async () => {

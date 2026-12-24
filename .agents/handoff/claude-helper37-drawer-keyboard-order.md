@@ -29,9 +29,11 @@ Base UI page with the same classes, Chromium, six runs each, all the same. The n
 
 ## Left open
 
-- The final screenshot of "publishes the software keyboard inset on the viewport while a field is focused"
-  (`drawer-next.spec.ts`) can still differ when the focus moves in the first two frames. The test is not changed; the
-  owner decides about it.
+- Settled on 23 December (old number 15), on `claude/helper37-drawer-keyboard-test`: "publishes the software keyboard
+  inset on the viewport while a field is focused" (`drawer-next.spec.ts`) now waits until the field stands in the middle
+  of the space above the keyboard, before the focus moves. All earlier assertions stay. 16 runs in each mode end with the
+  same picture. With the scroll taken out of the build the new test fails (270 px off) and the old one passed.
+  drawer-next: 29 of 29 in each mode.
 - If an app animates the padding that uses the inset, the first measurement still sees the old layout. Base UI stops at
   the same point.
 - The keyboard was simulated through `visualViewport.height`. Not run on a phone.

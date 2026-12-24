@@ -539,7 +539,7 @@ describe('BrnToggle', () => {
 	});
 
 	describe('Angular', () => {
-		it('the type input sets the button type, button by default [ng-tgl-3]', async () => {
+		it('the type is button, unless the button has another one [ng-tgl-3]', async () => {
 			await render(
 				`<button brnToggle id="plain">Plain</button><button brnToggle id="submit" type="submit">Submit</button>`,
 				{ imports: [BrnToggle] },
