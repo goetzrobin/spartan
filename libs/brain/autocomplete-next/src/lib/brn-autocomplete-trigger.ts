@@ -9,7 +9,13 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnUnset, brnKeepAttributes, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import {
+	type BrnUnset,
+	brnDefaultButtonType,
+	brnKeepAttributes,
+	brnOptional,
+	brnOptionalBoolean,
+} from '@spartan-ng/brain/core';
 import { brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
@@ -24,7 +30,6 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 	selector: 'button[brnAutocompleteTrigger]',
 	exportAs: 'brnAutocompleteTrigger',
 	host: {
-		type: 'button',
 		'[attr.tabindex]': '_tabindex()',
 		'[attr.role]': '_role()',
 		'[attr.aria-haspopup]': '_store.inputInsidePopup() ? "dialog" : "listbox"',
@@ -82,6 +87,10 @@ export class BrnAutocompleteTrigger implements OnInit, AfterViewChecked, OnDestr
 		const controlId = this._store.control.controlId();
 		return this.id() ?? (this._store.inputInsidePopup() ? controlId : `${controlId}-trigger`);
 	});
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngOnInit(): void {
 		const key = this.id() ?? `${this._store.control.controlId()}-trigger`;

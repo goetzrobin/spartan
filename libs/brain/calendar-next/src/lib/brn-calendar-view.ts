@@ -1,5 +1,5 @@
 import { computed, Directive, inject, input } from '@angular/core';
-import type { BrnTextDirection } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, type BrnTextDirection } from '@spartan-ng/brain/core';
 import { brnCalendarModifiersOf } from './brn-calendar-day';
 import { BRN_CALENDAR, type BrnCalendarRef } from './brn-calendar-token';
 import type { BrnCalendarEvent, BrnCalendarView } from './model/brn-calendar-model';
@@ -21,7 +21,6 @@ function cellKeyPressed<D>(event: KeyboardEvent, direction: BrnTextDirection, ce
 	selector: 'button[brnCalendarViewTrigger]',
 	exportAs: 'brnCalendarViewTrigger',
 	host: {
-		type: 'button',
 		'[disabled]': 'disabled()',
 		'[attr.data-disabled]': 'disabled() ? "" : null',
 		'[attr.data-view]': '_calendar.view()',
@@ -40,6 +39,10 @@ export class BrnCalendarViewTrigger<D> {
 			(this.view() !== 'days' && this._calendar.navigationDisabled()),
 	);
 
+	constructor() {
+		brnDefaultButtonType();
+	}
+
 	protected _pressed(): void {
 		const view = this.view();
 		this._calendar.send(view === 'days' ? { type: 'view-closed' } : { type: 'view-opened', view });
@@ -50,7 +53,6 @@ export class BrnCalendarViewTrigger<D> {
 	selector: 'button[brnCalendarMonthCell]',
 	exportAs: 'brnCalendarMonthCell',
 	host: {
-		type: 'button',
 		'[attr.data-brn-calendar-cell]': '_key()',
 		'[attr.data-brn-calendar-root]': '_calendar.daysMark',
 		'data-brn-calendar-view': 'months',
@@ -72,6 +74,10 @@ export class BrnCalendarMonthCell<D> {
 
 	protected readonly _key = computed(() => this._calendar.key(this.cell().date));
 
+	constructor() {
+		brnDefaultButtonType();
+	}
+
 	protected _pressed(): void {
 		this._calendar.send({ type: 'month-cell-pressed', month: this.cell().date });
 	}
@@ -89,7 +95,6 @@ export class BrnCalendarMonthCell<D> {
 	selector: 'button[brnCalendarYearCell]',
 	exportAs: 'brnCalendarYearCell',
 	host: {
-		type: 'button',
 		'[attr.data-brn-calendar-cell]': '_key()',
 		'[attr.data-brn-calendar-root]': '_calendar.daysMark',
 		'data-brn-calendar-view': 'years',
@@ -110,6 +115,10 @@ export class BrnCalendarYearCell<D> {
 	public readonly cell = input.required<BrnCalendarViewCell<D>>({ alias: 'brnCalendarYearCell' });
 
 	protected readonly _key = computed(() => this._calendar.key(this.cell().date));
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	protected _pressed(): void {
 		this._calendar.send({ type: 'year-cell-pressed', year: this.cell().date });

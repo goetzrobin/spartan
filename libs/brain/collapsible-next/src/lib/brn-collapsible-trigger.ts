@@ -1,6 +1,5 @@
 import { type AfterViewChecked, booleanAttribute, computed, Directive, ElementRef, inject, input } from '@angular/core';
-import type { BrnNativeButtonType } from '@spartan-ng/brain/core';
-import { brnKeepAttributes, brnOwnEvent } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, brnKeepAttributes, brnOwnEvent } from '@spartan-ng/brain/core';
 import { brnCollapsibleParent } from './brn-collapsible-token';
 
 @Directive({
@@ -14,7 +13,6 @@ import { brnCollapsibleParent } from './brn-collapsible-token';
 		'[attr.disabled]': '_disabled() ? "" : null',
 		'[attr.aria-expanded]': '_collapsible.isOpen()',
 		'[attr.aria-controls]': '_collapsible.controls()',
-		'[type]': 'type()',
 		'(click)': '_pressed($event)',
 	},
 })
@@ -22,10 +20,13 @@ export class BrnCollapsibleTrigger implements AfterViewChecked {
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _collapsible = brnCollapsibleParent('trigger');
 
-	public readonly type = input<BrnNativeButtonType>('button');
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _disabled = computed(() => this.disabled() || this._collapsible.disabled());
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngAfterViewChecked(): void {
 		const disabled = this._disabled() ? '' : null;

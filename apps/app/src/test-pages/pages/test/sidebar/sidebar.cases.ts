@@ -50,7 +50,7 @@ import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 							<ng-icon name="lucideEllipsis" />
 						</button>
 
-						<div hlmSidebarGroupContent>
+						<div hlmSidebarGroupContent class="flex flex-col">
 							<ul hlmSidebarMenu>
 								<li hlmSidebarMenuItem>
 									<button hlmSidebarMenuButton aria-describedby="Home" [isActive]="true">
@@ -99,8 +99,9 @@ import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 										<span>Calendar</span>
 									</button>
 								</li>
-								<hlm-sidebar-separator />
-
+							</ul>
+							<div hlmSidebarSeparator></div>
+							<ul hlmSidebarMenu>
 								<!-- Search -->
 								<li hlmSidebarMenuItem>
 									<button hlmSidebarMenuButton tooltip="Search" aria-describedby="Search">
@@ -231,7 +232,7 @@ export class Sidebar {}
 							<ng-icon name="lucideEllipsis" />
 						</button>
 
-						<div hlmSidebarGroupContent>
+						<div hlmSidebarGroupContent class="flex flex-col">
 							<ul hlmSidebarMenu>
 								<li hlmSidebarMenuItem>
 									<button hlmSidebarMenuButton aria-describedby="Home" [isActive]="true">
@@ -280,8 +281,9 @@ export class Sidebar {}
 										<span>Calendar</span>
 									</button>
 								</li>
-								<hlm-sidebar-separator />
-
+							</ul>
+							<div hlmSidebarSeparator></div>
+							<ul hlmSidebarMenu>
 								<!-- Search -->
 								<li hlmSidebarMenuItem>
 									<button hlmSidebarMenuButton tooltip="Search" aria-describedby="Search">
