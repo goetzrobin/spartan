@@ -84,11 +84,44 @@ warning and these notes).
   and `review-32` (a pass, on the step after it).
 - Turning the root `keepMounted` of an accordion off could take several panels away in one step and leave some behind
   (`review-30`, finding 1). Fixed on `claude/helper36-unmount-steps`, see `claude-helper36-unmount-steps.md`.
-- Open, on main too: `tab-49` fails about one time in some hundred runs. A new tab panel is in the page before its
-  `data-starting-style` is rendered, at opacity 1. When the attribute comes after a style was computed, the panel fades
-  out for 1 ms, and the test passes on the end of that transition. If the attribute goes before the fade has moved, the
-  browser cancels it, and there is no enter animation. To see it: click a tab and read `getComputedStyle(panel).opacity`
-  in the same task. Fixed on `claude/helper36-starting-style`, not on this branch.
+
+## The starting style of a panel that is created
+
+- `tab-49` failed about one time in some hundred runs: a new panel was in the page before its `data-starting-style` was
+  rendered, at opacity 1. The panel now also writes `data-starting-style` in its constructor when the model says that it is
+  starting (in tabs the slot of the presence around it, because the panel registers later). The constructor runs before
+  the view is in the page. The binding is unchanged. Base UI has it from the first render of an entering panel too
+  (`useTransitionStatus.ts:31`).
+- Who had it: zoneless apps, in tabs, accordion and collapsible, for 2 to 11 ms after the click. With zone.js, change
+  detection ran in the same task already, when the change came from inside the zone.
+- The constructor writes it once; only the first check that gets through can take it away. So an entering panel stays at
+  its starting style while a binding of its content throws, and a tab panel that is left in the same handler keeps it
+  until the next check (`review-36`, a pass). Both have a test.
+- Tried and taken back: the attribute as a static host attribute. Resting panels had it as well until their first check,
+  so one that is open from the start faded in when its content read styles or focused itself (`review-35`).
+- Tried and taken back: rendering the new view in the step that creates it. An app's effect that opened the panel then
+  depended on the state of the primitive, a new tab panel was inert at first, content could not read a sibling that
+  comes later, and the accordion lost changed inputs when a binding threw (`review-33`, `review-34`). Do not go back to
+  it. `*-panel-content.spec.ts` holds the cases of its first version.
+- Open, on main too, accordion only: when content throws while it is created for a changed `value`, `ngOnChanges` stops
+  before it sends `keepMounted` and `hiddenUntilFound` that changed in the same check, and they stay old.
+- Open, for the owner: a helm collapsible that is removed while closed never runs an enter TRANSITION, with zone.js and
+  without. `brnClasses` (core, `brn-classes.ts:122-130`) puts `transition: none !important` on every element it styles
+  first, until the next frame. The collapsible measures its new panel before that and finds no motion. Red test:
+  `helper36-engine-tests/hlm-collapsible-enter-transition.spec.ts.txt` (put it in `libs/helm/collapsible-next/src/lib`);
+  it is green when that one inline style is blocked. Fix it in core (only for elements that come from the server) or in
+  the collapsible (measure a frame later).
+- Who else could be hit, by a search for reads of transition or animation styles, not tried:
+  `collapsible-next/src/lib/brn-collapsible-dom.ts:35-39` (the accordion runs it too, but the helm accordion uses a
+  keyframe animation); `popover-next/src/lib/positioning/brn-float-place.ts:30` (chooses the side it is placed from);
+  `field-next/src/lib/brn-field-error.ts:203` (asks for running animations). These wait for running animations through
+  the time executor, and could end an ENTER wait early: `radio-group-next/src/lib/brn-radio-program.ts`,
+  `select-next/src/lib/brn-select-item-indicator-program.ts`, `popover-next/src/lib/brn-popover-animations.ts`,
+  `navigation-menu-next/src/lib/brn-navigation-menu-motion.ts`, `toast-next/src/lib/brn-toast-runner.ts`.
+- Not tried either: the radio and select indicators create a view and leave the rendering for later
+  (`radio-group-next/src/lib/brn-radio-indicator-presence.ts:48`,
+  `select-next/src/lib/brn-select-item-indicator-program.ts:67`, `core/src/time/brn-indicator-presence.ts:89`), so they
+  may show the same gap before their starting style.
 
 ## Gotchas
 

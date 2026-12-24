@@ -7,6 +7,7 @@ import {
 	ElementRef,
 	inject,
 	input,
+	untracked,
 	type OnChanges,
 	type OnInit,
 	type SimpleChanges,
@@ -69,6 +70,7 @@ export class BrnCollapsiblePanel implements BrnCollapsiblePanelRef, OnChanges, O
 	protected readonly _naturalWidth = computed(() => brnCollapsibleNaturalWidth(this._collapsible.machine()));
 
 	constructor() {
+		if (untracked(this._startingStyle)) this.element.setAttribute('data-starting-style', '');
 		this._destroyRef.onDestroy(() => {
 			this._collapsible.send({ type: 'panel-detached', panel: this });
 		});
