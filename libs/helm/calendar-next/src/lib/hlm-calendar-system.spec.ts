@@ -51,10 +51,10 @@ describe('the calendar setting of hlm-calendar', () => {
 	});
 
 	it.each([
-		['hebrew', 'he', new Date(2024, 9, 3), provideHebrewDateAdapter(), 'יום חמישי, 1 בתשרי 5785'],
-		['hebrew', 'en-US', new Date(2024, 9, 3), provideHebrewDateAdapter(), 'Thursday, 1 Tishri 5785'],
-		['buddhist', 'en-US', new Date(2024, 1, 29), provideBuddhistDateAdapter(), 'Thursday, February 29, 2567'],
-		['ethiopic', 'en-US', new Date(2024, 8, 10), provideEthiopicDateAdapter(), 'Tuesday, Pagumen 5, 2016'],
+		['hebrew', 'he', new Date(2024, 9, 3), provideHebrewDateAdapter(), 'Today, יום חמישי, 1 בתשרי 5785'],
+		['hebrew', 'en-US', new Date(2024, 9, 3), provideHebrewDateAdapter(), 'Today, Thursday, 1 Tishri 5785'],
+		['buddhist', 'en-US', new Date(2024, 1, 29), provideBuddhistDateAdapter(), 'Today, Thursday, February 29, 2567'],
+		['ethiopic', 'en-US', new Date(2024, 8, 10), provideEthiopicDateAdapter(), 'Today, Tuesday, Pagumen 5, 2016'],
 	] as const)(
 		'names a day of the %s calendar in %s without an era',
 		async (calendar, locale, month, provider, name) => {
@@ -103,7 +103,11 @@ describe('the calendar setting of hlm-calendar', () => {
 		await show({ calendar: 'hebrew', locale: 'en-US', month: noonUtc, timeZone }, [provideHebrewDateAdapter()]);
 		const shown = timeZone === 'Etc/GMT+12' ? 'Elul 5784' : 'Tishri 5785';
 		expect(screen.getByRole('grid')).toHaveAccessibleName(shown);
-		expect(screen.getByRole('button', { name: 'Thursday, 1 Tishri 5785' })).toBeInTheDocument();
+		expect(
+			screen.getByRole('button', {
+				name: timeZone === 'Asia/Kolkata' ? 'Today, Thursday, 1 Tishri 5785' : 'Thursday, 1 Tishri 5785',
+			}),
+		).toBeInTheDocument();
 	});
 
 	it.each([

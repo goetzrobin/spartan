@@ -20,6 +20,7 @@ export const routeMeta: RouteMeta = {
 					id="rtl"
 					class="rounded-lg border"
 					locale="ar-EG"
+					[labels]="labels"
 					weekdayFormat="narrow"
 					[weekStartsOn]="6"
 					[today]="today"
@@ -32,4 +33,5 @@ export const routeMeta: RouteMeta = {
 export default class CalendarNextRightToLeftTestPage {
 	protected readonly today = new Date(2026, 5, 15);
 	protected readonly value = new Date(2026, 5, 18);
+	protected readonly labels = { todayLabel: 'اليوم', selectedLabel: 'محدد' };
 }

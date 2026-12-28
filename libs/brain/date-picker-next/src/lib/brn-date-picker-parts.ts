@@ -1,4 +1,5 @@
 import {
+	type AfterViewChecked,
 	booleanAttribute,
 	computed,
 	Directive,
@@ -9,7 +10,7 @@ import {
 	type OnInit,
 } from '@angular/core';
 import { BRN_CALENDAR_OWNER, type BrnCalendarOwner, type BrnCalendarValue } from '@spartan-ng/brain/calendar-next';
-import { brnComposedContains } from '@spartan-ng/brain/core';
+import { brnComposedContains, brnDefaultButtonType, type BrnUnset } from '@spartan-ng/brain/core';
 import { BRN_FIELD, BRN_FIELD_ITEM, BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -24,6 +25,7 @@ import {
 	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
+import { brnKeepDatePickerAttributes } from './brn-date-picker-attributes';
 import { BrnDatePickerStore } from './brn-date-picker-store';
 import type { BrnDatePickerRequest } from './model/brn-date-picker-text-model';
 
@@ -140,29 +142,44 @@ export class BrnDatePickerInputGroup implements OnDestroy {
 	selector: 'button[brnDatePickerClear]',
 	exportAs: 'brnDatePickerClear',
 	host: {
-		type: 'button',
+		'[attr.tabindex]': '_tabindex()',
 		'[attr.hidden]': '_store.text() === "" ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'(click)': 'onClick($event)',
 	},
 })
-export class BrnDatePickerClear implements OnInit, OnDestroy {
+export class BrnDatePickerClear implements OnInit, AfterViewChecked, OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _store = inject(BrnDatePickerStore);
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _disabled = computed(() => this.disabled() || this._store.locked());
+	public readonly tabindex = input<string | undefined, BrnUnset<string | number>>(undefined, {
+		transform: (value) => (value === null || value === undefined || value === '' ? undefined : String(value)),
+	});
+	protected readonly _tabindex = computed(
+		() => this.tabindex() ?? (this._store.triggerRole() === 'beside-the-field' ? '-1' : null),
+	);
+	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _cell = new BrnPopoverTriggerCell({
-		element: inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
+		element: this._element,
 		disabled: () => this._disabled(),
 		payload: () => undefined,
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'ignored',
 	});
 
+	constructor() {
+		brnDefaultButtonType();
+	}
+
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(`${this._store.control.controlId()}-clear`));
+	}
+
+	ngAfterViewChecked(): void {
+		brnKeepDatePickerAttributes(this._element, { disabled: this._disabled(), tabindex: this._tabindex() });
 	}
 
 	ngOnDestroy(): void {

@@ -1,0 +1,124 @@
+explicit-state: pass
+
+This verdict covers only the seven explicit-state items. **Taken as a whole, commit 2 (b0572136b) needs one change before merge: finding 1.** Commit 1 (163fb00af) has no blocker. I read the code only and ran no tests. "Verified" means traced through the source of these commits, the installed Angular, and the current upstream sources of react-day-picker and Base UI. The worktree note is handled: I re-checked, and everything below refers to those two shas.
+
+## Findings
+
+### 1. HIGH · 95% · verified · new · blocks the merge
+**Commit 2: the days in the middle of a range are not called "selected".**
+`libs/helm/calendar-next/src/lib/hlm-calendar.formats.ts:106`
+
+- **Case:** `mode="range"` with 10 to 12 June. The buttons of 10 and 12 June end with ", selected"; 11 June is only "Thursday, June 11, 2026".
+- **Cause:** `markedDay` reads `marks.selected`. For a complete range that is only `rangeStart || rangeEnd` (`libs/brain/calendar-next/src/lib/model/brn-calendar-range.ts:230`).
+- **It contradicts our own cell:** the cell of the same day has `aria-selected="true"`, from `marks().selected || marks().rangeMiddle` (`brn-calendar-cell.ts:9`).
+- **It contradicts upstream:** `useRange.isSelected` uses `rangeIncludesDate(selected, date, false)`. `DayPicker.tsx` puts that into `modifiers.selected` and passes it to `labelDayButton`. Every day of the range is therefore "…, selected".
+- **The commit message is untrue here:** "the button of a selected day ends with selected", "as react-day-picker does".
+- **Why no test sees it:** the new spec has single and multiple, but no range. The range specs look days up with a pattern that matches with or without the word.
+
+**Fix:** use the same condition as the cell, and add a range test that checks the first, middle and last day.
+```ts
+marks.selected || marks.rangeMiddle ? settings.selectedLabel() : ''
+```
+Related and older: an app's own `labelDayButton` also gets `selected: false` for a middle day, unlike upstream. It has to read `rangeMiddle` too.
+
+### 2. MEDIUM · 85% · verified · new · does not block
+**Commit 1: the clear button is no tab stop when the text field itself is disabled, although its text cannot be deleted then.**
+`libs/brain/date-picker-next/src/lib/brn-date-picker-parts.ts:161`
+
+- **Case:** `<input hlmDatePickerInput disabled>` with a clear button and a trigger, in a picker that is not disabled. The spec already supports this layout (`brn-date-picker-form.spec.ts:114`).
+- **Cause:** `_tabindex` uses `hasField()`, which counts disabled fields. `_disabled` looks only at the button and the picker. The button is therefore enabled and visible, but has `tabindex="-1"`.
+- **Effect:** the keyboard way named in the message ("delete the text of the field and press Enter") does not exist. What is left is opening the calendar and pressing the selected day again, which a required picker refuses.
+
+**Fix:** use the condition the store already has, `_store.triggerRole() === 'beside-the-field'`. It ignores disabled fields. Add a row to the "keep the clear button in the tab order" test.
+
+### 3. LOW · 90% · verified · new · does not block
+**Commit 1: only a static `tabindex` on the clear button is respected; a bound one is overwritten.**
+`brn-date-picker-parts.ts:147` and `:160`
+
+- `HostAttributeToken` does not see `[attr.tabindex]="0"` or `[tabindex]="0"`. Angular runs the host binding after the template binding, so `-1` wins at first render.
+- Beside a trigger without a field it is the other way round: the first `null` of the host binding removes an app's `[attr.tabindex]="-1"`.
+
+**Fix:** make `tabindex` an input of the directive and list it in the host directive inputs of `HlmDatePickerClear`. Otherwise, say in the migration note that it must be static.
+
+### 4. LOW · 100% · verified · new · does not block
+**Commit 2: the parity file contradicts itself.**
+`libs/brain/date-picker/parity/date-picker-traces.md:1086`
+
+The introduction of the `labelDayButton` section still says "it has no "Today" or "selected" wording". The two entries below it now say covered.
+
+**Fix:** rewrite that sentence.
+
+### 5. LOW · 80% · verified · new · does not block
+**Commit 2: the right-to-left story now mixes two languages in the name of a day.**
+`apps/ui-stories/stories/calendar-next.stories.ts:139`, and its generated page `right-to-left.page.ts`
+
+With `locale="ar-EG"` and no labels, the names of today and of the selected day become "Today, <Arabic date>" and "<Arabic date>, selected". Before this commit every day name was fully Arabic. Any app that sets only `locale` gets the same. The commit message says so, but there is no migration row or README line about it. The month buttons of the story were already English.
+
+**Fix:** set `[labels]` in the story, and mention the two words where the locale setting is documented.
+
+### 6. LOW · 100% · verified · new · does not block
+**Commit 2: message layout.** The last paragraph has a double space in "whole name.  The tests", where a paragraph break seems to have been lost.
+
+## Is each commit right in every case?
+
+**Commit 1**
+- **First render and later lock:** right for `disabled` and `data-disabled`. The hook runs after all host bindings of the same pass. A later lock or unlock goes through the part's own binding.
+- **Server rendering:** view hooks also run on the server, so the markup is right there too. This is from reading; no date picker server spec exists.
+- **A field that appears or goes:** right. `hasField` is a signal and the binding follows it. No test covers this.
+- **Own static tabindex:** right, also together with `hlmInputGroupButton`. That combination has no test.
+
+**Commit 2**
+- **Single, multiple, today and selected together:** right.
+- **Range:** wrong for the middle days (finding 1).
+- **Disabled and outside days:** get the words, as upstream. **Hidden days:** have no button.
+- **Other calendars and languages:** the words go around the date text of that calendar.
+- **Config against input:** the input wins, then the config, then English. An empty string leaves the word out.
+- **`labelDayButton`:** still replaces the whole name.
+
+## The changed lookups
+
+- **Two matches:** I found no lookup that can now match two different days. The pattern starts with the weekday and has the year, and the comma after the day number keeps "June 1" from matching "June 11". The same day can appear twice with several months shown, but it could before as well.
+- **Days expected to be absent:** not weakened. The `queryByRole` in `hlm-calendar-modifiers…spec.ts:80` and the two `toHaveCount(0)` in `calendar-next.spec.ts:171-172` now match more names, so they are stricter.
+- **What the looser lookups hide:** whether a day is called selected. That is why finding 1 went unnoticed.
+
+## Anything else that names a day
+
+- **Date picker:** its helm calendar gets the new names. Its e2e lookups are not exact, so they still match.
+- **1.x calendar and docs examples:** not affected.
+- **Docs snapshot:** does not contain the calendar's label settings, so there is nothing to update.
+- **Unchanged specs with exact names:** those I read either look at a day that is neither today nor selected, or use a pattern.
+
+## Parity entries rdp-194 and rdp-195
+
+Honest for what upstream tests there: the function with `selected: true` and with `today: true`. The different date format is recorded, and `done` rises by two for two new entries. The section introduction is stale (finding 4). They do not show that a range matches upstream.
+
+## Can each new test fail?
+
+- **Day labels, all five:** yes.
+- **Buttons, locked from the start and later:** yes. In the two rows with the clear button alone, only the trigger depends on the new hook, and in the `readOnly` one of those nothing does.
+- **Look, tab order, `hlmBtn` trigger, both "keep in the tab order" rows:** yes.
+- **Missing:** a range, a disabled field, a bound tabindex, a field that appears or goes.
+
+## Are the messages true?
+
+- **Commit 1:** yes, except that the reason given for the tab stop ("no text to delete") also holds for a disabled field (finding 2). Base UI's `ComboboxClear` does set `tabIndex: -1`.
+- **Commit 2:** not for the middle of a range (finding 1). The rest is true.
+
+## Explicit-state checklist
+
+1. Stored state outside the model: none found. `hasAttribute` in `brn-date-picker-attributes.ts:16` only avoids overwriting an attribute.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no state kind or event was added.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; neither commit touches `tools/ratchet`, an allowlist or a lint rule.
+
+## Not checked
+
+- I ran no tests, builds, lint, type check, ratchet, format check or commitlint.
+- Nothing was viewed in a browser or heard in a screen reader.
+- Server rendering and hydration were read, not run.
+- Upstream was read from the current main branches, not from a pinned version.
+- I did not read every unchanged calendar spec in full; I searched them for lookups by name.
+- I did not check the look of the clear button in each style.

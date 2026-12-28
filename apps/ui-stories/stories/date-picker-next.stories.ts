@@ -70,7 +70,7 @@ export const Input: Story<BrnDatePicker<Date>> = {
       <hlm-date-picker-input-group>
         <input hlmDatePickerInput id='date-input' aria-label='Date' placeholder='dd/MM/yyyy' />
         <hlm-input-group-addon align='inline-end'>
-          <button hlmInputGroupButton size='icon-xs' hlmDatePickerClear aria-label='Clear date'><ng-icon name='lucideX' /></button>
+          <button hlmDatePickerClear aria-label='Clear date'><ng-icon name='lucideX' /></button>
           <button hlmInputGroupButton size='icon-xs' hlmDatePickerTrigger aria-label='Open calendar'><ng-icon name='lucideCalendar' /></button>
         </hlm-input-group-addon>
       </hlm-date-picker-input-group>
@@ -140,7 +140,7 @@ export const MultipleInput: Story<BrnDatePicker<Date>> = {
       <hlm-date-picker-input-group>
         <input hlmDatePickerInput id='dates-input' aria-label='Dates' placeholder='dd/MM/yyyy, dd/MM/yyyy' />
         <hlm-input-group-addon align='inline-end'>
-          <button hlmInputGroupButton size='icon-xs' hlmDatePickerClear aria-label='Clear dates'><ng-icon name='lucideX' /></button>
+          <button hlmDatePickerClear aria-label='Clear dates'><ng-icon name='lucideX' /></button>
           <button hlmInputGroupButton size='icon-xs' hlmDatePickerTrigger aria-label='Open calendar'><ng-icon name='lucideCalendar' /></button>
         </hlm-input-group-addon>
       </hlm-date-picker-input-group>
@@ -187,7 +187,7 @@ export const RangeInput: Story<BrnDatePicker<Date>> = {
       <hlm-date-picker-input-group>
         <input hlmDatePickerInput id='stay-input' aria-label='Stay' placeholder='dd/MM/yyyy - dd/MM/yyyy' />
         <hlm-input-group-addon align='inline-end'>
-          <button hlmInputGroupButton size='icon-xs' hlmDatePickerClear aria-label='Clear dates'><ng-icon name='lucideX' /></button>
+          <button hlmDatePickerClear aria-label='Clear dates'><ng-icon name='lucideX' /></button>
           <button hlmInputGroupButton size='icon-xs' hlmDatePickerTrigger aria-label='Open calendar'><ng-icon name='lucideCalendar' /></button>
         </hlm-input-group-addon>
       </hlm-date-picker-input-group>
