@@ -1,4 +1,4 @@
-import type { BrnViewCreation } from '@spartan-ng/brain/core';
+import type { BrnRemovableView } from '@spartan-ng/brain/core';
 import type { BrnTabsDraft } from './brn-tabs-lookup';
 import {
 	BRN_TABS_CLOSED_SLOT,
@@ -246,7 +246,7 @@ export function brnTabsPresencePlaced<P extends BrnTabsParts>(
 	presence: P['presence'],
 	value: P['value'],
 	policy: BrnTabsSlotPolicy,
-	before: BrnViewCreation,
+	before: BrnRemovableView,
 	shared: BrnTabsShared<P>,
 ): Placed<P, BrnTabsSlotPresenceEntry<P>> {
 	const open = value === shared.value;

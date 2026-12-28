@@ -134,6 +134,10 @@ export function brnRunTabsCommand(command: BrnTabsEffect, target: BrnTabsRunTarg
 			target.send({ type: 'mount-due', presence: command.presence });
 			return;
 		}
+		case 'queue-unmount': {
+			target.send({ type: 'unmount-due', presence: command.presence });
+			return;
+		}
 		case 'mount-presence': {
 			command.presence.mount();
 			return;

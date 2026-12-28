@@ -148,5 +148,11 @@
 		"importFrom": "@spartan-ng/brain/core",
 		"home": "/libs/brain/core/pure/src/view-creation\\.ts$",
 		"members": ["absent", "queued", "created"]
+	},
+	{
+		"name": "BrnRemovableView",
+		"importFrom": "@spartan-ng/brain/core",
+		"home": "/libs/brain/core/pure/src/view-creation\\.ts$",
+		"members": ["absent", "queued", "created", "removing"]
 	}
 ]

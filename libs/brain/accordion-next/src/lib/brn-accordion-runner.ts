@@ -35,6 +35,7 @@ function runPanelCommand(item: BrnAccordionItemRef, command: BrnAccordionInnerCo
 		case 'announce-change':
 		case 'emit-change':
 		case 'queue-mount':
+		case 'queue-unmount':
 		case 'mount-panel':
 		case 'unmount-panel':
 		case 'measure-panel':

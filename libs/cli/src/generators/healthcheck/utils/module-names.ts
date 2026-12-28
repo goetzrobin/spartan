@@ -41,16 +41,17 @@ export function exportedNames(text: string): ReadonlySet<string> | null {
 }
 
 /** What a module imports or exports again by name, with the specifier it takes it from. */
-export function namesTakenFrom(text: string): { from: string; name: string }[] {
+export function namesTakenFrom(text: string): { from: string; name: string; start: number }[] {
 	return parse(text).statements.flatMap((statement) => {
 		if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) return [];
 		const { moduleSpecifier } = statement;
 		const named = ts.isImportDeclaration(statement) ? statement.importClause?.namedBindings : statement.exportClause;
 		if (moduleSpecifier === undefined || !ts.isStringLiteral(moduleSpecifier) || named === undefined) return [];
 		if (!ts.isNamedImports(named) && !ts.isNamedExports(named)) return [];
-		return [...named.elements].map(({ propertyName, name }) => ({
+		return [...named.elements].map((element) => ({
 			from: moduleSpecifier.text,
-			name: (propertyName ?? name).text,
+			name: (element.propertyName ?? element.name).text,
+			start: element.getStart(),
 		}));
 	});
 }
