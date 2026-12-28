@@ -38,7 +38,7 @@ This branch touches no file in `combobox-next`. That library belongs to the comb
   - `48aec373` hidden input, model: the events `hidden-input-autofilled` and `hidden-input-focused`, the command `forward-focus` (target type `BrnComboboxFocusTarget`, reused from combobox), table columns, and a `closed/in-popup` row. The autocomplete suite passed 2488 tests.
   - `7559e3b2` (`chore: wip`) hidden input, directives: `brn-autocomplete-inputs` is created by the root in `ngOnInit`, and the visible input keeps `name` only while it owns the value. The autocomplete suite passed 2488 tests. Its tests, traces and mutations are NOT done yet (see "Unfinished").
 
-Parity (autocomplete): Base UI 111/112, 1.x 21/21, own traces 17/17. Open: `ac-12`, which needs an engine change (see "Unfinished").
+Parity (autocomplete): Base UI 112/112, 1.x 21/21, own traces 17/17. Nothing open.
 
 ## Done
 
@@ -61,7 +61,7 @@ Parity (autocomplete): Base UI 111/112, 1.x 21/21, own traces 17/17. Open: `ac-1
 
 ## Unfinished, with the next concrete step
 
-1. **`ac-12`** (`close()` and `unmount()` in one batch, controlled `open`, opted-out close). The engine ignores `program-unmount` in `open`, also while a close request waits for the consumer. A design note went to the lead for popover-next: record the release on the pending close request, so the close finishes at once when `open` = false arrives. `cbx-285` and `sel-179` are the same test. The port is the `ac-12` scenario of `AutocompleteRoot.test.tsx:226-249` on the host of `brn-autocomplete-unmount.spec.ts`.
+1. **Done: `ac-12`** (`close()` and `unmount()` in one batch, controlled `open`, opted-out close). The engine records the release on the waiting close since `f506d8cdc` (`brnRequestReleased` in `brn-popover-close-answer.ts`). The port is in `brn-autocomplete-unmount.spec.ts` and fails when `program-unmount` leaves the open state unchanged. Autocomplete is at 150 of 150. `cbx-285` and `sel-179` are the same test and are still noted as missing in their inventories.
 2. **Done: `suspended`.** The root passes `inline` to the popover as `suspended`. The root's own close, the trigger's gate and the model's close request are gone, and `overlay-true-events` is at 0 for autocomplete-next. Entering inline closes with the reason `disabled`, before it was `none`. The engine hears `inline` before the model does, so an open that the engine takes on leaving arrives while the model is still inline: the inline state keeps it in `popup`, and leaving goes to `open`.
 3. **The press cause:** see "Queue".
 
@@ -313,3 +313,11 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   `hlmInputGroupButton` or `hlmBtn` to it: `BrnButton` of 1.x takes away its `tabindex="-1"`, so Tab stops at it, and its
   `disabled` on the first render. `hlm-autocomplete-clear.spec.ts` fails with either.
 - Known limit: `aria-invalid="true"` of the app on a trigger with button classes beside the input adds a second red border.
+
+## The list keys of 1.x
+
+- `skipDisabledItems`: the arrow keys skip disabled options. `jumpKeys`: Home, End, PageUp and PageDown move the highlight in
+  an open list, the page keys by ten options, also in a read-only autocomplete; in a closed one Home and End move the caret.
+  Off by default, as in Base UI. Both are inputs of the root and keys of `provideBrnAutocompleteConfig`; the input wins.
+- Names and rules are the ones of combobox. `brnListPageIndex` in core/pure is shared.
+- The first ArrowDown opens the popup and highlights nothing without `autoHighlight`, as Base UI (`ac-36`).
