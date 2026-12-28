@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeFrameSheets } from './lib/framesheet.mjs';
 import { comparePng } from './lib/png.mjs';
+import { violationsText } from './lib/violations.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DEFAULT_DIR = path.join(ROOT, 'dist/.playwright/ui-e2e');
@@ -124,7 +125,7 @@ export function buildMarkdown(run, baseline) {
 			count('failed'),
 			count('skipped'),
 			a11y.reduce((sum, item) => sum + item.checks, 0),
-			a11y.reduce((sum, item) => sum + item.violations, 0),
+			violationsText(tests),
 		];
 		if (baseline) {
 			const changes = tests

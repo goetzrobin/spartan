@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { compareA11y, lowerA11y, pageViolations } from '../ratchet/lib/a11y.mjs';
 import { writeFrameSheets } from './lib/framesheet.mjs';
 import { comparePng, diffPng } from './lib/png.mjs';
+import { violationsText } from './lib/violations.mjs';
 import { readRun } from './proof.mjs';
 
 const MIN_CHANGED_PIXELS = 25;
@@ -281,7 +282,7 @@ export function buildComment({ tests, compared, baseName, imageBase, unselected,
 				sum((item) => (item.test.status === 'passed' ? 1 : 0)),
 				sum((item) => (item.test.status === 'failed' ? 1 : 0)),
 				sum((item) => item.test.a11y.length),
-				sum((item) => item.test.a11y.reduce((total, check) => total + check.violations.length, 0)),
+				violationsText(items.map((item) => item.test)),
 				sum((item) => (item.state === 'changed' ? 1 : 0)),
 			].join(' | ')} |`,
 		);
@@ -320,7 +321,7 @@ export function writePages(directory, compared) {
 	for (const [component, items] of sorted) {
 		const count = (pick) => items.filter(pick).length;
 		index.push(
-			`| [${label(component)}](${fileName(component)}) | ${count((item) => item.test.status === 'passed')} | ${count((item) => item.test.status === 'failed')} | ${items.reduce((total, item) => total + violationsOf(item).length, 0)} | ${count((item) => item.state === 'changed')} |`,
+			`| [${label(component)}](${fileName(component)}) | ${count((item) => item.test.status === 'passed')} | ${count((item) => item.test.status === 'failed')} | ${violationsText(items.map((item) => item.test))} | ${count((item) => item.state === 'changed')} |`,
 		);
 		const page = [`# ${label(component)}`, '', '[All checks](README.md)', ''];
 		for (const item of items) {
