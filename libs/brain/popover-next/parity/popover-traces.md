@@ -509,11 +509,11 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
    New upstream since 315eba7. (prop: render). Out of the total by the owner's decision.
 1. `title-7` **labels the popup with the id of the render element** (browser; not applicable; packages/react/src/popover/title/PopoverTitle.test.tsx:84, sets the `render` prop of the part. Ours is a directive on the element the template names, so there is no `render` prop)
    New upstream since 315eba7. (prop: render). Out of the total by the owner's decision.
-1. `title-8` **does not let an older title that unmounts clear the newer title** (browser; gap)
-   Red: a part in an `@if` registers after a static one below it, and the last registered one labels the popup.
+1. `title-8` **does not let an older title that unmounts clear the newer title** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title. The last part in page order labels the popup.
    New upstream since 315eba7. (with two titles)
-1. `title-9` **does not let an older title without an id clear the newer title** (browser; gap)
-   Red: a part in an `@if` registers after a static one below it, and the last registered one labels the popup.
+1. `title-9` **does not let an older title without an id clear the newer title** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title. The last part in page order labels the popup.
    New upstream since 315eba7. (with two titles)
 
 ### PopoverDescription.test.tsx
@@ -528,11 +528,11 @@ After a hover moves the popup from one trigger to another, `data-instant="trigge
    New upstream since 315eba7. (prop: render). Out of the total by the owner's decision.
 1. `description-4` **does not reference a missing id when the render element removes it** (browser; not applicable; packages/react/src/popover/description/PopoverDescription.test.tsx:102, sets the `render` prop of the part. Ours is a directive on the element the template names, so there is no `render` prop)
    New upstream since 315eba7. (prop: render). Out of the total by the owner's decision.
-1. `description-5` **does not let an older description that unmounts clear the newer description** (browser; gap)
-   Red: a part in an `@if` registers after a static one below it, and the last registered one labels the popup.
+1. `description-5` **does not let an older description that unmounts clear the newer description** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title. The last part in page order labels the popup.
    New upstream since 315eba7. (with two descriptions)
-1. `description-6` **does not let an older description without an id clear the newer description** (browser; gap)
-   Red: a part in an `@if` registers after a static one below it, and the last registered one labels the popup.
+1. `description-6` **does not let an older description without an id clear the newer description** (browser; covered)
+   brn-popover-part-ids.spec.ts: the same title. The last part in page order labels the popup.
    New upstream since 315eba7. (with two descriptions)
 
 ## PopoverViewport.test.tsx
@@ -726,11 +726,13 @@ Called from PopoverRoot.test.tsx since v1.10.0 (#6488 moved these tests out of `
    New for the popover in v1.10.0.
 6. `dismiss-conformance-12` **closes on a press on $name when rendered in a shadow root** (browser; covered)
    New for the popover in v1.10.0.
-7. `dismiss-conformance-13` **registers its document touch listeners as passive** (browser; gap)
+7. `dismiss-conformance-13` **registers its document touch listeners as passive** (browser; covered)
+   brn-popover-dismiss-conformance.spec.ts: the same title.
    New for the popover in v1.10.0.
 8. `dismiss-conformance-14` **does not cancel the default action of an outside touchmove** (browser; covered)
    New for the popover in v1.10.0.
-9. `dismiss-conformance-15` **stays open on a click on an element added to the page while open** (browser; gap)
+9. `dismiss-conformance-15` **stays open on a click on an element added to the page while open** (browser; covered)
+   brn-popover-dismiss-conformance.spec.ts: the same title.
    New for the popover in v1.10.0.
 10. `dismiss-conformance-16` **$name on a press inside the $pressed of two instances opened in $order** (browser; covered)
     New for the popover in v1.10.0.

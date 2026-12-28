@@ -32,6 +32,23 @@ export type BrnReturnMove = Omit<BrnFocusMove, 'when'> & {
 
 export type BrnTargetFocus = (BrnFocusMove & { target: BrnPopupFocus | BrnBesideFocus }) | BrnReturnMove;
 
+export function brnFocusEntersPopup(target: BrnFocusTarget): boolean {
+	switch (target) {
+		case 'popup':
+		case 'popup-initial':
+		case 'popup-first':
+		case 'popup-last': {
+			return true;
+		}
+		case 'trigger':
+		case 'before-open':
+		case 'after-trigger':
+		case 'before-trigger': {
+			return false;
+		}
+	}
+}
+
 export function brnTargetFocus(target: BrnFocusTarget, move: BrnFocusMove, ring: BrnFocusRing): BrnTargetFocus {
 	switch (target) {
 		case 'trigger':
