@@ -1,0 +1,126 @@
+explicit-state: pass
+
+Reviewed: `git diff origin/main...claude/helper36-unmount-steps`, head `2da8d4a8576b2b0deb58f7fc62505190770c0822`, merge base `482e2bdd0`. Line numbers are those of the head.
+
+The code change is right, and all seven checklist items are "none found". **One thing must be corrected before merge:** the handoff note says tabs-next cannot have this fault. It can (finding 1).
+
+**How this was checked**
+- I read the code.
+- I ran the pure model files and table fixtures in a small Node script outside the repository.
+- I ran no vitest, Playwright, nx, tsc, lint or ratchet.
+
+## Must be fixed before merge
+
+**1. `.agents/handoff/claude-helper36-unmount-steps.md:20-21`: the tabs claim is false. Severity: should fix (documentation).**
+- **The claim:** a tabs presence is taken away only "by the end of its own wait or by its own input, so one step never holds two removals".
+- **The third way:** the first automatic selection rests all presences in one step.
+  - The path is `brn-tabs-selection.ts:65-66`, then `brnTabsSlotsRested` (`brn-tabs-slots-rest.ts:42-52`), then `brnTabsPresencePlaced` (`brn-tabs-slots.ts:245-255`).
+- **Setup:** tabs with values 0 and 1, tab 0 disabled, no `value` or `defaultValue`. Presences for value 0 are created at once, because the implicit value is 0.
+- **Two presences for value 0.** The model gives this list for `parts-settled`: `queue-mount:p1, mark-active, reveal-tab, unmount-presence:p0, unmount-presence:q0, announce-change`.
+  - If p0 throws, q0 stays in the page while the model says `absent`. This is the same fault as in the accordion.
+- **One presence for value 0, the more likely case.** The list is `queue-mount:p1, mark-active, reveal-tab, unmount-presence:p0, announce-change`.
+  - If its content throws while it is destroyed, `announce-change` is skipped. The app never hears of the automatic selection.
+- **On main too:** this change does not touch tabs, so the code fix can be a follow-up.
+- **Fix now:** correct the sentence and record both cases as open.
+- **Explicit form for the follow-up:** `queue-unmount` / `unmount-due` in tabs as well. `removing` is then needed by two models, so it belongs in `libs/brain/core/pure`.
+
+## Notes, not blocking
+
+**2. After content throws, the model still holds the dead panel. On main too.**
+- **Cause, by reading Angular 21.2.26:** `cleanUpView` runs `executeOnDestroys` before `processCleanups`. A throwing `ngOnDestroy` therefore skips the `DestroyRef` callbacks of the same view, or of the view around it. `BrnAccordionPanel` and `BrnCollapsiblePanel` send `panel-detached` from such a callback, so it never comes.
+- **State afterwards:** the presence is `absent`, which is true, because Angular takes the DOM away before it destroys the view. `panel` stays `attached` to the removed element.
+- **On the next open (run on the model):** the new panel goes into `others`, and `report-second-panel` logs a misleading "a second panel was ignored" in dev mode.
+- **By reading, from then on:**
+  - measurements use the detached element, so there is no enter or exit animation;
+  - `content-changed` from the new panel is ignored;
+  - the `id` and `hiddenUntilFound` of the new panel do not count.
+- **Not visible in the new spec:** `brn-accordion-failing-unmount.spec.ts:76` counts one element for `first` and does not look at the console.
+- **Hidden state:** whether the removal ended normally. **Explicit form:** the runner reports a failed removal as an event, and the model then drops the panel that belonged to that presence.
+- The handoff note should list this as open.
+
+**3. `brn-accordion-entries.ts:255-258`: no test covers the changed `queues` filter.**
+- I removed the `queue-unmount` half and compared all 812 accordion table outcomes. None changed.
+- All four cells with `queue-unmount` hold a single command. In the new component spec the list holds only `queue-unmount` commands, so order does not matter there.
+- The rule is right. Suggested test beside `brn-accordion-transition-table.spec.ts:1522`: one step that lists a removal of one item behind a command of another, and expects the removal first.
+- The name `brnAccordionCreationsQueued` no longer fits, because it now orders removals too.
+
+**4. No test has two contents that throw.**
+- By reading `brnProgram`, the app gets every error: one as it is, several as one `AggregateError`. On main it got only the first.
+- Within one panel, Angular stops at the first throwing hook, so a second throwing component there is neither destroyed nor reported.
+- Suggested: a case in the new spec where the first and second content both throw. Expect both errors and no panel of the third item.
+
+**5. An `update` that throws on `unmount-due` would leave `removing` behind.**
+- No second `queue-unmount` would follow while the panel stays unwanted. The view is still there, so `removing` stays true, and the next open turns it into `created` without a duplicate.
+- I found no reachable way for that update to throw.
+
+**6. A replaced presence can drop a pending removal.**
+- If `presence-attached` for `s` is stepped between `queue-unmount` and `unmount-due` for `r`, the removal of `r` is ignored (confirmed on the model).
+- This needs two live presences in one item, which is not supported. Main also forgets a created `r` when `s` attaches. When `r` is destroyed, Angular removes its view.
+
+**7. `unmount()` has no `DestroyRef` check, unlike `mount()`** (`brn-accordion-presence.ts:65`, `brn-collapsible-presence.ts:53`).
+- The removal now runs after the other commands of its list, so a handler could in principle destroy the host first.
+- I found no list that holds both a removal and an app callback. By reading, `clear()` on a destroyed container does no harm.
+
+**8. Smaller points**
+- `.agents/handoff/claude-helper36-sweep.md:85-87` still lists this fault as open and "not in a browser". It is out of date with this change.
+- Commit `0daeec0ef` fails the collapsible coverage test on its own. `2dbe3bdbb` repairs it. This matters only for a bisect.
+- `closed+proposal+removing`, `closed/deciding+removing` and `closed/reverting+removing` appear as outcomes but not as rows. `queued` is handled the same way. For the three underlying phases I ran `unmount-due` on `removing`; without a panel that is found in page, each gives `absent` and one `unmount-panel`.
+
+## Answers to the questions asked
+
+**State and event pairs**
+- Every pair is decided, with no `default:` branch. `unmount-due` has a column in both tables, plus one for another presence in the collapsible.
+- All 1,496 collapsible and 812 accordion cells match the model at this head.
+
+| Situation | Result |
+|---|---|
+| Removal lost | No, apart from notes 5 and 6. The queue commands come first and `send` only appends, so nothing before them can throw. |
+| Removal run twice | No. The first `unmount-due` sets `absent`; a second one does nothing. |
+| Panel wanted again | It goes from `removing` to `created`. The old event is ignored and nothing is created. |
+| Presence detached | The slot is `none`, the event is ignored, and Angular removes the view. |
+| Reopened by a handler | The handler's event waits behind the removal, so the panel is removed and then created again. |
+| Destroyed accordion, collapsible or item | The event is ignored and Angular removes the view. |
+
+**Order of the commands**
+- In the collapsible, the queue command is in front of the step's other commands. In the accordion, mounts and removals come first in item order, then lazy content, then the rest.
+- The removal itself now runs after the other commands of its list, still inside the same outer `send`.
+- A mount and a removal in one step would now run in item order; on main the removal ran first. I found no event that produces both.
+
+**Tests**
+
+| Test | Fails without the fix? |
+|---|---|
+| New spec, `throws: true`, both tests | Yes, by reading: the second and third panel stay, and the counts become 1, 2, 2. |
+| New spec, `throws: false` | No. These are controls. |
+| "wanted again before it is removed" (`brn-collapsible-transition-table.spec.ts:2265`) | Yes. The state does not exist on main. |
+| "mounted and unmounted once" (`:2202`) | Yes. It is stricter now: it also checks `unmount-panel` after `unmount-due`, and nothing on a second one. |
+| Coverage test (`:1996`) | Yes. It reads four view states from both declared types. |
+
+No assertion was weakened. The 22 changed cells (19 collapsible, 3 accordion) differ only in `absent` to `removing`, `unmount-panel` to `queue-unmount`, and the row suffix.
+
+**Other libraries**
+- Only accordion-next runs the collapsible model or reads its commands. All its switches have the new cases: runner, `lifted`, `brnAccordionPanelEventOf` and `queues`.
+- Helm's `collapsible-next` uses the directives and names no command, event or view state.
+
+**Other handoff claims**
+- The description of the mechanism, the cell counts and the changed assertions are correct.
+- "Seen in a browser" fits the setup, because the brain specs run in Chromium. I did not see a run.
+
+## Checklist
+
+1. Stored state outside the model: none found in the change. Note 2 is older.
+2. Re-derived modes: none found. `removing` is an explicit view state.
+3. Untrue events: none found. `unmount-due` is sent only by the library's runner, to its own program, and both `OutsideEvent` types stay `never`.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. Nothing under `tools/` changed, and there is no new `eslint-disable`.
+
+## Could not verify
+
+- **Component behaviour in a browser.** To settle it, run `brn-accordion-failing-unmount.spec.ts`, `brn-accordion-failing-panel.spec.ts`, `brn-collapsible-failing-panel.spec.ts` and both transition-table specs.
+- **That the new spec is red on main.** Run it against the merge base.
+- **Note 2 in a browser.** In the `throws: true` case, spy on `console.error` while the first item is opened again.
+- **Finding 1 in a browser.** Use tabs with values 0 and 1, tab 0 disabled, no default, and content of 0 that throws in `ngOnDestroy`. Expect `valueChange` with 1; by the model it does not come.
+- **The checks the note reports as passed, and those it lists as not run:** the whole gate, the helm suites and the e2e specs.
+- **The ratchet report.** I did not run `pnpm ratchet`.

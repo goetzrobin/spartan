@@ -61,9 +61,11 @@ function proposing(expanded: boolean, origin: 'press' | 'match'): BrnCollapsible
 
 const UNMOUNTED = { presence: { kind: 'attached', presence: PRESENCE, keepMounted: false, view: 'absent' } } as const;
 const QUEUED = { presence: { kind: 'attached', presence: PRESENCE, keepMounted: false, view: 'queued' } } as const;
+const REMOVING = { presence: { kind: 'attached', presence: PRESENCE, keepMounted: false, view: 'removing' } } as const;
 
 export const starts = {
 	closed: { ...shared, ...UNMOUNTED, kind: 'closed', motion: 'unknown', reveal: { kind: 'none' } },
+	'closed+removing': { ...shared, ...REMOVING, kind: 'closed', motion: 'unknown', reveal: { kind: 'none' } },
 	'closed+proposal': {
 		...proposing(true, 'press'),
 		...UNMOUNTED,
@@ -190,6 +192,8 @@ export const columns = {
 	'presence-detached/other': { event: { type: 'presence-detached', presence: 's' } },
 	'mount-due': { event: { type: 'mount-due', presence: PRESENCE } },
 	'mount-due/other': { event: { type: 'mount-due', presence: 's' } },
+	'unmount-due': { event: { type: 'unmount-due', presence: PRESENCE } },
+	'unmount-due/other': { event: { type: 'unmount-due', presence: 's' } },
 	'panel-measured': { event: { type: 'panel-measured', panel: PANEL, change: CHANGE, measurement: measurement({}) } },
 	'panel-measured/animation': {
 		event: { type: 'panel-measured', panel: PANEL, change: CHANGE, measurement: measurement({ motion: 'animation' }) },
@@ -269,8 +273,9 @@ export function rowOf(state: TestState): string {
 	if (state.kind === 'destroyed') return 'destroyed';
 	const found = state.panel.kind === 'attached' && state.panel.hiddenUntilFound ? '~found' : '';
 	const proposal = state.proposal.kind === 'pending' ? '+proposal' : '';
-	const queued = state.presence.kind === 'attached' && state.presence.view === 'queued' ? '+queued' : '';
-	return `${state.kind}${detail(state)}${found}${proposal}${queued}`;
+	const view = state.presence.kind === 'attached' ? state.presence.view : 'created';
+	const waiting = view === 'queued' || view === 'removing' ? `+${view}` : '';
+	return `${state.kind}${detail(state)}${found}${proposal}${waiting}`;
 }
 
 function changes(before: TestState, after: TestState): Record<string, unknown> {

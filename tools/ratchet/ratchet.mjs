@@ -31,6 +31,8 @@ const ALLOW = path.join(ROOT, 'tools/ratchet/shadcn-allow.json');
 const REQUIREMENTS = path.join(ROOT, 'tools/ratchet/published-requirements.json');
 const REGISTRY_CSS = path.join(ROOT, `libs/registry/src/styles/style-${STYLE}.css`);
 const NGC = path.join(ROOT, 'node_modules/.bin/ngc');
+const SELF = fileURLToPath(import.meta.url);
+const CHILD_OUTPUT_BYTES = 64 * 1024 * 1024;
 const LIBRARIES = ['brain', 'helm'];
 const RULES = [
 	'@typescript-eslint/no-unsafe-member-access',
@@ -74,6 +76,23 @@ async function lintCounts() {
 		return null;
 	}
 	return countLint(results, RULES, LIBRARIES, libraryOf);
+}
+
+// On macOS the explicitState count was about 80 times slower after the lint count in one process
+// (5.7s alone, 450s after it). The cause is not proven. In its own process the lint count leaves
+// nothing behind.
+function countInOwnProcess(name) {
+	const result = spawnSync(process.execPath, [SELF, '--json', '--only', name], {
+		cwd: ROOT,
+		encoding: 'utf8',
+		maxBuffer: CHILD_OUTPUT_BYTES,
+	});
+	if (result.error || result.status !== 0) {
+		const reason = result.error?.message ?? `exit ${result.status ?? result.signal}`;
+		failures.push(MESSAGES.ownProcess(name, reason, (result.stderr ?? '').trim().split('\n')));
+		return null;
+	}
+	return JSON.parse(result.stdout)[name];
 }
 
 let explicitStateResult;
@@ -122,7 +141,7 @@ function typeCounts() {
 			{
 				cwd: ROOT,
 				encoding: 'utf8',
-				maxBuffer: 64 * 1024 * 1024,
+				maxBuffer: CHILD_OUTPUT_BYTES,
 				env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=4096' },
 			},
 		);
@@ -168,7 +187,7 @@ function dependencyCounts() {
 }
 
 const SECTIONS = [
-	{ name: 'lint', count: lintCounts },
+	{ name: 'lint', count: lintCounts, ownProcess: true },
 	{
 		name: 'explicitState',
 		count: explicitStateCounts,
@@ -214,7 +233,8 @@ async function main() {
 	const current = {};
 	for (const section of sections) {
 		const sectionStarted = performance.now();
-		const counts = await section.count();
+		const counts =
+			section.ownProcess === true && sections.length > 1 ? countInOwnProcess(section.name) : await section.count();
 		if (counts !== null) current[section.name] = counts;
 		const sectionSeconds = ((performance.now() - sectionStarted) / 1000).toFixed(1);
 		if (!quiet) console.log(`ratchet: counted ${section.name} in ${sectionSeconds}s`);

@@ -1,4 +1,4 @@
-import type { BrnViewCreation } from '@spartan-ng/brain/core';
+import type { BrnRemovableView } from '@spartan-ng/brain/core';
 import {
 	brnCollapsibleExtentOf,
 	brnCollapsibleHeldStyles,
@@ -27,7 +27,7 @@ export function brnCollapsibleKept<P, R, S>(state: Live<P, R, S>): Step<P, R, S>
 type Attached<R> = Extract<BrnCollapsiblePresenceSlot<R>, { readonly kind: 'attached' }>;
 
 interface MovedMount<P, R, S> {
-	readonly view: BrnViewCreation;
+	readonly view: BrnRemovableView;
 	readonly commands: readonly Command<P, R, S>[];
 }
 
@@ -35,6 +35,9 @@ function wantedMount<P, R, S>({ view, presence }: Attached<R>): MovedMount<P, R,
 	switch (view) {
 		case 'absent': {
 			return { view: 'queued', commands: [{ type: 'queue-mount', presence }] };
+		}
+		case 'removing': {
+			return { view: 'created', commands: [] };
 		}
 		case 'queued':
 		case 'created': {
@@ -50,7 +53,10 @@ function unwantedMount<P, R, S>({ view, presence }: Attached<R>): MovedMount<P, 
 			return { view: 'absent', commands: [] };
 		}
 		case 'created': {
-			return { view: 'absent', commands: [{ type: 'unmount-panel', presence }] };
+			return { view: 'removing', commands: [{ type: 'queue-unmount', presence }] };
+		}
+		case 'removing': {
+			return { view, commands: [] };
 		}
 	}
 }
@@ -60,13 +66,32 @@ export function brnCollapsibleMountDue<P, R, S>(state: Live<P, R, S>, presence: 
 	if (slot.kind !== 'attached' || slot.presence !== presence) return brnCollapsibleKept(state);
 	switch (slot.view) {
 		case 'absent':
-		case 'created': {
+		case 'created':
+		case 'removing': {
 			return brnCollapsibleKept(state);
 		}
 		case 'queued': {
 			return {
 				state: { ...state, presence: { ...slot, view: 'created' } },
 				commands: [{ type: 'mount-panel', presence }],
+			};
+		}
+	}
+}
+
+export function brnCollapsibleUnmountDue<P, R, S>(state: Live<P, R, S>, presence: R): Step<P, R, S> {
+	const slot = state.presence;
+	if (slot.kind !== 'attached' || slot.presence !== presence) return brnCollapsibleKept(state);
+	switch (slot.view) {
+		case 'absent':
+		case 'queued':
+		case 'created': {
+			return brnCollapsibleKept(state);
+		}
+		case 'removing': {
+			return {
+				state: { ...state, presence: { ...slot, view: 'absent' } },
+				commands: [{ type: 'unmount-panel', presence }],
 			};
 		}
 	}
