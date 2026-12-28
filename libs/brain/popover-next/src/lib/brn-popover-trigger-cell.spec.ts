@@ -11,6 +11,7 @@ function cell() {
 		payload: () => 'payload',
 		closeDelay: () => 0,
 		press: () => 'toggles',
+		ownerRenamed: () => undefined,
 	});
 	return { handle, element, trigger };
 }
@@ -28,7 +29,7 @@ describe('BrnPopoverTriggerCell', () => {
 	it('moves its entry to the new id on rename', () => {
 		const { handle, element, trigger } = cell();
 		trigger.register(handle, toBrnTriggerId('a'));
-		trigger.rename(toBrnTriggerId('b'));
+		trigger.rename(toBrnTriggerId('b'), 'trigger');
 		expect(trigger.id()).toBe('b');
 		expect([...handle.triggers().keys()]).toEqual(['b']);
 		expect(handle.triggers().get(toBrnTriggerId('b'))?.element).toBe(element);
@@ -38,7 +39,7 @@ describe('BrnPopoverTriggerCell', () => {
 		const { handle, trigger } = cell();
 		trigger.register(handle, toBrnTriggerId('a'));
 		trigger.unregister();
-		trigger.rename(toBrnTriggerId('b'));
+		trigger.rename(toBrnTriggerId('b'), 'trigger');
 		expect([trigger.owner(), trigger.id()]).toEqual([null, null]);
 		expect(handle.triggers().size).toBe(0);
 	});

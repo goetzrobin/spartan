@@ -1,0 +1,110 @@
+explicit-state: fail
+
+Reviewed: `c05e8367` on `claude/helper32-select`. By reading only; nothing was run. HEAD is a later merge of main; the popover-next, combobox-next and select-next code is the same there.
+
+The list itself is sound, and finding 1 of review 16 is fixed for opening and for reporting the rename. It fails on two events that are no longer right (findings 1 and 3) and on one path that still does not see every trigger (finding 2).
+
+## Findings
+
+**1. When a reused list scrolls down, the open row now gets a `payload-changed` that carries the next row's payload.**
+- **Severity:** should fix. The skill counts an untrue event as a blocker; I rate it lower because the visible effect is small. **New for this direction.** Confirmed by reading the full path.
+- **Where:** `libs/brain/popover-next/src/lib/brn-popover-handle.ts:143`, with `brn-popover-trigger.ts:145-147`. The popover, menu and hover card triggers all report the payload before they rename. I did not see that part of the tooltip trigger's order go differently: it does the same.
+- **Scenario:** buttons A(a), B(b), C(c) with `track $index`, a payload per row and a viewport. The popup is open on row b, and the list scrolls down by one.
+1. A becomes `b`.
+2. B's `ngOnChanges` runs. B is still registered as `b`, but its payload is already that of row c. It calls `payloadChanged()`.
+3. Old: the map gave `b` to A, so nothing was sent. New: B is later in the list and still holds `b`, so `payload-changed` for `b` is sent, with row c's payload.
+4. B becomes `c`. Nothing corrects the event.
+- **Effect:** `ctx.payload` stays right, because it is computed. The viewport remeasures the popup for nothing (`model/brn-popover-size-steps.ts:77`). If it was still waiting for a late payload, it renders its content again too early (`model/brn-popover-viewport-steps.ts:182-184`).
+- **Older half:** scrolling up already did this before the commit. There the first button still holds its old id when it reports.
+- **Fix:** report payload changes at the end of the pass, together with the renames. Add a test with a viewport in both directions.
+
+**2. The first of two triggers with one id can open the popup, but it cannot close it.**
+- **Severity:** should fix. **Older**, but it is the rest of finding 1 of review 16. Confirmed by reading.
+- **Where:** `brn-popover-registry.ts:145-147`. `triggerElements()` still reads the map by id, so it leaves the first trigger out. `brn-popover.ts:169` uses it for "what counts as inside".
+- **Scenario:** the new `TwoTriggersHost`. Click `one`: the popup opens. Click `one` again:
+1. The document's click listener runs in the capture phase. `one` is not among the inside elements, so it sends `outside-press` and the popup closes.
+2. The click then reaches `one`, which sends `trigger-press`. The popup is closing or closed, so it opens again.
+- The app sees a close followed by an open. Moving focus to `one` while the popup is open also counts as leaving it.
+- **Also:** with the input in the popup and no own anchor, a popup opened from the first trigger sits at the second one, and focus returns to the second one.
+- **Fix:** let the handle give all registered elements for the inside check. Extend the new test with a second click.
+
+**3. A trigger that takes an id another one holds, and is then removed before the report, is reported as renamed.**
+- **Severity:** note, rare. **New.** Confirmed in the handle; I found no template in the repo that does it.
+- **Where:** `brn-popover-handle.ts:196-203` and `:174-194`.
+- **Scenario:** A(a) is open and B(b) stands after it. A changes its own id to `b` and is destroyed before the microtask, for example by two synchronous change detection passes.
+- **Old:** the removal was counted, so there were two changes. The popup let go of its trigger (`trigger-recycled`, `kept: false`).
+- **New:** B still holds `b`, so `_unregister` returns before `_removals++`. That leaves one change, and `trigger-renamed` from `a` to `b` is sent. The popup jumps to B, although A is gone.
+- **Better than before:** the old code also dropped B from the handle here. That is fixed.
+- **Fix:** drop the trigger from `_renames` when it unregisters and record that it was removed, instead of working it out from a count.
+
+**4. Only one of the two new combobox cases proves the fix.**
+- **Severity:** note. **New.** Confirmed by reading.
+- **Where:** `brn-combobox-moved-input.spec.ts:43-56`. Case `two` passes on the old code too, because the old map held the second trigger. Case `one` fails there (its id stays `fruit`).
+- No test covers two triggers while the popup is open, removing either of two triggers with one id, or finding 1.
+
+**5. Two handoff lines are not fully right.**
+- **Severity:** should fix (text). **New.** Confirmed.
+- **Where:** `.agents/handoff/helper32-select.md`.
+- Line 85 says the name `brnSelectFilterProvider` is "decided by the owner". `.agents/handoff/README.md:303-305` still lists it as open question 9. I found no record of the decision.
+- The "Not reported" list misses one case: a trigger that renames itself while the popup is open without an owner. `_reportRenames()` uses `_active()`, which is null then. Review 16, finding 3, named this too.
+
+## Your questions
+
+**Reused lists**
+- **Scrolling up:** no id is held twice. Same events as before.
+- **Scrolling down:** ids are held twice for a moment. The `trigger-mounted` events, the final map and the report at the end are the same. Only `payload-changed` differs (finding 1).
+- **Removals in the same pass:** same events in the orders I walked through, except finding 3.
+
+**Replacements, swaps and shared ids**
+- **Replacement registers first:** nothing is sent for the old trigger. Same as before.
+- **Replacement registers after:** `trigger-removed`, then `trigger-mounted`. Same.
+- **Swaps, by the trigger or by the owner:** same result. During an owner's rename, the `trigger-mounted` events now come in order of registration.
+- **Briefly taking a held id:** the other trigger is no longer lost.
+- **Two with one id, the last removed:** old: `trigger-removed`, and the first could not be reached. New: no event, and the first takes over the id and the popup. This fits the recorded "takes the popup" rule.
+- **Two with one id, the first removed:** no event, before and now.
+
+**Who holds an id after an earlier trigger is renamed to a later one's id**
+- It matters in one real case, finding 1. Otherwise it only lasts for the pass, or the ids are permanently double, which select refuses.
+- Select's `_checkId` still works: it finds the other holder and checks again after the render.
+
+**Readers of `handle.triggers()`**
+- **Order:** a renamed trigger now keeps its place. That is better for the unowned anchor, the tooltip's first trigger, the select label, popup and store, and the menu's anchor.
+- **By id or size only, unaffected:** viewport lookups, the menu handle and the hover card's `owner-gone` check. The drawer reads it only in a spec.
+- **Navigation menu:** it only registers and unregisters, and never renames through the handle. Unaffected.
+- **Combobox and autocomplete:** they look for a text field among the triggers. Unaffected unless the input shares an id with another trigger.
+- **Not every trigger:** `triggerElements()` (finding 2) and `triggerAt()`, which cannot find the first of two either.
+
+**Signals**
+- Nothing writes to `triggers`, and I found no write inside a computed.
+- **Equality:** each change builds a new map, so readers are notified as before. Removing a trigger that does not hold its id now also notifies; harmless.
+- **Reads:** the new `_registered()` read is in `ownerRenamed()`, called from `ngOnChanges` or a command. I see no wrong tracking.
+- **Memory:** a destroyed trigger leaves the list. `_loose.removed` keeps only an id and a payload, as before.
+
+**Finding 1 of review 16, popup open**
+- The input moves into the popup: both triggers become `fruit`, and one true `trigger-renamed` is sent. Fixed.
+- Closing from the first trigger, its anchor and its focus return are not (finding 2).
+
+**Would the three tests fail without the fix?**
+- `one`: yes.
+- `two`: no.
+- The popover test: yes by reading. The old map moved the renamed trigger to the end, so the popup would jump to the second button.
+
+**Handoff lines:** true, except finding 5. The two removed "Open" lines are really fixed.
+
+## Checklist
+
+1. **Stored state outside the model:** none new of a new kind. `_registered` replaces the older map signal; `_renames`, `_beforeRenames` and `_removals` are older.
+2. **Re-derived modes:** `brn-popover-handle.ts:182-192` works out "rename or reuse" from a count. Older, but the new early return changes the count (finding 3).
+3. **Untrue events:** findings 1 and 3.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. No new state kind or event type.
+6. **Coordination outside a model:** the handle decides who holds an id and whether a removal is reported. Older design; findings 1 to 3 come from it.
+7. **Ratchet:** none found. No file under `tools/`, no baseline, no allowlist, no `eslint-disable`.
+
+## Not checked
+
+- No test, type check, lint, ratchet or build was run, and nothing was tried in a browser. That includes findings 1 to 3.
+- Finding 2 was read for bare triggers, not for triggers inside a `brnComboboxInputGroup` or in helm.
+- Findings 2, 4 and 5 of review 16, beyond their text in the handoff.
+- Server rendering, docs and migration texts.
+- For the filter name, I searched only `.agents` and the git history.

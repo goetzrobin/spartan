@@ -61,6 +61,7 @@ export class BrnMenubarTrigger implements OnInit, OnDestroy {
 		payload: () => undefined,
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'toggles',
+		ownerRenamed: () => undefined,
 	});
 	private readonly _registered = this._cell.id;
 

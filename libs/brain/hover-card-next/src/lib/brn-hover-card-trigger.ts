@@ -69,6 +69,8 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 		payload: () => this.payload(),
 		closeDelay: () => this.settings.closeDelay(),
 		press: (): BrnTriggerPress => 'toggles',
+		ownerRenamed: () => undefined,
+		registeredAs: () => this._registered(),
 	};
 
 	public readonly triggerId = computed(() => this._registered() ?? this.id() ?? this._generatedId);
@@ -101,7 +103,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 				this._registration.set({
 					...registration,
 					id: to,
-					handleRegistration: registration.handleRegistration.rename(to),
+					handleRegistration: registration.handleRegistration.rename(to, 'trigger'),
 				});
 				return;
 			}
@@ -135,6 +137,7 @@ export class BrnHoverCardTrigger<Payload = unknown> implements OnChanges, OnInit
 			});
 		}
 		brnUnregister(this._registration());
+		this._registration.set({ kind: 'unregistered' });
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {

@@ -115,6 +115,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		payload: () => undefined,
 		closeDelay: () => this.closeDelay(),
 		press: (): BrnTriggerPress => 'toggles',
+		ownerRenamed: () => undefined,
 	});
 
 	public readonly triggerId = computed(() => this._cell.id() ?? this._requestedId());
@@ -132,7 +133,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	ngOnChanges(changes: SimpleChanges<BrnSubmenuTrigger>): void {
 		if (changes.id === undefined || changes.id.firstChange) return;
-		this._cell.rename(this._requestedId());
+		this._cell.rename(this._requestedId(), 'trigger');
 	}
 
 	ngOnInit(): void {

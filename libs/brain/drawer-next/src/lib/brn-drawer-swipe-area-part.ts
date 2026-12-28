@@ -84,6 +84,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 		payload: () => undefined,
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'ignored',
+		ownerRenamed: () => undefined,
 	});
 
 	protected readonly _triggerId = computed(() => this._cell.id() ?? this._requestedId());
@@ -99,7 +100,7 @@ export class BrnDrawerSwipeArea implements OnChanges, OnInit, OnDestroy {
 
 	ngOnChanges(changes: SimpleChanges<BrnDrawerSwipeArea>): void {
 		if (changes.id !== undefined && !changes.id.firstChange) {
-			this._cell.rename(this._requestedId());
+			this._cell.rename(this._requestedId(), 'trigger');
 		}
 		if (changes.disabled !== undefined && !changes.disabled.firstChange && this.disabled()) {
 			this._drawer.sendSwipeArea({ type: 'area-disabled', area: this._generatedId });

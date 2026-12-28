@@ -111,6 +111,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		payload: () => this.payload(),
 		closeDelay: () => this.closeDelay(),
 		press: (): BrnTriggerPress => 'toggles',
+		ownerRenamed: () => undefined,
 	});
 	private readonly _registered = this._cell.id;
 	private readonly _popover = this._cell.popover;
@@ -146,7 +147,7 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		}
 		if (changes.payload !== undefined && !changes.payload.firstChange) this._cell.payloadChanged();
 		if (changes.id === undefined || changes.id.firstChange) return;
-		this._cell.rename(this._requestedId());
+		this._cell.rename(this._requestedId(), 'trigger');
 	}
 
 	ngOnInit(): void {

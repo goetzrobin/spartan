@@ -1,0 +1,106 @@
+explicit-state: pass
+
+No blocker and no should-fix. Four notes; one is a narrow case where code that exists today ends slightly differently from main (class A). The skill gives `pass` only when every item is "none found". I read it, as you asked, as: nothing this branch adds or worsens needs fixing before merge. I read code and ran nothing.
+
+Files are in `libs/brain/popover-next/src/lib/`: `handle.ts` = `brn-popover-handle.ts`, `registered.ts` = `brn-popover-registered-triggers.ts`, `batch.spec` = `brn-popover-owner-rename-batch.spec.ts`.
+
+## Findings
+
+**1. Note. Class A. New with 13f3e025. Confirmed by reading; checklist 6.**
+`registered.ts:29-33` and `:35-44`. A popup that is open without a trigger can jump to a trigger that nobody renamed.
+1. The triggers registered in the order F (id `f`), S (`s`), X (`x`). `open(null)` puts the popup at F, the first in the list.
+2. In one pass F and X swap ids, and X renames first. That needs X to stand above F in the template but to have registered later, for example behind an `@if`.
+3. X takes `f`, so F loses its hold. F then takes `x` and goes to the end.
+
+| Version | List afterwards | Popup sits at |
+|---|---|---|
+| main | X, S, F | X, which now has F's old id |
+| before 13f3e025 | F, S, X | F |
+| now | S, X, F | S, which was not involved |
+
+- `BrnTooltip.activeTrigger` also uses the first trigger, so a tooltip opened without a trigger would show S's text.
+- **Cause:** on main a trigger that takes a held id gets the holder's place. Here X keeps its own place, and only F moves.
+- It needs three triggers, an id clash inside one pass, that rename order and a popup without a trigger. On main the popup also leaves F.
+- **Fix:** copying main's placement is not clearly better. It repairs this swap, but in the rotation 0→c, 1→a, 2→b it makes the popup leave button 0 for button 1, where today it stays. I would record it as a known limit.
+
+**2. Note. Class C. New order of events. Confirmed by reading.**
+`handle.ts:156-161`. With `triggerRenamed="close"` the popup closes even if the app already asked for a different trigger.
+- The popup is open from A, and `[triggerId]="u"` waits. In one owner call A goes from `s` to `t`, and C gets `u`.
+- **Now:** `trigger-renamed s -> t` closes the popup, and `trigger-mounted u` then does nothing.
+- **Before 13f3e025, and on main with own renames:** the popup moves to C first and stays open.
+- This matches the comment at `handle.ts:125-126`. The new test covers only the case where the popover waits for its own trigger's new id.
+- Select and combobox do not expose `triggerId` or `triggerRenamed`, so they cannot reach it.
+
+**3. Note. Class C. New. Comment.**
+`handle.ts:128-131`.
+- The sentence about one id for two was put in the middle. "The popover needs it for an id that no trigger holds now" now reads as if "it" were that id. It means `newId`.
+- "Else the last trigger" holds only among triggers that had a hold. Of triggers that had all lost their id, the first gets it (`registered.ts:85-87`).
+- Not mentioned: if one of the two ids belongs to a removed row the popup still remembers, the popup is placed at the trigger that ends up with the shared id.
+
+**4. Note. Class C. New. Test.**
+`batch.spec`, "a popup without a trigger stays, when %s gives it an id of its own". It checks only the order of `triggers()`. It never checks that the popup is open or where it sits, so the title promises more than the test shows.
+
+## Question 1: review 25
+
+| Finding | State |
+|---|---|
+| 1 (order of events) | Fixed on the whole path. The remembered id becomes `t` without a close, because no trigger owns the popup. `trigger-mounted s` then moves it to E, and it stays there. The related case ends at `t`, or closes with `triggerRenamed="close"`; a test pins that. |
+| 2 (popup without a trigger jumps) | Fixed for all three variants: H removed, H still there, and E renaming itself. The new place causes finding 1 above. |
+| 3 (trigger refused the remembered id) | Rightly left; it is on your known list. The comment at `registered.ts:71` still says "a row whose trigger is gone", though that trigger may only have renamed itself. |
+| 4 (comment on two equal answers) | Answered; see finding 3 above. |
+| 5 (tests) | The false title is fixed, and findings 1 and 2 have tests. Still open and harmless: button 1 in "one id for two", the "every holder keeps its hold" guard, and the lookup when `trigger-mounted` arrives. |
+
+## Question 2: the new order of events
+
+| Popover | Result |
+|---|---|
+| Open, nothing waiting | The rename changes the owner; `trigger-mounted` does nothing |
+| Open, waiting for its own new id | The rename makes that id the owner, then the wait is cleared. No second move |
+| Open, waiting for another id | The rename comes first, then the move. Right with `follow`; finding 2 with `close` |
+| Closing | The owner is renamed; `trigger-mounted` does nothing |
+| Closed, suspended | Only `trigger-mounted` is sent, and it does nothing |
+| `close`, and the app cancels the close | The popover keeps the new id, and a waiting id is still served |
+| `close`, controlled `open` | The new id is kept while the app decides |
+
+- **A handler that reacts to the close:** the list is already up to date, so it can look up and open the new ids.
+- **A handler that adds or removes triggers:** the loop reads the list after the handler ran, so a removed trigger is not announced. An added one is announced twice, which is harmless.
+
+## Question 3: the new place
+
+| Case | Compared with main |
+|---|---|
+| List scrolls down, scrolls up, or loses its first row | Same final order in the lists of three and four I traced |
+| Two buttons swap ids, the earlier-registered one renames first | Same order as main |
+| The same swap, the later-registered one renames first, a third trigger between | Finding 1 |
+| A trigger with a free new id | Keeps its place; main moves it to the end. Older on this branch, and better for a popup without a trigger |
+| The owner renames all, each with its own id | Order stays; only a trigger that gets its hold back goes last |
+| `triggerElements()` | Same holders. Select reads the first element, so only the order matters: finding 1 |
+| Order in which a later owner rename runs | No effect with unique ids, because holds are decided for all at once. It matters only for triggers that keep sharing an id (C) |
+
+I found nothing in class B.
+
+## Question 4: would the tests fail?
+Judged by reading, each fails without what it names:
+- **Order of the list:** "found again when the owner gives it an id of its own", "found again when the other one is gone", "hears of an id that is held again", and both variants of "a popup without a trigger stays".
+- **Order of the events:** "does not take the place of the open row", "a popover that waits for the id", and "closes with triggerRenamed close, also when the popover already waits".
+
+"A trigger that lost its id does not get it back while…" only got a new title, which is now right.
+
+## The known list
+I found no wrong description. Finding 1 could be added.
+
+## Checklist
+1. Stored state outside the model: none found that 13f3e025 adds. `ownerRenamed()` writes the handle's existing `_beforeRenames` and `_renames`.
+2. Re-derived modes: none found.
+3. Untrue events: none found. The one from review 25 is fixed.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new popover event, no new `default:`.
+6. Coordination outside a model: finding 1. The list order decides where a popup without a trigger sits, as on main; the rule is a pure function.
+7. Ratchet: none found. Nothing under `tools/` differs from main, and there is no new `eslint-disable`.
+
+## Not checked
+- Tests, lint, type check, build and ratchet were not run.
+- For parts of the branch 13f3e025 did not touch, I relied partly on review 25. I did not reread the transition table, the trigger cell's specs, or the first half of `brn-popover-owner-rename.spec.ts` beyond its test names.
+- Several popovers on one handle.
+- Finding 1 in a real browser; I traced only the list and the code that picks the first trigger.
+- How select and combobox will call `ownerRenamed()`; that code does not exist yet.

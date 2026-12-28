@@ -1,0 +1,120 @@
+explicit-state: fail
+
+The verdict rests on findings 1 and 2. Both are narrow, need triggers that shared or swapped ids, and matter only once a caller uses `ownerRenamed()`; one variant of finding 2 is reachable today. The holder rule itself does what its comment says, and every new holder is now announced. I read the code and ran nothing. (The skill calls the second verdict `changes needed`; I used `fail` as asked.)
+
+Files are in `libs/brain/popover-next/src/lib/`: `handle.ts` = `brn-popover-handle.ts`, `registered.ts` = `brn-popover-registered-triggers.ts`, `batch.spec` = `brn-popover-owner-rename-batch.spec.ts`, `moves.ts` = `model/brn-popover-moves.ts`.
+
+## Findings
+
+**1. Should fix. New API, future caller only. Confirmed by reading the full path.**
+`handle.ts:155-160`, with `moves.ts:209-223` and `model/brn-popover-rename.ts:85-94`. Checklist 3. `trigger-renamed` can hit a trigger that was not renamed.
+
+1. E has its own id `s`; H took `s`. The popup is open from H.
+2. H is removed. The popover stays open and remembers `s`.
+3. The app sets `[triggerId]="s"`. Nobody holds `s`, so it becomes `pendingTrigger`.
+4. The owner renames `s` to `t`, and E keeps `s`. The remembered id is `t`, so E holds `s` again.
+5. `trigger-mounted s` moves the popup to E, as the app asked. Its owner is now `s`.
+6. `trigger-renamed s -> t` follows, because `known` was read before step 5. It renames E's id in the popover to `t`.
+
+- **Result:** `triggerId()` is `t`, nobody holds `t`, and the popup has no anchor. With `triggerRenamed="close"` it closes.
+- **How new:** the case where E keeps its id comes from ea710650. The same happens if another trigger is given the id `s` in that call, which is older on this branch.
+- **On main:** a trigger that takes `s` gets the popup and keeps it.
+- **Related, same as main:** if `[triggerId]` changes to `t` in the same pass, before the owner's call, `trigger-mounted t` moves the popup first. The later rename then does not find `s` as its owner. So `triggerRenamed="close"` does not close, although the comment at `handle.ts:125-126` says it does.
+- **Fix:** send `trigger-renamed` before the `trigger-mounted` events. Traced for both cases: the first ends at E, the second at `t`. In the second case `triggerRenamed="close"` would then close, unlike on main, so decide that on purpose. Add a test with a waiting `triggerId`.
+
+**2. Should fix. New. Mostly a future caller; one variant is reachable today. Confirmed by reading.**
+`registered.ts:68-79` and `:31-37`, with `brn-popover-registry.ts` (`triggerElement(null)` returns the first holder). A popup that is open without a trigger can jump to a trigger that had lost its id. This is the effect of review 22, finding 2, by another route.
+
+1. The list is E, H, C. H took E's id `s` by a rename, then H was removed. Only C is found.
+2. `open()` without a trigger puts the popup at C, the first holder.
+3. The owner renames `s` to `t`. The popover remembers nothing (`known` is null), so E holds `t`.
+4. E stands before C in the list, so E is now the first holder. The popup moves from C to E.
+
+- **On main:** select's `trigger.renamed()` adds E at the end of the map, so the popup stays at C. This gets worse once select calls `ownerRenamed()`.
+- **Also with H still there:** if the owner gives E an id of its own, the popup moves from H to E.
+- **Today:** the same happens without an owner. E and H share an id because H renamed itself to it, the popup is open without a trigger, and E then changes its own id. The branch keeps E's place; main puts it last.
+- **In fairness:** keeping the place fixes the opposite jump on main, when the first trigger with a unique id is renamed.
+- **Fix:** put a trigger that gets an id back behind the current holders, in both functions. Add a test with `open(null)`.
+
+**3. Note. New; what is left of review 24, finding 2. Future caller only. Confirmed by reading.**
+`registered.ts:75-77`, `handle.ts:146`. The exception for the remembered id lasts longer than the popover remembers it.
+- E was refused `t` because the popover remembered it. The popup then closes or moves elsewhere. E is still alone on `t` and not found until the owner's next rename or a rename of its own.
+- Until then `handle.open('t')` throws, and a popup opened by a press on E has no anchor.
+- On main, select's own rename gives E the id.
+- The exception also applies when the row's trigger is not gone but only renamed itself earlier in the pass (H goes from `s` to `h`, then the owner renames). The popup follows H to `h`, and E stays unfound. So "a row whose trigger is gone" (`registered.ts:61`) is not quite true.
+- Put this on the known list, or decide it in the select pull request.
+
+**4. Note. Comment. New.**
+`handle.ts:128-130`. It does not say what happens if `newId` gives two ids the same answer. This is the open part of review 24, finding 4.
+
+**5. Note. Tests. New.**
+- `batch.spec`, "a trigger that lost its id does not get it back by a rename of the owner": the title is now false in general. The test passes only because the popover remembers that id. Name the reason.
+- "One id for two old ones", from button 1: still passes without the rule for the open trigger. The unit test and button 0 cover the rule.
+- `registered.spec`, "every holder keeps its hold": a guard. A rule that gives each id to the first trigger passes it too.
+- No test for finding 1 or 2, and none checks that the new holder can be looked up when `trigger-mounted` arrives.
+
+## Question 1: review 24
+
+| Finding | State |
+|---|---|
+| 1 (new holder not announced) | Fixed, with a test. Finding 1 above is about the event order. |
+| 2 (alone on its id, not found) | Fixed when the popover does not remember the id. Rest: finding 3. |
+| 3 (comment on two holders) | Fixed. |
+| 4 (comment on `newId`) | The unreported own change is now described, correctly. Two equal answers: finding 4. |
+| 5 (error, removal in the loop) | A payload stored during the loop is no longer overwritten. The error case is left, on your known list. |
+| 6 (test gaps) | Open: button 1 and the lookup at `trigger-mounted`. Harmless. |
+
+## Question 2: the rule
+"E" lost its id to "H".
+
+| Case | Result |
+|---|---|
+| Holders with unique new ids, also in a swap | Each holds its id |
+| Several holders, one id | The open trigger, else the last in the list |
+| E's id is held by another | Not held. Right |
+| E's id is free, H there, renamed or not | Held. Right, except finding 2 |
+| E's id is free, H gone, not remembered | Held. Right, except finding 2 |
+| E's id is the remembered one | Not held. The popup does not move to E. Later effect: finding 3 |
+| Several without a hold on one free id | The first in the list |
+| Open trigger among them | Always keeps its id |
+| `newId` leaves the ids alone, H gone, popup closed or elsewhere | E holds its id again, and it is announced |
+| The same, id remembered | Not held. The popup stays put |
+
+- **An id at the wrong moment:** only finding 2. If the popover waits for `triggerId="s"` and E gets `s`, the move is right, because the app asked for it.
+- **Alone but not found:** only the remembered id, and what finding 3 says about it.
+
+## Question 3: the events
+`trigger-mounted` goes out once for each id whose holder changed, and for no other. The lookup is already up to date then. At most one `trigger-renamed` follows. The order is the problem in finding 1.
+
+| Popover | `trigger-mounted` for a trigger that was there all the time |
+|---|---|
+| Open, no waiting `triggerId` | No change |
+| Open, waiting for this id | Moves there, sends no open change, clears the wait |
+| Closing, closed, suspended | No change |
+
+## Question 4: would the tests fail?
+Judged by reading. The new and changed cases in both files fail without what they name, except those in finding 5. For older cases in `batch.spec` that this commit did not change, I rely on reviews 23 and 24, apart from the ones I traced again.
+
+## Question 5: worse than on main?
+- **Existing callers:** only the variant of finding 2 that is reachable today. All of them pass an empty `ownerRenamed` and rename as `'trigger'`.
+- **Select and combobox later:** findings 1, 2 and 3. All need a shared or swapped id.
+
+## The known list
+I found no wrong description in it. Finding 3 is missing from it.
+
+## Checklist
+1. Stored state outside the model: none found that is new. `ownerRenamed()` also writes the existing `_beforeRenames` and `_renames`.
+2. Re-derived modes: none found.
+3. Untrue events: finding 1.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new popover event; the switches I read have no `default:`.
+6. Coordination outside a model: finding 2, where the order of the list decides where a popup without a trigger sits. The rule itself is one pure function.
+7. Ratchet: none found. Nothing under `tools/` differs from main.
+
+## Not checked
+- Tests, lint, type check, build and ratchet were not run.
+- `brn-popover-owner-rename.spec.ts`: I read only the test names and two or three tests. I did not reread the transition table or the trigger cell's spec.
+- Controlled mode, and an app that refuses the close from `triggerRenamed="close"`.
+- Several popovers attached to one handle, beyond noting that only the last one is told.
+- What the viewport and inline parts do with the events in finding 1.
+- How select and combobox will call `ownerRenamed()`.

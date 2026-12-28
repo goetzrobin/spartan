@@ -1,0 +1,144 @@
+explicit-state: fail
+
+I read the diff, then in full: the handle, the trigger cell and its model, and the rename, moves, steps, transition, settle and owner models. I also read the runner, the select root and trigger, the combobox trigger and its rename path, and the hover card, tooltip and navigation menu registration code. The handle at HEAD is identical to 9aea2ab1. I ran nothing.
+
+The rename, removal and replacement findings of reviews 12 to 14 no longer apply to the select. The fail comes from the combobox, which still uses the old contract. Findings 2 and 3 are older gaps.
+
+## Findings
+
+**1. An open combobox loses its trigger when the input moves into the popup. The rename is marked `'owner'`, but nobody tells the popover.**
+- **Severity:** blocker by the skill's rule (item 3: the state names an id nobody has). It needs an unusual layout.
+- **Where:** `libs/brain/combobox-next/src/lib/brn-combobox-trigger.ts:88-90`, called from `brn-combobox.ts:157-159`; `libs/brain/popover-next/src/lib/brn-popover-handle.ts:128-131`.
+- **Cause:**
+- `renamed()` calls `_cell.rename(id, 'owner')`. For `'owner'`, the handle skips `_noteOwnRename` and expects `ownerRenamed()` to send the event.
+- The combobox never calls `ownerRenamed()`. The rename changes the handle's map and sends `trigger-mounted`, but never `trigger-renamed`.
+- **Scenario:** one combobox trigger without an id, input beside it, opened by pressing the trigger. The popover's owner is `X-trigger`.
+1. While it is open, an input appears inside the popup. This can happen beside the old input, or after the old one went in an earlier pass.
+2. The model issues `rename-triggers` (`model/brn-combobox-input-mode.ts:61-62`) and the trigger becomes `X`.
+3. The popover still says `X-trigger`.
+- **Result:**
+- Unless the app gives an anchor, `positioningAnchor()` is now null, the old id finds no element, and the popup gets `data-anchor-hidden`.
+- A press on the trigger counts as a press on another trigger, so it moves the popup instead of closing it.
+- Focus return looks for the dead id.
+- **Compared with main:** new. At e21e6425 this was one change, reported as `trigger-renamed` in the microtask. The earlier form of this unit also reported it.
+- **The planned helper33 change may not cover it.** The handoff speaks of a call in the root when its id changes. This path is the input placement, not the root id.
+- **Fix:** let `renameTriggers` call `popover.owner().ownerRenamed()`, and let the trigger's `ownerRenamed` do the rename. Better still, make it impossible to pass `'owner'` outside `ownerRenamed()`.
+- **Confirmed** by reading the full path. No test covers it.
+
+**2. While the popover is open without an active trigger, an owner rename is still lost.**
+- **Severity:** should fix, or add it to the handoff. The handoff lists only closing, closed and suspended.
+- **Where:** `brn-popover-handle.ts:116-124`. It uses only `_active()`, but an open state can also remember `removed` and `fallback` ids. `brnRenameTrigger` would rename both if it were told.
+- **Scenario:** a select is open and its trigger is removed, then replaced by another without an id. The popover keeps `removed: first`, and the popup sits at the replacement, which is also `first`. Later the root id becomes `second`.
+- **Result:** `ownerRenamed()` returns early and `first` finds no element. The popup becomes `data-anchor-hidden` while the select stays open. A press on the trigger moves the popup to it instead of closing it.
+- **Compared with main:** same. **Confirmed** by reading. No test.
+
+**3. A rename can move a popup that is open without a trigger to another trigger.**
+- **Severity:** should fix, not caused by this unit.
+- **Where:** `brn-popover-handle.ts:141-150`, `brn-popover-registry.ts:121-126`.
+- **Cause:** `_rename` deletes the entry and adds it at the end of the map. Without an owner or anchor id, `triggerElement(null)` takes the first entry.
+- **Scenario:** a select has trigger A without an id, then E with its own id. It is opened with `[open]="true"`, so the owner has no trigger and the popup sits at A. The root id changes, E is now first, and the popup jumps to E.
+- **Fix:** keep the position in the map when renaming.
+- **Compared with main:** same. **Confirmed** by reading. The root-id test opens by click, so it does not see this.
+
+**4. The early `_reportRenames()` can report half a pass, but not for the select.**
+- **Severity:** note.
+- **Where:** `brn-popover-handle.ts:117`.
+- **For triggers below the owner:** the owner's `ngOnChanges` runs before theirs. What is waiting comes from an earlier pass, so the early report is right. The "just before" test needs it.
+- **When it goes wrong:** a shared handle whose reused triggers stand on both sides of the owner in one template. If only the open trigger was renamed before the owner, the count is 1. The popup then follows the element instead of its row.
+- **Compared with main:** new, but no owner in the repo can do it. **Confirmed** for the handle; the template case is reasoned from Angular's order, not tried.
+
+**5. Output during change detection.**
+- **Severity:** note.
+- **Where:** `brn-popover-handle.ts:117` and `:123`.
+- With `triggerRenamed="close"`, `openChange(false)` now fires inside the owner's `ngOnChanges`; on main it came in a microtask. An app that binds `[(open)]` to a plain field can get "expression changed after it was checked" in dev mode.
+- `triggerRemoved="close"` already emits during destroy, so this is not a new kind of behaviour. The select does not expose `triggerRenamed`, and with `follow` a rename makes no request.
+- **Re-entrancy:** the loop only sends `trigger-mounted`, which never asks the app. App code can run only before the loop or after the last send. I found no half-renamed state it could see.
+- The emission is **confirmed**. The Angular error is **suspected**, not run.
+
+**6. A trigger that lost its map entry no longer follows its owner.**
+- **Severity:** note. The cause is in the handoff ("passes through an id another trigger holds"); this effect is new.
+- **Where:** `brn-popover-handle.ts:120`.
+- The loop goes over the map. A trigger whose entry was overwritten keeps its old id for good. The old content query still reached it, unless it was wrapped.
+- **Confirmed** by reading; rare.
+
+**7. If the owner gives a trigger the id of the open trigger, that trigger takes the popup.**
+- **Severity:** note.
+- **Where:** `brn-popover-handle.ts:141-147` and `:189`.
+- **Scenario:** the select is open from E with its own id `x`. In one pass the root id becomes `x`, so A takes `x`, and E is removed.
+- E's `_unregister` returns early, because `x` now belongs to A. The popup moves to A and `triggerRemoved="close"` is skipped.
+- Strictly, a rename changed how a removal ends. It matches the rule that a replacement registering first under the same id takes the popup.
+- **Compared with main:** same. **Confirmed.** Write it down as intended.
+
+**8. Leftovers and types.**
+- **Severity:** note.
+- `BrnTriggerCellEntry` is exported from `popover-next/src/index.ts`, but nothing outside the library uses it.
+- `by` is still needed: it keeps owner renames out of the reused-list count. `namedBy` is needed only for a rename that arrives while a registration is still running.
+- `register` still stores `namedBy: 'trigger'`, although nothing was renamed (`model/brn-popover-trigger-cell.ts:151`).
+- The public `rename(id, 'owner')` lets a caller switch off the report without replacing it. That is how finding 1 happened.
+
+**9. Test gaps.**
+- **Severity:** note.
+- "lets go of a trigger that waited for its new id" checks only that the owner is null. It would also pass if the popup had closed.
+- No test for: findings 1 to 3, two popovers on one handle, or a waiting `triggerId` whose new id goes to a different trigger.
+
+## Findings of reviews 12 to 14
+
+- **12.1, 13.1, 13.2, 14.1, 14.2, 14.3, 14.4:** gone. The popover knows the new id before any removal or registration below the owner.
+- **12.2, 13.3:** fixed.
+- **13.4:** fixed for owner renames.
+- **13.7:** fixed. An owner rename plus a removal now sends `trigger-removed` and respects `triggerRemoved`.
+- **14.5:** still true for a trigger that renames itself and is then removed. Same as main.
+- **14.6:** still true for a trigger that is not active. Same as main.
+- **12.3:** the combobox and autocomplete root-id gap is still open and is in the handoff.
+
+## Orders checked
+
+A is the open trigger (`a`), N is new. "Detached" means open without an owner.
+
+| Order | End | Without the owner rename |
+|---|---|---|
+| Owner rename | follows A | stays |
+| Owner rename, A removed | detached, or closed by `triggerRemoved` | same |
+| Then N with the new id | detached, placed at N | same |
+| Then N with the old id | detached, hidden | no equivalent |
+| Owner rename, N with the new id, A removed | N has it | same |
+| Owner rename, N with the old id, A removed | detached, hidden | no equivalent |
+| Owner rename, another one removed | stays with A | same |
+| Swap, A or B removed | detached, or stays with A | same |
+| Own rename in an earlier pass, then owner rename | follows A | same |
+| Owner rename, then own rename of A | follows A | same |
+| Owner rename, own rename of A, any removal | detached through `trigger-recycled` | same |
+| Removal of A, then owner rename | detached; the remembered id goes stale (finding 2) | stays placed |
+| Waiting `triggerId`, new id goes to A, then A removed | detached, or closed by setting | same |
+| Waiting `triggerId`, new id goes to B | moves to B | same |
+| `triggerRenamed="close"`, rename and removal | closes | not a rename, so stays |
+| Owner rename while closed, closing or suspended | not reported, known gap | same as main |
+
+**Several popovers on one handle:** only the last attached one hears the rename. An earlier one that is still open keeps the old id. Same as main.
+
+## Other questions
+
+- **`registeredAs`:** right in the cell, hover card and tooltip, and null after destroy. In the navigation menu it is null between registering and `_item.trigger.set`, where nobody reads it, and null after destroy.
+- **`_checkId`:** I found no false alarm for swaps, replacements, leave animations or a trigger destroyed before the render. It still misses a duplicate after an id passed through another trigger, and on the server it reports nothing.
+- **Would the tests fail without what they name?** Yes for the owner rename tests, including the "just before" test (needs the early report) and the "not among the new ones" test (needs the `to === active` check).
+- The "without a rename" rows are only a baseline.
+- The unwrapped root-id cases in the select spec already passed on main.
+- Both `registeredAs` specs would fail on the old code.
+
+## Checklist
+
+1. **Stored state outside the model:** `_renames`, `_beforeRenames` and `_removals` in the handle are older; none added.
+2. **Re-derived modes:** `_reportRenames` still works out renamed, reused or gone from a count. Older, unchanged.
+3. **Untrue events:** no false event found for the select. Finding 1 is a missing event that leaves the state untrue. Finding 4 is possible only with a shared handle.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. The cell table has the new column and row, no `default:`, no optional state field.
+6. **Coordination outside a model:** the handle decides which trigger was renamed, as before. The combobox and the handle disagree about who reports it (finding 1).
+7. **Ratchet:** no baseline number changed and no new `eslint-disable`. `tools/ratchet/eslint.explicit-state.config.cjs`, `lib/explicit-state.mjs` and `shared-vocabulary.json` do differ in this range. I saw only the file list and did not check whether those changes came from main or whether an allowlist grew.
+
+## Not checked
+
+- No test, type check, lint, ratchet or build was run, and nothing was tried in a browser. That includes findings 1 to 3.
+- The contents of the `tools/` changes in this range.
+- The parts of the diff that came from main (combobox round 7, hover card, navigation menu timing tests), except where the unit touches them.
+- The changes merged after 9aea2ab1, except that the handle is unchanged.
+- The helm libraries, and the migration and docs texts.

@@ -1,0 +1,113 @@
+explicit-state: fail
+
+The verdict rests on finding 1 (class B). It concerns the new API only: nobody calls `ownerRenamed()` today, and I found nothing in class A. The skill calls this verdict `changes needed`. I read the code and ran nothing.
+
+Files are in `libs/brain/popover-next/src/lib/`:
+- `handle.ts` = `brn-popover-handle.ts`
+- `registered.ts` = `brn-popover-registered-triggers.ts`
+- `registered.spec` = its spec file
+- `limits.spec` = `brn-popover-owner-rename-limits.spec.ts`
+- `batch.spec` = `brn-popover-owner-rename-batch.spec.ts`
+
+## Findings
+
+**1. Should fix, before select or combobox call it. Class B. In the new API, older than 90d278b1, missed by reviews 22 to 26. Confirmed by reading the full path. Checklist 6.**
+`registered.ts:75-81`, `handle.ts:149-150`, with `registered.ts:29-36` and `handle.ts:231-239`. A trigger can end the pass alone on its id and still not be found.
+
+1. Select has trigger A without an id of its own (it uses the root's id `s`) and trigger B with `id="t"`. A registered first. The popup is closed.
+2. In one pass the root's id goes `s` to `t`, and B's id goes `t` to `u`. The root's `ngOnChanges` runs first.
+3. In `ownerRenamed()` A takes `t` while B still has `t`. Both are holders, so the last in the list wins: B. A loses its hold.
+4. B then renames itself to `u`. Nothing gives `t` back to A. The same happens if B is removed in that pass instead.
+5. At the end A is alone on `t`, but `triggers()` has no `t`. `handle.open('t')` throws. A press on A opens a popup without an anchor. This lasts until the owner's next rename, or until A changes its own id.
+
+- **On main:** `brn-select.ts:151` calls `trigger.renamed()`. A takes `t` from B, B's later rename or removal leaves A alone, and A is found.
+- **Needs:** B stands after A in the list, or the popup is open from B.
+- **Combobox, only suspected:** when the input moves into the popup, `rename-triggers` changes `c-trigger` to `c`. If the old outer input still holds `c`, stands later in the list, and is removed later in that pass, the trigger is lost the same way. I did not trace whether Angular's order allows it.
+- **Hidden state:** "the owner gave A this id, but another trigger still had it".
+- **Fix:** give the id to the trigger that was passed over once the winner leaves it, by its own rename or its removal. Do this only for triggers an owner rename passed over, so the order without an owner stays main's. Preferring the trigger whose id changed in the call fixes only the case where the popup is not open from B.
+- **Tests:** add one for B renamed and one for B removed. If you leave it, it belongs on the known list.
+
+**2. Note. Class C. New in 90d278b1. Tests. Confirmed by reading.**
+Two limit tests show less than their titles say:
+- **`limits.spec:80`, "a popup opened from the first sits at the second".**
+- It opens with `handle.open('x-a')`, never from the first button. It checks neither that the popup is open nor where it sits.
+- The `isEqualNode` line is always true here: both are empty buttons without attributes.
+- If a press on the first button later anchored there, the test would still pass.
+- **`limits.spec:202`, "a popup without a trigger jumps".** It checks only which trigger is first in the list. If the popup remembered its place, the test would still pass. `batch.spec:348` has the same gap (review 26, finding 4, still open).
+
+Not worse than on main.
+
+**3. Note. Class C. Older behaviour. Two limits have no test and are not on the list. Confirmed by reading.**
+`handle.ts:156-158` renames only the id the popup sits at. These ids also keep the old name:
+- **Controlled `[open]`:** the trigger of an open request the app has not answered yet (`openRequested` in `model/brn-popover-closed.ts:76-77`). If the owner renames before the app sets `open` to true, the popup opens at an id nobody has.
+- **Open popup:** a hover that waits on another trigger (`pendingOpen` of the pinned mode). `limits.spec:47` covers only the closed state.
+
+Not worse: main does not report a rename for these either.
+
+**4. Note. Class C. Comments.**
+- **`handle.ts:130-131`:** the sentence about two triggers with one id is true. It does not say that the other one stays unfound after the winner leaves (finding 1), or that "last" means last in the list.
+- **`registered.ts:63`:** "a row whose trigger is gone" is still not quite true. That trigger may only have renamed itself (review 26 said so too).
+
+**5. Note. Class C. New. Test strength.**
+`registered.spec:127` takes `from` for the reference out of the list under test. If the list lost a trigger that holds nothing, both sides would treat its next step as a new registration, and the difference would not show. The test at `registered.spec:38` covers part of this. Keeping the last id per trigger in the walk would make the reference independent.
+
+## Question 1: the reference and the class A note
+- **The reference is main's rule.** A rename deletes the old id only if this trigger holds it, then sets the new one. The same id does nothing. A removal counts only for the holder. A taken id keeps its place in the map.
+- **What the test proves:** lookup and order of the two list functions, for three triggers, three ids and five steps. By my count that is 112,914 sequences, so the check for more than 100,000 holds.
+- **What it does not prove:** it does not run the handle. `onList` repeats the handle's "same id" and removal rules by hand. I compared those with `handle.ts:189` and `:233`, and they match.
+- **The class A note is gone.** In its F, S, X case the list is now X, S, F, as on main.
+
+## Question 2: events without `ownerRenamed()`
+Same events, same order as on main for register, rename, payload change, removal and the report at the end of the pass. Two internal differences send nothing:
+- A removal updates the list before it stores the payload.
+- Removing a trigger that holds nothing now recomputes the lookup.
+
+I checked this by reading; no test compares the events with main.
+
+## Question 3: reviews 22 to 26
+Nothing is open again. The new order puts a trigger that lost its id behind the one that took it. The holders keep main's order, and the owner's rename keeps their places. The two changed tests in `batch.spec` only follow that new order. The deleted test (popup without a trigger, first trigger renamed) was this branch's own and described behaviour main does not have.
+
+## Question 4: known limits
+
+"Fails if solved" means the test would fail once the limit is solved.
+
+| Known limit | Test | Class | Worse than main | Shows its title, fails if solved |
+|---|---|---|---|---|
+| Closed: last trigger | `limits.spec:22` | C | No | Yes (checks the state, not the focus) |
+| Suspended: last trigger | `:29` | C | No | Yes |
+| Open by the api: focus fallback | `:38` | C | No | Yes |
+| Hover that waits to open | `:47` | C | No | Yes, closed state only |
+| Closing: trigger renames itself | `:56` | C | No | Yes |
+| Open, row left, its successor renames itself | `:64` | C | No | Yes |
+| Two with one id: popup sits at the second | `:80` | C | No | No, finding 2 |
+| First one refused the id of a row that left | `:90` | C | Yes, once a caller exists: on main select's rename gives it the id | Yes |
+| Error in a trigger's `ownerRenamed` | `:106` | C | No counterpart today; no shipped trigger throws | Yes |
+| Second call from the close handler | `:124` | C | No counterpart; select and combobox have no `triggerRenamed` | Yes |
+| Multi-line inline trigger forgets its line | `:134` | C | No | Yes |
+| `triggerRenamed="close"` closes although another trigger was asked for | `:158` | C | Yes, against triggers that rename themselves; select and combobox cannot reach it | Yes |
+| Row back under a new name replays its enter animation | `:168` | C | No, better: on main the popup stays hidden | Yes |
+| Popup without a trigger jumps | `:202` | C | No, same as main again | Only the list order, finding 2 |
+| Scrolling back up sends another row's payload | `brn-popover-rename.spec.ts:107` | C | No | Yes |
+| **Missing:** trigger alone on its id, not found | none | B | **Yes** | Finding 1 |
+| **Missing:** unanswered controlled open request | none | C | No | Finding 3 |
+| **Missing:** waiting hover while open | none | C | No | Finding 3 |
+
+## Question 6: the comment of `ownerRenamed()`
+True as far as it goes. What it leaves out is in finding 4.
+
+## Checklist
+1. Stored state outside the model: none found that is new in 90d278b1. `ownerRenamed()` writes the handle's existing `_beforeRenames` and `_renames`.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. The trigger cell's table covers the rename by the owner in every state.
+6. Coordination outside a model: finding 1. The place in the list decides who keeps an id, and nothing corrects it when the winner leaves.
+7. Ratchet: none found. Nothing under `tools/` differs from main, and I saw no new `eslint-disable` in the parts of the diff I read.
+
+## Not checked
+- Tests, lint, type check, build and ratchet were not run. What a test would do comes from reading.
+- Finding 1 in a real browser.
+- The combobox variant of finding 1 beyond the code that sends `rename-triggers`.
+- Several popovers on one handle. Only the last one hears events, as on main.
+- An app that refuses the close from `triggerRenamed="close"`.
+- The popover's main transition table. I did not reread it; the branch does not change it.

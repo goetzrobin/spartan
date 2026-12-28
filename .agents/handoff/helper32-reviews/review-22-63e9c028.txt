@@ -1,0 +1,118 @@
+explicit-state: fail
+
+The verdict rests on finding 1, which the newest commit introduces. Findings 1, 2 and 3 of review 21 are fixed for triggers with unique ids. Nothing outside the tests calls `ownerRenamed()`, so no user is affected today. I found nothing worse than on main for the existing callers. I read the code and ran nothing.
+
+(The skill calls the second verdict `changes needed`; I used `fail` as asked.)
+
+`handle.ts` below means `libs/brain/popover-next/src/lib/brn-popover-handle.ts`.
+
+## Findings
+
+**1. Should fix. New in 63e9c028. Confirmed by reading the full path.**
+`handle.ts:132-135`, with `:76` and `:203`. Checklist 1. The popup loses the payload of a removed trigger.
+- **Scenario:**
+1. A trigger with a payload is open and gets removed. The popover remembers `x-a`, and the handle stores `_loose.removed = { id: 'x-a', payload }`.
+2. In a later pass the owner renames x to y. No trigger holds `x-a`, so `newId` is used and the popover now remembers `y-a`.
+3. `_loose.removed.id` is still `x-a`. The check `removed?.id === active` fails, so `payload()` becomes `null`.
+- **Result:** the open or closing popup goes blank. A template that reads `ctx.payload.name` throws.
+- **Without the rename:** the payload stays. `brn-popover-closing-payload.spec.ts` ("keeps the payload when the content removes its own trigger") pins that.
+- **Before this commit:** the popover was not told in this case, so the payload stayed.
+- **Hidden state:** a second copy of the remembered id, which `ownerRenamed()` does not translate.
+- **Fix:** run `_loose.removed.id` through `newId` in the same call, and add a test with a payload.
+- **Not affected:** a rename before the removal in the same pass, and select and combobox, whose payload is always `undefined`.
+
+**2. Should fix. New API; what is left of finding 3 of review 21. Confirmed by reading.**
+`handle.ts:131-135` and `:188`, `brnWithRenamedTrigger` in `brn-popover-registered-triggers.ts`. Checklist 3 and 6. With a shared id, the popup can move to the wrong button. This is the select case: several triggers without an own id all use the root's id.
+- **Scenario A (one microtask):**
+1. E and H both have id `s`. H holds it and is open.
+2. H gets its own id `h`. Nobody holds `s` now, because E was evicted.
+3. The root renames `s` to `t`. E takes `t` and becomes its holder, and the popover goes to `t`.
+4. `_triggers().has('t')` is true, so `kept: true` is sent and the popup sits at E.
+- **Without the rename:** the popup follows H to `h`.
+- **When A can happen:** H's change must run before the root's call, so it takes two synchronous passes, or triggers that are not below the root. In one normal pass the root goes first and the end is right.
+- **Scenario B (separate passes):** H is removed, and the popup stays hidden. The root then renames, E takes `t`, and the popup appears at E.
+- **Relation to the known list:** its shared-id item (a popup opened from the first sits at the second) does not cover this. Here the popup was opened from the holder.
+- **Fix:** let a rename by the owner keep an evicted trigger evicted unless it moves to a different id than the old holder's. Otherwise state the limit in the comment.
+
+**3. Should fix. Test gap, new. Confirmed by reading.**
+`handle.ts:130` and `:134`. No test covers "the trigger's own new id wins over `newId`". In every test the two agree, so all of them would still pass with `const to = newId(known)`. The rule itself is right (see question 2) and needs a test, for example an open trigger whose own id equals the owner's old id.
+
+**4. Note. New in 63e9c028. Confirmed by reading.**
+`handle.ts:132` against `:134`. If `newId` and the holder disagree, the popover gets the holder's id but the batch is stored under `newId`'s.
+- **Scenario:** in one pass another trigger is removed, then the owner renames `s` to `t`. The open trigger keeps `s` because that is its own id. Then it changes its own id to `u`.
+- **Result:** `_beforeRenames.get('s')` finds nothing, so nothing is reported. `triggerId()` stays `s`, which nobody holds. Without the rename the popover lets go.
+- **History:** ffa8717d stored the entry under the popover's new id, so this case is a step back.
+- **Fix:** also store the old entry of `known` under `to`.
+
+**5. Note. New API. Confirmed by reading.**
+`brn-popover-positioning.ts:184`. `_shownFor` keeps the old id. A row that was renamed while out of the list comes back as another trigger, so the enter animation plays again. `brn-popover-rename.spec.ts` pins that it does not replay for the same row. Before this commit the popup stayed hidden, so this is still better than before.
+
+**6. Note. The comment and the public method.** `handle.ts:122-127`. See question 3. `BrnPopoverHandle` is exported, and every shipped trigger has an empty `ownerRenamed`. If an app calls the method today, no trigger is renamed. If no trigger holds the remembered id, the popover's id is still changed.
+
+**7. Note. Older, not on your known list. Confirmed by reading.** `BrnPopoverInline.ownerChanged` ignores `renamed`, so the remembered line of a multi-line inline trigger is lost after a rename. A trigger's own rename does the same on main.
+
+## Question 1: review 21
+
+| Finding | State |
+|---|---|
+| 1 (swap or scroll back around the call) | Fixed. The fallback to `newId` and the translated batch are both needed, and both are tested. |
+| 2 (row out of the list, or trigger removed, at the call) | Fixed for the place of the popup. New side effects: findings 1 and 5. |
+| 3 (old id given to another trigger) | Fixed for unique ids, with a test. Not for shared ids: finding 2. |
+| 4 (comment) | Partly. The wrong timing advice is gone. The effect of `triggerRenamed="close"` is still missing. |
+| 5 (waiting hover-open keeps the old id) | Open, on your known list. |
+| 6 (test gaps) | Fixed: two calls with an open batch, holder checks, and tests for 2 and 3. The form "trigger removed, renamed in a later pass, then replaced" has no test of its own. |
+
+## Question 2: walk through
+
+| Case | End compared with no owner rename |
+|---|---|
+| Own renames of a reused list before, in the middle, after; both directions | Same |
+| Swap by the triggers | Same |
+| Swap by the owner | Popup stays with its element, as intended |
+| Removal or replacement before or after | Same place; payload lost if the removal came in an earlier pass (finding 1) |
+| Triggers that share an id | Same if the root goes first; otherwise finding 2 |
+| Two calls in one pass | Same; both translate the batch |
+| Owner of only some ids | Same |
+| `newId` and the trigger disagree | The trigger wins. That is right, because its id is the one actually registered. Exception: finding 4 |
+| Two ids mapped to one | The last holder takes the id and the popup sits there. The batch also keeps only the last entry, so a later own change can go unreported |
+| Open, closing | Told, and right |
+| Open without a trigger, remembering a removed one | Told; finding 1 |
+| Closed, suspended | Not told, as on your known list |
+| `triggerRenamed="close"` | The rename closes the popup if its trigger's id changes. An unowned popup stays open |
+
+## Question 3: the comment
+It is true for triggers that implement `ownerRenamed`, but not enough for a caller. Missing:
+- The owner must already have its new name when it calls, because the triggers read it during the call.
+- `newId` takes ids from before the change. It must be one-to-one.
+- A trigger's own id wins over `newId`.
+- A trigger must not have an unreported change of its own id at that moment. It would count as the owner's rename, and the popup would follow the element instead of the row.
+- `triggerRenamed="close"` closes the popup.
+
+**Select root:** map exactly the old control id to the new one. `controlId()` is already new in `ngOnChanges`, and `changes.id.previousValue` is `undefined` if the generated id was used, so the root must keep the old id itself.
+
+**Combobox root:** map three exact ids: `c`, `c-trigger` and `c-input`. A prefix replacement would also change an app's own id such as `c-extra` or `c2`. `renameTriggers` also runs when the input's placement changes; then `c-trigger` becomes `c`, or the reverse, with no new root id. That call needs its own mapping.
+
+**If the caller gets it wrong:**
+- An id left out: harmless while a trigger holds it and no batch is open. Otherwise the popup stays hidden, or keeps an id nobody holds.
+- An id mapped to another trigger's id: the popup can move to that trigger.
+
+## Question 4: the tests
+Apart from finding 3, each test I traced fails without what it names. One limit: the batch tests with a swap before or after the call only guard that the popover is told. They pass without line 132. The mid-pass, scroll-out and two-call tests guard that line.
+
+## Question 5: worse than on main?
+None found. All listed callers pass an empty `ownerRenamed` and rename as `'trigger'`, which is main's path. One visible change, an improvement the pull request should mention: a renamed trigger keeps its place in the list instead of moving to the end.
+
+## Checklist
+1. Stored state outside the model: findings 1, 4 and 5. `ownerRenamed()` also writes the existing mutable field `_beforeRenames`. No new mutable field.
+2. Re-derived modes: none found.
+3. Untrue events: finding 2 (`kept: true` for another button).
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found.
+6. Coordination outside a model: finding 2. The handle decides between a rename and a reused row; that design is older.
+7. Ratchet: none found. The branch changes nothing under `tools/`, and I saw no new disables in the library diff.
+
+## Not checked
+- Tests, lint, type check, build and ratchet were not run. What a test would do, and Angular's hook order, come from reading.
+- I did not re-read the full bodies of the hover card, tooltip and navigation menu triggers, only their changes. I also did not re-check the trigger cell's transition table row by row.
+- Controlled mode where the app refuses the close from `triggerRenamed="close"`.
+- `ownerRenamed()` called from inside a trigger's registration, and a `newId` that throws.
