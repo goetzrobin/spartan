@@ -571,3 +571,24 @@ Reported by helper35, taken by me. The focus goes to the first element of the pa
 `openChange(true)` closes and `openChange(false)` opens. On main 8c235d8fd: `RangeError: Maximum call stack size exceeded`
 after 748 calls (zone.js) and 1,266 (zoneless), reported to Angular's error handler, and the page goes on. With the queue
 prototype it runs until the test stops it at 20,000 calls. Test: `.agents/handoff/helper30-open-close-loop.spec.ts.txt`.
+
+## An element that is inside for the outside press only (built)
+
+`parts.registerInside(element, during)` with `during: 'press' | 'press-and-focus'`, required. Model
+`model/brn-popover-insides.ts` on top of the shared registrations of `core/pure`. The overlay registration has
+`pressOnly`; only the outside press reads it, the focus and the branch of nested overlays do not.
+
+- Base UI gives `useDismiss` a callback `outsidePress(event)` (`AriaCombobox.tsx:1412-1421`). Ours is a list: a difference
+  of form, not of behaviour.
+- A real press on something focusable in a `press` element still closes the popup, by the focus that moves there. A
+  button that prevents the mousedown, as the chip remove does, keeps it open.
+- An element inside two registered ones: the wider one wins.
+- Nested: a press on a chip of an inner popover keeps the outer one open too, as for every inside element. By reading,
+  Base UI closes the outer one when the chips are neither in its popup nor rendered from within it (`useDismiss.ts`,
+  `isEventWithinFloatingTree` looks at the floating elements only, and `outsidePressBubbles` is on by default). Not run
+  there.
+- For helper33: register the chips container and the clear button with `press`. `BrnComboboxClear` is a trigger cell with
+  `press: 'ignored'` today, which also makes it inside for the focus; Base UI has it for the press only. The five rows of
+  `libs/brain/combobox/parity/combobox-traces.md` that wait for this registration name it as the reason.
+- For helper33 to measure in Base UI before anyone changes it: the input group is inside for the press only there
+  (`AriaCombobox.tsx:1419`), and for press and focus here.

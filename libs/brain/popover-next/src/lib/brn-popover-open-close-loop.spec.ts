@@ -40,6 +40,7 @@ describe.each(brnChangeDetectionModes)('an app that opens on close and closes on
 			thrown = error;
 		}
 		expect(host.calls.length).toBeLessThan(ENOUGH);
-		expect(thrown).toBeInstanceOf(Error);
+		expect(thrown).toMatchObject({ name: 'BrnProgramLoopError' });
+		fixture.destroy();
 	});
 });
