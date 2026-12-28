@@ -122,6 +122,8 @@ describe('BrnButton on an element with two parts that own attributes', () => {
 			render(`<button brnButton brnTestPart brnTestDisabledPart>Two</button>`, {
 				imports: [BrnButton, TestPart, TestDisabledPart],
 			}),
-		).rejects.toThrow('Only one part may.');
+		).rejects.toThrow(
+			'2 parts on one element own its role, tabindex and disabled attributes. Only one part may own them. Fix: keep one of these parts on the element that has `brnButton`.',
+		);
 	});
 });
