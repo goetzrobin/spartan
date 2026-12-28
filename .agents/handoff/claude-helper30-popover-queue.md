@@ -61,3 +61,30 @@ Tab unit sends its move beside the trigger before `cancel-focus-frame`, and that
 Green: the focused tests of popover-next (299 on 23744c0fc, then the changed specs), 33 tests with the drawer; types of the
 spec files; eslint. Shown red first: removal without the check for a destroyed view (NG0911), the drawer's reason (`none`).
 NOT RUN: the full gate.
+
+## Update of 28 December 2026
+
+Merged in: `goetzrobin/claude/ci-unit-shards` and the repaired `claude/helper30-press-focus` (both merge commits, no
+conflict). `brn-popover-focus-mover.ts` has 306 lines now.
+
+Parity of the popover: 383 to 389 of 403.
+
+- `title-8`, `title-9`, `description-5`, `description-6`: the last title or description in page order labels the popup
+  (`brn-popover-registry.ts`, `lastInPage`). Before, the last one registered did, and a part in an `@if` registers late.
+  Tests in `brn-popover-part-ids.spec.ts`, red before the change.
+- `dismiss-conformance-13`, `dismiss-conformance-15`: the engine did both already; tests in
+  `brn-popover-dismiss-conformance.spec.ts`.
+
+Red and parked: `focus-conformance-23` and `focus-conformance-24`, patch in
+`helper30-engine-tests/focus-conformance-23-24-red.patch.txt`. A press on the Close part gives `finalFocus` an empty
+close type. Base UI 1.10.0 takes it from the click, and from the last pointer press when the click has no pointer type
+(`packages/react/src/utils/popups/focus/FloatingFocusManager.tsx:41-67`, `:390`, `:818`). Ours: the event `close-press`
+carries no input (`model/brn-popover-model.ts:191`). It needs an engine change: a required input on `close-press` (senders
+also in menu-next and navigation-menu-next) and the last pointer type of a press as model state.
+
+Still open (14): `root-89`, `root-99`, `root-109`, `popup-11`, `popup-13`, `viewport-conformance-7`,
+`dismiss-conformance-6`, `-10`, `-17`, `-30`, `-32`, `-33`, `focus-conformance-23`, `-24`.
+
+Merge repair: `brn-autocomplete-parts.ts:136` (new on main) called `registerInside(element)` with one argument. The
+inside-press unit made the second argument required. It now passes `'press-and-focus'`, the behaviour it had on main and
+the value the combobox passes.

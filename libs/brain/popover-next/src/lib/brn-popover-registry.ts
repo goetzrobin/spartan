@@ -44,11 +44,24 @@ export interface BrnPopoverPortalRef {
 
 const BRN_NO_HOVER_AREAS: BrnHoverAreasState<HTMLElement> = { kind: 'none' };
 
+export interface BrnLabelPart {
+	readonly id: Signal<string>;
+	readonly element: Element;
+}
+
+function lastInPage(parts: readonly BrnLabelPart[]): BrnLabelPart | null {
+	return parts.reduce<BrnLabelPart | null>((last, part) => {
+		if (last === null) return part;
+		const follows = (last.element.compareDocumentPosition(part.element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+		return follows ? part : last;
+	}, null);
+}
+
 export class BrnPopoverRegistry {
 	private readonly _surface = signal<BrnPopoverSurfaceParts>({ kind: 'none' });
 	private readonly _viewport = signal<BrnPopoverViewportRef | null>(null);
-	private readonly _titles = signal<readonly Signal<string>[]>([]);
-	private readonly _descriptions = signal<readonly Signal<string>[]>([]);
+	private readonly _titles = signal<readonly BrnLabelPart[]>([]);
+	private readonly _descriptions = signal<readonly BrnLabelPart[]>([]);
 	private readonly _closeParts = signal(0);
 	private readonly _arrow = signal<HTMLElement | null>(null);
 	private readonly _hoverAreas = brnProgram({
@@ -75,8 +88,8 @@ export class BrnPopoverRegistry {
 	);
 	public readonly viewport = this._viewport.asReadonly();
 	public readonly arrow = this._arrow.asReadonly();
-	public readonly titleId = computed(() => this._titles().at(-1)?.() ?? null);
-	public readonly descriptionId = computed(() => this._descriptions().at(-1)?.() ?? null);
+	public readonly titleId = computed(() => lastInPage(this._titles())?.id() ?? null);
+	public readonly descriptionId = computed(() => lastInPage(this._descriptions())?.id() ?? null);
 	public readonly hasClosePart = computed(() => this._closeParts() > 0);
 	public readonly disabledTriggers = computed(
 		() => new Set([...this._handle().triggers()].filter(([, entry]) => entry.disabled()).map(([id]) => id)),
@@ -202,17 +215,17 @@ export class BrnPopoverRegistry {
 		this._defer(() => ({ type: this._portal === null ? 'content-removed' : 'content-replaced' }));
 	}
 
-	public registerTitle(id: Signal<string>): () => void {
-		this._titles.update((ids) => [...ids, id]);
+	public registerTitle(part: BrnLabelPart): () => void {
+		this._titles.update((parts) => [...parts, part]);
 		return () => {
-			this._titles.update((ids) => ids.filter((other) => other !== id));
+			this._titles.update((parts) => parts.filter((other) => other !== part));
 		};
 	}
 
-	public registerDescription(id: Signal<string>): () => void {
-		this._descriptions.update((ids) => [...ids, id]);
+	public registerDescription(part: BrnLabelPart): () => void {
+		this._descriptions.update((parts) => [...parts, part]);
 		return () => {
-			this._descriptions.update((ids) => ids.filter((other) => other !== id));
+			this._descriptions.update((parts) => parts.filter((other) => other !== part));
 		};
 	}
 
