@@ -7,10 +7,17 @@ import {
 	type OnInit,
 	booleanAttribute,
 	computed,
+	forwardRef,
 	inject,
 	input,
 } from '@angular/core';
-import { brnDefaultButtonType, brnKeepAttributes, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import {
+	BRN_HOST_ATTRIBUTE_OWNER,
+	type BrnHostAttributes,
+	brnDefaultButtonType,
+	brnKeepAttributes,
+	brnOptionalBoolean,
+} from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -26,6 +33,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 @Directive({
 	selector: 'button[brnComboboxTrigger]',
 	exportAs: 'brnComboboxTrigger',
+	providers: [{ provide: BRN_HOST_ATTRIBUTE_OWNER, useExisting: forwardRef(() => BrnComboboxTrigger), multi: true }],
 	host: {
 		'[attr.tabindex]': '_tabindex()',
 		'[attr.role]': '_role()',
@@ -79,7 +87,12 @@ export class BrnComboboxTrigger implements OnInit, AfterViewChecked, OnDestroy {
 
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
 	protected readonly _role = computed(() => (this._store.inputInsidePopup() ? 'combobox' : null));
-	protected readonly _tabindex = computed(() => (this._store.inputInsidePopup() ? '0' : '-1'));
+	protected readonly _tabindex = computed(() => (this._store.inputInsidePopup() ? 0 : -1));
+	public readonly hostAttributes: BrnHostAttributes = {
+		role: this._role,
+		tabIndex: this._tabindex,
+		disabled: this._disabled,
+	};
 	protected readonly _invalid = computed(
 		() => this.ariaInvalid() ?? (this._store.control.invalid() && !this._disabled()),
 	);
@@ -106,10 +119,9 @@ export class BrnComboboxTrigger implements OnInit, AfterViewChecked, OnDestroy {
 	ngAfterViewChecked(): void {
 		const disabled = this._disabled() ? '' : null;
 		brnKeepAttributes(this.element, {
-			role: this._role(),
 			disabled,
 			'data-disabled': disabled,
-			tabindex: this._tabindex(),
+			tabindex: `${this._tabindex()}`,
 		});
 	}
 

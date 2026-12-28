@@ -7,6 +7,7 @@ import {
 	DestroyRef,
 	Directive,
 	ElementRef,
+	forwardRef,
 	inject,
 	input,
 	numberAttribute,
@@ -14,7 +15,13 @@ import {
 	type OnInit,
 } from '@angular/core';
 import { BrnComboboxAnchorRegistry, brnComboboxInputAreaTarget } from '@spartan-ng/brain/combobox-next';
-import { brnDefaultButtonType, brnKeepAttributes, type BrnOrientation } from '@spartan-ng/brain/core';
+import {
+	BRN_HOST_ATTRIBUTE_OWNER,
+	brnDefaultButtonType,
+	type BrnHostAttributes,
+	brnKeepAttributes,
+	type BrnOrientation,
+} from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -42,6 +49,7 @@ export class BrnAutocompleteEmpty {
 @Directive({
 	selector: 'button[brnAutocompleteClear]',
 	exportAs: 'brnAutocompleteClear',
+	providers: [{ provide: BRN_HOST_ATTRIBUTE_OWNER, useExisting: forwardRef(() => BrnAutocompleteClear), multi: true }],
 	host: {
 		'[attr.tabindex]': 'tabindex()',
 		'[attr.hidden]': '_store.inputValue() === "" ? "" : null',
@@ -61,6 +69,11 @@ export class BrnAutocompleteClear implements OnInit, AfterViewChecked, OnDestroy
 	protected readonly _store = inject(BrnAutocompleteStore);
 	protected readonly _popover = inject(BrnPopover);
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
+	public readonly hostAttributes: BrnHostAttributes = {
+		role: null,
+		tabIndex: this.tabindex,
+		disabled: this._disabled,
+	};
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _cell = new BrnPopoverTriggerCell({
 		element: this._element,

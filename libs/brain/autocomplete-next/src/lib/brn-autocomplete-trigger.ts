@@ -1,27 +1,30 @@
 import {
 	type AfterViewChecked,
-	Directive,
-	ElementRef,
-	type OnDestroy,
-	type OnInit,
 	booleanAttribute,
 	computed,
+	Directive,
+	ElementRef,
+	forwardRef,
 	inject,
 	input,
+	type OnDestroy,
+	type OnInit,
 } from '@angular/core';
 import {
-	type BrnUnset,
+	BRN_HOST_ATTRIBUTE_OWNER,
 	brnDefaultButtonType,
+	type BrnHostAttributes,
 	brnKeepAttributes,
 	brnOptional,
 	brnOptionalBoolean,
+	type BrnUnset,
 } from '@spartan-ng/brain/core';
 import { brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
-	type BrnTriggerPress,
 	brnPressInput,
+	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
@@ -29,6 +32,9 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 @Directive({
 	selector: 'button[brnAutocompleteTrigger]',
 	exportAs: 'brnAutocompleteTrigger',
+	providers: [
+		{ provide: BRN_HOST_ATTRIBUTE_OWNER, useExisting: forwardRef(() => BrnAutocompleteTrigger), multi: true },
+	],
 	host: {
 		'[attr.tabindex]': '_tabindex()',
 		'[attr.role]': '_role()',
@@ -78,7 +84,12 @@ export class BrnAutocompleteTrigger implements OnInit, AfterViewChecked, OnDestr
 		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._store.control.fieldDescribedBy()),
 	);
 	protected readonly _role = computed(() => (this._store.inputInsidePopup() ? 'combobox' : null));
-	protected readonly _tabindex = computed(() => (this._store.inputInsidePopup() ? '0' : '-1'));
+	protected readonly _tabindex = computed(() => (this._store.inputInsidePopup() ? 0 : -1));
+	public readonly hostAttributes: BrnHostAttributes = {
+		role: this._role,
+		tabIndex: this._tabindex,
+		disabled: this._disabled,
+	};
 	protected readonly _invalid = computed(() => this.ariaInvalid() ?? (this._store.control.invalid() && !this._off()));
 	protected readonly _marked = computed(
 		() => (this._store.inputInsidePopup() && this._store.control.invalid()) || this.ariaInvalid() === true,
@@ -100,10 +111,9 @@ export class BrnAutocompleteTrigger implements OnInit, AfterViewChecked, OnDestr
 	ngAfterViewChecked(): void {
 		const disabled = this._disabled() ? '' : null;
 		brnKeepAttributes(this.element, {
-			role: this._role(),
 			disabled,
 			'data-disabled': disabled,
-			tabindex: this._tabindex(),
+			tabindex: `${this._tabindex()}`,
 		});
 	}
 
