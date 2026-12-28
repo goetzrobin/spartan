@@ -28,10 +28,12 @@ export interface BrnComboboxRunTarget {
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
 	input(): BrnComboboxTextField | null;
 	trigger(): HTMLElement | null;
+	scroller(): Element | null;
 	chip(index: number): HTMLElement | null;
 	renameTriggers(): void;
 	keepMounted(keep: boolean): void;
-	awaitListRender(): void;
+	afterRender(done: () => void): void;
+	isHighlighted(key: Item): boolean;
 	send(event: BrnComboboxProgramEvent): void;
 }
 
@@ -64,7 +66,15 @@ export function brnRunComboboxCommand(command: BrnComboboxProgramCommand, target
 			return;
 		}
 		case 'scroll-into-view': {
-			command.key.element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+			const { key } = command;
+			target.afterRender(() => {
+				if (target.isHighlighted(key)) key.element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+			});
+			return;
+		}
+		case 'reset-scroll': {
+			const scroller = target.scroller();
+			if (scroller !== null) scroller.scrollTop = 0;
 			return;
 		}
 		case 'move-caret': {
@@ -94,7 +104,9 @@ export function brnRunComboboxCommand(command: BrnComboboxProgramCommand, target
 			return;
 		}
 		case 'await-list-render': {
-			target.awaitListRender();
+			target.afterRender(() => {
+				target.send({ type: 'list-changes-rendered' });
+			});
 			return;
 		}
 		case 'forward-focus': {

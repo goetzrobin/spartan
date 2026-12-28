@@ -51,6 +51,19 @@ export const INLINE_ROWS: Record<Rows, Record<ColumnName, string>> = {
 			'inline "a" [a*@0/keyboard b d] keyboard unfocused | handled | report a@0 keyboard, scroll a',
 		'key-pressed/read-only-enter': 'same | - | -',
 		'key-pressed/read-only-home': 'same | - | -',
+		'key-pressed/skip-disabled':
+			'inline "a" [a b*@1/keyboard d] keyboard unfocused | handled | report b@1 keyboard, scroll b',
+		'key-pressed/jump-home':
+			'inline "a" [a*@0/keyboard b d] keyboard unfocused | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-shift-home': 'same | - | -',
+		'key-pressed/jump-composing-home': 'same | consumed | caret start',
+		'key-pressed/jump-end':
+			'inline "a" [a b*@1/keyboard d] keyboard unfocused | handled | report b@1 keyboard, scroll b',
+		'key-pressed/jump-page-up':
+			'inline "a" [a*@0/keyboard b d] keyboard unfocused | handled | report a@0 keyboard, scroll a',
+		'key-pressed/jump-page-down':
+			'inline "a" [a b d*@2/keyboard] keyboard unfocused | handled | report d@2 keyboard, scroll d',
+		'key-pressed/jump-disabled': 'same | - | -',
 		'key-pressed/disabled': 'same | - | -',
 		'input-registered': 'inline "a" [a b d] in-popup pointer unfocused | - | -',
 		'input-pressed': 'same | - | -',
@@ -151,6 +164,14 @@ export const INLINE_ROWS: Record<Rows, Record<ColumnName, string>> = {
 		'key-pressed/read-only': 'inline "a" [a b*@1/keyboard d] keyboard | handled | report b@1 keyboard, scroll b',
 		'key-pressed/read-only-enter': 'same | consumed | -',
 		'key-pressed/read-only-home': 'same | - | -',
+		'key-pressed/skip-disabled': 'inline "a" [a b d] keyboard | handled | report none@-1 keyboard',
+		'key-pressed/jump-home': 'same | handled | -',
+		'key-pressed/jump-shift-home': 'same | - | -',
+		'key-pressed/jump-composing-home': 'same | consumed | caret start',
+		'key-pressed/jump-end': 'inline "a" [a b*@1/keyboard d] keyboard | handled | report b@1 keyboard, scroll b',
+		'key-pressed/jump-page-up': 'same | handled | -',
+		'key-pressed/jump-page-down': 'inline "a" [a b d*@2/keyboard] keyboard | handled | report d@2 keyboard, scroll d',
+		'key-pressed/jump-disabled': 'same | - | -',
 		'key-pressed/disabled': 'same | - | -',
 		'input-registered': 'inline "a" [a*@0/keyboard b d] in-popup keyboard | - | -',
 		'input-pressed': 'inline "a" [a*@0/keyboard b d] pointer | - | -',

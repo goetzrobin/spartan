@@ -21,6 +21,8 @@ export function brnComboboxContextOf(
 		highlightItemOnHover: options.highlightItemOnHover(),
 		keepHighlight: options.keepHighlight(),
 		loopFocus: options.loopFocus(),
+		skipDisabledItems: options.skipDisabledItems(),
+		jumpKeys: options.jumpKeys(),
 		openOnInputClick: options.openOnInputClick(),
 		inputValue: inputValue === undefined ? { kind: 'own' } : { kind: 'given', value: inputValue },
 		inputValueSeeded: (inputValue ?? options.defaultInputValue()) !== undefined,

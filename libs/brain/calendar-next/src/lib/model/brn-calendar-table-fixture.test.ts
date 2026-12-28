@@ -206,8 +206,14 @@ export const calendarTold = (commands: readonly BrnCalendarCommand<Date, string>
 			case 'focus-day': {
 				return [`focus ${iso(command.date)}`];
 			}
+			case 'propose-change': {
+				const { focused, month } = command.moved;
+				return [
+					...(focused === null ? [] : [`carries focused ${iso(focused)}`]),
+					...(month === null ? [] : [`carries month ${iso(month)}`]),
+				];
+			}
 			case 'focus-cell':
-			case 'propose-change':
 			case 'report-kept':
 			case 'prevent-default':
 			case 'emit-nav-click': {

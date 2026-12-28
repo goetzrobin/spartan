@@ -27,6 +27,15 @@
 			"note": "1.x clamped the focused day and then showed its month, so the result was usually the same; 2.0 decides the shown month first and moves the focused day with it. 1.x did nothing when the day it aimed at was rejected by dateDisabled; 2.0 takes the nearest enabled day of the month, and does nothing only when the month has none."
 		},
 		{
+			"id": "calendar-pick-inside-a-pick",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "in the single calendar, after a day picked inside the handler of dateChange, the calendar ends on the month and focused day of the outer pick, with the inner day selected, and focusedDateChange tells the outer day last",
+			"to": "after a day picked inside the handler of valueChange, the calendar ends on the inner day, and the pick of the outer day no longer tells its day",
+			"by": "notice",
+			"note": "A day or month that the calendar has left again before it could tell it is not told. Only code that moves the calendar while it handles a pick sees a difference; each pick on its own tells its value, then its day and its month if it moves the calendar."
+		},
+		{
 			"id": "calendar-range-value",
 			"kind": "input",
 			"lib": "both",
