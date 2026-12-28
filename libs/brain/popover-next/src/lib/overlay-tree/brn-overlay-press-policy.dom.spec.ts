@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { type BrnOverlayPressPolicy, brnDragPressPolicy } from '../model/brn-overlay-press-policy';
+import {
+	type BrnOverlayPressMoment,
+	type BrnOverlayPressPolicy,
+	brnDragPressPolicy,
+} from '../model/brn-overlay-press-policy';
 import type { BrnOverlayMembership, BrnOverlayRegistration } from './brn-overlay-registration';
 import { BrnOverlayTree } from './brn-overlay-tree';
 
@@ -12,6 +16,7 @@ describe('an overlay with a press policy', () => {
 	let popup: HTMLElement;
 	let backdrop: HTMLElement;
 	let causes: Event[];
+	let moments: BrnOverlayPressMoment[];
 	let member: BrnOverlayMembership;
 	let registration: BrnOverlayRegistration;
 
@@ -21,6 +26,7 @@ describe('an overlay with a press policy', () => {
 			document.body.appendChild(document.createElement(tag)),
 		) as [HTMLElement, HTMLElement, HTMLElement];
 		causes = [];
+		moments = [];
 	});
 
 	afterEach(() => {
@@ -42,8 +48,9 @@ describe('an overlay with a press policy', () => {
 			takesOutsidePress: () => true,
 			pressPolicy: () => policy,
 			watchesCloseRequests: () => false,
-			onOutsidePress: (_press, cause) => {
+			onOutsidePress: (_press, cause, moment) => {
 				causes.push(cause);
+				moments.push(moment);
 			},
 			onEscape: () => ({ dismissed: false, propagation: 'allowed' }),
 			onFocusOut: () => undefined,
@@ -79,6 +86,33 @@ describe('an overlay with a press policy', () => {
 		register(SLOPPY);
 		click(outside, type);
 		expect(closedBy()).toEqual(['pointerdown']);
+	});
+
+	it('says at which moment of the press it closes', () => {
+		register(SLOPPY);
+		click(outside);
+		expect(moments).toEqual(['press']);
+		mouse(outside, 'pointerdown', 'touch');
+		touch(outside, 'touchstart', 0);
+		touch(outside, 'touchmove', 12);
+		expect(moments).toEqual(['press', 'drag']);
+		touch(outside, 'touchend', 12);
+		touch(outside, 'touchstart', 0);
+		touch(outside, 'touchmove', 6);
+		touch(outside, 'touchend', 6);
+		expect(moments).toEqual(['press', 'drag', 'lift']);
+		member.leave();
+		register(SLOPPY);
+		mouse(outside, 'pointerdown', 'touch');
+		touch(outside, 'touchstart', 0);
+		mouse(outside, 'pointerup', 'touch');
+		touch(outside, 'touchend', 0);
+		mouse(outside, 'mousedown');
+		expect(moments).toEqual(['press', 'drag', 'lift', 'tap']);
+		member.leave();
+		register(INTENTIONAL);
+		click(outside);
+		expect(moments).toEqual(['press', 'drag', 'lift', 'tap', 'click']);
 	});
 
 	it('sloppy: ignores a press inside and every click', () => {

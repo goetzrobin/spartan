@@ -12,19 +12,25 @@ type BrnBesideFocus = 'after-trigger' | 'before-trigger';
 
 export type BrnFocusTarget = BrnPopupFocus | BrnReturnFocus | BrnBesideFocus;
 
-export type BrnFocusWhen = 'always' | 'lost' | 'next-frame-if-dropped';
+export type BrnFinalFocusWhen = 'always' | 'lost';
+
+export type BrnFocusWhen = BrnFinalFocusWhen | 'next-frame-if-lost' | 'next-frame-if-dropped';
 
 export type BrnFocusRing = 'shown' | 'browser';
 
 export interface BrnFocusMove {
-	when: BrnFocusWhen;
+	when: Exclude<BrnFocusWhen, 'next-frame-if-lost'>;
 	trigger: BrnTriggerId | null;
 	source: BrnInputSource | null;
 }
 
-export type BrnTargetFocus =
-	| (BrnFocusMove & { target: BrnPopupFocus | BrnBesideFocus })
-	| (BrnFocusMove & { target: BrnReturnFocus; ring: BrnFocusRing });
+export type BrnReturnMove = Omit<BrnFocusMove, 'when'> & {
+	when: BrnFocusWhen;
+	target: BrnReturnFocus;
+	ring: BrnFocusRing;
+};
+
+export type BrnTargetFocus = (BrnFocusMove & { target: BrnPopupFocus | BrnBesideFocus }) | BrnReturnMove;
 
 export function brnTargetFocus(target: BrnFocusTarget, move: BrnFocusMove, ring: BrnFocusRing): BrnTargetFocus {
 	switch (target) {
@@ -59,4 +65,6 @@ export interface BrnPopupFocusNow {
 	target: 'popup-now';
 }
 
-export type BrnCloseFocus = BrnFocusTarget | BrnPressedControlFocus | 'final' | null;
+export type BrnCloseFocus = BrnFocusTarget | BrnPressedControlFocus | BrnFinalFocusMoment | null;
+
+export type BrnFinalFocusMoment = 'final' | 'final-after-press';
