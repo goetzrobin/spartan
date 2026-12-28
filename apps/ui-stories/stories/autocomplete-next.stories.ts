@@ -130,6 +130,36 @@ export const Default: Story<BrnAutocomplete> = {
 	}),
 };
 
+/** A trigger in the input group opens the list; the clear button takes its place while the input has text. */
+export const WithTrigger: Story<BrnAutocomplete> = {
+	notes: {
+		try: 'Press the arrow button, pick "Banana", then press the clear button.',
+		expect:
+			'The arrow button opens the list under the whole input group. With text in the input the clear button stands in its place, and after a clear the arrow button is back.',
+	},
+	render: () => ({
+		template: `
+    <div hlmAutocomplete class='w-64'>
+      <div hlmAutocompleteInputGroup>
+        <input hlmAutocompleteInput id='fruit' aria-label='Fruit' placeholder='Search fruits' />
+        <hlm-input-group-addon align='inline-end'>
+          <button hlmAutocompleteTrigger id='fruit-open' aria-label='Open fruits'>▾</button>
+          <button hlmAutocompleteClear id='fruit-clear' aria-label='Clear'>×</button>
+        </hlm-input-group-addon>
+      </div>
+      <div hlmAutocompleteContent *hlmAutocompletePortal>
+        <div hlmAutocompleteEmpty>No fruit found.</div>
+        <div hlmAutocompleteList aria-label='Fruits'>
+          <div hlmAutocompleteItem value='Apple'>Apple</div>
+          <div hlmAutocompleteItem value='Banana'>Banana</div>
+          <div hlmAutocompleteItem value='Mango'>Mango</div>
+        </div>
+      </div>
+    </div>
+       `,
+	}),
+};
+
 /** Inline completion: the highlighted item is shown in the input until the next edit. */
 export const InlineCompletion: Story<BrnAutocomplete> = {
 	notes: {
