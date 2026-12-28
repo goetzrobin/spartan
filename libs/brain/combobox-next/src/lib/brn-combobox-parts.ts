@@ -8,6 +8,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
+import { brnDefaultButtonType } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverIds,
@@ -21,7 +22,6 @@ import { BrnComboboxStore } from './brn-combobox-store';
 	selector: 'button[brnComboboxClear]',
 	exportAs: 'brnComboboxClear',
 	host: {
-		type: 'button',
 		tabindex: '-1',
 		'[attr.hidden]': '_shown() ? null : ""',
 		'[attr.disabled]': '_disabled() ? "" : null',
@@ -45,6 +45,10 @@ export class BrnComboboxClear implements OnInit, OnDestroy {
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'ignored',
 	});
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(this._cellId));
