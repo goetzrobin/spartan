@@ -21,6 +21,13 @@ export const MESSAGES = {
 				`Fix: run \`node_modules/.bin/ngc -p libs/${library}/tsconfig.lib.json --noEmit\` and fix what stops it.`,
 			...details(output),
 		].join('\n'),
+	ownProcess: (section, reason, output) =>
+		[
+			`ratchet: the ${section} count ended abnormally in its own process (${reason}). ` +
+				'Without its result the count of the section is not known. ' +
+				`Fix: run \`pnpm ratchet --only ${section}\` and fix what stops it.`,
+			...details(output),
+		].join('\n'),
 	style: (found, expected) =>
 		`ratchet: shadcn-classes.json is for style "${found}", not "${expected}". ` +
 		'Classes of another style cannot be compared with the registry. ' +

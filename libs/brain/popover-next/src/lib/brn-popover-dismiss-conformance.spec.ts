@@ -1,4 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import {
 	DismissHost,
@@ -19,6 +20,42 @@ const VERTICAL = { clientWidth: 90, clientHeight: 100, scrollWidth: 90, scrollHe
 const HORIZONTAL = { clientWidth: 100, clientHeight: 90, scrollWidth: 300, scrollHeight: 90 };
 
 describe.each(brnChangeDetectionModes)('BrnPopover popup dismiss conformance (%s)', (_mode, providers) => {
+	describe('document listeners', () => {
+		afterEach(() => {
+			vi.restoreAllMocks();
+		});
+
+		it('registers its document touch listeners as passive [dismiss-conformance-13]', async () => {
+			const addEventListener = vi.spyOn(document, 'addEventListener');
+			TestBed.configureTestingModule({ providers });
+			const fixture = TestBed.createComponent(DismissHost);
+			await until(fixture, () => find('popup') !== null);
+
+			const touchListeners = addEventListener.mock.calls.filter(([type]) => type.startsWith('touch'));
+			expect(new Set(touchListeners.map(([type]) => type))).toEqual(new Set(['touchstart', 'touchmove', 'touchend']));
+			expect(
+				touchListeners.filter(([, , options]) => !(typeof options === 'object' && options.passive === true)),
+			).toEqual([]);
+			fixture.destroy();
+		});
+	});
+
+	describe('an element added to the page while open', () => {
+		it('stays open on a click on an element added to the page while open [dismiss-conformance-15]', async () => {
+			TestBed.configureTestingModule({ providers });
+			const fixture = TestBed.createComponent(DismissHost);
+			await until(fixture, () => find('popup') !== null);
+			const added = document.body.appendChild(document.createElement('div'));
+			added.style.cssText = 'position: fixed; top: 400px; left: 400px; width: 40px; height: 40px';
+
+			await userEvent.click(added);
+
+			expect(fixture.componentInstance.changes).toEqual([]);
+			added.remove();
+			fixture.destroy();
+		});
+	});
+
 	describe('one instance', () => {
 		let fixture: ComponentFixture<DismissHost>;
 		let host: DismissHost;

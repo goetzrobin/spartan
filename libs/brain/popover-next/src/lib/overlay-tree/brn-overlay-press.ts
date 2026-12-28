@@ -7,7 +7,7 @@ import {
 } from '../model/brn-overlay-press-policy';
 import type { BrnOverlayTouchStart } from '../model/brn-overlay-touch';
 import type { BrnPressedControl } from '../model/brn-popover-focus-model';
-import type { BrnOutsideTarget } from '../model/brn-popover-model';
+import type { BrnOutsideTarget } from '../model/brn-popover-outside-press';
 import type { BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
 import { brnPressSpot } from './brn-overlay-scrollbar';
 
@@ -42,6 +42,11 @@ function pressReachesDialog(overlay: BrnOverlayRegistration, target: EventTarget
 export function brnOverlayContains(overlay: BrnOverlayRegistration, path: readonly Element[]): boolean {
 	const elements = overlay.elements();
 	return path.some((node) => elements.includes(node));
+}
+
+function takesPressAsInside(overlay: BrnOverlayRegistration, path: readonly Element[]): boolean {
+	const pressOnly = overlay.pressOnly();
+	return brnOverlayContains(overlay, path) || path.some((node) => pressOnly.includes(node));
 }
 
 export function brnClickPress(path: readonly Element[]): BrnOutsidePress {
@@ -86,7 +91,7 @@ export function brnClickedOutside(
 		if (index < owner || !sawPress(overlay)) return false;
 		if (!pressReachesDialog(overlay, hit)) return false;
 		const family = overlays.slice(index);
-		const inFamily = (nodes: readonly Element[]) => family.some((member) => brnOverlayContains(member, nodes));
+		const inFamily = (nodes: readonly Element[]) => family.some((member) => takesPressAsInside(member, nodes));
 		return !inFamily(path) && !(start && inFamily(start));
 	});
 }
@@ -142,7 +147,7 @@ export function brnReleasedWithin(
 	overlays: readonly BrnOverlayRegistration[],
 	path: readonly Element[],
 ): BrnOverlayRegistration[] {
-	return overlays.filter((_overlay, index) => overlays.slice(index).some((member) => brnOverlayContains(member, path)));
+	return overlays.filter((_overlay, index) => overlays.slice(index).some((member) => takesPressAsInside(member, path)));
 }
 
 export function brnPointerDown(

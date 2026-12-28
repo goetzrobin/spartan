@@ -13,6 +13,7 @@ function dialog(tree: BrnOverlayTree, log: string[], name: string): { popup: HTM
 	const trigger = element('button');
 	const membership = tree.register({
 		elements: () => [popup, trigger],
+		pressOnly: () => [],
 		popup: () => popup,
 		opener: () => trigger,
 		roots: () => [],
