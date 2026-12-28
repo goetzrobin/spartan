@@ -31,9 +31,9 @@ export class BrnDatePickerValues<D> {
 		dates: this._dates(),
 		min: this.options.min() ?? null,
 		max: this.options.max() ?? null,
-		...brnCalendarReachOf(this._dates(), null, null),
+		...brnCalendarReachOf(this._dates(), this.options.startMonth() ?? null, this.options.endMonth() ?? null),
 		dateDisabled: this.options.dateDisabled() ?? false,
-		dateHidden: false,
+		dateHidden: this.options.dateHidden() ?? false,
 	}));
 	public readonly selection = computed(() => this._selectionOf(this.control.value()));
 	public readonly dates = computed(() => brnDatePickerDates(this.selection()));

@@ -77,6 +77,7 @@ function lifted<R extends BrnAccordionRefs>(
 		}
 		case 'announce-change':
 		case 'queue-mount':
+		case 'queue-unmount':
 		case 'mount-panel':
 		case 'unmount-panel':
 		case 'measure-panel':

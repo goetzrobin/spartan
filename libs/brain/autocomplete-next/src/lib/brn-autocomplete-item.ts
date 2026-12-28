@@ -13,7 +13,7 @@ import {
 	input,
 } from '@angular/core';
 import type { BrnComboboxItemRef } from '@spartan-ng/brain/combobox-next';
-import { brnClosestLinkHref, brnPointerTypeOf } from '@spartan-ng/brain/core';
+import { brnClosestLinkHref, brnDefaultButtonType, brnPointerTypeOf } from '@spartan-ng/brain/core';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { BrnAutocompleteGroup } from './brn-autocomplete-group';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
@@ -51,6 +51,7 @@ export class BrnAutocompleteItem implements BrnComboboxItemRef, OnInit, OnChange
 	public readonly visible = computed(() => this._store.visible(this));
 
 	constructor() {
+		brnDefaultButtonType();
 		const pressed = (event: MouseEvent): void => {
 			const href = brnClosestLinkHref(event.target);
 			const target = href?.startsWith('#') === true ? 'hash' : 'page';

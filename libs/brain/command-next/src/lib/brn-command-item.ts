@@ -14,7 +14,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
-import { BrnIds, brnOptional, brnPointerTypeOf, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, BrnIds, brnOptional, brnPointerTypeOf, type BrnUnset } from '@spartan-ng/brain/core';
 import { brnCommandTextOf } from './brn-command-dom';
 import type { BrnCommandSelectDetails } from './brn-command-runner';
 import {
@@ -73,6 +73,7 @@ export class BrnCommandItem implements BrnCommandItemRef, OnChanges, OnInit {
 	});
 
 	constructor() {
+		brnDefaultButtonType();
 		afterNextRender(() => {
 			if (untracked(this.value) === undefined) this._command.itemChanged(this._entry());
 			this._command.itemsRendered();

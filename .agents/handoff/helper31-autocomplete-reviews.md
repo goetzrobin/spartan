@@ -1117,3 +1117,162 @@ I finished my findings before searching the review file. That search showed a fe
 6. Coordination outside a model: finding 1; the choice of the marked part is split over two directives.
 7. Ratchet: none found. `tools/ratchet/a11y-baseline.json:42` adds the new story at 0. No number went up, and no allowlist or lint disable was added.
 ```
+
+## The last commit of the ring branch, at `da6a7b190`
+
+1 is a known limit in the handoff, 2 has a test now.
+
+```text
+explicit-state: pass
+
+The commit does what it says. I found no blocker, only two notes outside the checklist. I read the code and ran nothing.
+
+**1. Note: `aria-invalid="true"` from the app on a trigger beside the input adds a second mark**
+- **Where:** `libs/brain/autocomplete-next/src/lib/brn-autocomplete-trigger.ts:75-77`
+- **Steps:** put an input and a trigger with button classes in one input group. Touch the invalid control, and set `aria-invalid="true"` on the trigger.
+- **Wrong result:** input and trigger both have `data-matches-spartan-invalid`, against "one element per box". By the theme rules, the group and the button both get a red border. The known limit covers only an input in the popup.
+- **origin/main:** no, its trigger has no mark. Older in this branch than this commit.
+- **Fix:** record it as a known limit. Dropping the mark there would leave an app-invalid trigger beside a valid input announced but not red.
+
+**2. Note: a read-only input has no test in the invalid spec**
+- **Where:** `libs/brain/autocomplete-next/src/lib/brn-autocomplete-invalid.spec.ts:260`
+- **Steps:** make `_invalid` in `brn-autocomplete-input.ts:114` also exclude read-only.
+- **Wrong result:** no test in this spec would fail; only the trigger is covered. The code is correct today.
+- **origin/main:** it announces a read-only input too, and does not have this spec.
+- **Fix:** add `[readOnly]` to `BesideHost` and expect `INVALID` on the input.
+
+**Traced and sound**
+- **Input alone disabled:** the box stays red and the trigger is still announced.
+- **Trigger disabled, input in the popup:** marked, not announced.
+- **Whole control disabled:** neither, because `brnFieldInvalidShown` (`libs/brain/field-next/src/lib/model/brn-field-views.ts:167`) is false.
+- **App override:** `"false"` removes only the announcement; `"true"` also announces a disabled part, as the handoff says.
+- **Base UI:** `getValidationProps` also drops `aria-invalid` per disabled part and ignores read-only.
+
+I searched the earlier reviews only after reaching these findings.
+
+**Checklist**
+1. Stored state outside the model: none found; only readonly computeds changed (input `:114-115`, trigger `:74-77`).
+2. Re-derived modes: none found; the commit removes `_shownWrong` from both files.
+3. Untrue events: none found; no send changed.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state kind or event type.
+6. Coordination outside a model: none found; placement comes from the store.
+7. Ratchet: none found. The commit touches no `tools/` file. The branch only adds a new story at 0 (`tools/ratchet/a11y-baseline.json:42`). The two changed test expectations follow the new rule.
+```
+
+## The popup on the input group, at `3f837439a`
+
+All six are done, 1 with a red test first. Of 5, the role type is exported and the name stays, as agreed with its owner.
+Of 6, `inline` has no new test: a suspended popover is not positioned.
+
+```text
+explicit-state: changes needed
+
+I read the code and ran nothing. I found no blocker and no wrong anchor.
+
+**1. should fix: a press on the group closes the popup** (no checklist item, behaviour)
+- Where: `libs/brain/autocomplete-next/src/lib/brn-autocomplete-parts.ts:131`
+- Steps: type "o" so the popup opens, then press the search icon, the addon's padding or the group's padding.
+- Wrong result: this counts as an outside press and the popup closes. `insideElements` (`libs/brain/popover-next/src/lib/brn-popover.ts:174`) holds only the input, trigger and clear button.
+- References: Base UI excludes `inputGroupElement` (`AriaCombobox.tsx:1419`), combobox registers its group (`brn-combobox-input-area.ts:31`), and 1.x ignores presses in its origin (`brn-overlay-ref.ts`, `_isWithinOrigin`).
+- Base: has it too. It matters more now, because the group is the anchor and the migration tells apps to put addons there.
+- Fix: also call `onDestroy(this._popover.parts.registerInside(this.element))`, and test a press on the padding and on an addon.
+
+**2. should fix: 1.x anchor names have no migration row**
+- Where: `libs/cli/src/generators/healthcheck/migrations/autocomplete-1x.json`
+- Steps: an app has `brnAutocompleteAnchor` on its own box and `w-(--brn-autocomplete-width)` on the popup, and follows the migration.
+- Wrong result: no row covers either name. The import fails, and the width variable is never set. Combobox has rows for both.
+- Base: has it too.
+- Fix: add `BrnAutocompleteAnchor` → `brnAutocompleteInputGroup`, and `--brn-autocomplete-width` → `--anchor-width`.
+
+**3. note: the clear button snippet is incomplete**
+- Where: `autocomplete-1x.json:106`, `migrating-to-2.data.ts:381`
+- Wrong result: the snippet stops at the opening `<button …>`. Copied as written, it gives an empty button; 1.x drew `lucideX`. The text also omits that `showSearch` was on by default, so an app that never set it did show the icon.
+- Base: the old text did not mention the icon or the default either.
+- Fix: write the full markup with the icon, and name the default.
+
+**4. note: the placement rule is written twice** (item 2)
+- Where: `libs/brain/autocomplete-next/src/lib/brn-autocomplete.ts:207`
+- Hidden state: "which part is the anchor". The directive returns early for an input in the popup, then passes a fixed `'beside-trigger'`. `brnComboboxAnchorOf` already decides by placement.
+- Result: correct today. New in this diff.
+- Fix: pass the real placement, as `brn-combobox.ts:276` does.
+
+**5. note: the shared registry's name and export**
+- Where: `libs/brain/combobox-next/src/index.ts:16`
+- The class becomes public API, but its parameter type `BrnComboboxAnchorRole` is not exported.
+- Side effect: `brnComboboxAnchor` inside an autocomplete now silently sets that autocomplete's anchor. Before, it had no registry there.
+- Fix: export the role type. The owner should decide whether a neutral name in a shared place fits better, since AGENTS.md puts concepts two components need in `libs/brain/core`.
+
+**6. note: missing tests**
+- Where: `brn-autocomplete-anchor.spec.ts`
+- Not covered: a group added or removed while open, several triggers with the input in the popup, an autocomplete inside another's popup, and switching `inline`.
+
+**Traced and sound**
+- **Creation order:** the initial placement is `in-popup` (`brn-autocomplete-steps.ts:62`), so a group around a trigger is not used before the popup's input registers. The placement stays after the popup unmounts.
+- **Group comes or goes while open:** the registry and the trigger list are signals, so the position is recomputed. It falls back to the input; with two groups, the last registered wins.
+- **Several triggers:** with the input in the popup, the opening trigger is the anchor. With it beside, switching triggers keeps the anchor and does not replay the enter animation.
+- **Nesting:** each root has its own registry and resets the in-popup token. The anchor source is read with `self`.
+- **Inline:** the real placement is kept through inline steps, and a suspended popover is not positioned.
+- **Server:** no measuring happens there. The existing server spec opens by default, but without a group.
+- **Opening trigger:** focus return, `opener` and the press toggle still use the trigger, not the anchor.
+- **Helm defaults:** start and 6 px match 1.x and combobox.
+
+**Checklist**
+1. Stored state outside the model: none found; the registry is a `brnProgram`.
+2. Re-derived modes: finding 4.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state or event.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; the diff touches nothing under `tools/`. I did not run the ratchet.
+```
+
+## The popup on the input group again, at `ba26e5e81`
+
+Both are fixed, 1 with a test that fails with the button directive.
+
+```text
+explicit-state: changes needed
+
+No blocker. All seven checklist items are clean; the verdict rests on finding 1, a behaviour bug. I read the code and ran no repo tests. I reproduced finding 1 with a throwaway Angular 21.2 and jsdom script using minimal copies of the directives, not the real libraries. I opened the earlier reviews only after reaching both findings.
+
+**1. should fix: `hlmInputGroupButton` strips the clear button's `tabindex="-1"`, and can strip its `disabled`** (no checklist item)
+- **Where:**
+  - `apps/ui-stories/stories/autocomplete-next.stories.ts:45,117`
+  - `apps/app/src/test-pages/pages/test/autocomplete-next/default.page.ts:23`
+  - `apps/app/src/test-pages/pages/test/autocomplete-next/autocomplete-next.cases.ts:46`
+  - `libs/cli/src/generators/healthcheck/migrations/autocomplete-1x.json:106`
+- **Cause:** `hlmInputGroupButton` hosts `BrnButton`. It binds `[attr.tabindex]` to `undefined` and `[attr.disabled]` to `null` (`libs/brain/button/src/lib/brn-button.ts:11-12`). That removes what `BrnAutocompleteClear` sets (`brn-autocomplete-parts.ts:43,45`).
+- **Steps A:** in the Default story, type "a", then press Tab.
+  - Wrong result: focus lands on the clear button instead of leaving the autocomplete. Base UI keeps it at `tabIndex: -1` (`ComboboxClear.tsx:95`).
+- **Steps B:** render a root with a value that is disabled from the first render.
+  - Wrong result: the clear button has no `disabled`, so it looks active and takes focus. A click still does nothing. In my script this happened with the clear directive imported before the button, as in the stories; it depends on directive order.
+- **origin/main:** the autocomplete stories and row do not have it, as they used a plain button. The clash in `BrnButton` is older, and the date-picker stories use the same pairing.
+- **Fix:** give `HlmAutocompleteClear` the button classes itself and drop `hlmInputGroupButton` from the stories, test pages and row. Binding `[attr.tabindex]` in the clear part is not enough, because `BrnButton` can still remove it. Add a helm test of the documented markup for `tabindex` and initial `disabled`.
+
+**2. note: the `helm-input` row does not say where the icon comes from**
+- **Where:** `autocomplete-1x.json:106` and its copy in `migrating-to-2.data.ts`
+- **Steps:** an app replaces `hlm-autocomplete-input` with the snippet.
+- **Wrong result:** `<ng-icon name="lucideX">` needs the `NgIcon` import and `provideIcons({ lucideX })`, which the 1.x component supplied itself. Without the provider, ng-icons only logs a warning and the button is empty.
+- **origin/main:** no, its row had no icon markup.
+- **Fix:** name both in the step, and `lucideSearch` for the search icon.
+
+**Traced and sound**
+- **Anchor:** same order as `ComboboxPositioner.tsx:52`, and the same rule as combobox. Autocomplete has no `anchor` input, so omitting that branch is right.
+- **Before the input registers:** placement starts as `in-popup`, so a group around a trigger is never used too early. It survives the popup unmounting.
+- **Group added or removed while open:** the registry is a signal, so the position is recomputed.
+- **Nesting:** each root provides its own registry, and the anchor source is read with `self`.
+- **Press inside the group:** `registerInside` feeds the overlay's own elements, matching `AriaCombobox.tsx:1419`. Unregistering is tied to `DestroyRef`.
+- **Helm config:** input, then helm config, then popover config, then default. The layer is read with `self`, so popovers nested inside do not inherit it.
+- **Arrow row:** matches `allowEscape` and `loopFocus` in `brn-autocomplete-input.ts:174-175`; 1.x used `withWrap()`.
+- **Anchor and width rows:** match the 1.x sources.
+
+**Checklist**
+1. Stored state outside the model: none found; the registry is a `brnProgram`.
+2. Re-derived modes: none found; placement comes from the model (`brn-autocomplete.ts:209-211`).
+3. Untrue events: none found; no new popover send.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no new state kind or event type.
+6. Coordination outside a model: none found; the last registered group wins inside the registry model.
+7. Ratchet: none found; the three commits touch nothing under `tools/`. I did not run the ratchet, as instructed.
+```

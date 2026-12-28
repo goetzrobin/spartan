@@ -11,7 +11,12 @@ import {
 	input,
 	output,
 } from '@angular/core';
-import { type BrnUnhighlightCause, brnBooleanOrTrue, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import {
+	type BrnUnhighlightCause,
+	brnBooleanOrTrue,
+	brnDefaultButtonType,
+	brnOptionalBoolean,
+} from '@spartan-ng/brain/core';
 import { BrnMenuItemShortcut } from './brn-menu-item-shortcut';
 import { type BrnMenuItemFocusability, type BrnMenuItemRef, BrnMenuStore } from './brn-menu-store';
 import { type BrnMenuFocusedControl, brnMenuTextEntryFocused } from './model/brn-menu-hover';
@@ -148,6 +153,7 @@ export class BrnMenuItem implements OnDestroy {
 	);
 
 	constructor() {
+		brnDefaultButtonType();
 		this.menu.send({ type: 'item-registered', item: this.ref });
 		this.element.addEventListener(
 			'click',

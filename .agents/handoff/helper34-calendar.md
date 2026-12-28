@@ -99,8 +99,8 @@ same case with and without a time zone: the popup is open and the root changes f
 takes the id its trigger had. After Escape the focus does not return to the trigger. They wait for `ownerRenamed()` of the
 popover handle (`claude/helper32-popover-owner-rename`) on main.
 
-Open, from `review-33` (read in source, not run): `startMonth`, `endMonth` and `dateHidden` on the calendar of a date picker
-hold for presses, and a typed date gets past them. `required`, `disabled`, `readOnly` and `preserveTime` there differ too.
+Open, from `review-33` (read in source, not run): `required`, `disabled`, `readOnly` and `preserveTime` on the calendar of a
+date picker hold for presses, and typed text does not follow them.
 `excludeDisabled` with a function looks at the first 3660 days of a range only, for presses and typed text alike.
 
 helper37 has it (`claude/helper37-field-selection`): `Tab` into a filled field selects its text, but the switch to the edit format drops the selection, so typing adds

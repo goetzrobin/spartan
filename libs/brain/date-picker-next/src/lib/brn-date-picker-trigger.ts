@@ -9,7 +9,7 @@ import {
 	type OnDestroy,
 	type OnInit,
 } from '@angular/core';
-import { BrnIds, brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, BrnIds, brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import { BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
@@ -32,7 +32,6 @@ const NO_FIELD: BrnDatePickerTriggerField = { labelledBy: null, describedBy: nul
 	selector: 'button[brnDatePickerTrigger]',
 	exportAs: 'brnDatePickerTrigger',
 	host: {
-		type: 'button',
 		'aria-haspopup': 'dialog',
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_active()',
@@ -123,6 +122,10 @@ export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
 	public readonly describedBy = computed(() =>
 		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._field().describedBy),
 	);
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), this._ownId());

@@ -5,6 +5,7 @@ import type {
 	BrnFormControlState,
 } from './brn-form-control-model';
 import { brnOwnerListener } from './brn-form-control-owner';
+import { type BrnFormControlStart, brnEmptyAsStart } from './brn-form-control-start';
 
 type State<Value> = BrnFormControlState<Value, unknown, unknown, unknown>;
 
@@ -50,7 +51,11 @@ export function brnGovernedDirty<Value>(own: boolean, governance: BrnFormControl
 	}
 }
 
-export function brnFormControlValueGiven<Value>(state: State<Value>, empty: Value): boolean {
+export function brnFormControlValueGiven<Value>(
+	state: State<Value>,
+	empty: Value,
+	start: BrnFormControlStart<Value>,
+): boolean {
 	switch (state.kind) {
 		case 'destroyed': {
 			return false;
@@ -64,7 +69,7 @@ export function brnFormControlValueGiven<Value>(state: State<Value>, empty: Valu
 				}
 				case 'self':
 				case 'form': {
-					return state.initialValue !== empty;
+					return brnEmptyAsStart(state.initialValue, start) !== brnEmptyAsStart(empty, start);
 				}
 			}
 		}

@@ -17,6 +17,8 @@ import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
 	BrnFormControl,
+	type BrnFormControlOptions,
+	brnMultipleStart,
 } from '@spartan-ng/brain/form-control-next';
 import {
 	BRN_POPOVER_ANCHOR_SOURCE,
@@ -40,6 +42,7 @@ import { BrnComboboxInputs } from './brn-combobox-inputs';
 import { BRN_COMBOBOX_CONTAINS, type BrnComboboxFilter, type BrnComboboxMatching } from './brn-combobox-matching';
 import { provideBrnComboboxMembers } from './brn-combobox-members';
 import {
+	BRN_COMBOBOX_OPTIONS,
 	type BrnComboboxInputValueChangeDetails,
 	type BrnComboboxOptions,
 	brnComboboxEqualityOf,
@@ -167,6 +170,20 @@ function brnComboboxOptions(): BrnComboboxOptions {
 	};
 }
 
+function brnComboboxControlOptions(): BrnFormControlOptions<unknown> {
+	const injector = inject(Injector);
+	return {
+		idPrefix: 'brn-combobox-',
+		equalProposal: 'announced',
+		empty: null,
+		start: () => brnMultipleStart(injector.get(BRN_COMBOBOX_OPTIONS).multiple()),
+		labelTarget: false,
+		parse: (raw: unknown) => raw ?? null,
+		equal: brnSelectSameValue,
+		filled: brnSelectFilled,
+	};
+}
+
 @Directive({
 	selector: '[brnCombobox],brn-combobox',
 	exportAs: 'brnCombobox',
@@ -174,15 +191,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		provideBrnPopoverInstantRule('press-popup'),
 		{
 			provide: BRN_FORM_CONTROL_OPTIONS,
-			useValue: {
-				idPrefix: 'brn-combobox-',
-				equalProposal: 'announced',
-				empty: null,
-				labelTarget: false,
-				parse: (raw: unknown) => raw ?? null,
-				equal: brnSelectSameValue,
-				filled: brnSelectFilled,
-			},
+			useFactory: brnComboboxControlOptions,
 		},
 		provideBrnComboboxStore(brnComboboxOptions),
 		BrnComboboxAnchorRegistry,

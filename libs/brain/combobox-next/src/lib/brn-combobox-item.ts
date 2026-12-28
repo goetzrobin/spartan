@@ -12,7 +12,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { brnPointerTypeOf } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, brnPointerTypeOf } from '@spartan-ng/brain/core';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
 import { BrnComboboxGroup } from './brn-combobox-group';
@@ -64,6 +64,7 @@ export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, A
 	public readonly visible = computed(() => this._store.visible(this));
 
 	constructor() {
+		brnDefaultButtonType();
 		const pressed = (event: MouseEvent): void => {
 			const href = linkOf(event.target);
 			const target = href?.startsWith('#') === true ? 'hash' : 'page';

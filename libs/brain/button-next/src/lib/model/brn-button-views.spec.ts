@@ -15,7 +15,7 @@ const DISABLED = brnButtonContext(true, false, NONE);
 const FOCUSABLE = brnButtonContext(true, true, NONE);
 
 function marks(state: BrnButtonState, context: BrnButtonContext, host: BrnButtonHost) {
-	return brnButtonMarks(state, context, { host, type: 'button', tabIndex: null });
+	return brnButtonMarks(state, context, { host, tabIndex: null });
 }
 
 describe('the button views', () => {
@@ -61,7 +61,6 @@ describe('the button views', () => {
 			ariaDisabled: null,
 			dataDisabled: '',
 			tabIndex: 0,
-			type: 'button',
 			role: null,
 		});
 		expect(marks(state, FOCUSABLE, 'button')).toMatchObject({ disabled: null, ariaDisabled: 'true', tabIndex: 0 });
@@ -70,12 +69,11 @@ describe('the button views', () => {
 			ariaDisabled: 'true',
 			tabIndex: -1,
 			role: 'button',
-			type: null,
 		});
 		expect(marks(state, FOCUSABLE, 'custom')).toMatchObject({ ariaDisabled: 'true', tabIndex: 0 });
 		expect(marks(state, DISABLED, 'link')).toMatchObject({ ariaDisabled: 'true', tabIndex: -1, role: null });
 		expect(marks(state, ENABLED, 'link')).toMatchObject({ ariaDisabled: null, tabIndex: null, dataDisabled: null });
-		expect(marks(state, ENABLED, 'custom-link')).toMatchObject({ role: 'button', tabIndex: 0, type: null });
+		expect(marks(state, ENABLED, 'custom-link')).toMatchObject({ role: 'button', tabIndex: 0 });
 	});
 
 	it('announces an active aria-disabled source, and styles it only when asked to', () => {

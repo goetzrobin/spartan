@@ -10,6 +10,7 @@ import {
 	type OnInit,
 	type SimpleChanges,
 } from '@angular/core';
+import { brnDefaultButtonType } from '@spartan-ng/brain/core';
 import { BrnPopover } from './brn-popover';
 import type { BrnHandleRegistration, BrnPopoverHandle } from './brn-popover-handle';
 import { BrnPopoverIds } from './brn-popover-ids';
@@ -130,6 +131,10 @@ export class BrnPopoverTrigger<Payload = unknown> implements OnChanges, OnInit, 
 		return id === null || popover === null ? 'inactive' : brnPopoverTriggerStatus(popover.api.state(), id);
 	});
 	protected readonly _active = computed(() => this._status() !== 'inactive');
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngOnChanges(changes: SimpleChanges<BrnPopoverTrigger<Payload>>): void {
 		if (changes.handle !== undefined && !changes.handle.firstChange) {

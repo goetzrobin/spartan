@@ -644,6 +644,16 @@
 			"by": "agent",
 			"note": "The theme draws an error border on a button with it, so a trigger beside the input would get a second one next to that of the box. The input has it there, and the trigger only when the input is inside the popup.",
 			"step": "Where a style of a trigger beside the input uses `[data-matches-spartan-invalid]`, use `[data-invalid]`."
+		},
+		{
+			"id": "multiple-starts-with-list",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "value() of an untouched multiple combobox is null",
+			"to": "the value of its form control, inject(BRN_FORM_CONTROL).value(), is []",
+			"by": "agent",
+			"note": "As in Base UI. A [value] and a value that a form or ngModel writes stay as they are, null included.",
+			"step": "Where code asks whether nothing is chosen, test for an empty list as well as null, for example value === null || (Array.isArray(value) && value.length === 0). BRN_FORM_CONTROL gives its value as unknown, so narrow it first."
 		}
 	]
 }
