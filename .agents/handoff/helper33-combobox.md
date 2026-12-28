@@ -54,6 +54,9 @@ the mutation that makes it fail). Base UI pin: v1.10.0 (`37df60d`); then ng-prim
   handle and `_reportRenames` (`brn-popover-handle.ts:145`) reads two renames in one turn as a list that reuses its
   elements: an open popup loses its trigger. The tests are in
   `.agents/handoff/helper33-combobox-tests/brn-combobox-changed-id.spec.ts` (copy to `src/lib`); three were run red.
+  When helper32's `186aca2bc` is on main: root `ngOnChanges` with a later `id` calls `popover.owner().ownerRenamed()`; the
+  cell of the input renames itself in `ownerRenamed` with the cause `'owner'` (nowhere else); a part's own changed `id`
+  renames with `'trigger'`. On a conflict keep helper32's lines.
 - The two Tab tests in `brn-combobox-popup-tab.spec.ts` hold the trigger id of the ArrowDown open.
 
 ## Done in round 5 (since main's round 4)
@@ -182,9 +185,22 @@ control that stands for the combobox (the input, or the trigger when the input i
 trigger beside the input does not have it: with `hlmInputGroupButton` it would draw a second border inside the group.
 `forceInvalid` is an input of the root, as in select-next.
 
-Missing part, queued: helm combobox-next has no input group. autocomplete-next has `hlmAutocompleteInputGroup` on
-`BrnAutocompleteInputGroup`; the combobox needs the same on `BrnComboboxInputGroup`, with the focus ring and the error
-border of 1.x `hlm-combobox-input`. Then the row `helm-input` names it instead of `hlmInputGroup`.
+`hlmComboboxInputGroup` is the box of the 1.x `hlm-combobox-input`. Each container says what it is (`hlm-combobox-box.ts`:
+the box, the chips, and `none` for the popup and the root), and a part looks at the nearest one: inside a box the input,
+the trigger and the clear button take the classes and slots of the 1.x parts, which the theme's focus ring looks for. A
+trigger that stands for the input (the input is in the popup) is the field, not the icon: it never gives way to the clear
+button, because nothing else could open the popup.
+Known limits of the box, none seen in use:
+
+- a combobox nested in the box of another one: its visible clear button hides the outer arrow;
+- an input that is removed while the combobox lives: the model has `input-registered` and no event for the removal, so
+  the trigger does not learn that it now stands for the input before the popup opens. Queue: that event in the model;
+- the nearest box is the one of the template a part is declared in: parts projected into a box of an app's own component
+  do not get its look.
+  Do not put `hlmBtn` or `hlmInputGroupButton` on these buttons: the 1.x `BrnButton` binds `disabled`, `data-disabled` and
+  `tabindex` too, and whichever directive is imported last wins the first render, so a disabled trigger looks enabled.
+  autocomplete-next's `hlmAutocompleteInput` has another slot in its group, so its box probably shows no focus ring (read,
+  not run; helper31's library).
 
 ## Before reporting a round: compare the story images
 
