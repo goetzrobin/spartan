@@ -10,6 +10,7 @@ export * from './helpers/brn-pointer-type-of';
 export * from './helpers/brn-program';
 export { injectBrnProgramConfig, provideBrnProgramConfig, type BrnProgramConfig } from './helpers/brn-program-config';
 export * from './helpers/brn-typed-input';
+export * from './helpers/brn-value-label';
 export * from './helpers/composed-contains';
 export * from './helpers/computed-previous';
 export * from './helpers/create-hover-observable';

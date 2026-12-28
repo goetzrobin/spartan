@@ -7,6 +7,10 @@ import {
 } from '@spartan-ng/brain/autocomplete-next';
 import { buttonVariants } from '@spartan-ng/helm/button';
 import { classes } from '@spartan-ng/helm/utils';
+import { injectHlmAutocompleteInInputGroup } from './hlm-autocomplete-box';
+
+const TRIGGER_IN_INPUT_GROUP =
+	'group-has-[[data-slot=autocomplete-clear]:not([hidden])]/input-group:hidden data-popup-open:bg-transparent';
 
 @Directive({
 	selector: '[hlmAutocompleteEmpty],hlm-autocomplete-empty',
@@ -44,7 +48,23 @@ export class HlmAutocompleteClear {
 	],
 	host: { 'data-slot': 'autocomplete-trigger' },
 })
-export class HlmAutocompleteTrigger {}
+export class HlmAutocompleteTrigger {
+	private readonly _grouped = injectHlmAutocompleteInInputGroup();
+
+	constructor() {
+		classes(() =>
+			this._grouped
+				? [
+						buttonVariants({ variant: 'ghost' }),
+						'spartan-input-group-button flex items-center shadow-none',
+						'spartan-input-group-button-size-icon-xs',
+						'spartan-combobox-trigger',
+						TRIGGER_IN_INPUT_GROUP,
+					]
+				: 'spartan-combobox-trigger',
+		);
+	}
+}
 
 @Directive({
 	selector: '[hlmAutocompleteSeparator],hlm-autocomplete-separator',

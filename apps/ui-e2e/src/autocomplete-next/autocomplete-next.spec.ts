@@ -248,3 +248,76 @@ test.describe('autocomplete-next invalid', () => {
 		await expect.poll(async () => await look(box)).toEqual(resting);
 	});
 });
+
+const SIDE_OFFSET = 6;
+const ICON_BUTTON_SIZE = 24;
+
+async function box(locator: Locator) {
+	const rect = await locator.boundingBox();
+	if (rect === null) throw new Error('The element has no box. It is not rendered. Fix: wait until it is visible.');
+	return rect;
+}
+
+test.describe('autocomplete-next popup position', () => {
+	test('the popup stands 6 px under the input group and is as wide as it, also after typing', async ({ page }) => {
+		await gotoStory(page, 'autocomplete-next--default');
+		const group = page.locator(`${STORY_ROOT} [data-slot="input-group"]`);
+		await page.getByRole('combobox').pressSequentially('a');
+		await expect(option(page, 'Apple')).toBeVisible();
+		await settle(page);
+		const anchor = await box(group);
+		const popup = await box(page.locator(POPUP));
+		expect(popup.y - (anchor.y + anchor.height)).toBeCloseTo(SIDE_OFFSET, 0);
+		expect(popup.x).toBeCloseTo(anchor.x, 0);
+		expect(popup.width).toBeCloseTo(anchor.width, 0);
+	});
+});
+
+test.describe('autocomplete-next with trigger', () => {
+	test.beforeEach(async ({ page }) => {
+		await gotoStory(page, 'autocomplete-next--with-trigger');
+	});
+
+	test('is accessible closed and open', async ({ page }) => {
+		await checkA11y(page, STORY_ROOT, a11yRules);
+		await page.getByRole('button', { name: 'Open fruits' }).click();
+		await expect(option(page, 'Apple')).toBeVisible();
+		await settle(page);
+		await checkA11y(page, STORY_ROOT, a11yRules);
+		await checkA11y(page, POPUP, a11yRules);
+	});
+
+	test('the trigger is the small ghost button of the input group and opens the popup under the group', async ({
+		page,
+	}) => {
+		const group = page.locator(`${STORY_ROOT} [data-slot="input-group"]`);
+		const trigger = page.getByRole('button', { name: 'Open fruits' });
+		const size = await box(trigger);
+		expect(size.width).toBe(ICON_BUTTON_SIZE);
+		expect(size.height).toBe(ICON_BUTTON_SIZE);
+		const resting = await trigger.evaluate((element) => getComputedStyle(element).backgroundColor);
+		await trigger.click();
+		await expect(option(page, 'Apple')).toBeVisible();
+		await settle(page);
+		await page.mouse.move(0, 0);
+		await expect.poll(() => trigger.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(resting);
+		const anchor = await box(group);
+		const popup = await box(page.locator(POPUP));
+		expect(popup.y - (anchor.y + anchor.height)).toBeCloseTo(SIDE_OFFSET, 0);
+		expect(popup.x).toBeCloseTo(anchor.x, 0);
+		expect(popup.width).toBeCloseTo(anchor.width, 0);
+	});
+
+	test('the clear button takes the place of the trigger while the input has text', async ({ page }) => {
+		const trigger = page.getByRole('button', { name: 'Open fruits' });
+		const clear = page.getByRole('button', { name: 'Clear' });
+		await expect(clear).toBeHidden();
+		const place = await box(trigger);
+		await page.getByRole('combobox').pressSequentially('ban');
+		await expect(trigger).toBeHidden();
+		expect(await box(clear)).toEqual(place);
+		await clear.click();
+		await expect(clear).toBeHidden();
+		expect(await box(trigger)).toEqual(place);
+	});
+});
