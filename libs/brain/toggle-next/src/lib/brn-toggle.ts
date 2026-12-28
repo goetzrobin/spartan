@@ -1,6 +1,6 @@
 import { computed, DestroyRef, Directive, inject, input, type OnInit, untracked } from '@angular/core';
 import { BrnCompositeItem } from '@spartan-ng/brain/composite-next';
-import { type BrnNativeButtonType, brnOptional, brnProgram, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, brnOptional, brnProgram, type BrnUnset } from '@spartan-ng/brain/core';
 import {
 	BRN_CHECKED_CONTROL,
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -29,8 +29,6 @@ import {
 
 export type BrnToggleChangeDetails = BrnFormControlChangeDetails<boolean>;
 
-export type BrnToggleType = BrnNativeButtonType;
-
 const ID_PREFIX = 'brn-toggle-';
 
 @Directive({
@@ -50,7 +48,6 @@ const ID_PREFIX = 'brn-toggle-';
 	],
 	host: {
 		'[id]': 'toggleId()',
-		'[type]': 'type()',
 		'[attr.disabled]': 'isDisabled() ? "" : null',
 		'[attr.aria-disabled]': '_ariaDisabled()',
 		'[attr.data-disabled]': 'isDisabled() ? "" : null',
@@ -81,7 +78,6 @@ export class BrnToggle<T = unknown> implements BrnToggleGroupMember, OnInit {
 	});
 
 	public readonly value = input<T | undefined>(undefined);
-	public readonly type = input<BrnToggleType>('button');
 	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
 		alias: 'aria-label',
 		transform: brnOptional,
@@ -105,6 +101,10 @@ export class BrnToggle<T = unknown> implements BrnToggleGroupMember, OnInit {
 		disabledChanged: () => undefined,
 	};
 	protected readonly _ariaDisabled = computed(() => brnToggleGroupedDisabled(this._group !== null, this.isDisabled()));
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngOnInit(): void {
 		this._group?.memberAdded(this);

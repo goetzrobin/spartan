@@ -1,5 +1,10 @@
 import { brnCloseType, brnFocusRing } from './brn-popover-close-type';
-import { type BrnFocusRing, type BrnFocusWhen, brnTargetFocus } from './brn-popover-focus-model';
+import {
+	type BrnFinalFocusMoment,
+	type BrnFocusRing,
+	type BrnFocusWhen,
+	brnTargetFocus,
+} from './brn-popover-focus-model';
 import type {
 	BrnCloseBy,
 	BrnCloseRequest,
@@ -11,11 +16,13 @@ import type {
 import { ownerSource, ownerTrigger } from './brn-popover-owner';
 
 function finalFocus(
+	moment: BrnFinalFocusMoment,
 	owner: BrnPopoverOwner,
 	reason: BrnPopoverChangeReason,
 	by: BrnCloseBy,
 	context: BrnPopoverContext,
 ): BrnPopoverCommand[] {
+	const afterPress = moment === 'final-after-press';
 	const rule = context.finalFocus;
 	switch (rule.kind) {
 		case 'none': {
@@ -24,12 +31,20 @@ function finalFocus(
 		case 'custom': {
 			const closeType = brnCloseType(reason, by);
 			const ring = brnFocusRing(closeType);
-			return [{ type: 'focus-final', reason, closeType, trigger: ownerTrigger(owner), ring }];
+			return [
+				{
+					type: afterPress ? 'focus-final-after-press' : 'focus-final',
+					reason,
+					closeType,
+					trigger: ownerTrigger(owner),
+					ring,
+				},
+			];
 		}
 		case 'trigger': {
 			return rule.blockedBy.includes(reason)
 				? []
-				: [returnFocus(owner, rule.when, brnFocusRing(brnCloseType(reason, by)))];
+				: [returnFocus(owner, afterPress ? 'next-frame-if-lost' : rule.when, brnFocusRing(brnCloseType(reason, by)))];
 		}
 	}
 }
@@ -58,8 +73,8 @@ export function brnCloseFocusCommands(
 	if (focus === null) {
 		return [];
 	}
-	if (focus === 'final') {
-		return finalFocus(owner, reason, by, context);
+	if (focus === 'final' || focus === 'final-after-press') {
+		return finalFocus(focus, owner, reason, by, context);
 	}
 	if (typeof focus === 'object') {
 		return [{ type: 'focus', ...focus }];

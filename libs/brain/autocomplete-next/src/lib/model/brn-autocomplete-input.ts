@@ -1,16 +1,8 @@
-import type { BrnListHighlight } from '@spartan-ng/brain/core';
-import {
-	BRN_LIST_NO_HIGHLIGHT,
-	brnListHighlightAt,
-	brnListHighlightIndex,
-	brnListNextIndex,
-} from '@spartan-ng/brain/core/pure';
+import { BRN_LIST_NO_HIGHLIGHT } from '@spartan-ng/brain/core/pure';
 import { brnAutocompleteHolds } from './brn-autocomplete-derived';
-import { brnAutocompleteHighlightWith } from './brn-autocomplete-highlight';
-import { brnAutocompleteRenderedOf, brnAutocompleteSettled } from './brn-autocomplete-list';
+import { brnAutocompleteSettled } from './brn-autocomplete-list';
 import {
 	BRN_AUTOCOMPLETE_CONSUMED,
-	BRN_AUTOCOMPLETE_HANDLED,
 	BRN_AUTOCOMPLETE_NO_REQUEST,
 	BRN_AUTOCOMPLETE_PASSED,
 	BRN_AUTOCOMPLETE_STOPPED,
@@ -25,6 +17,7 @@ import {
 	brnAutocompleteRequesting,
 	brnAutocompleteStepped,
 } from './brn-autocomplete-model';
+import { brnAutocompleteJumped, brnAutocompleteNavigated } from './brn-autocomplete-move';
 import { brnAutocompleteEditable, brnAutocompletePicked } from './brn-autocomplete-pick';
 import { brnAutocompleteRequeried } from './brn-autocomplete-reindex';
 import { BRN_AUTOCOMPLETE_HELD_SETTLE, type BrnAutocompleteSettleCause } from './brn-autocomplete-settle';
@@ -160,25 +153,6 @@ export function brnAutocompleteValueTaken<Key, Value, Cause>(
 		: brnAutocompleteStepped(state);
 }
 
-function moved<Key, Value, Cause>(
-	state: Open<Key, Value, Cause>,
-	key: 'ArrowDown' | 'ArrowUp',
-	context: BrnAutocompleteContext<Key, Value>,
-): BrnListHighlight<Key> {
-	const rendered = brnAutocompleteRenderedOf(state, context);
-	const index = brnListNextIndex(
-		rendered,
-		brnListHighlightIndex(state.highlight),
-		key === 'ArrowDown' ? 'next' : 'previous',
-		{
-			loopFocus: context.loopFocus,
-			allowEscape: context.loopFocus && context.autoHighlight === 'off',
-			skipDisabled: false,
-		},
-	);
-	return brnListHighlightAt(rendered, index, 'keyboard');
-}
-
 function openKey<Key, Value, Cause>(
 	state: Open<Key, Value, Cause>,
 	key: string,
@@ -231,7 +205,7 @@ function browsed<Key, Value, Cause>(
 	switch (key) {
 		case 'ArrowDown':
 		case 'ArrowUp': {
-			return navigated(state, key, context);
+			return brnAutocompleteNavigated(state, key, context);
 		}
 		case 'Enter': {
 			const blocks = state.kind === 'open' && state.highlight.kind === 'item';
@@ -241,33 +215,6 @@ function browsed<Key, Value, Cause>(
 	return brnAutocompleteStepped(state);
 }
 
-function navigated<Key, Value, Cause>(
-	state: Live<Key, Value, Cause>,
-	key: 'ArrowDown' | 'ArrowUp',
-	context: BrnAutocompleteContext<Key, Value>,
-): Step<Key, Value, Cause> {
-	switch (state.kind) {
-		case 'open': {
-			const step = brnAutocompleteSettled<Key, Value, Cause>(
-				state,
-				{ ...state, highlight: brnAutocompleteHighlightWith(moved(state, key, context), 'user'), modality: 'keyboard' },
-				context,
-				{ cause: 'held', opening: 'none', clearedBy: 'keyboard', movedBy: 'user' },
-			);
-			return { ...step, result: BRN_AUTOCOMPLETE_HANDLED };
-		}
-		case 'closed': {
-			return brnAutocompleteStepped({ ...state, opening: key === 'ArrowDown' ? 'first' : 'last' }, [], {
-				...BRN_AUTOCOMPLETE_HANDLED,
-				request: { kind: 'open', reason: 'list-navigation' },
-			});
-		}
-		case 'closing': {
-			return brnAutocompleteStepped(state);
-		}
-	}
-}
-
 export function brnAutocompleteKeyPressed<Key, Value, Cause>(
 	state: Live<Key, Value, Cause>,
 	event: Extract<BrnAutocompleteEvent<Key, Value, Cause>, { readonly type: 'key-pressed' }>,
@@ -275,6 +222,8 @@ export function brnAutocompleteKeyPressed<Key, Value, Cause>(
 ): Step<Key, Value, Cause> {
 	const { press, cause } = event;
 	if (press.modifiers.length > 0 || context.disabled) return brnAutocompleteStepped(state);
+	const jumped = press.composing ? null : brnAutocompleteJumped<Key, Value, Cause>(state, press.key, context);
+	if (jumped !== null) return jumped;
 	if (context.readOnly) return press.composing ? brnAutocompleteStepped(state) : browsed(state, press.key, context);
 	if (press.key === 'Home' || press.key === 'End') {
 		return brnAutocompleteStepped(
@@ -284,7 +233,7 @@ export function brnAutocompleteKeyPressed<Key, Value, Cause>(
 		);
 	}
 	if (press.composing) return brnAutocompleteStepped(state);
-	if (press.key === 'ArrowDown' || press.key === 'ArrowUp') return navigated(state, press.key, context);
+	if (press.key === 'ArrowDown' || press.key === 'ArrowUp') return brnAutocompleteNavigated(state, press.key, context);
 	switch (state.kind) {
 		case 'open': {
 			return openKey(state, press.key, cause, context);

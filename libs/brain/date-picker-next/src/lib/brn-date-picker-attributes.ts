@@ -13,6 +13,6 @@ export function brnKeepDatePickerAttributes(
 		['tabindex', tabindex],
 	] as const;
 	for (const [name, value] of kept) {
-		if (value !== null && !element.hasAttribute(name)) element.setAttribute(name, value);
+		if (value !== null && element.getAttribute(name) !== value) element.setAttribute(name, value);
 	}
 }

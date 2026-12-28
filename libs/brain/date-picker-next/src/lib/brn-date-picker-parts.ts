@@ -10,7 +10,7 @@ import {
 	type OnInit,
 } from '@angular/core';
 import { BRN_CALENDAR_OWNER, type BrnCalendarOwner, type BrnCalendarValue } from '@spartan-ng/brain/calendar-next';
-import { brnComposedContains, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnComposedContains, brnDefaultButtonType, type BrnUnset } from '@spartan-ng/brain/core';
 import { BRN_FIELD, BRN_FIELD_ITEM, BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import {
 	BRN_FORM_CONTROL_GOVERNOR,
@@ -142,7 +142,6 @@ export class BrnDatePickerInputGroup implements OnDestroy {
 	selector: 'button[brnDatePickerClear]',
 	exportAs: 'brnDatePickerClear',
 	host: {
-		type: 'button',
 		'[attr.tabindex]': '_tabindex()',
 		'[attr.hidden]': '_store.text() === "" ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
@@ -170,6 +169,10 @@ export class BrnDatePickerClear implements OnInit, AfterViewChecked, OnDestroy {
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'ignored',
 	});
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(`${this._store.control.controlId()}-clear`));

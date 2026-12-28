@@ -310,11 +310,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "string | undefined",
           },
           {
-            "name": "type",
-            "required": false,
-            "type": "BrnNativeButtonType",
-          },
-          {
             "name": "disabled",
             "required": false,
             "type": "boolean",
@@ -1206,11 +1201,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "hlmAlertDialogAction",
         "inputs": [
           {
-            "name": "type",
-            "required": false,
-            "type": "BrnNativeButtonType",
-          },
-          {
             "name": "variant",
             "required": false,
             "type": "ButtonVariants['variant']",
@@ -1233,11 +1223,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       "HlmAlertDialogCancel": {
         "exportAs": "hlmAlertDialogCancel",
         "inputs": [
-          {
-            "name": "type",
-            "required": false,
-            "type": "BrnNativeButtonType",
-          },
           {
             "name": "disabled",
             "required": false,
@@ -2097,6 +2082,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
+            "name": "skipDisabledItems",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "jumpKeys",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
             "name": "openOnInputClick",
             "required": false,
             "type": "boolean",
@@ -2484,6 +2479,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "loopFocus",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "skipDisabledItems",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "jumpKeys",
+            "required": false,
+            "type": "boolean | undefined",
           },
           {
             "name": "openOnInputClick",
@@ -3281,11 +3286,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
-            "name": "type",
-            "required": false,
-            "type": "BrnButtonType",
-          },
-          {
             "name": "tabindex",
             "required": false,
             "type": "number | undefined",
@@ -3334,11 +3334,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "pending",
             "required": false,
             "type": "boolean",
-          },
-          {
-            "name": "type",
-            "required": false,
-            "type": "BrnButtonType",
           },
           {
             "name": "tabindex",
@@ -4980,11 +4975,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean",
           },
           {
-            "name": "type",
-            "required": false,
-            "type": "BrnButtonType",
-          },
-          {
             "name": "tabindex",
             "required": false,
             "type": "number | undefined",
@@ -5031,11 +5021,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "pending",
             "required": false,
             "type": "boolean",
-          },
-          {
-            "name": "type",
-            "required": false,
-            "type": "BrnButtonType",
           },
           {
             "name": "tabindex",
@@ -6034,11 +6019,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "exportAs": "brnCollapsibleTrigger",
         "inputs": [
           {
-            "name": "type",
-            "required": false,
-            "type": "BrnNativeButtonType",
-          },
-          {
             "name": "disabled",
             "required": false,
             "type": "boolean",
@@ -6121,11 +6101,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       "HlmCollapsibleTrigger": {
         "exportAs": "hlmCollapsibleTrigger",
         "inputs": [
-          {
-            "name": "type",
-            "required": false,
-            "type": "BrnNativeButtonType",
-          },
           {
             "name": "disabled",
             "required": false,
@@ -7034,6 +7009,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "boolean | undefined",
           },
           {
+            "name": "skipDisabledItems",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "jumpKeys",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
             "name": "openOnInputClick",
             "required": false,
             "type": "boolean | undefined",
@@ -7399,7 +7384,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "BrnComboboxList": {
         "exportAs": "brnComboboxList",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[brnComboboxList]",
@@ -7515,6 +7506,16 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
           },
           {
             "name": "loopFocus",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "skipDisabledItems",
+            "required": false,
+            "type": "boolean | undefined",
+          },
+          {
+            "name": "jumpKeys",
             "required": false,
             "type": "boolean | undefined",
           },
@@ -7781,6 +7782,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "input[hlmComboboxInput]",
       },
+      "HlmComboboxInputGroup": {
+        "exportAs": "hlmComboboxInputGroup",
+        "inputs": [],
+        "models": [],
+        "outputs": [],
+        "selector": "[hlmComboboxInputGroup],hlm-combobox-input-group",
+      },
       "HlmComboboxItem": {
         "exportAs": "hlmComboboxItem",
         "inputs": [
@@ -7836,7 +7844,13 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
       },
       "HlmComboboxList": {
         "exportAs": "hlmComboboxList",
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "id",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
         "models": [],
         "outputs": [],
         "selector": "[hlmComboboxList],hlm-combobox-list",
@@ -10434,6 +10448,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "required": false,
             "type": "boolean",
           },
+          {
+            "name": "tabindex",
+            "required": false,
+            "type": "string | undefined",
+          },
         ],
         "models": [],
         "outputs": [],
@@ -10760,6 +10779,11 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "disabled",
             "required": false,
             "type": "boolean",
+          },
+          {
+            "name": "tabindex",
+            "required": false,
+            "type": "string | undefined",
           },
         ],
         "models": [],
@@ -13503,11 +13527,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "disabled",
             "required": false,
             "type": "boolean",
-          },
-          {
-            "name": "type",
-            "required": false,
-            "type": "BrnNativeButtonType",
           },
           {
             "name": "openOnHover",
@@ -16569,11 +16588,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "disabled",
             "required": false,
             "type": "boolean",
-          },
-          {
-            "name": "type",
-            "required": false,
-            "type": "BrnNativeButtonType",
           },
           {
             "name": "openOnHover",
@@ -29490,11 +29504,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "type": "string | undefined",
           },
           {
-            "name": "type",
-            "required": false,
-            "type": "BrnToggleType",
-          },
-          {
             "name": "pressed",
             "required": false,
             "type": "Value | undefined",
@@ -29539,11 +29548,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "value",
             "required": false,
             "type": "T | undefined",
-          },
-          {
-            "name": "type",
-            "required": false,
-            "type": "BrnToggleType",
           },
           {
             "name": "aria-label",
@@ -29608,11 +29612,6 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
             "name": "aria-label",
             "required": false,
             "type": "string | undefined",
-          },
-          {
-            "name": "type",
-            "required": false,
-            "type": "BrnToggleType",
           },
           {
             "name": "pressed",

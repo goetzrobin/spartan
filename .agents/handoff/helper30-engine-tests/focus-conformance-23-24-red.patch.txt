@@ -1,0 +1,58 @@
+diff --git a/libs/brain/popover-next/src/lib/brn-popover-focus-props.spec.ts b/libs/brain/popover-next/src/lib/brn-popover-focus-props.spec.ts
+index c2b989c7b..eda8b3af2 100644
+--- a/libs/brain/popover-next/src/lib/brn-popover-focus-props.spec.ts
++++ b/libs/brain/popover-next/src/lib/brn-popover-focus-props.spec.ts
+@@ -188,6 +188,53 @@ describe.each(brnChangeDetectionModes)('BrnPopover focus props (%s)', (_mode, pr
+ 				await focused('outside-target');
+ 			});
+ 
++			function clickWithoutPointerType(target: Element, pointerType: string, detail: number): void {
++				target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType }));
++				target.dispatchEvent(new PointerEvent('click', { bubbles: true, cancelable: true, detail, pointerType: '' }));
++			}
++
++			it.each([
++				{ name: 'no click count after a mouse press', pointerType: 'mouse', detail: 0, closeType: 'keyboard' },
++				{ name: 'a click count after a touch press', pointerType: 'touch', detail: 1, closeType: 'touch' },
++				{ name: 'a click count after a pen press', pointerType: 'pen', detail: 1, closeType: 'pen' },
++			])(
++				'passes the close type of a click without a pointer type and $name [focus-conformance-23]',
++				async ({ pointerType, detail, closeType }) => {
++					const seen = vi.fn();
++					host.finalFocus.set((_reason, type) => {
++						seen(type);
++						return true;
++					});
++					await open();
++
++					clickWithoutPointerType(get('close'), pointerType, detail);
++
++					await until(fixture, () => seen.mock.calls.length === 1);
++					expect(seen).toHaveBeenCalledWith(closeType);
++				},
++			);
++
++			it('passes the close type to a function [focus-conformance-24]', async () => {
++				const seen = vi.fn();
++				host.finalFocus.set((_reason, type) => {
++					seen(type);
++					return type === 'keyboard' ? get('outside-target') : true;
++				});
++				await open();
++
++				clickWithoutPointerType(get('close'), 'mouse', 1);
++				await until(fixture, () => find('popup') === null);
++				await focused('trigger');
++				expect(seen).toHaveBeenNthCalledWith(1, 'mouse');
++
++				await open();
++				await frame();
++				await userEvent.keyboard('{Escape}');
++				await focused('outside-target');
++				expect(seen).toHaveBeenNthCalledWith(2, 'keyboard');
++				expect(seen).toHaveBeenCalledTimes(2);
++			});
++
+ 			it('does not move focus when `false` [focus-conformance-22]', async () => {
+ 				host.finalFocus.set(false);
+ 				await open();

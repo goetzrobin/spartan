@@ -11,7 +11,7 @@ const oneOf =
 
 function gridcell(date: Date): HTMLElement {
 	const cell = screen
-		.getByRole('button', { name: new RegExp(LABEL.format(date)) })
+		.getByRole('button', { name: new RegExp(`^(Today, )?${LABEL.format(date)}(, selected)?$`) })
 		.closest<HTMLElement>('[role="gridcell"]');
 	if (cell === null) throw new Error('the day button is not inside a grid cell');
 	return cell;
@@ -77,7 +77,9 @@ describe('HlmCalendar (react-day-picker modifier examples)', () => {
 				imports,
 				componentProperties: { month: new Date(2022, 5, 12), hidden: oneOf(days) },
 			});
-			expect(screen.queryByRole('button', { name: new RegExp(LABEL.format(day)) })).not.toBeInTheDocument();
+			expect(
+				screen.queryByRole('button', { name: new RegExp(`^(Today, )?${LABEL.format(day)}(, selected)?$`) }),
+			).not.toBeInTheDocument();
 			const hidden = Array.from(container.querySelectorAll<HTMLElement>('[role="gridcell"][data-hidden]'));
 			expect(hidden).toHaveLength(3);
 			expect(hidden.every((cell) => cell.childElementCount === 0)).toBe(true);

@@ -58,6 +58,7 @@ test.describe('context-menu-next', () => {
 				return box === null ? null : Math.round(box.x);
 			})
 			.toBe(point.x + 2);
+		await expect.poll(() => menu.evaluate((element) => element.getAnimations().length)).toBe(0);
 		const second = await menu.boundingBox();
 		if (!first || !second) throw new Error('No box');
 		expect(Math.abs(second.y - (point.y - 5))).toBeLessThanOrEqual(1);

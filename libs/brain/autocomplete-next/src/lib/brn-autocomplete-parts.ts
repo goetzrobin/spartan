@@ -1,18 +1,18 @@
 import {
+	booleanAttribute,
 	ChangeDetectionStrategy,
 	Component,
+	computed,
 	DestroyRef,
 	Directive,
 	ElementRef,
-	type OnDestroy,
-	type OnInit,
-	booleanAttribute,
-	computed,
 	inject,
 	input,
+	type OnDestroy,
+	type OnInit,
 } from '@angular/core';
-import { BrnComboboxAnchorRegistry } from '@spartan-ng/brain/combobox-next';
-import type { BrnOrientation } from '@spartan-ng/brain/core';
+import { BrnComboboxAnchorRegistry, brnComboboxInputAreaTarget } from '@spartan-ng/brain/combobox-next';
+import { brnDefaultButtonType, type BrnOrientation } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -39,7 +39,6 @@ export class BrnAutocompleteEmpty {
 	selector: 'button[brnAutocompleteClear]',
 	exportAs: 'brnAutocompleteClear',
 	host: {
-		type: 'button',
 		tabindex: '-1',
 		'[attr.hidden]': '_store.inputValue() === "" ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
@@ -62,6 +61,10 @@ export class BrnAutocompleteClear implements OnInit, OnDestroy {
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'ignored',
 	});
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(`${this._store.control.controlId()}-clear`));
@@ -121,6 +124,7 @@ export class BrnAutocompleteSeparator {
 		'[attr.data-focused]': '_store.control.focused() ? "" : null',
 		'[attr.data-invalid]': '_store.control.invalid() ? "" : null',
 		'[attr.data-valid]': '_store.control.valid() === true ? "" : null',
+		'(mousedown)': 'onMouseDown($event)',
 	},
 })
 export class BrnAutocompleteInputGroup {
@@ -130,7 +134,15 @@ export class BrnAutocompleteInputGroup {
 
 	constructor() {
 		const destroyRef = inject(DestroyRef);
-		destroyRef.onDestroy(this._popover.parts.registerInside(this.element));
+		destroyRef.onDestroy(this._popover.parts.registerInside(this.element, 'press-and-focus'));
 		destroyRef.onDestroy(inject(BrnComboboxAnchorRegistry).register(this.element, 'input-group'));
+	}
+
+	protected onMouseDown(event: MouseEvent): void {
+		if (!brnComboboxInputAreaTarget(event, this.element, null)) return;
+		const result = this._store.send({ type: 'input-area-pressed' });
+		if (result.preventDefault) event.preventDefault();
+		if (result.request.kind !== 'open') return;
+		this._popover.send({ type: 'owner-open', reason: result.request.reason, trigger: null }, event);
 	}
 }

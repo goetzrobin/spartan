@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection } from '@angular/core';
+import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection, type Type } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import { BrnAutocompleteImports } from '../index';
@@ -21,14 +21,26 @@ import { BrnAutocompleteImports } from '../index';
 })
 class ServerApp {}
 
-function renderOnServer(): Promise<string> {
+@Component({
+	selector: 'brn-test-server-app',
+	imports: [BrnAutocompleteImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<form>
+			<div brnAutocomplete defaultValue="Ban">
+				<input brnAutocompleteInput />
+				<button brnAutocompleteClear>x</button>
+				<button brnAutocompleteTrigger>v</button>
+			</div>
+		</form>
+	`,
+})
+class ServerButtons {}
+
+function renderOnServer(app: Type<unknown> = ServerApp): Promise<string> {
 	return renderApplication(
 		(context) =>
-			bootstrapApplication(
-				ServerApp,
-				{ providers: [provideServerRendering(), provideZonelessChangeDetection()] },
-				context,
-			),
+			bootstrapApplication(app, { providers: [provideServerRendering(), provideZonelessChangeDetection()] }, context),
 		{ document: '<html><head></head><body><brn-test-server-app></brn-test-server-app></body></html>', url: '/' },
 	);
 }
@@ -41,5 +53,12 @@ describe('BrnAutocomplete on the server', () => {
 		expect(html).toMatch(/<input[^>]*role="combobox"[^>]*value="Ban"[^>]*>/);
 		expect(errors).not.toHaveBeenCalled();
 		errors.mockRestore();
+	});
+
+	it('renders the clear button and the trigger with the type button, so that a press before hydration submits nothing', async () => {
+		const html = await renderOnServer(ServerButtons);
+
+		expect(html).toMatch(/<button(?=[^>]*brnautocompleteclear)[^>]* type="button"/);
+		expect(html).toMatch(/<button(?=[^>]*brnautocompletetrigger)[^>]* type="button"/);
 	});
 });

@@ -10,7 +10,7 @@ import {
 	type OnDestroy,
 	type OnInit,
 } from '@angular/core';
-import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
 import type { BrnInitialFocus } from './brn-popover-api';
 import { brnKeepFocusInside } from './brn-popover-focus-keeper';
 import { BrnPopoverIds } from './brn-popover-ids';
@@ -128,6 +128,10 @@ export class BrnPopoverClose implements OnInit, OnDestroy {
 	protected readonly _native = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement instanceof HTMLButtonElement;
 	private _unregister: (() => void) | null = null;
 
+	constructor() {
+		brnDefaultButtonType();
+	}
+
 	ngOnInit(): void {
 		this._unregister = this._popover.parts.registerClose();
 	}
@@ -152,12 +156,13 @@ export class BrnPopoverTitle implements OnInit, OnDestroy {
 
 	private readonly _popover = injectBrnPopoverParent('brnPopoverTitle');
 	private readonly _generatedId = inject(BrnPopoverIds).next('title');
+	private readonly _element = inject<ElementRef<Element>>(ElementRef).nativeElement;
 	private _unregister: (() => void) | null = null;
 
 	public readonly titleId = computed(() => this.id() ?? this._generatedId);
 
 	ngOnInit(): void {
-		this._unregister = this._popover.parts.registerTitle(this.titleId);
+		this._unregister = this._popover.parts.registerTitle({ id: this.titleId, element: this._element });
 	}
 
 	ngOnDestroy(): void {
@@ -175,12 +180,13 @@ export class BrnPopoverDescription implements OnInit, OnDestroy {
 
 	private readonly _popover = injectBrnPopoverParent('brnPopoverDescription');
 	private readonly _generatedId = inject(BrnPopoverIds).next('description');
+	private readonly _element = inject<ElementRef<Element>>(ElementRef).nativeElement;
 	private _unregister: (() => void) | null = null;
 
 	public readonly descriptionId = computed(() => this.id() ?? this._generatedId);
 
 	ngOnInit(): void {
-		this._unregister = this._popover.parts.registerDescription(this.descriptionId);
+		this._unregister = this._popover.parts.registerDescription({ id: this.descriptionId, element: this._element });
 	}
 
 	ngOnDestroy(): void {
