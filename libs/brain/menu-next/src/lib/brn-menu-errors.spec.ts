@@ -144,7 +144,7 @@ describe('BrnMenu parts out of place', () => {
 		expect(() => render(SubmenuHost)).toThrow('BrnMenu: brnSubmenu must be placed inside the popup of a menu.');
 	});
 
-	it('throws for a trigger outside a menu [menu-542]', () => {
+	it('throws for a trigger outside a menu [menu-542, menu-149]', () => {
 		expect(() => render(TriggerHost)).toThrow(
 			'BrnMenu: brnMenuTrigger must be placed inside an element with brnMenu, or given a handle.',
 		);

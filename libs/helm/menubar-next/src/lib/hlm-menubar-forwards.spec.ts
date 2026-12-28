@@ -16,6 +16,11 @@ import { HlmMenubarImports } from '../index';
 						<hlm-menubar-label aria-hidden="false" data-testid="label">Group</hlm-menubar-label>
 						<button hlmMenubarItem disabled [focusableWhenDisabled]="false" data-testid="item">Item</button>
 					</hlm-menubar-group>
+					<hlm-menubar-group [hidden]="true" data-testid="hidden-group">
+						<button hlmMenubarItem>Never</button>
+					</hlm-menubar-group>
+					<button hlmMenubarItem [hidden]="true" data-testid="hidden-item">Never</button>
+					<button hlmMenubarItem hidden data-testid="hidden-statically">Never</button>
 					<hlm-menubar-separator orientation="vertical" data-testid="separator" />
 					<button hlmMenubarCheckboxItem data-testid="check" (checkedChangeDetails)="cancelChecked($event)">
 						Ruler
@@ -68,6 +73,15 @@ describe('HlmMenubar forwards', () => {
 		expect(get('label').getAttribute('aria-hidden')).toBe('false');
 		expect(get('separator').getAttribute('aria-orientation')).toBe('vertical');
 		expect(get('item').hasAttribute('disabled')).toBe(true);
+		fixture.destroy();
+	});
+
+	it('keeps an item and a group the app hides hidden', async () => {
+		const fixture = await render();
+		for (const id of ['hidden-group', 'hidden-item', 'hidden-statically']) {
+			expect(get(id).hidden, id).toBe(true);
+			expect(get(id).checkVisibility(), id).toBe(false);
+		}
 		fixture.destroy();
 	});
 

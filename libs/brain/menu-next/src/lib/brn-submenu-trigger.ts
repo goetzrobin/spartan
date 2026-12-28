@@ -78,7 +78,9 @@ function submenuTriggerKind(): BrnMenuItemKind {
 		{ provide: BRN_MENU_ITEM_LIST, useFactory: parentMenu },
 		{ provide: BRN_MENU_ITEM_KIND, useFactory: submenuTriggerKind },
 	],
-	hostDirectives: [{ directive: BrnMenuItem, inputs: ['disabled', 'label', 'aria-describedby', 'aria-keyshortcuts'] }],
+	hostDirectives: [
+		{ directive: BrnMenuItem, inputs: ['hidden', 'disabled', 'label', 'aria-describedby', 'aria-keyshortcuts'] },
+	],
 	host: {
 		'[id]': 'triggerId()',
 		'aria-haspopup': 'menu',

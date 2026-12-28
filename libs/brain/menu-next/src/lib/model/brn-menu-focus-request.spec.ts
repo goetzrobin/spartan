@@ -9,11 +9,12 @@ const browsing: TestEvent[] = [
 	{ type: 'rendered', open: true, focus: 'outside', entries: ENTRIES },
 	{ type: 'item-focused', item: 'c' },
 ];
-const send = (state: TestState, event: TestEvent, loopFocus = true): BrnMenuStep<string> =>
+const send = (state: TestState, event: TestEvent, loopFocus = true): BrnMenuStep<string, string> =>
 	nextBrnMenuState(state, event, { ...context, loopFocus });
 const keyNext: TestEvent = { type: 'key-moved', move: 'next', entries: ENTRIES };
 const pointTo = (item: string): TestEvent => ({ type: 'pointer-moved', point: INSIDE, item, focusable: true });
-const focusingOf = (state: TestState) => (state.kind === 'destroyed' ? null : state.focusing);
+const focusingOf = (state: TestState) =>
+	state.kind === 'destroyed' || state.focus.kind === 'virtual' ? null : state.focus.focusing;
 
 const keyed = () => send(after(...browsing), keyNext).state;
 const pointed = () => send(after(...browsing), pointTo('b')).state;
@@ -108,6 +109,6 @@ describe('the focus a menu asks for, and why the highlight moved', () => {
 		expect(left.commands).toContainEqual({ type: 'focus-popup' });
 		expect(focusingOf(left.state)).toEqual({ item: null, reason: 'pointer' });
 		const blurred = send(left.state, { type: 'item-blurred', item: 'c' }).state;
-		expect(blurred).toMatchObject({ highlighted: null, highlightReason: 'pointer', focusing: null });
+		expect(blurred).toMatchObject({ focus: { highlighted: null, highlightReason: 'pointer', focusing: null } });
 	});
 });

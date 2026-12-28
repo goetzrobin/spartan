@@ -1,0 +1,48 @@
+explicit-state: pass
+
+No blockers. The fix does what its commit says, and no assertion or check was weakened. I have two non-blocking findings: input sequences that lose text the same way and that this diff does not cover. Both behaved the same before the diff, and neither is a hidden-state violation under the seven checklist items, so the verdict stays "pass". I traced both by reading the code; I did not run them.
+
+**1. should fix, does not block: an app that resets the query itself still loses the pasted text**
+- Where: `libs/brain/menu-next/src/lib/model/brn-menu-virtual-input.ts:99` (`value-changed` returns `focus` unchanged), together with `brn-menu-virtual-focus.ts:66-72` (`repeatsTheComposition`).
+- Sequence:
+  1. The app controls `[value]`. The user composes `名`, and `composition-ended` leaves `draft = composed:名`. The app accepts `名`.
+  2. The app's own reset button, not `brnMenuClear`, sets the value to `''`. That sends `value-changed('')`, and the draft stays `composed:名`.
+  3. The user pastes `名` with the mouse, so there is no keydown.
+- Result: `input-edited('名')` is treated as a repeat. No `valueChange` fires, and `items-settled` then runs `write-input`, which wipes the pasted text. This is the bug the commit fixes, reached by another route.
+- Explicit form: on `value-changed`, forget `composed` when the new value differs from `draft.text`.
+- Catch: an app that normalizes the text could answer before the browser's repeated input event arrives, and would then get the text reported twice. If the current behaviour is deliberate, record it in the comment at `brn-menu-focus-state.ts:26-28`.
+
+**2. note, does not block: a composition that ends after the close stores `composed` again**
+- Where: `brn-menu-virtual-input.ts:89-91`. The table records it at `brn-menu-virtual-transition-table.spec.ts:96-97` (`idle/closed`) and `:384-385` (`idle/closing`).
+- Sequence: `input-edited(composing)`, `closed`, `composition-ended('名')`, `opened`, then a mouse paste of `名`.
+  - `closed` forgets only `composed`, not `composing`.
+  - The later `composition-ended` proposes nothing, because the filter is not open, but it still stores `composed:名`.
+  - `opened` does not clear it, so the paste is dropped.
+- Limits: a `hidden` or `input-removed` event after the composition ends does clear it. So it needs a reopen during the exit animation, or a `keepMounted` menu where `compositionend` arrives after `hidden`. I did not confirm that a browser produces that order.
+- Why it matters: the type comment says `composed` keeps "the reported text", but here nothing was reported.
+- Explicit form: on `composition-ended`, store `composed` only when the filter is `open`, otherwise `committed`.
+
+**Checklist**
+1. Stored state outside the model: none found. The change is only in the pure `update` helpers.
+2. Re-derived modes: none found. `compositionForgotten` switches on the explicit `draft.kind`.
+3. Untrue events: none found. No event or `send` call was added. `closed` comes from the popover's own announcement (`brn-menu-store.ts:204-206`), and `clear-pressed` from the button's click (`brn-menu-input.ts:145-148`).
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state kind or event type, no `default:` and no optional field. The new `input-key-pressed/composing` column has a cell in every row, including `composed` (draft kept) and `destroyed`.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. `git diff --stat` for the range shows no change under `tools/ratchet`, and the diff adds no `eslint-disable`.
+
+**Transitions and tests I checked by reading**
+- **Late repeat after a close:** forgetting on `closed` cannot cause a double report. A closed or closing filter proposes nothing for `input-edited`.
+- **Paste after clear** (`brn-menu-filter-unreachable.spec.ts:181`): it asserts what its title says and would fail without the fix.
+- **`autoHighlight` test** (`:126`): stronger than before, because it now proves `Secret` was highlighted before Enter.
+- **`visibility: hidden` item** (`brn-menu.spec.ts:36`): the End key and the typed `a` in the existing test at line 214 really exercise it.
+- **Label test** (`hlm-dropdown-menu-label.spec.ts`): it asserts the full error message, including the fix.
+- **Close half of the fix:** covered only by the transition-table cell (`:3924`), not by a DOM test. I think that is enough.
+- **Docs snapshot:** the added `hidden` entries match the `inputs: ['hidden', ...]` in the context-menu and menubar helm sources.
+
+**Not checked**
+- I ran no tests, lint, typecheck or `pnpm ratchet --only explicitState --report`, as you asked, so the ratchet answer comes from the diff only.
+- I did not check real IME event order in any browser.
+- I did not compare the snapshot with generator output.
+- I only searched Base UI v1.10.0 for its composition handling; I did not compare behaviour case by case.
+- I did not open `.agents/handoff/`. The commit range also changes files there, which your `-- libs` diff leaves out. While looking at the range I saw the commit messages; the verdict rests on the code.
