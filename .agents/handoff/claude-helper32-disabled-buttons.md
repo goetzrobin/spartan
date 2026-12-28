@@ -104,6 +104,17 @@ combobox; `tabindex` and `role` are in the generated API docs (snapshot).
 Red before, green after: `brn-button-author-role.spec.ts` (3 of 4 red), `hlm-button.spec.ts` "keeps a role
 the author wrote" (red). New: `brn-button-part-owner.spec.ts`, both import orders.
 
+Third review, 28 December (explicit-state and spartan-review, diff only): `explicit-state: changes needed`,
+for the read-back that stays for 1.x (above); no high code fault found by reading. It asked for two tests,
+both added to `brn-button-part-owner.spec.ts`: a disabled part blocks a click on a custom host, and a
+disabled part with `focusableWhenDisabled` is fully disabled. Its notes, not changed: `[nativeButton]="false"`
+on a part's native button gives `disabled` and `aria-disabled` together; helm wrappers that forward only
+`variant` and `size` of `HlmButton` do not forward `role`; the collapsible trigger writes `disabled=""`
+where main writes `disabled="true"`.
+
+Main `c8f6c8805` is merged in. `pnpm check:primitive button-next` and `select-next` pass; the disabled-button
+specs of combobox, autocomplete, collapsible and popover and `hlm-autocomplete-trigger.spec.ts` pass (99).
+
 ## Checks (first version, before the merge)
 
 - Breaks run: helper writes nothing (first version), 20 of 46 tests fail; `role` not kept, 6 of 112 fail;
