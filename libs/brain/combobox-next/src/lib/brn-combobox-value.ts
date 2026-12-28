@@ -13,7 +13,7 @@ export function brnComboboxValueLabel(
 	equal: (item: unknown, value: unknown) => boolean,
 	itemToStringLabel: BrnSelectItemToString | undefined,
 ): string {
-	const listed = items === null || items.accessors !== null ? undefined : items.data;
+	const listed = items?.accessors === null ? items.data : undefined;
 	return brnComboboxCollectionLabel(items, value, equal, () =>
 		brnValueLabel(value ?? null, listed, itemToStringLabel as ((value: unknown) => string) | undefined),
 	);
