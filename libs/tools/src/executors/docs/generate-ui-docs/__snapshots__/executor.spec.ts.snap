@@ -4040,6 +4040,24 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "[brnCalendarLabel]",
       },
+      "BrnCalendarMonth": {
+        "exportAs": "brnCalendarMonth",
+        "inputs": [
+          {
+            "name": "brnCalendarMonth",
+            "required": true,
+            "type": "D",
+          },
+          {
+            "name": "animate",
+            "required": false,
+            "type": "boolean",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCalendarMonth]",
+      },
       "BrnCalendarMonthCell": {
         "exportAs": "brnCalendarMonthCell",
         "inputs": [
@@ -4065,6 +4083,18 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "[brnCalendarMonthSelect]",
+      },
+      "BrnCalendarMotionPartMark": {
+        "inputs": [
+          {
+            "name": "brnCalendarMotionPart",
+            "required": true,
+            "type": "BrnCalendarMotionPart",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnCalendarMotionPart]",
       },
       "BrnCalendarNextMonth": {
         "exportAs": "brnCalendarNextMonth",
