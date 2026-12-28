@@ -9,7 +9,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -26,7 +26,6 @@ import { BrnComboboxStore } from './brn-combobox-store';
 	selector: 'button[brnComboboxTrigger]',
 	exportAs: 'brnComboboxTrigger',
 	host: {
-		type: 'button',
 		'[attr.tabindex]': '_store.inputInsidePopup() ? 0 : -1',
 		'[attr.role]': '_store.inputInsidePopup() ? "combobox" : null',
 		'[attr.aria-haspopup]': '_store.inputInsidePopup() ? "dialog" : "listbox"',
@@ -89,6 +88,7 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
 
 	constructor() {
+		brnDefaultButtonType();
 		inject(DestroyRef).onDestroy(inject(BrnComboboxPartsRegistry).triggers.register(this));
 	}
 

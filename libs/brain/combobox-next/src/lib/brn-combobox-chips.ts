@@ -1,5 +1,5 @@
 import { DestroyRef, Directive, ElementRef, booleanAttribute, computed, inject, input } from '@angular/core';
-import { brnTextDirectionOf } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, brnTextDirectionOf } from '@spartan-ng/brain/core';
 import type { BrnFilterModality } from '@spartan-ng/brain/filter-next';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnComboboxInputAreaTarget, brnComboboxSendInputAreaPress } from './brn-combobox-input-press';
@@ -94,7 +94,6 @@ function brnComboboxChipAround(chip: BrnComboboxChip | null): BrnComboboxChip {
 	selector: 'button[brnComboboxChipRemove]',
 	exportAs: 'brnComboboxChipRemove',
 	host: {
-		type: 'button',
 		tabindex: '-1',
 		'[attr.aria-disabled]': '_disabled() || _store.control.readonly() ? "true" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
@@ -109,6 +108,10 @@ export class BrnComboboxChipRemove {
 	protected readonly _store = inject(BrnComboboxStore);
 	private readonly _chip = brnComboboxChipAround(inject(BrnComboboxChip, { optional: true }));
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	protected onMouseDown(event: MouseEvent): void {
 		event.preventDefault();
