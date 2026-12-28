@@ -19,8 +19,9 @@ import {
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 import { BRN_COMBOBOX_IN_POPUP, brnComboboxListId } from './brn-combobox-input';
-import { brnComboboxIsTextField, brnComboboxKeyHandled, brnComboboxPressHighlighted } from './brn-combobox-keys';
+import { brnComboboxKeyHandled, brnComboboxPressHighlighted } from './brn-combobox-keys';
 import { type BrnComboboxListPart, BrnComboboxPartsRegistry } from './brn-combobox-parts-registry';
+import { brnComboboxPressTakesFocus } from './brn-combobox-popup-press';
 import { BrnComboboxStore } from './brn-combobox-store';
 
 @Directive({
@@ -58,7 +59,7 @@ export class BrnComboboxPopup implements OnDestroy {
 	}
 
 	protected onMouseDown(event: MouseEvent): void {
-		if (brnComboboxIsTextField(event.target)) return;
+		if (brnComboboxPressTakesFocus(event, this._element)) return;
 		event.preventDefault();
 	}
 
