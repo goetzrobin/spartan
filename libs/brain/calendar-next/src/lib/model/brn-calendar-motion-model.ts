@@ -1,4 +1,4 @@
-import type { BrnDecision } from '@spartan-ng/brain/core/pure';
+import type { BrnDecision } from '@spartan-ng/brain/core';
 import type { BrnCalendarState } from './brn-calendar-model';
 
 export type BrnCalendarMotionDirection = 'after' | 'before';

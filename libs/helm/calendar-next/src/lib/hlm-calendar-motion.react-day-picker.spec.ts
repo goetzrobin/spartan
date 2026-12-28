@@ -107,6 +107,16 @@ describe('HlmCalendar (react-day-picker useAnimation)', () => {
 		expect(buttons.map(({ style: { pointerEvents } }) => pointerEvents)).toEqual(['auto', 'auto']);
 	});
 
+	it('raises the month buttons around the caption and leaves their pointer rule to the page', async () => {
+		await shown('animate navLayout="around"');
+		await press('next');
+		const buttons = ['previous', 'next'].map((name) =>
+			within(months()[0] ?? root()).getByRole('button', { name: `Go to the ${name} month` }),
+		);
+		expect(buttons.map(({ style: { zIndex } }) => zIndex)).toEqual(['1', '1']);
+		expect(buttons.map(({ style: { pointerEvents } }) => pointerEvents)).toEqual(['', '']);
+	});
+
 	it('positions the months, hides what overflows, and takes the old one from the pointer and from assistive technology [rdp-267] [rdp-268] [rdp-269] [rdp-270] [rdp-271] [rdp-272] [rdp-273]', async () => {
 		await shown();
 		await press('next');
