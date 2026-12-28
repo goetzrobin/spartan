@@ -8,7 +8,7 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnUnset, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import { type BrnUnset, brnDefaultButtonType, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import { brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
@@ -23,7 +23,6 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 	selector: 'button[brnAutocompleteTrigger]',
 	exportAs: 'brnAutocompleteTrigger',
 	host: {
-		type: 'button',
 		'[attr.tabindex]': '_store.inputInsidePopup() ? 0 : -1',
 		'[attr.role]': '_store.inputInsidePopup() ? "combobox" : null',
 		'[attr.aria-haspopup]': '_store.inputInsidePopup() ? "dialog" : "listbox"',
@@ -80,6 +79,10 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 		return this.id() ?? (this._store.inputInsidePopup() ? controlId : `${controlId}-trigger`);
 	});
 
+	constructor() {
+		brnDefaultButtonType();
+	}
+
 	ngOnInit(): void {
 		const key = this.id() ?? `${this._store.control.controlId()}-trigger`;
 		this._cell.register(this._popover.owner(), toBrnTriggerId(key));
@@ -94,7 +97,7 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 	}
 
 	protected onMouseDown(event: MouseEvent): void {
-		event.preventDefault();
+		if (this._cell.lastInput() !== 'touch' || this._store.inputInsidePopup()) event.preventDefault();
 	}
 
 	protected onClick(event: MouseEvent): void {
@@ -102,6 +105,6 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 		if (trigger === null || this._disabled()) return;
 		const input = event.detail === 0 ? 'keyboard' : this._cell.lastInput();
 		this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate', release: 'consumed' }, event);
-		this._store.send({ type: 'trigger-pressed' });
+		this._store.send({ type: 'trigger-pressed', input });
 	}
 }

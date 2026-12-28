@@ -1,18 +1,18 @@
 import {
 	type AfterContentInit,
+	booleanAttribute,
+	computed,
 	DestroyRef,
 	Directive,
 	ElementRef,
+	inject,
+	input,
 	type OnChanges,
 	type OnDestroy,
 	type OnInit,
 	Renderer2,
-	booleanAttribute,
-	computed,
-	inject,
-	input,
 } from '@angular/core';
-import { type BrnPointerType, brnPointerTypeOf, brnPx } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, type BrnPointerType, brnPointerTypeOf, brnPx } from '@spartan-ng/brain/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnSelectMeasuredPart } from './brn-select-align-dom';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
@@ -60,6 +60,7 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	protected readonly _tabbable = computed(() => this._select.tabbable() === this);
 
 	constructor() {
+		brnDefaultButtonType();
 		const block = (event: Event): void => {
 			if (!this._disabled()) return;
 			event.preventDefault();

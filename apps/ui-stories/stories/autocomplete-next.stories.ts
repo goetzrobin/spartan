@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, resource, signal } from '@angular/c
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { type BrnAutocomplete } from '@spartan-ng/brain/autocomplete-next';
 import { HlmAutocomplete, HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete-next';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { defineStories, type Story } from '../src/story';
 
 @Component({
@@ -33,14 +34,16 @@ class AutocompleteNextFormStory {
 
 @Component({
 	selector: 'spartan-autocomplete-next-invalid',
-	imports: [ReactiveFormsModule, HlmAutocompleteImports],
+	imports: [ReactiveFormsModule, HlmAutocompleteImports, HlmInputGroupImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
 		<div class="flex w-64 flex-col gap-2">
 			<div hlmAutocomplete [formControl]="character">
 				<div hlmAutocompleteInputGroup>
 					<input hlmAutocompleteInput aria-label="Character" placeholder="Search characters" />
-					<button hlmAutocompleteClear aria-label="Clear">×</button>
+					<hlm-input-group-addon align="inline-end">
+						<button hlmAutocompleteClear aria-label="Clear">×</button>
+					</hlm-input-group-addon>
 				</div>
 				<div hlmAutocompleteContent *hlmAutocompletePortal>
 					<div hlmAutocompleteEmpty>No character found.</div>
@@ -95,7 +98,7 @@ class AutocompleteNextAsyncStory {
 export default defineStories<BrnAutocomplete>({
 	title: 'Autocomplete Next',
 	component: HlmAutocomplete,
-	imports: [HlmAutocompleteImports],
+	imports: [HlmAutocompleteImports, HlmInputGroupImports],
 });
 
 /** An autocomplete that filters its list while typing. */
@@ -110,7 +113,39 @@ export const Default: Story<BrnAutocomplete> = {
     <div hlmAutocomplete class='w-64'>
       <div hlmAutocompleteInputGroup>
         <input hlmAutocompleteInput id='fruit' aria-label='Fruit' placeholder='Search fruits' />
-        <button hlmAutocompleteClear id='fruit-clear' aria-label='Clear'>×</button>
+        <hlm-input-group-addon align='inline-end'>
+          <button hlmAutocompleteClear id='fruit-clear' aria-label='Clear'>×</button>
+        </hlm-input-group-addon>
+      </div>
+      <div hlmAutocompleteContent *hlmAutocompletePortal>
+        <div hlmAutocompleteEmpty>No fruit found.</div>
+        <div hlmAutocompleteList aria-label='Fruits'>
+          <div hlmAutocompleteItem value='Apple'>Apple</div>
+          <div hlmAutocompleteItem value='Banana'>Banana</div>
+          <div hlmAutocompleteItem value='Mango'>Mango</div>
+        </div>
+      </div>
+    </div>
+       `,
+	}),
+};
+
+/** A trigger in the input group opens the list; the clear button takes its place while the input has text. */
+export const WithTrigger: Story<BrnAutocomplete> = {
+	notes: {
+		try: 'Press the arrow button, pick "Banana", then press the clear button.',
+		expect:
+			'The arrow button opens the list under the whole input group. With text in the input the clear button stands in its place, and after a clear the arrow button is back.',
+	},
+	render: () => ({
+		template: `
+    <div hlmAutocomplete class='w-64'>
+      <div hlmAutocompleteInputGroup>
+        <input hlmAutocompleteInput id='fruit' aria-label='Fruit' placeholder='Search fruits' />
+        <hlm-input-group-addon align='inline-end'>
+          <button hlmAutocompleteTrigger id='fruit-open' aria-label='Open fruits'>▾</button>
+          <button hlmAutocompleteClear id='fruit-clear' aria-label='Clear'>×</button>
+        </hlm-input-group-addon>
       </div>
       <div hlmAutocompleteContent *hlmAutocompletePortal>
         <div hlmAutocompleteEmpty>No fruit found.</div>

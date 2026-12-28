@@ -1,6 +1,5 @@
 import { booleanAttribute, computed, Directive, input } from '@angular/core';
-import type { BrnNativeButtonType } from '@spartan-ng/brain/core';
-import { brnOwnEvent } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, brnOwnEvent } from '@spartan-ng/brain/core';
 import { brnCollapsibleParent } from './brn-collapsible-token';
 
 @Directive({
@@ -14,17 +13,19 @@ import { brnCollapsibleParent } from './brn-collapsible-token';
 		'[attr.disabled]': '_disabled() ? true : undefined',
 		'[attr.aria-expanded]': '_collapsible.isOpen()',
 		'[attr.aria-controls]': '_collapsible.controls()',
-		'[type]': 'type()',
 		'(click)': '_pressed($event)',
 	},
 })
 export class BrnCollapsibleTrigger {
 	protected readonly _collapsible = brnCollapsibleParent('trigger');
 
-	public readonly type = input<BrnNativeButtonType>('button');
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
 	protected readonly _disabled = computed(() => this.disabled() || this._collapsible.disabled());
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	protected _pressed(event: Event): void {
 		this._collapsible.send({ type: 'trigger-pressed', source: event, triggerDisabled: this.disabled() });

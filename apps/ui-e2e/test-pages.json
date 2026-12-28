@@ -289,6 +289,13 @@
 			"args": []
 		},
 		{
+			"id": "autocomplete-next--with-trigger",
+			"route": "/test/autocomplete-next/with-trigger",
+			"source": "apps/ui-stories/stories/autocomplete-next.stories.ts",
+			"story": "WithTrigger",
+			"args": []
+		},
+		{
 			"id": "avatar--default",
 			"route": "/test/avatar/default",
 			"source": "apps/ui-stories/stories/avatar.stories.ts",
@@ -923,6 +930,20 @@
 			"route": "/test/combobox-next/default",
 			"source": "apps/ui-stories/stories/combobox-next.stories.ts",
 			"story": "Default",
+			"args": []
+		},
+		{
+			"id": "combobox-next--input-group",
+			"route": "/test/combobox-next/input-group",
+			"source": "apps/ui-stories/stories/combobox-next.stories.ts",
+			"story": "InputGroup",
+			"args": []
+		},
+		{
+			"id": "combobox-next--invalid",
+			"route": "/test/combobox-next/invalid",
+			"source": "apps/ui-stories/stories/combobox-next.stories.ts",
+			"story": "Invalid",
 			"args": []
 		},
 		{

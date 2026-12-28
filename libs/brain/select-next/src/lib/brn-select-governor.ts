@@ -40,7 +40,7 @@ export class BrnSelectGovernor implements BrnFormControlGovernor<unknown> {
 	}
 
 	public modeChanged(): void {
-		const value = untracked(this._store.control.value);
+		const value = this._store.control.startChanged();
 		this._store.send({ type: 'mode-changed', value: brnSelectedValueOf(value, untracked(this._options.multiple)) });
 	}
 }

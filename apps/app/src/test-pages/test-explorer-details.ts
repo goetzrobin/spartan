@@ -159,6 +159,16 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'autocomplete-next/with-trigger': {
+		description:
+			'A trigger in the input group opens the list; the clear button takes its place while the input has text.',
+		notes: {
+			try: 'Press the arrow button, pick "Banana", then press the clear button.',
+			expect:
+				'The arrow button opens the list under the whole input group. With text in the input the clear button stands in its place, and after a clear the arrow button is back.',
+		},
+		args: [],
+	},
 	'avatar-next/broken-image': {
 		description: 'An avatar whose picture cannot be loaded.',
 		notes: {
@@ -541,6 +551,24 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			try: 'Type "an", move with the arrow keys and press Enter.',
 			expect:
 				'The list filters while typing, the highlighted item follows the arrow keys, and Enter fills the input with the item and closes the list.',
+		},
+		args: [],
+	},
+	'combobox-next/input-group': {
+		description: 'The input and its buttons in one box, which draws the border and the focus ring.',
+		notes: {
+			try: 'Press the free area of the box, then pick a fruit.',
+			expect:
+				'The box shows the focus ring, and the popup opens below the box and is as wide as the box. After the pick the clear button takes the place of the arrow.',
+		},
+		args: [],
+	},
+	'combobox-next/invalid': {
+		description: 'An invalid single and an invalid multiple combobox, each with one error border.',
+		notes: {
+			try: 'Look at both boxes, then move the focus into each.',
+			expect:
+				'Each box has one red border, also with the focus in it. A screen reader announces both inputs as invalid.',
 		},
 		args: [],
 	},

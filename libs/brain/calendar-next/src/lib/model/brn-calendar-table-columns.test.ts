@@ -17,6 +17,10 @@ import { BRN_CALENDAR_TABLE_HELD_COLUMNS } from './brn-calendar-table-held-colum
 import { BRN_CALENDAR_TABLE_MISSED_COLUMNS } from './brn-calendar-table-missed-columns.test';
 import { BRN_CALENDAR_TABLE_REACH_COLUMNS, type CalendarReachColumn } from './brn-calendar-table-reach-columns.test';
 import {
+	BRN_CALENDAR_TABLE_SETTLED_COLUMNS,
+	type CalendarSettledColumn,
+} from './brn-calendar-table-settled-columns.test';
+import {
 	BRN_CALENDAR_TABLE_VIEW_COLUMNS,
 	type CalendarColumnCase as Column,
 } from './brn-calendar-table-view-columns.test';
@@ -306,11 +310,15 @@ export const BRN_CALENDAR_TABLE_COLUMNS = {
 	...BRN_CALENDAR_TABLE_MISSED_COLUMNS,
 	...BRN_CALENDAR_TABLE_REACH_COLUMNS,
 	...BRN_CALENDAR_TABLE_EXTEND_COLUMNS,
+	...BRN_CALENDAR_TABLE_SETTLED_COLUMNS,
 } satisfies Record<string, Column>;
 
 export type CalendarColumn = keyof typeof BRN_CALENDAR_TABLE_COLUMNS;
 
-export type CalendarRowColumn = Exclude<CalendarColumn, CalendarReachColumn | CalendarExtendColumn>;
+export type CalendarRowColumn = Exclude<
+	CalendarColumn,
+	CalendarReachColumn | CalendarExtendColumn | CalendarSettledColumn
+>;
 
 export function calendarOutcomeOf(row: CalendarRow, column: CalendarColumn): string {
 	const { event, context }: Column = BRN_CALENDAR_TABLE_COLUMNS[column];

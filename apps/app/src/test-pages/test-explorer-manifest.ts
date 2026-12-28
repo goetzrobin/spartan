@@ -75,6 +75,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			parity: 'autocomplete',
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
+				{ id: 'with-trigger', name: 'With Trigger', args: [] },
 				{ id: 'inline-completion', name: 'Inline Completion', args: [] },
 				{ id: 'inline-list', name: 'Inline List', args: [] },
 				{ id: 'invalid', name: 'Invalid', args: [] },
@@ -274,6 +275,8 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'multiple', name: 'Multiple', args: [] },
+				{ id: 'input-group', name: 'Input Group', args: [] },
+				{ id: 'invalid', name: 'Invalid', args: [] },
 			],
 		},
 		{

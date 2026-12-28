@@ -1,10 +1,4 @@
-import type { BrnListHighlight } from '@spartan-ng/brain/core';
-import {
-	BRN_LIST_NO_HIGHLIGHT,
-	brnListHighlightAt,
-	brnListHighlightIndex,
-	brnListNextIndex,
-} from '@spartan-ng/brain/core/pure';
+import { BRN_LIST_NO_HIGHLIGHT } from '@spartan-ng/brain/core/pure';
 import { brnComboboxTowardChips } from './brn-combobox-chip-keys';
 import { brnComboboxQueryAfter, brnComboboxTextAsking } from './brn-combobox-closing-text';
 import type { BrnComboboxSettleCause } from './brn-combobox-highlight';
@@ -12,8 +6,10 @@ import { brnComboboxInputModeAfter } from './brn-combobox-input-mode';
 import { BRN_COMBOBOX_LIST_SETTLE, brnComboboxSettled } from './brn-combobox-list';
 import {
 	BRN_COMBOBOX_CONSUMED,
-	BRN_COMBOBOX_HANDLED,
 	BRN_COMBOBOX_NO_REQUEST,
+	brnComboboxRequesting,
+	brnComboboxStepped,
+	brnComboboxUnchanged,
 	type BrnComboboxChangeReason,
 	type BrnComboboxClosed,
 	type BrnComboboxCommand,
@@ -24,13 +20,11 @@ import {
 	type BrnComboboxOpen,
 	type BrnComboboxRequest,
 	type BrnComboboxStep,
-	brnComboboxRequesting,
-	brnComboboxStepped,
-	brnComboboxUnchanged,
 } from './brn-combobox-model';
+import { brnComboboxArrowMoved, brnComboboxJumped, brnComboboxJumpOf } from './brn-combobox-move';
 import { brnComboboxArrowOpened } from './brn-combobox-opening';
 import { brnComboboxPicking } from './brn-combobox-pick';
-import { brnComboboxClearCloses, brnComboboxKeyOf, brnComboboxRenderedOf } from './brn-combobox-query';
+import { brnComboboxClearCloses, brnComboboxKeyOf } from './brn-combobox-query';
 import { brnComboboxBackspaced, brnComboboxEscapedClosed } from './brn-combobox-removal';
 import { brnComboboxProposed } from './brn-combobox-selection';
 
@@ -66,6 +60,7 @@ export function brnComboboxInputEdited<Key, Value, Cause>(
 	if (!editable(context)) return brnComboboxUnchanged(state);
 	const commands: BrnComboboxCommand<Key, Value, Cause>[] = [
 		{ type: 'propose-input-value', value, reason: 'input-change', typed, cause },
+		...(typed ? [{ type: 'reset-scroll' } as const] : []),
 	];
 	const request = editRequest(state, value, typed, context);
 	const edited = request.kind === 'open' ? brnComboboxTextAsking(state, 'edit') : state;
@@ -129,25 +124,6 @@ export function brnComboboxInputValueChanged<Key, Value, Cause>(
 	});
 }
 
-function moved<Key, Value, Cause>(
-	state: Open<Key, Value, Cause>,
-	key: 'arrow-down' | 'arrow-up',
-	context: BrnComboboxContext<Key, Value>,
-): BrnListHighlight<Key> {
-	const rendered = brnComboboxRenderedOf(state, context);
-	const index = brnListNextIndex(
-		rendered,
-		brnListHighlightIndex(state.highlight),
-		key === 'arrow-down' ? 'next' : 'previous',
-		{
-			loopFocus: context.loopFocus,
-			allowEscape: context.loopFocus && context.autoHighlight === 'off',
-			skipDisabled: false,
-		},
-	);
-	return brnListHighlightAt(rendered, index, 'keyboard');
-}
-
 function openKey<Key, Value, Cause>(
 	state: Open<Key, Value, Cause>,
 	key: BrnComboboxKey,
@@ -158,14 +134,7 @@ function openKey<Key, Value, Cause>(
 	switch (key) {
 		case 'arrow-down':
 		case 'arrow-up': {
-			const highlight = moved(state, key, context);
-			const step = brnComboboxSettled<Key, Value, Cause>(
-				state,
-				{ ...state, highlight, modality: 'keyboard' },
-				context,
-				{ cause: 'list', opening: 'none', clearedBy: 'keyboard' },
-			);
-			return { ...step, result: BRN_COMBOBOX_HANDLED };
+			return brnComboboxArrowMoved(state, key, context);
 		}
 		case 'enter': {
 			if (highlighted === null) {
@@ -184,6 +153,8 @@ function openKey<Key, Value, Cause>(
 		case 'escape':
 		case 'home':
 		case 'end':
+		case 'page-up':
+		case 'page-down':
 		case 'backspace':
 		case 'other': {
 			return brnComboboxUnchanged(state);
@@ -208,6 +179,8 @@ function closedKey<Key, Value, Cause>(
 		case 'space':
 		case 'home':
 		case 'end':
+		case 'page-up':
+		case 'page-down':
 		case 'backspace':
 		case 'other': {
 			return brnComboboxUnchanged(state);
@@ -253,6 +226,8 @@ function readOnlyKey<Key, Value, Cause>(
 		case 'escape':
 		case 'home':
 		case 'end':
+		case 'page-up':
+		case 'page-down':
 		case 'backspace':
 		case 'other': {
 			return brnComboboxUnchanged(state);
@@ -269,6 +244,8 @@ export function brnComboboxKeyPressed<Key, Value, Cause>(
 	if (press.modifiers.length > 0 || press.composing) return brnComboboxUnchanged(state);
 	if (context.disabled) return brnComboboxUnchanged(state);
 	const key = brnComboboxKeyOf(press.key);
+	const jump = state.kind === 'open' && context.jumpKeys ? brnComboboxJumpOf(key) : null;
+	if (state.kind === 'open' && jump !== null) return brnComboboxJumped(state, jump, context);
 	if (context.readOnly) return readOnlyKey(state, key, cause, context);
 	if (key === 'backspace') return brnComboboxBackspaced(state, event.chips, cause) ?? brnComboboxUnchanged(state);
 	const toward = brnComboboxTowardChips<Key, Value, Cause>(state, press, event.direction, event.chips);

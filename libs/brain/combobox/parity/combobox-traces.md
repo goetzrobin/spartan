@@ -70,6 +70,7 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 3. `cbx-8` **should keep the popup open while removing a chip** (browser; gap)
    Blocked (engine): Base UI exempts the chips container from outside press only (AriaCombobox.tsx:1415-1419); focus moving to a chip still closes the popup (cbx-29). `parts.registerInside` makes an element inside for both outside press and focus-out, so registering the chips breaks cbx-29. Needs an inside-for-press-only registration.
 4. `cbx-9` **keeps a popup input focused when removing a chip rendered outside the popup** (browser; gap)
+   Blocked (engine) as cbx-8: the press on the chip closes the popup. Red test: `.agents/handoff/helper33-combobox-tests/brn-combobox-chip-press.spec.ts`.
 5. `cbx-10` **should prevent event propagation** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-chips.spec.ts`: "should prevent event propagation [cbx-10]".
 6. `cbx-11` **allows click and keyboard events to propagate when requested** (browser; gap)
@@ -757,7 +758,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 ## ComboboxPositioner.test.tsx
 
 1. `cbx-267` **should not lock body scroll when controlled value={[]} triggers a re-render** (react-only: React re-render counts)
-2. `cbx-268` **keeps the popup on the preferred side when its capped height fits below tall content** (browser; gap)
+2. `cbx-268` **keeps the popup on the preferred side when its capped height fits below tall content** (browser; covered)
+   `brn-combobox-parts-conformance.spec.ts`. Fails when the positioning does not write `--available-height`.
 
 ### default anchor
 
@@ -1370,22 +1372,22 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### scroll reset on input value change
 
-1. `cbx-501` **resets the list scroll position to the top when the query changes** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
-2. `cbx-502` **resets manually filtered children without deferring the reset until hover** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
-3. `cbx-503` **resets the scroll position of a scrollable wrapper around the list** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
-4. `cbx-504` **skips clipping ancestors when finding the scroll container** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
-5. `cbx-505` **keeps the auto-highlighted first item in view after the query changes** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
-6. `cbx-506` **resets the scroll container when filtering reorders retained items** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
+1. `cbx-501` **resets the list scroll position to the top when the query changes** (browser; covered)
+   `brn-combobox-scroll-reset.spec.ts`. Fails when typing does not reset the scroll.
+2. `cbx-502` **resets manually filtered children without deferring the reset until hover** (browser; covered)
+   `brn-combobox-scroll-reset.spec.ts`. Fails when typing does not reset the scroll.
+3. `cbx-503` **resets the scroll position of a scrollable wrapper around the list** (browser; covered)
+   `brn-combobox-scroll-reset.spec.ts`. Fails when the first element that is not `overflow-y: visible` is reset, also one that has nothing to scroll.
+4. `cbx-504` **skips clipping ancestors when finding the scroll container** (browser; covered)
+   `brn-combobox-scroll-reset.spec.ts`. Fails when the first element that is not `overflow-y: visible` is reset, also a clipping one.
+5. `cbx-505` **keeps the auto-highlighted first item in view after the query changes** (browser; covered)
+   `brn-combobox-scroll-reset.spec.ts`. Fails when the highlighted match is scrolled into view before the filtered list has rendered (the case with `overflow-anchor: none`).
+6. `cbx-506` **resets the scroll container when filtering reorders retained items** (browser; covered)
+   `brn-combobox-scroll-reset.spec.ts`. Fails when typing does not reset the scroll. There is no `filteredItems` input: the app reorders the items itself, with `[filter]="null"`.
 7. `cbx-507` **resets only the nearest scrollable wrapper when composed in a scrollable dialog** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
-8. `cbx-508` **does not reset a surrounding dialog** (browser; gap)
-   Reading: nothing resets the scroll of the list when the query changes.
+   Needs `inline`, which the combobox does not have. The scroll reset itself is there (cbx-501, 508).
+8. `cbx-508` **does not reset a surrounding dialog** (browser; covered)
+   `brn-combobox-scroll-reset.spec.ts`. Fails when the search for the scroller goes on above the popup.
 
 ### prop: autoHighlight
 
@@ -1817,7 +1819,8 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ## ComboboxStatus.test.tsx
 
-1. `cbx-658` **renders only when open** (browser; gap)
+1. `cbx-658` **renders only when open** (browser; covered)
+   `brn-combobox-parts-conformance.spec.ts`. Fails when the engine keeps the closed popup mounted.
 
 ### a11y
 
@@ -2075,8 +2078,8 @@ Called from ComboboxRoot.test.tsx with the input as the trigger, a click, the ro
 
 ### controlled mode
 
-1. `cbx-750` **opens the popup with the `open` prop** (browser; gap)
-   Ours opens with `state="open"` on the popover.
+1. `cbx-750` **opens the popup with the `open` prop** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when the root does not take `open`.
 2. `cbx-751` **reports every close request while `open={true}` keeps the popup open** (browser; missing feature)
    No controlled open state: the popover closes on a selection or a dismissal whatever the parent does.
 
@@ -2121,20 +2124,23 @@ Called from ComboboxRoot.test.tsx with the input as the trigger, a click, the ro
 
 1. `cbx-767` **keeps the same node from the first commit through open and close** (react-only: React keeping the same DOM node between renders)
 2. `cbx-768` **keeps the same node when the `id` prop changes** (react-only: React keeping the same DOM node between renders)
-3. `cbx-860` **opens on a tap on the trigger** (browser; gap)
+3. `cbx-860` **opens on a tap on the trigger** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when the input does not hear clicks.
 4. `cbx-861` **closes on another tap on the trigger** (browser; gap)
 5. `cbx-862` **covers the page with a backdrop when a tap opens it** (browser; gap)
 
 ### ARIA attributes
 
-1. `cbx-769` **has the listbox role on the popup** (browser; gap)
-2. `cbx-770` **has the `aria-controls` attribute on the trigger** (browser)
-   1.x only, no test of the rewrite yet: brain chip input: "links the input to the listbox via aria-controls while expanded". The brain test drives the part against a stubbed combobox.
-3. `cbx-771` **opens on trigger click and sets `aria-expanded` on the trigger** (browser; gap)
-4. `cbx-772` **has the `aria-haspopup` attribute on the trigger** (browser; gap)
-   Ours sets `aria-haspopup="listbox"` on the input.
-5. `cbx-773` **allows a custom `id` prop** (browser; gap)
-   Ours takes `id` on the input and on the list.
+1. `cbx-769` **has the listbox role on the popup** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when the list has the role `list`.
+2. `cbx-770` **has the `aria-controls` attribute on the trigger** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when the input has no `aria-controls`.
+3. `cbx-771` **opens on trigger click and sets `aria-expanded` on the trigger** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when `aria-expanded` of the input is always `false`.
+4. `cbx-772` **has the `aria-haspopup` attribute on the trigger** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when `aria-haspopup` of the input is `menu`.
+5. `cbx-773` **allows a custom `id` prop** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when the list ignores its `id`, as it did before this test.
 
 ### prop: onOpenChangeComplete without animations
 
@@ -2158,7 +2164,8 @@ Called from ComboboxRoot.test.tsx with the input as the trigger, a click, the ro
 
 ### animations
 
-1. `cbx-781` **removes the popup when there is no exit animation defined** (browser; gap)
+1. `cbx-781` **removes the popup when there is no exit animation defined** (browser; covered)
+   `brn-combobox-popup-conformance.spec.ts`. Fails when the engine does not unmount the closed popup.
 2. `cbx-782` **hides the kept-mounted popup once the exit animation finishes** (browser; missing feature)
    No `keepMounted`: the content is destroyed when it closes.
 
@@ -2168,80 +2175,112 @@ Called from ComboboxRoot.test.tsx with virtual focus, `selectable`, no Home and 
 
 ### pointer
 
-1. `cbx-783` **highlights and focuses the hovered item** (browser; gap)
-   Ours makes the hovered option active; focus stays on the input.
-2. `cbx-784` **clears the highlight when the pointer leaves the list without leaving focus on an item** (browser; gap)
-   Ours keeps the active option when the pointer leaves it.
-3. `cbx-785` **continues keyboard navigation from the hovered item** (browser; gap)
-4. `cbx-786` **activates the hovered item with Enter** (browser; gap)
-5. `cbx-787` **lets the pointer take the highlight back after keyboard navigation** (browser; gap)
-6. `cbx-788` **keeps the highlight when a touch scroll starts on the highlighted item** (browser; gap)
-7. `cbx-789` **keeps the highlight when the pointer moves straight onto content inside another item** (browser; gap)
-8. `cbx-790` **clears the highlight when the pointer leaves an item to outside the document** (browser; gap)
-   Ours keeps the active option when the pointer leaves it.
-9. `cbx-791` **does not activate a disabled item** (browser; gap)
-10. `cbx-792` **ignores right clicks on the trigger and on items** (browser; gap)
-11. `cbx-793` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser; gap)
-12. `cbx-794` **does not scroll the list when hovering a partially visible item at either edge** (browser; gap)
+1. `cbx-783` **highlights and focuses the hovered item** (browser; covered)
+   `brn-combobox-list-conformance-pointer.spec.ts`. Fails when a hover sets no highlight.
+2. `cbx-784` **clears the highlight when the pointer leaves the list without leaving focus on an item** (browser; covered)
+   `brn-combobox-list-conformance-pointer.spec.ts`. Fails when a pointer that leaves the list keeps the highlight.
+3. `cbx-785` **continues keyboard navigation from the hovered item** (browser; covered)
+   `brn-combobox-list-conformance-pointer.spec.ts`. Fails when a hover sets no highlight.
+4. `cbx-786` **activates the hovered item with Enter** (browser; covered)
+   `brn-combobox-list-conformance-pointer.spec.ts`. Fails when Enter does not pick the highlighted item.
+5. `cbx-787` **lets the pointer take the highlight back after keyboard navigation** (browser; covered)
+   `brn-combobox-list-conformance-pointer.spec.ts`. Fails when a hover sets no highlight.
+6. `cbx-788` **keeps the highlight when a touch scroll starts on the highlighted item** (browser; covered)
+   `brn-combobox-list-conformance-pointer.spec.ts`. Fails when a touch that leaves clears the highlight.
+7. `cbx-789` **keeps the highlight when the pointer moves straight onto content inside another item** (browser; covered)
+   `brn-combobox-list-conformance-pointer.spec.ts`. Fails when a pointer that goes to another item clears the highlight.
+8. `cbx-790` **clears the highlight when the pointer leaves an item to outside the document** (browser; covered)
+   `brn-combobox-list-conformance-pointer.spec.ts`. Fails when a pointer that leaves the list keeps the highlight.
+9. `cbx-791` **does not activate a disabled item** (browser; covered)
+   `brn-combobox-list-conformance-pointer.spec.ts`. Fails when a press on a disabled item picks it.
+10. `cbx-792` **ignores right clicks on the trigger and on items** (browser; covered)
+    `brn-combobox-list-conformance-pointer.spec.ts`. Fails when the input opens on `pointerdown`, so with any button.
+11. `cbx-793` **keeps the keyboard highlight while the list scrolls under a resting pointer** (browser; covered)
+    `brn-combobox-list-conformance-pointer.spec.ts`. Fails when an item takes the highlight on `pointerenter` and the check for a moved pointer is gone (both at once; with one of them it stays green in Chromium).
+12. `cbx-794` **does not scroll the list when hovering a partially visible item at either edge** (browser; covered)
+    `brn-combobox-list-conformance-pointer.spec.ts`. Fails when a highlight by the pointer scrolls into view.
 
 ### opening
 
-1. `cbx-795` **starts without a highlight after a pointer opening** (browser; gap)
-2. `cbx-796` **opens on the first item with ArrowDown** (browser; gap)
-3. `cbx-797` **opens on the last item with ArrowUp** (browser; gap)
-4. `cbx-798` **scrolls the last item into view when opening with ArrowUp** (browser; gap)
-5. `cbx-799` **opens past a disabled first item** (browser; gap)
+1. `cbx-795` **starts without a highlight after a pointer opening** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when a pointer opening highlights the first item.
+2. `cbx-796` **opens on the first item with ArrowDown** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when every arrow key opens on the last item.
+3. `cbx-797` **opens on the last item with ArrowUp** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when every arrow key opens on the first item.
+4. `cbx-798` **scrolls the last item into view when opening with ArrowUp** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when the highlighted item is not scrolled into view.
+5. `cbx-799` **opens past a disabled first item** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when an opening arrow key does not skip disabled items.
 6. `cbx-800` **opens with %s without activating an item** (browser; not applicable)
    Not applicable: the combobox calls the suite with `enterSpaceOpen: false`.
-7. `cbx-801` **starts fresh when reopened after Escape** (browser; gap)
-8. `cbx-802` **opens on the selected item with %s** (browser; gap)
-9. `cbx-803` **marks only the selected item as selected** (browser; gap)
-10. `cbx-804` **reveals and highlights the selected item when opening** (browser; gap)
+7. `cbx-801` **starts fresh when reopened after Escape** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when a pointer opening highlights the first item.
+8. `cbx-802` **opens on the selected item with %s** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when an opening ignores the selected item.
+9. `cbx-803` **marks only the selected item as selected** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when every item has `aria-selected="true"`.
+10. `cbx-804` **reveals and highlights the selected item when opening** (browser; covered)
+    `brn-combobox-list-conformance-keys.spec.ts`. Fails when the highlighted item is not scrolled into view.
 
 ### keyboard
 
-1. `cbx-805` **moves the highlight one item at a time with the arrow keys** (browser; gap)
-2. `cbx-806` **moves focus along with the highlight** (browser; gap)
-   Focus stays on the input; the active option is named by `aria-activedescendant`, as Base UI does here.
-3. `cbx-807` **activates the highlighted item once with %s** (browser; gap)
-4. `cbx-808` **does not submit a surrounding form** (browser; gap)
-5. `cbx-809` **stops on a disabled item while navigating** (browser; gap)
+1. `cbx-805` **moves the highlight one item at a time with the arrow keys** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when the two arrow keys are swapped.
+2. `cbx-806` **moves focus along with the highlight** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when the two arrow keys are swapped.
+3. `cbx-807` **activates the highlighted item once with %s** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when Enter, or Space, does not pick the highlighted item.
+4. `cbx-808` **does not submit a surrounding form** (browser; covered)
+   `brn-combobox-list-conformance-dismiss.spec.ts`. Fails when the default of a handled key is not prevented.
+5. `cbx-809` **stops on a disabled item while navigating** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when the arrow keys skip disabled items.
 6. `cbx-810` **moves the highlight to the last and first items with End and Home** (browser; not applicable)
    Not applicable: the combobox calls the suite with `homeEnd: false`: Home and End belong to the caret.
 7. `cbx-811` **scrolls the last and first items into view with End and Home** (browser; not applicable)
    Not applicable: the combobox calls the suite with `homeEnd: false`: Home and End belong to the caret.
 8. `cbx-812` **moves to disabled ends with End and Home** (browser; not applicable)
    Not applicable: the combobox calls the suite with `homeEnd: false`: Home and End belong to the caret.
-9. `cbx-813` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; gap)
+9. `cbx-813` **scrolls the highlighted item into view in both directions, only as far as needed** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when the item is scrolled to the center of the list.
 10. `cbx-814` **reveals an item reached by typing its label** (browser; not applicable)
     Not applicable: the combobox calls the suite with `typeahead: false`: typing goes into the input.
 11. `cbx-815` **starts a new typeahead search after a pause** (browser; not applicable)
     Not applicable: the combobox calls the suite with `typeahead: false`: typing goes into the input.
-12. `cbx-816` **prevents the default scrolling of navigation keys** (browser; gap)
+12. `cbx-816` **prevents the default scrolling of navigation keys** (browser; covered)
+    `brn-combobox-list-conformance-keys.spec.ts`. Fails when the default of a handled key is not prevented.
 
 ### list boundaries
 
-1. `cbx-817` **leaves the list past the first item** (browser; gap)
-   Ours wraps from the last option to the first (`withWrap()`).
-2. `cbx-818` **leaves the list past the last item** (browser; gap)
-   Ours wraps from the last option to the first (`withWrap()`).
+1. `cbx-817` **leaves the list past the first item** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when the arrow keys do not leave the list at its ends.
+2. `cbx-818` **leaves the list past the last item** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when the arrow keys do not leave the list at its ends.
 3. `cbx-819` **scrolls the first item into view when wrapping past the last item** (browser; not applicable)
    Not applicable: the suite runs this only for a list that wraps; Base UI's combobox leaves the list at the ends.
-4. `cbx-820` **keeps a single item reachable** (browser; gap)
-5. `cbx-821` **opens and handles keys without losing focus when the list is empty** (browser; gap)
-6. `cbx-822` **does not activate anything when every item is disabled** (browser; gap)
+4. `cbx-820` **keeps a single item reachable** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when the arrow keys do not leave the list at its ends.
+5. `cbx-821` **opens and handles keys without losing focus when the list is empty** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when the input loses focus on a handled key.
+6. `cbx-822` **does not activate anything when every item is disabled** (browser; covered)
+   `brn-combobox-list-conformance-keys.spec.ts`. Fails when a press on a disabled item picks it and the arrow keys do not leave the list.
 
 ### dismissal
 
-1. `cbx-823` **closes on Escape without committing, and keeps focus on the trigger** (browser; gap)
-2. `cbx-824` **closes on Tab without committing, and moves focus past the trigger** (browser; gap)
-3. `cbx-825` **closes on Shift+Tab without committing, and moves focus to the element before the popup** (browser; gap)
-4. `cbx-826` **closes on an outside press without committing** (browser)
-   1.x only, no test of the rewrite yet: e2e manual: "clicking outside should close the content". The test checks that the list closes; it does not check the value.
-5. `cbx-827` **closes on a real outside click that reaches the page underneath** (browser; gap)
+1. `cbx-823` **closes on Escape without committing, and keeps focus on the trigger** (browser; covered)
+   `brn-combobox-list-conformance-dismiss.spec.ts`. Fails when the Escape listener of the overlay tree never matches the key.
+2. `cbx-824` **closes on Tab without committing, and moves focus past the trigger** (browser; covered)
+   `brn-combobox-list-conformance-dismiss.spec.ts`. Fails when the popup does not close when focus leaves it.
+3. `cbx-825` **closes on Shift+Tab without committing, and moves focus to the element before the popup** (browser; covered)
+   `brn-combobox-list-conformance-dismiss.spec.ts`. Fails when the popup does not close when focus leaves it.
+4. `cbx-826` **closes on an outside press without committing** (browser; covered)
+   `brn-combobox-list-conformance-dismiss.spec.ts`. Fails when the overlay tree finds no overlay outside of a press.
+5. `cbx-827` **closes on a real outside click that reaches the page underneath** (browser; covered)
+   `brn-combobox-list-conformance-dismiss.spec.ts`. Fails when the popup is modal.
 6. `cbx-828` **closes when the trigger is clicked again** (browser; not applicable)
    Not applicable: the combobox calls the suite with `triggerClickCloses: false`: a press on the input keeps the list open.
-7. `cbx-829` **closes only itself on Escape inside a dialog** (browser; gap)
+7. `cbx-829` **closes only itself on Escape inside a dialog** (browser; covered)
+   `brn-combobox-list-conformance-dismiss.spec.ts`. Fails when the overlay tree sends the Escape to every open overlay.
 
 ## Shared suites: hiddenInputTypeTests and hiddenInputSizeTests
 
@@ -2268,8 +2307,8 @@ Called from ComboboxPositioner.test.tsx with `stableState: false` and no Viewpor
 
 ### prop: $prop
 
-1. `cbx-835` **offsets the positioner when a number is specified** (browser; gap)
-   Ours takes `sideOffset` on the popover.
+1. `cbx-835` **offsets the positioner when a number is specified** (browser; covered)
+   `brn-combobox-positioner-conformance.spec.ts`. Fails when the root does not take `sideOffset` and `alignOffset`.
 2. `cbx-836` **offsets the positioner when a function is specified** (browser; missing feature)
    The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
 3. `cbx-837` **reads $description inside the function** (browser; missing feature)
@@ -2277,8 +2316,10 @@ Called from ComboboxPositioner.test.tsx with `stableState: false` and no Viewpor
 
 4. `cbx-838` **rests exactly at collisionPadding from the colliding edge** (browser; missing feature)
    The CDK overlay takes fixed offsets only: no function, collision padding or collision avoidance option.
-5. `cbx-839` **places the popup on the default side when it fits** (browser; gap)
-6. `cbx-863` **marks the anchor hidden while a scrolling ancestor clips it** (browser; gap)
+5. `cbx-839` **places the popup on the default side when it fits** (browser; covered)
+   `brn-combobox-positioner-conformance.spec.ts`. Fails when `data-side` is `top`.
+6. `cbx-863` **marks the anchor hidden while a scrolling ancestor clips it** (browser; covered)
+   `brn-combobox-positioner-conformance.spec.ts`. Fails when the engine reads the anchor as never hidden.
 
 ### prop: collisionAvoidance
 
@@ -2302,35 +2343,50 @@ ng-primitives' combobox can work without an input, can hold a list part beside o
 
 ## Shared suite: popupDismissConformanceTests
 
-Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', touch: 'intentional' }` and `ignoresElementsAddedWhileOpen`; only the tests those options run are listed.
+Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', touch: 'intentional' }` and `ignoresElementsAddedWhileOpen`; cbx-880 to cbx-890 are listed although upstream runs them only when `mouse` is not `sloppy` (popupDismissConformanceTests.tsx:602-613), so never for the combobox; they stay open until the owner decides.
 
 ### Escape key
 
-1. `cbx-864` **prevents the default action of the Escape key that closes it** (browser; gap)
-2. `cbx-865` **passes the Escape keydown to onOpenChange** (browser; gap)
-3. `cbx-866` **keeps the default action of an Escape key whose close is canceled** (browser; gap)
-4. `cbx-867` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; gap)
+1. `cbx-864` **prevents the default action of the Escape key that closes it** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the Escape listener of the overlay tree never matches the key.
+2. `cbx-865` **passes the Escape keydown to onOpenChange** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the overlay tree passes on another event than the one it heard.
+3. `cbx-866` **keeps the default action of an Escape key whose close is canceled** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the overlay tree prevents the default of every Escape, also of a canceled close.
+4. `cbx-867` **closes only the later of two instances opened in $order on Escape, and the earlier on the next** (browser; covered)
+   `brn-combobox-dismiss-conformance-layers.spec.ts`. Fails when the overlay tree sends the Escape to every open overlay.
 
 ### IME composition
 
-1. `cbx-748` **dismisses after a composition is dropped without compositionend** (browser; gap)
+1. `cbx-748` **dismisses after a composition is dropped without compositionend** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the Escape listener of the overlay tree never matches the key.
    Moved in v1.10.0 from popupConformanceTests › IME dismissal to this suite.
-2. `cbx-868` **dismisses on an Escape after the composition ends** (browser; gap)
-3. `cbx-749` **preserves the popup for an IME Escape identified by $name** (browser; gap)
+2. `cbx-868` **dismisses on an Escape after the composition ends** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the Escape listener ignores `isComposing` and key code 229.
+3. `cbx-749` **preserves the popup for an IME Escape identified by $name** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the Escape listener ignores `isComposing` and key code 229.
    Moved in v1.10.0 from popupConformanceTests › IME dismissal to this suite.
 4. `cbx-869` **$name** (browser; gap)
 
 ### outside press
 
-1. `cbx-870` **closes on an outside click** (browser; gap)
-2. `cbx-871` **stays open on a click inside the popup** (browser; gap)
-3. `cbx-872` **closes on an outside press that a listener on its target stops** (browser; gap)
-4. `cbx-873` **$name on a press on $on of a scrolling outside element** (browser; gap)
+1. `cbx-870` **closes on an outside click** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the overlay tree finds no overlay outside of a press.
+2. `cbx-871` **stays open on a click inside the popup** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the tree reads every press as outside, forgets presses that began inside, and `ignoresAdded` is off. Without all three it stays green, because each guard keeps the popup open.
+3. `cbx-872` **closes on an outside press that a listener on its target stops** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the press listeners of the document run in the bubble phase.
+4. `cbx-873` **$name on a press on $on of a scrolling outside element** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. The staying cases fail when no press is read as one on a scrollbar, the closing cases when the overlay tree finds no overlay outside of a press.
 5. `cbx-874` **closes on a press on $name when rendered in a shadow root** (browser; gap)
-6. `cbx-875` **registers its document touch listeners as passive** (browser; gap)
-7. `cbx-876` **does not cancel the default action of an outside touchmove** (browser; gap)
-8. `cbx-877` **stays open on a click on an element added to the page while open** (browser; gap)
-9. `cbx-878` **$name on a press inside the $pressed of two instances opened in $order** (browser; gap)
+6. `cbx-875` **registers its document touch listeners as passive** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the touch listeners are registered as not passive.
+7. `cbx-876` **does not cancel the default action of an outside touchmove** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the `touchmove` listener is not passive and prevents the default.
+8. `cbx-877` **stays open on a click on an element added to the page while open** (browser; covered)
+   `brn-combobox-dismiss-conformance.spec.ts`. Fails when the store does not set `ignoresAdded`. Only a new child of `<body>` counts, and a press that moves focus to it still closes with `focus-out`; the two tests after it hold both limits, which Base UI 1.10.0 has too (run in Chromium).
+9. `cbx-878` **$name on a press inside the $pressed of two instances opened in $order** (browser; covered)
+   `brn-combobox-dismiss-conformance-layers.spec.ts`. Fails when the tree reads every press as outside and `ignoresAdded` is off.
 10. `cbx-879` **closes on the outside $pointerType press, before its click** (browser; gap)
 11. `cbx-880` **closes on the click of an outside $pointerType press, not on the press** (browser; gap)
 12. `cbx-881` **stays open when a press starts inside and is released outside** (browser; gap)
@@ -2343,7 +2399,8 @@ Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', to
 19. `cbx-888` **ignores only an outside click right after the press is $name outside** (browser; gap)
 20. `cbx-889` **closes on the next outside click when no click follows the release** (browser; gap)
 21. `cbx-890` **stays open on an outside click after $name while open** (browser; gap)
-22. `cbx-891` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; gap)
+22. `cbx-891` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; covered)
+    `brn-combobox-dismiss-conformance.spec.ts`. Fails when the policy for touch is `sloppy`.
 23. `cbx-892` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; gap)
 
 ## Shared suite: popupFocusConformanceTests
@@ -2360,7 +2417,8 @@ Called from ComboboxPopup.test.tsx (input inside the popup) with `initialFocus: 
    No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
 2. `cbx-895` **clears the keyboard close type before a programmatic close in the next keepMounted session** (browser; missing feature)
    No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
-3. `cbx-896` **focuses the trigger by default** (browser; gap)
+3. `cbx-896` **focuses the trigger by default** (browser; covered)
+   `brn-combobox-focus-conformance.spec.ts`. Fails when the final focus is `none`.
 4. `cbx-897` **focuses the element of a ref** (browser; missing feature)
    No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
 5. `cbx-898` **focuses the right element when a function returns $name** (browser; missing feature)
@@ -2371,8 +2429,10 @@ Called from ComboboxPopup.test.tsx (input inside the popup) with `initialFocus: 
    No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
 8. `cbx-901` **calls a function while the refs inside the popup are still set** (browser; missing feature)
    No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
-9. `cbx-902` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; gap)
-10. `cbx-903` **does not scroll the page to the trigger it returns focus to** (browser; gap)
+9. `cbx-902` **$name the focus ring of the trigger it returns to after a $closeWith close** (browser; covered)
+   `brn-combobox-focus-conformance.spec.ts`. Fails when the engine asks for no focus ring after a keyboard close.
+10. `cbx-903` **does not scroll the page to the trigger it returns focus to** (browser; covered)
+    `brn-combobox-focus-conformance.spec.ts`. Fails when the engine focuses the trigger without `preventScroll`.
 11. `cbx-904` **does not move focus when `false`** (browser; missing feature)
     No `finalFocus` input on the combobox: popover-next has one, the root does not forward it.
 12. `cbx-905` **passes the close type of a click without a pointer type and $name** (browser; missing feature)
@@ -2382,11 +2442,16 @@ Called from ComboboxPopup.test.tsx (input inside the popup) with `initialFocus: 
 
 ### input inside the popup › Tab order
 
-1. `cbx-907` **keeps the content outside the popup exposed to assistive technology while open** (browser; gap)
-2. `cbx-908` **keeps the popup content exposed to assistive technology while open** (browser; gap)
-3. `cbx-909` **moves focus from the trigger into the popup on Tab** (browser; gap)
-4. `cbx-910` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; gap)
-5. `cbx-911` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; gap)
+1. `cbx-907` **keeps the content outside the popup exposed to assistive technology while open** (browser; covered)
+   `brn-combobox-focus-conformance.spec.ts`. Fails when the engine makes the outside inert for every popup.
+2. `cbx-908` **keeps the popup content exposed to assistive technology while open** (browser; covered)
+   `brn-combobox-focus-conformance.spec.ts`. Fails when the popup has `aria-hidden="true"`.
+3. `cbx-909` **moves focus from the trigger into the popup on Tab** (browser; covered)
+   `brn-combobox-focus-conformance.spec.ts`. Fails when the trigger leaves Tab to the browser, as it did before this test.
+4. `cbx-910` **moves focus from the start of the popup back to the trigger on Shift+Tab** (browser; covered)
+   `brn-combobox-focus-conformance.spec.ts`. Fails when the popup leaves Tab to the browser.
+5. `cbx-911` **closes and moves focus from the end of the popup to the element after the trigger on Tab** (browser; covered)
+   `brn-combobox-focus-conformance.spec.ts`. Fails when the popup leaves Tab to the browser.
 
 ## Shared suite: portalConformanceTests
 
@@ -2394,10 +2459,14 @@ Called from ComboboxPortal.test.tsx without `exhaustive`; only the tests that ru
 
 ### prop: container
 
-1. `cbx-912` **renders the popup inside an element** (browser; gap)
-2. `cbx-913` **renders the popup inside the element of a ref** (browser; gap)
-3. `cbx-914` **renders the popup inside a container that is set after the first render** (browser; gap)
-4. `cbx-915` **moves the popup when the container changes** (browser; gap)
+1. `cbx-912` **renders the popup inside an element** (browser; covered)
+   `brn-combobox-portal-conformance.spec.ts`. Fails when the portal mounts in `<body>`.
+2. `cbx-913` **renders the popup inside the element of a ref** (browser; covered)
+   `brn-combobox-portal-conformance.spec.ts`. Fails when the portal mounts in `<body>`.
+3. `cbx-914` **renders the popup inside a container that is set after the first render** (browser; covered)
+   `brn-combobox-portal-conformance.spec.ts`. Fails when the portal mounts in `<body>`.
+4. `cbx-915` **moves the popup when the container changes** (browser; covered)
+   `brn-combobox-portal-conformance.spec.ts`. Fails when the portal ignores a changed container.
 5. `cbx-916` **mounts only inside the ref of $name attached in the same commit (strict: $strict)** (react-only: React refs attached in one commit)
 
 ### event propagation

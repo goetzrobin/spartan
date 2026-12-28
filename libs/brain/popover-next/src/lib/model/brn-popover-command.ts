@@ -29,6 +29,13 @@ export type BrnChildRelease = 'parent-closed' | 'parent-item-press';
 
 export type BrnBubbledEvent = Extract<BrnPopoverEvent, { type: 'escape-key' | 'item-press' | 'popup-tab' }>;
 
+export interface BrnFinalFocusMove {
+	reason: BrnPopoverChangeReason;
+	closeType: BrnCloseType;
+	trigger: BrnTriggerId | null;
+	ring: BrnFocusRing;
+}
+
 export type BrnPopoverCommand =
 	| { type: 'remember-focus' }
 	| { type: 'remember-pressed'; pressed: BrnPressedControl }
@@ -41,13 +48,8 @@ export type BrnPopoverCommand =
 	| ({ type: 'focus' } & BrnPressedControlFocus)
 	| ({ type: 'focus' } & BrnPopupFocusNow)
 	| ({ type: 'focus' } & BrnRecoveredFocus)
-	| {
-			type: 'focus-final';
-			reason: BrnPopoverChangeReason;
-			closeType: BrnCloseType;
-			trigger: BrnTriggerId | null;
-			ring: BrnFocusRing;
-	  }
+	| ({ type: 'focus-final' } & BrnFinalFocusMove)
+	| ({ type: 'focus-final-after-press' } & BrnFinalFocusMove)
 	| { type: 'lock-scroll'; when: BrnScrollLockTiming }
 	| { type: 'unlock-scroll' }
 	| { type: 'show-backdrop'; cutout: BrnTriggerId | null }
@@ -56,6 +58,7 @@ export type BrnPopoverCommand =
 	| { type: 'restore-outside' }
 	| { type: 'start-positioning'; anchor: BrnTriggerId | null }
 	| { type: 'stop-positioning' }
+	| { type: 'withdraw-owed-focus' }
 	| { type: 'enter-tree' }
 	| { type: 'leave-tree' }
 	| { type: 'cancel-focus-frame' }

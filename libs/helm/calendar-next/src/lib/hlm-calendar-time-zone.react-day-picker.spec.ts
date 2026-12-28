@@ -70,7 +70,10 @@ describe('HlmCalendar values in a time zone (react-day-picker toTimeZone)', () =
 				imports,
 				componentProperties: { timeZone, value },
 			});
-			expect(dayButton('Wednesday, September 25, 2024').closest('td')).toHaveAttribute('aria-selected', 'true');
+			expect(dayButton('Wednesday, September 25, 2024, selected').closest('td')).toHaveAttribute(
+				'aria-selected',
+				'true',
+			);
 		});
 	});
 
@@ -260,7 +263,7 @@ describe('HlmCalendar (react-day-picker TimeZoneNoonSafe example)', () => {
 				`<hlm-calendar mode="single" [timeZone]="timeZone" [month]="month" [defaultValue]="month" [dateDisabled]="month" />`,
 				{ imports, componentProperties: { timeZone: 'Europe/Berlin', month: isoDate } },
 			);
-			const marchFirst = dayButton('Friday, March 1, 2024');
+			const marchFirst = dayButton('Friday, March 1, 2024, selected');
 			expect(marchFirst).toBeInTheDocument();
 			expect(marchFirst).toBeDisabled();
 		});

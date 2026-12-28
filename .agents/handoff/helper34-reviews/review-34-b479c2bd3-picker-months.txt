@@ -1,0 +1,92 @@
+explicit-state: pass
+
+Reviewed: b479c2bd3 against its parent, by reading source. I ran no tests and changed nothing.
+
+**Would I merge it? Yes, after findings 1 and 2.** I found no behaviour bug. Finding 1 is a test that does not cover the year-select change. Finding 2 is a README gap that can cost a user a whole month.
+
+## Findings
+
+**1. HIGH, verified, new. The year-select test passes without the year-select fix.**
+`libs/helm/date-picker-next/src/lib/hlm-date-picker.spec.ts:39-50`
+- It is the only new test for the change in `brn-calendar-selects.ts:83-84`. It uses 2023 to 2025 and does not set `today`.
+- The old select read the calendar's own months, which are undefined in a picker, so it fell back to `yearsBefore` 100 and `yearsAfter` 0. `brnCalendarYearOptions` (`model/brn-calendar-views.ts`) then cuts that span to `navStart` / `navEnd`.
+- With today in 2026, the old code gives max(1926, 2023) to min(2026, 2025) = 2023 to 2025. The expected list is the same. I recomputed this formula with both inputs.
+- The test does fail if the owner's months never reach the context, so it is useful, but not for `limits()`.
+- Fix: use months the defaults cannot reach, and fix the date. For example `[today]` = 2024-06-15 on the calendar, first = 2023-01, last = 2030-12, and expect 2023 to 2030. The old select would stop at 2024. For the start side, add a `startMonth` more than 100 years back, or set `yearsBefore: 0` in the config.
+
+**2. MEDIUM, verified, new. The README's time zone section leaves out the three new inputs.**
+`libs/brain/date-picker-next/README.md:61`
+- It still says "`value`, `min`, `max` and `dateDisabled` work with the real instant". The same is true of `startMonth`, `endMonth` and `dateHidden`, because `brnCalendarReachOf` gets the zoned adapter (`brn-date-picker-values.ts:34`, `brn-calendar-context.ts:78`).
+- A shift costs one day with `min`, but a whole month here. Case: browser in Berlin, `timeZone="America/New_York"`, `endMonth = new Date(2025, 5, 1)`. In New York that is 31 May, 18:00. May becomes the last month, and all of June is closed for presses and typed text. The same value as `startMonth` opens all of May.
+- The calendar and typed text agree with each other, so this is a documentation gap, not a logic bug.
+- Fix: name all three in that bullet and add: "`startMonth` and `endMonth` are read as the month they fall in there, so `new Date(2025, 5, 1)` can mean May. Build them in the zone, or use a day in the middle of the month."
+
+**3. MEDIUM, verified, new. The paging test also passes when the key does nothing.**
+`libs/brain/date-picker-next/src/lib/brn-date-picker-calendar-limits.spec.ts:195-206`
+- Focus starts on 12 June. The test presses PageUp or PageDown, waits two animation frames and accepts any day in June. A key that was ignored, or a focus move that came late, passes too.
+- The limits give one exact answer. PageUp aims at 12 May and resolves to 1 June. PageDown aims at 12 July and resolves to 30 June.
+- Fix: put the expected label in the table (`Sat Jun 01 2024`, `Sun Jun 30 2024`) and use `vi.waitFor` on it. The animation-frame wait can then go.
+
+**4. LOW, verified, new. The hidden-day rule for ranges is neither written down nor tested.**
+`README.md:52`, `libs/brain/calendar-next/src/lib/model/brn-calendar-range.ts` (`brnCalendarSpanAllowed`)
+- With `excludeDisabled`, only `dateDisabled` is searched between the two ends. With `dateHidden` = 15 June, the range 14 to 16 June is taken, with and without `excludeDisabled`.
+- Presses and typed text share this function, so they agree. A hidden day as an end is refused for both.
+- The README says only that "disabled days" may not lie between. A reader can expect hidden days to count, since they cannot be pressed either.
+- Fix: add "Hidden days may lie between the ends." Also add one row for a hidden day to the `excludeDisabled` table in `brn-date-picker-selection.spec.ts:179-196`.
+
+**5. LOW, verified, new. The first test cannot tell a hidden day from a disabled one, or from an absent one.**
+`brn-date-picker-calendar-limits.spec.ts:187-188`
+- The loop over `queryAllByRole` asserts nothing when the day is not rendered. Today all three days are rendered, because the week starts on Sunday, so the test can fail.
+- It would also pass if `dateHidden` were passed on as `dateDisabled`.
+- Fix: use `getByRole(...)`, then expect `toBeDisabled()` and the `data-hidden` attribute.
+
+**6. LOW, verified, new. A public type cannot be named, and one public change is not in the commit message.**
+`libs/brain/calendar-next/src/lib/brn-calendar-token.ts:20`, `src/index.ts`
+- `BrnCalendarRef` is exported and now uses `BrnCalendarLimitSource`, but `brn-calendar-context.ts` is not exported from the index. Code that needs the type cannot import it.
+- `startMonth` and `endMonth` are gone from `BrnCalendarRef`, and `BrnCalendarOwner` has three new required members. The BREAKING text names only the inputs.
+- Fix: export the type and add one sentence to the message or the pull request body.
+
+## Your questions
+
+**1. Regressions: none found.**
+- Without an owner, `limits()` returns the calendar itself, so `yearsBefore`, `yearsAfter`, limited years and the month select read the same signals as before.
+- A picker without the inputs passes `null, null` and `false`, exactly as before.
+
+**2. Typed text: follows the calendar's rule.**
+- **Rule:** `brnDatePickerAllowed` uses `brnCalendarUnavailable`, the same check as a press.
+- **Time zones:** both sides use the same zoned adapter. See finding 2.
+- **Non-Gregorian adapters:** both sides clamp the months to the supported dates in the same function. `_parsedDate` reads only `supported`, which the new inputs do not change.
+- **Several dates:** each date is checked. If the app's own value already holds a date outside the months, editing that text is refused as a whole, as with `min` (older design).
+- **`outOfRange: 'accept'`:** skips all these limits, as it does for `min`. The README's preceding sentence covers this.
+- **`min` with `startMonth`:** the later one wins.
+- **`endMonth` before `startMonth`:** no day is allowed, for presses or typed text. There is no error, the same as on the calendar alone.
+- **`dateHidden` function:** gets the real instant, like `dateDisabled`.
+
+**3. The calendar in the popup: same context and same model as the calendar alone.**
+- **Value outside the months:** it stays in the field, and the calendar opens at the nearest allowed day. A value of 10 May with `startMonth` June gives 1 June.
+- **First focused day:** resolved the same way when today is outside.
+
+**4. `limits()`: safe.**
+- It throws the same error as `context()`. The year select reads `context()` first, so there is no new place or time to throw.
+- In production it returns the owner without a check.
+- `BrnCalendarRoot` is the only implementation of `BrnCalendarRef` in the repository, and `BrnDatePickerCalendar` the only one of `BrnCalendarOwner`.
+
+**5. Texts and tests.**
+- The three error texts, the README's Limits section and the migration row are true. The row says the same in the docs data and the CLI JSON.
+- No existing assertion was removed or weakened.
+
+## Explicit-state checklist
+
+1. Stored state outside the model: none found. `limits` is a `computed` (`brn-calendar-root.ts:236`), and the new class fields are readonly inputs or references.
+2. Re-derived modes: none found.
+3. Untrue events: none found. No event was added or changed.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kind or event type.
+6. Coordination outside a model: none found. The owner passes settings only.
+7. Ratchet: none found in the diff. No baseline, allowlist or lint-disable change. I did not run the ratchet.
+
+## Not checked
+
+- Tests, type check, lint, build and the ratchet were not run, so the findings about tests come from reading and recomputing.
+- I did not compare finding 4 with the react-day-picker source. My one search for it was a read-only lookup that included the main checkout's `node_modules`, which you had asked me to stay out of. It found nothing, and nothing there was changed.
+- The docs snapshot, which you said follows, and rendering in a real browser.

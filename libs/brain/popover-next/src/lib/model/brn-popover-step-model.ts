@@ -1,11 +1,11 @@
 import type { BrnCloseReaction } from '@spartan-ng/brain/core';
+import type { BrnFinalFocusWhen } from './brn-popover-focus-model';
 import type { BrnPopupPress } from './brn-popover-interacted';
 import type { BrnNestedId } from './brn-popover-leaving-model';
 import type {
 	BrnBehaviorPlacement,
 	BrnFocusLeaveElsewhere,
 	BrnFocusRecovery,
-	BrnFocusWhen,
 	BrnHoverOpenFocus,
 	BrnModalScrollLock,
 	BrnOwnerRemoved,
@@ -28,7 +28,7 @@ export interface BrnPopoverChange {
 export type BrnPopoverFinalFocus =
 	| { kind: 'none' }
 	| { kind: 'custom' }
-	| { kind: 'trigger'; when: BrnFocusWhen; blockedBy: readonly BrnPopoverChangeReason[] };
+	| { kind: 'trigger'; when: BrnFinalFocusWhen; blockedBy: readonly BrnPopoverChangeReason[] };
 
 export interface BrnPopoverBubbles {
 	escapeKey: boolean;

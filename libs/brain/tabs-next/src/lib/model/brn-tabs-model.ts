@@ -2,6 +2,7 @@ import type {
 	BrnActivationDirection,
 	BrnOrientation,
 	BrnPx,
+	BrnRemovableView,
 	BrnTransitionPhase,
 	BrnViewCreation,
 } from '@spartan-ng/brain/core';
@@ -68,14 +69,14 @@ export type BrnTabsPresenceEntry<P extends BrnTabsParts> =
 			readonly presence: P['presence'];
 			readonly value: P['value'];
 			readonly slot: BrnTabsSlot;
-			readonly view: BrnViewCreation;
+			readonly view: BrnRemovableView;
 	  }
 	| {
 			readonly policy: 'always';
 			readonly presence: P['presence'];
 			readonly value: P['value'];
 			readonly slot: BrnTabsSlot;
-			readonly view: BrnViewCreation;
+			readonly view: BrnRemovableView;
 	  };
 
 export type BrnTabsSlotPresenceEntry<P extends BrnTabsParts> = Exclude<
@@ -179,6 +180,7 @@ export type BrnTabsCommand<P extends BrnTabsParts> =
 	| { readonly type: 'warn-default-value-changed' }
 	| { readonly type: 'watch-pointer-end'; readonly press: number }
 	| { readonly type: 'queue-mount'; readonly presence: P['presence'] }
+	| { readonly type: 'queue-unmount'; readonly presence: P['presence'] }
 	| { readonly type: 'mount-presence'; readonly presence: P['presence'] }
 	| { readonly type: 'unmount-presence'; readonly presence: P['presence'] }
 	| { readonly type: 'await-frame'; readonly wait: BrnTabsWait<P> }

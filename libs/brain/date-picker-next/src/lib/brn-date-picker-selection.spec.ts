@@ -176,6 +176,22 @@ describe('the limits of a typed value', () => {
 		expect(brnDatePickerAllowed(limits, selection(mode, value, min, max))).toBe(allowed);
 	});
 
+	it('range: takes a hidden day between the ends, also with excludeDisabled, and refuses it as an end', () => {
+		const rules = {
+			mode: 'range',
+			required: false,
+			min: 0,
+			max: null,
+			excludeDisabled: true,
+			resetOnSelect: false,
+		} as const;
+		const hidden = { ...limits, dateDisabled: false, dateHidden: june(17) };
+		const allowed = (start: Date, end: Date): boolean =>
+			brnDatePickerAllowed(hidden, brnCalendarSelectionOf<Date>(rules, range(start, end)));
+		expect(allowed(june(15), june(20))).toBe(true);
+		expect(allowed(june(17), june(20))).toBe(false);
+	});
+
 	it.each([
 		[true, june(15), june(20), false],
 		[true, june(17), june(20), true],
