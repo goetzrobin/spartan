@@ -432,6 +432,10 @@ the first frame it shows") fails now and then by one pixel. Measured on 22 Dec w
 key the submenu stood at 691 and the right edge of its trigger at 690.819, while the opening animation of the menu
 still ran. In every other frame of 40 runs both edges were equal. The test waits until `data-starting-style` is gone,
 which is the start of that animation and not its end, and it rounds both edges, so a fraction can read as one pixel.
+Measured again on 23 Dec with two workers, only this test, 80 runs each, in turns: main 987b72e4d 49 failed, main
+5b9714a07 52 failed; so main did not get worse, and the 2 of 20 above is no base to compare with. Always the frames
+after ArrowRight, the submenu 1 to 3 pixels left of the right edge of its trigger, nearly always 1. This container has
+Chrome 158.0.8127.88. CI installs 159.0.8154.6 and passes. Whether the browser or the machine decides is not known.
 Two answers, not decided: the test waits for the animations of the menu, or the submenu follows a trigger that moves in
 the same frame.
 
@@ -452,3 +456,118 @@ the same frame.
    many rounds normal use needs, propose the number and the error text.
 4. Renames, on top of `ownerRenamed(newId)` of helper32. Every known limit is a test there, in
    `brn-popover-owner-rename-limits.spec.ts` and `brn-popover-rename.spec.ts`.
+
+## Design: the order of commands in `BrnPopover.send` (item 37, no code yet)
+
+### What is wrong
+
+`send` stores the new state, then runs the commands of the step. A command can send again: `mount-view` renders the
+content, and the content may close its popover in ngOnInit. The inner `send` runs its commands in the middle of the
+outer list. `leave-tree`, `unlock-scroll` and `hide-backdrop` run first, then the outer list goes on with `enter-tree`,
+`lock-scroll` and `show-backdrop`. The popover is closed, but its backdrop, scroll lock and place in the tree remain.
+
+### What Base UI does (v1.10.0, packages/react/src)
+
+- The request is decided and stored at once: `utils/popups/store.ts:443-513`. `onOpenChange` is asked at 482, the new
+  state is stored at 499. The effects of a state (scroll lock, inert, focus, listeners) run after React has rendered it.
+- The opening focus is dropped if the popup has closed: `utils/popups/focus/FloatingFocusManager.tsx:754-758`.
+- Tests: `popover/root/PopoverRoot.test.tsx:48,94,126`, `menu/root/MenuRoot.test.tsx:52,82`,
+  `select/root/SelectRoot.test.tsx:43,80`, `combobox/root/ComboboxRoot.test.tsx:165,202` and
+  `dialog/root/DialogRoot.detached-triggers.test.tsx:455` (closed by a child, the closest one).
+- No upstream test changes the popup from inside `onOpenChange`.
+
+### Proposal
+
+1. `send` decides and stores at once and returns the same answer as today. Only the work waits: the commands,
+   `openChange`, the animation watch and the bubbles of one `send` are one list. A list that arrives while another one of
+   the same popover runs waits for the end of that one.
+2. The queue is `brnProgram`: an event is a list of work, a command is one piece of it. So a throw follows the rule of
+   `brnProgram`. The popover itself cannot be a `brnProgram`: it asks the app between the step and the new state, and its
+   callers need the answer at once, where `brnProgram` says `queued`.
+3. One queue per popover, not one for the page. Tried for the page: a menu that closes tells the outer level first,
+   the menubar reports the next menu before the old one closed, and four tests of nested navigation menus fail.
+4. `ngOnDestroy` puts its clean-up in the same queue, so that nothing runs after it.
+5. `cancel-focus-frame` also stops a focus that waits for a render. Own commit: the fault is there without the queue. Red
+   test: `.agents/handoff/helper30-open-close-focus.spec.ts.txt`.
+
+### Callers that read the answer
+
+Menu, submenu, menubar and context menu triggers, five places of the combobox, the drawer swipe, Escape and the close
+watcher. No answer changes, because the decision does not wait. No state, no event, no table cell is added.
+
+### Measured, on f270a9a54
+
+- Events that reach a popover while it runs its own commands, in the suites of all engine users: `hover-leave` and
+  `hover-aim` during `track-hover-exit`, `hover-leave` during `unmount-view`, `behavior-placement-changed` during
+  `announce-positioned`, and `program-close` during `mount-view`. Only the last one changes the kind of the state.
+- Prototype, one queue per popover: popover, tooltip, hover card, dialogs, menus, menubar and navigation menu pass, and 8
+  of the 10 tests of helper35. The model specs were not run, the model is untouched. Select, combobox, autocomplete and
+  date picker were not run.
+
+### Left open by it
+
+- The other 2 of the 10: the content of one popover opens a second, unrelated one in ngOnInit. Escape closes the first one
+  first. As on main. Base UI has no test for it.
+- An event sent from an `openChangeDetails` handler is still decided on the state before the request. Base UI does the
+  same (`store.ts:482-503`); there the change that asked is stored last.
+- An app that opens in `openChange(false)` and closes in `openChange(true)` ends in a stack overflow today. With the queue
+  it would run for ever and hang the page. So the round limit of `brnProgram` has to come first, or with it.
+
+## The final focus after a close on the press (built)
+
+Tests: `brn-popover-press-focus.spec.ts` (real mouse and touch), `model/brn-popover-final-focus.spec.ts`,
+`overlay-tree/brn-overlay-press-policy.dom.spec.ts`.
+
+Cause, measured on main 23c26bca3 with zone.js: `pointerdown`, focus on the trigger, `mousedown`, focus on the body.
+
+- `outside-press` has `moment: 'focus-to-come' | 'focus-settled'`: whether the browser's own focus move of this press is
+  still to come. The tree says at which moment an overlay closes, `brnOutsidePressMoment` maps it. After `lift`
+  (touchend) the browser still sends a mousedown; after a `drag` none comes.
+- `focus-to-come` with the default focus: `when: 'next-frame-if-lost'`, also where the component's rule is `always`.
+  With a custom `finalFocus`: `focus-final-after-press`, which always moves the focus. Both as in Base UI:
+  `FloatingFocusManager.tsx:930-948`, whose cleanup runs at the unmount (`disabled={!mounted}`), at least one frame after
+  the close (`internals/useAnimationsFinished.ts:173,194`).
+- `BrnPopoverOwedFocus` holds the waiting returns of the page (model `brn-popover-owed-focus.ts`). So a popover that its
+  owner removes at `openChangeComplete(false)`, as `BrnDialogService` does, still returns the focus.
+- A newer focus command and a close of the same popover withdraw its waiting return. An opening does it with a command
+  of its own, `withdraw-owed-focus`, directly before `enter-tree` (the lead's decision, 23 Dec). 61 table cells gained it:
+  `helper30-withdraw-owed-focus-cells.md`. The explorer spec reports an opening that still owes a focus.
+- Refuted: to focus on the observed `mousedown`. Its listeners run before the browser moves the focus.
+- Changed against main without zone.js: a short click on a label leaves the focus on the field, and a press on text in a
+  container with `tabindex="-1"` leaves it on the container. On main the trigger takes it.
+- Not checked: iOS, Android, Safari, Firefox. After a touchend a browser may send mousedown later than one frame.
+
+- Where the focus returns is looked up at the frame, also the trigger of the popover around it, so an opener that the
+  close removes is no dead end (review 3, finding 2). A press inside the outer popup focuses that popup, as Base UI.
+- A browser that refuses the frame is its own event, `frame-refused`; the focus then moves at once.
+
+Review 4 (`press-focus-review-4-efab92dd1.md`) passes 7b16f975f and efab92dd1. Its notes are open, for the next unit
+that touches the mover: every `focus` command still withdraws the waiting return, which is now redundant; the captured
+`before` in `_owe` looks unused; a return to a removed trigger can end on the body when the popover opened from there.
+
+Known limits, from the reviews in `helper30-engine-reviews/press-focus-review-*`:
+
+- A pen that the browser treats like a finger, and a `touchend` whose mousedown comes later than one frame: the focus is
+  lost, as on main with zone.js.
+- A service dialog without its own `finalFocus` counts as one with a custom target, because the service passes a function.
+  So a tap on a label that closes it gives the focus to the opener, not to the field.
+- A popover closes on the press, the focus is in a popover inside it, and the page prevents the mousedown: the focus is
+  not returned.
+- An overlay that the app opens between the press and the frame remembers the body, so it has nothing of its own to return
+  to when it closes.
+
+## Item 40: a popup that the app opens on `mousedown` loses its first focus with zone.js
+
+On main too (tested on c704980e6). The initial focus runs between the listeners of `mousedown` and the browser's own
+move of the focus. Base UI waits a frame for the first focus. The owner decided that the first focus is immediate, so
+this is a question for him, not a change to make.
+
+## Item 41: Tab out of a popup inside another popup
+
+Reported by helper35, taken by me. The focus goes to the first element of the page, and the outer popover is not asked.
+
+## Round limit: what the loop does (measured)
+
+`openChange(true)` closes and `openChange(false)` opens. On main 8c235d8fd: `RangeError: Maximum call stack size exceeded`
+after 748 calls (zone.js) and 1,266 (zoneless), reported to Angular's error handler, and the page goes on. With the queue
+prototype it runs until the test stops it at 20,000 calls. Test: `.agents/handoff/helper30-open-close-loop.spec.ts.txt`.
