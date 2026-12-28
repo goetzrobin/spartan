@@ -29,6 +29,7 @@ export function steps(primitive, specs) {
 		});
 	}
 	list.push(
+		{ label: 'lint of brain and helm', command: ['pnpm', 'nx', 'run-many', '-t', 'lint', '-p', 'brain', 'helm'] },
 		{ label: 'parity', command: ['pnpm', 'parity', '--all', '--check'] },
 		{ label: 'format', command: ['pnpm', 'nx', 'format:check'] },
 		{ label: 'ratchet (the slow one, several minutes)', command: ['pnpm', 'ratchet'] },
