@@ -242,7 +242,7 @@ export class BrnDrawer implements OnChanges, OnInit, OnDestroy, BrnDrawerRootRef
 					case 'announce-closed': {
 						this._parentReport?.closed();
 						this._providerReport?.closed();
-						this.send({ type: 'closed', reason: this._popover.api.reason() ?? 'none' });
+						this.send({ type: 'closed', reason: announcement.reason });
 						return;
 					}
 					case 'announce-hidden': {

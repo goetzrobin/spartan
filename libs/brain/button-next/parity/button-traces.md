@@ -50,9 +50,9 @@ press handling. The button uses `BrnIds`, `brnProgram` and `BrnTimeExecutor` fro
 
 The API follows Base UI's `Button`, with ng-primitives' `pending` and disabled sources on top:
 
-- `disabled`, `focusableWhenDisabled`, `nativeButton`, `type` (default `button`), `tabindex`, `pending`.
+- `disabled`, `focusableWhenDisabled`, `nativeButton`, `tabindex`, `pending`. The type is not an input: a native button without one gets `button`.
 - The host is one of four kinds, read from the tag, `nativeButton` and whether an `a` has an `href`. A `button` is native: the native `disabled`
-  attribute, `type`, `tabindex="0"`. An `a` with an `href` is a `link` and keeps its link semantics while
+  attribute, `tabindex="0"`. An `a` with an `href` is a `link` and keeps its link semantics while
   `nativeButton` is left on. Any other host is `custom`: `role="button"`, `tabindex` (`-1` while disabled),
   `aria-disabled`, Enter on keydown and Space on keyup, both as a click carrying the modifier keys. An `a` with an
   `href` and `nativeButton` false is a `custom-link`: the same, except that Enter is left to the link
@@ -299,7 +299,7 @@ is about `data-hover` or `data-press`, so all of them are under "Not applicable"
 
 ## Angular
 
-1. `ng-btn-8` **defaults the type of a native button to button and takes the type input** (browser)
+1. `ng-btn-8` **defaults the type of a native button to button and keeps the type of the app** (browser)
    angular: the same title. Base UI's `useButton` writes `type="button"`; 1.x wrote none (`button-1x:type-button`).
 2. `ng-btn-9` **keeps the link semantics of an anchor unless nativeButton is false** (browser)
    angular: the same title.

@@ -6,9 +6,17 @@ import { brnCalendarReachOf } from './model/brn-calendar-availability';
 import type { BrnCalendarDates } from './model/brn-calendar-dates';
 import type { BrnCalendarContext, BrnCalendarModifiers } from './model/brn-calendar-model';
 import { brnCalendarSelectionOf, type BrnCalendarValue } from './model/brn-calendar-selection';
+import {
+	brnCalendarValidDate,
+	brnCalendarValidMatchers,
+	brnCalendarValidModifiers,
+	brnCalendarValidValue,
+	brnRequireCalendarDate,
+} from './model/brn-calendar-valid';
 
 export interface BrnCalendarContextSource<D> {
 	readonly settings: BrnCalendarSettings;
+	readonly today: () => D | undefined;
 	readonly defaultFocusedDate: () => D | undefined;
 	readonly month: () => D | undefined;
 	readonly timeZone: () => string | undefined;
@@ -47,7 +55,7 @@ const LIMITS = [
 
 export type BrnCalendarLimitSource<D> = Pick<BrnCalendarContextSource<D>, (typeof LIMITS)[number]>;
 
-export function brnCalendarLimitsOf<D>(
+function givenLimits<D>(
 	source: BrnCalendarLimitSource<D>,
 	owner: BrnCalendarOwner<D> | null,
 ): BrnCalendarLimitSource<D> {
@@ -60,26 +68,51 @@ export function brnCalendarLimitsOf<D>(
 	);
 }
 
+export function brnCalendarValidLimits<D>(
+	dates: BrnCalendarDates<D>,
+	given: BrnCalendarLimitSource<D>,
+): BrnCalendarLimitSource<D> {
+	return {
+		min: () => brnCalendarValidDate(dates, given.min()),
+		max: () => brnCalendarValidDate(dates, given.max()),
+		startMonth: () => brnCalendarValidDate(dates, given.startMonth()),
+		endMonth: () => brnCalendarValidDate(dates, given.endMonth()),
+		dateDisabled: () => brnCalendarValidMatchers(dates, given.dateDisabled() ?? BRN_CALENDAR_NEVER),
+		dateHidden: () => brnCalendarValidMatchers(dates, given.dateHidden() ?? BRN_CALENDAR_NEVER),
+		minSelected: () => given.minSelected(),
+		maxSelected: () => given.maxSelected(),
+		excludeDisabled: () => given.excludeDisabled(),
+	};
+}
+
+export function brnCalendarLimitsOf<D>(
+	dates: BrnCalendarDates<D>,
+	source: BrnCalendarLimitSource<D>,
+	owner: BrnCalendarOwner<D> | null,
+): BrnCalendarLimitSource<D> {
+	return brnCalendarValidLimits(dates, givenLimits(source, owner));
+}
+
 export function brnCalendarContextOf<D>(
 	dates: BrnCalendarDates<D>,
-	today: D,
+	now: D,
 	required: boolean,
 	source: BrnCalendarContextSource<D>,
 	owner: BrnCalendarOwner<D> | null = null,
 ): BrnCalendarContext<D> {
-	const limits = brnCalendarLimitsOf(source, owner);
+	const limits = brnCalendarLimitsOf(dates, source, owner);
 	return {
 		dates,
-		today,
-		defaultFocused: source.defaultFocusedDate() ?? null,
-		month: source.month() ?? null,
+		today: brnCalendarValidDate(dates, source.today()) ?? now,
+		defaultFocused: brnRequireCalendarDate(dates, 'defaultFocusedDate', source.defaultFocusedDate()) ?? null,
+		month: brnRequireCalendarDate(dates, 'month', source.month()) ?? null,
 		min: limits.min() ?? null,
 		max: limits.max() ?? null,
 		...brnCalendarReachOf(dates, limits.startMonth() ?? null, limits.endMonth() ?? null),
 		dateDisabled: limits.dateDisabled() ?? BRN_CALENDAR_NEVER,
 		dateHidden: limits.dateHidden() ?? BRN_CALENDAR_NEVER,
 		showOutsideDays: source.showOutsideDays() ?? true,
-		modifiers: source.modifiers() ?? NO_MODIFIERS,
+		modifiers: brnCalendarValidModifiers(dates, source.modifiers() ?? NO_MODIFIERS),
 		timeZone: source.timeZone() ?? owner?.timeZone() ?? null,
 		weekStartsOn: source.settings.weekStartsOn(),
 		homeEndScope: source.settings.homeEndScope(),
@@ -101,7 +134,7 @@ export function brnCalendarContextOf<D>(
 				excludeDisabled: limits.excludeDisabled() ?? false,
 				resetOnSelect: source.settings.resetOnSelect(),
 			},
-			source.value(),
+			brnCalendarValidValue(dates, source.value()),
 		),
 	};
 }

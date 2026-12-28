@@ -45,7 +45,7 @@ export type BrnCalendarMatcher<D> =
 
 export type BrnCalendarMatchers<D> = BrnCalendarMatcher<D> | readonly BrnCalendarMatcher<D>[];
 
-type Sorted<D> =
+export type BrnCalendarSortedMatcher<D> =
 	| { readonly kind: 'boolean'; readonly value: boolean }
 	| { readonly kind: 'function'; readonly test: (date: D) => boolean }
 	| { readonly kind: 'range'; readonly range: BrnCalendarDateRange<D> }
@@ -86,7 +86,7 @@ function isBefore<D>(matcher: BrnCalendarMatcher<D>): matcher is BrnCalendarDate
 	return keyed(matcher, 'before');
 }
 
-function sorted<D>(matcher: BrnCalendarMatcher<D>): Sorted<D> {
+export function brnCalendarSortedMatcher<D>(matcher: BrnCalendarMatcher<D>): BrnCalendarSortedMatcher<D> {
 	if (typeof matcher === 'boolean') return { kind: 'boolean', value: matcher };
 	if (isTest(matcher)) return { kind: 'function', test: matcher };
 	if (isRange(matcher)) return { kind: 'range', range: matcher };
@@ -100,7 +100,7 @@ function sorted<D>(matcher: BrnCalendarMatcher<D>): Sorted<D> {
 	return { kind: 'date', date: matcher as D };
 }
 
-function listed<D>(matchers: BrnCalendarMatchers<D>): readonly BrnCalendarMatcher<D>[] {
+export function brnCalendarMatcherList<D>(matchers: BrnCalendarMatchers<D>): readonly BrnCalendarMatcher<D>[] {
 	return Array.isArray(matchers) ? matchers : [matchers as BrnCalendarMatcher<D>];
 }
 
@@ -130,7 +130,7 @@ function closed<D>(dates: BrnCalendarDates<D>, before: D, after: D): boolean {
 }
 
 function matchesOne<D>(dates: BrnCalendarDates<D>, date: D, matcher: BrnCalendarMatcher<D>): boolean {
-	const kind = sorted(matcher);
+	const kind = brnCalendarSortedMatcher(matcher);
 	switch (kind.kind) {
 		case 'boolean': {
 			return kind.value;
@@ -166,7 +166,7 @@ export function brnCalendarDateMatches<D>(
 	date: D,
 	matchers: BrnCalendarMatchers<D>,
 ): boolean {
-	return listed(matchers).some((matcher) =>
+	return brnCalendarMatcherList(matchers).some((matcher) =>
 		Array.isArray(matcher)
 			? brnCalendarDateMatches(dates, date, matcher as readonly BrnCalendarMatcher<D>[])
 			: matchesOne(dates, date, matcher),
@@ -216,7 +216,7 @@ function containsOne<D>(
 	range: BrnCalendarDateSpan<D>,
 	matcher: BrnCalendarMatcher<D>,
 ): boolean {
-	const kind = sorted(matcher);
+	const kind = brnCalendarSortedMatcher(matcher);
 	switch (kind.kind) {
 		case 'boolean': {
 			return kind.value;
@@ -256,7 +256,7 @@ export function brnCalendarRangeContainsMatchers<D>(
 	range: BrnCalendarDateSpan<D>,
 	matchers: BrnCalendarMatchers<D>,
 ): boolean {
-	return listed(matchers).some((matcher) =>
+	return brnCalendarMatcherList(matchers).some((matcher) =>
 		Array.isArray(matcher)
 			? brnCalendarRangeContainsMatchers(dates, range, matcher as readonly BrnCalendarMatcher<D>[])
 			: containsOne(dates, range, matcher),

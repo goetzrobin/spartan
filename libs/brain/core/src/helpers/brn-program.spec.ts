@@ -1,5 +1,7 @@
+import { ChangeDetectionStrategy, Component, Directive, Injectable, inject, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { type BrnProgram, brnProgram } from './brn-program';
+import { type BrnProgramConfig, provideBrnProgramConfig } from './brn-program-config';
 
 type Event = { readonly type: 'add'; readonly amount: number };
 type Command = { readonly type: 'log'; readonly total: number };
@@ -363,5 +365,184 @@ describe('brnProgram', () => {
 				expect(thrownBy(() => program.send(1))).toBeUndefined();
 			});
 		});
+	});
+});
+
+describe('brnProgram, events that keep causing events', () => {
+	const DEFAULT_ROUNDS = 10_000;
+
+	type Answer = (event: number) => readonly number[];
+
+	interface Answering {
+		readonly program: BrnProgram<number, number, null>;
+		readonly stepped: number[];
+	}
+
+	function answering(answer: Answer): Answering {
+		const stepped: number[] = [];
+		const program = brnProgram<number, number, number, null>({
+			initial: 0,
+			update: (state, event) => ({ state: state + 1, commands: [event], result: null }),
+			run: (event) => {
+				stepped.push(event);
+				for (const next of answer(event)) program.send(next);
+			},
+		});
+		return { program, stepped };
+	}
+
+	function answeringWithLimits(limits: Partial<BrnProgramConfig>, answer: Answer): Answering {
+		TestBed.configureTestingModule({ providers: [provideBrnProgramConfig(limits)] });
+		return TestBed.runInInjectionContext(() => answering(answer));
+	}
+
+	function thrownBy(run: () => unknown): unknown {
+		try {
+			run();
+		} catch (error) {
+			return error;
+		}
+		return 'nothing';
+	}
+
+	it.each([
+		{
+			where: 'in an injection context',
+			start: (answer: Answer) => TestBed.runInInjectionContext(() => answering(answer)),
+		},
+		{ where: 'outside of one', start: answering },
+	])('stops after 10,000 rounds without a setting, $where', ({ start }) => {
+		const { program, stepped } = start((event) => [event + 1]);
+		expect(thrownBy(() => program.send(0))).toMatchObject({ name: 'BrnProgramLoopError' });
+		expect(stepped).toHaveLength(DEFAULT_ROUNDS + 1);
+		expect(program.state()).toBe(DEFAULT_ROUNDS + 1);
+	});
+
+	it('stops after the rounds the app set, with an error that names the setting', () => {
+		const { program, stepped } = answeringWithLimits({ roundLimit: 5 }, (event) => [event + 1]);
+		const error = thrownBy(() => program.send(0));
+		expect(error).toBeInstanceOf(Error);
+		expect(String(error)).toMatch(
+			/^BrnProgramLoopError: .* after 5 rounds .* Fix: .*`roundLimit`.*`provideBrnProgramConfig`/,
+		);
+		expect(stepped).toEqual([0, 1, 2, 3, 4, 5]);
+	});
+
+	it('steps an event that needs every round it may have', () => {
+		const { program, stepped } = answeringWithLimits({ roundLimit: 5 }, (event) => (event < 5 ? [event + 1] : []));
+		expect(program.send(0)).toEqual({ kind: 'stepped', result: null });
+		expect(stepped).toEqual([0, 1, 2, 3, 4, 5]);
+	});
+
+	it('counts many events sent in one step as one round', () => {
+		const { program, stepped } = answeringWithLimits({ roundLimit: 1 }, (event) =>
+			event === 0 ? Array.from({ length: 500 }, () => 1) : [],
+		);
+		expect(program.send(0)).toEqual({ kind: 'stepped', result: null });
+		expect(stepped).toHaveLength(501);
+	});
+
+	it('counts the rounds of the next event from the start after a loop', () => {
+		const { program, stepped } = answeringWithLimits({ roundLimit: 5 }, (event) =>
+			event < 0 ? [event] : event < 4 ? [event + 1] : [],
+		);
+		expect(thrownBy(() => program.send(-1))).toMatchObject({ name: 'BrnProgramLoopError' });
+		stepped.length = 0;
+		expect(program.send(0)).toEqual({ kind: 'stepped', result: null });
+		expect(stepped).toEqual([0, 1, 2, 3, 4]);
+	});
+
+	it('throws the loop together with the errors of the commands, those first', () => {
+		const failure = new Error('first of all');
+		const { program } = answeringWithLimits({ roundLimit: 5 }, (event) => {
+			program.send(event + 1);
+			if (event === 0) throw failure;
+			return [];
+		});
+		const error = thrownBy(() => program.send(0));
+		if (!(error instanceof AggregateError)) throw new Error('not one error for both');
+		expect(error.errors).toEqual([failure, expect.objectContaining({ name: 'BrnProgramLoopError' })]);
+	});
+
+	it('stops a loop in which every event sends two after 100,000 events, long before its rounds are used up', () => {
+		const { program, stepped } = answering(() => [0, 0]);
+		const error = thrownBy(() => program.send(0));
+		expect(String(error)).toMatch(
+			/^BrnProgramLoopError: .* after it handled 100000 events for one event.* Fix: .*`eventLimit`.*`provideBrnProgramConfig`/,
+		);
+		expect(stepped).toHaveLength(100_000);
+	});
+
+	it('handles as many events as the app set, over all rounds, the first one included', () => {
+		const answer: Answer = (event) => (event < 2 ? [event + 1, event + 1] : []);
+		const enough = answeringWithLimits({ eventLimit: 7 }, answer);
+		expect(enough.program.send(0)).toEqual({ kind: 'stepped', result: null });
+		expect(enough.stepped).toEqual([0, 1, 1, 2, 2, 2, 2]);
+		TestBed.resetTestingModule();
+		const short = answeringWithLimits({ eventLimit: 6 }, answer);
+		expect(String(thrownBy(() => short.program.send(0)))).toMatch(/ after it handled 6 events /);
+		expect(short.stepped).toEqual([0, 1, 1, 2, 2, 2]);
+	});
+
+	it('stops a loop in which every event sends twenty at the event limit, without moving the waiting events each time', () => {
+		const { program, stepped } = answering(() => Array.from({ length: 20 }, () => 0));
+		const start = performance.now();
+		expect(thrownBy(() => program.send(0))).toMatchObject({ name: 'BrnProgramLoopError' });
+		expect(stepped).toHaveLength(100_000);
+		expect(performance.now() - start).toBeLessThan(5_000);
+	});
+
+	it.each([{ roundLimit: 1 }, { eventLimit: 2 }])(
+		'does not call it a loop when the last event it may handle disposes the program, %o',
+		(limits) => {
+			const { program, stepped } = answeringWithLimits(limits, (event) => {
+				if (event === 0) return [1];
+				program.send(2);
+				program.dispose();
+				return [];
+			});
+			expect(program.send(0)).toEqual({ kind: 'stepped', result: null });
+			expect(stepped).toEqual([0, 1]);
+		},
+	);
+
+	it('takes the setting of the component around it for a directive, and that of the app for a root service', () => {
+		@Injectable({ providedIn: 'root' })
+		class RootProgram {
+			public readonly looping = answering((event) => [event + 1]);
+		}
+
+		@Directive({ selector: '[brnTestLooping]' })
+		class Looping {
+			public readonly looping = answering((event) => [event + 1]);
+			public readonly root = inject(RootProgram);
+		}
+
+		@Component({
+			imports: [Looping],
+			providers: [provideBrnProgramConfig({ roundLimit: 3 })],
+			changeDetection: ChangeDetectionStrategy.OnPush,
+			template: '<div brnTestLooping></div>',
+		})
+		class Host {
+			public readonly child = viewChild.required(Looping);
+		}
+
+		TestBed.configureTestingModule({ providers: [provideBrnProgramConfig({ roundLimit: 7 })] });
+		const fixture = TestBed.createComponent(Host);
+		fixture.detectChanges();
+		const { looping, root } = fixture.componentInstance.child();
+		expect(String(thrownBy(() => looping.program.send(0)))).toMatch(/ after 3 rounds /);
+		expect(String(thrownBy(() => root.looping.program.send(0)))).toMatch(/ after 7 rounds /);
+	});
+
+	it.each(
+		(['roundLimit', 'eventLimit'] as const).flatMap((limit) =>
+			[0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY].map((value) => ({ limit, value })),
+		),
+	)('refuses $value as $limit', ({ limit, value }) => {
+		const error = thrownBy(() => provideBrnProgramConfig({ [limit]: value }));
+		expect(error).toBeInstanceOf(RangeError);
+		expect(String(error)).toMatch(new RegExp(`${limit} must be a whole number.*Fix: `));
 	});
 });

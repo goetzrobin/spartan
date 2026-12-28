@@ -1,7 +1,7 @@
 import { computed, Directive, inject, input } from '@angular/core';
 import { type BrnDecision, brnOptional, type BrnProgramOutcome, type BrnUnset } from '@spartan-ng/brain/core';
 import { brnCalendarOptionalNumber, injectBrnCalendarYearSettings } from './brn-calendar-config';
-import { BRN_CALENDAR, type BrnCalendarRef } from './brn-calendar-token';
+import { BRN_CALENDAR, brnCalendarPartMonth, type BrnCalendarRef } from './brn-calendar-token';
 import { brnCalendarMonthOptions, brnCalendarMonthPosition, brnCalendarYearOptions } from './model/brn-calendar-views';
 
 function pickedOf(event: Event): number | null {
@@ -28,7 +28,7 @@ export class BrnCalendarMonthSelect<D> {
 
 	public readonly monthInput = input<D | undefined, BrnUnset<D>>(undefined, { alias: 'month', transform: brnOptional });
 
-	public readonly month = computed(() => this.monthInput() ?? this._calendar.place().month);
+	public readonly month = computed(() => brnCalendarPartMonth(this._calendar, this.monthInput()));
 	public readonly position = computed(() =>
 		brnCalendarMonthPosition(this._calendar.context(), this._calendar.months(), this.month()),
 	);
@@ -74,7 +74,7 @@ export class BrnCalendarYearSelect<D> {
 		yearsBefore: this.yearsBeforeInput,
 		yearsAfter: this.yearsAfterInput,
 	});
-	public readonly month = computed(() => this.monthInput() ?? this._calendar.place().month);
+	public readonly month = computed(() => brnCalendarPartMonth(this._calendar, this.monthInput()));
 	public readonly position = computed(() =>
 		brnCalendarMonthPosition(this._calendar.context(), this._calendar.months(), this.month()),
 	);

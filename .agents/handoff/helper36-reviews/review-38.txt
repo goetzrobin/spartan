@@ -1,0 +1,144 @@
+explicit-state: pass
+
+Reviewed: `git diff origin/main...claude/helper36-unmount-steps`, head `7e217c6b4999dfcb6773d755b5c35dbd993e13dd`, merge base `55b865dc0176bc80244f4bb0798f8abe32a4f494`. Line numbers are those of the head.
+
+The code is right, and all seven checklist items are "none found". **One thing must be fixed before merge, and it is a note, not code:** the branch deletes an open finding (`tab-49`) that it does not fix (finding 1).
+
+**How this was checked**
+- I read the code and formed my view before reading `review-37`.
+- I bundled the pure tabs model and its table outside the repository and ran them in plain Node, for the head and for the merge base. The bundle used a small stand-in for the event queue of `brnProgram`.
+- I ran no vitest, Playwright, nx, tsc, lint or ratchet. Statements about components in a browser are by reading.
+
+## Must be fixed before merge
+
+**1. `.agents/handoff/claude-helper36-sweep.md:85-86`: an open finding is deleted without being fixed. Severity: should fix (documentation).**
+- Commit `934341220` rightly replaces the item about the root `keepMounted`. It also removes the next item, "Open, on main too: `tab-49` fails about one time in some hundred runs", with its cause and how to see it.
+- Nothing in this branch touches the starting style. The fix is on `claude/helper36-starting-style`, which is not in `origin/main`.
+- If this branch merges first, main keeps the fault and loses its only description outside a review text. The commit message does not mention the removal.
+- Fix: restore the item, or replace it with one line that says it is still open on main and names the branch with the fix.
+
+Also required before merge, but not a finding: the note itself says that the whole gate, the helm suites and the e2e specs were not run after the tabs part. The head is also a merge of main made after the last code commit.
+
+## Notes, not blocking
+
+**2. `.agents/handoff/claude-helper36-unmount-steps.md:35-37`: the open point about the dead panel does not fit tabs.**
+- The cause is right for tabs too. In Angular 21.2.26 `cleanUpView` runs `executeOnDestroys` before `processCleanups`. A throwing `ngOnDestroy` therefore skips the callback in which `BrnTabsPanel` sends `panel-removed`.
+- The described effect ("taken for a second one") is that of the collapsible. Tabs have no second-panel rule, and the event there is `panel-removed`, not `panel-detached`.
+- What the tabs model does after the error (run on the model):
+  - The dead entry stays in `panels`, so `data-index` of later panels is too high.
+  - When the same presence is shown and left again, `await-animations` names the dead panel, because `panelOf` (`brn-tabs-slots.ts:32-47`) takes the first match. By reading, there is then no exit animation.
+  - `aria-controls` stays right once a new panel exists, because `brnTabsPanelIdFor` takes the last match.
+- The merge base does the same.
+- Hidden state: whether the removal ended normally. Explicit form: the runner reports a failed removal as an event, and the model drops the panel linked to that presence.
+
+**3. `brn-tabs-rendering.ts:124-133`: no test covers the changed filter of `brnTabsQueuedFirst`.**
+- I removed the `queue-unmount` half and compared all 2,760 table outcomes. None changed.
+- No table cell has `queue-unmount` beside another command, or a mount and a removal in one step.
+- By reading, the component spec would not notice either. It needs the removal to be queued, not to be first, because nothing before it in that list throws.
+- Suggested test in "the automatic selection" of `brn-tabs-transition-table.spec.ts`: tab 0 disabled, presences for 0 and 1, then `parts-settled`. Expect `queue-unmount` and `queue-mount` in front of `mark-active` and `announce-change`.
+
+**4. A step with a mount and a removal now runs in registration order.**
+- On main the removal always ran first. Now, if the presence of the new tab is registered before that of the old one, the new panel is created before the old one is destroyed. I ran both orders on the model.
+- Only the first automatic selection can hold both. A normal tab change already has both panels for a while, so I see no fault.
+- `review-37` says "I found no event that produces both". That holds for the accordion, not for tabs.
+- Decide it on purpose: sort removals before mounts, or record the difference and pin it with the test of note 3.
+
+**5. In the first automatic selection the app now hears `valueChange` before the old panel is gone.**
+- On main the order was removal, `valueChange`, creation. Now it is `valueChange`, then removal and creation, still in the same `send`.
+- This is needed for the fix and matches how creation already behaves. The handoff note should say it.
+
+**6. `brn-tabs-presence.ts:63-65`: `unmount()` has no `DestroyRef` check, unlike `mount()`, and in tabs this path is now reachable.**
+- A `valueChange` handler that removes the tabs during the first automatic selection queues `presence-removed` behind `unmount-due`. `unmount()` then runs on a presence that is already destroyed (order confirmed on the model).
+- By reading Angular, `clear()` takes the view out and `destroyLView` returns at once for a destroyed view. Hooks do not run twice.
+- I did not settle what happens with a panel that uses `animate.leave`, because the detach step runs a second time.
+- Suggested: the same check as in `mount()`, and a case in `brn-tabs-removed-in-handler.spec.ts`. Its present cases press a tab and have no removal in the list.
+
+**7. Two contents that both throw have no test (the handoff note says so).**
+- On the model with two throwing presences of value 0, both removals run, the change is announced, and both errors are collected. `brnProgram` then throws one `AggregateError`. On main only the first error came, and the second panel stayed.
+- Within one panel, Angular stops at the first throwing hook. Later hooks of that view are not run, and the app never hears of errors they would have thrown.
+
+**8. `brn-tabs-model.ts:74-80`: the type allows `removing` for the policy `always`.**
+- It is not reachable. In two random runs of the model (about 830,000 events together), `removing` occurred only with `while-selected` and a closed slot.
+- The slot and the view of a presence are separate fields, so the type cannot say this. It was already so for `absent`.
+
+**9. The shared vocabulary**
+- A union that spells out all four members is reported twice, once per entry, because the rule matches every vocabulary whose members are contained. `BrnPointerType` and `BrnPressInput` already overlap in this way.
+- A copy written as `BrnViewCreation | 'removing'` is not caught by the rule. I found none.
+
+**10. Smaller points in `claude-helper36-unmount-steps.md`**
+- Line 27, "All three models use it": only the collapsible and tabs models name `BrnRemovableView`. The accordion gets it through the collapsible model, and its own model file uses `BrnViewCreation` for lazy content.
+- Line 3, "From main `482e2bdd0`": the merge base is now `55b865dc0`.
+- `brnAccordionCreationsQueued` now also orders removals, so its name no longer fits.
+
+## Answers to the questions asked
+
+**Tabs: state and event pairs**
+
+All 2,760 cells match the model at the head. Compared with main, exactly two old cells changed, both `wait-ended/animations`. No cell is missing, and the one new row is `resting/removing`.
+
+| Situation while the removal waits | Result |
+|---|---|
+| Wanted again, by selection, value or policy | `removing` goes to `created`, nothing is created, and the old `unmount-due` does nothing. |
+| Value changes but it is still not wanted | It stays `removing`, no second command is listed, and the waiting event removes it. |
+| Policy changes to `always` | `created`, and it stays. |
+| Not wanted, wanted, not wanted | Two events wait. The first removes, the second does nothing. |
+| Created again before a leftover `unmount-due` | The event finds `created` and does nothing. |
+| Presence removed | The entry is gone, the event is ignored, and Angular removes the view. |
+| Tabs destroyed | The event is ignored. |
+| Lazy content | Never `removing`. An `unmount-due` for it does nothing. |
+
+- **Lost or run twice:** no. In the random runs, with events also sent between commands, there was no double mount, no removal of a missing panel and no `removing` left at the end of a `send`. The model and the page agreed after every `send`. 59 panels were wanted again while they waited.
+- **One theoretical exception:** if the update for `unmount-due` itself threw, `removing` would stay. I found no reachable way.
+- **`asking` and `unbound`** have no row with `removing`. Both use the same function for `unmount-due`, so the outcome does not depend on the kind.
+
+**`brnTabsLazyRendering`:** I ran the old and the new version for all six inputs (three views, wanted or not). The results are identical.
+
+**Shared type**
+- There is one definition, in `libs/brain/core/pure/src/view-creation.ts:3`. It is exported through `core/pure` and `core`, and the vocabulary entry names the right file and members.
+- The users are right: removable presences use it, and lazy content keeps the narrower type.
+- A search of the other `-next` libraries found none that spells it out. The combobox type `absent | rendering | rendered` is a different concept.
+
+**Content that throws while it is destroyed**
+- The model holds `absent`, which is true, because Angular takes the DOM away before it destroys the view.
+- The other panels, the announcement and the creation are no longer skipped. The panel entry stays (note 2).
+- The app gets every error that reaches the program (note 7).
+
+**Tests**
+
+| Test | Fails without the fix? |
+|---|---|
+| `brn-tabs-failing-unmount.spec.ts:54`, throws | Yes. On main's model `announce-change` is skipped. |
+| `brn-tabs-failing-unmount.spec.ts:58`, throws | Yes. On main's model the second presence of 0 stays. |
+| The same two, not throwing | No. These are controls. |
+| "a panel that is waiting to be removed" (`brn-tabs-transition-table.spec.ts:4319`), both | Yes. The state and the event do not exist on main. |
+| Coverage of views and of event types, tabs | Yes. Both sets are larger and still compared exactly. |
+| `brn-accordion-failing-unmount.spec.ts`, throws, both | Yes, by reading. |
+| Collapsible: "wanted again before it is removed", "mounted and unmounted once", coverage | Yes. The second is stricter than before. |
+
+No existing assertion was weakened. The diff adds no `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `any` or `as unknown as`.
+
+**Accordion and collapsible**
+- My own reading agrees with the pass in `review-37`. Since that review only the type name changed there, from a local type to the shared one.
+- Its open notes (order test, replaced presence, name of the function) still stand. Its finding 1 is fixed by the tabs part.
+
+**Other handoff claims**
+- The described tabs fault, the mechanism, the two changed cells, the new row and columns, and the changed assertions are correct.
+
+## Checklist
+
+1. Stored state outside the model: none found. `view` lives in the model, and there are no new fields, timers or containers.
+2. Re-derived modes: none found. `removing` is an explicit view state.
+3. Untrue events: none found. `unmount-due` is sent only by the library's own runner to its own program (`brn-tabs-runner.ts:137-140`), and `BrnTabsOutsideEvent` stays `never`.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no `default:` branch and no optional field, and every new event has columns.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. `baseline.json` is untouched. The only change under `tools/` is the new vocabulary entry, which makes the check stricter.
+
+## Could not verify
+
+- **The new component specs in a browser, green here and red on main.** Run `brn-tabs-failing-unmount.spec.ts` and `brn-accordion-failing-unmount.spec.ts` at the head and against the merge base.
+- **No regression in tabs.** Run `brn-tabs-failing-panel.spec.ts`, `brn-tabs-removed-in-handler.spec.ts`, `brn-tabs-first-selection.server.spec.ts`, `brn-tabs-base-ui-panel.spec.ts` and the transition-table spec, then the helm tabs suite and the tabs e2e specs.
+- **Note 2 in a browser.** After the throwing case, enable tab 0, select it, leave it, and check whether `data-ending-style` lasts for the length of its transition.
+- **Note 6 in a browser.** Tab 0 disabled, no default, a `valueChange` handler that clears the container of the tabs, once with `animate.leave` on the panel. Expect no error and no content left.
+- **The ratchet and types.** Run `pnpm ratchet --only explicitState --report` and `pnpm typecheck` at this head.
+- **The checks the handoff note reports as passed,** that the faults were seen in a browser, and that no pull request is open.
