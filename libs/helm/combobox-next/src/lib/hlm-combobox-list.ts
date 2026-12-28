@@ -5,7 +5,7 @@ import { classes } from '@spartan-ng/helm/utils';
 @Directive({
 	selector: '[hlmComboboxList],hlm-combobox-list',
 	exportAs: 'hlmComboboxList',
-	hostDirectives: [BrnComboboxList],
+	hostDirectives: [{ directive: BrnComboboxList, inputs: ['id'] }],
 	host: { 'data-slot': 'combobox-list' },
 })
 export class HlmComboboxList {

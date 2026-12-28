@@ -214,6 +214,7 @@ describe('an overlay beside a scrolling element', () => {
 		box = withBars(document.body.appendChild(scroller()));
 		member = TestBed.inject(BrnOverlayTree).register({
 			elements: () => [popup],
+			pressOnly: () => [],
 			popup: () => popup,
 			opener: () => null,
 			origin: () => null,

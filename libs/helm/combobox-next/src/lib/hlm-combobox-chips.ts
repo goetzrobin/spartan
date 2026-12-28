@@ -7,10 +7,12 @@ import {
 } from '@spartan-ng/brain/combobox-next';
 import { buttonVariants } from '@spartan-ng/helm/button';
 import { classes } from '@spartan-ng/helm/utils';
+import { provideHlmComboboxBox } from './hlm-combobox-box';
 
 @Directive({
 	selector: '[hlmComboboxChips],hlm-combobox-chips',
 	exportAs: 'hlmComboboxChips',
+	providers: [provideHlmComboboxBox('chips')],
 	hostDirectives: [BrnComboboxAnchor, BrnComboboxChips],
 	host: { 'data-slot': 'combobox-chips' },
 })

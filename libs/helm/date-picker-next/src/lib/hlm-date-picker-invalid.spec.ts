@@ -34,7 +34,7 @@ const values = [
 	['a form control', '[formControl]="given"', new FormControl(bad)],
 ] as const;
 
-describe.each(zones)('option B, a date picker with an invalid date, %s', (_zone, providers) => {
+describe.each(zones)('a date picker with an invalid date, %s', (_zone, providers) => {
 	it.each(values)('leaves the text field empty: %s', async (_name, attributes, given) => {
 		await shown(attributes, given, inputGroup(), providers);
 		expect(field()).toHaveValue('');
@@ -72,5 +72,52 @@ describe.each(zones)('option B, a date picker with an invalid date, %s', (_zone,
 		await userEvent.fill(field(), '10/06/2025');
 		await userEvent.tab();
 		expect(control.value).toEqual(new Date(2025, 5, 10));
+	});
+
+	it.each([
+		['one date', '', bad, ''],
+		['a list that starts with one', 'mode="multiple"', [bad, ok], '15/06/2025'],
+		['a list of them', 'mode="multiple"', [bad, bad], ''],
+		['the start of a range, as without a start', 'mode="range"', { start: bad, end: ok }, '15/06/2025 - 15/06/2025'],
+		['the end of a range', 'mode="range"', { start: ok, end: bad }, '15/06/2025'],
+	] as const)('shows the good dates only and opens: %s', async (_name, mode, given, text) => {
+		await shown(`${mode} [value]="given" [displayFormat]="editFormat"`, given, inputGroup(), providers);
+		expect(field()).toHaveValue(text);
+		expect(field().hasAttribute('data-filled')).toBe(text !== '');
+		await userEvent.click(screen.getByRole('button', { name: 'Open calendar' }));
+		expect(await screen.findByRole('grid', { name: 'June 2025' })).toBeInTheDocument();
+	});
+
+	it.each(values.slice(0, 2))('is not changed by the user at the start: %s', async (_name, attributes, given) => {
+		await shown(attributes, given, inputGroup(), providers);
+		expect(field()).not.toHaveAttribute('data-dirty');
+	});
+
+	it.each([
+		['a list', 'mode="multiple" [maxSelected]="2"', [ok, bad]],
+		['a list without the invalid date', 'mode="multiple" [maxSelected]="2"', [ok]],
+		['a range', 'mode="range" [minSelected]="2"', { start: ok, end: bad }],
+		['a range without the invalid date', 'mode="range" [minSelected]="2"', { start: ok, end: null }],
+	] as const)('stays open after a press that keeps %s which is not complete', async (_name, mode, given) => {
+		await shown(`${mode} [value]="given" required closeOnSelect`, given, trigger(), providers);
+		await userEvent.click(screen.getByTestId('trigger'));
+		await userEvent.click(await screen.findByRole('button', { name: /June 15/ }));
+		expect(screen.getByTestId('popup')).toBeInTheDocument();
+		expect(screen.getByTestId('trigger')).toHaveAttribute('aria-expanded', 'true');
+	});
+});
+
+describe('a date picker with a time zone of its own and an invalid date', () => {
+	it.each([
+		...values,
+		['min', '[min]="given"', bad],
+		['max', '[max]="given"', bad],
+		['dateDisabled, before', '[dateDisabled]="given"', { before: bad }],
+	] as const)('opens with an empty field and every day open: %s', async (_name, attributes, given) => {
+		await shown(`timeZone="Pacific/Kiritimati" ${attributes}`, given, inputGroup(), []);
+		expect(field()).toHaveValue('');
+		await userEvent.click(screen.getByRole('button', { name: 'Open calendar' }));
+		expect(await screen.findByRole('grid', { name: 'June 2025' })).toBeInTheDocument();
+		expect(document.querySelectorAll('[data-brn-calendar-day]:not([data-outside]):not(:disabled)')).toHaveLength(30);
 	});
 });

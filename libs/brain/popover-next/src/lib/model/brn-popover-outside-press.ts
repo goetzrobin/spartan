@@ -1,5 +1,16 @@
 import type { BrnPressPolicies, BrnPressPolicy } from '@spartan-ng/brain/core';
+import type { BrnPressedControl } from './brn-popover-focus-model';
 import type { BrnPopoverContext } from './brn-popover-model';
+
+export type BrnOutsideTarget = 'page' | 'added';
+
+export type BrnOutsidePressMoment = 'focus-to-come' | 'focus-settled';
+
+export interface BrnOutsidePressed {
+	pressed: BrnPressedControl;
+	target: BrnOutsideTarget;
+	moment: BrnOutsidePressMoment;
+}
 
 export type BrnOutsidePressSetting = 'component' | BrnPressPolicy | BrnPressPolicies;
 
