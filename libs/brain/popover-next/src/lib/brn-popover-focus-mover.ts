@@ -5,11 +5,11 @@ import { BrnPopoverAfterRender } from './brn-popover-after-render';
 import type { BrnFinalFocus, BrnInitialFocus } from './brn-popover-api';
 import { BrnPopoverEnteringFocus } from './brn-popover-entering-focus';
 import {
+	askedInitialFocus,
 	firstTabbable,
 	popupElement,
 	recoveredElement,
 	returnFocusOptions,
-	sourceInput,
 } from './brn-popover-focus-targets';
 import {
 	type BrnFocusReturn,
@@ -284,19 +284,11 @@ export class BrnFocusMover implements BrnOwedFocusOwner {
 			return;
 		}
 		if (this._activeFocus() === 'inside') return;
-		const asked = this._initialFocus(source);
+		const asked = askedInitialFocus(this._host.initialFocus?.() ?? true, source);
 		if (asked === false) return;
 		const element = asked === true ? popupElement(content, target, source) : asked;
 		element.focus({ preventScroll: true });
 		if (this._activeElement() === element) this._owed.moved();
-	}
-
-	private _initialFocus(source: BrnInputSource | null): HTMLElement | boolean {
-		const value = this._host.initialFocus?.() ?? true;
-		if (typeof value !== 'function') return value;
-		const picked = value(sourceInput(source));
-		if (picked === undefined) return false;
-		return picked ?? true;
 	}
 
 	private _focusBeside(trigger: HTMLElement | null, step: 1 | -1): void {
