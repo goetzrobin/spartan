@@ -161,7 +161,7 @@
 			"from": "Home, End, PageUp and PageDown move the active option",
 			"to": "Home and End move the caret in the text; PageUp and PageDown do nothing in the list",
 			"by": "notice",
-			"note": "As Base UI. ArrowDown and ArrowUp move through the options; the row arrows-past-the-ends says what they do at the ends."
+			"note": "As Base UI. ArrowDown and ArrowUp move through the options; the row arrows-past-the-ends says what they do at the ends. To move the highlight with all four keys in an open list as before, set jumpKeys on the root, or in provideBrnAutocompleteConfig for a whole app. PageUp and PageDown then move by ten options."
 		},
 		{
 			"id": "arrows-past-the-ends",
@@ -179,7 +179,7 @@
 			"from": "the arrow keys skip disabled options",
 			"to": "the arrow keys highlight disabled options, and Enter does not pick them",
 			"by": "notice",
-			"note": "As Base UI, so that a screen reader can announce them."
+			"note": "As Base UI, so that a screen reader can announce them. To skip disabled options as before, set skipDisabledItems on the root, or in provideBrnAutocompleteConfig for a whole app."
 		},
 		{
 			"id": "highlight-on-leave",
@@ -198,7 +198,7 @@
 			"to": "BrnAutocompleteConfig",
 			"by": "agent",
 			"step": "Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.",
-			"note": "Same name, other keys: the 2.0 config holds only announceEqualValue."
+			"note": "Same name, other keys: the 2.0 config holds announceEqualValue, skipDisabledItems and jumpKeys."
 		},
 		{
 			"id": "sym-provide-config",
@@ -208,7 +208,7 @@
 			"to": "provideBrnAutocompleteConfig",
 			"by": "agent",
 			"step": "Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.",
-			"note": "Same name, other keys: the 2.0 config holds only announceEqualValue."
+			"note": "Same name, other keys: the 2.0 config holds announceEqualValue, skipDisabledItems and jumpKeys."
 		},
 		{
 			"id": "sym-inject-config",
@@ -218,16 +218,7 @@
 			"to": "injectBrnAutocompleteConfig",
 			"by": "agent",
 			"step": "Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.",
-			"note": "Same name, other keys: the 2.0 config holds only announceEqualValue."
-		},
-		{
-			"id": "press-on-added-element",
-			"kind": "behaviour",
-			"lib": "both",
-			"from": "A press on an element that was added directly to `<body>` while the popup was open closes the popup",
-			"to": "A press on an element that was added directly to `<body>` while the popup was open leaves the popup open, unless the press moves focus from the autocomplete to that element",
-			"by": "notice",
-			"note": "As Base UI, because such an element usually belongs to a widget that opened later and added its own container to `<body>`. An element that was added inside the app, or inside a container that `<body>` already had, still closes the popup. To close it on every press, read the `BrnAutocomplete` instance, for example with `viewChild(BrnAutocomplete)`, and call `api.close()` on it in a handler of the added element."
+			"note": "Same name, other keys: the 2.0 config holds announceEqualValue, skipDisabledItems and jumpKeys."
 		},
 		{
 			"id": "sym-anchor",
@@ -248,6 +239,15 @@
 			"by": "agent",
 			"step": "Replace --brn-autocomplete-width with --anchor-width in the classes and styles of the popup.",
 			"note": "The helm content uses the new name already."
+		},
+		{
+			"id": "press-on-added-element",
+			"kind": "behaviour",
+			"lib": "both",
+			"from": "A press on an element that was added directly to `<body>` while the popup was open closes the popup",
+			"to": "A press on an element that was added directly to `<body>` while the popup was open leaves the popup open, unless the press moves focus from the autocomplete to that element",
+			"by": "notice",
+			"note": "As Base UI, because such an element usually belongs to a widget that opened later and added its own container to `<body>`. An element that was added inside the app, or inside a container that `<body>` already had, still closes the popup. To close it on every press, read the `BrnAutocomplete` instance, for example with `viewChild(BrnAutocomplete)`, and call `api.close()` on it in a handler of the added element."
 		}
 	]
 }

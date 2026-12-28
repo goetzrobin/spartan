@@ -13,8 +13,6 @@ import {
 	brnComboboxEntryOf,
 	brnComboboxFollows,
 	brnComboboxListId,
-	brnComboboxMatch,
-	brnComboboxRendered,
 } from '@spartan-ng/brain/combobox-next';
 import { type BrnPressInput, brnProgram } from '@spartan-ng/brain/core';
 import {
@@ -31,6 +29,7 @@ import {
 	brnDragOutsidePress,
 } from '@spartan-ng/brain/popover-next';
 import { brnSelectStringLabel } from '@spartan-ng/brain/select-next';
+import { brnAutocompleteContextOf } from './brn-autocomplete-context';
 import { brnAutocompleteFormBeside, brnAutocompleteSubmitForm } from './brn-autocomplete-form-beside';
 import { brnAutocompleteOpenModality } from './brn-autocomplete-open-modality';
 import { BRN_AUTOCOMPLETE_OPTIONS } from './brn-autocomplete-options';
@@ -160,27 +159,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 	}
 
 	public context(): BrnAutocompleteContext<Item, unknown> {
-		const options = this._options;
-		const matching = options.matching();
-		const limit = options.limit();
-		return {
-			disabled: this.control.disabled(),
-			readOnly: this.control.readonly(),
-			mode: options.mode(),
-			autoHighlight: options.autoHighlight(),
-			highlightItemOnHover: options.highlightItemOnHover(),
-			keepHighlight: options.keepHighlight(),
-			loopFocus: options.loopFocus(),
-			openOnInputClick: options.openOnInputClick(),
-			submitOnItemClick: options.submitOnItemClick(),
-			normalizeQuery: (text) => text.trim(),
-			rendered: (entries, query) =>
-				brnComboboxRendered(
-					entries,
-					query === '' ? { kind: 'unfiltered' } : brnComboboxMatch(entries, query, matching),
-					limit,
-				),
-		};
+		return brnAutocompleteContextOf<Item>(this._options, this.control);
 	}
 
 	public input(): HTMLInputElement | null {

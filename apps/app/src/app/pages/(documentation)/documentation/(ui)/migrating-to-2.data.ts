@@ -318,7 +318,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'Home, End, PageUp and PageDown move the active option',
 				to: 'Home and End move the caret in the text; PageUp and PageDown do nothing in the list',
 				by: 'notice',
-				note: 'As Base UI. ArrowDown and ArrowUp move through the options; the row arrows-past-the-ends says what they do at the ends.',
+				note: 'As Base UI. ArrowDown and ArrowUp move through the options; the row arrows-past-the-ends says what they do at the ends. To move the highlight with all four keys in an open list as before, set jumpKeys on the root, or in provideBrnAutocompleteConfig for a whole app. PageUp and PageDown then move by ten options.',
 			},
 			{
 				id: 'arrows-past-the-ends',
@@ -336,7 +336,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'the arrow keys skip disabled options',
 				to: 'the arrow keys highlight disabled options, and Enter does not pick them',
 				by: 'notice',
-				note: 'As Base UI, so that a screen reader can announce them.',
+				note: 'As Base UI, so that a screen reader can announce them. To skip disabled options as before, set skipDisabledItems on the root, or in provideBrnAutocompleteConfig for a whole app.',
 			},
 			{
 				id: 'highlight-on-leave',
@@ -348,15 +348,6 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				note: 'As Base UI. Set keepHighlight on the root to keep it.',
 			},
 			{
-				id: 'press-on-added-element',
-				kind: 'behaviour',
-				lib: 'both',
-				from: 'A press on an element that was added directly to `<body>` while the popup was open closes the popup',
-				to: 'A press on an element that was added directly to `<body>` while the popup was open leaves the popup open, unless the press moves focus from the autocomplete to that element',
-				by: 'notice',
-				note: 'As Base UI, because such an element usually belongs to a widget that opened later and added its own container to `<body>`. An element that was added inside the app, or inside a container that `<body>` already had, still closes the popup. To close it on every press, read the `BrnAutocomplete` instance, for example with `viewChild(BrnAutocomplete)`, and call `api.close()` on it in a handler of the added element.',
-			},
-			{
 				id: 'css-autocomplete-width',
 				kind: 'behaviour',
 				lib: 'brain',
@@ -365,6 +356,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				by: 'agent',
 				note: 'The helm content uses the new name already.',
 				step: 'Replace --brn-autocomplete-width with --anchor-width in the classes and styles of the popup.',
+			},
+			{
+				id: 'press-on-added-element',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'A press on an element that was added directly to `<body>` while the popup was open closes the popup',
+				to: 'A press on an element that was added directly to `<body>` while the popup was open leaves the popup open, unless the press moves focus from the autocomplete to that element',
+				by: 'notice',
+				note: 'As Base UI, because such an element usually belongs to a widget that opened later and added its own container to `<body>`. An element that was added inside the app, or inside a container that `<body>` already had, still closes the popup. To close it on every press, read the `BrnAutocomplete` instance, for example with `viewChild(BrnAutocomplete)`, and call `api.close()` on it in a handler of the added element.',
 			},
 			{
 				id: 'search-model',
@@ -436,7 +436,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'BrnAutocompleteConfig',
 				to: 'BrnAutocompleteConfig',
 				by: 'agent',
-				note: 'Same name, other keys: the 2.0 config holds only announceEqualValue.',
+				note: 'Same name, other keys: the 2.0 config holds announceEqualValue, skipDisabledItems and jumpKeys.',
 				step: 'Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.',
 			},
 			{
@@ -446,7 +446,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'provideBrnAutocompleteConfig',
 				to: 'provideBrnAutocompleteConfig',
 				by: 'agent',
-				note: 'Same name, other keys: the 2.0 config holds only announceEqualValue.',
+				note: 'Same name, other keys: the 2.0 config holds announceEqualValue, skipDisabledItems and jumpKeys.',
 				step: 'Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.',
 			},
 			{
@@ -456,7 +456,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'injectBrnAutocompleteConfig',
 				to: 'injectBrnAutocompleteConfig',
 				by: 'agent',
-				note: 'Same name, other keys: the 2.0 config holds only announceEqualValue.',
+				note: 'Same name, other keys: the 2.0 config holds announceEqualValue, skipDisabledItems and jumpKeys.',
 				step: 'Remove the keys of 1.x from the config, and set itemToStringValue and autoHighlight on each autocomplete root.',
 			},
 			{
@@ -785,6 +785,15 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				to: 'a month or year picked in a select whose month lies outside min/max shows the nearest month inside min/max, and the selects show that month',
 				by: 'notice',
 				note: '1.x clamped the focused day and then showed its month, so the result was usually the same; 2.0 decides the shown month first and moves the focused day with it. 1.x did nothing when the day it aimed at was rejected by dateDisabled; 2.0 takes the nearest enabled day of the month, and does nothing only when the month has none.',
+			},
+			{
+				id: 'calendar-pick-inside-a-pick',
+				kind: 'behaviour',
+				lib: 'both',
+				from: 'in the single calendar, after a day picked inside the handler of dateChange, the calendar ends on the month and focused day of the outer pick, with the inner day selected, and focusedDateChange tells the outer day last',
+				to: 'after a day picked inside the handler of valueChange, the calendar ends on the inner day, and the pick of the outer day no longer tells its day',
+				by: 'notice',
+				note: 'A day or month that the calendar has left again before it could tell it is not told. Only code that moves the calendar while it handles a pick sees a difference; each pick on its own tells its value, then its day and its month if it moves the calendar.',
 			},
 			{
 				id: 'calendar-range-one-day-clear',
