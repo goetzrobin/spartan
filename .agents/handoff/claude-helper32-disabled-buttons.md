@@ -60,6 +60,50 @@ with the collapsible brain suite (1,619 tests), the nine trigger and clear brain
 combobox (56 tests). Not run after the merge: the complete brain suites of select, combobox and
 autocomplete, Playwright, the app build.
 
+## One owner per attribute, 28 December
+
+The person decided: "Yes, as Base UI". Main `d7cda2c91` is merged in.
+
+Base UI at 37df60d (v1.10.0), read:
+
+- `role`: `useButton.ts:231-233` merges `{ type: 'button' }` or `{ role: 'button' }` first and the author's
+  props last; `mergeProps.ts` (`mutablyMergeInto`, default branch) lets the last value win. The author wins.
+- `tabindex`: `Button.tsx:17-31` does not pass `tabIndex` to `useButton`, so it stays in the author's props and
+  wins over the hook's value (`useFocusableWhenDisabled.ts:38-44`), also on a disabled custom host.
+- `disabled`: `Button.tsx:20` takes it as the component's own prop; `useFocusableWhenDisabled.ts:46-55` writes
+  `disabled` or `aria-disabled` from it. There is no second source.
+
+What changed:
+
+- `libs/brain/core/src/helpers/brn-host-attributes.ts`: `BRN_HOST_ATTRIBUTE_OWNER`. A part provides it and
+  says which of `role`, `tabindex` and the disabled state it owns.
+- `button-next`: a `role` input (static or `[role]`); a static `role` is also read once at creation for a
+  host that does not forward the input. With an owner part the button writes the part's values and counts its
+  disabled state as a disabled source. The views decide it (`roleOf`, `tabIndexOf` in `brn-button-views.ts`).
+- The six parts (select, combobox and autocomplete trigger, both clear buttons, collapsible trigger) provide
+  the token. `role` is out of every `brnKeepAttributes` call.
+- `hlmBtn` of `button-next` forwards `role`.
+
+Left, for the lead:
+
+- `brnKeepAttributes` still keeps `disabled`, `data-disabled` and `tabindex`, for the 1.x `hlmBtn` and
+  `hlmInputGroupButton` only. Break run with the helper switched off: all `button-next` and `no button` rows
+  pass, 26 rows of `button` and `input group button` fail. The 1.x button cannot be told who owns an
+  attribute without a change in 1.x, so the read-back stays until 1.x goes.
+- An author's `tabindex` on a disabled custom host: Base UI keeps it, 2.x and 1.x write -1. Not changed: it
+  changes 1.x behaviour and needs the config option and the migration row.
+- A part with a static `role` and no owner token (tabs trigger, menu items and others) still loses it to a
+  `button-next` on the same element. Read in the source, not tested.
+- `tabs-next--disabled` uses the 1.x `hlmBtn` on this branch; the helm spec `hlm-button.spec.ts` plays its
+  `role="switch"` button with the 2.x one.
+
+Review findings of 24 December: the read-back is gone for `role` (above); `[attr.tabindex]` and the new
+`tabindex` input of the clear buttons are in the migration rows `helm-input` of autocomplete and of
+combobox; `tabindex` and `role` are in the generated API docs (snapshot).
+
+Red before, green after: `brn-button-author-role.spec.ts` (3 of 4 red), `hlm-button.spec.ts` "keeps a role
+the author wrote" (red). New: `brn-button-part-owner.spec.ts`, both import orders.
+
 ## Checks (first version, before the merge)
 
 - Breaks run: helper writes nothing (first version), 20 of 46 tests fail; `role` not kept, 6 of 112 fail;
