@@ -4,12 +4,15 @@ Read this first, then `helper31-autocomplete.md`, `helper31-form-control.md` and
 
 ## Branches
 
-| Branch                                | Sha           | State                                                                                            |
-| ------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------ |
-| `claude/helper31-empty-value`         | `bc0fb5032`   | Done, pull request 265 (`claude/empty-value`). Last fully gated sha: the same, 29 checks         |
-| `claude/helper31-autocomplete-ring`   | `da6a7b190`   | Done, pull request 259. Last fully gated sha: the same, with Playwright                          |
-| `claude/helper31-autocomplete-anchor` | see `git log` | The red tests are fixed, main 482e2bdd0 merged. The full gate with Playwright has not passed yet |
-| `claude/helper31-autocomplete-press`  | `6436d0b47`   | Work in progress on top of `ae9410e73`. Its new specs never ran                                  |
+| Branch                                | Sha            | State                                                                                                          |
+| ------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------- |
+| `claude/helper31-empty-value`         | `bc0fb5032`    | Done, pull request 265 (`claude/empty-value`). Last fully gated sha: the same, 29 checks                       |
+| `claude/helper31-autocomplete-ring`   | `da6a7b190`    | Done, pull request 259. Last fully gated sha: the same, with Playwright                                        |
+| `claude/helper31-autocomplete-anchor` | `2227e3902`    | Merged, pull request 278                                                                                       |
+| `claude/helper31-autocomplete-press`  | `08151310a`    | Fully gated on that sha. Draft pull request 290, body in `helper31-press-pr-body.md`                           |
+| `claude/helper31-form-control-focus`  | not pushed yet | `form-control-next`: a removed region, one blur for a region inside the host, `registerPart`                   |
+| `claude/helper31-autocomplete-list`   | not pushed yet | The autocomplete list: `id`, scroll after the render                                                           |
+| `claude/helper31-autocomplete-keys`   | `c4a781712`    | `skipDisabledItems` and `jumpKeys`, fully gated. Merge it after `claude/helper33-traces`, with press merged in |
 
 `claude/helper31-slider` has no work that is not on main. All other `claude/helper31-*` branches are merged.
 
@@ -26,11 +29,10 @@ two tests runs for two hosts). `expectAnchoredTo('trigger')` is `expectAnchoredT
 beside the trigger there, and the titles say so. All other assertions stay: the popup does not move when the `id` changes, and
 a second click on the trigger closes it. Name it in the pull request. After it, all 3,717 autocomplete tests pass.
 
-**Checks on `ae9410e73`**, one run that was stopped: green are format, commitlint, fence, ratchet tests, eslint-rules, parity all
-and map, helm baseline, migration docs, ratchet, story pages, typecheck, lint, tools, build brain, cli, helm (autocomplete,
-combobox, select) and the two combobox anchor specs. Red: brain autocomplete, 3 of 3,717. NOT RUN: Playwright
-(`node tools/verify/verify.mjs autocomplete-next --build -- --trace off`); it was stopped while it built. The clear button and
-the place of the popup changed in the stories, so look at the screenshots.
+**Checks on `2227e3902`**, one run, all green: format, commitlint, fence, ratchet tests, eslint-rules, parity all and map, helm
+baseline, migration docs, ratchet, story pages, typecheck, lint, tools, build brain, cli, brain autocomplete (3,717), helm
+autocomplete, combobox and select (101), two combobox anchor specs, Playwright autocomplete-next (32). The screenshots were
+looked at. Not run: the rest of combobox, whose `index.ts` got two exports.
 
 **Reviews.** At `3f837439a` "changes needed", all fixed. At `ba26e5e81` "changes needed", both fixed by `635f1a725`. Both are
 unedited in `helper31-autocomplete-reviews.md`. On `635f1a725` "pass", below; its note is done, the row `helm-input` says it.
@@ -69,14 +71,10 @@ No blocker; one note outside the checklist. I read the code only and ran nothing
 As Base UI `handleInputPress.ts`: the input gets the focus, the press does not blur it, and with `openOnInputClick` the popup
 opens. Buttons and fields of the app in the group are left alone.
 
-- Written: the event `input-area-pressed` in the model (`brn-autocomplete-press.ts`, taken out of `-steps.ts`), three columns in
-  all 38 rows of the transition table (made from the model, then read: the cell of `input-pressed` plus `focus input`, and only
-  the prevented default when disabled), `onMouseDown` in `BrnAutocompleteInputGroup`, the export `brnComboboxInputAreaTarget`
-  from combobox-next (its owner agreed), and `brn-autocomplete-group-press.spec.ts`.
-- Only the type check of the specs ran. NOT RUN: the new spec, the transition table, lint, ratchet, every other check, a review.
-- To see the spec red first, take the `(mousedown)` line out of `brn-autocomplete-parts.ts`.
-- To do: remove the unused `readOnly` signal of that spec or test it, replace the "Open" sentence in `helper31-autocomplete.md`,
-  and turn the `wip:` commit into a proper one with a second commit on top (no force push).
+Written and tested: the event `input-area-pressed` with a cell for each of the 38 rows, `onMouseDown` in
+`BrnAutocompleteInputGroup`, `initialFocus` for an input inside the popup, the export `brnComboboxInputAreaTarget` from
+combobox-next (its owner agreed). Review at `00d24997e`: "changes needed", unedited in `helper31-autocomplete-reviews.md`, all
+fixed. To do: the full gate with Playwright, and a short fresh review of the commit that fixed the findings.
 
 ## Empty value (pull request 265)
 
@@ -131,8 +129,8 @@ By reading only; nothing was run.
 
 ## Next three steps
 
-1. Anchor branch: full gate with Playwright, look at the screenshots, send the sha.
-2. Press branch: merge the anchor branch, run the new spec and the table, then a fresh review and the full gate.
+1. Anchor branch: a pull request by the lead.
+2. Press branch: full gate with Playwright, a short fresh review, send the sha.
 3. Autocomplete list, once `claude/helper33-traces` is on main: an `id` on the list, which 1.x took and ours overwrites
    (`brn-autocomplete-popup.ts:77`; combobox does it with `BrnComboboxPartsRegistry.lists`); scroll to the highlighted item after
    the render and only while it is still highlighted (25 "alpha" and 25 "beta" items, `overflow-anchor: none`, scroll by 40, type
