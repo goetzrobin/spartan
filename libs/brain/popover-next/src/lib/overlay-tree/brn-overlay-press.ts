@@ -7,7 +7,7 @@ import {
 } from '../model/brn-overlay-press-policy';
 import type { BrnOverlayTouchStart } from '../model/brn-overlay-touch';
 import type { BrnPressedControl } from '../model/brn-popover-focus-model';
-import type { BrnOutsideTarget } from '../model/brn-popover-model';
+import type { BrnOutsideTarget } from '../model/brn-popover-outside-press';
 import type { BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
 import { brnPressSpot } from './brn-overlay-scrollbar';
 

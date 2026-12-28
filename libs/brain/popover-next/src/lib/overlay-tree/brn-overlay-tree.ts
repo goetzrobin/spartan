@@ -52,13 +52,13 @@ export class BrnOverlayTree {
 
 	private readonly _onPointerDown = (event: PointerEvent) => {
 		if (this._seenInRoot(event)) return;
-		this._close(event, this._press.closes(brnPointerDown(this._overlays(), event)));
+		this._close(event, this._press.closes(brnPointerDown(this._overlays(), event)), 'press');
 	};
 
 	private readonly _onMouseDown = (event: MouseEvent) => {
 		if (this._seenInRoot(event)) return;
 		const outside = brnReachedBy(this._overlays(), event, this._press.input(), 'tap');
-		this._close(event, this._press.closes({ type: 'mouse-down', outside, on: brnPressSpot(event) }));
+		this._close(event, this._press.closes({ type: 'mouse-down', outside, on: brnPressSpot(event) }), 'tap');
 	};
 
 	private readonly _onPointerEnd = (event: PointerEvent | MouseEvent) => {
@@ -84,7 +84,11 @@ export class BrnOverlayTree {
 		const outside = brnClickedOutside(this._overlays(), { press, hit, path, start }, sawPress).filter((overlay) =>
 			brnTakesPress(overlay, input, 'click'),
 		);
-		this._close(event, this._press.closes({ type: 'click', outside, from: fromPointer ? 'pointer' : 'nothing' }));
+		this._close(
+			event,
+			this._press.closes({ type: 'click', outside, from: fromPointer ? 'pointer' : 'nothing' }),
+			'click',
+		);
 	};
 
 	private readonly _onTouchStart = (event: TouchEvent) => {
@@ -226,9 +230,8 @@ export class BrnOverlayTree {
 		brnTellNestedClosed(this._overlays(), overlay);
 	}
 
-	private _close(event: MouseEvent, closes: readonly BrnOverlayRegistration[]): void {
-		const press = brnClickPress(brnPathElements(event));
-		for (const overlay of [...closes].reverse()) overlay.onOutsidePress(this._press.placed(press, overlay), event);
+	private _close(event: Event, closes: readonly BrnOverlayRegistration[], moment: BrnOverlayPressMoment): void {
+		this._press.tell(event, closes, moment, brnClickPress(brnPathElements(event)));
 	}
 
 	private _closeFrom(event: TouchEvent, start: BrnOverlayDrag | null, moment: BrnOverlayPressMoment): void {
@@ -237,7 +240,7 @@ export class BrnOverlayTree {
 		const outside = brnDraggedOutside(this._overlays(), start).filter((overlay) =>
 			brnTakesPress(overlay, 'touch', moment),
 		);
-		for (const overlay of outside.reverse()) overlay.onOutsidePress(this._press.placed(press, overlay), event);
+		this._press.tell(event, outside, moment, press);
 	}
 
 	private _overlays(): BrnOverlayRegistration[] {

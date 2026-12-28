@@ -21,6 +21,7 @@ export * from './lib/brn-combobox-empty';
 export * from './lib/brn-combobox-group';
 export * from './lib/brn-combobox-input';
 export * from './lib/brn-combobox-input-area';
+export { brnComboboxInputAreaTarget } from './lib/brn-combobox-input-press';
 export * from './lib/brn-combobox-inputs';
 export * from './lib/brn-combobox-item';
 export * from './lib/brn-combobox-keys';

@@ -1276,3 +1276,452 @@ No blocker. All seven checklist items are clean; the verdict rests on finding 1,
 6. Coordination outside a model: none found; the last registered group wins inside the registry model.
 7. Ratchet: none found; the three commits touch nothing under `tools/`. I did not run the ratchet, as instructed.
 ```
+
+## A press on the input group, at `00d24997e`
+
+1 and 2 are fixed, red tests first. 3 is a known limit, the same as in Base UI and combobox. 4: read-only, the input inside the
+popup and a group inside the popup have tests now.
+
+```text
+explicit-state: changes needed
+
+Read only. I ran no tests, so everything below is traced from code.
+
+**1. Should fix: with the input inside the popup, a group press opens the popup but never focuses the input** (item 6)
+- Where: `libs/brain/autocomplete-next/src/lib/brn-autocomplete-parts.ts:138-144`, together with `brn-autocomplete-store.ts:144` (`initialFocus: () => false`).
+- Steps: `openOnInputClick`, a group around the trigger, the input in the popup. With the popup closed, press the group's padding.
+- Wrong result: `focus-input` runs inside `send`, before `owner-open` mounts the popup, so `input()` is null. Nothing focuses it later. The dialog opens, focus stays where it was, and typing goes nowhere.
+- Why the trigger works: it sends to the popover first and `trigger-pressed` second.
+- Expected: Base UI focuses the input through its default initial focus (`ComboboxPopup.tsx`). `combobox-next` does too, and its [cbx-50] tests the same case for chips.
+- Base branch: a group press did nothing there, so this is new. The `initialFocus: false` behind it is older.
+- Fix: use combobox's `initialFocus` rule (`brn-combobox-store.ts:150`): the input when it is in the popup, the popup itself on touch, otherwise `false`. Add the matching browser test. The `closed/in-popup` cell can stay.
+
+**2. Note: a press on a disabled group cancels a waiting submit** (item 5)
+- Where: `model/brn-autocomplete-pick.ts:54`; cells `input-area-pressed/disabled` in `brn-autocomplete-table-submit.test.ts:63,161,257`.
+- Steps: `submitOnItemClick` with a value the app accepts late. Pick an item, the app disables the autocomplete while it saves, press the padding, then the value arrives.
+- Wrong result: no submit is requested, although the press should do nothing.
+- These cells repeat `input-pressed/disabled`. A disabled input gets no click, but its group does get the mousedown, so here the cell is reachable. `open/pick` (`:103`) and `closed/arrow-opening` are dropped the same way.
+- Base branch: no, it had no group event.
+- Fix: skip the disarming steps for this event when `context.disabled`, and change the cells. Otherwise record it as intended.
+
+**3. Note: an autocomplete nested in the DOM of another one's group**
+- Steps: press the inner group's padding.
+- Result: the inner input is focused, then the event bubbles. The outer group accepts the target too, takes the focus, and opens with `openOnInputClick`.
+- Base UI and `combobox-next` have the same code path. The base branch does not.
+- Fix, if wanted: ignore targets inside a nested group, in the shared helper, and record the difference.
+
+**4. Note: missing tests**
+- No browser test covers read-only, the trigger or clear button in the group, a group inside the popup, or input-in-popup. The table has no read-only column for this event.
+
+**Traced and sound**
+- **Read-only:** focuses and opens, as Base UI does.
+- **Inline:** focuses only; the open request is dropped, and the left highlight returns through `input-focused`.
+- **Open:** no second open request; modality becomes `pointer`, as for `input-pressed`.
+- **Pick or submit while enabled:** ended, as for a press on the input.
+- **Closing:** reopens only with `openOnInputClick`.
+- **Destroyed:** nothing.
+- **Table:** apart from finding 2, the cells I compared with `update` are right, not only generated.
+- **Trigger, clear and app controls:** left alone, including an icon inside a button. The selector equals Base UI's.
+- **Right and middle button, touch:** they act like the left button, as in Base UI's `handleInputPress` (no button check) and combobox.
+- **Group inside the popup:** focuses the input there.
+- **Nested autocomplete in another's popup:** each group uses its nearest store. The outer group does not contain the press.
+- **Anchor with `trigger: null`:** falls back to the first trigger.
+
+**Checklist**
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found; `input-area-pressed` comes from the directive that observed it, and `owner-open` goes to its own popover.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none missing, no `default:`, no optional field; finding 2 questions three decided cells.
+6. Coordination outside a model: finding 1 (focus depends on the order of two sends); finding 3.
+7. Ratchet: none found; the diff touches nothing under `tools/`, and no test or rule is weakened. I did not run the ratchet.
+```
+
+## An input inside the popup gets the focus, at `ecd8c608d`
+
+Both are fixed.
+
+```text
+explicit-state: changes needed
+
+By reading only; nothing was run.
+
+**1. should fix (checklist 6): touch on the trigger still focuses the input.**
+- Where: `libs/brain/autocomplete-next/src/lib/brn-autocomplete-trigger.ts:104-105`, `model/brn-autocomplete-steps.ts:201-204`; the new rule is `brn-autocomplete-store.ts:144`.
+- Steps: input inside the popup, uncontrolled, tap the trigger. `trigger-press` mounts and renders the popup synchronously (`brn-popover-portal.ts`, `view.detectChanges()`), so the input is already registered. `trigger-pressed` then runs `focus-input`. After render, the focus mover sees focus `'inside'` and returns before asking `initialFocus`. `keepMounted` behaves the same.
+- Wrong result: the input has focus and the keyboard can come up. Base UI skips this focus on touch (`ComboboxTrigger.tsx`, `onMouseDown`). The handoff line "on touch the popup itself" is untrue here.
+- origin/main: same behaviour, and combobox shares the code path. The new touch rule does not fix it.
+- Hidden state: which input pressed the trigger.
+- Fix: put the press input on `trigger-pressed` and emit no `focus-input` for touch, with table columns for it. Add a touch spec, with and without `keepMounted`.
+
+**2. note: tests miss the new rule.** `brn-autocomplete-group-press.spec.ts`
+- "focuses and opens when … read-only" asserts only the listbox, not focus.
+- The inner-group test starts with the input already focused, so it passes even if that press does nothing.
+- No case for touch, `[open]`, `defaultOpen` or `keepMounted`.
+
+**Checked, no finding**
+- Mouse and keyboard: both focus paths reach the same input.
+- Group press by touch: focuses the input, as Base UI does (`openMethod` is set only by the trigger).
+- `[open]`/`defaultOpen`: focus the input, as Base UI does.
+- Late input: focus goes to the popup and stays there, as in Base UI.
+- Inline: the popover is suspended, so nothing takes focus.
+- Closing: the final focus runs after `focus-input`, so the trigger gets it.
+- Disabled press: closed, open and closing return the same state object. Inline returns an equal copy (`backInline`), harmless. Destroyed is unchanged.
+
+**Checklist**
+1. Stored state outside the model: none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; 12 cells updated.
+6. Coordination outside a model: finding 1.
+7. Ratchet: no `tools/` change in the commit; ratchet not run, as instructed.
+```
+
+## A tap on the trigger, first version
+
+Fixed: 1 to 4.
+
+```text
+**Verdict: `changes needed`** (one regression, finding 1; the rest is smaller). By the skill's own checklist: `explicit-state: pass`.
+
+The core claim is right. Touch no longer sends `focus-input`, the engine picks the popup element for touch, and `tabindex="-1"` makes that `focus()` work. This matches Base UI. I read the code only and ran nothing.
+
+## Findings
+
+**1. Should fix before merge. A tap that opens a popup holding the input now marks the control touched and can validate it at once.**
+- Where: `libs/brain/autocomplete-next/src/lib/brn-autocomplete-trigger.ts:97`. Verified by reading; the browser focusing the button on tap is the only assumption (Chrome on Android does, iOS Safari does not).
+- Scenario: `<div brnField validationMode="onBlur" [validate]="...">` with a trigger outside the popup and the input inside it. The user taps the trigger for the first time.
+  1. `mousedown` is no longer prevented, so the trigger gets real focus and the form control becomes `focused`.
+  2. The popup opens and `popup.focus()` moves the focus into the portal, which is outside the host element.
+  3. `BrnFormControlRegions._focusedOut` (`libs/brain/form-control-next/src/lib/brn-form-control-regions.ts`) sees a `relatedTarget` outside the host and sends `blurred`.
+  4. `blurred()` (`libs/brain/form-control-next/src/lib/model/brn-form-control-steps.ts:133`) sets `touched: true` and reports the field blur.
+- Result: `touched` is emitted, and a required field can turn red as its popup opens.
+- Before the commit, `preventDefault` kept the focus off the trigger, so a first tap did not do this.
+- Base UI guards this case: `ComboboxTrigger.tsx` `onBlur` returns early when the focus moves into the popup. Its test is "does not mark as touched when focus moves into the popup".
+- Smallest fix: keep preventing the default when the input is in the popup: `if (this._cell.lastInput() !== 'touch' || this._store.inputInsidePopup()) event.preventDefault();`. The popup still gets the focus, and closing still returns it to the trigger explicitly.
+- Add a test with real focus: call `trigger.focus()` in the spec's `pressed('touch')` when `mousedown` was not prevented, then expect no `touched`.
+- Predates the commit: the same false "touched" already happens when the trigger has focus before opening (Tab then Enter, or reopening after a close). The full fix is for the control to know the popup is open, as `brn-select-store.ts` does with `control.popupChanged(...)`. The fix above does not cover that.
+
+**2. Should fix, low. The popup can take the focus, but Base UI's matching redirect to the input is missing.**
+- Where: `libs/brain/autocomplete-next/src/lib/brn-autocomplete-popup.ts:30`. The missing handler is verified; which screen readers trigger it is suspected.
+- Base UI's `ComboboxPopup.tsx` `onFocus` sends the focus to the input when the popup or list receives it and the open was not by touch.
+- Scenario: open with mouse or keyboard, then a screen reader or app code focuses the dialog element. The focus stays on the popup, and typing and arrow keys do nothing. Before the commit the popup could not take the focus at all.
+- `brn-autocomplete-group-press.spec.ts:138-140` now asserts this difference: after a mouse open, `popup.focus()` stays on the popup.
+- Smallest fix: a `popup-focused` event that carries the open input, answered with `focus-input` unless it is `touch`, plus its table columns. The group-press test then needs a touch open to put the focus on the popup. Otherwise, record it as a deliberate difference.
+
+**3. Should fix, low. The new spec leaves out the second tap, focus return and assistive-technology clicks.**
+- Where: `libs/brain/autocomplete-next/src/lib/brn-autocomplete-trigger-touch.spec.ts`.
+- By reading, the second tap works: triggers count as inside the overlay, so moving the focus from popup to trigger does not cause a `focus-out` close followed by a reopen. No test holds that, and this commit is what makes the focus move there.
+- Synthetic events never move the focus, so this spec cannot catch finding 1 or a close-then-reopen bug.
+- Smallest fix: add three cases.
+  - Tap, tap again: closed, with the focus on the trigger.
+  - Tap, then Escape: the focus on the trigger.
+  - A touch `pointerdown`, then a click with `detail: 0`: the input is focused.
+
+**4. Note, suspected. The helm popup may show a browser focus outline.**
+- `libs/helm/autocomplete-next/src/lib/hlm-autocomplete-content.ts` has no `outline-none`, while the popover and dialog helm content have it.
+- After a plain tap the browser probably shows no ring. It may when a keyboard is in use or app code focuses the popup.
+- Smallest fix: add `outline-none`.
+
+## Checked, no problem found
+
+- **Pen and mouse:** both still focus the input, as in Base UI, which excludes only `touch`.
+- **Keyboard and assistive-technology clicks:** `detail === 0` becomes `keyboard` even after an earlier touch, so the input is focused. This predates the commit. Base UI sends no `focus-input` for a click without `mousedown`, so with the input beside the trigger ours differs there; that also predates it.
+- **Input beside the trigger:** a tap leaves the focus on the trigger. It stays inside the host, so nothing is marked touched.
+- **keepMounted:** no `focus-input` is sent, so the engine's initial focus reaches the popup.
+- **Closing:** with the input in the popup the focus returns to the trigger; with the input beside it there is no final focus. Same as Base UI.
+- **`tabindex="-1"` in both layouts:** Base UI does the same (`FOCUSABLE_POPUP_PROPS`). It adds no tab stop. A press inside the popup does not move the focus there, because its `mousedown` is prevented.
+- **Arrow keys with the popup focused:** they do nothing, as in Base UI, whose key handler sits on the list.
+- **Inline mode:** touch gives no focus command, as in Base UI.
+- **Table cells:** I compared all 38 `trigger-pressed/touch` cells with their mouse cells by script. Each has the same state and only lacks `focus input`.
+
+**Can the tests fail?**
+- Without `tabindex`, both in-popup touch tests fail. Without the model change, the `keepMounted=true` one fails.
+- The outside-touch test fails without either the model change or the `mousedown` change.
+- The mouse and pen tests also pass on the old code; they are regression guards.
+- The changed group-press test is stronger than before, because the focus now really leaves the input first.
+
+## Predates the commit
+
+- `combobox-next` has the same touch gap; trace `cbx-251` is still open.
+- The autocomplete popup has no Tab handling like combobox's `onKeyDown`, so Shift+Tab from inside does not return to the trigger.
+
+## Explicit-state checklist
+
+1. Stored state outside the model: none found. `lastInput` is existing state of the trigger cell's model.
+2. Re-derived modes: none found.
+3. Untrue events: none found. `trigger-pressed` carries the observed input.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. A touch column was added to every table; there is no new event type, no `default:` and no optional field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The commit touches no baseline, allowlist or lint disable.
+```
+
+## The whole press unit, at `65a66f02f`
+
+Fixed: 1 to 5. 6 is a recorded difference.
+
+```text
+`changes needed`
+
+explicit-state: changes needed (finding 5, `should fix`; it is the same line as finding 2)
+
+Reviewed: `git diff origin/main...HEAD -- libs apps tools` at 65a66f02f. The diff touches nothing under `apps` or `tools`. I read code only and ran nothing.
+
+## Findings
+
+**1. Blocker: Tab can be trapped in the popup when the list scrolls**
+- **Where:** `libs/brain/autocomplete-next/src/lib/brn-autocomplete-popup.ts:59-63`, together with the list host at `:75-84`, which has no `tabindex`.
+- **Cause:** Base UI's list has `tabIndex: -1` (`ComboboxList.tsx:68`), and that is what makes its `onFocus` hand-off safe. This diff copies the hand-off but not the `tabindex`.
+- **Scenario:**
+  1. Use helm with the input inside the popup, opened with the mouse or keyboard, and enough items to overflow. The list has `overflow-y-auto` and a `max-h`.
+  2. Items have `tabindex="-1"`, so Firefox and current Chrome make the scrolling list itself a Tab stop.
+  3. Press Tab in the input. The list gets the focus, `popup-focused` fires, and the focus goes back to the input. Every further Tab does the same.
+- **Before the diff:** the list took the focus and the next Tab left it. Forward Tab now has no way out; Escape and Shift+Tab still work.
+- **Verified by reading:**
+  - The list has no `tabindex`, and the hand-off fires for the list itself.
+  - Nothing intercepts Tab here. `brnFilterKeyAction` ignores it, and `BrnAutocompletePopup` has no Tab handler, unlike `BrnComboboxPopup.onKeyDown`.
+- **Not run:** the scroller becoming a Tab stop is browser behaviour I know, not something I tested.
+- **Fix:** add `tabindex: '-1'` to the `BrnAutocompleteList` host. Add a browser test with an overflowing list, the input and a button after it, then Tab.
+
+**2. Should fix: the hand-off takes the focus from any listbox in the popup, not only our own**
+- **Where:** `brn-autocomplete-popup.ts:60`, `event.target.closest('[role="listbox"]')`.
+- **Scenario:** the popup also holds an app's own `<ul role="listbox" tabindex="0">` (a category picker, say) or a nested inline autocomplete. Tab to it or focus it by code, and the focus jumps to our input. That listbox cannot be used by keyboard unless the popup was opened by a tap.
+- **Also:** `closest` does not stop at the popup. If the portal container sits inside a listbox, every focusable element in the popup matches.
+- **Base UI:** it checks `contains(store.state.listElement, target)`, so only its own list.
+- **Fix:** compare with our own list element. The store already looks it up by id in `_target.list` (`brn-autocomplete-store.ts:~78`). Test that an app button and an app listbox in the popup keep the focus.
+- Verified by reading.
+
+**3. Should fix: "a tap does not mark the control as touched" is only true for the first tap**
+- **Scenario:** input inside the popup. Tap the trigger, press Escape (the focus returns to the trigger), tap again without choosing anything. `(touched)` fires on the second tap.
+- **Path:**
+  1. The returned focus sets the form control to `focused`.
+  2. The second tap focuses the popup, which is portaled outside the host.
+  3. `BrnFormControlRegions._focusedOut` (`form-control-next/src/lib/brn-form-control-regions.ts`) sees a `relatedTarget` outside the host and all registered regions, and sends `blurred`.
+  4. `blurred()` in `brn-form-control-steps.ts:~133` sets `touched: true`. Its `popup === 'open'` guard does not help, because only select calls `popupChanged`.
+- **Same result:** Tab to the trigger, then tap it, or open it with Enter or the mouse.
+- **Base UI:** the trigger's `onBlur` returns early when the focus moves into the positioner (`ComboboxTrigger.tsx`, `onBlur`).
+- **Why the test passes:** `brn-autocomplete-trigger-touch.spec.ts`, "does not mark the control as touched…", starts with nothing focused. It does catch a missing `preventDefault`, but not this case.
+- **Fix:** register the popup as a focus region, `control.focusRegions.register(popupElement)`, and release it on destroy. A real departure from the popup then also counts as touched. Otherwise narrow the claim. Add the second-tap and focused-trigger cases to the test.
+- **Origin:** the missing region predates the diff. The claim is new. Verified by reading.
+
+**4. Should fix: missing tests**
+- "However the popup opens" is tested only for a trigger press and a group press. `defaultOpen` and an app-controlled `open` are not tested, although `initialFocus` now moves the focus there too.
+- No test covers the hand-off with the input beside the trigger, or a focused list item after a tap (only the popup element is tested after a tap).
+- Findings 1 and 2 have no test that would turn red.
+
+**5. Should fix (explicit-state item 1, state read back from the DOM):** `closest('[role="listbox"]')` decides behaviour from a DOM attribute. The explicit form is the identity of our own list. Fixing finding 2 fixes this.
+
+**6. Note: `brn-autocomplete-trigger.ts:97` differs from Base UI**
+- With the input inside the popup, the mousedown default is always prevented. Base UI never prevents it there.
+- The result is harmless: the popup or the input takes the focus, and closing by trigger returns it to the trigger.
+- Record it as a justified difference.
+
+## Checked and sound (by reading)
+
+- **Focus loops:** none by code. Focusing the input does not match the hand-off condition, and focusing an already focused input fires no event. The only cycle is the user-driven one in finding 1.
+- **Tap:** the popup itself gets the focus, because `popupElement` returns the content for a touch source. `trigger-pressed` and `popup-focused` send no command for touch. A screen reader click (`detail === 0`) counts as keyboard.
+- **Tap on the group padding:** this focuses the input, so the phone keyboard comes up. Base UI does the same, since `handleInputPress` focuses it explicitly.
+- **Group press:**
+  - The target check, disabled, read-only and `openOnInputClick` match `handleInputPress.ts`.
+  - With the input inside a closed popup, `focus-input` does nothing and `initialFocus` focuses it after opening.
+  - On close, the focus returns to what was focused before, or to the first trigger.
+- **Disabled:** a group press keeps a pending submit, pick or arrow opening. `popup-focused` on a disabled input does nothing.
+- **Inline:** the group press focuses only, and the open request is dropped.
+- **keepMounted:** both values are tested for the tap, mouse and pen cases.
+- **Transition table:** all rows have the new columns, and the cells I compared with `update` are right. No `default:` was added.
+- **Can the tests fail:** the group-press, tap, mouse/pen and hand-off tests would fail without their production lines.
+- **Helm:** `outline-none` on the content is reasonable now that the popup can hold the focus.
+
+## Explicit-state checklist
+
+1. Stored state outside the model: finding 5; otherwise none found.
+2. Re-derived modes: none found.
+3. Untrue events: none found. `input-area-pressed`, `popup-focused` and `trigger-pressed` come from the directive that saw them, and `owner-open` goes to its own popover.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. Nothing under `tools/` changed; I did not run the ratchet.
+
+## Predates the diff
+
+- The list has no `tabindex`. This was harmless until the hand-off made it a trap (finding 1).
+- The popup is not a focus region of the form control (finding 3).
+- When the DOM of one autocomplete's group contains another's, a press on the inner group also reaches the outer one. Only the shared helper and the Base UI behaviour are old; for autocomplete this comes with the diff, and the handoff file records it as a known limit.
+```
+
+## The whole press unit again, at `343bbac62`
+
+Fixed: 1 and 2. 3 and 5 are recorded. 4, 6 and 7 are open.
+
+```text
+`pass` (with open notes; nothing blocks the merge, but I would fix 1 to 3 here because they contradict the unit's own claims)
+
+explicit-state checklist: pass
+
+Reviewed `git diff origin/main...HEAD -- libs apps tools` at 343bbac62. I only read code and ran nothing. The diff touches nothing under `apps` or `tools`.
+
+## Findings
+
+**1. Should fix, low: swapping the input inside the popup drops the popup's focus region**
+- **Where:** `libs/brain/autocomplete-next/src/lib/brn-autocomplete-input.ts:134-137`, with `libs/brain/core/pure/src/registrations.ts` (`unregistered` filters out every equal item).
+- **Cause:** each input registers the same popup element. If the new input is created before the old one is destroyed, the old one's cleanup also removes the new one's entry. The popover's trigger map does guard this overlap by identity (`brn-popover-handle.ts:109-119`); the focus region does not.
+- **Scenario:**
+  1. The popup holds `@if (compact()) { <input A> } @if (!compact()) { <input B> }`, and `compact` turns true. The first block creates A before the second destroys B. A re-keyed `@for` does the same (Angular's `reconcile` creates before it destroys).
+  2. From then on, Tab to the trigger and press Enter. `(touched)` fires and `validationMode="onBlur"` validates as the popup opens. Tab from the input to an app button in the popup does it too.
+- **Not affected:** `@if / @else` removes first, then creates.
+- **Smallest fix:** let `unregistered` remove one entry, not all equal ones, and add a row for an item registered twice. Its other user is `date-picker-next`.
+- Verified by reading.
+
+**2. Should fix, low: a popup whose input is not there yet is no focus region**
+- **Where:** same lines. The region exists only while an input exists.
+- **Scenario:** the input stands behind `@if (loaded())` or `@defer` in the popup. Tab to the trigger, press Enter. `initialFocus` finds no input, so the popup takes the focus. The control goes trigger to popup, which marks it touched and validates it.
+- **Base UI:** `ComboboxTrigger.tsx` `onBlur` checks the positioner, whether or not there is an input. Its test "does not mark as touched when focus moves into the popup" (`ComboboxRoot.test.tsx:13597`) uses a popup without an input.
+- **Smallest fix:** register the region in `BrnAutocompletePopup`, which owns the element and lives exactly as long. This also fixes finding 1.
+- **Trade-off:** with the input beside the popup, moving from the input to an app button in the popup would then no longer count as touched. Base UI does count it. Record that, or record the late input as a limit.
+- Verified by reading.
+
+**3. Should fix or record, low: "Tab can always leave" is not true for a Tab stop inside our own list**
+- **Where:** `libs/brain/autocomplete-next/src/lib/brn-autocomplete-popup.ts:108-110`. The handler takes every `focusin` in the list.
+- **Scenario:**
+  1. The list holds something tabbable: a "load more" button, a link inside an item, or a scrolling wrapper that the browser makes a Tab stop.
+  2. Open with the mouse or keyboard and press Tab in the input. The inner element gets the focus, the list hands it back to the input, and the next Tab does the same.
+  3. Forward Tab cannot pass, and the button cannot be used by keyboard. Shift+Tab and Escape still work.
+- **Origin:** on main these elements could be reached. Base UI has the same trap (`ComboboxPopup.tsx`, `contains(listElement, target)`), so by the repo's rule this can stand.
+- **Smallest fix:** correct the claim and record the limit. To fix it, hand on only when the target is the list or an item, and record that difference.
+- Verified by reading. The scrolling wrapper becoming a Tab stop is browser behaviour I did not test.
+
+**4. Note: a portal container inside the autocomplete reports each blur twice**
+- **Where:** `libs/brain/form-control-next/src/lib/brn-form-control-regions.ts` (`_listen` and `hostFocusedOut`).
+- **Scenario:** `brnAutocompletePortalContainer` points to an element inside `[brnAutocomplete]`. When the focus leaves the popup, the region listener and then the bubbled host listener each send `blurred`. The first marks touched and reports the field blur. The second still sends `report-field-blurred` (`brn-form-control-steps.ts:137-140`), so an `onBlur` validator runs twice. `(touched)` fires once.
+- **Origin:** the double path is old; this diff makes autocomplete reach it.
+- **Smallest fix:** in the `host` scope, ignore a region's `focusin` and `focusout` when the host contains the region. Check at event time, because the element may not be connected when it registers.
+- Verified by reading.
+
+**5. Note: differences from Base UI on touched are not recorded as differences**
+- Base UI's `ComboboxInput.tsx` `onBlur` always marks touched and validates. So in Base UI, Escape from the input in the popup, or Tab to an app button in the popup, already counts. Here it counts only when the focus leaves both parts.
+- I think ours is better, but the handoff lists it as behaviour and not as a "Recorded difference".
+
+**6. Note: test gaps**
+- No test covers `validationMode="onBlur"` with the input in the popup. The new tests count `(touched)` only.
+- No test covers a swapped, late or removed input, or Tab out of the popup marking the control touched.
+- The region tests with `keepMounted` never check that leaving marks the control touched.
+
+**7. Note, suspected: closing a read-only popup may drop the focus**
+- With the input inside the popup and `readOnly`, a press on the group opens it, as in Base UI. Our trigger is natively disabled when read-only (`brn-autocomplete-trigger.ts:72`), so on Escape it cannot take the focus back.
+- The focus probably ends on `body`, and Chromium may then mark the control touched. The disabled trigger predates the diff; opening this way is new. The read-only test never closes the popup.
+
+## Checked and sound, by reading
+
+- **Focus loops:** none by code. Focusing the input matches neither handler: the popup checks for itself as the target, and the input is not in the list.
+- **Tap:** no `focus-input` from `trigger-pressed` or `popup-focused`, and the engine picks the popup. The touch gesture is also kept when `open` is controlled, because the requested owner is settled.
+- **Disabled:** a group press is handled and changes no state. `popup-focused` on a disabled input does nothing.
+- **Inline:** a list outside a popup gets no element from the token, so an item keeps its focus. The open request of a group press is dropped.
+- **Nested autocomplete:** each root resets the token to `null`, so an inline one inside another's popup does not register that popup or hand its focus on.
+- **Closing:** Escape or a pick moves the focus from the popup to the trigger, which stays inside the control. A press outside marks it touched, and a test holds that.
+- **Group press:** the target check, disabled, read-only and `openOnInputClick` match `handleInputPress.ts`.
+- **Transition table:** the new columns are in all changed table files. The cells I compared with `update` are right (closed, in-popup, inline, open, submit, closing).
+- **Helm:** the list and popup are host directives, so they get the new behaviour. `outline-none` fits a popup that can hold the focus.
+- **Can the new tests fail:** yes. Without the list's `tabindex` the Tab test should fail in current Chromium. Without the region the touched tests fail. Without the popup check the inline test fails. Without the own-list limit the `own-list` cases fail.
+
+## Explicit-state checklist
+
+1. Stored state outside the model: none found. The earlier `closest('[role="listbox"]')` is gone.
+2. Re-derived modes: none found.
+3. Untrue events: none found. Each is sent by the directive that saw it, to its own popover.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No `default:` and no optional state field was added; `BrnAutocompleteOutsideEvent` stays `never`.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. No change under `tools/`; I did not run the ratchet.
+
+## Predates the diff
+
+- `unregistered` removes all equal items (behind finding 1), and the host scope hears a region inside the host twice (finding 4).
+- The autocomplete popup has no Tab handler like combobox's `onKeyDown`. Tab past its last element follows the DOM order at the end of `body`, not the element after the trigger.
+- The trigger is natively disabled when read-only.
+- `combobox-next` has neither the focus hand-off nor `tabindex="-1"` on its popup and list.
+```
+
+## The popup as a focus region, at `4182d6ed7`
+
+Pass. The notes are listed as open in `helper31-autocomplete.md`.
+
+```text
+`pass` (open notes; nothing must be fixed before merge)
+
+explicit-state: every checklist item is "none found" for this diff.
+
+Reviewed `git diff 343bbac62...HEAD -- libs` by reading only; I ran nothing. Statements about what a browser does when a focused element is removed are from general knowledge and marked "suspected".
+
+## Findings
+
+**1. Should fix or record, low (new for an input beside the popup): the control can stay "focused" and never become touched when the popup unmounts while it holds the focus**
+- **Where:** `libs/brain/autocomplete-next/src/lib/brn-autocomplete-popup.ts:54`, together with `libs/brain/form-control-next/src/lib/model/brn-form-control-region-focus.ts:44-48`. In `host` scope, `region-removed` on a held region returns no command.
+- **Scenario:**
+  1. The input is beside the popup. The focus goes from the input to an app button or text field in the popup, then Escape is pressed.
+  2. `finalFocus` is `none` for this placement (`brn-autocomplete-store.ts`, `behavior.use`), so nothing moves the focus before the popup is removed.
+  3. If the browser fires no `focusout` for a removed element, no `blurred` is sent. The field keeps `data-focused`, `(touched)` does not fire, and `validationMode="onBlur"` does not validate until the next focus and blur.
+- **Before the diff:** `blurred` was sent as soon as the focus went from the input into the popup.
+- **Verified:** the code path. **Suspected:** Firefox and Safari fire no `focusout` on removal. Chromium does, and Angular removes the DOM before `ngOnDestroy`, so the listener still hears it there and the control is touched.
+- **Smallest fix:** record it as a limit next to the recorded difference in the handoff file. The real fix belongs in `form-control-next`: `region-removed` on a held region also returns `lose-focus` in `host` scope. That clears "focused" but does not mark touched.
+- The same gap predates the diff for an input inside the popup when the trigger cannot take the focus back, for example read-only, where it is natively disabled.
+
+**2. Note: the commit claims slightly too much about a swapped input**
+- **Where:** `brn-autocomplete-popup-focus.spec.ts:210-223`. The test moves the focus to the trigger before it swaps the inputs.
+- **Scenario:** the user is typing in the input inside the popup and the app swaps it. The removed input fires `focusout` with `relatedTarget: null`. `brnFocusStaysInside` is then false for every region (`brn-form-control-regions.ts:139-143`), so the control is touched and an `onBlur` field validates. The popover then puts the focus back into the popup.
+- **Verified:** the code path for a null `relatedTarget`. **Suspected:** the browser event (Chromium). Behaviour is unchanged by the diff.
+- **Smallest fix:** limit the claim to "an input swapped while it does not hold the focus".
+
+**3. Note: a blur is reported twice when the portal container is inside the autocomplete; the diff widens this**
+- **Where:** `brn-form-control-regions.ts` (`_listen` and `hostFocusedOut`). Both the region listener and the host listener hear the event.
+- **Effect:** `(touched)` fires once, but the second `blurred` still returns `report-field-blurred` (`brn-form-control-steps.ts:137-140`), so an `onBlur` validator runs twice.
+- **New here:** an input beside the popup, and a popup without an input, now reach this too. The double path itself predates the diff and was already open.
+- **Smallest fix:** in `host` scope, ignore a region's event when the host contains the region, checked at event time.
+- Verified by reading.
+
+**4. Note: test gaps**
+- The recorded difference (input beside the popup, focus goes into the popup, not touched) has no test. `BesideHost` does not count `(touched)`.
+- No test covers `validationMode="onBlur"` with the focus passing through the popup.
+- No test covers the popup being unmounted while it holds the focus.
+
+**5. Note, suspected: removing `outline-none` may show a browser outline on the popup**
+- **Where:** `libs/helm/autocomplete-next/src/lib/hlm-autocomplete-content.ts:21`.
+- The popup has `tabindex="-1"` and takes the focus itself after a tap, or when it has no input. If the browser matches `:focus-visible` there, it draws an outline around the popup. The keyboard case without an input is the most likely one.
+- `HlmComboboxContent` has no outline class either, so this is consistent. A look in the browser is enough.
+
+## The cases you asked about (verified by reading)
+
+- **Destroy order:** sound. `_leaveControl()` removes the listeners first, then sends `unregistered` and `region-removed` to the regions' own programs, which are never disposed. In `host` scope neither runs a command, so nothing is emitted. When the whole root goes, the control's program is `destroyed` and ignores a late `blurred`.
+- **Outside press:** the focus leaves both parts, so the control is touched once. An existing test covers it.
+- **Escape and item pick, input in the popup:** the focus moves to the trigger inside the host, so the control is not touched. It is touched when the focus later leaves.
+- **Escape, input beside the popup:** the focus normally stays in the input, so nothing changes. The exception is finding 1.
+- **keepMounted:** one registration for the popup's whole life, so closing and reopening adds or loses nothing. If the popup is hidden while it holds the focus with the input beside it, finding 1 may apply (suspected).
+- **Inline without a popup:** no region is registered, and only the host counts. Unchanged.
+- **Nested autocomplete:** the popup injects the nearest store, so it registers with its own control only. The root still resets the token to `null`.
+- **`validationMode="onBlur"`:** validates when the focus leaves the trigger, input and popup together, apart from findings 1 to 3.
+- **Token change from element to `true`:** both readers only compare with `null`. It now matches `BRN_COMBOBOX_IN_POPUP`.
+- **New tests:** both should fail on the old code. With no input there was no region, and the old input's cleanup removed the new input's region.
+
+## Against Base UI
+
+- `ComboboxTrigger.tsx` `onBlur` ignores a move into the positioner whether or not there is an input. The diff now matches that.
+- `ComboboxInput.tsx` `onBlur` always marks touched. For an input beside the popup the old code matched this and the new code does not. It is recorded in `.agents/handoff/helper31-autocomplete.md`.
+
+## Explicit-state checklist
+
+1. Stored state outside the model: none found. `_leaveControl` is a readonly cleanup function.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state or event.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The diff changes nothing under `tools/`; I did not run the ratchet.
+
+## Predates the diff
+
+- `host` scope gives no command for a held region that is removed (behind finding 1).
+- Touched when the focused input itself is removed (finding 2).
+- The double blur path (finding 3).
+- `combobox-next` does not register its popup as a region at all.
+```
