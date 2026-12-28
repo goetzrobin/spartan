@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmButtonImports as HlmButtonNextImports } from '@spartan-ng/helm/button-next';
 import { HlmCalendarImports } from '@spartan-ng/helm/calendar-next';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover-next';
@@ -48,17 +49,18 @@ describe('the buttons of a date field in an input group', () => {
 	])('are locked with the picker, from the start and later: $setting, $clear', async ({ setting, clear, locks }) => {
 		const locked = signal(true);
 		const view = await shown(`[defaultValue]="june" [${setting}]="locked()"`, clear, { locked });
-		const off = (): boolean[] =>
+		const marks = (): boolean[][] =>
 			['Clear date', 'Open calendar'].map((name) =>
-				['disabled', 'data-disabled'].every((mark) => named(name).hasAttribute(mark)),
+				['disabled', 'data-disabled'].map((mark) => named(name).hasAttribute(mark)),
 			);
-		expect(off()).toEqual(locks);
+		const both = (on: boolean[]): boolean[][] => on.map((lock) => [lock, lock]);
+		expect(marks()).toEqual(both(locks));
 		locked.set(false);
 		await view.fixture.whenStable();
-		expect(off()).toEqual([false, false]);
+		expect(marks()).toEqual(both([false, false]));
 		locked.set(true);
 		await view.fixture.whenStable();
-		expect(off()).toEqual(locks);
+		expect(marks()).toEqual(both(locks));
 	});
 
 	it('looks like a button of the group without another directive', async () => {
@@ -128,6 +130,36 @@ describe('the buttons of a date field in an input group', () => {
 			{ imports: [...HlmDatePickerImports], componentProperties: { june } },
 		);
 		expect(named('Clear date').getAttribute('tabindex')).toBe(tabindex);
+	});
+
+	it.each([
+		{ order: 'the button first', imports: [...HlmButtonNextImports, ...HlmDatePickerImports] },
+		{ order: 'the date picker first', imports: [...HlmDatePickerImports, ...HlmButtonNextImports] },
+	])('keep their marks and the tab order on a 2.x button: $order', async ({ imports }) => {
+		const locked = signal(false);
+		const view = await render(
+			`<hlm-date-picker [defaultValue]="june" [disabled]="locked()">
+				<input hlmDatePickerInput />
+				<button hlmBtn hlmDatePickerClear aria-label="Clear date">x</button>
+				<button hlmBtn hlmDatePickerTrigger aria-label="Open calendar">o</button>
+			</hlm-date-picker>`,
+			{ imports, componentProperties: { june, locked } },
+		);
+		await view.fixture.whenStable();
+		expect(named('Clear date').getAttribute('tabindex')).toBe('-1');
+		locked.set(true);
+		await view.fixture.whenStable();
+		for (const name of ['Clear date', 'Open calendar']) {
+			expect(named(name)).toHaveAttribute('disabled');
+			expect(named(name)).toHaveAttribute('data-disabled');
+		}
+		locked.set(false);
+		await view.fixture.whenStable();
+		expect(named('Clear date').getAttribute('tabindex')).toBe('-1');
+		for (const name of ['Clear date', 'Open calendar']) {
+			expect(named(name)).not.toHaveAttribute('disabled');
+			expect(named(name)).not.toHaveAttribute('data-disabled');
+		}
 	});
 
 	it.each([
