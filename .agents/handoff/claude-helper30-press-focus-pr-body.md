@@ -161,4 +161,7 @@ efab92dd1) must change", with three optional notes. Unedited texts:
 frame) fails in the author's container (Chrome 158) on main as well: 49 of 80 runs on 987b72e4d, 52 of 80 on 5b9714a07.
 CI passes it.
 
+`context-menu-next.spec.ts:48` (a second right click moves the open menu) failed once in the author's gate by 1.53 px. The
+test reads the top edge while the menu still slides in; recorded frames show the same positions on main and here.
+
 Parity: no trace is touched.

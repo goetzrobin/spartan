@@ -11,7 +11,12 @@ import {
 	returnFocusOptions,
 	sourceInput,
 } from './brn-popover-focus-targets';
-import { type BrnFocusReturn, BrnPopoverOwedFocus } from './brn-popover-owed-focus';
+import {
+	type BrnFocusReturn,
+	type BrnOpenerReturn,
+	type BrnOwedFocusOwner,
+	BrnPopoverOwedFocus,
+} from './brn-popover-owed-focus';
 import { brnTabbableBeside } from './brn-popover-tabbables';
 import {
 	type BrnFinalFocusWhen,
@@ -47,7 +52,7 @@ type BrnEnteringFocus = BrnTargetFocusCommand & { readonly when: BrnFinalFocusWh
 
 type BrnFocusFrame = Extract<BrnTimeCommand<BrnTargetFocusCommand>, { type: 'after-frame' }>;
 
-export class BrnFocusMover {
+export class BrnFocusMover implements BrnOwedFocusOwner {
 	private readonly _returnTo = brnProgram<BrnReturnTarget<HTMLElement>, BrnReturnTargetEvent<HTMLElement>, never, null>(
 		{ initial: BRN_NO_RETURN_TARGET, update: nextBrnReturnTarget, run: () => undefined },
 	);
@@ -170,14 +175,30 @@ export class BrnFocusMover {
 		});
 	}
 
-	private _owe(command: BrnReturnMove, when: BrnFinalFocusWhen): void {
-		const now = () => this._host.triggerElement(command.trigger);
-		const [trigger, before] = [now(), this._returnTarget()];
-		const elements =
-			command.target === 'trigger'
-				? () => [now(), trigger, this._returnTarget(), before]
-				: () => [this._focusedBeforeOpen(), now(), trigger];
-		this._oweTo({ kind: 'first-connected', elements }, when, command.ring);
+	public openers(to: BrnOpenerReturn): readonly (HTMLElement | null)[] {
+		const now = this._host.triggerElement(to.trigger);
+		switch (to.kind) {
+			case 'trigger': {
+				return [now, to.seenTrigger, this._returnTarget(), to.seenBefore];
+			}
+			case 'before-open': {
+				return [this._focusedBeforeOpen(), now, to.seenTrigger];
+			}
+		}
+	}
+
+	private _owe({ target, trigger, ring }: BrnReturnMove, when: BrnFinalFocusWhen): void {
+		const seenTrigger = this._host.triggerElement(trigger);
+		switch (target) {
+			case 'trigger': {
+				this._oweTo({ kind: target, trigger, seenTrigger, seenBefore: this._returnTarget() }, when, ring);
+				return;
+			}
+			case 'before-open': {
+				this._oweTo({ kind: target, trigger, seenTrigger }, when, ring);
+				return;
+			}
+		}
 	}
 
 	private _oweTo(to: BrnFocusReturn['to'], when: BrnFinalFocusWhen, ring: BrnFocusReturn['ring']): void {
@@ -258,10 +279,16 @@ export class BrnFocusMover {
 	private _focusPopup(target: BrnPopupFocus, source: BrnInputSource | null): void {
 		const content = this._host.content();
 		if (content === null) return;
-		if (target === 'popup-initial' && this._activeFocus() === 'inside') return;
-		const asked = target === 'popup-initial' ? this._initialFocus(source) : true;
+		if (target !== 'popup-initial') {
+			popupElement(content, target, source).focus({ preventScroll: true });
+			return;
+		}
+		if (this._activeFocus() === 'inside') return;
+		const asked = this._initialFocus(source);
 		if (asked === false) return;
-		(asked === true ? popupElement(content, target, source) : asked).focus({ preventScroll: true });
+		const element = asked === true ? popupElement(content, target, source) : asked;
+		element.focus({ preventScroll: true });
+		if (this._activeElement() === element) this._owed.moved();
 	}
 
 	private _initialFocus(source: BrnInputSource | null): HTMLElement | boolean {
