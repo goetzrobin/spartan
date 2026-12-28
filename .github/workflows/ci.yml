@@ -146,17 +146,82 @@ jobs:
             exit 1
           fi
 
-  unit:
+  # The brain project has about 1,500 spec files that run one after the other in one browser. The
+  # matrix gives each runner one slice of the files (`vitest --shard`), so the suite ends in minutes.
+  unit-brain:
     needs: [commitlint, format-and-lint]
     if: ${{ !cancelled() && !failure() && (github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release):')) }}
     runs-on: ubuntu-latest
-    # No longer gated on `build`: vitest runs against source, so unit tests start immediately and
-    # run in parallel with the build instead of waiting ~13 min for it.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      SHARDS: 8
     steps:
       - uses: actions/checkout@v6
         with:
-          # Blobless full-history clone: nx-set-shas needs the graph; vitest only reads the
-          # affected projects' files, fetched lazily.
+          fetch-depth: 0
+          filter: blob:none
+      - uses: nrwl/nx-set-shas@v5
+      - uses: ./.github/actions/setup
+      - name: Detect changes that need this job
+        id: changes
+        run: |
+          if pnpm nx show projects --affected --base="$NX_BASE" --head="$NX_HEAD" --with-target test | grep -qx brain; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+            echo "The change does not affect the brain project; nothing to do."
+          fi
+      - name: Cache Playwright browsers
+        if: steps.changes.outputs.needed == 'true'
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: playwright-${{ runner.os }}-
+      - name: Install Playwright Chromium
+        if: steps.changes.outputs.needed == 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Test
+        if: steps.changes.outputs.needed == 'true'
+        run: |
+          pnpm exec vitest run --config libs/brain/vite.config.mts --shard=${{ matrix.shard }}/$SHARDS 2>&1 | tee "$RUNNER_TEMP/brain.log"
+      - name: Show the failed brain tests
+        if: ${{ failure() && steps.changes.outputs.needed == 'true' }}
+        run: |
+          FILE=libs/brain/test-results/junit.xml
+          if [ -f "$FILE" ]; then
+            grep -B1 -A30 -E '<(failure|error)' "$FILE" | head -n 600 || echo "No failure is recorded in $FILE."
+          else
+            echo "$FILE was not written: the brain suite ended before its report."
+          fi
+          echo "The end of the test output:"
+          tail -n 200 "$RUNNER_TEMP/brain.log"
+      - name: Collect the report and the output
+        if: ${{ !cancelled() && steps.changes.outputs.needed == 'true' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/report"
+          cp "$RUNNER_TEMP/brain.log" "$RUNNER_TEMP/report/brain-${{ matrix.shard }}.log"
+          if [ -f libs/brain/test-results/junit.xml ]; then
+            cp libs/brain/test-results/junit.xml "$RUNNER_TEMP/report/junit-${{ matrix.shard }}.xml"
+          fi
+      - name: Upload the brain test report
+        if: ${{ !cancelled() && steps.changes.outputs.needed == 'true' }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: unit-brain-${{ matrix.shard }}
+          path: ${{ runner.temp }}/report
+          if-no-files-found: ignore
+
+  unit-other:
+    needs: [commitlint, format-and-lint]
+    if: ${{ !cancelled() && !failure() && (github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release):')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
           fetch-depth: 0
           filter: blob:none
       - uses: nrwl/nx-set-shas@v5
@@ -172,12 +237,8 @@ jobs:
           fi
       - uses: ./.github/actions/setup
         if: steps.changes.outputs.needed == 'true'
-      # The brain/helm suites run in a real browser via Vitest browser mode (Playwright/Chromium),
-      # so the Chromium binary must be present. Cache it across runs (keyed on the lockfile, which
-      # pins the playwright version) to avoid re-downloading ~150 MB each time.
       - name: Cache Playwright browsers
         if: steps.changes.outputs.needed == 'true'
-        id: playwright-cache
         uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
@@ -185,28 +246,43 @@ jobs:
           restore-keys: playwright-${{ runner.os }}-
       - name: Install Playwright Chromium
         if: steps.changes.outputs.needed == 'true'
-        # On a cache hit the browser is already present; still run install to pull any missing OS
-        # libraries (--with-deps), which are not part of the cached browser directory.
         run: pnpm exec playwright install --with-deps chromium
       - name: Test
         if: steps.changes.outputs.needed == 'true'
-        run: pnpm nx affected -t test --parallel=3
-      - name: Show the failed brain tests
-        if: ${{ failure() && steps.changes.outputs.needed == 'true' }}
+        run: pnpm nx affected -t test --parallel=3 --exclude=brain
+
+  # One result for all unit runners. It also proves that the slices together ran every brain spec file.
+  unit:
+    needs: [unit-brain, unit-other]
+    if: ${{ !cancelled() && (github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release):')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Result of the unit runners
+        env:
+          BRAIN: ${{ needs.unit-brain.result }}
+          OTHER: ${{ needs.unit-other.result }}
         run: |
-          FILE=libs/brain/test-results/junit.xml
-          if [ -f "$FILE" ]; then
-            grep -B1 -A30 -E '<(failure|error)' "$FILE" | head -n 600 || echo "No failure is recorded in $FILE."
-          else
-            echo "$FILE was not written: the brain suite ended before its report."
-          fi
-      - name: Upload the brain test report
-        if: ${{ !cancelled() && steps.changes.outputs.needed == 'true' }}
-        uses: actions/upload-artifact@v5
+          echo "unit-brain: $BRAIN, unit-other: $OTHER"
+          for RESULT in "$BRAIN" "$OTHER"; do
+            if [ "$RESULT" = "failure" ] || [ "$RESULT" = "cancelled" ]; then
+              echo "::error::A unit runner did not pass. Open the failed unit-brain or unit-other job to see the test."
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@v6
+        if: needs.unit-brain.result == 'success'
+      - name: Download the brain test reports
+        if: needs.unit-brain.result == 'success'
+        uses: actions/download-artifact@v5
         with:
-          name: unit-brain-junit
-          path: libs/brain/test-results/junit.xml
-          if-no-files-found: ignore
+          pattern: unit-brain-*
+          path: reports
+          merge-multiple: true
+      - name: Every brain spec file ran one time
+        if: needs.unit-brain.result == 'success'
+        run: |
+          node --test 'tools/scripts/__tests__/*.test.mjs'
+          node tools/scripts/check-shards.mjs reports libs/brain
 
   verify:
     needs: [commitlint, format-and-lint]
