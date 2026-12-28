@@ -8,7 +8,7 @@ Branch from fork main `d7cda2c91`. Parity at start: 610 of 1,127 (ng-primitives 
   The checkout in `~/Developer/spartan-popover-helm/tmp/refs/ng-primitives` is at `c6a35b3`, NOT the pin (no `combobox-list.test.ts`).
 - Base UI at `37df60d`: `/private/tmp/claude-501/s/906889872880/scratchpad/upstream/base-ui` (another session's scratchpad).
 
-## State (28 December, WIP, nothing pushed yet)
+## State (28 December)
 
 New spec files in `libs/brain/combobox-next/src/lib`:
 
@@ -25,18 +25,19 @@ take focus: a select, a link, media with controls, editable content, a custom wi
 field in a shadow root. Before, only `input` and `textarea` did. Buttons, options and `tabindex="-1"` still keep focus on the input.
 Seen red before the change: ngcbx-39 to 44 (run 3). Base UI's popup prevents no mousedown (`popup/ComboboxPopup.tsx`), so this moves toward Base UI.
 
-Run 3 (before the fix): 43 of 51 passed; red were ngcbx-39 to 44 (expected) and two wrong assertions of mine (131, 141), now corrected.
-Run 4 (with the fix, plus `brn-combobox-ng-dropdown-press.spec.ts`): result not read yet.
+Proof that each test can fail: three runs with disjoint mutations (28 December), each named in the trace note.
+ngcbx-39 to 44 were red before the fix. ngcbx-31: only "Enter no longer picks" was shown; a mutation that only ignores a
+prevented keydown was not run alone.
+
+Parity after groups 1 and 2: 649 of 1,127 (ng-primitives 82/202). Trace file and baseline are updated.
 
 ## Not done
 
-- Mutation proof for each new test (plan: two runs with disjoint mutations; see the trace notes when written).
-- `combobox-traces.md` is NOT updated yet for any of these traces. `pnpm parity combobox --update` not run.
-- `pnpm check:primitive combobox-next`, lint of the new templates, commit, push.
 - Group 3 (`Edge Cases`, ngcbx-157 to 197): upstream read, no code. Likely portable: 177 to 182 (openChange), 189 to 195
   (ArrowUp, spy on `scrollIntoView`). Need a decision: 161 to 171 (combobox without an input: ng-primitives makes the root
   focusable, ours has the trigger), 172 to 176 (`activated` output), 183 to 184 (inside a dialog), 185 to 187.
   Skip: virtual lists (157 to 160, 196, 197), `container` (188).
+- The explicit-state review of the diff (the lead opens the pull request).
 
 ## Questions for the lead
 

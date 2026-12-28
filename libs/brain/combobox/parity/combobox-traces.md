@@ -2541,44 +2541,72 @@ Called from ComboboxPortal.test.tsx without `exhaustive`; only the tests that ru
 
 ### controls in a dropdown rendered inside a combobox without an input
 
-1. `ngcbx-27` **should navigate and select options inside the list from a text field** (browser; missing feature)
-   No combobox without an input: in popup mode the input sits in the content and the button opens it.
-2. `ngcbx-28` **should move the active option back on ArrowUp from a text field** (browser; missing feature)
-   No combobox without an input: in popup mode the input sits in the content and the button opens it.
-3. `ngcbx-29` **should close the dropdown on Escape from a text field** (browser; missing feature)
-   No combobox without an input: in popup mode the input sits in the content and the button opens it.
-4. `ngcbx-30` **should leave %s to a text field** (browser; missing feature)
-   No combobox without an input: in popup mode the input sits in the content and the button opens it.
-5. `ngcbx-31` **should select the active option on Enter from a text field that prevents it** (browser; missing feature)
-   No combobox without an input: in popup mode the input sits in the content and the button opens it.
-6. `ngcbx-32` **should move the active option on ArrowDown from a text field with the role "%s"** (browser; missing feature)
-   No combobox without an input: in popup mode the input sits in the content and the button opens it.
-7. `ngcbx-33` **should step a spin button on ArrowDown and not move the active option** (browser; missing feature)
-   No combobox without an input: in popup mode the input sits in the content and the button opens it.
-8. `ngcbx-34` **should leave Enter to a spin button and not select the active option** (browser; missing feature)
-   No combobox without an input: in popup mode the input sits in the content and the button opens it.
-9. `ngcbx-35` **should type a space into a text field and stay open** (browser; missing feature)
-   No combobox without an input: in popup mode the input sits in the content and the button opens it.
-10. `ngcbx-36` **should leave Home and End to the caret of a text field** (browser; missing feature)
-    No combobox without an input: in popup mode the input sits in the content and the button opens it.
-11. `ngcbx-37` **should leave the keys of %s alone (%s, %s)** (browser; missing feature)
-    No combobox without an input: in popup mode the input sits in the content and the button opens it.
-12. `ngcbx-38` **should leave the keys of a field inside a web component alone** (browser; missing feature)
-    No combobox without an input: in popup mode the input sits in the content and the button opens it.
-13. `ngcbx-39` **should let a pressed field inside a web component take focus** (browser; missing feature)
-    No combobox without an input: in popup mode the input sits in the content and the button opens it.
-14. `ngcbx-40` **should let a pressed select take focus** (browser; missing feature)
-    No combobox without an input: in popup mode the input sits in the content and the button opens it.
-15. `ngcbx-41` **should let editable content take focus when a child of it is pressed** (browser; missing feature)
-    No combobox without an input: in popup mode the input sits in the content and the button opens it.
-16. `ngcbx-42` **should let a custom widget take focus when a child of it is pressed** (browser; missing feature)
-    No combobox without an input: in popup mode the input sits in the content and the button opens it.
-17. `ngcbx-43` **should let a pressed link take focus** (browser; missing feature)
-    No combobox without an input: in popup mode the input sits in the content and the button opens it.
-18. `ngcbx-44` **should let a pressed video with controls take focus** (browser; missing feature)
-    No combobox without an input: in popup mode the input sits in the content and the button opens it.
-19. `ngcbx-45` **should move a range slider on a press** (browser; missing feature)
-    No combobox without an input: in popup mode the input sits in the content and the button opens it.
+1. `ngcbx-27` **should navigate and select options inside the list from a text field** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should navigate and select options inside the list from a text field [ngcbx-27]".
+   Ours: the text field in the popup is the `brnComboboxInput`; the trigger stands for the combobox.
+   Proof: fails when Enter no longer picks the highlighted item.
+2. `ngcbx-28` **should move the active option back on ArrowUp from a text field** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should move the active option back on ArrowUp from a text field [ngcbx-28]".
+   Ours: the text field in the popup is the `brnComboboxInput`; the trigger stands for the combobox.
+   Proof: fails when ArrowUp no longer moves the highlight in the open list.
+3. `ngcbx-29` **should close the dropdown on Escape from a text field** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should close the dropdown on Escape from a text field [ngcbx-29]".
+   Ours: the text field in the popup is the `brnComboboxInput`; the trigger stands for the combobox.
+   Proof: fails when the overlay tree no longer reads the Escape key.
+4. `ngcbx-30` **should leave %s to a text field** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should leave %s to a text field [ngcbx-30]".
+   Ours: the text field in the popup is the `brnComboboxInput`; the trigger stands for the combobox.
+   Proof: all seven cases fail when the key step no longer returns early for a modifier or a composition (Base UI `input/ComboboxInput.tsx:298` and `:383`).
+5. `ngcbx-31` **should select the active option on Enter from a text field that prevents it** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should select the active option on Enter from a text field that prevents it [ngcbx-31]".
+   Ours: the text field in the popup is the `brnComboboxInput`; the trigger stands for the combobox.
+   Proof: fails when Enter no longer picks the highlighted item. A mutation that only ignores a prevented keydown was not run alone.
+6. `ngcbx-32` **should move the active option on ArrowDown from a text field with the role "%s"** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should move the active option on ArrowDown from a text field with the role "%s" [ngcbx-32]".
+   Differs from ng-primitives, Base UI wins: a plain field with a text role in the popup keeps its keys. Only the Input handles the arrow keys (Base UI `input/ComboboxInput.tsx:297`, `root/AriaCombobox.tsx:1481`); ng-primitives hands a list key of any single-line text field to the list (`utils.ts`, `leavesKeyToList`). The test asserts that the highlight does not move and Enter picks nothing.
+   Proof: fails when the popup handles ArrowDown and Enter from other fields.
+7. `ngcbx-33` **should step a spin button on ArrowDown and not move the active option** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should step a spin button on ArrowDown and not move the active option [ngcbx-33]".
+   Ours: a native number field. Proof: fails when the popup handles ArrowDown and Enter from other fields.
+8. `ngcbx-34` **should leave Enter to a spin button and not select the active option** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should leave Enter to a spin button and not select the active option [ngcbx-34]".
+   Ours: a native number field. Proof: fails when the popup handles ArrowDown and Enter from other fields.
+9. `ngcbx-35` **should type a space into a text field and stay open** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should type a space into a text field and stay open [ngcbx-35]".
+   Ours: the text field in the popup is the `brnComboboxInput`; the trigger stands for the combobox.
+   Proof: fails when Space in a non-empty input is no longer left to the input.
+10. `ngcbx-36` **should leave Home and End to the caret of a text field** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should leave Home and End to the caret of a text field [ngcbx-36]".
+    Ours: the text field in the popup is the `brnComboboxInput`; the trigger stands for the combobox.
+    Proof: fails when Home and End jump in the list without `jumpKeys`.
+    The upstream check that the first option stays active is not ported: a typed query drops the highlight without `autoHighlight` (see ngcbx-113).
+11. `ngcbx-37` **should leave the keys of %s alone (%s, %s)** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should leave the keys of %s alone (%s, %s) [ngcbx-37]".
+    Proof: the ArrowDown and Enter cases fail when the popup handles ArrowDown and Enter from other fields.
+12. `ngcbx-38` **should leave the keys of a field inside a web component alone** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should leave the keys of a field inside a web component alone [ngcbx-38]".
+    Ours: a shadow root on a plain element. Proof: fails when the popup handles ArrowDown and Enter from other fields.
+13. `ngcbx-39` **should let a pressed field inside a web component take focus** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should let a pressed field inside a web component take focus [ngcbx-39]".
+    Proof: failed before `brnComboboxPressTakesFocus` (the popup prevented every mousedown outside `input` and `textarea`).
+14. `ngcbx-40` **should let a pressed select take focus** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should let a pressed select take focus [ngcbx-40]".
+    Proof: failed before `brnComboboxPressTakesFocus` (the popup prevented every mousedown outside `input` and `textarea`).
+15. `ngcbx-41` **should let editable content take focus when a child of it is pressed** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should let editable content take focus when a child of it is pressed [ngcbx-41]".
+    Proof: failed before `brnComboboxPressTakesFocus` (the popup prevented every mousedown outside `input` and `textarea`).
+16. `ngcbx-42` **should let a custom widget take focus when a child of it is pressed** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should let a custom widget take focus when a child of it is pressed [ngcbx-42]".
+    Proof: failed before `brnComboboxPressTakesFocus` (the popup prevented every mousedown outside `input` and `textarea`).
+17. `ngcbx-43` **should let a pressed link take focus** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should let a pressed link take focus [ngcbx-43]".
+    Proof: failed before `brnComboboxPressTakesFocus` (the popup prevented every mousedown outside `input` and `textarea`).
+18. `ngcbx-44` **should let a pressed video with controls take focus** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should let a pressed video with controls take focus [ngcbx-44]".
+    Proof: failed before `brnComboboxPressTakesFocus` (the popup prevented every mousedown outside `input` and `textarea`).
+19. `ngcbx-45` **should move a range slider on a press** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-popup-controls.spec.ts`: "should move a range slider on a press [ngcbx-45]".
+    Proof: fails when a press on an `input` no longer takes focus.
 
 ### a dropdown rendered inside the combobox without a list
 
@@ -2785,37 +2813,76 @@ Called from ComboboxPortal.test.tsx without `exhaustive`; only the tests that ru
 
 ### disabled
 
-1. `ngcbx-123` **should respect disabled state** (browser; gap)
+1. `ngcbx-123` **should respect disabled state** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive-multiple.spec.ts`: "should respect disabled state [ngcbx-123]".
+   Proof: fails when the trigger no longer reads the disabled state of the root.
 
-2. `ngcbx-124` **should set aria-multiselectable="true" on the dropdown** (browser; missing feature)
-   The list sets no `aria-multiselectable`.
-3. `ngcbx-125` **should allow multiple selections** (browser; gap)
-4. `ngcbx-126` **should toggle selections when clicking on already selected options** (browser; gap)
-5. `ngcbx-127` **should support keyboard navigation with multi-select** (browser; gap)
-6. `ngcbx-128` **should close multi-select dropdown with Escape key** (browser; gap)
-7. `ngcbx-129` **should deselect an already selected option when pressing Enter key** (browser; gap)
-8. `ngcbx-130` **should render custom content inside option** (browser; gap)
-9. `ngcbx-131` **should not throw when text in entered that does not match any options and committed with enter** (browser; gap)
-10. `ngcbx-132` **should not throw when a synthetic keydown omits key (browser autofill)** (browser; gap)
-11. `ngcbx-133` **should render the dropdown in a portal outside the component** (browser; gap)
-12. `ngcbx-134` **should display "Select All" option** (browser; missing feature)
-    No "select all" option.
-13. `ngcbx-135` **should select all options when "Select All" is clicked** (browser; missing feature)
-    No "select all" option.
-14. `ngcbx-136` **should deselect all options when "Select All" is clicked while all are selected** (browser; missing feature)
-    No "select all" option.
-15. `ngcbx-137` **should show "Select All" as selected when all individual options are selected** (browser; missing feature)
-    No "select all" option.
-16. `ngcbx-138` **should not show "Select All" as selected when only some options are selected** (browser; missing feature)
-    No "select all" option.
-17. `ngcbx-139` **should work with keyboard navigation** (browser; missing feature)
-    No "select all" option.
-18. `ngcbx-140` **should handle filtering correctly with "Select All"** (browser; missing feature)
-    No "select all" option.
-19. `ngcbx-141` **should not allow "Select All" in single selection mode** (browser; missing feature)
-    No "select all" option.
-20. `ngcbx-142` **should handle empty options list gracefully** (browser; missing feature)
-    No "select all" option.
+2. `ngcbx-124` **should set aria-multiselectable="true" on the dropdown** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive-multiple.spec.ts`: "should set aria-multiselectable="true" on the dropdown [ngcbx-124]".
+   Proof: fails when the list no longer binds `aria-multiselectable`.
+3. `ngcbx-125` **should allow multiple selections** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive-multiple.spec.ts`: "should allow multiple selections [ngcbx-125]".
+   Proof: fails when a pick in multiple mode no longer adds the value.
+4. `ngcbx-126` **should toggle selections when clicking on already selected options** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive-multiple.spec.ts`: "should toggle selections when clicking on already selected options [ngcbx-126]".
+   Proof: fails when a pick in multiple mode no longer adds the value.
+   The upstream `data-active` check on the first selected option is not ported; the test asserts `aria-selected` on each option.
+5. `ngcbx-127` **should support keyboard navigation with multi-select** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive-multiple.spec.ts`: "should support keyboard navigation with multi-select [ngcbx-127]".
+   Proof: fails when a pick in multiple mode no longer adds the value.
+6. `ngcbx-128` **should close multi-select dropdown with Escape key** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive-multiple.spec.ts`: "should close multi-select dropdown with Escape key [ngcbx-128]".
+   Proof: fails when the overlay tree no longer reads the Escape key.
+7. `ngcbx-129` **should deselect an already selected option when pressing Enter key** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive-multiple.spec.ts`: "should deselect an already selected option when pressing Enter key [ngcbx-129]".
+   Proof: fails when a pick in multiple mode no longer adds the value.
+8. `ngcbx-130` **should render custom content inside option** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive-multiple.spec.ts`: "should render custom content inside option [ngcbx-130]".
+   Proof: fails when an item ignores a click on its child.
+9. `ngcbx-131` **should not throw when text in entered that does not match any options and committed with enter** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive-multiple.spec.ts`: "should not throw when text in entered that does not match any options and committed with enter [ngcbx-131]".
+   Proof: fails when Enter without a highlight no longer asks to close (Base UI `input/ComboboxInput.tsx:400-407`).
+   Ours also clears the unmatched text on that close; the Base UI line for that: not checked.
+10. `ngcbx-132` **should not throw when a synthetic keydown omits key (browser autofill)** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive-multiple.spec.ts`: "should not throw when a synthetic keydown omits key (browser autofill) [ngcbx-132]".
+    Proof: fails when the key mapping reads a property of the key.
+11. `ngcbx-133` **should render the dropdown in a portal outside the component** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-primitive-multiple.spec.ts`: "should render the dropdown in a portal outside the component [ngcbx-133]".
+    Proof: fails when the portal mounts the popup inside the combobox root.
+12. `ngcbx-134` **should display "Select All" option** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should display "Select All" option [ngcbx-134]".
+    Proof: fails when the item no longer has the role `option`.
+13. `ngcbx-135` **should select all options when "Select All" is clicked** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should select all options when "Select All" is clicked [ngcbx-135]".
+    Differs from ng-primitives, Base UI wins: an item with the value `all` is a plain item. Base UI toggles only the pressed item's value (`root/AriaCombobox.tsx:928-939`); ng-primitives selects or clears every visible option (`combobox/combobox.ts:428-441`). The test asserts the value `['all']`.
+    Proof: fails when a pick in multiple mode no longer adds the value.
+14. `ngcbx-136` **should deselect all options when "Select All" is clicked while all are selected** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should deselect all options when "Select All" is clicked while all are selected [ngcbx-136]".
+    Differs from ng-primitives, Base UI wins: an item with the value `all` is a plain item. Base UI toggles only the pressed item's value (`root/AriaCombobox.tsx:928-939`); ng-primitives selects or clears every visible option (`combobox/combobox.ts:428-441`). The test asserts that the item is not selected, then that a press adds `all` and a second press removes it.
+    Proof: fails when a pick in multiple mode no longer adds the value.
+15. `ngcbx-137` **should show "Select All" as selected when all individual options are selected** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should show "Select All" as selected when all individual options are selected [ngcbx-137]".
+    Differs from ng-primitives, Base UI wins: an item with the value `all` is a plain item. Base UI toggles only the pressed item's value (`root/AriaCombobox.tsx:928-939`); ng-primitives selects or clears every visible option (`combobox/combobox.ts:428-441`). The test asserts that the item stays unselected.
+    Proof: fails when a pick in multiple mode no longer adds the value.
+16. `ngcbx-138` **should not show "Select All" as selected when only some options are selected** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should not show "Select All" as selected when only some options are selected [ngcbx-138]".
+    Proof: fails when a pick in multiple mode no longer adds the value.
+17. `ngcbx-139` **should work with keyboard navigation** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should work with keyboard navigation [ngcbx-139]".
+    Differs from ng-primitives, Base UI wins: an item with the value `all` is a plain item. Base UI toggles only the pressed item's value (`root/AriaCombobox.tsx:928-939`); ng-primitives selects or clears every visible option (`combobox/combobox.ts:428-441`). The test asserts the value `['all']` after Enter.
+    Proof: fails when a pick in multiple mode no longer adds the value.
+18. `ngcbx-140` **should handle filtering correctly with "Select All"** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should handle filtering correctly with "Select All" [ngcbx-140]".
+    Differs from ng-primitives, Base UI wins: an item with the value `all` is a plain item. Base UI toggles only the pressed item's value (`root/AriaCombobox.tsx:928-939`); ng-primitives selects or clears every visible option (`combobox/combobox.ts:428-441`). The test asserts the value `['all']`.
+    Proof: fails when a pick in multiple mode no longer adds the value.
+19. `ngcbx-141` **should not allow "Select All" in single selection mode** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should not allow "Select All" in single selection mode [ngcbx-141]".
+    Differs from ng-primitives, Base UI wins: an item with the value `all` is a plain item. Base UI toggles only the pressed item's value (`root/AriaCombobox.tsx:928-939`); ng-primitives selects or clears every visible option (`combobox/combobox.ts:428-441`). In single mode the test asserts the value `all`.
+    Proof: fails when a pick in single mode proposes no value.
+20. `ngcbx-142` **should handle empty options list gracefully** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should handle empty options list gracefully [ngcbx-142]".
+    Differs from ng-primitives, Base UI wins: an item with the value `all` is a plain item. Base UI toggles only the pressed item's value (`root/AriaCombobox.tsx:928-939`); ng-primitives selects or clears every visible option (`combobox/combobox.ts:428-441`). The test asserts the value `['all']`, then `[]`.
+    Proof: fails when a pick in multiple mode no longer adds the value.
 
 ### Virtual Scrolling Integration
 
