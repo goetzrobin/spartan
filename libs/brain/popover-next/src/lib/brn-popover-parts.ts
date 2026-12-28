@@ -10,7 +10,7 @@ import {
 	type OnDestroy,
 	type OnInit,
 } from '@angular/core';
-import { brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, brnOptional, type BrnUnset } from '@spartan-ng/brain/core';
 import type { BrnInitialFocus } from './brn-popover-api';
 import { brnKeepFocusInside } from './brn-popover-focus-keeper';
 import { BrnPopoverIds } from './brn-popover-ids';
@@ -127,6 +127,10 @@ export class BrnPopoverClose implements OnInit, OnDestroy {
 	private readonly _popover = injectBrnPopoverParent('brnPopoverClose');
 	protected readonly _native = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement instanceof HTMLButtonElement;
 	private _unregister: (() => void) | null = null;
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	ngOnInit(): void {
 		this._unregister = this._popover.parts.registerClose();

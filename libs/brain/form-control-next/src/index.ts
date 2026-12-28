@@ -13,6 +13,7 @@ export * from './lib/model/brn-form-control-outcome';
 export * from './lib/model/brn-form-control-owner';
 export * from './lib/model/brn-form-control-popup';
 export * from './lib/model/brn-form-control-settings';
+export * from './lib/model/brn-form-control-start';
 export * from './lib/model/brn-form-control-steps';
 export * from './lib/model/brn-form-control-views';
 

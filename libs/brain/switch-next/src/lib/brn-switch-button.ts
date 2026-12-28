@@ -1,4 +1,5 @@
 import { Directive, inject, untracked } from '@angular/core';
+import { brnDefaultButtonType } from '@spartan-ng/brain/core';
 import { BRN_FORM_CONTROL, type BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
 import { BrnSwitchPart } from './brn-switch-part';
 import { BrnSwitchProgram } from './brn-switch-program';
@@ -10,7 +11,6 @@ import { brnSwitchBlocked, injectBrnSwitch } from './brn-switch-token';
 	hostDirectives: [BrnSwitchPart],
 	host: {
 		role: 'switch',
-		type: 'button',
 		'[id]': '_control.controlId()',
 		'[attr.data-size]': '_switch.size()',
 		'[attr.aria-checked]': '_switch.checked()',
@@ -32,6 +32,10 @@ export class BrnSwitchButton {
 	protected readonly _control = inject(BRN_FORM_CONTROL) as BrnFormControlRef<boolean>;
 
 	private readonly _program = inject(BrnSwitchProgram);
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	protected _clicked(event: MouseEvent): void {
 		this._program.send({ type: 'pressed', checked: untracked(() => this._control.value()), cause: event });

@@ -20,6 +20,7 @@ export * from './lib/hlm-autocomplete-item';
 export * from './lib/hlm-autocomplete-list';
 export * from './lib/hlm-autocomplete-parts';
 export * from './lib/hlm-autocomplete-portal';
+export * from './lib/hlm-autocomplete.token';
 
 export const HlmAutocompleteImports = [
 	HlmAutocomplete,

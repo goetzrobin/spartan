@@ -1,4 +1,5 @@
 import { computed, Directive, ElementRef, inject, input } from '@angular/core';
+import { brnDefaultButtonType } from '@spartan-ng/brain/core';
 import { injectBrnMessageScrollerEngine } from './brn-message-scroller-engine';
 import {
 	brnMessageScrollerBehavior,
@@ -16,7 +17,6 @@ import type { BrnMessageScrollerBehavior, BrnMessageScrollerEdge } from './model
 	selector: 'button[brnMessageScrollerButton]',
 	exportAs: 'brnMessageScrollerButton',
 	host: {
-		type: 'button',
 		'[attr.aria-label]': 'resolvedAriaLabel()',
 		'[attr.data-active]': 'active() ? "true" : "false"',
 		'[attr.data-direction]': '_direction()',
@@ -47,6 +47,10 @@ export class BrnMessageScrollerButton {
 	public readonly resolvedAriaLabel = computed(
 		() => this.ariaLabel() ?? brnMessageScrollerDefaultLabel(this._direction()),
 	);
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	protected _clicked(event: MouseEvent): void {
 		if (!this.active() || event.defaultPrevented) return;

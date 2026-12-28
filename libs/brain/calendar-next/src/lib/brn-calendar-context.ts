@@ -33,11 +33,24 @@ export interface BrnCalendarContextSource<D> {
 
 const NO_MODIFIERS = Object.freeze({});
 
-const LIMITS = ['min', 'max', 'dateDisabled', 'minSelected', 'maxSelected', 'excludeDisabled'] as const;
+const LIMITS = [
+	'min',
+	'max',
+	'startMonth',
+	'endMonth',
+	'dateDisabled',
+	'dateHidden',
+	'minSelected',
+	'maxSelected',
+	'excludeDisabled',
+] as const;
 
-type BrnCalendarLimitSource<D> = Pick<BrnCalendarContextSource<D>, (typeof LIMITS)[number]>;
+export type BrnCalendarLimitSource<D> = Pick<BrnCalendarContextSource<D>, (typeof LIMITS)[number]>;
 
-function limitsOf<D>(source: BrnCalendarLimitSource<D>, owner: BrnCalendarOwner<D> | null): BrnCalendarLimitSource<D> {
+export function brnCalendarLimitsOf<D>(
+	source: BrnCalendarLimitSource<D>,
+	owner: BrnCalendarOwner<D> | null,
+): BrnCalendarLimitSource<D> {
 	if (owner === null) return source;
 	const own = isDevMode() ? LIMITS.find((name) => source[name]() !== undefined) : undefined;
 	if (own === undefined) return owner;
@@ -54,7 +67,7 @@ export function brnCalendarContextOf<D>(
 	source: BrnCalendarContextSource<D>,
 	owner: BrnCalendarOwner<D> | null = null,
 ): BrnCalendarContext<D> {
-	const limits = limitsOf(source, owner);
+	const limits = brnCalendarLimitsOf(source, owner);
 	return {
 		dates,
 		today,
@@ -62,9 +75,9 @@ export function brnCalendarContextOf<D>(
 		month: source.month() ?? null,
 		min: limits.min() ?? null,
 		max: limits.max() ?? null,
-		...brnCalendarReachOf(dates, source.startMonth() ?? null, source.endMonth() ?? null),
+		...brnCalendarReachOf(dates, limits.startMonth() ?? null, limits.endMonth() ?? null),
 		dateDisabled: limits.dateDisabled() ?? BRN_CALENDAR_NEVER,
-		dateHidden: source.dateHidden() ?? BRN_CALENDAR_NEVER,
+		dateHidden: limits.dateHidden() ?? BRN_CALENDAR_NEVER,
 		showOutsideDays: source.showOutsideDays() ?? true,
 		modifiers: source.modifiers() ?? NO_MODIFIERS,
 		timeZone: source.timeZone() ?? owner?.timeZone() ?? null,

@@ -13,6 +13,7 @@ import {
 	type SimpleChanges,
 	untracked,
 } from '@angular/core';
+import { brnDefaultButtonType } from '@spartan-ng/brain/core';
 import { brnPaginationNativeLink } from './brn-pagination-focus';
 import { BRN_PAGINATION, BRN_PAGINATION_CONTROL_ROLE, type BrnPaginationControlHandle } from './brn-pagination-token';
 import {
@@ -71,6 +72,7 @@ export class BrnPaginationControl implements BrnPaginationControlHandle, OnChang
 	protected readonly _disabledMark = computed(() => brnPaginationMark(this.disabled()));
 
 	constructor() {
+		brnDefaultButtonType();
 		this._pagination.controlAdded(this);
 	}
 

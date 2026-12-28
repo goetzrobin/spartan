@@ -1,10 +1,12 @@
 import { Directive } from '@angular/core';
 import { BrnAutocomplete } from '@spartan-ng/brain/autocomplete-next';
 import { classes } from '@spartan-ng/helm/utils';
+import { provideHlmAutocompleteConfigLayer } from './hlm-autocomplete.token';
 
 @Directive({
 	selector: '[hlmAutocomplete],hlm-autocomplete',
 	exportAs: 'hlmAutocomplete',
+	providers: [provideHlmAutocompleteConfigLayer()],
 	hostDirectives: [
 		{
 			directive: BrnAutocomplete,

@@ -1,13 +1,9 @@
-import type { BrnNativeButtonType } from '@spartan-ng/brain/core';
 import { brnButtonPending } from './brn-button-context';
 import type { BrnButtonContext, BrnButtonFocus, BrnButtonState } from './brn-button-model';
 
 export type BrnButtonHost = 'button' | 'link' | 'custom-link' | 'custom';
 
-export type BrnButtonType = BrnNativeButtonType;
-
 export interface BrnButtonMarks {
-	readonly type: BrnButtonType | null;
 	readonly role: 'button' | null;
 	readonly tabIndex: number | null;
 	readonly disabled: '' | null;
@@ -19,7 +15,6 @@ export interface BrnButtonMarks {
 
 export interface BrnButtonAttributes {
 	readonly host: BrnButtonHost;
-	readonly type: BrnButtonType;
 	readonly tabIndex: number | null;
 }
 
@@ -117,7 +112,6 @@ export function brnButtonMarks(
 	const removed = context.availability === 'disabled';
 	const native = attributes.host === 'button';
 	return {
-		type: native ? attributes.type : null,
 		role: brnButtonActsAsButton(attributes.host) ? 'button' : null,
 		tabIndex: tabIndexOf(attributes, removed),
 		disabled: mark(native && removed),

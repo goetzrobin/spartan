@@ -1,4 +1,5 @@
 import { Directive, inject, untracked } from '@angular/core';
+import { brnDefaultButtonType } from '@spartan-ng/brain/core';
 import { BRN_FORM_CONTROL, type BrnFormControlRef } from '@spartan-ng/brain/form-control-next';
 import { BrnCheckboxPart } from './brn-checkbox-part';
 import { BrnCheckboxProgram } from './brn-checkbox-program';
@@ -10,7 +11,6 @@ import { injectBrnCheckbox } from './brn-checkbox-token';
 	hostDirectives: [BrnCheckboxPart],
 	host: {
 		role: 'checkbox',
-		type: 'button',
 		'[id]': '_control.controlId()',
 		'[attr.aria-checked]': '_checkbox.ariaChecked()',
 		'[attr.aria-disabled]': '_control.disabled() ? "true" : null',
@@ -35,6 +35,10 @@ export class BrnCheckboxButton {
 	protected readonly _control = inject(BRN_FORM_CONTROL) as BrnFormControlRef<boolean>;
 
 	private readonly _program = inject(BrnCheckboxProgram);
+
+	constructor() {
+		brnDefaultButtonType();
+	}
 
 	protected _clicked(event: MouseEvent): void {
 		this._program.send({ type: 'pressed', checked: untracked(() => this._control.value()), cause: event });

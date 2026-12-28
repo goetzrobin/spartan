@@ -272,3 +272,22 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
 - Looked at in a browser: border, ring, radius and height of the red box are the same as in the 1.x autocomplete.
 - Tests: "autocomplete-next focus ring" and "autocomplete-next invalid" in `apps/ui-e2e`, `hlm-autocomplete.spec.ts`,
   `hlm-autocomplete-input.spec.ts`, `brn-autocomplete-invalid.spec.ts`, `hlm-autocomplete-invalid.spec.ts`.
+
+## Where the popup stands
+
+- The popup is anchored on the input group, without a group on the input, and on the trigger when the input is inside the
+  popup, as in Base UI (`ComboboxPositioner.tsx:52`) and 1.x. Before, it was the part that opened it, so the popup stood
+  at the trigger after a press on it, and ended before the clear button after typing.
+- The registry is the one of combobox (`BrnComboboxAnchorRegistry`, exported for this). A group belongs to the nearest
+  root, so a nested autocomplete keeps its own.
+- A press on the padding or an icon of the group is a press inside, so the popup stays open, as in Base UI
+  (`AriaCombobox.tsx:1419`), combobox and 1.x. Open: Base UI also focuses the input on such a press, and opens with
+  `openOnInputClick` (`handleInputPress.ts`). Here the input loses the focus. That needs an event of its own in the model.
+- The helm default is `align: 'start'` and `sideOffset: 6`, as in 1.x, combobox and shadcn. `provideHlmAutocompleteConfig`
+  changes it for an app, and `[align]` and `[sideOffset]` for one autocomplete.
+- A clear button belongs into `<hlm-input-group-addon align="inline-end">`, as in 1.x and in shadcn's `ComboboxInput` (read
+  in its published source). The addon has the padding. The stories and the migration row `helm-input` say so now.
+- `HlmAutocompleteClear` has the look of that button itself (ghost, icon-xs), as shadcn's `ComboboxClear`. Do not add
+  `hlmInputGroupButton` or `hlmBtn` to it: `BrnButton` of 1.x takes away its `tabindex="-1"`, so Tab stops at it, and its
+  `disabled` on the first render. `hlm-autocomplete-clear.spec.ts` fails with either.
+- Known limit: `aria-invalid="true"` of the app on a trigger with button classes beside the input adds a second red border.

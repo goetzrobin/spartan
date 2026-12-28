@@ -96,6 +96,7 @@ export function brnSettingsAfter<Value, Cause, Change, Touch>(
 		case 'popup-opened':
 		case 'popup-closed':
 		case 'field-render-passed':
+		case 'start-changed':
 		case 'owner-render-passed':
 		case 'destroyed': {
 			return UNCHANGED;

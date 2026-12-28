@@ -10,7 +10,7 @@ import { injectHlmToggleGroup } from './hlm-toggle-group.token';
 	hostDirectives: [
 		{
 			directive: BrnToggle,
-			inputs: ['value', 'aria-label', 'type'],
+			inputs: ['value', 'aria-label'],
 		},
 	],
 	host: {

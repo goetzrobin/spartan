@@ -11,8 +11,8 @@ import {
 	type SimpleChanges,
 } from '@angular/core';
 import { BrnCompositeItem } from '@spartan-ng/brain/composite-next';
-import { BrnIds, brnOptional } from '@spartan-ng/brain/core';
-import { brnTabsDropNativeDisabled, brnTabsNativeButton, brnTabsNativeClickKeys } from './brn-tabs-dom';
+import { brnDefaultButtonType, BrnIds, brnOptional } from '@spartan-ng/brain/core';
+import { brnTabsDropNativeDisabled, brnTabsNativeClickKeys } from './brn-tabs-dom';
 import { brnTabsListParent, brnTabsParent, type BrnTabsTabRef } from './brn-tabs-token';
 import { brnTabsPanelIdOfTab, brnTabsTabSelected } from './model/brn-tabs-derived';
 import type { BrnTabsPressVia } from './model/brn-tabs-events';
@@ -27,7 +27,6 @@ const SPACE = ' ';
 	host: {
 		role: 'tab',
 		'[id]': 'tabId()',
-		'[attr.type]': '_native ? "button" : null',
 		'[attr.aria-selected]': 'selected()',
 		'[attr.aria-controls]': '_panelId()',
 		'[attr.aria-disabled]': 'disabled() ? "true" : null',
@@ -48,7 +47,6 @@ export class BrnTabsTrigger<T = unknown> implements BrnTabsTabRef, OnChanges, On
 	private readonly _item = inject(BrnCompositeItem);
 	private readonly _generatedId = inject(BrnIds).next('brn-tabs-trigger-');
 	public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	protected readonly _native = brnTabsNativeButton(this.element);
 
 	public readonly value = input.required<T>();
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
@@ -61,6 +59,7 @@ export class BrnTabsTrigger<T = unknown> implements BrnTabsTabRef, OnChanges, On
 	protected readonly _direction = computed(() => this._root.machine().direction);
 
 	constructor() {
+		brnDefaultButtonType();
 		brnTabsDropNativeDisabled(this.element);
 		inject(DestroyRef).onDestroy(() => {
 			this._root.send({ type: 'tab-removed', tab: this });

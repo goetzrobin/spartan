@@ -1,11 +1,17 @@
 import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
 import type {
 	BrnFormControlCommand,
+	BrnFormControlEvent,
 	BrnFormControlReady,
 	BrnFormControlResult,
 	BrnFormControlStep,
 } from './brn-form-control-model';
 import { brnOwnerTouchListener } from './brn-form-control-owner';
+
+export type BrnFormControlPopupEvent = Extract<
+	BrnFormControlEvent<never, never, never, never>,
+	{ readonly type: 'popup-opened' | 'popup-closed' }
+>;
 
 type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
 type Step<Value, Cause, Change, Touch> = BrnFormControlStep<Value, Cause, Change, Touch>;
