@@ -184,6 +184,7 @@ describe('reopening a kept-mounted popover', () => {
 			'remember-focus',
 			'show-view',
 			'start-positioning',
+			'withdraw-owed-focus',
 			'enter-tree',
 			'make-outside-inert',
 			'focus',

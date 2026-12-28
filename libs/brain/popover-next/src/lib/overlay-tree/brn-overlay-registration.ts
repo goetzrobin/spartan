@@ -1,7 +1,7 @@
-import type { BrnOverlayPressPolicy } from '../model/brn-overlay-press-policy';
+import type { BrnOverlayPressMoment, BrnOverlayPressPolicy } from '../model/brn-overlay-press-policy';
 import type { BrnEscapeDecision } from '../model/brn-popover-decision';
 import type { BrnNestedClosedBy, BrnNestedId } from '../model/brn-popover-leaving-model';
-import type { BrnOutsideTarget } from '../model/brn-popover-model';
+import type { BrnOutsideTarget } from '../model/brn-popover-outside-press';
 
 export interface BrnOutsidePress {
 	target: EventTarget | null;
@@ -31,7 +31,7 @@ export interface BrnOverlayRegistration {
 	takesOutsidePress: () => boolean;
 	pressPolicy: () => BrnOverlayPressPolicy | null;
 	watchesCloseRequests: () => boolean;
-	onOutsidePress: (press: BrnOutsidePress, cause: Event) => void;
+	onOutsidePress: (press: BrnOutsidePress, cause: Event, moment: BrnOverlayPressMoment) => void;
 	onEscape: (cause: KeyboardEvent) => BrnEscapeOutcome;
 	onFocusOut: (cause: FocusEvent) => void;
 }

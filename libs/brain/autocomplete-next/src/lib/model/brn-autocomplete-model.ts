@@ -15,6 +15,7 @@ import type {
 	BrnListHighlightCommand,
 	BrnOpenHighlight,
 	BrnPointerType,
+	BrnPressInput,
 } from '@spartan-ng/brain/core';
 import type { BrnFilterKeyPress } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterModality, BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
@@ -193,7 +194,9 @@ export type BrnAutocompleteEvent<Key, Value, Cause> =
 	| { readonly type: 'hidden-input-focused' }
 	| { readonly type: 'submit-rendered' }
 	| { readonly type: 'input-pressed' }
-	| { readonly type: 'trigger-pressed' }
+	| { readonly type: 'input-area-pressed' }
+	| { readonly type: 'trigger-pressed'; readonly input: BrnPressInput }
+	| { readonly type: 'popup-focused'; readonly openInput: BrnPressInput | null }
 	| {
 			readonly type: 'item-hovered';
 			readonly key: Key;

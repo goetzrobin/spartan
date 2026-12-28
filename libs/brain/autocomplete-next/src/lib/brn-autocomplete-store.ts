@@ -131,7 +131,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		const state = this._program.state();
 		return state.kind !== 'destroyed' && state.inputPlacement === 'in-popup';
 	});
-	private readonly _openInput = computed<BrnPressInput | null>(() => {
+	public readonly openInput = computed<BrnPressInput | null>(() => {
 		const state = this.popover.api.state();
 		if (state.kind !== 'open' || state.owner.kind !== 'trigger') return null;
 		return state.owner.gesture.kind === 'press' ? state.owner.gesture.input : null;
@@ -141,7 +141,8 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		this.popover.behavior.use({
 			outsidePress: brnDragOutsidePress,
 			announces: () => true,
-			initialFocus: () => false,
+			initialFocus: () =>
+				untracked(this.inputInsidePopup) ? (input) => (input === 'touch' ? true : (this.input() ?? true)) : false,
 			finalFocus: () => (this.inputInsidePopup() ? BRN_FINAL_FOCUS_TRIGGER : { kind: 'none' }),
 			announced: (announcement) => {
 				this._announced(announcement);
@@ -282,7 +283,7 @@ export class BrnAutocompleteStore implements BrnFormControlGovernor<string> {
 		switch (announcement.type) {
 			case 'announce-opened': {
 				const modality =
-					announcement.by === 'hover' ? 'pointer' : brnAutocompleteOpenModality(untracked(this._openInput));
+					announcement.by === 'hover' ? 'pointer' : brnAutocompleteOpenModality(untracked(this.openInput));
 				this.send({ type: 'popup-opened', modality });
 				return;
 			}
