@@ -6,6 +6,7 @@ import {
 	brnListHighlightIndex,
 	brnListHighlightOf,
 	brnListNextIndex,
+	brnListPageIndex,
 	brnListSameHighlight,
 } from './list-highlight';
 
@@ -69,6 +70,38 @@ describe(brnListNextIndex.name, () => {
 	it('goes to the first and the last reachable item', () => {
 		expect(brnListNextIndex(stops, 1, 'first', stay)).toBe(0);
 		expect(brnListNextIndex(stops, 0, 'last', stay)).toBe(2);
+	});
+});
+
+describe(brnListPageIndex.name, () => {
+	const at = (...disabled: readonly number[]) =>
+		Array.from({ length: 8 }, (_, index) => ({ key: index, disabled: disabled.includes(index) }));
+
+	it.each([
+		{ from: 1, by: 3, to: 4 },
+		{ from: 6, by: 3, to: 7 },
+		{ from: 6, by: -3, to: 3 },
+		{ from: 1, by: -3, to: 0 },
+		{ from: -1, by: 3, to: 2 },
+		{ from: -1, by: -3, to: 0 },
+	])('goes from $from by $by to $to, and never past an end', ({ from, by, to }) => {
+		expect(brnListPageIndex(at(), from, by, false)).toBe(to);
+	});
+
+	it.each([
+		{ from: 1, by: 3, disabled: [4], to: 3 },
+		{ from: 6, by: -3, disabled: [3], to: 4 },
+		{ from: 0, by: 3, disabled: [0, 1, 2, 3], to: 4 },
+		{ from: 7, by: -3, disabled: [4, 5, 6, 7], to: 3 },
+		{ from: 1, by: 3, disabled: [0, 1, 2, 3, 4, 5, 6, 7], to: -1 },
+	])('goes from $from by $by to the enabled item $to with $disabled disabled', ({ from, by, disabled, to }) => {
+		expect(brnListPageIndex(at(...disabled), from, by, true)).toBe(to);
+		expect(brnListPageIndex(at(...disabled), from, by, false)).toBe(from + by);
+	});
+
+	it('finds nothing in an empty list', () => {
+		expect(brnListPageIndex([], -1, 3, false)).toBe(-1);
+		expect(brnListPageIndex([], -1, -3, true)).toBe(-1);
 	});
 });
 

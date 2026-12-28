@@ -43,6 +43,7 @@ describe('BrnOverlayTree, overlays opened inside another one', () => {
 		const trigger = element('button', within);
 		const membership = tree.register({
 			elements: () => (trigger.isConnected ? [popup, trigger] : [popup]),
+			pressOnly: () => [],
 			popup: () => (inline ? null : popup),
 			nesting: () => ({
 				id: name,

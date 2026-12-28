@@ -274,6 +274,8 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'multiple', name: 'Multiple', args: [] },
+				{ id: 'input-group', name: 'Input Group', args: [] },
+				{ id: 'invalid', name: 'Invalid', args: [] },
 			],
 		},
 		{

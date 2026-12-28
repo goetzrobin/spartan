@@ -19,7 +19,18 @@ describe('the calendar model claims the day focus only where it was observed', (
 		expect(calendarRowOf(pressed.state)).toBe(
 			'moving-asking 2026-05-15 in 2026-05-01 asked 2026-06-02 from 2026-06-02',
 		);
-		expect(calendarTold(pressed.commands)).toEqual(['focus 2026-05-15', 'month 2026-06-01']);
+		expect(calendarTold(pressed.commands)).toEqual(['focus 2026-05-15', 'carries month 2026-06-01']);
+		const settled = nextBrnCalendarState<Date, string>(
+			pressed.state,
+			{
+				type: 'change-settled',
+				outcome: 'emitted',
+				moved: { focused: null, month: day('2026-06-01') },
+				previous: held.dates,
+			},
+			held,
+		);
+		expect(calendarTold(settled.commands)).toEqual(['month 2026-06-01']);
 		const arrived = nextBrnCalendarState<Date, string>(
 			pressed.state,
 			{ type: 'day-focused', date: day('2026-05-15') },

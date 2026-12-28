@@ -11,6 +11,7 @@ import type {
 	BrnTriggerId,
 	BrnTriggerTarget,
 } from './brn-popover-model';
+import type { BrnOutsidePressed } from './brn-popover-outside-press';
 import { ownerSource } from './brn-popover-owner';
 import {
 	anchorTrigger,
@@ -195,13 +196,13 @@ export function brnAnchorPressed(state: OpenState, pressed: BrnPressedControl): 
 	return { state, commands, request: null };
 }
 
-export function brnOutsidePressFocus(pressed: BrnPressedControl): BrnCloseFocus {
+export function brnOutsidePressFocus({ pressed, moment }: BrnOutsidePressed): BrnCloseFocus {
 	switch (pressed.kind) {
 		case 'control': {
 			return { target: 'pressed-control', control: pressed.element };
 		}
 		case 'none': {
-			return 'final';
+			return moment === 'focus-to-come' ? 'final-after-press' : 'final';
 		}
 	}
 }

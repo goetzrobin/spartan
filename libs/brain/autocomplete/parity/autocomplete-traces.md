@@ -61,8 +61,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    brain next `brn-autocomplete-unmount.spec.ts`: "closes through the `close` action so `onOpenChange` can opt out". The popover actions are the root's `api`; `openChangeDetails` offers `preventUnmountOnClose()`. Fails when `close()` or `unmount()` does nothing, and when the opt-out is ignored.
 7. `ac-11` **ignores `unmount` while the popup is open** (browser; covered)
    brain next `brn-autocomplete-unmount.spec.ts`: "ignores `unmount` while the popup is open". The popover actions are the root's `api`; `openChangeDetails` offers `preventUnmountOnClose()`. Fails when `unmount()` closes an open popup.
-8. `ac-12` **unmounts when `close` and `unmount` are called in one batch** (browser; missing feature)
-   The popover engine lacks this. With a controlled `open`, `close()` waits for the consumer to set `open` to false, and `unmount()` before that is ignored while the popup counts as open, so an opted-out close stays mounted. Needs an engine change in `libs/brain/popover-next`.
+8. `ac-12` **unmounts when `close` and `unmount` are called in one batch** (browser; covered)
+   brain next `brn-autocomplete-unmount.spec.ts`: "unmounts when `close` and `unmount` are called in one batch". The popover actions are the root's `api`; `openChangeDetails` offers `preventUnmountOnClose()`. With a controlled `open`, `close()` waits for the consumer, and the engine records the `unmount()` on that waiting close. Fails when the engine ignores `unmount()` while the close waits.
 9. `ac-13` **still unmounts on a later close after `unmount` was called while open** (browser; covered)
    brain next `brn-autocomplete-unmount.spec.ts`: "still unmounts on a later close after `unmount` was called while open". The popover actions are the root's `api`; `openChangeDetails` offers `preventUnmountOnClose()`. Fails when `unmount()` closes an open popup, and when a later close holds the popup.
 10. `ac-14` **still unmounts on a later close after `unmount` and a reopen in one batch** (browser; covered)

@@ -66,6 +66,8 @@ export const CONTEXT: Context = {
 	highlightItemOnHover: true,
 	keepHighlight: false,
 	loopFocus: true,
+	skipDisabledItems: false,
+	jumpKeys: false,
 	openOnInputClick: false,
 	submitOnItemClick: false,
 	normalizeQuery: (text) => text.trim(),

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, type ValidationErrors } from '@angular/forms';
 import { BrnCalendarImports } from '../index';
-import { at, days, press, settle } from './brn-calendar-host.test';
+import { at, days, press, settle, ymd } from './brn-calendar-host.test';
 
 @Component({
 	imports: [BrnCalendarImports, ReactiveFormsModule],
@@ -13,7 +13,8 @@ import { at, days, press, settle } from './brn-calendar-host.test';
 			[formControl]="control"
 			[defaultFocusedDate]="start"
 			[month]="month()"
-			(monthChange)="months.push($event)"
+			(focusedDateChange)="told.push('day ' + _ymd($event))"
+			(monthChange)="told.push('month ' + _ymd($event))"
 		>
 			<table brnCalendarGrid #grid="brnCalendarGrid" aria-label="days">
 				<tbody>
@@ -34,7 +35,8 @@ import { at, days, press, settle } from './brn-calendar-host.test';
 class FailingFormHost {
 	public readonly start = at(2025, 6, 15);
 	public readonly month = signal<Date | undefined>(undefined);
-	public readonly months: Date[] = [];
+	public readonly told: string[] = [];
+	protected readonly _ymd = ymd;
 	public readonly control = new FormControl<Date | null>(null, (control): ValidationErrors | null => {
 		if (control.value !== null) throw new Error('the validator failed');
 		return null;
@@ -84,7 +86,7 @@ describe('a calendar whose form control throws while it takes the picked day', (
 		expect(day(picked)?.tabIndex).toBe(0);
 	});
 
-	it('limit: shows the month of the picked day without telling the parent', async () => {
+	it('tells the parent the day and the month it moved to', async () => {
 		const fixture = TestBed.createComponent(FailingFormHost);
 		await settle(fixture);
 		const button = day(at(2025, 7, 1));
@@ -94,10 +96,10 @@ describe('a calendar whose form control throws while it takes the picked day', (
 		await settle(fixture);
 		expect(errors).toHaveLength(1);
 		expect(day(at(2025, 7, 31))).toBeDefined();
-		expect(fixture.componentInstance.months).toEqual([]);
+		expect(fixture.componentInstance.told).toEqual(['day 2025-7-1', 'month 2025-7-1']);
 	});
 
-	it('does not ask the parent of a controlled month for the month of the picked day', async () => {
+	it('asks the parent of a controlled month for the month of the picked day', async () => {
 		const fixture = TestBed.createComponent(FailingFormHost);
 		fixture.componentInstance.month.set(at(2025, 6, 1));
 		await settle(fixture);
@@ -108,7 +110,7 @@ describe('a calendar whose form control throws while it takes the picked day', (
 		await settle(fixture);
 		expect(errors).toHaveLength(1);
 		expect(fixture.componentInstance.control.value).toEqual(at(2025, 7, 1));
-		expect(fixture.componentInstance.months).toEqual([]);
+		expect(fixture.componentInstance.told).toEqual(['month 2025-7-1']);
 		expect(document.activeElement?.getAttribute('aria-label')).toBe(at(2025, 6, 15).toDateString());
 	});
 });

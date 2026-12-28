@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { brnCalendarSameDay } from './brn-calendar-dates';
 import { brnCalendarRangeOf } from './brn-calendar-range';
 import {
 	brnCalendarDaySelection,
@@ -10,11 +11,13 @@ import {
 	brnCalendarSelectionValue,
 	brnCalendarValueFilled,
 	brnCalendarValueFrom,
-	brnCalendarValuesEqual,
+	brnCalendarValuesMatch,
 } from './brn-calendar-selection';
 import { calendarContext, BRN_CALENDAR_UTC_DATES as dates, day, iso } from './brn-calendar-table-fixture.test';
 
 const limits = calendarContext();
+
+const sameDay = (a: Date, b: Date): boolean => brnCalendarSameDay(dates, a, b);
 
 const rules = (overrides: Partial<BrnCalendarSelectionRules> = {}): BrnCalendarSelectionRules => ({
 	mode: 'single',
@@ -183,17 +186,17 @@ describe('calendar selection', () => {
 	describe('values', () => {
 		it('compares by day, whatever the time of day, and never across shapes', () => {
 			const noon = new Date('2026-05-15T12:00:00Z');
-			expect(brnCalendarValuesEqual(dates, day('2026-05-15'), noon)).toBe(true);
-			expect(brnCalendarValuesEqual(dates, day('2026-05-15'), day('2026-05-16'))).toBe(false);
-			expect(brnCalendarValuesEqual(dates, null, null)).toBe(true);
-			expect(brnCalendarValuesEqual(dates, null, noon)).toBe(false);
-			expect(brnCalendarValuesEqual(dates, [noon], [day('2026-05-15')])).toBe(true);
-			expect(brnCalendarValuesEqual(dates, [noon], [noon, noon])).toBe(false);
-			expect(brnCalendarValuesEqual(dates, [noon], noon)).toBe(false);
-			expect(brnCalendarValuesEqual(dates, { start: noon, end: null }, { start: day('2026-05-15'), end: null })).toBe(
+			expect(brnCalendarValuesMatch(sameDay, day('2026-05-15'), noon)).toBe(true);
+			expect(brnCalendarValuesMatch(sameDay, day('2026-05-15'), day('2026-05-16'))).toBe(false);
+			expect(brnCalendarValuesMatch(sameDay, null, null)).toBe(true);
+			expect(brnCalendarValuesMatch(sameDay, null, noon)).toBe(false);
+			expect(brnCalendarValuesMatch(sameDay, [noon], [day('2026-05-15')])).toBe(true);
+			expect(brnCalendarValuesMatch(sameDay, [noon], [noon, noon])).toBe(false);
+			expect(brnCalendarValuesMatch(sameDay, [noon], noon)).toBe(false);
+			expect(brnCalendarValuesMatch(sameDay, { start: noon, end: null }, { start: day('2026-05-15'), end: null })).toBe(
 				true,
 			);
-			expect(brnCalendarValuesEqual(dates, { start: noon, end: null }, { start: noon, end: noon })).toBe(false);
+			expect(brnCalendarValuesMatch(sameDay, { start: noon, end: null }, { start: noon, end: noon })).toBe(false);
 		});
 
 		it('reads missing ends of a range as null, and keeps every other value as it is', () => {
@@ -208,10 +211,10 @@ describe('calendar selection', () => {
 		});
 
 		it('takes null and a range without dates for the same value', () => {
-			expect(brnCalendarValuesEqual(dates, null, { start: null, end: null })).toBe(true);
-			expect(brnCalendarValuesEqual(dates, { start: null, end: null }, null)).toBe(true);
-			expect(brnCalendarValuesEqual(dates, { start: day('2026-05-15'), end: null }, null)).toBe(false);
-			expect(brnCalendarValuesEqual(dates, { start: null, end: null }, [])).toBe(false);
+			expect(brnCalendarValuesMatch(sameDay, null, { start: null, end: null })).toBe(true);
+			expect(brnCalendarValuesMatch(sameDay, { start: null, end: null }, null)).toBe(true);
+			expect(brnCalendarValuesMatch(sameDay, { start: day('2026-05-15'), end: null }, null)).toBe(false);
+			expect(brnCalendarValuesMatch(sameDay, { start: null, end: null }, [])).toBe(false);
 		});
 
 		it('is filled by a date, a non-empty list or a range with an end set', () => {
