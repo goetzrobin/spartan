@@ -38,7 +38,7 @@ class ReturnsLostFocus {
 		<label data-testid="label" for="labelled" style="position: fixed; top: 500px; left: 20px">Label</label>
 		<input id="labelled" data-testid="labelled" style="position: fixed; top: 530px; left: 20px" />
 		<div brnPopover #second="brnPopover">
-			<div brnPopoverPopup *brnPopoverPortal><input data-testid="second-field" /></div>
+			<div brnPopoverPopup *brnPopoverPortal [initialFocus]="secondFocus()"><input data-testid="second-field" /></div>
 		</div>
 		<p data-testid="opener" style="position: fixed; top: 560px; left: 20px" (click)="second.api.open()">Opener</p>
 		<div brnPopover>
@@ -92,6 +92,7 @@ class PressHost {
 	public readonly offered = signal(true);
 	public readonly staying = signal(false);
 	public readonly finalFocus = signal<BrnFinalFocus>(true);
+	public readonly secondFocus = signal<false | undefined>(undefined);
 }
 
 type TouchType = 'touchStart' | 'touchMove' | 'touchEnd';
@@ -276,6 +277,50 @@ describe.each(brnChangeDetectionModes)('focus after a press that closes the popo
 		await pause(100);
 		expect(trigger).not.toHaveBeenCalled();
 		expect(focused()).toBe('field');
+	});
+
+	function holdFramesOf(action: () => void): () => void {
+		const held: FrameRequestCallback[] = [];
+		const first = 1_000_000;
+		vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => first + held.push(callback) - 1);
+		vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+			if (id >= first) held.splice(id - first, 1, () => undefined);
+		});
+		action();
+		vi.restoreAllMocks();
+		return () => {
+			for (const callback of held) callback(performance.now());
+		};
+	}
+
+	it.each([
+		{ name: 'an element', value: () => get('chosen') },
+		{ name: 'a function', value: () => () => get('chosen') },
+	])(
+		'leaves the focus in another popup that opened before the frame, with a custom `finalFocus`: $name',
+		async ({ value }) => {
+			await open();
+			fixture.componentInstance.finalFocus.set(value());
+			await settle(fixture);
+			const runFrames = holdFramesOf(press);
+			get('opener').click();
+			await until(fixture, () => focused() === 'second-field');
+			runFrames();
+			await pause(100);
+			expect(focused()).toBe('second-field');
+		},
+	);
+
+	it('goes to the custom `finalFocus` when the popup that opened before the frame takes no focus', async () => {
+		await open((host) => host.secondFocus.set(false));
+		fixture.componentInstance.finalFocus.set(get('chosen'));
+		await settle(fixture);
+		const runFrames = holdFramesOf(press);
+		get('opener').click();
+		await until(fixture, () => find('second-field') !== null);
+		await pause(100);
+		runFrames();
+		expect(focused()).toBe('chosen');
 	});
 
 	it('returns to the trigger that the close put in place of the one that opened it', async () => {
