@@ -7449,6 +7449,31 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "outputs": [],
         "selector": "button[brnComboboxTrigger]",
       },
+      "BrnComboboxValue": {
+        "exportAs": "brnComboboxValue",
+        "inputs": [
+          {
+            "name": "placeholder",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "brn-combobox-value,[brnComboboxValue]",
+      },
+      "BrnComboboxValueBase": {
+        "inputs": [
+          {
+            "name": "placeholder",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "[brnComboboxValueBase]",
+      },
     },
     "helm": {
       "HlmCombobox": {
@@ -7890,6 +7915,19 @@ exports[`generate-ui-docs executor > produces stable output 1`] = `
         "models": [],
         "outputs": [],
         "selector": "button[hlmComboboxTrigger]",
+      },
+      "HlmComboboxValue": {
+        "exportAs": "hlmComboboxValue",
+        "inputs": [
+          {
+            "name": "placeholder",
+            "required": false,
+            "type": "string | undefined",
+          },
+        ],
+        "models": [],
+        "outputs": [],
+        "selector": "hlm-combobox-value,[hlmComboboxValue]",
       },
     },
   },
