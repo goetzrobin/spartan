@@ -158,6 +158,8 @@ jobs:
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       SHARDS: 8
+    outputs:
+      needed: ${{ steps.changes.outputs.needed }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -270,16 +272,16 @@ jobs:
             fi
           done
       - uses: actions/checkout@v6
-        if: needs.unit-brain.result == 'success'
+        if: needs.unit-brain.result == 'success' && needs.unit-brain.outputs.needed == 'true'
       - name: Download the brain test reports
-        if: needs.unit-brain.result == 'success'
+        if: needs.unit-brain.result == 'success' && needs.unit-brain.outputs.needed == 'true'
         uses: actions/download-artifact@v5
         with:
           pattern: unit-brain-*
           path: reports
           merge-multiple: true
       - name: Every brain spec file ran one time
-        if: needs.unit-brain.result == 'success'
+        if: needs.unit-brain.result == 'success' && needs.unit-brain.outputs.needed == 'true'
         run: |
           node --test 'tools/scripts/__tests__/*.test.mjs'
           node tools/scripts/check-shards.mjs reports libs/brain
