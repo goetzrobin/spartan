@@ -10,6 +10,7 @@ import { HlmComboboxList } from './lib/hlm-combobox-list';
 import { HlmComboboxClear, HlmComboboxEmpty } from './lib/hlm-combobox-parts';
 import { HlmComboboxPortal } from './lib/hlm-combobox-portal';
 import { HlmComboboxTrigger } from './lib/hlm-combobox-trigger';
+import { HlmComboboxValue } from './lib/hlm-combobox-value';
 
 export * from './lib/hlm-combobox';
 export * from './lib/hlm-combobox-chips';
@@ -22,6 +23,7 @@ export * from './lib/hlm-combobox-list';
 export * from './lib/hlm-combobox-parts';
 export * from './lib/hlm-combobox-portal';
 export * from './lib/hlm-combobox-trigger';
+export * from './lib/hlm-combobox-value';
 export * from './lib/hlm-combobox.token';
 
 export const HlmComboboxImports = [
@@ -29,6 +31,7 @@ export const HlmComboboxImports = [
 	HlmComboboxInput,
 	HlmComboboxInputGroup,
 	HlmComboboxTrigger,
+	HlmComboboxValue,
 	HlmComboboxPortal,
 	HlmComboboxContent,
 	HlmComboboxList,
