@@ -38,7 +38,7 @@ This branch touches no file in `combobox-next`. That library belongs to the comb
   - `48aec373` hidden input, model: the events `hidden-input-autofilled` and `hidden-input-focused`, the command `forward-focus` (target type `BrnComboboxFocusTarget`, reused from combobox), table columns, and a `closed/in-popup` row. The autocomplete suite passed 2488 tests.
   - `7559e3b2` (`chore: wip`) hidden input, directives: `brn-autocomplete-inputs` is created by the root in `ngOnInit`, and the visible input keeps `name` only while it owns the value. The autocomplete suite passed 2488 tests. Its tests, traces and mutations are NOT done yet (see "Unfinished").
 
-Parity (autocomplete): Base UI 111/112, 1.x 21/21, own traces 17/17. Open: `ac-12`, which needs an engine change (see "Unfinished").
+Parity (autocomplete): Base UI 112/112, 1.x 21/21, own traces 17/17. Nothing open.
 
 ## Done
 
@@ -61,7 +61,7 @@ Parity (autocomplete): Base UI 111/112, 1.x 21/21, own traces 17/17. Open: `ac-1
 
 ## Unfinished, with the next concrete step
 
-1. **`ac-12`** (`close()` and `unmount()` in one batch, controlled `open`, opted-out close). The engine ignores `program-unmount` in `open`, also while a close request waits for the consumer. A design note went to the lead for popover-next: record the release on the pending close request, so the close finishes at once when `open` = false arrives. `cbx-285` and `sel-179` are the same test. The port is the `ac-12` scenario of `AutocompleteRoot.test.tsx:226-249` on the host of `brn-autocomplete-unmount.spec.ts`.
+1. **Done: `ac-12`** (`close()` and `unmount()` in one batch, controlled `open`, opted-out close). The engine records the release on the waiting close since `f506d8cdc` (`brnRequestReleased` in `brn-popover-close-answer.ts`). The port is in `brn-autocomplete-unmount.spec.ts` and fails when `program-unmount` leaves the open state unchanged. Autocomplete is at 150 of 150. `cbx-285` and `sel-179` are the same test and are still noted as missing in their inventories.
 2. **Done: `suspended`.** The root passes `inline` to the popover as `suspended`. The root's own close, the trigger's gate and the model's close request are gone, and `overlay-true-events` is at 0 for autocomplete-next. Entering inline closes with the reason `disabled`, before it was `none`. The engine hears `inline` before the model does, so an open that the engine takes on leaving arrives while the model is still inline: the inline state keeps it in `popup`, and leaving goes to `open`.
 3. **The press cause:** see "Queue".
 
@@ -281,8 +281,30 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
 - The registry is the one of combobox (`BrnComboboxAnchorRegistry`, exported for this). A group belongs to the nearest
   root, so a nested autocomplete keeps its own.
 - A press on the padding or an icon of the group is a press inside, so the popup stays open, as in Base UI
-  (`AriaCombobox.tsx:1419`), combobox and 1.x. Open: Base UI also focuses the input on such a press, and opens with
-  `openOnInputClick` (`handleInputPress.ts`). Here the input loses the focus. That needs an event of its own in the model.
+  (`AriaCombobox.tsx:1419`), combobox and 1.x. The press also
+  focuses the input, or keeps the focus there, and opens the popup with `openOnInputClick` (`handleInputPress.ts`): the event
+  `input-area-pressed`. A button, a link or a field of the app in the group is left alone (`brnComboboxInputAreaTarget`).
+- With the input inside the popup, the popup focuses it when it opens (`initialFocus`, as combobox has it; on touch the popup
+  itself, so that no keyboard comes up). Before, only a press on the trigger did. A press on a disabled group changes nothing.
+- After a tap on the trigger the popup itself has the focus (`trigger-pressed` carries the press input). Otherwise the popup and
+  our own list hand their focus on to the input (`popup-focused`), as Base UI's `ComboboxPopup` does. Both have `tabindex="-1"`;
+  without it a list that scrolls is a tab stop and Tab never leaves the popup.
+- With the input inside the popup, the popup is a focus region of the form control: going from the trigger into the popup does
+  not mark the field as touched, as in Base UI. With the input beside the popup it is none, so the input counts as touched when
+  the focus goes from it into the popup, as in Base UI (`ComboboxInput.tsx` `onBlur`).
+- Recorded difference: Base UI's input marks the field at every blur, so there also when the focus goes from an input inside the
+  popup back to the trigger or to a button in the popup. Here, as on main before, that waits until the focus leaves the trigger
+  and the popup. Marking it needs a way to tell the form control about a blur of one part (`form-control-next`).
+- Known limit, as in Base UI: a button or a link inside our own list hands its focus back to the input, so Tab cannot pass it.
+  Put it beside the list, in the popup.
+- Open, for `form-control-next`: a focus region that is removed while it holds the focus gives no command in the `host` scope, so
+  the field can stay focused in browsers that fire no `focusout` then. And a region inside the
+  host is heard twice, so an `onBlur` validator runs twice when the portal container is inside the autocomplete.
+- Open, tests: `validationMode="onBlur"` with the focus in the popup, and a read-only popup that closes.
+- Recorded difference: with the input inside the popup the default of `mousedown` on the trigger is always prevented. Base UI
+  does not prevent it there. The popup or the input takes the focus, and closing returns it to the trigger, as there.
+- Known limit, as in Base UI and combobox: an autocomplete whose group stands in the DOM inside the group of another one. A press
+  on the inner group reaches the outer one too, which takes the focus.
 - The helm default is `align: 'start'` and `sideOffset: 6`, as in 1.x, combobox and shadcn. `provideHlmAutocompleteConfig`
   changes it for an app, and `[align]` and `[sideOffset]` for one autocomplete.
 - A clear button belongs into `<hlm-input-group-addon align="inline-end">`, as in 1.x and in shadcn's `ComboboxInput` (read
@@ -291,3 +313,11 @@ Dialog composition around an inline list has no trace ids: no Base UI v1.10.0 te
   `hlmInputGroupButton` or `hlmBtn` to it: `BrnButton` of 1.x takes away its `tabindex="-1"`, so Tab stops at it, and its
   `disabled` on the first render. `hlm-autocomplete-clear.spec.ts` fails with either.
 - Known limit: `aria-invalid="true"` of the app on a trigger with button classes beside the input adds a second red border.
+
+## The list keys of 1.x
+
+- `skipDisabledItems`: the arrow keys skip disabled options. `jumpKeys`: Home, End, PageUp and PageDown move the highlight in
+  an open list, the page keys by ten options, also in a read-only autocomplete; in a closed one Home and End move the caret.
+  Off by default, as in Base UI. Both are inputs of the root and keys of `provideBrnAutocompleteConfig`; the input wins.
+- Names and rules are the ones of combobox. `brnListPageIndex` in core/pure is shared.
+- The first ArrowDown opens the popup and highlights nothing without `autoHighlight`, as Base UI (`ac-36`).

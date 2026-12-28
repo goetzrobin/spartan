@@ -179,6 +179,16 @@ describe('BrnAutocomplete manual unmount lifecycle', () => {
 		expect(input().getAttribute('aria-expanded')).toBe('true');
 	});
 
+	it('unmounts when `close` and `unmount` are called in one batch [ac-12]', async () => {
+		const host = await create(openedAndHeld);
+		host.autocomplete().api.close();
+		host.autocomplete().api.unmount();
+		await settle(fixture);
+
+		expect(listbox()).toBeNull();
+		expect(closesOf(host)).toBe(1);
+	});
+
 	it('still unmounts on a later close after `unmount` was called while open [ac-13]', async () => {
 		const host = await create(opened);
 		host.autocomplete().api.unmount();

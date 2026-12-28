@@ -7,6 +7,7 @@ import {
 	computed,
 	inject,
 	input,
+	untracked,
 } from '@angular/core';
 import { brnComboboxKeyHandled, brnComboboxListId, brnComboboxPressHighlighted } from '@spartan-ng/brain/combobox-next';
 import {
@@ -27,11 +28,13 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 	providers: [provideBrnPopoverFamily('brnAutocomplete'), { provide: BRN_AUTOCOMPLETE_IN_POPUP, useValue: true }],
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
+		tabindex: '-1',
 		'[id]': '_popover.contentId()',
 		'[attr.data-instant]': '_instant()',
 		'[attr.role]': '_store.inputInsidePopup() ? "dialog" : "presentation"',
 		'[attr.data-empty]': '_store.empty() ? "" : null',
 		'(mousedown)': 'onMouseDown($event)',
+		'(focusin)': 'onFocusIn($event)',
 	},
 })
 export class BrnAutocompletePopup implements OnDestroy {
@@ -49,9 +52,17 @@ export class BrnAutocompletePopup implements OnDestroy {
 		positionerClass: this.positionerClass,
 		initialFocus: null,
 	});
+	private readonly _leaveControl = untracked(this._store.inputInsidePopup)
+		? this._store.control.focusRegions.register(this._element)
+		: () => undefined;
 
 	ngOnDestroy(): void {
+		this._leaveControl();
 		this._unregister();
+	}
+
+	protected onFocusIn(event: FocusEvent): void {
+		if (event.target === this._element) this._store.send({ type: 'popup-focused', openInput: this._store.openInput() });
 	}
 
 	protected onMouseDown(event: MouseEvent): void {
@@ -65,13 +76,16 @@ export class BrnAutocompletePopup implements OnDestroy {
 	exportAs: 'brnAutocompleteList',
 	host: {
 		role: 'listbox',
+		tabindex: '-1',
 		'[id]': '_id()',
 		'[attr.aria-readonly]': '_store.control.readonly() ? "true" : null',
 		'[attr.data-empty]': '_store.empty() ? "" : null',
 		'(keydown)': 'onKeyDown($event)',
+		'(focusin)': 'onFocusIn()',
 	},
 })
 export class BrnAutocompleteList {
+	private readonly _popup = inject(BRN_AUTOCOMPLETE_IN_POPUP, { optional: true });
 	protected readonly _store = inject(BrnAutocompleteStore);
 	private readonly _popover = inject(BrnPopover);
 	protected readonly _id = computed(() => brnComboboxListId(this._popover.contentId()));
@@ -88,6 +102,10 @@ export class BrnAutocompleteList {
 				observer.disconnect();
 			});
 		});
+	}
+
+	protected onFocusIn(): void {
+		if (this._popup !== null) this._store.send({ type: 'popup-focused', openInput: this._store.openInput() });
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {

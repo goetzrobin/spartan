@@ -10,6 +10,7 @@ import type {
 } from './model/brn-calendar-model';
 import { type BrnCalendarPlace } from './model/brn-calendar-place';
 import type { BrnCalendarMode } from './model/brn-calendar-selection';
+import { brnRequireCalendarDate } from './model/brn-calendar-valid';
 import type { BrnCalendarViewCell, BrnCalendarYearPage } from './model/brn-calendar-view-cells';
 import type { BrnCalendarDayMarks } from './model/brn-calendar-views';
 
@@ -62,6 +63,10 @@ export interface BrnCalendarOwner<D> {
 	required(): boolean;
 	selectionKept(cause: Event): void;
 	takesFocus(): boolean;
+}
+
+export function brnCalendarPartMonth<D>(calendar: BrnCalendarRef<D>, month: D | undefined): D {
+	return brnRequireCalendarDate(calendar.context().dates, 'month', month) ?? calendar.place().month;
 }
 
 export const BRN_CALENDAR_OWNER = new InjectionToken<BrnCalendarOwner<unknown>>('BrnCalendarOwner');
