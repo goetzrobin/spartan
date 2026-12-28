@@ -289,6 +289,13 @@
 			"args": []
 		},
 		{
+			"id": "autocomplete-next--with-trigger",
+			"route": "/test/autocomplete-next/with-trigger",
+			"source": "apps/ui-stories/stories/autocomplete-next.stories.ts",
+			"story": "WithTrigger",
+			"args": []
+		},
+		{
 			"id": "avatar--default",
 			"route": "/test/avatar/default",
 			"source": "apps/ui-stories/stories/avatar.stories.ts",

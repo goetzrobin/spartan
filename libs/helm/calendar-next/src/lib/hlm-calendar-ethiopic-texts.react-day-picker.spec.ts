@@ -101,19 +101,19 @@ describe('format', () => {
 	it('should format Ethiopian month names correctly: the day has the punctuation of Intl [rdp-708]', async () => {
 		await show({});
 		expect(caption()).toHaveAccessibleName('መጋቢት 2016');
-		expect(today()).toHaveAccessibleName('ዓርብ፣ መጋቢት 6 2016');
+		expect(today()).toHaveAccessibleName('Today, ዓርብ፣ መጋቢት 6 2016');
 	});
 
 	it('should format time components correctly: a day has no time of day [rdp-709]', async () => {
 		const afternoon = new Date(2024, 2, 15, 14, 30);
 		await show({ month: afternoon, value: afternoon, locale: 'en-US' });
-		expect(today()).toHaveAccessibleName('Friday, Megabit 6, 2016');
+		expect(today()).toHaveAccessibleName('Today, Friday, Megabit 6, 2016, selected');
 		expect(today().textContent?.trim()).toBe('6');
 	});
 
 	it('should format full date with Ethiopian day names: with the punctuation of Intl [rdp-710]', async () => {
 		await show({ weekdayFormat: 'narrow' });
-		expect(today()).toHaveAccessibleName('ዓርብ፣ መጋቢት 6 2016');
+		expect(today()).toHaveAccessibleName('Today, ዓርብ፣ መጋቢት 6 2016');
 		expect(document.querySelector('th[abbr="ዓርብ"]')?.textContent?.trim()).toBe('ዓ');
 	});
 
@@ -133,7 +133,7 @@ describe('format', () => {
 	it('should format in English when enUS locale is passed [rdp-713]', async () => {
 		await show({ locale: 'en-US', weekdayFormat: 'narrow' });
 		expect(caption()).toHaveAccessibleName('Megabit 2016');
-		expect(today()).toHaveAccessibleName('Friday, Megabit 6, 2016');
+		expect(today()).toHaveAccessibleName('Today, Friday, Megabit 6, 2016');
 		expect(document.querySelector('th[abbr="Friday"]')?.textContent?.trim()).toBe('F');
 	});
 
@@ -159,7 +159,7 @@ describe('am-ET locale', () => {
 	it('Ethiopic time formatting uses locale code: a day has no time of day [rdp-779]', async () => {
 		const afternoon = new Date(2017, 0, 1, 14, 30);
 		await show({ month: afternoon, value: afternoon });
-		expect(today()).toHaveAccessibleName('እሑድ፣ ታኅሣሥ 23 2009');
+		expect(today()).toHaveAccessibleName('Today, እሑድ፣ ታኅሣሥ 23 2009, selected');
 	});
 
 	it('exposes DayPicker labels: English until the app sets them [rdp-781]', async () => {

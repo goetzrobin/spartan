@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { BrnPopoverChangeDetails } from '@spartan-ng/brain/popover-next';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, get, settle, wait } from './brn-menu-testing.test';
+import { find, finishAnimations, get, holdClock, pass, releaseClock, settle, wait } from './brn-menu-testing.test';
 
 const AWAITED_MS = 50;
 const AFTER_AWAIT_MS = 100;
@@ -95,7 +95,7 @@ class AwaitingHost {
 				}
 			}
 			.held-exit[data-ending-style] {
-				animation: brn-menu-test-held-exit ${EXIT_MS}ms !important;
+				animation: brn-menu-test-held-exit ${EXIT_MS}ms paused !important;
 			}
 		</style>
 		<div
@@ -232,6 +232,10 @@ describe('BrnMenu popup conformance', () => {
 });
 
 describe('BrnMenu popup conformance, held closes', () => {
+	afterEach(() => {
+		releaseClock();
+	});
+
 	it.each([
 		{ name: 'one close', closes: 1, synchronous: false },
 		{ name: 'a second close during the wait', closes: 2, synchronous: false },
@@ -245,14 +249,13 @@ describe('BrnMenu popup conformance, held closes', () => {
 			await settle(fixture);
 			expect(get('menu')).toBeVisible();
 
+			holdClock();
 			await userEvent.keyboard('{Escape}');
 			if (closes === 2) await userEvent.keyboard('{Escape}');
 			expect(host.closes).toBe(closes);
-			await wait(AWAITED_MS);
-			await settle(fixture);
+			await pass(fixture, AWAITED_MS);
 			expect(get('trigger').hasAttribute('data-popup-open')).toBe(false);
-			await wait(AFTER_AWAIT_MS);
-			await settle(fixture);
+			await pass(fixture, AFTER_AWAIT_MS);
 
 			expect(host.completed).not.toContain(false);
 			expect(find('menu')).not.toBeNull();
@@ -266,11 +269,12 @@ describe('BrnMenu popup conformance, held closes', () => {
 		await settle(fixture);
 		expect(get('menu')).toBeVisible();
 
+		holdClock();
 		await userEvent.keyboard('{Escape}');
 		await settle(fixture);
 		expect(get('menu').hasAttribute('data-ending-style')).toBe(true);
-		await wait(AFTER_EXIT_MS);
-		await settle(fixture);
+		finishAnimations(get('menu'));
+		await pass(fixture, AFTER_EXIT_MS - EXIT_MS);
 
 		expect(host.completed).not.toContain(false);
 		expect(find('menu')).not.toBeNull();
