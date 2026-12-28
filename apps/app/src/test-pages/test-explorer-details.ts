@@ -159,6 +159,16 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'autocomplete-next/with-trigger': {
+		description:
+			'A trigger in the input group opens the list; the clear button takes its place while the input has text.',
+		notes: {
+			try: 'Press the arrow button, pick "Banana", then press the clear button.',
+			expect:
+				'The arrow button opens the list under the whole input group. With text in the input the clear button stands in its place, and after a clear the arrow button is back.',
+		},
+		args: [],
+	},
 	'avatar-next/broken-image': {
 		description: 'An avatar whose picture cannot be loaded.',
 		notes: {

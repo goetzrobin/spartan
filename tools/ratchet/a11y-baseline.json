@@ -40,6 +40,7 @@
 	"autocomplete-next--inline-completion": 0,
 	"autocomplete-next--inline-list": 0,
 	"autocomplete-next--invalid": 0,
+	"autocomplete-next--with-trigger": 0,
 	"avatar--default": 0,
 	"avatar-next--broken-image": 0,
 	"avatar-next--default": 0,

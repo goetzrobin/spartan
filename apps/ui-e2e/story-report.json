@@ -85,6 +85,7 @@
 			"title": "autocomplete-next",
 			"pages": [
 				"autocomplete-next--default",
+				"autocomplete-next--with-trigger",
 				"autocomplete-next--inline-completion",
 				"autocomplete-next--inline-list",
 				"autocomplete-next--invalid",
@@ -1157,5 +1158,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 110, "pages": 537, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 110, "pages": 538, "skippedStories": 0, "skippedFiles": 0 }
 }
