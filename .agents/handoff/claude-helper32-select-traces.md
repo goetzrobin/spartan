@@ -5,6 +5,26 @@ owner; their handoff is on `claude/helper32-trigger-hold`.
 
 Last fully gated sha: none. No fresh review yet. No deliberate breaks beyond the red runs named below.
 
+## State on 28 December
+
+Main `8b9ee832f` is merged in (merge `e0de6e6ec`, no conflict). `pnpm parity select` on that merge: 673 of 885,
+1 partly covered, 211 open. The release bar is 90%, 797. Nothing after the merge is gated or reviewed.
+
+Of the 211 open traces, 136 need the filterable select (`SelectFilter*`, `NgpSelectInput`, the shared
+filterable suites). 797 cannot be reached without it. The other open groups, smallest first:
+
+- Next, started by reading only: `data-focus-visible` on the option the keyboard made active, ngsel-87 to 89 and
+  nglb-69, 71, 72. ng-primitives 9c4c57d, `select/src/select/tests/select-primitive.test.ts` ("Keyboard focus ring")
+  and `listbox/src/listbox/tests/listbox-primitive.test.ts:896`. The select model already holds the reason of the
+  highlight (`brn-select-highlight.ts`, `reason: 'keyboard' | 'pointer'`), so the mark is derived: highlighted
+  and reason `keyboard`. The host bindings are in `brn-select-item.ts:30`. No code written yet.
+- `activated` output, ngsel-90 to 94. `data-multiple`, ngsel-75. `modal` from the config, ngsel-53. ngsel-78, 158.
+- Virtual scrolling, ngsel-106 to 127 (22 traces): a feature, ask the lead before starting.
+- Held for others: sel-372 to 375, 568, 569 (trigger hold, with the owner); sel-109, 110, 157, 161, 521, 581 (engine
+  `item-press`). Keep away from `brn-select-labels.ts` until pull request 304 is merged.
+
+The traces file is `libs/brain/select/parity/select-traces.md`; the check is `pnpm check:primitive select-next`.
+
 ## Done
 
 - `ngsel-28`, keys of a text field in the popup stay in the field (the owner's choice, as ng-primitives, different from
