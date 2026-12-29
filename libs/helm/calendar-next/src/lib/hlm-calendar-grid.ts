@@ -3,6 +3,7 @@ import {
 	BrnCalendarCell,
 	BrnCalendarDay,
 	BrnCalendarGrid,
+	BrnCalendarMotionPartMark,
 	BrnCalendarRoot,
 	BrnCalendarWeekday,
 	BrnCalendarWeekNumber,
@@ -22,12 +23,19 @@ export type HlmCalendarModifiersClassNames = Readonly<Record<string, string>>;
 /** The weekday header and the weeks of one month of hlm-calendar. A hidden day keeps its cell and has no button. */
 @Component({
 	selector: 'table[hlm-calendar-grid]',
-	imports: [BrnCalendarCell, BrnCalendarDay, BrnCalendarWeekday, BrnCalendarWeekNumber, BrnCalendarWeekNumberHeader],
+	imports: [
+		BrnCalendarCell,
+		BrnCalendarDay,
+		BrnCalendarMotionPartMark,
+		BrnCalendarWeekday,
+		BrnCalendarWeekNumber,
+		BrnCalendarWeekNumberHeader,
+	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	hostDirectives: [{ directive: BrnCalendarGrid, inputs: ['month'] }],
 	host: { class: 'w-full border-collapse' },
 	template: `
-		<thead>
+		<thead brnCalendarMotionPart="weekdays">
 			<tr class="flex">
 				@if (showWeekNumber()) {
 					<th
@@ -53,7 +61,7 @@ export type HlmCalendarModifiersClassNames = Readonly<Record<string, string>>;
 				}
 			</tr>
 		</thead>
-		<tbody>
+		<tbody brnCalendarMotionPart="weeks" [class]="_ui.weeks">
 			@for (week of _grid.weeks(); track $index) {
 				<tr class="mt-2 flex w-full">
 					@if (showWeekNumber()) {
