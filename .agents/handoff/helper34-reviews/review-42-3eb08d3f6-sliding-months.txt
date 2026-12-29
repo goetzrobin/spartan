@@ -1,0 +1,161 @@
+explicit-state: changes needed
+
+Scope: 2893e79b6 and 3eb08d3f6, with a short check of db3739bb6 and 4ae0d7df1. I read the code only and ran nothing. "Verified" means traced through this source, the installed Angular 21.2.26 and tw-animate-css 1.4.0, and the current upstream react-day-picker main branch.
+
+The core idea holds: at `ngOnChanges` the DOM is still the old month in every layout. Three things should change before merge: findings 1, 2 and 3. All three only affect calendars with `animate` set, except the test part of 3.
+
+## Findings
+
+### 1. HIGH · 90% · verified · new · blocks the merge
+**With `navLayout="around"`, the previous button cannot be clicked during a slide.**
+`libs/helm/calendar-next/src/lib/hlm-calendar.ts:131-132`, `hlm-calendar.classes.ts:66` and `:84-89`
+
+- **Case:** `<hlm-calendar animate navLayout="around">`, press "previous" twice within 300 ms. The second click lands on the caption row and is lost.
+- **Cause:**
+  - The caption row is `w-full` with padding, so its box lies over both buttons.
+  - While it animates (opacity, transform) it becomes a stacking context. It then paints above the previous button, which comes earlier in the DOM and has no z-index.
+  - The z-index goes only to `<nav>`, and this layout has no `<nav>`. The next button is safe because it comes after the caption.
+- **Upstream does not have this:** its caption uses margins of the button width in this layout, so it never covers the buttons.
+- **It contradicts the story text:** "The buttons stay in place and work during the slide".
+- **Why no test sees it:** the e2e test uses only the default layout and only "next".
+
+**Fix:** set `[style.z-index]="_sliding() ? 1 : null"` on the two buttons in the "around" layout, or use margins instead of padding there. Add an e2e case that presses "previous" twice in "around".
+
+**Related, LOW, same place:** in the default layout with `captionLayout="dropdown"`, the `<nav>` spans the full width. Its z-index of 1 puts it over the month and year selects during the slide, so they cannot be opened for 300 ms. Fix: `pointer-events-none` on the nav and `pointer-events-auto` on its buttons.
+
+### 2. HIGH · 85% · verified by reading · new · blocks the merge
+**On the server a slide starts and never ends, so the copy is written into the HTML.**
+`libs/brain/calendar-next/src/lib/brn-calendar-month.ts:56-68`, `brn-calendar-motion-runner.ts:161` (explicit-state item 1: a state that waits for something that never comes)
+
+- **Case:** server rendering with `animate` and a month that changes after the first render.
+  - `[(ngModel)]="date"` with a date outside the current month: `ngModel` writes its value in a microtask after the first render, and an untouched calendar follows its value (`brn-calendar-place.ts`, `pristine`).
+  - A `[month]` that comes from loaded data.
+- **Cause:** `ngOnChanges` runs on the server, and Angular's server DOM supports the clone and the insert. `afterNextRender` does nothing on the server and there are no animation events. The state stays `sliding`.
+- **Effect:** the HTML holds the old month as an extra first child, plus the slide styles and marks. Hydration then finds an unexpected node at the start of the month, which should give a hydration mismatch.
+
+**Fix:** make it part of the model's context, for example `animate: this._browser && untracked(this.animate)` with `isPlatformBrowser`. Add a case to `brn-calendar.server.spec.ts` that changes the month after the first render.
+
+**Related, LOW:** in the browser the same `ngModel` case makes the calendar slide by itself on page load. Upstream does not, because its month does not follow `selected`. Decide whether that is wanted.
+
+### 3. HIGH · 95% · verified · new · blocks the merge
+**rdp-229 to rdp-231 are marked covered, but the test does not check what they assert. For the weekdays it cannot fail.**
+`libs/helm/calendar-next/src/lib/hlm-calendar-motion.react-day-picker.spec.ts:140-146`, `libs/brain/date-picker/parity/date-picker-traces.md` (entries 229-231), `brn-calendar-month.ts:91-92`
+
+- **Upstream asserts** that no animated caption, weekday or week container exists without `animate`.
+- **Ours renders them always:** `data-brn-calendar-motion-part` is on every calendar. `counts()`, the measure used for rdp-233 to 235, would give 1 for each of the three.
+- **What the test checks instead:** that `data-motion` is not set. The directive never sets it on `weekdays`, so the rdp-230 part passes whatever the code does.
+- rdp-228 is honest. Moving all four out of "not applicable" is right, now that the option exists.
+
+**Fix:** render the part mark only while the month has `animate`, and assert `counts()` equals `[0, 0, 0, 0]`. That also leaves the DOM of other calendars unchanged. Otherwise record the difference in the three entries.
+
+### 4. MEDIUM · 85% · verified · new · does not block
+**No test shows that the shipped CSS slides anything.**
+`apps/ui-e2e/src/calendar-next/calendar-next.spec.ts:229`, `hlm-calendar-motion.react-day-picker.spec.ts:6-8, 37-40, 148`
+
+- The unit spec brings its own keyframes, sends a made-up `animationend`, and imitates reduced motion with its own rule.
+- The e2e test, "slides the old months out…", checks only the end state. If every motion class were misspelled, the copy would go at once and all tests would still pass.
+- Also missing: the "around" and "after" layouts, a view switch or a changed `numberOfMonths` during a slide, and the server.
+
+**Fix:** in the e2e test, check during a slide that the caption and weeks have running animations, and that there are none with `reducedMotion: 'reduce'`. The 60 ms `setTimeout` in `settled` (line 21) also breaks the rule against real timers; use `vi.waitFor`.
+
+### 5. MEDIUM · 80% · verified · new · does not block
+**Where `getAnimations` does not exist, the slide throws and stays stuck.**
+`brn-calendar-motion-runner.ts:162` (explicit-state item 1)
+
+- **Case:** an app tests a page with `animate` in jsdom, which has no `Element.getAnimations`. The callback throws a TypeError, so `motion-ended` is never sent. The copy stays and later months never slide.
+- The repo already guards this in `wait-for-element-animations.ts:8` and `brn-time-executor.ts:125`.
+
+**Fix:** treat a missing function as "no animation" and end the slide.
+
+### 6. MEDIUM · 90% · verified · new · does not block
+**The README leaves out what a custom calendar needs.**
+`libs/brain/calendar-next/README.md`, "A sliding month"
+
+- **`track $index`:** if the months are tracked by date, as in our own `brn-calendar.server.spec.ts`, Angular creates a new element for each month. `month.firstChange` is then always true and nothing ever slides, without any message.
+- **Stacking:** hlm-calendar sets `isolation` and the nav z-index itself. A custom calendar has to do that from `motion()`, or its month buttons can be covered.
+
+What the README does say is true.
+
+**Fix:** add both points.
+
+### 7. LOW · 85% · verified · new · does not block
+**With `reverseMonths`, changing `numberOfMonths` starts a slide.**
+`brn-calendar-month.ts:79-85`
+
+- **Case:** reversed, 2 to 3 months. The first element goes from March to April although no one navigated.
+- Turning `reverseMonths` on or off slides two months in opposite directions.
+- Upstream skips the slide when the number of months changes.
+
+**Fix:** let the calendar's first month and month count decide, or record the difference.
+
+### 8. LOW · 75% · verified from the HTML rules · new · does not block
+**The copy keeps `name`, `form` and `for`.**
+`brn-calendar-motion-runner.ts:12`
+
+- hlm-calendar is not affected: its selects have no name, and its hidden inputs are outside the months.
+- In a custom calendar, a named field inside the month is submitted twice during the slide. A checked radio button in the copy unchecks the real one, because both are in the same group.
+
+**Fix:** add the three names to `OWN_MARK`.
+
+### 9. LOW · 70% · verified · new · does not block
+**`motion-ended` is also sent when no motion ever ran.**
+`brn-calendar-motion-runner.ts:162` (explicit-state item 3, note)
+
+**Fix:** a separate event such as `motion-missing`, with its own column in the table, or a name that covers both, such as `no-motion-left`.
+
+### 10. LOW · 95% · verified · new · does not block
+**The type `BrnCalendarMotionPart` is not exported**, although the public input `part` uses it.
+`libs/brain/calendar-next/src/index.ts`
+
+**Fix:** export the type.
+
+### 11. LOW · 100% · verified · new · does not block
+**The message of 2893e79b6 lost two paragraph breaks:** "Off by default.  In a calendar" and "do the same.  Closes".
+
+## Answers to your questions
+
+1. **Old DOM and foreign node**
+   - **Old DOM:** yes in every layout. Angular calls the hook before it updates anything inside the month's element. OnPush, zoneless and a `month` input from the parent do not change that order. After a pick in a select, `show()` has already put the old value back, so the copy shows the old month.
+   - **Foreign node:** no problem found. The copy sits inside the month's element, so a view switch, fewer months or destroying the calendar removes it too. The `@for` with `$index` never moves elements.
+   - **Exception:** server rendering (finding 2).
+2. **Stuck or too early**
+   - **Stuck:** only in findings 2 and 5. A hidden calendar has no animations, so the slide ends at once. Hiding it during a slide fires `animationcancel`, which also ends it.
+   - **Too early:** no. The listener accepts only events of its own caption, and each month has its own state. Switching `animate` off during a slide lets it finish.
+3. **The copy**
+   - `inert`, `aria-hidden` and `pointer-events: none` keep focus, tab order, pointer and screen readers out.
+   - `cloneNode` copies no listeners. Ids and all marks that our focus code searches for are removed.
+   - Forms: finding 8.
+4. **Change detection:** no error and no endless refresh found. Angular runs the hook without an active consumer, so the signal write is allowed. It causes one more pass, and the check pass does not call the hook again.
+5. **CSS**
+   - **Classes:** all used classes exist in tw-animate-css, which the shared preset imports. The six style files only set sizes, so no style is left out.
+   - **Right-to-left:** handled, through `:dir()`.
+   - **Reduced motion:** wins, because its variant comes later in the sheet.
+   - **Fill mode:** keeps the old month hidden until it is removed.
+   - **Transform on `tbody`:** the same as upstream.
+   - **Today's `relative` and the days' `z-10`:** stay below the nav, because the animated `tbody` is its own stacking context.
+   - **Cost when off:** small. Three directives per month, the part marks, longer class strings and one date comparison per month change. No listener, layout read or render callback.
+6. **Rules:** the model is pure, the table is complete, and there is no `default:` or optional state field. No CLI template contains this calendar, so none needs a change.
+7. **Tests:** apart from finding 3, each trace checks what upstream asserts and can fail. The rise of `done` by 59 matches rdp-228 to 286.
+
+## The two earlier fixes
+
+- **db3739bb6:** right. It uses the same condition as the cell, and the new test checks the first, middle and last day. Older and still open, LOW: an app's own `labelDayButton` gets `selected: false` for a middle day and has to read `rangeMiddle` as well.
+- **4ae0d7df1:** right. `triggerRole` ignores disabled fields, and static and `[tabindex]` values win. `[attr.tabindex]` is still overwritten, so "a bound value of the app wins too" holds only for `[tabindex]`. LOW.
+
+## Explicit-state checklist
+
+1. Stored state outside the model: no fields, timers or containers. Findings 2 and 5: `sliding` can wait for an event that never comes. The runner finds its copy by an attribute, only to remove it.
+2. Re-derived modes: none found.
+3. Untrue events: finding 9, a note.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found.
+6. Coordination outside a model: none found. `_sliding` is only computed for styles.
+7. Ratchet: no number went up, no allowlist grew and no lint rule was disabled. The new a11y entry starts at 0.
+
+## Not checked
+
+- Tests, builds, lint, type check, ratchet, format and commitlint were not run.
+- Nothing was viewed in a browser. The covered button (1) and the hydration mismatch (2) are deduced from the code.
+- Safari and Firefox, in particular a transform on `tbody`.
+- A `timeZone` change with `animate`: the old month is compared in the new zone, which might start a slide within the same month.
+- Upstream was read from main, not from a pinned version 10.
