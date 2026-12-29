@@ -7372,7 +7372,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				kind: 'symbol',
 				lib: 'brain',
 				from: 'provideBrnSelectConfig({ isItemEqualToValue, isSingleValuePresent, itemToString })',
-				to: 'provideBrnSelectConfig({ itemsMounted, hiddenInputFocusable })',
+				to: 'provideBrnSelectConfig({ itemsMounted, hiddenInputFocusable, modal })',
 				by: 'agent',
 				note: 'The name stays, but its options are others: isItemEqualToValue and the text functions are inputs of the root only.',
 				step: 'Remove the 1.x options from the provider, and set isItemEqualToValue and itemToStringLabel on each select. Remove the provider when nothing is left in it.',
@@ -7384,7 +7384,7 @@ export const MIGRATION_PRIMITIVES: MigrationPrimitive[] = [
 				from: 'injectBrnSelectConfig, type BrnSelectConfig',
 				to: 'injectBrnSelectConfig, type BrnSelectConfig',
 				by: 'agent',
-				note: 'Same names, but the object holds itemsMounted and hiddenInputFocusable only and the type has no parameter.',
+				note: 'Same names, but the object holds itemsMounted, hiddenInputFocusable and modal only and the type has no parameter.',
 				step: 'Read isItemEqualToValue and itemToStringLabel from the root: inject(BrnSelect).',
 			},
 			{

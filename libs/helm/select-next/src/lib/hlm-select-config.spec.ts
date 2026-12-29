@@ -10,7 +10,12 @@ import {
 	provideZonelessChangeDetection,
 } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { BrnPopoverImports, injectBrnPopover, provideBrnPopoverConfig } from '@spartan-ng/brain/popover-next';
+import {
+	BrnPopover,
+	BrnPopoverImports,
+	injectBrnPopover,
+	provideBrnPopoverConfig,
+} from '@spartan-ng/brain/popover-next';
 import { BRN_SELECT_OPTIONS, provideBrnSelectConfig } from '@spartan-ng/brain/select-next';
 import { HlmSelectImports, provideHlmSelectConfig } from '../index';
 
@@ -33,6 +38,23 @@ class ReadSettings {
 		].join(' ');
 	}
 }
+
+@Directive({
+	selector: '[hlmTestModal]',
+	host: { '[attr.data-modal]': '_modal()' },
+})
+class ReadModal {
+	protected readonly _modal = inject(BrnPopover).activeModal;
+}
+
+@Component({
+	imports: [HlmSelectImports, ReadModal],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div hlmSelect hlmTestModal data-testid="modal"></div>
+	`,
+})
+class ModalHost {}
 
 @Directive({
 	selector: '[hlmTestBrain]',
@@ -128,6 +150,18 @@ describe.each([
 		const fixture = TestBed.createComponent(ConfigHost);
 		await settle(fixture);
 		expect(get(id).getAttribute('data-settings')).toBe(settings);
+		fixture.destroy();
+	});
+
+	it.each([
+		{ config: {}, modal: 'true', rule: 'is modal without a config' },
+		{ config: { modal: false }, modal: 'false', rule: 'takes modal from the helm config' },
+		{ config: { modal: false, sideOffset: 9 }, modal: 'false', rule: 'takes modal next to a position key' },
+	])('$rule', async ({ config, modal }) => {
+		TestBed.configureTestingModule({ providers: [detection, provideHlmSelectConfig(config)] });
+		const fixture = TestBed.createComponent(ModalHost);
+		await settle(fixture);
+		expect(get('modal').getAttribute('data-modal')).toBe(modal);
 		fixture.destroy();
 	});
 
