@@ -33,6 +33,7 @@ function pointerTypeOf(event: MouseEvent): BrnPointerType {
 		'[attr.aria-disabled]': '_disabled() ? "true" : null',
 		'[attr.data-selected]': 'selected() ? "" : null',
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
+		'[attr.data-focus-visible]': '_focusVisible() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.tabindex]': '_tabbable() ? "0" : "-1"',
 		'(focus)': 'onFocus()',
@@ -58,6 +59,7 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	public readonly selected = computed(() => this._select.selected(this));
 	public readonly highlighted = computed(() => this._select.highlighted() === this);
 	protected readonly _tabbable = computed(() => this._select.tabbable() === this);
+	protected readonly _focusVisible = computed(() => this._select.focusVisible() === this);
 
 	constructor() {
 		brnDefaultButtonType();
