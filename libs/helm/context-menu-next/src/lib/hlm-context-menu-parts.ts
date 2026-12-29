@@ -82,7 +82,7 @@ export class HlmContextMenuSubContent {
 @Directive({
 	selector: '[hlmContextMenuGroup],hlm-context-menu-group',
 	exportAs: 'hlmContextMenuGroup',
-	hostDirectives: [BrnMenuGroup],
+	hostDirectives: [{ directive: BrnMenuGroup, inputs: ['hidden'] }],
 	host: { 'data-slot': 'context-menu-group' },
 })
 export class HlmContextMenuGroup {

@@ -2,26 +2,25 @@ import {
 	DestroyRef,
 	ElementRef,
 	Injectable,
-	InjectionToken,
 	Injector,
 	NgZone,
 	type Provider,
-	type Signal,
 	computed,
 	inject,
+	untracked,
 } from '@angular/core';
 import {
-	type BrnHighlightReason,
+	type BrnPressInput,
 	type BrnTextDirection,
 	BrnTimeExecutor,
-	type BrnUnhighlightCause,
 	brnMs,
 	brnProgram,
 	brnPx,
-	brnTextDirectionOf,
 } from '@spartan-ng/brain/core';
-import { BrnPopover, brnDragOutsidePress } from '@spartan-ng/brain/popover-next';
-import { brnMenuEntries, brnMenuItemHolding, brnMenuVisibleItems } from './brn-menu-dom';
+import { BrnPopover, type BrnPopoverAnnouncement, brnDragOutsidePress } from '@spartan-ng/brain/popover-next';
+import { brnMenuEntries, brnMenuItemHolding, brnMenuMountedDirection, brnMenuVisibleItems } from './brn-menu-dom';
+import { BRN_MENU_FILTER } from './brn-menu-filter-token';
+import type { BrnMenuInputRef } from './brn-menu-filter-types';
 import { brnMenuListProgram } from './brn-menu-list-program';
 import {
 	type BrnMenuRunTarget,
@@ -29,6 +28,24 @@ import {
 	brnMenuTimerEnded,
 	brnRunMenuCommand,
 } from './brn-menu-runner';
+import {
+	BRN_MENU_HIGHLIGHT_REPORTER,
+	BRN_MENU_OPTIONS,
+	BRN_MENU_PARENT,
+	type BrnMenuItemRef,
+	type BrnMenuListRef,
+	type BrnMenuOptions,
+} from './brn-menu-store-types';
+import {
+	brnMenuFilterStateOf,
+	brnMenuHiddenItems,
+	brnMenuInputOf,
+	brnMenuInputValue,
+	brnMenuItemsPending,
+	brnMenuOpenedBy,
+	brnMenuReportedReason,
+} from './model/brn-menu-derived';
+import { type BrnMenuFocusModel, brnMenuRovingFocus, brnMenuVirtualFocus } from './model/brn-menu-focus-state';
 import { brnMenuListOf } from './model/brn-menu-list-model';
 import {
 	BRN_MENU_FREE,
@@ -41,7 +58,6 @@ import {
 	brnInitialMenuState,
 	brnMenuDirection,
 	brnMenuGraceActive,
-	brnMenuHighlightReasonOf,
 	brnMenuHighlighted,
 	brnMenuIsTyping,
 	brnMenuItems,
@@ -55,61 +71,29 @@ export const BRN_SAFE_POLYGON_ROW_REACH = brnPx(8);
 
 export type { BrnMenuItemFocusability };
 
-export interface BrnMenuHighlightDetails {
-	/** The item now highlighted, or null when no item is. */
-	readonly item: HTMLElement | null;
-	readonly reason: BrnHighlightReason;
-	/** The DOM event that led to the change, or null when none did. */
-	readonly event: Event | null;
-	readonly label: string | null;
-}
-
-export interface BrnMenuHighlightReporter {
-	reportHighlight(details: BrnMenuHighlightDetails): void;
-}
-
-/** Provided by the directive that owns a menu's store and reports its highlight changes. */
-export const BRN_MENU_HIGHLIGHT_REPORTER = new InjectionToken<BrnMenuHighlightReporter>('BrnMenuHighlightReporter');
-
-export interface BrnMenuItemRef {
-	readonly element: HTMLElement;
-	focusability(): BrnMenuItemFocusability;
-	label(): string | null;
-	submenu(): BrnMenuStore | null;
-	unhighlighted(cause: BrnUnhighlightCause): void;
-	rested(): void;
-	abandoned(): void;
-}
-
-export interface BrnMenuListRef {
-	readonly element: HTMLElement;
-	readonly id: Signal<string>;
-}
-
-export interface BrnMenuOptions {
-	loopFocus(): boolean;
-	orientation(): BrnMenuOrientation;
-	highlightItemOnHover(): boolean;
-	disabled(): boolean;
-	skipDisabled(): boolean;
-}
-
-export const BRN_MENU_OPTIONS = new InjectionToken<BrnMenuOptions>('BrnMenuOptions');
-
-export const BRN_MENU_PARENT = new InjectionToken<BrnMenuStore | null>('BrnMenuParent');
-
-export type BrnMenuRelayed = 'handled' | 'close' | 'unhandled';
-
-export type BrnMenuKeyRelay = (event: KeyboardEvent) => BrnMenuRelayed;
-
-export const BRN_MENU_KEY_RELAY = new InjectionToken<BrnMenuKeyRelay>('BrnMenuKeyRelay');
+export {
+	BRN_MENU_HIGHLIGHT_REPORTER,
+	BRN_MENU_KEY_RELAY,
+	BRN_MENU_OPTIONS,
+	BRN_MENU_PARENT,
+	type BrnMenuHighlightDetails,
+	type BrnMenuHighlightReporter,
+	type BrnMenuItemRef,
+	type BrnMenuKeyRelay,
+	type BrnMenuListRef,
+	type BrnMenuOptions,
+	type BrnMenuRelayed,
+} from './brn-menu-store-types';
 
 type Item = BrnMenuItemRef;
+type State = BrnMenuState<Item, BrnMenuInputRef>;
+type MenuEvent = BrnMenuEvent<Item, BrnMenuInputRef>;
 
 @Injectable()
 export class BrnMenuStore {
 	public readonly popover = inject(BrnPopover);
 	public readonly parent = inject(BRN_MENU_PARENT);
+	public readonly filter = inject(BRN_MENU_FILTER, { self: true, optional: true });
 	private readonly _options = inject(BRN_MENU_OPTIONS);
 	private readonly _host: Node = inject<ElementRef<Node>>(ElementRef).nativeElement;
 	private readonly _highlights = inject(BRN_MENU_HIGHLIGHT_REPORTER, { self: true, optional: true });
@@ -126,23 +110,50 @@ export class BrnMenuStore {
 		content: () => this.content(),
 		isOpen: () => this.popover.isOpen(),
 		entries: () => this.entries(),
+		filtered: (command) => {
+			this.filter?.run(command);
+		},
+		focusInput: () => {
+			untracked(this.input)?.focus();
+		},
+		writeInput: () => {
+			untracked(this.input)?.write(untracked(this.inputValue));
+		},
+		readItems: () => {
+			this.filter?.readItems();
+		},
 		send: (event) => {
 			this.send(event);
 		},
 	};
-	private readonly _program = brnProgram<BrnMenuState<Item>, BrnMenuEvent<Item>, BrnMenuCommand<Item>, BrnMenuResult>({
-		initial: brnInitialMenuState(),
+	private readonly _program = brnProgram<State, MenuEvent, BrnMenuCommand<Item>, BrnMenuResult>({
+		initial: brnInitialMenuState(
+			this.filter === null ? brnMenuRovingFocus() : brnMenuVirtualFocus(untracked(this.filter.matching)),
+		),
 		update: (state, event) => nextBrnMenuState(state, event, this._context()),
 		run: (command) => {
 			brnRunMenuCommand(command, this._target);
 		},
 	});
 
+	private readonly _openInput = computed<BrnPressInput | null>(() => {
+		const state = this.popover.api.state();
+		if (state.kind !== 'open' || state.owner.kind !== 'trigger') return null;
+		return state.owner.gesture.kind === 'press' ? state.owner.gesture.input : null;
+	});
 	private readonly _listProgram = brnMenuListProgram<BrnMenuListRef>(this._target.injector);
 
 	public readonly list = computed(() => brnMenuListOf(this._listProgram.state()));
-	/** The element with the menu role: the list, or the popup without one. */
-	public readonly controlledId = computed(() => this.list()?.id() ?? this.popover.contentId());
+	/** The element a trigger announces: the dialog of a filterable menu, or the element with the menu role. */
+	public readonly controlledId = computed(() =>
+		this.filter === null ? (this.list()?.id() ?? this.popover.contentId()) : this.popover.contentId(),
+	);
+	public readonly focusModel: BrnMenuFocusModel = this.filter === null ? 'roving' : 'virtual';
+	public readonly filterState = computed(() => brnMenuFilterStateOf(this._program.state()));
+	public readonly input = computed(() => brnMenuInputOf(this._program.state()));
+	public readonly inputValue = computed(() => brnMenuInputValue(this._program.state()));
+	public readonly hiddenItems = computed(() => brnMenuHiddenItems(this._program.state()));
+	public readonly itemsPending = computed(() => brnMenuItemsPending(this._program.state()));
 	public readonly highlighted = computed(() => brnMenuHighlighted(this._program.state()));
 	public readonly direction = computed<BrnTextDirection>(() => brnMenuDirection(this._program.state()));
 	public readonly graceActive = computed(() => brnMenuGraceActive(this._program.state()));
@@ -153,28 +164,56 @@ export class BrnMenuStore {
 			announces: () => true,
 			ignoresAdded: () => true,
 			announced: (announcement) => {
-				if (announcement.type === 'announce-closed') this.send({ type: 'closed' });
+				this._announced(announcement);
 			},
 		});
+		if (untracked(this.popover.isOpen)) this._opened(untracked(this._openInput));
 		this._target.destroyRef.onDestroy(() => {
 			this.send({ type: 'destroyed' });
 		});
 	}
 
-	public send(event: BrnMenuEvent<BrnMenuItemRef>, cause: Event | null = null): BrnMenuResult {
-		const before = brnMenuHighlighted(this._program.state());
+	public send(event: MenuEvent, cause: Event | null = null): BrnMenuResult {
+		const before = untracked(this.highlighted);
 		const outcome = this._program.send(event);
-		if (outcome.kind !== 'stepped') return BRN_MENU_FREE;
-		const after = brnMenuHighlighted(this._program.state());
+		const after = untracked(this.highlighted);
 		if (after !== before) {
 			this._highlights?.reportHighlight({
 				item: after?.element ?? null,
-				reason: brnMenuHighlightReasonOf(this._program.state()),
+				reason: brnMenuReportedReason(untracked(this._program.state), event),
 				event: cause,
 				label: after?.label() ?? null,
 			});
 		}
-		return outcome.result;
+		return outcome.kind === 'stepped' ? outcome.result : BRN_MENU_FREE;
+	}
+
+	private _opened(input: BrnPressInput | null): void {
+		this.send({ type: 'opened', by: brnMenuOpenedBy(input) });
+	}
+
+	private _announced(announcement: BrnPopoverAnnouncement): void {
+		if (this._target.destroyRef.destroyed) {
+			this.send({ type: 'destroyed' });
+			return;
+		}
+		switch (announcement.type) {
+			case 'announce-opened': {
+				this._opened(announcement.by === 'hover' ? 'mouse' : untracked(this._openInput));
+				return;
+			}
+			case 'announce-closed': {
+				this.send({ type: 'closed' });
+				return;
+			}
+			case 'announce-hidden': {
+				this.send({ type: 'hidden' });
+				return;
+			}
+			case 'announce-positioned': {
+				return;
+			}
+		}
 	}
 
 	public listRendered(list: BrnMenuListRef): void {
@@ -226,15 +265,14 @@ export class BrnMenuStore {
 	}
 
 	public mountedDirection(): BrnTextDirection | null {
-		const host = this._host instanceof Element ? this._host : this._host.parentElement;
-		const anchor = this.popover.parts.anchor();
-		const area = anchor instanceof Element ? anchor : (anchor?.contextElement ?? null);
-		const source = this.popover.parts.triggerElement(null) ?? area ?? this.parent?.content() ?? host;
-		return source === null ? null : brnTextDirectionOf(source);
+		return brnMenuMountedDirection(this.popover.parts, this.parent?.content() ?? null, this._host);
 	}
 
 	private _context(): BrnMenuContext {
 		return {
+			autoHighlight: this.filter === null ? false : untracked(this.filter.autoHighlight),
+			highlightItemOnHover: this._options.highlightItemOnHover(),
+			orientation: this._options.orientation(),
 			loopFocus: this._options.loopFocus(),
 			skipDisabled: this._options.skipDisabled(),
 			disabled: this._options.disabled(),

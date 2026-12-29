@@ -149,6 +149,9 @@ export class BrnMenu implements OnChanges, OnInit, BrnMenuHighlightReporter {
 
 	ngOnChanges(changes: SimpleChanges<BrnMenu>): void {
 		if (changes.handle !== undefined && !changes.handle.firstChange) throw new Error(HANDLE_CHANGED);
+		if (changes.disabled === undefined || changes.disabled.firstChange) return;
+		const store = this._injector.get(BrnMenuStore);
+		if (store.filter !== null) store.send({ type: 'items-changed' });
 	}
 
 	ngOnInit(): void {

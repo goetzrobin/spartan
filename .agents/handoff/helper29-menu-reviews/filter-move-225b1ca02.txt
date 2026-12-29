@@ -1,0 +1,60 @@
+explicit-state: changes needed
+
+Commit reviewed: `225b1ca02`, "refactor(core): move the filter model of filter-next and its program to core". The diff file is identical to the branch head.
+
+**The "no behaviour change" claim holds.** I diffed each of the seven old files at `HEAD~1` against its new file in core. Only import and re-export lines differ. Every type, function body and class body is identical, `BrnFilterProgram` included.
+- The new import aliases (`BRN_LIST_NO_HIGHLIGHT as BRN_FILTER_NO_HIGHLIGHT`, `brnListAnchored as brnFilterAnchored` and so on) are the same ones `filter-next/src/lib/model/brn-filter-highlight.ts:1-11` already defined.
+- Each of the seven filter-next files exports the same set of names as before.
+- I found no name exported twice within `core/pure` and `core`.
+
+The verdict is "changes needed" only because of finding 1, which is about check coverage and not behaviour.
+
+## Findings
+
+**1. `libs/brain/core/src/helpers/brn-filter-program.ts:29` (item 7, a check weakened) - should fix**
+- **Problem:** the move takes `BrnFilterProgram` out of the explicit-state check.
+  - In `filter-next/src/lib/` it was covered by the glob `libs/brain/*-next/src/**/*.ts`, so the `everywhere` and `outsideModels` rules applied.
+  - In core the check covers only `src/time/**` and `pure/**` (`tools/ratchet/eslint.explicit-state.config.cjs:89`, `:108`; `tools/ratchet/lib/explicit-state.mjs:6-10`). `componentOf` returns `undefined` for `core/src/helpers/`, so nothing there is counted.
+  - The file also leaves the `**/*-next/**` rules in `tools/eslint/next-generation.cjs:7`: no `effect()` without a reason, no base classes, no `model()`, no CDK imports.
+- **Hidden state:** none today. A mutable field, writable signal, timer or `effect` added to this class later would go unreported, and the baseline would still read 0.
+- **Side effect:** the commit message gives the "own library may send all events" rule as the reason for the move. That rule (`overlay-true-events`) does not run on the file in its new place.
+- **Explicit form:** keep the class in core and extend the check to it.
+  - Add the file to `EXPLICIT_STATE_FILES`, to the `SHARED` bucket of `componentOf`, and to the `files` lists at config lines 89 and 108.
+  - Add an assertion to `tools/ratchet/__tests__/explicit-state.test.mjs`.
+  - From reading the class I expect 0 findings, so the baseline should not change. Confirm with the ratchet.
+  - `brn-program.ts` can stay outside, because it is the state cell AGENTS.md allows by name.
+
+**2. `libs/brain/core/src/helpers/brn-filter-program.ts:120` (item 3) - note, already there before this commit**
+- `BrnFilterOutsideEvent` leaves out `destroyed`, but the public method `destroyed()` lets any holder send it. `overlay-true-events` looks only at calls named `send`, so it does not see this.
+- The one caller I found, `command-next/src/lib/brn-command.ts:169`, is in another library.
+- The class is now public in `@spartan-ng/brain/core`, so more code can reach it.
+- **Explicit form:** either add `destroyed` to `BrnFilterOutsideEvent`, or have the program send it from its own teardown.
+
+**3. `libs/brain/filter-next/src/lib/model/brn-filter-transition-table.spec.ts:343` (item 5, wording only) - note**
+- The spec now reads `core/pure/src/filter-model.ts` (line 370), but its error still says "is not declared in brn-filter-model.ts". A failure would point to a file that only re-exports.
+- **Fix:** name `filter-model.ts` in the message.
+
+**4. `tools/ratchet/shared-vocabulary.json:116-139` (item 7) - note**
+- The commit adds four vocabulary entries that its message does not mention. They tighten the check and weaken nothing. I found no union in `libs/brain` outside `filter-model.ts` that spells out all members of any of the four.
+- `BrnFilterModality` (`'keyboard' | 'pointer'`, `filter-model.ts:18`) is used by select, combobox and autocomplete but has no entry. An entry would also flag `BrnHighlightReason`, `BrnContextMenuSource` and `BrnResizeTrigger`, which contain both members. If that is why it was left out, say so in the commit or pull request.
+
+**5. `libs/brain/filter-next/src/lib/brn-filter-program.ts:1` and the `model/*.ts` re-exports (one definition per concept) - note**
+- There is still one definition, but now two public import paths. `CORE_OWNED` in `tools/ratchet/eslint.explicit-state.config.cjs:14` lists some core-owned names so they cannot be imported from elsewhere. The filter names are not in it.
+- The re-exports keep current consumers working, so this can wait. It needs an owner decision on whether filter-next stays as an alias.
+
+## Checklist
+
+1. **Stored state outside the model:** none found. `BrnFilterProgram` has two `readonly` fields (`brn-filter-program.ts:30-31`), and its state lives in `brnProgram`. The new pure files have no module-level mutable state, timers, DOM access or Angular imports.
+2. **Re-derived modes:** none introduced. Existing compound conditions such as `filter-derived.ts` `brnFilterInputHighlighted` and `filter-steps.ts:226-230` moved unchanged and read explicit state fields and context.
+3. **Untrue events:** no new sends. See finding 2 for an existing gap in the contract.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. There is no new state kind or event type, no `default:` branch and no optional state field. The table still checks its rows and columns against the declared types, now from the new file. See finding 3 for the wording.
+6. **Coordination outside a model:** none found.
+7. **Ratchet:** `baseline.json` and `a11y-baseline.json` are not touched, and there is no new `eslint-disable`, grown allowlist or removed assertion. Coverage shrinks for one file: finding 1.
+
+## Not checked
+
+- I ran nothing: no tests, lint, type check, build, browser or `pnpm ratchet --only explicitState --report`. That the new files count 0 in `core-pure`, that the spec can read its new path, and that the package builds are all conclusions from reading.
+- I did not review the menu and select changes the commit message refers to. They are not in this diff.
+- I did not check bundle size, generated API docs or the parity documents.
+- I compared the moved code with its old version. I did not look for bugs that were already in the filter logic.
