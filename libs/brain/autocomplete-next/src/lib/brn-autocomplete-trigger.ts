@@ -1,20 +1,30 @@
 import {
-	Directive,
-	ElementRef,
-	type OnDestroy,
-	type OnInit,
+	type AfterViewChecked,
 	booleanAttribute,
 	computed,
+	Directive,
+	ElementRef,
+	forwardRef,
 	inject,
 	input,
+	type OnDestroy,
+	type OnInit,
 } from '@angular/core';
-import { type BrnUnset, brnDefaultButtonType, brnOptional, brnOptionalBoolean } from '@spartan-ng/brain/core';
+import {
+	BRN_HOST_ATTRIBUTE_OWNER,
+	brnDefaultButtonType,
+	type BrnHostAttributes,
+	brnKeepAttributes,
+	brnOptional,
+	brnOptionalBoolean,
+	type BrnUnset,
+} from '@spartan-ng/brain/core';
 import { brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
-	type BrnTriggerPress,
 	brnPressInput,
+	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
@@ -22,9 +32,12 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 @Directive({
 	selector: 'button[brnAutocompleteTrigger]',
 	exportAs: 'brnAutocompleteTrigger',
+	providers: [
+		{ provide: BRN_HOST_ATTRIBUTE_OWNER, useExisting: forwardRef(() => BrnAutocompleteTrigger), multi: true },
+	],
 	host: {
-		'[attr.tabindex]': '_store.inputInsidePopup() ? 0 : -1',
-		'[attr.role]': '_store.inputInsidePopup() ? "combobox" : null',
+		'[attr.tabindex]': '_tabindex()',
+		'[attr.role]': '_role()',
 		'[attr.aria-haspopup]': '_store.inputInsidePopup() ? "dialog" : "listbox"',
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
@@ -42,7 +55,7 @@ import { BrnAutocompleteStore } from './brn-autocomplete-store';
 		'(click)': 'onClick($event)',
 	},
 })
-export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
+export class BrnAutocompleteTrigger implements OnInit, AfterViewChecked, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly ariaDescribedby = input<string | undefined, BrnUnset<string>>(undefined, {
@@ -70,6 +83,13 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 	protected readonly _describedBy = computed(() =>
 		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._store.control.fieldDescribedBy()),
 	);
+	protected readonly _role = computed(() => (this._store.inputInsidePopup() ? 'combobox' : null));
+	protected readonly _tabindex = computed(() => (this._store.inputInsidePopup() ? 0 : -1));
+	public readonly hostAttributes: BrnHostAttributes = {
+		role: this._role,
+		tabIndex: this._tabindex,
+		disabled: this._disabled,
+	};
 	protected readonly _invalid = computed(() => this.ariaInvalid() ?? (this._store.control.invalid() && !this._off()));
 	protected readonly _marked = computed(
 		() => (this._store.inputInsidePopup() && this._store.control.invalid()) || this.ariaInvalid() === true,
@@ -86,6 +106,15 @@ export class BrnAutocompleteTrigger implements OnInit, OnDestroy {
 	ngOnInit(): void {
 		const key = this.id() ?? `${this._store.control.controlId()}-trigger`;
 		this._cell.register(this._popover.owner(), toBrnTriggerId(key));
+	}
+
+	ngAfterViewChecked(): void {
+		const disabled = this._disabled() ? '' : null;
+		brnKeepAttributes(this.element, {
+			disabled,
+			'data-disabled': disabled,
+			tabindex: `${this._tabindex()}`,
+		});
 	}
 
 	ngOnDestroy(): void {

@@ -43,7 +43,7 @@ export type ButtonVariants = VariantProps<typeof buttonVariants>;
 	hostDirectives: [
 		{
 			directive: BrnButton,
-			inputs: ['disabled', 'focusableWhenDisabled', 'nativeButton', 'pending', 'tabindex', 'id'],
+			inputs: ['disabled', 'focusableWhenDisabled', 'nativeButton', 'pending', 'tabindex', 'id', 'role'],
 		},
 	],
 	host: { 'data-slot': 'button' },
