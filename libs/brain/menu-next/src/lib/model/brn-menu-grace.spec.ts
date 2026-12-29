@@ -1,4 +1,5 @@
 import { brnMs } from '@spartan-ng/brain/core';
+import { BRN_FILTER_NO_KEY_RESULT } from '@spartan-ng/brain/core/pure';
 import { describe, expect, it } from 'vitest';
 import {
 	brnMenuGraceIdled,
@@ -74,7 +75,7 @@ describe('grace start', () => {
 describe('grace inside', () => {
 	it('blocks the pointer and starts the rest timer for the item under it', () => {
 		const step = send(after(...browsing, started), inside);
-		expect(step.result).toEqual({ pointer: 'blocked' });
+		expect(step.result).toEqual({ pointer: 'blocked', key: BRN_FILTER_NO_KEY_RESULT });
 		expect(step.commands).toEqual([idleCancel, { type: 'start-timer', timer: 'grace-rest', ms: REST, item: 'a' }]);
 	});
 
@@ -85,7 +86,7 @@ describe('grace inside', () => {
 			item: null,
 			focusable: false,
 		});
-		expect(step.result).toEqual({ pointer: 'blocked' });
+		expect(step.result).toEqual({ pointer: 'blocked', key: BRN_FILTER_NO_KEY_RESULT });
 		expect(step.commands).toEqual([
 			{ type: 'cancel-timer', timer: 'grace-rest' },
 			{ type: 'start-timer', timer: 'grace-rest', ms: REST, item: null },
@@ -109,7 +110,7 @@ describe('grace outside', () => {
 			item: 'a',
 			focusable: false,
 		});
-		expect(step.result).toEqual({ pointer: 'free' });
+		expect(step.result).toEqual({ pointer: 'free', key: BRN_FILTER_NO_KEY_RESULT });
 		expect(brnMenuGraceActive(step.state)).toBe(false);
 	});
 
@@ -124,7 +125,7 @@ describe('grace outside', () => {
 	});
 
 	it('lets every move through when no grace is armed', () => {
-		expect(send(after(...browsing), inside).result).toEqual({ pointer: 'free' });
+		expect(send(after(...browsing), inside).result).toEqual({ pointer: 'free', key: BRN_FILTER_NO_KEY_RESULT });
 	});
 
 	it('ends on popup-unmounted and cancels a pending rest', () => {
@@ -146,7 +147,7 @@ describe('grace outside', () => {
 			item: 'a',
 			hover: 'immediate',
 		});
-		expect(step.result).toEqual({ pointer: 'blocked' });
+		expect(step.result).toEqual({ pointer: 'blocked', key: BRN_FILTER_NO_KEY_RESULT });
 		expect(step.commands).toEqual([idleCancel, { type: 'start-timer', timer: 'grace-rest', ms: 100, item: 'a' }]);
 	});
 });
@@ -168,7 +169,7 @@ describe('grace rest', () => {
 		expect(step.state.kind === 'browsing' && step.state.grace.kind).toBe('armed');
 		expect(send(step.state, { type: 'rest-elapsed', item: 'a' }).commands).toEqual([]);
 		const next = send(step.state, { type: 'pointer-moved', point: INSIDE_NEXT, item: 'b', focusable: false });
-		expect(next.result).toEqual({ pointer: 'blocked' });
+		expect(next.result).toEqual({ pointer: 'blocked', key: BRN_FILTER_NO_KEY_RESULT });
 		expect(next.commands).toEqual([{ type: 'start-timer', timer: 'grace-rest', ms: 100, item: 'b' }]);
 	});
 
@@ -251,7 +252,7 @@ describe('grace on the popup surface, off its items', () => {
 	it('restarts the idle wait while the pointer is inside the polygon and clear of every row', () => {
 		const step = send(after(...browsing, started), moved(INSIDE));
 		expect(step.commands).toEqual([idleCancel, idleStart]);
-		expect(step.result).toEqual({ pointer: 'free' });
+		expect(step.result).toEqual({ pointer: 'free', key: BRN_FILTER_NO_KEY_RESULT });
 	});
 
 	it('holds the polygon without a timer while the pointer is beside a row', () => {

@@ -1,0 +1,62 @@
+explicit-state: changes needed
+
+I bundled the pure model in the scratchpad and stepped it through the event lists for findings 1 and 2. Finding 3 is traced by reading only.
+
+**1. Blocker. The clear button still has the bug this diff fixes for `await-items`.**
+- **Where:** checklist items 1 and 5. `libs/brain/menu-next/src/lib/model/brn-menu-virtual-focus.ts:197-206`, with the command order from `libs/brain/core/pure/src/filter-steps.ts` (`clear-pressed`) and the reply sent in `brn-menu-runner.ts` (`return-focus`). The order is older than this diff. It is in scope because the diff reorders this same list and AGENTS.md now forbids this shape.
+- **Hidden state:** whether the focus return ever ran.
+- **Cause:** `clear-pressed` gives `propose-value('', clear-press), return-focus` and sets `inputFocus: 'returning'` in the same step. Only the runner of `return-focus` sends `input-focus-returned`.
+- **Sequence:**
+  1. The user clicks Clear.
+  2. The app's `valueChange` or `valueChangeDetails` handler throws, and its `ErrorHandler` rethrows. This is the setup of the new errors spec.
+  3. `return-focus` is skipped, so the input does not get focus back and the state stays `returning`.
+- **Effect:** I ran `clear-pressed`, then `highlight-requested(a)`, then `input-focused from item`, without the reply. The highlight on `a` stays. Without the `clear-pressed`, the same events clear it. A later `return-focus` (hovering the input, or a key on the list) repairs it.
+- **Fix:** put `return-focus` before the proposal, or have the runner report the result on failure too. Update the `filter/clear-pressed` cells and add a Clear case to `brn-menu-filter-errors.spec.ts`.
+
+**2. Should fix, and I would block on it. The new "app emptied the query" rule reports an empty query twice.**
+- **Where:** checklist item 2. `libs/brain/menu-next/src/lib/model/brn-menu-virtual-input.ts:89-91`. This is a regression from 827ae4156.
+- **Hidden state:** whether the browser's repeated input event is still to come after the query became empty.
+- **Cause:** `value-changed ''` turns `composed` into `committed`. That event is not only the app emptying the query. `BrnMenuFilterProvider._propose` also sends it as the echo of the menu's own proposal.
+- **Sequence A, uncontrolled menu, no unusual app code:**
+  1. The user cancels or deletes a composition, so `composition-ended ''` proposes `''` with `input-clear`.
+  2. The provider echoes `value-changed ''`, and the draft becomes `committed`.
+  3. The browser repeats the text as `input-edited ''`, and the model proposes `''` again. The app gets `valueChange('')` twice.
+- **Sequence B, controlled menu:**
+  1. `composition-ended 'x'` is proposed, and the app answers by emptying the query (for example, it turns the text into a chip).
+  2. This renders before the repeated input event, so the field is already empty.
+  3. The input event reads `''`, and the app gets an extra `valueChange('')` with `input-clear`.
+- **Before the diff:** `repeatsTheComposition` swallowed both, because the value equals `draft.text` or the current query.
+- **Condition:** both need a browser that sends `input` after `compositionend`, which is the case this draft state exists for.
+- **Fix:** on `value-changed ''`, keep a composed draft but set its text: `{ kind: 'composed', text: '' }`. By reading, a repeated `''` is then dropped and a later paste of the old text is still reported. Add a test for each sequence. The current tests cover only a non-empty repeat.
+
+**3. Note, does not block. Registering `await-items` first lets a synchronous render settle too early.**
+- **Where:** `libs/brain/menu-next/src/lib/model/brn-menu-virtual-focus.ts:197-201`.
+- **Sequence:**
+  1. In an uncontrolled menu, the user edits the middle of the text.
+  2. The app's `valueChangeDetails` handler calls `ApplicationRef.tick()`.
+  3. The render hook now exists, so `items-settled` queues ahead of `value-changed`, and `write-input` writes the old query over what was typed.
+  4. The next binding restores the new text, but the caret position is lost.
+- Before the reorder the hook was registered after the handler returned. The new order is still the right one for the throwing rule. I would record this or test it, not revert.
+
+**4. Note, does not block. The new errors test covers one of three proposing paths.**
+- **Where:** `libs/brain/menu-next/src/lib/brn-menu-filter-errors.spec.ts:7`.
+- It covers `input-edited`, not `composition-ended` or Clear (finding 1).
+- It checks the field only after a second key, not after the error itself. It would still fail on the old order, so it is a real regression test.
+
+**Checklist**
+1. Stored state outside the model: none found. Finding 1 is a model state whose reply can be lost.
+2. Re-derived modes: finding 2.
+3. Untrue events: none found. `value-changed` is truthful, but it does not say whether the app or the menu's own echo caused it.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. `filter/value-changed/empty` is added to the rows, there is no `default:`, and no optional state fields. The `filter/clear-pressed` cells record the order from finding 1.
+6. Coordination outside a model: none found.
+7. Ratchet: no number went up. `a11y-baseline.json` gains five date-picker entries at 0, which come from main. I saw no new disable comment, and no weakened check or deleted assertion in the menu files. The changed table cells match the code change.
+
+**Merge conflicts:** resolved correctly. The store makes the single `behavior.use` call with `brnDragOutsidePress`. The popup and submenu use `behavior.add`, and the filterable initial focus is kept. The policy spec lists `menu-next` with that policy. I found no other list in the menu model where a state waits behind a command that can run app code.
+
+**Not checked**
+- Vitest, Playwright, lint, typecheck and `pnpm ratchet` were not run, as instructed, so I have not confirmed that the new tests or table cells pass.
+- Neither composition sequence was tried in a real browser or with a real IME.
+- Base UI was only checked for how its combobox input handles composition, not trace by trace.
+- The rest of the main merge (tools, core date code, other libraries) got a glance only.
+- `.agents/handoff/` was not opened. One `git diff --stat` listed a file name from it.

@@ -1,6 +1,7 @@
 import { type DestroyRef, type Injector, afterNextRender } from '@angular/core';
 import type { BrnMs, BrnTimeEnded, BrnTimeExecutor, BrnUnhighlightCause } from '@spartan-ng/brain/core';
 import { brnRevealInList } from './brn-menu-dom';
+import type { BrnMenuFilterCommand } from './model/brn-menu-focus-state';
 import type { BrnMenuCommand, BrnMenuEntry, BrnMenuEvent, BrnMenuRenderedFocus } from './model/brn-menu-model';
 
 export interface BrnMenuRunItem {
@@ -25,6 +26,10 @@ export interface BrnMenuRunTarget<Item extends BrnMenuRunItem> {
 	content(): HTMLElement | null;
 	isOpen(): boolean;
 	entries(): readonly BrnMenuEntry<Item>[];
+	filtered(command: BrnMenuFilterCommand<Item>): void;
+	focusInput(): void;
+	writeInput(): void;
+	readItems(): void;
 	send(event: BrnMenuEvent<Item>): void;
 }
 
@@ -74,6 +79,33 @@ export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
 	switch (command.type) {
 		case 'focus-item': {
 			focusItem(command, target);
+			return;
+		}
+		case 'filter': {
+			target.filtered(command.command);
+			return;
+		}
+		case 'return-focus': {
+			target.focusInput();
+			target.send({ type: 'input-focus-returned' });
+			return;
+		}
+		case 'write-input': {
+			target.writeInput();
+			return;
+		}
+		case 'read-items': {
+			target.readItems();
+			return;
+		}
+		case 'await-items': {
+			if (target.destroyRef.destroyed) return;
+			afterNextRender(
+				() => {
+					target.send({ type: 'items-settled' });
+				},
+				{ injector: target.injector },
+			);
 			return;
 		}
 		case 'items-unhighlighted': {

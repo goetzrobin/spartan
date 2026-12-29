@@ -1,0 +1,103 @@
+explicit-state: changes needed
+
+I judged the diff and the worktree `gate` at 2765d9984 by reading only. Nothing was run, so every behaviour below is derived from code. Paths without a prefix are under `libs/brain/menu-next/src/lib/`.
+
+## Findings
+
+**1. The arrow keys can highlight an item the app hides, and Enter runs it.** `brn-menu-item.ts:144`, `brn-menu-filter-items.ts` (`brnMenuFilterEntryOf`, `sameEntry`). Items 1 and 2. **Blocker**
+- Hidden state: "the app hides this item". It lives only in the new `hidden` input and the DOM; the filter entry has no field for it.
+- A plain menu builds its entries through `brnMenuVisibleItems` (`checkVisibility`), so it skips hidden items. In a filterable menu, keys in the input go to the filter model, which steps over every matching entry.
+- With items "Delete" and `[hidden]="true"` "Detach", typing `de` and pressing ArrowDown twice points `aria-activedescendant` at the invisible item. Enter then calls `element.click()` on it.
+- For the same reason `brnMenuEmpty` stays empty, and the group stays visible, when only a hidden item matches.
+- The helm test "keeps an item the app hides hidden" checks only the `hidden` property.
+- Explicit form: put the app's `hidden` into the entry the model receives (a field, or no entry while hidden) and compare it in `sameEntry`. `ngOnChanges` already sends `items-changed`.
+
+**2. An IME composition in progress can be overwritten.** `brn-menu-input.ts` (`onInput`, `write`), `model/brn-menu-virtual-focus.ts:117-128`. Item 1. **Blocker**
+- Hidden state: "a composition is in progress, with this draft text". It exists only in the DOM input. The table confirms that `filter/input-edited/composing` changes nothing.
+- `items-settled` always emits `write-input`, which sets the element to the committed query. If an item registers, or an item input changes, during a composition (async results, for example), the draft is replaced.
+- A controlled `value` that changes mid-composition does the same through `[value]`.
+- Base UI holds the draft in `composingValue` and renders `composingValue ?? value`.
+- Explicit form: an input-draft state such as `{ kind: 'committed' } | { kind: 'composing'; text }`, with no `write-input` while composing. Add a composing row to the virtual table.
+- Related gap: Base UI ignores composition on Android, where some keyboards treat all typing as one composition. Ours filters there only when the composition ends.
+
+**3. `opened` says "keyboard" when no key opened the menu.** `brn-menu-store.ts:165`, `:187`, `:193`. Items 3 and 2. **Blocker**
+- Hidden state: "opened by the program". `input === null` covers `defaultOpen` and a controlled `[open]`, and it is sent as `modality: 'keyboard'`.
+- Base UI sets `keyboardOpen` only for a real keyboard open; every other open counts as pointer modality.
+- Visible effect: with `autoHighlight="always"` and a programmatic open, the focused input lacks `data-highlighted`, because the ring needs pointer modality or no highlight. Base UI shows it, and the second half of upstream `menu-771` asserts it for a controlled reopen.
+- Explicit form: `opened` carries how it opened (`'keyboard' | 'pointer' | 'program'`) and the model decides the modality.
+
+**4. Regression in menus without a filter: `[hidden]` stops working on four helm parts.** `brn-menu-item.ts:76`, `brn-menu-group.ts:52`. **Should fix, before merge**
+- `BrnMenuItem` and `BrnMenuGroup` now bind the host property `[hidden]`. The dropdown helm parts forward the new input. These do not:
+  - `libs/helm/context-menu-next/src/lib/hlm-context-menu-items.ts:22`
+  - `libs/helm/context-menu-next/src/lib/hlm-context-menu-parts.ts:85`
+  - `libs/helm/menubar-next/src/lib/hlm-menubar-items.ts:22`
+  - `libs/helm/menubar-next/src/lib/hlm-menubar-parts.ts:90`
+- There, `[hidden]="true"` or a static `hidden` writes the DOM first. The host binding then writes `false` on the first pass, so the item appears.
+- App directives that use these two as host directives break the same way, as does `[attr.hidden]` on any item or group.
+- Fix: forward `hidden` in the four places and add a forwards test for each.
+
+**5. Traces marked covered whose test does not prove them.** They are counted in `parity/baseline.json` (689 to 857). **Should fix**
+- `menu-306` "never mounts the Empty children while items match" (`brn-menu-filter-changes.spec.ts:337`):
+  - Upstream asserts that the child is never mounted. Our test creates the spy `NoResults.created` (lines 27 and 256) but never asserts it.
+  - The behaviour also differs. `brn-menu-empty.ts:9` puts `<ng-content />` inside `@if`, and Angular creates projected content anyway. Use a template, or record the difference.
+- `menu-771` "resets keyboard modality on reopen without flashing on close" (`brn-menu-filter-changes.spec.ts:198`): upstream closes and reopens through the controlled `open` prop. It asserts no ring after the close and a ring after the reopen. Ours reopens with a click and never checks the closing phase. Finding 3 suggests the upstream version would fail.
+- `menu-331` (`brn-menu-filter-changes.spec.ts:141`): upstream is the `keepMounted` case, "the parts stay mounted, so the query has to be cleared explicitly". Ours waits until the popup is gone. No filter spec uses `keepMounted`.
+- `menu-262` (`brn-menu-filter-focus.spec.ts:157`): upstream checks plain items and submenu triggers (`tabindex="-1"`, `aria-expanded="false"`). Ours has no submenu trigger and checks one plain item.
+- `menu-334` (`brn-menu-filter-focus.spec.ts:264`): upstream runs vertical and horizontal, where ArrowDown takes the separate `enter-list` path. Ours runs only vertical.
+- Smaller gaps:
+  - `menu-354`: the cited test changes the text before anything is filtered out. The test for `menu-281, menu-356` does prove it, so correct the citation.
+  - `menu-156`, `menu-157`: upstream also asserts that the input never received focus. Ours checks only the final focus, so a brief focus passes.
+  - `menu-200`: upstream uses custom item ids; ours uses generated ones.
+  - `menu-349`: upstream clicks an item, a link, a checkbox and a radio. Ours clicks only the checkbox and sends one synthetic `mousedown`.
+  - `menu-196`: the missing ring right after a keyboard open is not asserted.
+
+**6. A plain submenu inside a filterable menu half works, without a warning.** `brn-menu-input.ts:113-116`, `model/brn-menu-steps.ts:73-79`. Item 6. **Should fix**
+- ArrowRight on a highlighted submenu trigger returns action `submenu` with `preventDefault` and `stopPropagation`. Nothing handles that action, so the key is swallowed.
+- `items-unhighlighted`, which closes a sibling's submenu, is sent only on `item-focused`. In virtual mode a highlight move by key or pointer never sends it (virtual table line 1700). A submenu opened by hover can therefore stay open when the pointer goes to a sibling outside the safe polygon.
+- The open traces (`menu-222`, `menu-251`, `menu-258` to `menu-265`) are honest about this. `tools/parity/roadmap.json` mentions only filterable submenus.
+- Fix: derive `items-unhighlighted` from the change of the virtual highlight in the model and handle `submenu`. Otherwise reject the combination with a dev error and correct the roadmap note.
+
+**7. Destroying an open menu reports `popup-close`.** `brn-menu-store.ts` (`_announced`). **Should fix**
+- When an open popover is destroyed, it announces closed and then hidden. The filter goes from open to closing to a proposed `''`, so a controlled parent's query is reset, for example on a route change.
+- Base UI resets on unmount only when a close was already pending. `menu-302` tests only the closing case.
+- Decide it in the model and add a test, or record the difference.
+
+**8. A change of `autoHighlight` is not an event.** `brn-menu-filter-provider.ts:67-73`. Item 2. **Should fix**
+- The setting is read as context at the next event. Turning on `always` in an open menu highlights nothing until something else happens. Base UI re-runs its highlight effect at once.
+- Explicit form: an event for the changed setting that settles the list.
+
+**9. Notes**
+- `brn-menu-input.ts:60` and `brn-menu-item.ts:125`: `aria-activedescendant` is a `computed` that reads `element.id` from the DOM. If the id of a highlighted item changes, the attribute stays stale. Make the id a signal.
+- `brn-menu-input.ts:93`: the directive reads `inputFocus` from the model and sends it back as `refocus`. The model can use its own field.
+- `brn-menu-runner.ts` (`return-focus`): `input-focus-returned` is sent even when there was no input to focus.
+- `brn-menu-input.ts:115` and `model/brn-menu-virtual-focus.ts:231`: the model's `activate-item` command is dropped, and the directive reads `highlighted()` again to press. It is the same item today, but the decision is made twice.
+- `model/brn-menu-focus-state.ts:39`: "open" is stored twice, in the menu's `kind` and in the filter's `kind`. A live menu can also hold a `destroyed` filter, and `brnMenuFilterStateOf` returns `destroyed` for a plain menu.
+- `brn-menu-item.ts` (`ngOnChanges`): a radio group's `disabled` reaches its items without `items-changed`. With `skipDisabled`, the filter's `disabled` flag can be stale.
+
+## The other points you asked about
+
+- **First transition table:** no existing cell changed. The only removed line is the event count (21 to 31), and all added lines are the ten new columns.
+- **Weakened assertions:** none found. The edits in the grace, pointer and focus-request specs follow the new result and state shape and still use exact equality or the same fields. `menu-149` was only added to an existing title.
+- **Menus without a filter:** finding 4 is the only behaviour change I found. Roving focus, typeahead, roles and initial focus read as unchanged.
+- **Order:**
+  - One pointer move sends `pointer-moved` and then `item-hovered`. A leave sends `items-left` and then `pointer-left-item`. I found no wrong result from either.
+  - `valueChange` is emitted while the program still runs, before the queued `value-changed`. A handler that reads `inputValue` sees the old query.
+  - The refocus sequence for the clear button and the list is ordered correctly.
+
+## Checklist
+
+1. **Stored state outside the model:** findings 1 and 2; the DOM id in 9. No new mutable field, module-level container or timer. The `MutationObserver` only sends an event.
+2. **Re-derived modes:** findings 1, 3 and 8.
+3. **Untrue events:** finding 3; `input-focus-returned` in 9.
+4. **Intercepted outputs:** none found. `valueChangeDetails` and its cancel belong to the filter, not to the engine.
+5. **Undecided pairs:** none found. Both tables cover every event type, there is no `default:` branch and no optional state field. The missing composing state is finding 2.
+6. **Coordination outside a model:** finding 6. Nothing new decides which overlay is on top, scroll lock or inert.
+7. **Ratchet:** no number went up, and there is no new suppression or grown allowlist. `a11y-baseline.json` gains one entry at 0. `parity/baseline.json` counts the traces in finding 5.
+
+## Not checked
+
+- No test, lint, type check, build, ratchet or browser was run. That includes `pnpm ratchet --only explicitState --report`, which the skill lists.
+- I compared about 60 of the newly covered traces with the upstream source, not all 168.
+- In the virtual table I read the `browsing/none/open` row and parts of the `idle` rows, not every cell.
+- I did not review the docs snapshot, the visual result of the helm classes, screen reader output, server rendering, WebKit behaviour or a real Android keyboard.
+- I did not open `.agents/handoff/`. One search over the whole diff printed a single line of a stored review from there; I did not use it.

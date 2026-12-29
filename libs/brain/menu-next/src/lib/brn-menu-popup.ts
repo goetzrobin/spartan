@@ -1,4 +1,15 @@
-import { Directive, ElementRef, type OnDestroy, type Provider, computed, inject, input } from '@angular/core';
+import {
+	DestroyRef,
+	Directive,
+	ElementRef,
+	type OnDestroy,
+	type Provider,
+	afterNextRender,
+	computed,
+	inject,
+	input,
+	isDevMode,
+} from '@angular/core';
 import {
 	BRN_POPOVER_PORTAL_OWNER,
 	type BrnInitialFocus,
@@ -12,12 +23,17 @@ import {
 	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
-import { brnMenuControlIn } from './brn-menu-item';
+import { brnMenuComposing, brnMenuControlIn } from './brn-menu-item-dom';
 import { injectBrnMenuLabelledBy } from './brn-menu-label';
 import { BRN_MENU_KEY_RELAY, BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
 import { brnMenuTextEntryFocused } from './model/brn-menu-hover';
 import { brnMenuKeyAction } from './model/brn-menu-navigation';
 import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
+
+const BRN_MENU_FILTER_WITHOUT_INPUT =
+	'BrnMenu: a menu with brnMenuFilterProvider opened without a brnMenuInput. ' +
+	'Its items are filtered by what is typed there, and the input keeps the focus while they are highlighted. ' +
+	'Fix: add `<input brnMenuInput>` to its popup, or remove `brnMenuFilterProvider`.';
 
 @Directive({
 	selector: '[brnMenuPopup]',
@@ -25,12 +41,12 @@ import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 	providers: [provideBrnPopoverFamily('brnMenu')],
 	hostDirectives: [BrnPopoverPopupBase],
 	host: {
-		'[attr.role]': '_list() === null ? "menu" : "presentation"',
+		'[attr.role]': '_role()',
 		tabindex: '-1',
 		'[id]': '_popover.contentId()',
 		'[attr.dir]': '_menu.direction()',
-		'[attr.aria-labelledby]': '_list() === null ? _labelledBy() : null',
-		'[attr.aria-orientation]': '_list() === null && _menu.orientation() === "horizontal" ? "horizontal" : null',
+		'[attr.aria-labelledby]': '_role() === "presentation" ? null : _labelledBy()',
+		'[attr.aria-orientation]': '_role() === "menu" && _menu.orientation() === "horizontal" ? "horizontal" : null',
 		'[attr.data-orientation]': '_menu.orientation()',
 		'[attr.data-nested]': '_menu.parent === null ? null : ""',
 		'[attr.data-instant]': '_instant()',
@@ -59,13 +75,46 @@ export class BrnMenuPopup implements OnDestroy {
 	});
 
 	protected readonly _labelledBy = injectBrnMenuLabelledBy();
-	protected readonly _list = this._menu.list;
+	private readonly _list = this._menu.list;
+	protected readonly _role = computed(() => {
+		if (this._menu.filter !== null) return 'dialog';
+		return this._list() === null ? 'menu' : 'presentation';
+	});
 
 	constructor() {
 		this._popover.behavior.add({
-			initialFocus: () => (this._menu.parent === null ? (this._list()?.element ?? this._element) : false),
+			initialFocus: () =>
+				this._menu.filter === null
+					? this._plainInitialFocus()
+					: (input) => this._filterInitialFocus(input === 'touch' || input === 'pen'),
 		});
 		this._menu.send({ type: 'popup-mounted', direction: this._menu.mountedDirection() });
+		this._readChangedText();
+	}
+
+	private _readChangedText(): void {
+		if (this._menu.filter === null) return;
+		const destroyRef = inject(DestroyRef);
+		afterNextRender({
+			read: () => {
+				if (isDevMode() && this._menu.input() === null) console.warn(BRN_MENU_FILTER_WITHOUT_INPUT);
+				const observer = new MutationObserver(() => {
+					this._menu.send({ type: 'content-mutated' });
+				});
+				observer.observe(this._element, { characterData: true, childList: true, subtree: true });
+				destroyRef.onDestroy(() => {
+					observer.disconnect();
+				});
+			},
+		});
+	}
+
+	private _plainInitialFocus(): HTMLElement | false {
+		return this._menu.parent === null ? (this._list()?.element ?? this._element) : false;
+	}
+
+	private _filterInitialFocus(byHand: boolean): HTMLElement {
+		return (byHand ? null : this._menu.input()?.element) ?? this._element;
 	}
 
 	ngOnDestroy(): void {
@@ -100,7 +149,7 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
-		if (event.defaultPrevented) return;
+		if (event.defaultPrevented || brnMenuComposing(event)) return;
 		if (event.key === 'Tab') {
 			event.preventDefault();
 			this._popover.send({ type: 'popup-tab', backward: event.shiftKey });
@@ -125,6 +174,7 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	private _type(event: KeyboardEvent): boolean {
+		if (this._menu.focusModel === 'virtual') return false;
 		if (brnMenuTextEntryFocused(brnMenuControlIn(this._element, event.target))) return false;
 		const key = {
 			key: event.key,

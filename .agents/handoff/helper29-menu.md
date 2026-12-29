@@ -2,9 +2,19 @@
 
 ## State on 21 December 2026 (helper29)
 
+- Slice 1 is ready for the lead's pull request. The lead asks the owner whether the roadmap notes may change, so the
+  sentence for "Menu base" in `tools/parity/roadmap.json` is not in the branch. It is: "Submenus in a filterable
+  menu only half work: from the input Enter opens one but the arrow keys do not, and one opened by hover can stay
+  open when the highlight moves on. It has no pointer and touch focus handoff yet."
+- Lead's decisions: `menu-306` is a recorded difference; the React-only candidates stay open until the owner
+  decides. After slice 1: the text sizes of the filter input in `libs/registry`, on a branch of its own.
+- Slice 2 (submenus) is on `claude/helper29-menu-slice2`.
+- The merges of main up to `06d1df665` have a review of their own (`merges-06d1df665.txt`): pass. It names one untested
+  case: a filterable menu opened by hover that holds a hover-opened popover.
 - Branch started at helper15's `034b92c1a`; main `59698a8d` is merged in `ec75e1b3`. No menu library
   has a form-control provider, so `equalProposal` needed nothing here.
-- **Last fully gated sha: `e8be9af7d`** (helper15). The gate of `ec75e1b3` is running; see "Gate" below.
+- **Last fully gated sha: `4e9ece345`** (slice 1, 23 December). Which change turns each trace red:
+  `helper29-menu-slice1-evidence.md`.
 - Commits after the merge:
   - `b99831c5` `feat(core)`: `brnPointerReversed` in core/pure; its types are now `BrnSide`, `BrnPoint` and `BrnCloseReaction`.
     The popover's root half of `closeOnPointerReversal` should use the same three.
@@ -77,9 +87,101 @@ From the review of `19a2fbff`, unedited: "`overlay-true-events` only inspects me
 cannot see these calls. The 0 for this model therefore does not show that the contract holds." It is
 about the named driver methods of `brnIndicatorPresence`. The rule is not changed here.
 
+### Filterable menu slice 1: one program per menu
+
+Round 6 is pull request 193 (branch `claude/menu-round-6`). The filterable menu has one program: the
+menu's. Its state holds one `focus`, a required union (`model/brn-menu-focus-state.ts`):
+
+- `roving`: the items, the highlight and its reason, the entry and the focus request of a plain menu.
+- `virtual`: the nested filter state (the only item list and the only highlight), the input, whether a render
+  is awaited, and whether the focus is on its way back to the input.
+
+The kind is fixed when the store is created, by the presence of `brnMenuFilterProvider`, as in Base UI
+(`useMenuFilterRoot.ts:24`). An input that is missing does not make the menu roving; it warns (menu-178).
+
+`model/brn-menu-virtual-focus.ts` applies the filter's own update (`nextBrnFilterState`) inside the menu's
+step. Filter events arrive as `{ type: 'filter', event }`. The filter's opened, closed, hidden, destroyed
+and item-removed events cannot be sent: the update derives them from the menu's own events.
+`model/brn-menu-virtual-transition-table.spec.ts` has a row for every menu phase with every filter phase.
+
+The filter's model and `BrnFilterProgram` moved to core in one behaviour-neutral commit, 32e6e725d
+(on main since pull request 207).
+command-next keeps its embedded program for now; whether it follows is a later question for the lead.
+helper32 nests the same state in the select.
+
+The virtual focus also holds the items the app hides (`hidden`) and the text of an IME composition
+(`draft`); both came from the review of `2765d9984`
+(`.agents/handoff/helper29-menu-reviews/filterable-menu-2765d9984.txt`). Left from that review:
+
+- Finding 6, for slice 2: a plain submenu in a filterable menu half works. The input swallows ArrowRight on a
+  submenu trigger, and a highlight that moves by key or pointer does not close a sibling's submenu.
+- `aria-activedescendant` reads the item's DOM id, so an id that changes while the item is highlighted is stale.
+- `[attr.hidden]` that is set at the start loses against the host binding. Set later, it hides the item and the
+  keys step over it, but the query and the empty text still count it. `[hidden]` and `hidden` work.
+- Duplicate candidate: Android detection exists in drawer-next, input-otp-next and menu-next. Ours reads the
+  user agent only; drawer-next and Base UI also read the platform.
+- `activate-item` of the filter is dropped, and the input reads the highlight again to press the item.
+- "Open" is stored in the menu's popover and in the nested filter.
+
+The second review read `de36abb5e` (`filterable-menu-de36abb5e.txt` beside the first), the third
+`82c4033ed` (`filterable-menu-82c4033ed.txt`). Fixed after them:
+
+- A key in the input is its own menu event, `input-key-pressed`. It names the `unreachable` items: matched, but
+  not visible or natively disabled. The model steps over them, and Enter does not run one. Base UI does run a
+  highlighted item that is not visible; ours blocks the key, with a test.
+- While a render is pending, an item that is still `hidden` counts as reachable: the filter may just show it.
+- A key the IME composes (`brnMenuComposing`) does nothing in the popup.
+- The menu's own `disabled` sends `items-changed`.
+- After a composition the draft is `composed` and keeps the reported text until the next key, press,
+  edit, clear or close; an emptied query empties the text too. An input
+  event with that text is not reported again; some browsers may send one (not checked in one that does).
+
+The fourth review read `5c1a33135` (`filterable-menu-5c1a33135.txt`): pass with notes. Its finding 1 (text
+pasted after Clear) and its test gaps are fixed after it.
+
+The fifth review read `5c1a33135..7aec9c1e2` (`filterable-menu-7aec9c1e2.txt`): pass. Both findings are fixed
+after it: a query that becomes empty empties the text of `composed`, and a composition that ends while the filter is not open
+stores nothing. A value the app rewrites does not end it, because the browser may still repeat the text.
+
+The rule for `brnProgram` that came with main (a command that throws stops the commands behind it) needed one
+change: a filter event now runs `await-items` before it proposes the value. Before, an app whose error handler
+throws again left the menu waiting for a render that nobody had asked for (`brn-menu-filter-errors.spec.ts`).
+
+The sixth review read `7aec9c1e2..5524cf12a` (`filterable-menu-5524cf12a.txt`): changes needed. Its findings 1
+(Clear returned the focus after the proposal, so a throwing app lost it), 2 (an empty query was reported twice)
+and 4 are fixed after it. The input is now focused before the app hears of the cleared query; Base UI sets the
+value first. Finding 3 is left: in an uncontrolled menu whose `valueChangeDetails` handler renders at once
+(`ApplicationRef.tick()`), the old query is written back for a moment, so the caret goes to the end.
+
+The seventh review read `5524cf12a..18300576e` (`filterable-menu-18300576e.txt`): changes needed, no blocker. All
+five findings are fixed after it: a press in the input ends `composed`, a dropped assertion is back, and the
+order of Clear is recorded at menu-774.
+
+The eighth review read `6195f81a8` and the merge of the popover engine (`filterable-menu-6195f81a8.txt`): pass, two
+notes. The test title it named is corrected. The other note is left: Select All and Cut from the browser's own Edit
+menu, after a composition and after the app emptied and filled the query, is lost once.
+
+Left from them:
+
+- After a composition, a paste of the same text by mouse is lost once when the app itself set another, not empty,
+  query between.
+- An item whose own text starts to match is stepped over until the next render, and an item hidden with
+  `[attr.hidden]` counts as reachable during a pending render.
+- A keyboard request to open that a controlling app ignores stays in the popover, so a later opening by the app
+  reads as `by: 'keyboard'` (`popover-next/src/lib/model/brn-popover-closed.ts:77`, `:162`). An engine change.
+- `autoHighlight` that becomes true while a query is typed highlights the first match at once. Base UI does so
+  only while nothing is filtered.
+- A group whose items are all hidden by the app keeps its label during a query (`core/pure/src/filter-match.ts:143`).
+
+Gap in `overlay-shared-vocabulary`: `BrnFilterModality` (`'keyboard' | 'pointer'`) is not listed in
+`tools/ratchet/shared-vocabulary.json`, because it would raise three counts from 0 to 1: context-menu-next,
+resizable-next and core-pure. Each of them has a larger union with both members.
+
+The owner chose the directive name `brnMenuFilterProvider`, after Base UI's `Menu.FilterProvider`. Recorded difference, with a test: filtered-out
+items stay in the DOM with `hidden`; Base UI removes them.
+
 ### After round 6
 
-- Filterable menu slice 1 is on a local branch (not pushed), see "Filterable menu" below.
 - helper30's root-102 fix: `BrnOverlayTree.within(popup, node)` also counts the backdrop of an overlay opened
   inside the popup. Test for the menu: opened by hover with the release still pending, a modal dialog open
   inside it, the press released on that dialog's backdrop. It must stay open (`press-released-inside`);
@@ -142,7 +244,7 @@ behaviour.
 
 ## Shas
 
-- **Last fully gated: `e8be9af7d`** (slice 0, merged to main as menu round 5).
+- Slice 0 was gated at `e8be9af7d` and merged to main as menu round 5. For slice 1 see the top.
   - The full gate ran on `af61e9195`, with only a notes commit on top. It passed:
     - vitest over the 17 brain consumers of the popover (47 chunks, 43026 tests, 0 failed);
     - the helm consumers and the server specs;

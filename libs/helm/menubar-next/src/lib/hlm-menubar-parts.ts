@@ -87,7 +87,7 @@ export class HlmMenubarSubContent {
 @Directive({
 	selector: '[hlmMenubarGroup],hlm-menubar-group',
 	exportAs: 'hlmMenubarGroup',
-	hostDirectives: [BrnMenuGroup],
+	hostDirectives: [{ directive: BrnMenuGroup, inputs: ['hidden'] }],
 	host: { 'data-slot': 'menubar-group' },
 })
 export class HlmMenubarGroup {

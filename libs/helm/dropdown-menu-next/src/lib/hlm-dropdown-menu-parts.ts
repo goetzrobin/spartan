@@ -83,7 +83,7 @@ export class HlmDropdownMenuSubContent {
 @Directive({
 	selector: '[hlmDropdownMenuGroup],hlm-dropdown-menu-group',
 	exportAs: 'hlmDropdownMenuGroup',
-	hostDirectives: [BrnMenuGroup],
+	hostDirectives: [{ directive: BrnMenuGroup, inputs: ['hidden'] }],
 	host: { 'data-slot': 'dropdown-menu-group' },
 })
 export class HlmDropdownMenuGroup {

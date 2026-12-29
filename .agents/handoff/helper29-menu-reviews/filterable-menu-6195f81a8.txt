@@ -1,0 +1,51 @@
+explicit-state: pass
+
+No blocking findings in 6195f81a8. Nothing I read in menu-next breaks because of the merge 4e9ece345. This is from reading only; I ran nothing. There are two notes.
+
+**Findings**
+
+1. **note, does not block. A cut can still be swallowed when neither a key nor a press on the input comes before it.**
+   - Where: `libs/brain/menu-next/src/lib/model/brn-menu-virtual-focus.ts:66-72` (`repeatsTheComposition`). The commit did not introduce this, it narrows it. No checklist item applies, because the state is already explicit in the model (`draft: composed`).
+   - Sequence: compose "tag", then the app sets the query to `tag`, `''` and `ren`. The user then picks Select All and Cut from the browser's own Edit menu.
+   - That sends `input-edited('')` while `draft` is `{ composed, text: '' }`. It counts as the browser repeating the text, no change is proposed, and `write-input` puts `ren` back.
+   - A cut from the context menu is fixed, because the right click is itself a `pointerdown` on the input.
+   - Closing it needs a true event that marks the end of the repeat window. I would not hold the commit for it.
+
+2. **note, does not block. One test title promises slightly more than the test does.**
+   - Where: `brn-menu-filter-unreachable.spec.ts`, "reports a text the user cuts by mouse after the app emptied and filled the query".
+   - The click is real (`userEvent.click`), but the cut is a value assignment plus a synthetic `InputEvent`. Nothing is selected or cut.
+   - It still guards the fix: without the new `input-pressed` case, the `''` edit equals `draft.text` and the second call `['']` would be missing. "Reports an emptied input after a press ..." would be more exact.
+
+**Checklist**
+
+1. Stored state outside the model: none found. The production change is one `case` moved in `model/brn-menu-virtual-input.ts:90`, plus a comment.
+2. Re-derived modes: none found in the change.
+3. Untrue events: none found. `input-pressed` is sent only from the input's own `pointerdown` (`brn-menu-input.ts:102-104`), to its own store.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new state kind or event type. The new row `browsing/none/open/composed/emptied` is in both the fixture and the table, and an existing test requires every column in every row. There is no `default:` and no optional state field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The commit changes no file under `tools/`, and the merge changes nothing under `tools/ratchet`. No assertion was weakened. The `handleError.mock.calls` check in `brn-menu-filter-errors.spec.ts` restores one that 18300576e had dropped.
+
+**Other things I checked**
+
+- **Press during a composition:** `compositionForgotten` only touches a `composed` draft, so a press while composing keeps the text. If that press ends the composition, the later `compositionend` still records `composed`, and an immediate repeat is still ignored.
+- **Display:** the input shows the query for both `committed` and `composed`, so the press does not change what is visible.
+- **Parity note `menu-774`:** correct on both sides.
+  - Base UI calls `onValueChange` at line 57 and focuses at line 58 of `FilterDropdownClear.tsx` (clone at v1.10.0), so an app that throws there skips the focus.
+  - Ours puts `return-focus` before `propose-value` (`brn-menu-virtual-focus.ts:198-204`), and the runner focuses synchronously.
+  - The new test starts with focus on the clear button, so it would fail if the order were reversed.
+
+**The merge (4e9ece345)**
+
+- The merge adds an `away` hover phase, a `nested-closed` event and the `nestedOpen` / `nestedHover` settings. No non-test file in menu-next reads the engine's `mode` or `phase`. The menu code reads only the state kind, the owner's gesture, `brnPopoverPresent`, `brnPopoverChangedByHover` and the announcements, and the merge does not change those.
+- **Root menu:** a hover-opened root menu now stays open while a hover-opened popover inside it is open. This is an intended behaviour change. The merge adds `brn-menu-nested-overlay.spec.ts` for it.
+- **Submenus:** the root does not wait for them, because `brnOuterWaits` returns false for a child popover. The submenu trigger sends `hover-leave` only while its submenu is not open. An open submenu is released by `trigger-abandoned` (which waits for nothing) or `trigger-unhighlighted`, so these paths do not put it into `away`.
+- The filter, draft and input code does not depend on the hover phases.
+
+**Not checked**
+
+- I ran no Vitest, Playwright, lint, typecheck, build or `pnpm ratchet`. So I cannot say that the tests pass, including the exact count of three `handleError` calls.
+- I spot-checked cells of the new table row against the model, not every one.
+- Browser event order around `compositionend` (Safari, IMEs, touch) is reasoned, not observed.
+- I read the engine merge only for its effect on menu-next. I did not review it as a change of its own, nor its specs.
+- I saw the file names under `.agents/handoff/` in the commit's stat, but did not open any of them.

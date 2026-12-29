@@ -1,0 +1,116 @@
+explicit-state: changes needed
+
+I judged the diff and the worktree `gate` (HEAD de36abb5e) by reading only. Nothing was run, so every behaviour below is derived from code. Paths without a prefix are under `libs/brain/menu-next/src/lib/`. "Upstream" is Base UI, under `/home/user/mui/base-ui/packages/react/src`.
+
+Most of the earlier review is fixed properly. Finding A is what is left of the earlier blocker 1. B, C and D were missed before.
+
+## Findings
+
+**A. An item hidden with CSS is still highlighted by the arrow keys, and Enter runs it.** `brn-menu-item.ts:127`, `brn-menu-filter-items.ts:37`. Items 1 and 2. **Blocker**
+- Hidden state: "the item is not visible". The model now knows only the `hidden` input of the item and of its group. An item hidden by a class (`hidden`, `md:hidden`), by a style, or by a hidden wrapper element is still a normal entry.
+- Pressing ArrowDown in the input points `aria-activedescendant` at the invisible item, and Enter calls `element.click()` on it. This is the symptom of the earlier finding 1.
+- The menu disagrees with itself. Keys that reach the popup go through `brnMenuVisibleItems` (`checkVisibility`, `brn-menu-store.ts:255`) and skip such items. Keys in the input do not.
+- Upstream skips them in both cases: `isListIndexDisabled` ends in `!isElementVisible(element)` (`internals/composite/listIndex.ts:549`), and the filter input uses the same list navigation. For plain menus our own `menu-16` covers this.
+- I found no recorded difference in `menu-traces.md` or the roadmap.
+- Explicit form: carry what is visible in the event. For example, `key-pressed` could bring the items that can be reached now, as `key-moved` brings `entries`. Reading visibility only in `readItems` is not enough, because a class change triggers no read. An item the query has just hidden must not be mistaken for one the app hides.
+
+**B. Keys that belong to an IME composition still drive the menu.** `brn-menu-input.ts:112-120`, `brn-menu-popup.ts:151-174`. Item 3. **Should fix, before merge**
+- For a composing key (`isComposing` or key code 229) the filter answers `ignore`, so the input neither prevents nor stops the event. It bubbles to the popup, whose `onKeyDown` does not check for composing.
+- When the browser reports the real key name, ArrowUp, ArrowDown, Home and End send `key-moved` and call `preventDefault()`. Choosing an IME candidate with the arrows then moves the menu highlight. Tab sends `popup-tab`, which closes the menu.
+- The new table row `browsing/none/open/composing` fixes this as expected: its `key-moved` cell moves the highlight from `c` to `a`.
+- Upstream drops these keys in the list navigation as well (`utils/popups/interactions/useListNavigation.ts:548`). In our engine only Escape has that check (`brn-overlay-tree.ts:114`).
+- `menu-254` tests only Enter. `menu-255` is open, but its title speaks only of submenu keys, so nothing records this gap.
+- Explicit form: the popup does not turn a composing key into a menu event. Add a test with ArrowDown and Tab at key code 229.
+
+**C. The `disabled` flag of the entries goes stale when the menu's own `disabled` changes.** `brn-menu.ts:135` and its `ngOnChanges`, `brn-menu-item.ts:118`. Items 1 and 2. **Should fix**
+- `isDisabled` includes `menu.disabled()`, and the entry stores the result. The radio group now sends `items-changed`; the menu does not.
+- Example: `keepMounted`, `[skipDisabled]="true"`, and `[disabled]` that starts true and becomes false. All entries still say disabled, so `brnListNextIndex` finds no stop and the arrow keys highlight nothing. This lasts until something causes a new read, such as typing.
+- Explicit form: send `items-changed` when the menu's `disabled` changes, and add a test.
+
+**D. A natively disabled item is reached by the arrow keys.** `brn-menu-filter-items.ts:22`. Item 2. **Should fix**
+- The entry reduces `focusability` to one boolean, and the filter honours it only with `skipDisabled`. `<button brnMenuItem disabled [focusableWhenDisabled]="false">` is therefore highlighted from the input.
+- The plain menu never reaches `native-disabled` (`model/brn-menu-navigation.ts:44`, covered by `menu-407`). Upstream always skips `:disabled`.
+- Enter does nothing on it, so the harm is limited to a highlight on an item that should be skipped.
+
+**E. Two traces are counted as covered without a test that proves them.** Item 7. **Should fix**
+- `menu-213` "supports a controlled query" (`brn-menu-filter-changes.spec.ts:90`):
+  - Upstream has an app that accepts each change, with `autoHighlight`. It types `del` and expects Delete to be highlighted and named by `aria-activedescendant`.
+  - Ours has an app that never accepts the change. `menu-162` proves the same thing again, and I found no test of the accepted round trip with `autoHighlight`.
+- `menu-775` "does nothing when disabled" (`brn-menu-filter-changes.spec.ts:260`): upstream disables the Clear part itself. Ours disables the whole menu. I found no brain or helm test that sets `disabled` on `brnMenuClear`.
+
+**F. The notes about submenus are not accurate.** `tools/parity/roadmap.json:54`, `parity/menu-traces.md`. Item 6. **Should fix**
+- The roadmap says "no key opens or closes them from the input". By the code, Enter on a highlighted submenu trigger does open it: `press` clicks the element with `detail` 0, and `brn-submenu-trigger.ts` then calls `_activateWithKeyboard`. Only the arrow keys are swallowed.
+- The note does not mention the second half of the earlier finding 6: a submenu opened by hover can stay open when the highlight moves to a sibling.
+- The open traces still give "No filterable menu (`Menu.Input`, ...)" as their reason. That is no longer true.
+- `menu-212` is still listed as "missing feature", although `brn-menu-filter-highlight.spec.ts:150` carries its id and proves it.
+
+**G. Notes**
+- **An ignored keyboard request keeps `opened` at "keyboard".** `popover-next/src/lib/model/brn-popover-closed.ts:77`, `:162`. With a controlled `[open]`, a keyboard request the app ignores stays in `openRequested`. When the app opens the menu later for another reason, that owner is used and `opened` says `by: 'keyboard'`. Upstream clears it one task later (`useKeyboardOpenReset`). `menu-690` checks only the highlight, not the ring. This needs an engine change or a recorded difference.
+- **`auto-highlight-changed` goes further than upstream.** `model/brn-menu-virtual-focus.ts:54-64`. With a query typed, changing `false` to `true` highlights the first match at once. Upstream does that only while no matching runs (empty query or `filter={null}`). Ours seems the better behaviour, but it is not recorded.
+- **Possible double report after a composition in Firefox.** `core/pure/src/filter-steps.ts:180-187`. Both `composition-ended` and a non-composing `input-edited` propose a value, without comparing it to the current one. As far as I know, Firefox sends an `input` event after `compositionend`, so `valueChange` would fire twice with the same text. Not checked in a browser.
+- **Android detection exists twice.** `brn-menu-item-dom.ts:16` reads only the user agent. `brnDrawerAndroid` (`drawer-next/src/lib/brn-drawer-dom.ts:252`) and upstream also check the platform. One shared helper would follow "one concept, one definition".
+- **A group whose items are all hidden by the app keeps its label during a query.** `core/pure/src/filter-match.ts:143`. Its items leave the entries, so the group counts as an empty group, which stays visible.
+- **`[attr.hidden]` on an item or group is still overwritten** by the `[hidden]` host binding on the first pass. So is `hidden` on an app directive that uses these two as host directives without forwarding it. Neither is recorded.
+
+## The earlier findings
+
+| # | State | Evidence |
+|---|---|---|
+| 1 | Partly fixed | The `hidden` input of an item and of its group is in the model (`hidden` list, `item-hidden`), with tests for keys, Enter, Empty, showing again and losing the highlight (`brn-menu-filter-hidden.spec.ts:62-111`). Hiding by CSS is finding A. |
+| 2 | Fixed | `draft` is `committed` or `composing`, and `write-input` and `[value]` use it. Tests cover arriving items, a controlled change and Android (`brn-menu-filter-query.spec.ts:101-140`). There is a composing row in the table. Finding B is a separate gap. |
+| 3 | Fixed, one case left | `opened` carries `keyboard`, `pointer` or `program`, and the model picks the modality. `menu-771` proves the reopen by the app. The ignored request is in G. |
+| 4 | Fixed | `hidden` is forwarded in all four places, with a test for a bound and a static `hidden` in both libraries. The `[attr.hidden]` part is in G. |
+| 5 | Fixed for all ten traces | `menu-306` is an openly recorded difference and now asserts the spy. `menu-771`, `menu-331` (`keepMounted`), `menu-262` (with a submenu trigger), `menu-334` (both orientations), `menu-354` (citation), `menu-156`, `menu-157` (focus spy), `menu-200` (custom ids), `menu-349` (every kind) and `menu-196` (no ring) now match upstream. |
+| 6 | Deliberately left | Recorded in the roadmap, but inaccurately (finding F). No dev error was added. |
+| 7 | Fixed | A destroyed store sends `destroyed` and the model decides: a reset only when a close was pending. Tests: `brn-menu-filter-hidden.spec.ts:128` and `menu-302`. |
+| 8 | Fixed | `auto-highlight-changed` is an event with a test (`brn-menu-filter-hidden.spec.ts:121`). See G for the difference with a query. |
+| 9 | Partly fixed | See below. |
+
+Finding 9, point by point:
+- **Fixed:** the model uses its own `inputFocus`; `input-focus-returned` is no longer sent without an input; a radio group's `disabled` reaches its items.
+- **Not fixed, and not recorded in the parity files or the roadmap:**
+  - `aria-activedescendant` still reads `element.id` inside a `computed` (`brn-menu-input.ts:63`, `brn-menu-item.ts:125`).
+  - `activate-item` is still dropped, and the directive reads the highlight again (`brn-menu-input.ts:118`).
+  - "Open" is still stored both in the menu and in the filter.
+
+## New bugs from the fixes
+
+- **`hidden` list and `item-hidden`:** consistent. An item is never both an entry and hidden, unregistering clears both, and the read settles without a loop. The group label in G is the only side effect I found.
+- **`draft`:** it ends on `composition-ended`, on a plain edit, when the popup is hidden and when the input goes away. I found no way for it to get stuck.
+- **`input-focused`:** the focus event is queued inside `return-focus` and handled before `input-focus-returned`, so `refocus` is correct.
+- **Destroy path:** `destroyed` is sent from the popover's `ngOnDestroy`, before Angular disables the outputs, so the reset is still emitted.
+- **`opened`, `auto-highlight-changed`, Android detection:** only the notes in G.
+
+## Traces compared with upstream
+
+Not named in the earlier review:
+- **Same proof (26):** `menu-158`, `menu-198`, `menu-211`, `menu-212`, `menu-218`, `menu-219`, `menu-220`, `menu-221`, `menu-225`, `menu-237`, `menu-254`, `menu-271`, `menu-275`, `menu-277`, `menu-282`, `menu-283`, `menu-285`, `menu-307`, `menu-311`, `menu-318`, `menu-319`, `menu-320`, `menu-330`, `menu-333`, `menu-338`, `menu-774`.
+- **Same proof, two traces in one test:** `menu-357`, `menu-358`.
+- **Slightly weaker, acceptable:**
+  - `menu-195`: ours takes the node after it first appears, so an earlier remount would be missed.
+  - `menu-286`: ours does not check the trigger's own `aria-activedescendant`.
+  - `menu-351`: upstream empties the text; ours replaces it with other text.
+- **Not the same:** `menu-213`, `menu-775` (finding E).
+
+## Assertions and the first table
+
+- **Weakened assertions:** none found against main. The changed lines in the grace, pointer, focus-request and errors specs follow the new result and state shape, or add a trace id to a title.
+- **`brn-menu-transition-table.spec.ts`:** no existing cell changed. The only removed line is the event count of 21; everything else is added.
+
+## Checklist
+
+1. **Stored state outside the model:** findings A and C; the DOM id read in a `computed` (earlier 9). No new mutable field, module-level container or timer.
+2. **Re-derived modes:** findings A, C and D.
+3. **Untrue events:** finding B (`key-moved` for a key the IME owns); the ignored keyboard request in G.
+4. **Intercepted outputs:** none found.
+5. **Undecided pairs:** none found. The new events are in both tables; I found no `default:` branch and no optional state field.
+6. **Coordination outside a model:** finding F, the submenu left for a later slice.
+7. **Ratchet:** no violation count went up, and I saw no new suppression or grown allowlist. `a11y-baseline.json` gains one entry at 0. `parity/baseline.json` (689 to 857) counts the two traces in finding E.
+
+## Not checked
+
+- No test, lint, type check, build, ratchet or browser was run. That includes `pnpm ratchet --only explicitState --report`, which the skill lists.
+- I compared about 33 further traces with upstream, plus the ten of the earlier finding 5. The other newly covered traces were not compared.
+- In the virtual table I read parts of the composing and hidden-item rows, not every cell.
+- I did not review the docs snapshot, the look of the helm parts, the story and test pages, screen reader output, server rendering, WebKit, or a real IME or Android keyboard.
+- In `.agents/handoff/` I opened only the review you named.
