@@ -27,8 +27,8 @@ format, and the ratchet 1 min 16 s. Each step that failed on the way, in order:
    has Chromium 1243; Playwright 1.65.1 of the repo wants 1255.
 2. `pnpm exec playwright install chromium`: `Error: Download failed: server returned code 403 body 'request blocked:
 no rule or allowlist entry allows host "cdn.playwright.dev"'`. The owner approved a new cloud environment `spartan`
-   that allows `cdn.playwright.dev`. After that the download passed in 28 s. A container that is built fresh needs the
-   download again: the environment has no setup script yet.
+   that allows `cdn.playwright.dev`. After that the download passed in 28 s. The environment got a setup script at the
+   end of this session that does the download for a fresh container (unproven until one starts).
 3. Brain tests on Node 22.24.0, the default `node` of the container, twice, after 4 min 25 s and 4 min 57 s:
    `FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory`, then
    `Command was killed with SIGABRT (Aborted): vitest run --config libs/brain/vite.config.mts ...`. The heap stood at
@@ -126,9 +126,10 @@ The traces file is `libs/brain/select/parity/select-traces.md`; the check is `pn
   the container as an input of the portal only. A setter would be mutable state outside the model. Leave it open, or
   record it as a difference?
 - `data-multiple` (ngsel-75) sits on the trigger. Should the root or the popup carry it as well?
-- Cloud: the environment `spartan` has no setup script. One with `pnpm install --frozen-lockfile` and
-  `pnpm exec playwright install chromium` would save the download in each new session. Node 24 is not the default
-  `node` there; should the check script or a `.nvmrc` step pick it?
+- Cloud: the environment `spartan` now has a setup script, approved by the owner: `pnpm install --frozen-lockfile` and
+  `pnpm exec playwright install chromium` in the checkout. It ran by hand in this session; it is unproven until a fresh
+  session starts on that environment. Node 24 is not the default `node` there; should the check script or the setup
+  script pick it?
 - Engine: may the positioner of popover-next reset its coordinates while a kept-mounted popup is closed (sel-168, above)?
   Every popup on the engine would change.
 - Engine: the event `item-press` of the popover does not say how the item was pressed. sel-157, 161, 521 and 581 wait for it.
