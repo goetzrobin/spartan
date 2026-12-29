@@ -62,6 +62,7 @@ const ROLE = 'combobox';
 		'[attr.data-pressed]': '_popover.isOpen() ? "" : null',
 		'[attr.data-popup-side]': '_popupSide()',
 		'[attr.data-placeholder]': '_select.placeholder() ? "" : null',
+		'[attr.data-multiple]': '_select.multiple() ? "" : null',
 		'[attr.data-readonly]': '_select.control.readonly() ? "" : null',
 		'[attr.data-required]': '_select.control.required() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
