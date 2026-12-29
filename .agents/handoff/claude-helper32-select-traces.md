@@ -73,9 +73,13 @@ Not run in the cloud: the build, Playwright e2e, the full unit suite. `generate-
 Of the 197 open traces, the filterable select and virtual scrolling wait on the owner. The other 42, by `pnpm parity
 select --json` and the notes:
 
-- Notes that look stale, to try next: sel-168 (kept-mounted positioner; the note says there is no `keepMounted`, the
-  rewrite has it; Base UI `select/positioner/SelectPositioner.test.tsx:52`), sel-226, sel-233, sel-239 (their notes
-  describe 1.x). Not tried.
+- sel-168, tried, open, engine: a port of Base UI `select/positioner/SelectPositioner.test.tsx:52` (`defaultOpen`,
+  `keepMounted`, `alignItemWithTrigger` false, Escape) fails with `AssertionError: expected 'translate(50px, 120px)' to
+be ''`. The positioner is hidden, but keeps `transform` from the last placement (`placeByTransform`,
+  `libs/brain/popover-next/src/lib/positioning/brn-float-place.ts:48`). Base UI wants `position: fixed`, `top: 0px`,
+  `left: 0px` and no transform while closed. The fix belongs to popover-next, so no test is committed; the note of the
+  trace says so.
+- Notes that look stale, to try next: sel-226, sel-233, sel-239 (their notes describe 1.x). Not tried.
 - New upstream, no note yet: sel-552, 553, 576, 579, 581, 588. Not read.
 - Tried before and open with a reason in the note: sel-273, 274, 295, 313, 558, 580, 582, 583.
 - Held for others: sel-372 to 375, 568, 569 (trigger hold, with the owner); sel-109, 110, 157, 161, 521, 581 (engine
@@ -125,6 +129,8 @@ The traces file is `libs/brain/select/parity/select-traces.md`; the check is `pn
 - Cloud: the environment `spartan` has no setup script. One with `pnpm install --frozen-lockfile` and
   `pnpm exec playwright install chromium` would save the download in each new session. Node 24 is not the default
   `node` there; should the check script or a `.nvmrc` step pick it?
+- Engine: may the positioner of popover-next reset its coordinates while a kept-mounted popup is closed (sel-168, above)?
+  Every popup on the engine would change.
 - Engine: the event `item-press` of the popover does not say how the item was pressed. sel-157, 161, 521 and 581 wait for it.
   Six libraries send that event.
 - sel-176 (React transitions) and sel-450 (React commits): menu, dialog and combobox list them as react-only.

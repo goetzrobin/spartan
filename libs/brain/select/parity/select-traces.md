@@ -480,7 +480,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### kept-mounted positioner
 
 1. `sel-168` **does not retain stale coordinates while closed** (browser; missing feature)
-   No `keepMounted`: the content is destroyed when it closes.
+   Open, engine: tried on 29 December. The rewrite has `keepMounted`, but the positioner of popover-next keeps its coordinates while closed: a port fails with `expected 'translate(50px, 120px)' to be ''`. Base UI `select/positioner/SelectPositioner.test.tsx:52`.
 
 ## SelectRoot.test.tsx
 
