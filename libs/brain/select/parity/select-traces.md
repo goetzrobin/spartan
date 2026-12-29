@@ -1748,8 +1748,8 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
    No filterable select: the select has no search input inside its content.
 7. `ngsel-52` **moves on to the next field on Tab from a search input rendered inside the select** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
-8. `ngsel-53` **can be made modal from the config** (browser; missing feature)
-   A select has the `modal` input, but `provideBrnSelectConfig` has no default for it.
+8. `ngsel-53` **can be made modal from the config** (browser; covered)
+   rewrite brn-select-modal.spec.ts: "can be made modal from the config". `provideBrnSelectConfig({ modal })`; the default is `true` as Base UI (`select/root/SelectRoot.tsx:88`), where ng-primitives starts non-modal.
 
 ## select-primitive.test.ts
 
@@ -1803,8 +1803,8 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 1. `ngsel-74` **should allow multiple selections** (browser; covered)
    rewrite brn-select-ng-listbox.spec.ts: "should accumulate selected values and stay open".
-2. `ngsel-75` **should show data-multiple attribute when multiple is enabled** (browser; missing feature)
-   No `data-multiple` attribute.
+2. `ngsel-75` **should show data-multiple attribute when multiple is enabled** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should show data-multiple attribute when multiple is enabled". On the trigger; ng-primitives has it on the root, which is its trigger.
 
 ### Disabled state
 
@@ -1812,7 +1812,8 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
    rewrite brn-select-lifecycle.ngp.spec.ts: "disables the native button, where ng-primitives sets aria-disabled". Recorded difference: the trigger is always a `<button>`, so the native `disabled` says it. Fails with `aria-disabled` in its place.
 2. `ngsel-77` **should update aria-disabled when the disabled state changes** (browser; covered)
    rewrite brn-select-lifecycle.ngp.spec.ts: "follows the disabled state when it changes". Recorded difference as ngsel-76. Fails with `aria-disabled` in its place.
-3. `ngsel-78` **should expose a read-only view of the disabled state on the injected state** (browser; gap)
+3. `ngsel-78` **should expose a read-only view of the disabled state on the injected state** (browser; covered)
+   rewrite brn-select-injected-state.ngp.spec.ts: "should expose a read-only view of the disabled state on the injected state". The injected state is `BrnSelectStore`; `control.disabled` is a read-only signal.
 4. `ngsel-79` **should carry aria-disabled while closed and hand the disabled state over to ngpSelectInput while open** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
 5. `ngsel-80` **should set aria-disabled on a disabled option and follow its disabled input** (browser; covered)
@@ -1838,25 +1839,25 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ### Keyboard focus ring
 
-1. `ngsel-87` **should set data-focus-visible on the option the keyboard makes active** (browser; missing feature)
-   No `data-focus-visible` on options.
-2. `ngsel-88` **should clear data-focus-visible when the pointer makes another option active** (browser; missing feature)
-   No `data-focus-visible` on options.
-3. `ngsel-89` **should set data-focus-visible again on a keyboard move after the pointer** (browser; missing feature)
-   No `data-focus-visible` on options.
+1. `ngsel-87` **should set data-focus-visible on the option the keyboard makes active** (browser; covered)
+   rewrite brn-select-focus-visible.ngp.spec.ts: "should set data-focus-visible on the option the keyboard makes active".
+2. `ngsel-88` **should clear data-focus-visible when the pointer makes another option active** (browser; covered)
+   rewrite brn-select-focus-visible.ngp.spec.ts: "should clear data-focus-visible when the pointer makes another option active".
+3. `ngsel-89` **should set data-focus-visible again on a keyboard move after the pointer** (browser; covered)
+   rewrite brn-select-focus-visible.ngp.spec.ts: "should set data-focus-visible again on a keyboard move after the pointer".
 
 ### Activated output
 
-1. `ngsel-90` **should emit activated when option with value is clicked** (browser; missing feature)
-   No `activated` output.
-2. `ngsel-91` **should emit activated when option without value is clicked** (browser; missing feature)
-   No `activated` output.
-3. `ngsel-92` **should emit activated when Enter is pressed on option with value** (browser; missing feature)
-   No `activated` output.
-4. `ngsel-93` **should emit activated when Enter is pressed on option without value** (browser; missing feature)
-   No `activated` output.
-5. `ngsel-94` **should emit activated for each click on the same option** (browser; missing feature)
-   No `activated` output.
+1. `ngsel-90` **should emit activated when option with value is clicked** (browser; covered)
+   rewrite brn-select-activated.ngp.spec.ts: "should emit activated when option with value is clicked". No `activated` output: the app listens to the `click` of the item, which the select also sends for Enter (command `click-item`). Base UI has no such output either (`select/item/SelectItem.tsx:129`, `onClick`).
+2. `ngsel-91` **should emit activated when option without value is clicked** (browser; covered)
+   rewrite brn-select-activated.ngp.spec.ts: "should emit activated when option without value is clicked". No `activated` output: the app listens to the `click` of the item, which the select also sends for Enter (command `click-item`). Base UI has no such output either (`select/item/SelectItem.tsx:129`, `onClick`). The value becomes `null`, where ng-primitives sets `undefined`.
+3. `ngsel-92` **should emit activated when Enter is pressed on option with value** (browser; covered)
+   rewrite brn-select-activated.ngp.spec.ts: "should emit activated when Enter is pressed on option with value". No `activated` output: the app listens to the `click` of the item, which the select also sends for Enter (command `click-item`). Base UI has no such output either (`select/item/SelectItem.tsx:129`, `onClick`).
+4. `ngsel-93` **should emit activated when Enter is pressed on option without value** (browser; covered)
+   rewrite brn-select-activated.ngp.spec.ts: "should emit activated when Enter is pressed on option without value". No `activated` output: the app listens to the `click` of the item, which the select also sends for Enter (command `click-item`). Base UI has no such output either (`select/item/SelectItem.tsx:129`, `onClick`). The value becomes `null`, where ng-primitives sets `undefined`.
+5. `ngsel-94` **should emit activated for each click on the same option** (browser; covered)
+   rewrite brn-select-activated.ngp.spec.ts: "should emit activated for each click on the same option". No `activated` output: the app listens to the `click` of the item, which the select also sends for Enter (command `click-item`). Base UI has no such output either (`select/item/SelectItem.tsx:129`, `onClick`).
 
 ### ARIA attributes
 
@@ -2208,14 +2209,14 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 
 ### keyboard focus ring
 
-1. `nglb-69` **should set data-focus-visible on the option the keyboard makes active** (browser; missing feature)
-   No `data-focus-visible` on options.
+1. `nglb-69` **should set data-focus-visible on the option the keyboard makes active** (browser; covered)
+   rewrite brn-select-focus-visible.ngp.spec.ts: "should set data-focus-visible on the option the keyboard makes active". The list never holds focus alone, so the mark goes when the select closes.
 2. `nglb-70` **should not set data-focus-visible again when the listbox is focused again** (browser; missing feature)
    No standalone listbox: the list of a select is reached only through its trigger and never takes focus.
-3. `nglb-71` **should clear data-focus-visible when the pointer makes another option active** (browser; missing feature)
-   No `data-focus-visible` on options.
-4. `nglb-72` **should set data-focus-visible again on a keyboard move after the pointer** (browser; missing feature)
-   No `data-focus-visible` on options.
+3. `nglb-71` **should clear data-focus-visible when the pointer makes another option active** (browser; covered)
+   rewrite brn-select-focus-visible.ngp.spec.ts: "should clear data-focus-visible when the pointer makes another option active".
+4. `nglb-72` **should set data-focus-visible again on a keyboard move after the pointer** (browser; covered)
+   rewrite brn-select-focus-visible.ngp.spec.ts: "should set data-focus-visible again on a keyboard move after the pointer".
 
 ### compareWith
 
