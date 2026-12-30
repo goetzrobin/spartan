@@ -82,13 +82,13 @@ warning and these notes).
   directive asks its own `DestroyRef` first.
 - Reviews: `review-28` (found that leak in the first version), `review-29`, `review-30` (a pass), `review-31` (the shared type)
   and `review-32` (a pass, on the step after it).
-- Open, on main too, accordion only: turning the root `keepMounted` off can take several panels away in one step. If the
-  content of one throws while it is destroyed, the later ones stay, and the next open creates a second one beside each
-  (`review-30`, finding 1; seen on the models, not in a browser).
+- Turning the root `keepMounted` of an accordion off could take several panels away in one step and leave some behind
+  (`review-30`, finding 1). Fixed on `claude/helper36-unmount-steps`, see `claude-helper36-unmount-steps.md`.
 - Open, on main too: `tab-49` fails about one time in some hundred runs. A new tab panel is in the page before its
-  `data-starting-style` is rendered, at opacity 1. When the attribute comes after a style was computed, the panel fades out for 1 ms, and the test
-  passes on the end of that transition. If the attribute goes before the fade has moved, the browser cancels it, and
-  there is no enter animation. To see it: click a tab and read `getComputedStyle(panel).opacity` in the same task.
+  `data-starting-style` is rendered, at opacity 1. When the attribute comes after a style was computed, the panel fades
+  out for 1 ms, and the test passes on the end of that transition. If the attribute goes before the fade has moved, the
+  browser cancels it, and there is no enter animation. To see it: click a tab and read `getComputedStyle(panel).opacity`
+  in the same task. Fixed on `claude/helper36-starting-style`, not on this branch.
 
 ## Gotchas
 

@@ -2,6 +2,7 @@ import type { BrnPressPolicies } from '@spartan-ng/brain/core/pure';
 import type { BrnPopoverState } from './brn-popover-model';
 import {
 	type BrnNamedOutsidePress,
+	type BrnOutsidePressMoment,
 	type BrnOutsidePressScene,
 	type BrnOutsidePressSetting,
 	type BrnOverlayPageCover,
@@ -15,6 +16,20 @@ export type { BrnOverlayPageCover, BrnOverlayPressPolicy } from './brn-popover-o
 export type BrnOverlayPressInput = keyof BrnPressPolicies;
 
 export type BrnOverlayPressMoment = 'press' | 'click' | 'drag' | 'lift' | 'tap';
+
+export function brnOutsidePressMoment(moment: BrnOverlayPressMoment): BrnOutsidePressMoment {
+	switch (moment) {
+		case 'press':
+		case 'tap':
+		case 'lift': {
+			return 'focus-to-come';
+		}
+		case 'click':
+		case 'drag': {
+			return 'focus-settled';
+		}
+	}
+}
 
 export interface BrnOverlayPressPolicySource {
 	state(): BrnPopoverState;
@@ -35,6 +50,11 @@ export function brnDragPressPolicy(cover: BrnOverlayPageCover): BrnOverlayPressP
 
 export function brnDragOutsidePress(scene: BrnOutsidePressScene): BrnOverlayPressPolicy {
 	return brnDragPressPolicy(scene.cover);
+}
+
+/** Closes on the press of a mouse, and once a touch moves or lifts: the select of Base UI. */
+export function brnSloppyOutsidePress(): BrnOverlayPressPolicy {
+	return { mouse: 'sloppy', touch: 'sloppy' };
 }
 
 export const brnPopoverOutsidePress = brnDragOutsidePress;

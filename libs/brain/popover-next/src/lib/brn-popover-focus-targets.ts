@@ -1,3 +1,4 @@
+import type { BrnInitialFocus } from './brn-popover-api';
 import { brnTabbables } from './brn-popover-tabbables';
 import type { BrnFocusable, BrnFocusRing, BrnPopupFocus } from './model/brn-popover-focus-model';
 import type { BrnInputSource, BrnPopoverInput, BrnTriggerGesture } from './model/brn-popover-model';
@@ -73,4 +74,14 @@ export function popupElement(content: HTMLElement, target: BrnPopupFocus, source
 			return content.querySelector<HTMLElement>('[autofocus]') ?? inside[0] ?? content;
 		}
 	}
+}
+
+export function askedInitialFocus(
+	value: NonNullable<BrnInitialFocus>,
+	source: BrnInputSource | null,
+): HTMLElement | boolean {
+	if (typeof value !== 'function') return value;
+	const picked = value(sourceInput(source));
+	if (picked === undefined) return false;
+	return picked ?? true;
 }

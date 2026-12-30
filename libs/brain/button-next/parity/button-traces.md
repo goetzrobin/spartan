@@ -50,9 +50,9 @@ press handling. The button uses `BrnIds`, `brnProgram` and `BrnTimeExecutor` fro
 
 The API follows Base UI's `Button`, with ng-primitives' `pending` and disabled sources on top:
 
-- `disabled`, `focusableWhenDisabled`, `nativeButton`, `type` (default `button`), `tabindex`, `pending`.
+- `disabled`, `focusableWhenDisabled`, `nativeButton`, `tabindex`, `pending`. The type is not an input: a native button without one gets `button`.
 - The host is one of four kinds, read from the tag, `nativeButton` and whether an `a` has an `href`. A `button` is native: the native `disabled`
-  attribute, `type`, `tabindex="0"`. An `a` with an `href` is a `link` and keeps its link semantics while
+  attribute, `tabindex="0"`. An `a` with an `href` is a `link` and keeps its link semantics while
   `nativeButton` is left on. Any other host is `custom`: `role="button"`, `tabindex` (`-1` while disabled),
   `aria-disabled`, Enter on keydown and Space on keyup, both as a click carrying the modifier keys. An `a` with an
   `href` and `nativeButton` false is a `custom-link`: the same, except that Enter is left to the link
@@ -68,6 +68,13 @@ The API follows Base UI's `Button`, with ng-primitives' `pending` and disabled s
   assertive live region when pending starts or ends while the button has focus.
 - `registerDisabledSource` and `registerAriaDisabledSource` let another directive on the element disable the
   button, or only announce it as disabled, as ng-primitives' internal API.
+- A `role` the author writes or binds (`role="switch"`, `[role]`) is written in place of the button's own, on a
+  native and on a custom host, as Base UI: `useButton.ts` merges the author's props after its own `role`
+  (`mergeProps`, the last value wins). A bound `[attr.role]` is not seen: bind `[role]`.
+- A part on the same element (a select trigger that is also a button) owns `role`, `tabindex` and the disabled
+  state when it provides `BRN_HOST_ATTRIBUTE_OWNER` from `@spartan-ng/brain/core`. The button then writes the
+  part's values, so the two host bindings never disagree, and counts the part's disabled state as a disabled
+  source. Two such parts on one element throw.
 - `data-focus-visible` follows the focus; it is not shown while the button is fully disabled. There is no
   `data-hover` or `data-press`, as in Base UI, 1.x and the 2.x field: CSS `:hover` and `:active` style both.
 
@@ -299,7 +306,7 @@ is about `data-hover` or `data-press`, so all of them are under "Not applicable"
 
 ## Angular
 
-1. `ng-btn-8` **defaults the type of a native button to button and takes the type input** (browser)
+1. `ng-btn-8` **defaults the type of a native button to button and keeps the type of the app** (browser)
    angular: the same title. Base UI's `useButton` writes `type="button"`; 1.x wrote none (`button-1x:type-button`).
 2. `ng-btn-9` **keeps the link semantics of an anchor unless nativeButton is false** (browser)
    angular: the same title.

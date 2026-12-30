@@ -20,6 +20,12 @@ bounce on something that was avoidable:
 - `pnpm run test`
 - `pnpm run build`
 
+For work on one primitive, `pnpm check:primitive <folder>` (for example `pnpm check:primitive menu-next`)
+runs the fast part of that list in one command: the type checks, the spec files of that folder in
+`libs/brain` and `libs/helm`, the lint of `brain` and `helm`, parity, format and ratchet. It stops at the first failed check. Run it
+with a pass before each push. It does not replace CI: the `unit` job runs every brain spec file,
+split across 8 runners (`unit-brain`), and a change in shared code can break another primitive.
+
 ## Never weaken a check to make it pass
 
 If a check is wrong, stop and ask the user. Do not turn a lint rule off or down, add an

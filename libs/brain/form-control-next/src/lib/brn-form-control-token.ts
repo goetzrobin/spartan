@@ -7,12 +7,13 @@ import type {
 	BrnFormControlCommand,
 	BrnFormControlEvent,
 	BrnFormControlGovernance,
-	BrnFormControlPopupEvent,
 	BrnFormControlSettle,
 	BrnFormControlState,
 	BrnFormControlValueSource,
 } from './model/brn-form-control-model';
+import type { BrnFormControlPopupEvent } from './model/brn-form-control-popup';
 import type { BrnFormControlFocusScope } from './model/brn-form-control-region-focus';
+import type { BrnFormControlStart } from './model/brn-form-control-start';
 
 export type BrnFormControlChangeFn<Value> = (value: Value) => void;
 export type BrnFormControlTouchFn = () => void;
@@ -60,6 +61,7 @@ export interface BrnFormControlOptions<Value> {
 	readonly touchesOnChange?: boolean;
 	readonly labelTarget?: boolean;
 	readonly focusScope?: BrnFormControlFocusScope;
+	start?(): BrnFormControlStart<Value>;
 	filled?(value: Value): boolean;
 	parse(raw: unknown): Value;
 	parseInput?(raw: unknown): Value | undefined;
@@ -97,6 +99,7 @@ export interface BrnFormControlRef<Value> {
 	readonly focusRegions: BrnFormControlRegions;
 	governorDisabledChanged(disabled: boolean): void;
 	forceInvalidChanged(invalid: boolean): void;
+	startChanged(): Value;
 }
 
 export interface BrnFormControlGovernor<Value> {
@@ -166,3 +169,11 @@ export const BRN_VALUES_CONTROL: Omit<BrnFormControlOptions<readonly string[]>, 
 	parse: brnParseValues,
 	equal: brnValuesEqual,
 };
+
+const NO_CHOICE: readonly never[] = Object.freeze([]);
+
+export function brnMultipleStart(multiple: boolean): BrnFormControlStart<readonly never[] | null> {
+	return multiple
+		? { kind: 'instead-of-empty', empty: null, value: NO_CHOICE }
+		: { kind: 'instead-of-empty', empty: NO_CHOICE, value: null };
+}

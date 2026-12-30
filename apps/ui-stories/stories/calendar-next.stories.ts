@@ -133,10 +133,14 @@ export const RightToLeft: Story<BrnCalendarRoot<Date>> = {
 			'The week runs from right to left; the left arrow moves to the next day and the right arrow to the previous one.',
 	},
 	render: () => ({
-		props: { today: new Date(2026, 5, 15), value: new Date(2026, 5, 18) },
+		props: {
+			today: new Date(2026, 5, 15),
+			value: new Date(2026, 5, 18),
+			labels: { todayLabel: 'اليوم', selectedLabel: 'محدد' },
+		},
 		template: `
     <div dir='rtl'>
-      <hlm-calendar id='rtl' class='rounded-lg border' locale='ar-EG' weekdayFormat='narrow' [weekStartsOn]='6' [today]='today' [defaultValue]='value' />
+      <hlm-calendar id='rtl' class='rounded-lg border' locale='ar-EG' [labels]='labels' weekdayFormat='narrow' [weekStartsOn]='6' [today]='today' [defaultValue]='value' />
     </div>
     `,
 	}),
@@ -155,6 +159,24 @@ export const NavLayout: Story<BrnCalendarRoot<Date>> = {
     <div class='flex flex-wrap items-start gap-6'>
       <hlm-calendar id='around' class='rounded-lg border' navLayout='around' [today]='today' />
       <hlm-calendar id='after' class='rounded-lg border' navLayout='after' [today]='today' />
+    </div>
+    `,
+	}),
+};
+
+/** The old month slides out while the new one slides in. */
+export const Animate: Story<BrnCalendarRoot<Date>> = {
+	notes: {
+		try: 'Press the two month buttons, also twice in a row. Then click a day and press Page Down.',
+		expect:
+			'The weeks slide to the side of the button and the month name fades. The buttons stay in place and work during the slide. With the focus on a day, or with reduced motion, the month changes at once.',
+	},
+	render: () => ({
+		props: { today: new Date(2026, 5, 15) },
+		template: `
+    <div class='flex flex-wrap items-start gap-6'>
+      <hlm-calendar id='animate' class='rounded-lg border' animate [numberOfMonths]='2' [today]='today' />
+      <hlm-calendar id='animate-around' class='rounded-lg border' animate navLayout='around' [today]='today' />
     </div>
     `,
 	}),

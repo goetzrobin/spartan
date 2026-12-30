@@ -25,6 +25,7 @@ import { brnSettingsAfter } from './brn-form-control-settings';
 import { brnSettingsChanged } from './brn-form-control-settings-changed';
 import { brnPendingDestroyed, brnProposalRefused } from './brn-form-control-settlement';
 import { type BrnFormControlSourcedStep, brnValueKept, brnValueWritten } from './brn-form-control-source';
+import { brnStartChanged, brnStartValue } from './brn-form-control-start';
 import { brnSettingsDisabled } from './brn-form-control-views';
 
 type Ready<Value, Cause, Change, Touch> = BrnFormControlReady<Value, Cause, Change, Touch>;
@@ -64,9 +65,12 @@ function configuring<Value, Cause, Change, Touch>(
 			return brnValueKept(brnFieldRendered(state, context));
 		}
 		case 'initialised': {
+			const value = brnStartValue(state, context.start);
 			return brnValueKept(
 				moved({
 					...state,
+					value,
+					initialValue: value,
 					kind: 'ready',
 					touched: false,
 					focus: { kind: 'blurred' },
@@ -108,6 +112,7 @@ function configuring<Value, Cause, Change, Touch>(
 		case 'focus-lost':
 		case 'popup-opened':
 		case 'popup-closed':
+		case 'start-changed':
 		case 'owner-render-passed': {
 			const after = brnSettingsAfter(state, event, context);
 			switch (after.kind) {
@@ -243,6 +248,9 @@ function ready<Value, Cause, Change, Touch>(
 		}
 		case 'field-render-passed': {
 			return brnValueKept(brnFieldRendered(state, context));
+		}
+		case 'start-changed': {
+			return brnValueKept(brnStartChanged(state, context.start));
 		}
 		case 'owner-render-passed': {
 			return brnValueKept(brnOwnerRendered(state, event.id));

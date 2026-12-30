@@ -8,7 +8,7 @@ import {
 	nextBrnOverlayPress,
 } from '../model/brn-overlay-press';
 import { brnOverlayPresentFor, brnOverlayPressCause, brnOverlayPressPath } from '../model/brn-overlay-press-derived';
-import type { BrnOverlayPressInput } from '../model/brn-overlay-press-policy';
+import type { BrnOverlayPressInput, BrnOverlayPressMoment } from '../model/brn-overlay-press-policy';
 import type { BrnOverlayTouchStart } from '../model/brn-overlay-touch';
 import { brnOutsidePlace } from './brn-overlay-press';
 import type { BrnOutsidePress, BrnOverlayRegistration } from './brn-overlay-registration';
@@ -85,7 +85,16 @@ export class BrnOverlayPressRunner {
 		return this._program.state().seen;
 	}
 
-	public placed(press: BrnOutsidePress, overlay: BrnOverlayRegistration): BrnOutsidePress {
+	public tell(
+		event: Event,
+		closes: readonly BrnOverlayRegistration[],
+		moment: BrnOverlayPressMoment,
+		press: BrnOutsidePress,
+	): void {
+		for (const overlay of [...closes].reverse()) overlay.onOutsidePress(this._placed(press, overlay), event, moment);
+	}
+
+	private _placed(press: BrnOutsidePress, overlay: BrnOverlayRegistration): BrnOutsidePress {
 		const backdrops = this._open().map((open) => open.backdrop?.() ?? null);
 		const present = brnOverlayPresentFor(this._program.state(), overlay);
 		return { ...press, place: brnOutsidePlace(press.target, present, backdrops) };

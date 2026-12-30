@@ -15,6 +15,16 @@ import { provideHlmButtonConfig } from './hlm-button.token';
 class ConfiguredHost {}
 
 describe('HlmButton (next)', () => {
+	it('keeps a role the author wrote, static or bound', async () => {
+		await render(
+			`<button hlmBtn role="switch" [attr.aria-checked]="false">Static</button>
+			<button hlmBtn [role]="'tab'">Bound</button>`,
+			{ imports: [HlmButton] },
+		);
+		expect(screen.getByText('Static')).toHaveAttribute('role', 'switch');
+		expect(screen.getByText('Bound')).toHaveAttribute('role', 'tab');
+	});
+
 	it('forwards disabled from HlmButton to BrnButton [ng-btn-5]', async () => {
 		await render(`<button hlmButton disabled>Save</button>`, { imports: [HlmButton] });
 		const button = screen.getByRole('button');

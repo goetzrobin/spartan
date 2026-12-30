@@ -1,4 +1,5 @@
 import type { ComponentFixture } from '@angular/core/testing';
+import { vi } from 'vitest';
 
 export function find(id: string): HTMLElement | null {
 	return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
@@ -41,6 +42,45 @@ export async function settle(fixture: ComponentFixture<unknown>, ms = 0): Promis
 			});
 		});
 	}
+}
+
+export function holdClock(): void {
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+}
+
+export function releaseClock(): void {
+	vi.useRealTimers();
+}
+
+export async function pass(fixture: ComponentFixture<unknown>, ms: number): Promise<void> {
+	vi.advanceTimersByTime(ms);
+	await settle(fixture);
+}
+
+export async function untilPassed(fixture: ComponentFixture<unknown>, check: () => void): Promise<void> {
+	for (let passed = 0; ; passed += UNTIL_INTERVAL_MS) {
+		fixture.detectChanges();
+		await fixture.whenStable();
+		await new Promise<void>((resolve) => {
+			requestAnimationFrame(() => {
+				resolve();
+			});
+		});
+		try {
+			check();
+			return;
+		} catch (error) {
+			if (passed >= UNTIL_TIMEOUT_MS) throw error;
+		}
+		vi.advanceTimersByTime(UNTIL_INTERVAL_MS);
+	}
+}
+
+export function finishAnimations(element: Element): void {
+	const animations = element.getAnimations();
+	expect(animations.length).toBeGreaterThan(0);
+	for (const animation of animations) animation.finish();
+	for (const animation of animations) expect(animation.playState).toBe('finished');
 }
 
 export function centre(element: Element): { x: number; y: number } {

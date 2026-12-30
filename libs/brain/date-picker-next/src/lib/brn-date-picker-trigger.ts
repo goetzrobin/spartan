@@ -1,4 +1,5 @@
 import {
+	type AfterViewChecked,
 	booleanAttribute,
 	computed,
 	Directive,
@@ -9,7 +10,7 @@ import {
 	type OnDestroy,
 	type OnInit,
 } from '@angular/core';
-import { BrnIds, brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, BrnIds, brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import { BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
 import {
@@ -18,6 +19,7 @@ import {
 	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
+import { brnKeepDatePickerAttributes } from './brn-date-picker-attributes';
 import { BrnDatePickerStore } from './brn-date-picker-store';
 
 interface BrnDatePickerTriggerField {
@@ -32,7 +34,6 @@ const NO_FIELD: BrnDatePickerTriggerField = { labelledBy: null, describedBy: nul
 	selector: 'button[brnDatePickerTrigger]',
 	exportAs: 'brnDatePickerTrigger',
 	host: {
-		type: 'button',
 		'aria-haspopup': 'dialog',
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_active()',
@@ -56,7 +57,7 @@ const NO_FIELD: BrnDatePickerTriggerField = { labelledBy: null, describedBy: nul
 		'(keydown)': 'onKeyDown($event)',
 	},
 })
-export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
+export class BrnDatePickerTrigger implements OnInit, DoCheck, AfterViewChecked, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
@@ -124,6 +125,10 @@ export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
 		brnMergeDescribedBy(this.ariaDescribedby() ?? null, this._field().describedBy),
 	);
 
+	constructor() {
+		brnDefaultButtonType();
+	}
+
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), this._ownId());
 		this._labelled();
@@ -132,6 +137,10 @@ export class BrnDatePickerTrigger implements OnInit, DoCheck, OnDestroy {
 	ngDoCheck(): void {
 		this._cell.rename(this._ownId());
 		this._labelled();
+	}
+
+	ngAfterViewChecked(): void {
+		brnKeepDatePickerAttributes(this._element, { disabled: this._disabled(), tabindex: null });
 	}
 
 	ngOnDestroy(): void {

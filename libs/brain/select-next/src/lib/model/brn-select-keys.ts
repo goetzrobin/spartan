@@ -63,15 +63,20 @@ function triggerKey<Key, Value, List, Mark, Part, Cause>(
 	}
 }
 
+function tabKey<Key, Value, List, Mark, Part, Cause>(
+	state: Live<Key, Value, List, Mark, Part>,
+	press: BrnSelectKeyPress<Key>,
+): Step<Key, Value, List, Mark, Part, Cause> {
+	return brnSelectStepped(state, [], true, press.modifiers.includes('Shift') ? 'tab-backward' : 'tab-forward');
+}
+
 function popupKey<Key, Value, List, Mark, Part, Cause>(
 	state: Live<Key, Value, List, Mark, Part>,
 	press: BrnSelectKeyPress<Key>,
 	cause: Cause,
 	context: BrnSelectContext<Value>,
 ): Step<Key, Value, List, Mark, Part, Cause> {
-	if (press.key === 'Tab') {
-		return brnSelectStepped(state, [], true, press.modifiers.includes('Shift') ? 'tab-backward' : 'tab-forward');
-	}
+	if (press.key === 'Tab') return tabKey(state, press);
 	const move = LIST_MOVES[press.key];
 	switch (state.kind) {
 		case 'open': {
@@ -132,6 +137,9 @@ export function brnSelectKeyPressed<Key, Value, List, Mark, Part, Cause>(
 		}
 		case 'popup': {
 			return popupKey(state, press, cause, context);
+		}
+		case 'text-field': {
+			return press.key === 'Tab' ? tabKey(state, press) : brnSelectIgnored(state);
 		}
 		case 'item': {
 			return itemKey(state, press, press.on.key, cause, context);

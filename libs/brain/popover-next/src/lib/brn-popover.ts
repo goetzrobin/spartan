@@ -16,7 +16,7 @@ import {
 	signal,
 } from '@angular/core';
 import { brnOptionalBoolean } from '@spartan-ng/brain/core';
-import { brnSourcedAnchor, brnWithAnchorElement } from './brn-popover-anchor-source';
+import { brnInsideElements, brnSourcedAnchor } from './brn-popover-anchor-source';
 import { BrnPopoverAnimations } from './brn-popover-animations';
 import type { BrnFinalFocus, BrnPopoverApi, BrnPopoverChangeDetails } from './brn-popover-api';
 import { BrnPopoverBehaviors, brnCheckPopoverInputs, brnKeepInput, brnStepDecided } from './brn-popover-behavior';
@@ -24,7 +24,7 @@ import { injectBrnPopoverFloating } from './brn-popover-float-method';
 import type { BrnPopoverHandle } from './brn-popover-handle';
 import { injectBrnPopoverHoverGlue } from './brn-popover-hover-inject';
 import { BrnPopoverIds } from './brn-popover-ids';
-import { brnObservedInputEvents, brnSendInitialOpen, brnSuspendedInput } from './brn-popover-input-events';
+import { brnObservedInputEvents, brnSendCreated } from './brn-popover-input-events';
 import {
 	brnAlignInput,
 	brnAlignOffsetInput,
@@ -32,7 +32,6 @@ import {
 	brnControlledTrigger,
 	brnFinalFocusMode,
 	brnModalInput,
-	brnPartsSettled,
 	brnPolicyInput,
 	brnPositivePixels,
 	brnSideInput,
@@ -48,6 +47,7 @@ import { BrnPopoverRegistry } from './brn-popover-registry';
 import { BrnPopoverRelations } from './brn-popover-relations';
 import { BrnPopoverReports } from './brn-popover-report';
 import { BrnPopoverRunner } from './brn-popover-runner';
+import { BrnPopoverWork } from './brn-popover-work';
 import { brnDefaultContext } from './model/brn-popover-context';
 import { type BrnPopoverDecision, brnDecisionBubbles, brnTakeDecision } from './model/brn-popover-decision';
 import {
@@ -59,6 +59,7 @@ import {
 import type { BrnOwnerRemoved, BrnPopoverContext, BrnPopoverEvent, BrnPopoverState } from './model/brn-popover-model';
 import { brnPopoverReason } from './model/brn-popover-reason';
 import { brnPopoverEntering, initialBrnPopoverState, nextBrnPopoverState } from './model/brn-popover-transition';
+import type { BrnPopoverJob } from './model/brn-popover-work';
 import { BrnOverlayTree } from './overlay-tree/brn-overlay-tree';
 import { brnSettingSignals } from './settings/brn-popover-setting-signals';
 import {
@@ -171,7 +172,7 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		size: this.parts.size,
 		triggerElement: (trigger) => this.parts.triggerElement(trigger),
 		activeTrigger: () => brnPopoverActiveTrigger(this._state()),
-		insideElements: () => this.parts.insides.with(brnWithAnchorElement(this.parts.triggerElements(), this.anchor())),
+		...brnInsideElements(this.parts, this.anchor),
 		cutout: () => this.parts.cutout(),
 		finalFocus: () => this.finalFocus(),
 		initialFocus: () => this.parts.initialFocus() ?? this.behavior.initialFocus(),
@@ -208,6 +209,8 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		this.send(event);
 	});
 
+	private readonly _work = new BrnPopoverWork({ runner: this._runner, animations: this._animations, popover: this });
+
 	public readonly api: BrnPopoverApi = {
 		state: this._state.asReadonly(),
 		isOpen: this.isOpen,
@@ -231,19 +234,14 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 	ngOnInit(): void {
 		this._settled = true;
 		this._relations.link(this, this.handle());
-		if (this.suspended()) this.send(brnSuspendedInput(this));
-		const opensByDefault = this.defaultOpen() && this.behavior.opensByDefault();
-		if (this.open() === true) brnSendInitialOpen(this, this._runner);
-		else if (opensByDefault) this.send({ type: 'created-open' });
-		if (this.open() === true || opensByDefault) this._runner.defer(brnPartsSettled(this));
+		brnSendCreated(this, this._runner);
 		this._runner.defer(() => brnKeepInput(this));
 	}
 
 	ngOnDestroy(): void {
 		this._relations.unlink();
 		this.send({ type: 'destroyed' });
-		this._runner.destroy();
-		this.hover.stop();
+		this._work.do([{ type: 'tear-down' }], []);
 	}
 
 	send(event: BrnPopoverEvent, cause: Event | null = null): BrnPopoverDecision {
@@ -253,23 +251,20 @@ export class BrnPopover implements OnChanges, OnInit, OnDestroy {
 		const decision = brnStepDecided(this.openChangeDetails, step, cause, (close) => {
 			this.send({ type: 'hold', close });
 		});
+		const jobs: BrnPopoverJob[] = [];
 		brnTakeDecision(decision, {
 			take: (state, commands) => {
 				this._state.set(state);
 				this._reporter.report(this.element, event, before, state, decision);
-				this._runner.run(commands);
+				jobs.push(...commands.map((command) => ({ type: 'run-command', command }) as const));
 			},
 			keep: () => {
 				this._reporter.report(this.element, event, before, before, decision);
 			},
-			emit: (open) => {
-				this.openChange.emit(open);
-			},
-			settle: (state) => {
-				this._animations.watch(before, state);
-			},
+			emit: (open) => jobs.push({ type: 'emit-open-change', open }),
+			settle: (after) => jobs.push({ type: 'watch-animations', before, after }),
 		});
-		for (const bubble of brnDecisionBubbles(decision)) this.nesting.run(bubble);
+		this._work.do(jobs, brnDecisionBubbles(decision));
 		return decision;
 	}
 

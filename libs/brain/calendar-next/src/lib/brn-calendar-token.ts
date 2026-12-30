@@ -1,6 +1,7 @@
 import { InjectionToken, type Signal } from '@angular/core';
 import type { BrnDecision, BrnProgramOutcome, BrnTextDirection } from '@spartan-ng/brain/core';
-import type { BrnCalendarDateDisabled } from './brn-calendar-control';
+import type { BrnCalendarLimitSource } from './brn-calendar-context';
+import type { BrnCalendarDateDisabled, BrnCalendarDateHidden } from './brn-calendar-control';
 import type {
 	BrnCalendarContext,
 	BrnCalendarEvent,
@@ -9,6 +10,7 @@ import type {
 } from './model/brn-calendar-model';
 import { type BrnCalendarPlace } from './model/brn-calendar-place';
 import type { BrnCalendarMode } from './model/brn-calendar-selection';
+import { brnRequireCalendarDate } from './model/brn-calendar-valid';
 import type { BrnCalendarViewCell, BrnCalendarYearPage } from './model/brn-calendar-view-cells';
 import type { BrnCalendarDayMarks } from './model/brn-calendar-views';
 
@@ -16,8 +18,8 @@ export interface BrnCalendarRef<D> {
 	readonly state: Signal<BrnCalendarState<D>>;
 	readonly context: Signal<BrnCalendarContext<D>>;
 	readonly place: Signal<BrnCalendarPlace<D>>;
-	readonly startMonth: Signal<D | undefined>;
-	readonly endMonth: Signal<D | undefined>;
+	readonly settings: { readonly mode: Signal<BrnCalendarMode> };
+	readonly limits: Signal<BrnCalendarLimitSource<D>>;
 	readonly months: Signal<readonly D[]>;
 	readonly rootId: Signal<string>;
 	readonly daysMark: string;
@@ -52,12 +54,19 @@ export interface BrnCalendarOwner<D> {
 	excludeDisabled(): boolean;
 	min(): D | undefined;
 	max(): D | undefined;
+	startMonth(): D | undefined;
+	endMonth(): D | undefined;
 	dateDisabled(): BrnCalendarDateDisabled<D> | undefined;
+	dateHidden(): BrnCalendarDateHidden<D> | undefined;
 	disabled(): boolean;
 	readOnly(): boolean;
 	required(): boolean;
 	selectionKept(cause: Event): void;
 	takesFocus(): boolean;
+}
+
+export function brnCalendarPartMonth<D>(calendar: BrnCalendarRef<D>, month: D | undefined): D {
+	return brnRequireCalendarDate(calendar.context().dates, 'month', month) ?? calendar.place().month;
 }
 
 export const BRN_CALENDAR_OWNER = new InjectionToken<BrnCalendarOwner<unknown>>('BrnCalendarOwner');

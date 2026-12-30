@@ -13,7 +13,7 @@ import {
 	output,
 	untracked,
 } from '@angular/core';
-import { brnBooleanOrTrue, brnOptionalBoolean, brnPointerTypeOf } from '@spartan-ng/brain/core';
+import { brnBooleanOrTrue, brnDefaultButtonType, brnOptionalBoolean, brnPointerTypeOf } from '@spartan-ng/brain/core';
 import { BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { brnMenuPopupHolds } from './brn-menu-dom';
 import { brnMenuFilterEntryOf } from './brn-menu-filter-items';
@@ -136,6 +136,7 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 	);
 
 	constructor() {
+		brnDefaultButtonType();
 		this.menu.send({ type: 'item-registered', item: this.ref });
 		this.element.addEventListener(
 			'click',

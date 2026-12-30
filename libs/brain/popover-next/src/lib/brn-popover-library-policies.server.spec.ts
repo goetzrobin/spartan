@@ -15,7 +15,7 @@ const NAMES: Record<string, string> = {
 	'hover-card-next': 'brnDragOutsidePress',
 	'menu-next': 'brnDragOutsidePress',
 	'navigation-menu-next': 'brnDragOutsidePress',
-	'select-next': 'brnDragOutsidePress',
+	'select-next': 'brnSloppyOutsidePress',
 	'tooltip-next': 'brnDragOutsidePress',
 };
 

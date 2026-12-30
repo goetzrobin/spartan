@@ -3,6 +3,20 @@
 State on 23 December 2026, 09:45 UTC. The session stopped here; the work goes on from GitHub alone. The longer notes are in
 `helper29-menu.md`, the submenus in `claude-helper29-menu-slice2.md` on the branch `claude/helper29-menu-slice2`.
 
+## Update of 24 December 2026 (helper 29, local session)
+
+- Main `b7c2c34a3` is merged in (`4d38b1f01`). One conflict, in the imports of `brn-menu-item.ts`. The story report needed no
+  change.
+- Green on `4d38b1f01`: tsc of the brain library, the brain specs and the helm specs; `pnpm parity --all --check` and
+  `--map --check` (menu 858 of 1,086); `pnpm ratchet`; `pnpm migration-docs --check`; `format:check` against main; the brain
+  specs of menu (141 files, 5,752 tests), context-menu, menubar and filter (27 files); the helm specs of dropdown-menu,
+  context-menu and menubar (26 files, 154 tests).
+- Not run on it: the other brain and helm groups, build, lint of the whole workspace, the ratchet and tools tests, the eslint
+  rule tests, the menu browser tests in `apps/ui-e2e`. CI runs them once the pull request is open.
+- A run of many brain spec files needs `NODE_OPTIONS=--max-old-space-size=6000`, as CI sets it. Without it the vitest process
+  aborted with a heap error before the first test.
+- Next: the lead opens the pull request with the text below (a helper may not). Then slice 2.
+
 ## Done
 
 - The filterable menu is complete for slice 1 and its code is reviewed. No pull request is open yet.

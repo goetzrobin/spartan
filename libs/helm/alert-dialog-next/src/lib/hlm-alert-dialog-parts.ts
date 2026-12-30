@@ -1,10 +1,10 @@
-import { Directive, input } from '@angular/core';
+import { Directive } from '@angular/core';
 import {
 	BrnAlertDialogClose,
 	BrnAlertDialogDescription,
 	BrnAlertDialogTitle,
 } from '@spartan-ng/brain/alert-dialog-next';
-import type { BrnNativeButtonType } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType } from '@spartan-ng/brain/core';
 import { HlmButton, provideBrnButtonConfig } from '@spartan-ng/helm/button';
 import { classes } from '@spartan-ng/helm/utils';
 
@@ -72,10 +72,12 @@ export class HlmAlertDialogDescription {
 	selector: 'button[hlmAlertDialogAction]',
 	exportAs: 'hlmAlertDialogAction',
 	hostDirectives: [{ directive: HlmButton, inputs: ['variant', 'size'] }],
-	host: { 'data-slot': 'alert-dialog-action', '[type]': 'type()' },
+	host: { 'data-slot': 'alert-dialog-action' },
 })
 export class HlmAlertDialogAction {
-	public readonly type = input<BrnNativeButtonType>('button');
+	constructor() {
+		brnDefaultButtonType();
+	}
 }
 
 @Directive({
@@ -83,8 +85,6 @@ export class HlmAlertDialogAction {
 	exportAs: 'hlmAlertDialogCancel',
 	providers: [provideBrnButtonConfig({ variant: 'outline' })],
 	hostDirectives: [BrnAlertDialogClose, { directive: HlmButton, inputs: ['variant', 'size'] }],
-	host: { 'data-slot': 'alert-dialog-cancel', '[type]': 'type()' },
+	host: { 'data-slot': 'alert-dialog-cancel' },
 })
-export class HlmAlertDialogCancel {
-	public readonly type = input<BrnNativeButtonType>('button');
-}
+export class HlmAlertDialogCancel {}

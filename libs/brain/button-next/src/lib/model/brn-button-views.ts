@@ -1,14 +1,10 @@
-import type { BrnNativeButtonType } from '@spartan-ng/brain/core';
 import { brnButtonPending } from './brn-button-context';
 import type { BrnButtonContext, BrnButtonFocus, BrnButtonState } from './brn-button-model';
 
 export type BrnButtonHost = 'button' | 'link' | 'custom-link' | 'custom';
 
-export type BrnButtonType = BrnNativeButtonType;
-
 export interface BrnButtonMarks {
-	readonly type: BrnButtonType | null;
-	readonly role: 'button' | null;
+	readonly role: string | null;
 	readonly tabIndex: number | null;
 	readonly disabled: '' | null;
 	readonly ariaDisabled: 'true' | null;
@@ -17,11 +13,17 @@ export interface BrnButtonMarks {
 	readonly focusVisible: '' | null;
 }
 
+export type BrnButtonOwned<T> = { readonly by: 'button' } | { readonly by: 'part'; readonly value: T };
+
 export interface BrnButtonAttributes {
 	readonly host: BrnButtonHost;
-	readonly type: BrnButtonType;
 	readonly tabIndex: number | null;
+	readonly role: string | null;
+	readonly partRole: BrnButtonOwned<string | null>;
+	readonly partTabIndex: BrnButtonOwned<number>;
 }
+
+export const BRN_BUTTON_OWNS: BrnButtonOwned<never> = { by: 'button' };
 
 const DEFAULT_TAB_INDEX = 0;
 const REMOVED_TAB_INDEX = -1;
@@ -56,7 +58,29 @@ function mark(on: boolean): '' | null {
 	return on ? '' : null;
 }
 
+function roleOf(attributes: BrnButtonAttributes): string | null {
+	switch (attributes.partRole.by) {
+		case 'part': {
+			return attributes.partRole.value;
+		}
+		case 'button': {
+			return attributes.role ?? (brnButtonActsAsButton(attributes.host) ? BUTTON_TAG : null);
+		}
+	}
+}
+
 function tabIndexOf(attributes: BrnButtonAttributes, removed: boolean): number | null {
+	switch (attributes.partTabIndex.by) {
+		case 'part': {
+			return attributes.partTabIndex.value;
+		}
+		case 'button': {
+			return ownTabIndexOf(attributes, removed);
+		}
+	}
+}
+
+function ownTabIndexOf(attributes: BrnButtonAttributes, removed: boolean): number | null {
 	switch (attributes.host) {
 		case 'button': {
 			return attributes.tabIndex ?? DEFAULT_TAB_INDEX;
@@ -117,8 +141,7 @@ export function brnButtonMarks(
 	const removed = context.availability === 'disabled';
 	const native = attributes.host === 'button';
 	return {
-		type: native ? attributes.type : null,
-		role: brnButtonActsAsButton(attributes.host) ? 'button' : null,
+		role: roleOf(attributes),
 		tabIndex: tabIndexOf(attributes, removed),
 		disabled: mark(native && removed),
 		ariaDisabled: ariaDisabledOf(attributes.host, context, pending),

@@ -1,16 +1,27 @@
 import {
+	type AfterViewChecked,
+	booleanAttribute,
 	ChangeDetectionStrategy,
 	Component,
+	computed,
+	DestroyRef,
 	Directive,
 	ElementRef,
-	type OnDestroy,
-	type OnInit,
-	booleanAttribute,
-	computed,
+	forwardRef,
 	inject,
 	input,
+	numberAttribute,
+	type OnDestroy,
+	type OnInit,
 } from '@angular/core';
-import type { BrnOrientation } from '@spartan-ng/brain/core';
+import { BrnComboboxAnchorRegistry, brnComboboxInputAreaTarget } from '@spartan-ng/brain/combobox-next';
+import {
+	BRN_HOST_ATTRIBUTE_OWNER,
+	brnDefaultButtonType,
+	type BrnHostAttributes,
+	brnKeepAttributes,
+	type BrnOrientation,
+} from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -18,6 +29,8 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
+
+const NO_TAB_STOP = -1;
 
 @Directive({
 	selector: '[brnAutocompleteEmpty]',
@@ -36,9 +49,9 @@ export class BrnAutocompleteEmpty {
 @Directive({
 	selector: 'button[brnAutocompleteClear]',
 	exportAs: 'brnAutocompleteClear',
+	providers: [{ provide: BRN_HOST_ATTRIBUTE_OWNER, useExisting: forwardRef(() => BrnAutocompleteClear), multi: true }],
 	host: {
-		type: 'button',
-		tabindex: '-1',
+		'[attr.tabindex]': 'tabindex()',
 		'[attr.hidden]': '_store.inputValue() === "" ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
@@ -47,22 +60,40 @@ export class BrnAutocompleteEmpty {
 		'(click)': 'onClick($event)',
 	},
 })
-export class BrnAutocompleteClear implements OnInit, OnDestroy {
+export class BrnAutocompleteClear implements OnInit, AfterViewChecked, OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly tabindex = input<number, unknown>(NO_TAB_STOP, {
+		transform: (value) => numberAttribute(value, NO_TAB_STOP),
+	});
 
 	protected readonly _store = inject(BrnAutocompleteStore);
 	protected readonly _popover = inject(BrnPopover);
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
+	public readonly hostAttributes: BrnHostAttributes = {
+		role: null,
+		tabIndex: this.tabindex,
+		disabled: this._disabled,
+	};
+	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _cell = new BrnPopoverTriggerCell({
-		element: inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
+		element: this._element,
 		disabled: () => this._disabled(),
 		payload: () => undefined,
 		closeDelay: () => 0,
 		press: (): BrnTriggerPress => 'ignored',
 	});
 
+	constructor() {
+		brnDefaultButtonType();
+	}
+
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(`${this._store.control.controlId()}-clear`));
+	}
+
+	ngAfterViewChecked(): void {
+		const disabled = this._disabled() ? '' : null;
+		brnKeepAttributes(this._element, { disabled, 'data-disabled': disabled, tabindex: `${this.tabindex()}` });
 	}
 
 	ngOnDestroy(): void {
@@ -119,9 +150,25 @@ export class BrnAutocompleteSeparator {
 		'[attr.data-focused]': '_store.control.focused() ? "" : null',
 		'[attr.data-invalid]': '_store.control.invalid() ? "" : null',
 		'[attr.data-valid]': '_store.control.valid() === true ? "" : null',
+		'(mousedown)': 'onMouseDown($event)',
 	},
 })
 export class BrnAutocompleteInputGroup {
+	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	protected readonly _store = inject(BrnAutocompleteStore);
 	protected readonly _popover = inject(BrnPopover);
+
+	constructor() {
+		const destroyRef = inject(DestroyRef);
+		destroyRef.onDestroy(this._popover.parts.registerInside(this.element, 'press-and-focus'));
+		destroyRef.onDestroy(inject(BrnComboboxAnchorRegistry).register(this.element, 'input-group'));
+	}
+
+	protected onMouseDown(event: MouseEvent): void {
+		if (!brnComboboxInputAreaTarget(event, this.element, null)) return;
+		const result = this._store.send({ type: 'input-area-pressed' });
+		if (result.preventDefault) event.preventDefault();
+		if (result.request.kind !== 'open') return;
+		this._popover.send({ type: 'owner-open', reason: result.request.reason, trigger: null }, event);
+	}
 }

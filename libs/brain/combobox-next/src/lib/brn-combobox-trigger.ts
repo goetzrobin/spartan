@@ -1,4 +1,5 @@
 import {
+	type AfterViewChecked,
 	DestroyRef,
 	Directive,
 	ElementRef,
@@ -6,10 +7,17 @@ import {
 	type OnInit,
 	booleanAttribute,
 	computed,
+	forwardRef,
 	inject,
 	input,
 } from '@angular/core';
-import { brnOptionalBoolean } from '@spartan-ng/brain/core';
+import {
+	BRN_HOST_ATTRIBUTE_OWNER,
+	type BrnHostAttributes,
+	brnDefaultButtonType,
+	brnKeepAttributes,
+	brnOptionalBoolean,
+} from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -25,10 +33,10 @@ import { BrnComboboxStore } from './brn-combobox-store';
 @Directive({
 	selector: 'button[brnComboboxTrigger]',
 	exportAs: 'brnComboboxTrigger',
+	providers: [{ provide: BRN_HOST_ATTRIBUTE_OWNER, useExisting: forwardRef(() => BrnComboboxTrigger), multi: true }],
 	host: {
-		type: 'button',
-		'[attr.tabindex]': '_store.inputInsidePopup() ? 0 : -1',
-		'[attr.role]': '_store.inputInsidePopup() ? "combobox" : null',
+		'[attr.tabindex]': '_tabindex()',
+		'[attr.role]': '_role()',
 		'[attr.aria-haspopup]': '_store.inputInsidePopup() ? "dialog" : "listbox"',
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
@@ -57,7 +65,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'(keydown)': 'onKeyDown($event)',
 	},
 })
-export class BrnComboboxTrigger implements OnInit, OnDestroy {
+export class BrnComboboxTrigger implements OnInit, AfterViewChecked, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 
@@ -78,9 +86,17 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	});
 
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
+	protected readonly _role = computed(() => (this._store.inputInsidePopup() ? 'combobox' : null));
+	protected readonly _tabindex = computed(() => (this._store.inputInsidePopup() ? 0 : -1));
+	public readonly hostAttributes: BrnHostAttributes = {
+		role: this._role,
+		tabIndex: this._tabindex,
+		disabled: this._disabled,
+	};
 	protected readonly _invalid = computed(
 		() => this.ariaInvalid() ?? (this._store.control.invalid() && !this._disabled()),
 	);
+	public readonly standsForInput = this._store.inputInsidePopup;
 	private readonly _ownId = computed(() => {
 		const controlId = this._store.control.controlId();
 		return this.id() ?? (this._store.inputInsidePopup() ? controlId : `${controlId}-trigger`);
@@ -88,6 +104,7 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
 
 	constructor() {
+		brnDefaultButtonType();
 		inject(DestroyRef).onDestroy(inject(BrnComboboxPartsRegistry).triggers.register(this));
 	}
 
@@ -97,6 +114,15 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 
 	public renamed(): void {
 		this._cell.rename(toBrnTriggerId(this._ownId()));
+	}
+
+	ngAfterViewChecked(): void {
+		const disabled = this._disabled() ? '' : null;
+		brnKeepAttributes(this.element, {
+			disabled,
+			'data-disabled': disabled,
+			tabindex: `${this._tabindex()}`,
+		});
 	}
 
 	ngOnDestroy(): void {
@@ -124,6 +150,7 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 			cause: event,
 		});
 		brnComboboxKeyHandled(result, event);
+		if (event.key === 'Tab') this._tab(event);
 		const request = result.request;
 		if (request.kind !== 'open') return;
 		const answer = this._popover.send(
@@ -135,6 +162,12 @@ export class BrnComboboxTrigger implements OnInit, OnDestroy {
 			event,
 		);
 		brnComboboxHearAnswer(this._store, answer);
+	}
+
+	private _tab(event: KeyboardEvent): void {
+		if (event.shiftKey || !this._store.inputInsidePopup() || !this._popover.isOpen()) return;
+		event.preventDefault();
+		this._popover.send({ type: 'focus-guard', guard: 'after-trigger' }, event);
 	}
 
 	protected onClick(event: MouseEvent): void {

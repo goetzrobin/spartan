@@ -3,6 +3,7 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { HlmAutocompleteImports } from '@spartan-ng/helm/autocomplete-next';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 
 export const routeMeta: RouteMeta = {
@@ -12,7 +13,7 @@ export const routeMeta: RouteMeta = {
 
 @Component({
 	selector: 'spartan-test-autocomplete-next-inline-list',
-	imports: [SpartanTestShell, HlmAutocompleteImports],
+	imports: [SpartanTestShell, HlmAutocompleteImports, HlmInputGroupImports],
 	template: `
 		<spartan-test-shell>
 			<div hlmAutocomplete inline class="w-64 rounded-md border">

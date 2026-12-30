@@ -89,6 +89,7 @@ export async function healthcheckGenerator(tree: Tree, options: HealthcheckGener
 		brainToggleHealthcheck,
 		brainToggleGroup2Healthcheck,
 		brainCollapsibleHealthcheck,
+		// before the fix of the tooltip: a button that is the trigger of a 2.0 tooltip is left to a person
 		buttonType2Healthcheck,
 		helmMenuHealthcheck,
 		helmDialogHealthcheck,

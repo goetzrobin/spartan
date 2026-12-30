@@ -10,6 +10,7 @@ import {
 	inject,
 	input,
 	output,
+	untracked,
 } from '@angular/core';
 import { type BrnHighlightReason, brnOptionalBoolean } from '@spartan-ng/brain/core';
 import {
@@ -17,6 +18,8 @@ import {
 	BRN_FORM_CONTROL_GOVERNOR,
 	BRN_FORM_CONTROL_OPTIONS,
 	BrnFormControl,
+	type BrnFormControlOptions,
+	brnMultipleStart,
 } from '@spartan-ng/brain/form-control-next';
 import {
 	BRN_POPOVER_ANCHOR_SOURCE,
@@ -31,27 +34,24 @@ import {
 	type BrnSelectItemToString,
 	brnSelectFilled,
 	brnSelectSameValue,
-	brnSelectStringLabel,
 } from '@spartan-ng/brain/select-next';
 import { BrnComboboxAnchorRegistry } from './brn-combobox-anchor-registry';
 import { injectBrnComboboxConfig } from './brn-combobox-config';
+import { brnComboboxMatchingOf } from './brn-combobox-filter-input';
 import { BRN_COMBOBOX_IN_POPUP } from './brn-combobox-input';
 import { BrnComboboxInputs } from './brn-combobox-inputs';
-import { BRN_COMBOBOX_CONTAINS, type BrnComboboxFilter, type BrnComboboxMatching } from './brn-combobox-matching';
+import type { BrnComboboxFilter } from './brn-combobox-matching';
 import { provideBrnComboboxMembers } from './brn-combobox-members';
 import {
+	BRN_COMBOBOX_OPTIONS,
 	type BrnComboboxInputValueChangeDetails,
 	type BrnComboboxOptions,
 	brnComboboxEqualityOf,
 } from './brn-combobox-options';
 import { BrnComboboxPartsRegistry } from './brn-combobox-parts-registry';
+import { brnComboboxScrollerOf } from './brn-combobox-scroller';
 import { BrnComboboxStore, provideBrnComboboxStore } from './brn-combobox-store';
-import {
-	type BrnComboboxItems,
-	brnComboboxIsItems,
-	brnComboboxPlainItems,
-	brnComboboxSourceOf,
-} from './model/brn-combobox-items';
+import { type BrnComboboxItems, brnComboboxIsItems, brnComboboxPlainItems } from './model/brn-combobox-items';
 import type { BrnComboboxAutoHighlight } from './model/brn-combobox-model';
 
 export type BrnComboboxAutoHighlightInput = boolean | 'always' | null | undefined;
@@ -89,36 +89,10 @@ export function brnComboboxAutoHighlightOf(value: BrnComboboxAutoHighlightInput)
 	return value === true ? 'when-filtered' : 'off';
 }
 
-function matchingOf(
-	filter: BrnComboboxFilter | null | undefined,
-	itemToStringLabel: BrnSelectItemToString | undefined,
-	items: BrnComboboxItems<unknown, unknown> | null,
-	equal: (item: unknown, value: unknown) => boolean,
-): BrnComboboxMatching {
-	if (filter === undefined) return BRN_COMBOBOX_CONTAINS;
-	if (filter === null) return { kind: 'off' };
-	const test = filter as (value: unknown, query: string, toString: (value: unknown) => string) => boolean;
-	const accessors = items?.accessors ?? null;
-	if (items === null || accessors === null) {
-		return {
-			kind: 'value',
-			test: (value, query) => test(value, query, (item) => brnSelectStringLabel(item, itemToStringLabel)),
-		};
-	}
-	return {
-		kind: 'value',
-		test: (value, query) => {
-			const source = brnComboboxSourceOf(items, value, equal);
-			return source.found
-				? test(source.item, query, (item) => accessors.getLabel(item))
-				: test(value, query, (item) => brnSelectStringLabel(item, itemToStringLabel));
-		},
-	};
-}
-
 function brnComboboxOptions(): BrnComboboxOptions {
 	const combobox = inject(BrnCombobox);
 	const parts = inject(BrnComboboxPartsRegistry);
+	const popover = inject(BrnPopover);
 	const config = injectBrnComboboxConfig();
 	const filter = (): BrnComboboxFilter | null | undefined => {
 		const own = combobox.filter();
@@ -134,13 +108,15 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		highlightItemOnHover: () => combobox.highlightItemOnHover() ?? config.highlightItemOnHover,
 		keepHighlight: () => combobox.keepHighlight() ?? config.keepHighlight,
 		loopFocus: () => combobox.loopFocus() ?? config.loopFocus,
+		skipDisabledItems: () => combobox.skipDisabledItems() ?? config.skipDisabledItems,
+		jumpKeys: () => combobox.jumpKeys() ?? config.jumpKeys,
 		openOnInputClick: () => combobox.openOnInputClick() ?? config.openOnInputClick,
 		limit: () => {
 			const limit = combobox.limit();
 			return limit === null || limit === undefined || limit < 0 ? null : limit;
 		},
 		matching: () =>
-			matchingOf(
+			brnComboboxMatchingOf(
 				filter(),
 				combobox.itemToStringLabel(),
 				brnComboboxItemsOf(combobox.items()),
@@ -154,6 +130,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		chips: () => parts.chips.inPageOrder().map((chip) => chip.element),
 		items: () => brnComboboxItemsOf(combobox.items()),
 		trigger: () => parts.triggers.inPageOrder()[0]?.element ?? null,
+		scroller: () => brnComboboxScrollerOf(untracked(parts.lists.latest)?.element ?? null, popover.parts.content()),
 		renameTriggers: () => {
 			for (const trigger of parts.triggers.inPageOrder()) trigger.renamed();
 		},
@@ -167,6 +144,20 @@ function brnComboboxOptions(): BrnComboboxOptions {
 	};
 }
 
+function brnComboboxControlOptions(): BrnFormControlOptions<unknown> {
+	const injector = inject(Injector);
+	return {
+		idPrefix: 'brn-combobox-',
+		equalProposal: 'announced',
+		empty: null,
+		start: () => brnMultipleStart(injector.get(BRN_COMBOBOX_OPTIONS).multiple()),
+		labelTarget: false,
+		parse: (raw: unknown) => raw ?? null,
+		equal: brnSelectSameValue,
+		filled: brnSelectFilled,
+	};
+}
+
 @Directive({
 	selector: '[brnCombobox],brn-combobox',
 	exportAs: 'brnCombobox',
@@ -174,15 +165,7 @@ function brnComboboxOptions(): BrnComboboxOptions {
 		provideBrnPopoverInstantRule('press-popup'),
 		{
 			provide: BRN_FORM_CONTROL_OPTIONS,
-			useValue: {
-				idPrefix: 'brn-combobox-',
-				equalProposal: 'announced',
-				empty: null,
-				labelTarget: false,
-				parse: (raw: unknown) => raw ?? null,
-				equal: brnSelectSameValue,
-				filled: brnSelectFilled,
-			},
+			useFactory: brnComboboxControlOptions,
 		},
 		provideBrnComboboxStore(brnComboboxOptions),
 		BrnComboboxAnchorRegistry,
@@ -237,6 +220,8 @@ export class BrnCombobox implements OnChanges, OnInit, BrnPopoverAnchorSource {
 	});
 	public readonly keepHighlight = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly loopFocus = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly skipDisabledItems = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
+	public readonly jumpKeys = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly openOnInputClick = input<boolean | undefined, unknown>(undefined, { transform: brnOptionalBoolean });
 	public readonly limit = input<number | null | undefined>(undefined);
 	public readonly filter = input<BrnComboboxFilter | null | undefined>(undefined);

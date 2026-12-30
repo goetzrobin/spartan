@@ -490,12 +490,14 @@ describe('BrnPopover model, a modal setting that changes while open', () => {
 			'remember-focus',
 			'mount-view',
 			'start-positioning',
+			'withdraw-owed-focus',
 			'enter-tree',
 			'focus',
 			'owner-changed',
 		]);
 		const reopened = run(plain, [press(), [escape, dialog], [press(), dialog]]);
 		expect(types(reopened.steps[2])).toEqual([
+			'withdraw-owed-focus',
 			'enter-tree',
 			'lock-scroll',
 			'show-backdrop',

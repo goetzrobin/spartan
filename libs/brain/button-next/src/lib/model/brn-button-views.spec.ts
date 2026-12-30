@@ -7,7 +7,13 @@ import {
 	type BrnButtonLive,
 	type BrnButtonState,
 } from './brn-button-model';
-import { type BrnButtonHost, brnButtonHost, brnButtonMarks, brnButtonNativeByDefault } from './brn-button-views';
+import {
+	BRN_BUTTON_OWNS,
+	type BrnButtonHost,
+	brnButtonHost,
+	brnButtonMarks,
+	brnButtonNativeByDefault,
+} from './brn-button-views';
 
 const NONE = BRN_BUTTON_NO_ACTIVE_SOURCES;
 const ENABLED = brnButtonContext(false, false, NONE);
@@ -15,7 +21,13 @@ const DISABLED = brnButtonContext(true, false, NONE);
 const FOCUSABLE = brnButtonContext(true, true, NONE);
 
 function marks(state: BrnButtonState, context: BrnButtonContext, host: BrnButtonHost) {
-	return brnButtonMarks(state, context, { host, type: 'button', tabIndex: null });
+	return brnButtonMarks(state, context, {
+		host,
+		tabIndex: null,
+		role: null,
+		partRole: BRN_BUTTON_OWNS,
+		partTabIndex: BRN_BUTTON_OWNS,
+	});
 }
 
 describe('the button views', () => {
@@ -61,7 +73,6 @@ describe('the button views', () => {
 			ariaDisabled: null,
 			dataDisabled: '',
 			tabIndex: 0,
-			type: 'button',
 			role: null,
 		});
 		expect(marks(state, FOCUSABLE, 'button')).toMatchObject({ disabled: null, ariaDisabled: 'true', tabIndex: 0 });
@@ -70,12 +81,29 @@ describe('the button views', () => {
 			ariaDisabled: 'true',
 			tabIndex: -1,
 			role: 'button',
-			type: null,
 		});
 		expect(marks(state, FOCUSABLE, 'custom')).toMatchObject({ ariaDisabled: 'true', tabIndex: 0 });
 		expect(marks(state, DISABLED, 'link')).toMatchObject({ ariaDisabled: 'true', tabIndex: -1, role: null });
 		expect(marks(state, ENABLED, 'link')).toMatchObject({ ariaDisabled: null, tabIndex: null, dataDisabled: null });
-		expect(marks(state, ENABLED, 'custom-link')).toMatchObject({ role: 'button', tabIndex: 0, type: null });
+		expect(marks(state, ENABLED, 'custom-link')).toMatchObject({ role: 'button', tabIndex: 0 });
+	});
+
+	it('writes the role of the author in place of its own, and the role and tabindex of a part before both', () => {
+		const state = BRN_BUTTON_INITIAL_STATE;
+		const own = { tabIndex: 3, role: 'switch', partRole: BRN_BUTTON_OWNS, partTabIndex: BRN_BUTTON_OWNS };
+		expect(brnButtonMarks(state, ENABLED, { ...own, host: 'button' })).toMatchObject({ role: 'switch', tabIndex: 3 });
+		expect(brnButtonMarks(state, ENABLED, { ...own, host: 'custom' })).toMatchObject({ role: 'switch', tabIndex: 3 });
+		expect(
+			brnButtonMarks(state, DISABLED, {
+				...own,
+				host: 'custom',
+				partRole: { by: 'part', value: 'combobox' },
+				partTabIndex: { by: 'part', value: 0 },
+			}),
+		).toMatchObject({ role: 'combobox', tabIndex: 0 });
+		expect(
+			brnButtonMarks(state, ENABLED, { ...own, host: 'custom', partRole: { by: 'part', value: null } }),
+		).toMatchObject({ role: null, tabIndex: 3 });
 	});
 
 	it('announces an active aria-disabled source, and styles it only when asked to', () => {
