@@ -1,5 +1,49 @@
 # Handoff: submenus in a filterable menu, slice 2 (branch `claude/helper29-menu-slice2`)
 
+## Merge of main, 30 December 2026 (merge commit `14b8f327`)
+
+- `origin/main` merged (416 commits). Two conflicts, both imports: `brn-menu-item.ts` keeps main's `brnDefaultButtonType` and drops
+  `BrnUnhighlightCause` (the branch moved it to `brn-menu-item-kind.ts`); `brn-menu-trigger.ts` keeps main's `brnDefaultButtonType`
+  (main removed the `type` input, so `BrnNativeButtonType` goes) and the branch's `brnModifiersOf`.
+- **Measured parity: `pnpm parity menu` = 985 of 1,086 (91%), target 978, so 7 above.** Base UI 718/791 (90%), ng-primitives
+  257/285 (90%), 1.x 9/9. No new feature work was needed.
+- Part lists: the branch adds no new menu part (its only new `@Directive` is `brnTestSetContainer` in a spec), so `PLACES`/`OTHERS`
+  and `TYPED_IN_2_ONLY` are unchanged. `brn-default-button-type-parts.spec.ts` (226 tests) and `pnpm nx test cli` (2,333) pass.
+- Green: `pnpm check:primitive menu-next` (brain 161 files / 6,749 tests, helm, lint, parity `--all --check`, format, ratchet) and
+  `pnpm check:primitive context-menu-next`. `story-to-test-pages.mjs --all --check` passes, the story report is current.
+  The 6 lint warnings are `no-explicit-any` in `core/.../resolve-value-label.ts` and `drawer/.../brn-drawer-handle.ts`, from main.
+- Not run: the full `pnpm run test`, `pnpm run build`, all other brain groups, the browser e2e tests, CI (no pull request).
+
+### Review of the diff against main (hard rules)
+
+1. Removed tests: none (no removed `it(`/`test(`/`describe(` line). Two changed assertions:
+   `brn-menu-filter-focus.spec.ts:90` a touch opening focuses `list`, was `popup` (`menu-156`; "as in Base UI" is the claim of the
+   earlier session: **not checked** here, Base UI source was not read in this session); `brn-menu-transition-table.spec.ts` the event
+   count 35 -> 41, matching the six new events, each with its columns.
+2. No new `eslint-disable`, `any`, `as unknown as`, `@ts-ignore`, `@ts-expect-error`, `.skip`, `.only`, retry or timeout.
+3. Traces: 121 rows of `menu-traces.md` changed status, 114 `missing feature` -> `covered` and 7 `gap` -> `covered`. None moved to
+   `not applicable` or `react-only`, no title changed (all 900 parsed rows compared with main). No new `breaking` note: the one
+   `breaking` row is on main already. `baseline.json` 858 -> 985 equals the measured count.
+4. **Comments in `libs/brain`: 41 added doc-comment lines, against the rule.** Files (lines): `brn-menu-dom.ts` (4),
+   `brn-menu-filter-provider.ts` (4), `brn-menu-input.ts` (1), `brn-menu-item-dom.ts` (1), `brn-menu-popup.ts` (1),
+   `brn-submenu-announced.ts` (5), `brn-submenu-trigger.ts` (1), `model/brn-menu-derived.ts` (2), `model/brn-menu-focus-state.ts` (2),
+   `model/brn-menu-navigation.ts` (6), `model/brn-menu-open-submenu.ts` (4), and specs `brn-menu-portal-container-change.spec.ts` (1),
+   `brn-menu-shadow-focus.spec.ts` (3), `brn-submenu-filter-kept.spec.ts` (1), `brn-submenu-filter-navigation.spec.ts` (1),
+   `brn-submenu-filter-pointer.spec.ts` (1), `brn-submenu-filter-testing.test.ts` (3). Left in place: see question 1.
+5. No `default:`, no `@angular/cdk`. Migrations: the branch changes only `menu-next` and `context-menu-next` (2.x); no 1.x file.
+   Whether its new behaviours (focus to the list on a touch opening, `aria-selected` for VoiceOver, arrow keys kept from a toolbar)
+   differ from the 1.x dropdown/context menu is **not checked**; no row was added to `dropdown-menu-1x.json`/`context-menu-1x.json`.
+
+### Open questions for the owner
+
+1. Remove the 41 doc comments of item 4 (some carry the why of a VoiceOver or shadow-root workaround), or keep them?
+2. Does any behaviour of item 5 need a 1.x migration row?
+3. The count is measured, but the red-on-mutation proof is still missing for most of the 127 new traces (see "Half done").
+
+### What is left
+
+The proofs, the explicit-state review by a fresh agent on the diff, the full test and build, CI, then a pull request after slice 1.
+
 State on 23 December 2026, 14:00 UTC. The branch holds slice 1 (`claude/helper29-menu` at `7edbf5848`) and main `482e2bdd0`.
 **It was never fully gated.** Three reviews said changes needed; the fixes after the third have no review. The last fully gated sha below it is `4e9ece345` of slice 1.
 
