@@ -2,7 +2,6 @@ import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
 import type { BrnMenuVirtualFocus } from './brn-menu-focus-state';
 import type { BrnMenuEvent } from './brn-menu-model';
 
-/** A new highlight closes a submenu when another item gets it, or when the query filters its own item out. */
 export function brnMenuClosedByHighlight(closed: BrnPopoverChangeReason): boolean {
 	return closed === 'none' || closed === 'trigger-hover' || closed === 'sibling-open';
 }
@@ -16,12 +15,10 @@ const RETURNS_FOCUS: readonly BrnPopoverChangeReason[] = [
 	'trigger-press',
 ];
 
-/** Whether the focus goes back to the trigger when a submenu closes: not when an item, a press or Tab takes it elsewhere. */
 export function brnMenuReturnsFocus(closed: BrnPopoverChangeReason): boolean {
 	return RETURNS_FOCUS.includes(closed);
 }
 
-/** The item whose submenu is open after an event. Of two, the one that opened last. */
 export function brnMenuOpenSubmenu<Item, Input>(
 	focus: BrnMenuVirtualFocus<Item, Input>,
 	event: BrnMenuEvent<Item, Input>,
@@ -79,7 +76,6 @@ export function brnMenuOpenSubmenu<Item, Input>(
 	}
 }
 
-/** Whether an event is a new query. It highlights a match also while a submenu is open, which then closes. */
 export function brnMenuNewQuery<Item, Input>(event: BrnMenuEvent<Item, Input>): boolean {
 	if (event.type !== 'filter') return false;
 	const { type } = event.event;

@@ -23,7 +23,6 @@ class ContainerHost {
 	public readonly place = signal<'a' | 'b'>('a');
 }
 
-/** A directive of the app that names the container from code, when it starts. */
 @Directive({ selector: '[brnTestSetContainer]' })
 class SetContainer implements OnInit {
 	private readonly _host = inject(SetFromCodeHost);

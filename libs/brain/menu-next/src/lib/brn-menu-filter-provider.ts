@@ -82,10 +82,6 @@ export class BrnMenuFilterProvider implements OnChanges, OnInit {
 		return brnFilterItemVisible(this._state(), item, null);
 	}
 
-	/**
-	 * Whether an item says it is selected. That is no attribute of a menu item, but VoiceOver in Safari does not follow
-	 * `aria-activedescendant` without it. Only while the input has the focus, so it is not read out otherwise.
-	 */
 	public marksSelected(item: BrnMenuItemRef): boolean {
 		if (!this._webkit || this._menu().input() === null || this._menu().highlighted() !== item) return false;
 		const state = this._state();

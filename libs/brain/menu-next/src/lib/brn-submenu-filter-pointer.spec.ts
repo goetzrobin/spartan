@@ -6,7 +6,6 @@ import { press } from './brn-menu-filter-testing.test';
 import { find, focused, get, pointer, settle, until } from './brn-menu-testing.test';
 import { pointedAt, renderFilterParent, renderPlainParent } from './brn-submenu-filter-testing.test';
 
-/** A filterable menu with another control beside its input, and two filterable submenus. */
 @Component({
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,

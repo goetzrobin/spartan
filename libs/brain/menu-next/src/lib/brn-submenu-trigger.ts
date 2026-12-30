@@ -113,7 +113,6 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	public readonly triggerId = computed(() => this._cell.id() ?? this._requestedId());
 	protected readonly _open = computed(() => this._popover.isOpen());
-	/** Left out when a key opened it on an Apple system: VoiceOver would read the state, not the item that gets the focus. */
 	protected readonly _expanded = computed(() => (this._keptQuiet() ? null : this._open()));
 	private readonly _keptQuiet = computed(
 		() => this._submenu.openedWith() === 'keyboard' && brnMenuApple(this._element),

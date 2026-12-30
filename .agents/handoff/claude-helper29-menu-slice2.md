@@ -29,14 +29,16 @@
    `brn-submenu-announced.ts` (5), `brn-submenu-trigger.ts` (1), `model/brn-menu-derived.ts` (2), `model/brn-menu-focus-state.ts` (2),
    `model/brn-menu-navigation.ts` (6), `model/brn-menu-open-submenu.ts` (4), and specs `brn-menu-portal-container-change.spec.ts` (1),
    `brn-menu-shadow-focus.spec.ts` (3), `brn-submenu-filter-kept.spec.ts` (1), `brn-submenu-filter-navigation.spec.ts` (1),
-   `brn-submenu-filter-pointer.spec.ts` (1), `brn-submenu-filter-testing.test.ts` (3). Left in place: see question 1.
+   `brn-submenu-filter-pointer.spec.ts` (1), `brn-submenu-filter-testing.test.ts` (3). **Removed** on the owner's word (commit after `1b77e31f`): 40 lines in 16 files, no code changed. The 41st match,
+   `*brnMenuPortal=...` in `brn-submenu-filter-kept.spec.ts:56`, is an Angular template directive, not a comment, and stays.
+   After the removal `check:primitive` of menu-next and context-menu-next and `pnpm run lint` pass again.
 5. No `default:`, no `@angular/cdk`. Migrations: the branch changes only `menu-next` and `context-menu-next` (2.x); no 1.x file.
    Whether its new behaviours (focus to the list on a touch opening, `aria-selected` for VoiceOver, arrow keys kept from a toolbar)
    differ from the 1.x dropdown/context menu is **not checked**; no row was added to `dropdown-menu-1x.json`/`context-menu-1x.json`.
 
 ### Open questions for the owner
 
-1. Remove the 41 doc comments of item 4 (some carry the why of a VoiceOver or shadow-root workaround), or keep them?
+1. Answered: the doc comments are removed (item 4).
 2. Does any behaviour of item 5 need a 1.x migration row?
 3. The count is measured, but the red-on-mutation proof is still missing for most of the 127 new traces (see "Half done").
 

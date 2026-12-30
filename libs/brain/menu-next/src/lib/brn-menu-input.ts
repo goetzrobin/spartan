@@ -135,7 +135,6 @@ export class BrnMenuInput implements OnDestroy {
 		if (key.action === 'close') this._popover.send({ type: 'popup-tab', backward: true });
 	}
 
-	/** VoiceOver in Safari stays on the item when only `aria-activedescendant` goes, so the focus passes through the popup. */
 	private _announceReturn(): void {
 		if (this._menu.highlighted() !== null) return;
 		afterNextRender(

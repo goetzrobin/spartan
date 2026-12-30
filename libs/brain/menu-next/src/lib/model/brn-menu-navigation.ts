@@ -129,14 +129,12 @@ export function brnMenuKeyAction(
 	return null;
 }
 
-/** Where the key that closed a submenu takes the menu it is in, when it is a key along the list there. */
 export function brnMenuMoveAfterClose(key: string, parent: BrnMenuOrientation, rtl: boolean): BrnMenuMove | null {
 	const move = moveKeys(parent, rtl);
 	if (key === move.next) return 'next';
 	return key === move.previous ? 'previous' : null;
 }
 
-/** Whether a key on the trigger of an open submenu closes it: a key along the list goes to the menu instead. */
 export function brnMenuClosesFrom(
 	key: string,
 	submenu: BrnMenuOrientation,
@@ -146,10 +144,6 @@ export function brnMenuClosesFrom(
 	return brnMenuCloses(key, submenu, rtl) && brnMenuMoveAfterClose(key, parent, rtl) === null;
 }
 
-/**
- * Where a key on the trigger of an open filterable menu goes, as its input should have the focus: a key along the list acts
- * in the input, typing only moves the focus there, and a key across the list does nothing.
- */
 export function brnMenuRelayedKey(
 	key: string,
 	modifiers: readonly BrnModifierKey[],

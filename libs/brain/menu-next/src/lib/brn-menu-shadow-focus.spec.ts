@@ -17,7 +17,6 @@ function shadowRootOf(host: ElementRef<HTMLElement>): ShadowRoot {
 	return host.nativeElement.shadowRoot ?? host.nativeElement.attachShadow({ mode: 'open' });
 }
 
-/** A plain menu whose submenu is in a shadow root. */
 @Component({
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,7 +45,6 @@ class PlainParent implements ShadowHost {
 	}
 }
 
-/** The same in a filterable menu. */
 @Component({
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -78,7 +76,6 @@ class FilterParent implements ShadowHost {
 	}
 }
 
-/** A filterable menu and its submenu, both in one shadow root, with a second text field in the menu. */
 @Component({
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,

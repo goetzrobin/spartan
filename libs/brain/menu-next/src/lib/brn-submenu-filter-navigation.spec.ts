@@ -16,7 +16,6 @@ async function focusOn(fixture: ComponentFixture<unknown>, id: string): Promise<
 
 const box = (id: string) => get(id) as HTMLInputElement;
 
-/** A plain menu with the focus on the trigger of its filterable submenu. */
 async function renderOnTrigger(
 	setUp: (host: PlainParentHost) => void = () => undefined,
 ): Promise<ComponentFixture<PlainParentHost>> {

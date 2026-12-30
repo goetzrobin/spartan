@@ -11,7 +11,6 @@ const EXIT = `
 	.exiting[data-ending-style] { animation: brn-submenu-filter-exit 10s linear forwards !important; }
 `;
 
-/** A filterable menu with one filterable submenu, which holds a plain one, and one plain submenu. */
 @Component({
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -103,7 +102,6 @@ export class FilterParentHost {
 	}
 }
 
-/** A plain menu with a filterable submenu between two items. */
 @Component({
 	imports: [BrnMenuImports],
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -162,7 +160,6 @@ export async function renderPlainParent(
 	return fixture;
 }
 
-/** The test id of the item an input points at. */
 export function pointedAt(input: string): string | null {
 	const id = get(input).getAttribute('aria-activedescendant');
 	if (id === null) return null;

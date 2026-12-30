@@ -13,11 +13,6 @@ function branchFocused(menu: BrnMenuStore): boolean {
 	);
 }
 
-/**
- * Tells the menu a submenu is in what became of it. For a popup in a shadow root the popover cannot tell that the focus
- * was in it, so the focus is returned here. In a plain menu the highlight is the focus, so there a submenu that has it
- * is never closed by a highlight: the app closed it.
- */
 export function brnSubmenuAnnounced(submenu: BrnMenuStore, announcement: BrnPopoverAnnouncement): void {
 	const parent = submenu.parent;
 	const item = parent?.itemOpening(submenu) ?? null;

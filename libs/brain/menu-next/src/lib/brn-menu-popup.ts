@@ -167,7 +167,6 @@ export class BrnMenuPopup implements OnDestroy {
 		});
 	}
 
-	/** A popup without a list keeps the focus a finger or a pen brought: in the input it would open the keyboard. */
 	private _passesFocusOn(): boolean {
 		if (this._menu.filter === null || !this._popover.isOpen()) return false;
 		const opened = this._menu.openedWith();

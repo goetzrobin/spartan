@@ -55,7 +55,6 @@ export function brnMenuReportedReason<Item, Input>(
 	return brnMenuHighlighted(state) === null ? brnMenuHighlightReason(null, event) : brnMenuHighlightReasonOf(state);
 }
 
-/** Why the focus came back from a submenu: a key closed it, or something else did. */
 export function brnMenuReturnReason(closed: BrnPopoverChangeReason | null): BrnMenuSubmenuReason {
 	return closed === 'list-navigation' || closed === 'escape-key' ? 'keyboard' : 'none';
 }
@@ -64,7 +63,6 @@ export function brnMenuHoverTiming(delay: BrnMs): BrnMenuHoverTiming {
 	return delay > 0 ? 'delayed' : 'immediate';
 }
 
-/** What pressed a menu open, a long press on an area included. Null when hover or the app opened it. */
 export function brnMenuOpeningInput(owner: BrnPopoverOwner): BrnPressInput | null {
 	if (owner.kind === 'area') return owner.input;
 	return owner.kind === 'trigger' && owner.gesture.kind === 'press' ? owner.gesture.input : null;
