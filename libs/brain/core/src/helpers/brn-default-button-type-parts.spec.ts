@@ -87,6 +87,7 @@ const PLACES = new Map<string, Place>(
 		BrnComboboxItem: { around: listItem('Combobox'), attributes: 'value="a"' },
 		BrnComboboxTrigger: { around: root('Combobox') },
 		BrnCommandItem: { around: (part) => `<form><div brnCommand><div brnCommandList>${part}</div></div></form>` },
+		BrnDatePickerClear: { around: root('DatePicker') },
 		BrnDatePickerTrigger: { around: root('DatePicker') },
 		BrnDialogClose: { around: popup('Dialog') },
 		BrnDialogTrigger: { around: root('Dialog') },
@@ -150,6 +151,7 @@ const PLACES = new Map<string, Place>(
 const OTHERS: Record<string, string> = {
 	BrnAccordionItem: 'it holds a trigger and is not pressed',
 	BrnCalendarCell: 'the cell around the button of a day',
+	BrnCalendarMonth: 'it holds the days of one month and is not pressed',
 	BrnCompositeItem: 'it only moves the focus, and does nothing on a press',
 	BrnCompositeRoot: 'it holds the items and is not pressed',
 	BrnContextMenuTrigger: 'the area of a context menu, which Base UI renders as a div',
