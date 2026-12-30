@@ -3,6 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrnFieldImports } from '@spartan-ng/brain/field-next';
 import { userEvent } from 'vitest/browser';
 import { BrnSelectImports } from '../index';
+import { clickMouse } from './brn-select-dismiss-testing.test';
 import { get, settle, until } from './brn-select-testing.test';
 
 @Component({
@@ -114,7 +115,7 @@ async function click(fixture: ComponentFixture<unknown>, id: string): Promise<vo
 }
 
 async function press(fixture: ComponentFixture<unknown>, id: string): Promise<void> {
-	get(id).click();
+	clickMouse(get(id));
 	await settle(fixture);
 }
 

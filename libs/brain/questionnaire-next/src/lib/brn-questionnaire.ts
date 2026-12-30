@@ -11,9 +11,9 @@ import {
 	output,
 	type SimpleChanges,
 } from '@angular/core';
-import { brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
+import { brnIsTextField, brnOptional, brnOptionalBoolean, type BrnUnset } from '@spartan-ng/brain/core';
 import { injectBrnQuestionnaireConfig } from './brn-questionnaire-config';
-import { brnQuestionnaireRadio, brnQuestionnaireTextEntry } from './brn-questionnaire-dom';
+import { brnQuestionnaireRadio } from './brn-questionnaire-dom';
 import { BrnQuestionnaireProgram } from './brn-questionnaire-program';
 import {
 	BRN_QUESTIONNAIRE_ROOT,
@@ -182,7 +182,7 @@ export class BrnQuestionnaire implements BrnQuestionnaireRootRef, OnChanges, OnI
 
 	private _target(target: EventTarget | null): Target {
 		const answer = this._program.answerAt(target);
-		const textEntry = brnQuestionnaireTextEntry(target);
+		const textEntry = brnIsTextField(target);
 		const radio = brnQuestionnaireRadio(target);
 		if (answer !== null) return { kind: 'answer', answer, textEntry, radio } as const;
 		const item = this._program.itemAt(target);

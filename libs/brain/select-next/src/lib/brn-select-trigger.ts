@@ -37,7 +37,7 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
-import { BrnSelectStore } from './brn-select-store';
+import { injectBrnSelectStore } from './brn-select-parent';
 
 const SOURCE_PREFIX = 'brn-select-trigger';
 const ROLE = 'combobox';
@@ -62,6 +62,7 @@ const ROLE = 'combobox';
 		'[attr.data-pressed]': '_popover.isOpen() ? "" : null',
 		'[attr.data-popup-side]': '_popupSide()',
 		'[attr.data-placeholder]': '_select.placeholder() ? "" : null',
+		'[attr.data-multiple]': '_select.multiple() ? "" : null',
 		'[attr.data-readonly]': '_select.control.readonly() ? "" : null',
 		'[attr.data-required]': '_select.control.required() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
@@ -102,7 +103,7 @@ export class BrnSelectTrigger implements OnChanges, OnInit, AfterViewChecked, On
 		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
 	});
 
-	protected readonly _select = inject(BrnSelectStore);
+	protected readonly _select = injectBrnSelectStore('brnSelectTrigger');
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });

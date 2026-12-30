@@ -149,6 +149,21 @@ export function brnSelectTabbableKey<Key, Value, List, Mark, Part>(
 	}
 }
 
+export function brnSelectFocusVisibleKey<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
+): Key | null {
+	switch (state.kind) {
+		case 'closed':
+		case 'closing':
+		case 'destroyed': {
+			return null;
+		}
+		case 'open': {
+			return state.highlight.kind === 'item' && state.highlight.reason === 'keyboard' ? state.highlight.key : null;
+		}
+	}
+}
+
 export function brnSelectClosingHighlight<Key, Value, List, Mark, Part, Cause>(
 	state: Extract<BrnSelectLive<Key, Value, List, Mark, Part>, { readonly kind: 'closing' }>,
 	entries: readonly BrnSelectEntry<Key, Value>[],

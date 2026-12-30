@@ -94,7 +94,7 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 		provideBrnSelectMembers(),
 		BrnSelectGovernor,
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnSelectGovernor },
-		{ provide: BRN_POPOVER_MODAL, useValue: true },
+		{ provide: BRN_POPOVER_MODAL, useFactory: () => injectBrnSelectConfig().modal },
 	],
 	hostDirectives: [
 		{

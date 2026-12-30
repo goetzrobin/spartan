@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { brnPx } from '@spartan-ng/brain/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
-import { BrnSelectStore } from './brn-select-store';
+import { injectBrnSelectStore } from './brn-select-parent';
 import type { BrnSelectScrollDirection } from './model/brn-select-model';
 
 export const BRN_SELECT_SCROLL_DIRECTION = new InjectionToken<BrnSelectScrollDirection>('BrnSelectScrollDirection');
@@ -32,7 +32,9 @@ export class BrnSelectScrollArrow implements OnInit, OnDestroy {
 	public readonly direction = inject(BRN_SELECT_SCROLL_DIRECTION);
 	public readonly keepMounted = input<boolean, unknown>(false, { transform: booleanAttribute });
 
-	private readonly _select = inject(BrnSelectStore);
+	private readonly _select = injectBrnSelectStore(
+		this.direction === 'up' ? 'brnSelectScrollUpArrow' : 'brnSelectScrollDownArrow',
+	);
 	private readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
