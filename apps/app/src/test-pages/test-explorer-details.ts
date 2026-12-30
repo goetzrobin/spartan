@@ -1778,6 +1778,15 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'select-next/filterable': {
+		description: 'A field at the top of the popup that filters the options as you type.',
+		notes: {
+			try: 'Press the trigger and type "an". Type "x", then press the clear button.',
+			expect:
+				'The list opens below the trigger with focus in the field. "an" leaves Banana and Pineapple. "anx" leaves no option and shows "No fruit found". The clear button empties the field, brings every option back and keeps focus in the field.',
+		},
+		args: [],
+	},
 	'select-next/groups': {
 		description: 'Two groups, each named by its label, with a separator between them.',
 		notes: {

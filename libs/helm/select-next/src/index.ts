@@ -5,11 +5,13 @@ import {
 	HlmSelectScrollDownButton,
 	HlmSelectScrollUpButton,
 } from './lib/hlm-select-content';
+import { HlmSelectClear, HlmSelectEmpty, HlmSelectFilterProvider, HlmSelectInput } from './lib/hlm-select-filter';
 import { HlmSelectGroup, HlmSelectItem, HlmSelectLabel, HlmSelectSeparator } from './lib/hlm-select-item';
 import { HlmSelectTrigger, HlmSelectTriggerIcon, HlmSelectValue } from './lib/hlm-select-trigger';
 
 export * from './lib/hlm-select';
 export * from './lib/hlm-select-content';
+export * from './lib/hlm-select-filter';
 export * from './lib/hlm-select-item';
 export * from './lib/hlm-select-trigger';
 export * from './lib/hlm-select.token';
@@ -27,4 +29,8 @@ export const HlmSelectImports = [
 	HlmSelectGroup,
 	HlmSelectLabel,
 	HlmSelectSeparator,
+	HlmSelectFilterProvider,
+	HlmSelectInput,
+	HlmSelectClear,
+	HlmSelectEmpty,
 ] as const;

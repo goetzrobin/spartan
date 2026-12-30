@@ -71,6 +71,7 @@ export interface BrnSelectRunTarget {
 	items(): readonly Item[];
 	propose(value: BrnSelectedValue<unknown>, cause: Event | null): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
+	proposeQuery(command: Extract<BrnSelectProgramCommand, { readonly type: 'propose-query' }>): void;
 	send(event: BrnSelectProgramEvent): void;
 }
 
@@ -188,6 +189,10 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 		}
 		case 'report-highlight': {
 			target.highlighted(command.key, command.index, command.reason);
+			return;
+		}
+		case 'propose-query': {
+			target.proposeQuery(command);
 			return;
 		}
 		case 'await-next-press': {

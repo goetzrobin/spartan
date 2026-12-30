@@ -23,6 +23,7 @@ export interface BrnSelectBase<Key, Value, List, Mark, Part> {
 	readonly opening: BrnOpenHighlight;
 	readonly reconcile: BrnSelectReconcile;
 	readonly openings: number;
+	readonly query: string;
 }
 
 export type BrnSelectItemsPhase =

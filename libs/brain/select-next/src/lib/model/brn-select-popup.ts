@@ -45,6 +45,7 @@ export function brnSelectOpened<Key, Value, List, Mark, Part, Cause>(
 				triggerPress: state.triggerPress,
 				opening: brnSelectOpenHighlight(state, context),
 				reconcile: state.reconcile,
+				query: state.query,
 				heldAnchor: brnSelectFirstSelected(state.entries, state.value, context),
 				modality: context.openInput === 'keyboard' ? 'keyboard' : 'pointer',
 				anchored: true,
@@ -116,6 +117,7 @@ function baseOf<Key, Value, List, Mark, Part>(
 		opening: 'none',
 		reconcile: state.reconcile,
 		openings: state.openings,
+		query: state.query,
 	};
 }
 

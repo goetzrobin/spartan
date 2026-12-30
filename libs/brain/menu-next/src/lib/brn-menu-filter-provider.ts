@@ -15,11 +15,11 @@ import {
 	type BrnFilterMatching,
 	type BrnFilterValueChangeReason,
 	brnFilterClearShown,
-	brnFilterContains,
 	brnFilterEmpty,
 	brnFilterGroupHidden,
 	brnFilterInputHighlighted,
 	brnFilterItemMatched,
+	brnFilterMatchingOf,
 } from '@spartan-ng/brain/core';
 import { brnRevealInList } from './brn-menu-dom';
 import { brnMenuFilterRead, brnMenuFilterUnreachable } from './brn-menu-filter-items';
@@ -48,14 +48,7 @@ export class BrnMenuFilterProvider implements OnChanges, OnInit {
 	public readonly valueChangeDetails = output<BrnMenuFilterChangeDetails>();
 
 	private readonly _injector = inject(Injector);
-	private readonly _contains = computed(() =>
-		brnFilterContains(new Intl.Collator(this.locale(), { usage: 'search', sensitivity: 'base' })),
-	);
-	public readonly matching = computed<BrnFilterMatching>(() => {
-		const filter = this.filter();
-		if (filter === null) return { kind: 'off' };
-		return { kind: 'test', test: filter === undefined ? this._contains() : (text, query) => filter(text, query) };
-	});
+	public readonly matching = computed<BrnFilterMatching>(() => brnFilterMatchingOf(this.filter(), this.locale()));
 
 	private readonly _state = computed(() => this._menu().filterState());
 	public readonly inputValue = computed(() => this._menu().inputValue());

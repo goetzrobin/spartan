@@ -1,6 +1,6 @@
-import type { BrnFilterValueChangeReason } from '@spartan-ng/brain/core';
+import type { BrnFilterFn, BrnFilterValueChangeReason } from '@spartan-ng/brain/core';
 
-export type BrnMenuFilterFn = (itemText: string, query: string) => boolean;
+export type BrnMenuFilterFn = BrnFilterFn;
 
 export type BrnMenuAutoHighlight = boolean | 'always';
 

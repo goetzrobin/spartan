@@ -17,7 +17,7 @@ import { classes } from '@spartan-ng/helm/utils';
 	imports: [NgIcon, BrnSelectItemText, BrnSelectItemIndicator],
 	providers: [provideIcons({ lucideCheck })],
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	hostDirectives: [{ directive: BrnSelectItem, inputs: ['value', 'label', 'disabled'] }],
+	hostDirectives: [{ directive: BrnSelectItem, inputs: ['value', 'label', 'disabled', 'id'] }],
 	host: { 'data-slot': 'select-item' },
 	template: `
 		<span brnSelectItemText class="flex flex-1 shrink-0 gap-2 whitespace-nowrap"><ng-content /></span>

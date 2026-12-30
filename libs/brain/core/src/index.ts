@@ -4,6 +4,7 @@ export * from './helpers/brn-classes';
 export * from './helpers/brn-closest-link-href';
 export * from './helpers/brn-config';
 export * from './helpers/brn-default-button-type';
+export * from './helpers/brn-filter-matching';
 export * from './helpers/brn-filter-program';
 export * from './helpers/brn-host-attributes';
 export * from './helpers/brn-ids';

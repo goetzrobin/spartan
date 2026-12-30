@@ -100,12 +100,14 @@ BrnFilterMatching` (`{ kind: 'off' }` in a plain select). `filterable` (already 
 - The highlight stays the select's own (`BrnListHighlight` in the open fields). Base UI does the same: the host owns
   list navigation and the filter moves the host's highlight (`filter-dropdown/root/FilterDropdownRoot.tsx:23`). The core
   filter state (`BrnFilterState`, which carries its own highlight) is NOT embedded, so there are never two highlights.
-- The provider holds no state. It turns its `value` input into `query-written`, and runs `propose-query` (emits
-  `valueChangeDetails`, which may cancel, then `valueChange`), as the menu's provider does
-  (`brn-menu-filter-provider.ts:118-135`).
+- The provider holds no state and no list of selects. A controlled query (`value` set) is derived: the store passes
+  `value` into the context as `controlledQuery`, and the model reads `controlledQuery ?? state.query`. The provider runs
+  `propose-query` (emits `valueChangeDetails`, which may cancel, then `valueChange`), as the menu's provider does
+  (`brn-menu-filter-provider.ts:118-135`); an accepted proposal of an uncontrolled provider is written back by the
+  store as `query-written`. Each select under one provider keeps its own uncontrolled query.
 
-Events (new): `query-edited { value }` (the input observed typing), `query-written { value }` (the provider: its
-`value` input, or an accepted proposal in an uncontrolled provider), `clear-pressed` (the clear button). Command (new):
+Events (new): `query-edited { value }` (the input observed typing), `query-written { value }` (the store: the
+`defaultValue`, or an accepted proposal in an uncontrolled provider), `clear-pressed` (the clear button). Command (new):
 `propose-query { value, reason }` with `reason` from `BrnFilterValueChangeReason`. Each new event gets a column in
 `brn-select-transition-table.spec.ts`.
 
@@ -158,7 +160,7 @@ the field) until it adds `hlmSelectFilterProvider`. That needs no row in
 
 1. **Filter parts and filtering** (this session): provider, input, clear, empty; items and groups hidden; roles of
    trigger, popup, list and input; the input focused on open; errors for a part without a provider. Traces: sel-1, 2,
-   8 to 12, 14 to 19, ngsel-134, 135, 143 to 145.
+   8 to 19, ngsel-134, 135, 143 to 145.
 2. Keys from the input: `brnFilterKeyAction`, highlight over the matched items only, Enter and Space, Shift+Tab, the
    trigger relay. sel-33 to 42, 552, 553, 529 to 532, 539, 540, ngsel-148 to 157, 51, 52.
 3. Query lifecycle and controlled query: reset after close, `valueChangeDetails`, cancel. sel-7, 20, 21, 70 to 72,
@@ -166,9 +168,25 @@ the field) until it adds `hlmSelectFilterProvider`. That needs no row in
 4. `autoHighlight`. sel-43 to 48, 525, 528.
 5. Multiple, disabled, readOnly, forms. sel-25 to 32, 49, 50, 60 to 62, 73, 74, 526, 527, ngsel-79.
 6. Focus and pointer: list focus, press inside the popup, drag, scroll arrows, closing animation, screen reader press.
-   sel-3 to 6, 13, 22 to 24, 51 to 59, 63 to 69, 75, 522 to 524, 533 to 538, ngsel-21 to 25, 136 to 138.
+   sel-3 to 6, 22 to 24, 51 to 59, 63 to 69, 75, 522 to 524, 533 to 538, ngsel-21 to 25, 136 to 138.
 7. Owner: ngsel-140 to 142, 41, 43 (Base UI differs), ngsel-42, 44, 45 (dev warning).
 
 ## State
 
-See the bottom of this file for the slice log.
+Slice log:
+
+- Slice 1 done: 19 traces closed (sel-1, 2, 8 to 19, ngsel-134, 135, 143 to 145). `pnpm parity select`: 706 of 885
+  (Base UI 446/558, ng-primitives 193/259). Story `Filterable` in `select-next.stories.ts`.
+- Left to reach 797: 91 traces. Slices 2 to 6 hold 104 filter traces (30, 7, 8, 18, 41), so 797 needs 91 of
+  them, or fewer with some of the 67 non-filter traces counted in section 1. Slice 7 (8) waits for the owner.
+
+Explicit-state review of slice 1 (fresh agent, diff only): first verdict "changes needed".
+
+- Fixed: the ratchet rule `overlay-true-events` (4 sends from outside the store's own handle). The provider's list of
+  selects is gone, the controlled query is derived, and the parts send through their own store.
+- Fixed: the filterable mode is one field, `BrnSelectStore.filterable`, read by the trigger, popup and group.
+- Open for slice 3: a controlled query changed from outside does not reset the highlight yet (it needs an event
+  that no directive observes today). `propose-query` emits two outputs in one step and reports no outcome event; this
+  is the menu's pattern (`brn-menu-filter-provider.ts:118-135`), and the cancel flag is an `AbortController` there too.
+- Open for slice 2: whether a group is hidden is derived in the group directive, not from the model's entries
+  (`group: null` in `filterEntryOf`); the menu uses `brnFilterGroupHidden` from the model.

@@ -1,4 +1,4 @@
-import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '@angular/core';
+import { Directive, ElementRef, type OnDestroy, computed, contentChild, inject, input } from '@angular/core';
 import { brnCompositeRootReads } from '@spartan-ng/brain/composite-next';
 import { brnFocusStaysInside, brnIsTextField } from '@spartan-ng/brain/core';
 import {
@@ -10,6 +10,7 @@ import {
 	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
+import { BrnSelectInput } from './brn-select-input';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
 import { injectBrnSelectStore } from './brn-select-parent';
 
@@ -22,7 +23,8 @@ import { injectBrnSelectStore } from './brn-select-parent';
 	host: {
 		tabindex: '-1',
 		'[id]': '_popover.contentId()',
-		'[attr.role]': '_listbox() ? "listbox" : "presentation"',
+		'[attr.role]': '_role()',
+		'[attr.aria-labelledby]': '_labelledBy()',
 		'[attr.aria-multiselectable]': '_listbox() && _select.multiple() ? "true" : null',
 		'[attr.aria-readonly]': '_listbox() && _select.control.readonly() ? "true" : null',
 		'[attr.data-instant]': '_instant()',
@@ -45,7 +47,17 @@ export class BrnSelectPopup implements OnDestroy {
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _rule = injectBrnPopoverInstantRule();
-	protected readonly _listbox = computed(() => this._select.listbox() === 'popup');
+	private readonly _input = contentChild(BrnSelectInput, { descendants: true });
+	protected readonly _listbox = computed(() => !this._select.filterable && this._select.listbox() === 'popup');
+	protected readonly _role = computed(() => {
+		if (this._select.filterable) return 'dialog';
+		return this._listbox() ? 'listbox' : 'presentation';
+	});
+	protected readonly _labelledBy = computed(() => {
+		if (!this._select.filterable) return null;
+		const label = this._select.control.labelId() ?? (this._select.labelled() ? this._select.labelId() : null);
+		return label ?? this._popover.parts.triggerElements()[0]?.id ?? null;
+	});
 	protected readonly _scrolls = computed(() => this._listbox() && this._select.aligned());
 	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state(), this._rule));
 	private readonly _unregister = this._popover.parts.registerContent(this._element, {
@@ -54,6 +66,13 @@ export class BrnSelectPopup implements OnDestroy {
 		positionerClass: this.positionerClass,
 		initialFocus: null,
 	});
+
+	constructor() {
+		if (!this._select.filterable) return;
+		this._popover.behavior.add({
+			initialFocus: () => (input) => (input === 'touch' || input === 'pen' ? false : (this._input()?.element ?? false)),
+		});
+	}
 
 	ngOnDestroy(): void {
 		this._unregister();

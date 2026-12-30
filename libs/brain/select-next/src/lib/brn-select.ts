@@ -29,6 +29,7 @@ import {
 } from '@spartan-ng/brain/form-control-next';
 import { BRN_POPOVER_MODAL, BrnPopover, provideBrnPopoverInstantRule } from '@spartan-ng/brain/popover-next';
 import { injectBrnSelectConfig } from './brn-select-config';
+import { BRN_SELECT_FILTER } from './brn-select-filter-token';
 import { BrnSelectGovernor } from './brn-select-governor';
 import { BrnSelectInputs } from './brn-select-inputs';
 import {
@@ -95,6 +96,7 @@ function brnSelectControlOptions(): BrnFormControlOptions<unknown> {
 		BrnSelectGovernor,
 		{ provide: BRN_FORM_CONTROL_GOVERNOR, useExisting: BrnSelectGovernor },
 		{ provide: BRN_POPOVER_MODAL, useFactory: () => injectBrnSelectConfig().modal },
+		{ provide: BRN_SELECT_FILTER, useValue: null },
 	],
 	hostDirectives: [
 		{

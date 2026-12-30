@@ -2872,6 +2872,13 @@
 			"args": []
 		},
 		{
+			"id": "select-next--filterable",
+			"route": "/test/select-next/filterable",
+			"source": "apps/ui-stories/stories/select-next.stories.ts",
+			"story": "Filterable",
+			"args": []
+		},
+		{
 			"id": "select-next--groups",
 			"route": "/test/select-next/groups",
 			"source": "apps/ui-stories/stories/select-next.stories.ts",

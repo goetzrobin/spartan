@@ -12,7 +12,7 @@ import {
 	type OnInit,
 	Renderer2,
 } from '@angular/core';
-import { brnDefaultButtonType, type BrnPointerType, brnPointerTypeOf, brnPx } from '@spartan-ng/brain/core';
+import { brnDefaultButtonType, BrnIds, type BrnPointerType, brnPointerTypeOf, brnPx } from '@spartan-ng/brain/core';
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnSelectMeasuredPart } from './brn-select-align-dom';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
@@ -29,6 +29,8 @@ function pointerTypeOf(event: MouseEvent): BrnPointerType {
 	exportAs: 'brnSelectItem',
 	host: {
 		role: 'option',
+		'[id]': 'itemId()',
+		'[attr.hidden]': '_shown() ? null : ""',
 		'[attr.aria-selected]': 'selected()',
 		'[attr.aria-disabled]': '_disabled() ? "true" : null',
 		'[attr.data-selected]': 'selected() ? "" : null',
@@ -50,11 +52,15 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	public readonly itemValue = input<unknown>(null, { alias: 'value' });
 	public readonly labelInput = input<string | undefined>(undefined, { alias: 'label' });
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
+	public readonly id = input<string | undefined>(undefined);
 
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _select = injectBrnSelectStore('brnSelectItem');
 	private readonly _popover = inject(BrnPopover);
 
+	private readonly _generatedId = inject(BrnIds).next('brn-select-item-');
+	public readonly itemId = computed(() => this.id() ?? this._generatedId);
+	protected readonly _shown = computed(() => this._select.shows(this));
 	protected readonly _disabled = computed(() => this._select.itemDisabled(this));
 	public readonly selected = computed(() => this._select.selected(this));
 	public readonly highlighted = computed(() => this._select.highlighted() === this);

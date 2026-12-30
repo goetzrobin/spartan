@@ -7,6 +7,7 @@ import {
 	brnPopoverPlacedBy,
 	brnSloppyOutsidePress,
 } from '@spartan-ng/brain/popover-next';
+import { BRN_SELECT_FILTER } from './brn-select-filter-token';
 import {
 	brnSelectSerializedFilled,
 	brnSelectStringLabel,
@@ -55,6 +56,7 @@ import {
 	type BrnSelectScrollDirection,
 	brnInitialSelectState,
 } from './model/brn-select-model';
+import { brnSelectItemShown, brnSelectNothingMatches, brnSelectQuery } from './model/brn-select-query';
 import { nextBrnSelectState } from './model/brn-select-steps';
 
 export { BRN_SELECT_OPTIONS, BRN_SELECT_TYPEAHEAD_RESET_MS, type BrnSelectOptions } from './brn-select-options';
@@ -68,6 +70,7 @@ export class BrnSelectStore {
 	public readonly popover = inject(BrnPopover);
 	public readonly control = inject(BRN_FORM_CONTROL);
 	private readonly _options = inject(BRN_SELECT_OPTIONS);
+	public readonly filter = inject(BRN_SELECT_FILTER, { optional: true, skipSelf: true });
 	private readonly _destroyRef = inject(DestroyRef);
 	private readonly _target: BrnSelectRunTarget = {
 		time: new BrnTimeExecutor<BrnSelectTimeCommand>({
@@ -94,6 +97,9 @@ export class BrnSelectStore {
 		},
 		highlighted: (key, index, reason) => {
 			this._options.itemHighlighted(key?.value(), index, reason);
+		},
+		proposeQuery: ({ value, reason }) => {
+			this.filter?.propose(value, reason, (written) => this.send({ type: 'query-written', value: written }));
 		},
 		send: (event) => {
 			this.send(event);
@@ -133,6 +139,9 @@ export class BrnSelectStore {
 		return state.owner.gesture.kind === 'press' ? state.owner.gesture : null;
 	});
 	public readonly openInput = computed<BrnPressInput | null>(() => this._openPress()?.input ?? null);
+	public readonly filterable = this.filter !== null;
+	public readonly query = computed(() => brnSelectQuery(this._program.state(), this.context()));
+	public readonly nothingMatches = computed(() => brnSelectNothingMatches(this._program.state(), this.context()));
 
 	constructor() {
 		this.popover.behavior.use({
@@ -148,6 +157,13 @@ export class BrnSelectStore {
 			triggerFocus: () => brnSelectTriggerFocus(untracked(this._program.state)),
 		});
 		this._destroyRef.onDestroy(() => this.send({ type: 'destroyed' }));
+		this._connectFilter();
+	}
+
+	private _connectFilter(): void {
+		if (this.filter === null) return;
+		const query = this.filter.initialQuery();
+		if (query !== '') this.send({ type: 'query-written', value: query });
 	}
 
 	public send(event: Event): BrnSelectResult {
@@ -160,7 +176,9 @@ export class BrnSelectStore {
 		return {
 			disabled: this.control.disabled(),
 			readOnly: this.control.readonly(),
-			filterable: false,
+			filterable: this.filterable,
+			matching: this.filter?.matching() ?? { kind: 'off' },
+			controlledQuery: this.filter?.controlledQuery() ?? null,
 			highlightItemOnHover: this._options.highlightItemOnHover(),
 			alignItemWithTrigger: this._options.alignItemWithTrigger(),
 			itemsMounted: this._options.itemsMounted(),
@@ -185,6 +203,10 @@ export class BrnSelectStore {
 
 	public selected(item: Item): boolean {
 		return brnSelectItemSelected(this._program.state(), item, this.context());
+	}
+
+	public shows(item: Item): boolean {
+		return brnSelectItemShown(this._program.state(), item, this.context());
 	}
 
 	public itemDisabled(item: Item): boolean {

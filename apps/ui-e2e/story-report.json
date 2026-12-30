@@ -881,6 +881,7 @@
 			"pages": [
 				"select-next--default",
 				"select-next--anchored",
+				"select-next--filterable",
 				"select-next--groups",
 				"select-next--disabled-item",
 				"select-next--multiple",
@@ -1159,5 +1160,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 110, "pages": 539, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 110, "pages": 540, "skippedStories": 0, "skippedFiles": 0 }
 }

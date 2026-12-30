@@ -1,6 +1,8 @@
 import { Directive, computed, contentChildren, inject, input } from '@angular/core';
 import type { BrnOrientation } from '@spartan-ng/brain/core';
 import { BrnPopoverIds } from '@spartan-ng/brain/popover-next';
+import { BrnSelectItem } from './brn-select-item';
+import { injectBrnSelectStore } from './brn-select-parent';
 
 @Directive({
 	selector: '[brnSelectGroupLabel]',
@@ -37,10 +39,17 @@ function brnRequiredSelectGroup(): BrnSelectGroup {
 	host: {
 		role: 'group',
 		'[attr.aria-labelledby]': 'labelId()',
+		'[attr.hidden]': '_hidden() ? "" : null',
 	},
 })
 export class BrnSelectGroup {
 	private readonly _labels = contentChildren(BrnSelectGroupLabel, { descendants: true });
+	private readonly _items = contentChildren(BrnSelectItem, { descendants: true });
+	private readonly _select = injectBrnSelectStore('brnSelectGroup');
+	protected readonly _hidden = computed(() => {
+		const items = this._items();
+		return this._select.filterable && items.length > 0 && items.every((item) => !this._select.shows(item));
+	});
 	public readonly labelId = computed(
 		() =>
 			this._labels()

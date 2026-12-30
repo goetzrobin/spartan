@@ -1,4 +1,12 @@
-import type { BrnDecision, BrnModifierKey, BrnMs, BrnPointerType, BrnPressInput, BrnPx } from '@spartan-ng/brain/core';
+import type {
+	BrnDecision,
+	BrnFilterMatching,
+	BrnModifierKey,
+	BrnMs,
+	BrnPointerType,
+	BrnPressInput,
+	BrnPx,
+} from '@spartan-ng/brain/core';
 import { BRN_TYPEAHEAD_IDLE } from '@spartan-ng/brain/core/pure';
 import type { BrnFilterPointerExit } from '@spartan-ng/brain/filter-next';
 import type { BrnFormControlValueSource } from '@spartan-ng/brain/form-control-next';
@@ -60,6 +68,8 @@ export interface BrnSelectContext<Value> {
 	readonly disabled: boolean;
 	readonly readOnly: boolean;
 	readonly filterable: boolean;
+	readonly matching: BrnFilterMatching;
+	readonly controlledQuery: string | null;
 	readonly highlightItemOnHover: boolean;
 	readonly alignItemWithTrigger: boolean;
 	readonly itemsMounted: BrnSelectItemsMounted;
@@ -191,6 +201,9 @@ export type BrnSelectEvent<Key, Value, List, Mark, Part, Cause> =
 	| { readonly type: 'popup-mounted' }
 	| { readonly type: 'items-mounted-input' }
 	| { readonly type: 'hidden-input-focused' }
+	| { readonly type: 'query-edited'; readonly value: string }
+	| { readonly type: 'query-written'; readonly value: string }
+	| { readonly type: 'clear-pressed' }
 	| { readonly type: 'destroyed' };
 
 export type BrnSelectOutsideEvent = never;
@@ -226,6 +239,7 @@ export function brnInitialSelectState<Key, Value, List, Mark, Part>(
 		opening: 'none',
 		reconcile: { kind: 'idle' },
 		openings: 0,
+		query: '',
 	};
 }
 

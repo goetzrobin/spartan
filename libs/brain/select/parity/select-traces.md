@@ -29,11 +29,11 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ## SelectFilterParts.test.tsx
 
-1. `sel-1` **throws when <Select.$part> is rendered without a filter provider** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
+1. `sel-1` **throws when <Select.$part> is rendered without a filter provider** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-parts.spec.ts`: "throws when %s is rendered without a filter provider".
    Changed upstream in v1.10.0: the expected error message lost its `Base UI: ` prefix. The behaviour is the same.
-2. `sel-2` **throws when a filter part renders in a plain select** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
+2. `sel-2` **throws when a filter part renders in a plain select** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-parts.spec.ts`: "throws when a filter part renders in a plain select".
    Changed upstream in v1.10.0: the expected error message lost its `Base UI: ` prefix. The behaviour is the same.
 
 ## SelectFilterRoot.screenReaderPress.test.tsx
@@ -54,33 +54,33 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### semantics
 
-1. `sel-8` **renders a combobox trigger that opens a dialog with a searchbox and a listbox** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-2. `sel-9` **names the trigger with its label only** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-3. `sel-10` **keeps an explicit trigger label** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-4. `sel-11` **marks the trigger, not the listbox, as required** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-5. `sel-12` **marks the list multiselectable in multiple mode** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-6. `sel-13` **ignores alignItemWithTrigger** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-7. `sel-14` **leaves a plain select untouched** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-8. `sel-15` **leaves a plain select nested inside the popup unfiltered** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
+1. `sel-8` **renders a combobox trigger that opens a dialog with a searchbox and a listbox** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-parts.spec.ts`: "renders a combobox trigger that opens a dialog with a searchbox and a listbox".
+2. `sel-9` **names the trigger with its label only** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-parts.spec.ts`: "names the trigger with its label only".
+3. `sel-10` **keeps an explicit trigger label** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-parts.spec.ts`: "keeps an explicit trigger label".
+4. `sel-11` **marks the trigger, not the listbox, as required** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-parts.spec.ts`: "marks the trigger, not the listbox, as required".
+5. `sel-12` **marks the list multiselectable in multiple mode** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-parts.spec.ts`: "marks the list multiselectable in multiple mode".
+6. `sel-13` **ignores alignItemWithTrigger** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-parts.spec.ts`: "ignores alignItemWithTrigger".
+7. `sel-14` **leaves a plain select untouched** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-parts.spec.ts`: "leaves a plain select untouched".
+8. `sel-15` **leaves a plain select nested inside the popup unfiltered** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-parts.spec.ts`: "leaves a plain select nested inside the popup unfiltered".
 
 ### filtering
 
-1. `sel-16` **filters the options and shows the empty state** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-2. `sel-17` **matches items on their label** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-3. `sel-18` **hides a group whose options are all filtered out** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-4. `sel-19` **uses a custom filter function** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
+1. `sel-16` **filters the options and shows the empty state** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filtering.spec.ts`: "filters the options and shows the empty state".
+2. `sel-17` **matches items on their label** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filtering.spec.ts`: "matches items on their label".
+3. `sel-18` **hides a group whose options are all filtered out** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filtering.spec.ts`: "hides a group whose options are all filtered out".
+4. `sel-19` **uses a custom filter function** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filtering.spec.ts`: "uses a custom filter function".
 
 ### value retention
 
@@ -1957,10 +1957,10 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ### NgpSelectInput
 
-1. `ngsel-134` **should render input inside dropdown** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-2. `ngsel-135` **should focus input on dropdown open** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
+1. `ngsel-134` **should render input inside dropdown** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-parts.spec.ts`: "renders the input inside the dropdown".
+2. `ngsel-135` **should focus input on dropdown open** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-parts.spec.ts`: "focuses the input on open".
 3. `ngsel-136` **should click option to select** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
 4. `ngsel-137` **should return focus to the trigger when clicking an option in a single select** (browser; missing feature)
@@ -1978,12 +1978,12 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ### NgpSelectInput › ARIA roles with ngpSelectList
 
-1. `ngsel-143` **should give dropdown role=dialog when ngpSelectList is present** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-2. `ngsel-144` **should give ngpSelectList element role=listbox** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-3. `ngsel-145` **should point aria-controls at the list rather than the dropdown** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
+1. `ngsel-143` **should give dropdown role=dialog when ngpSelectList is present** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-parts.spec.ts`: "gives the dropdown role=dialog when a list is present".
+2. `ngsel-144` **should give ngpSelectList element role=listbox** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-parts.spec.ts`: "gives the list role=listbox".
+3. `ngsel-145` **should point aria-controls at the list rather than the dropdown** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-parts.spec.ts`: "points aria-controls of the input at the list rather than the dropdown".
 4. `ngsel-146` **should put aria-multiselectable on the list rather than the dialog** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
 5. `ngsel-147` **should point the trigger aria-controls at the list when there is no input** (browser; missing feature)

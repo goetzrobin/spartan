@@ -78,8 +78,10 @@ export class HlmSelectScrollDownButton {
 		'[attr.data-align-trigger]': '_select.aligned()',
 	},
 	template: `
+		<ng-content select="[hlmSelectInput],[hlmSelectClear]" />
 		<hlm-select-scroll-up-button />
 		<div brnSelectList><ng-content /></div>
+		<ng-content select="hlm-select-empty" />
 		<hlm-select-scroll-down-button />
 	`,
 })

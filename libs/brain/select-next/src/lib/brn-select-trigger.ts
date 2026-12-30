@@ -48,10 +48,10 @@ const ROLE = 'combobox';
 	providers: [{ provide: BRN_HOST_ATTRIBUTE_OWNER, useExisting: forwardRef(() => BrnSelectTrigger), multi: true }],
 	host: {
 		role: ROLE,
-		'aria-haspopup': 'listbox',
+		'[attr.aria-haspopup]': '_select.filterable ? "dialog" : "listbox"',
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
-		'[attr.aria-controls]': '_popover.isOpen() ? _select.controlsId() : null',
+		'[attr.aria-controls]': '_controls()',
 		'[attr.aria-readonly]': '_select.control.readonly() ? "true" : null',
 		'[attr.aria-required]': '_select.control.required() ? "true" : null',
 		'[attr.aria-invalid]': 'invalid() ? "true" : null',
@@ -118,6 +118,10 @@ export class BrnSelectTrigger implements OnChanges, OnInit, AfterViewChecked, On
 
 	protected readonly _disabled = computed(() => this.disabled() || this._select.control.disabled());
 	protected readonly _tabindex = computed(() => (this._disabled() ? -1 : 0));
+	protected readonly _controls = computed(() => {
+		if (!this._popover.isOpen()) return null;
+		return this._select.filterable ? this._popover.contentId() : this._select.controlsId();
+	});
 	public readonly hostAttributes: BrnHostAttributes = {
 		role: computed(() => ROLE),
 		tabIndex: this._tabindex,

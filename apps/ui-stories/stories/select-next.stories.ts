@@ -123,6 +123,41 @@ export const Anchored: Story<BrnSelect> = {
 	}),
 };
 
+/** A field at the top of the popup that filters the options as you type. */
+export const Filterable: Story<BrnSelect> = {
+	notes: {
+		try: 'Press the trigger and type "an". Type "x", then press the clear button.',
+		expect:
+			'The list opens below the trigger with focus in the field. "an" leaves Banana and Pineapple. "anx" leaves no option and shows "No fruit found". The clear button empties the field, brings every option back and keeps focus in the field.',
+	},
+	render: () => ({
+		props: { fruits: FRUITS },
+		template: `
+    <div class='flex flex-col items-center gap-2 py-40'>
+      <label for='filter-fruit' hlmLabel>Fruit</label>
+      <div class='contents' hlmSelectFilterProvider>
+        <hlm-select class='contents' [items]='fruits'>
+          <button id='filter-fruit' class='w-48' hlmSelectTrigger>
+            <hlm-select-value placeholder='Select a fruit' />
+            <hlm-select-trigger-icon />
+          </button>
+          <hlm-select-content id='filter-fruit-content' *hlmSelectPortal>
+            <input id='filter-fruit-input' hlmSelectInput aria-label='Filter fruit' placeholder='Search fruit' />
+            <button id='filter-fruit-clear' hlmSelectClear aria-label='Clear filter'>x</button>
+            <hlm-select-item id='filter-apple' value='apple'>Apple</hlm-select-item>
+            <hlm-select-item id='filter-banana' value='banana'>Banana</hlm-select-item>
+            <hlm-select-item id='filter-blueberry' value='blueberry'>Blueberry</hlm-select-item>
+            <hlm-select-item id='filter-grapes' value='grapes'>Grapes</hlm-select-item>
+            <hlm-select-item id='filter-pineapple' value='pineapple'>Pineapple</hlm-select-item>
+            <hlm-select-empty>No fruit found</hlm-select-empty>
+          </hlm-select-content>
+        </hlm-select>
+      </div>
+    </div>
+    `,
+	}),
+};
+
 /** Two groups, each named by its label, with a separator between them. */
 export const Groups: Story<BrnSelect> = {
 	notes: {

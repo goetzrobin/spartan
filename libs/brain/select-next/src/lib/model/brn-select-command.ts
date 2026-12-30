@@ -1,4 +1,4 @@
-import type { BrnHighlightReason, BrnMs, BrnPx } from '@spartan-ng/brain/core';
+import type { BrnFilterValueChangeReason, BrnHighlightReason, BrnMs, BrnPx } from '@spartan-ng/brain/core';
 import type { BrnSelectAlignedScrollTo, BrnSelectAlignmentPin, BrnSelectScrollAxis } from './brn-select-alignment';
 import type { BrnSelectListSource } from './brn-select-list-part';
 import type { BrnSelectTextSlot } from './brn-select-measured-part';
@@ -26,6 +26,7 @@ export type BrnSelectCommand<Key, Value, List, Mark, Part, Cause> =
 			readonly reason: BrnHighlightReason;
 	  }
 	| { readonly type: 'await-next-press' }
+	| { readonly type: 'propose-query'; readonly value: string; readonly reason: BrnFilterValueChangeReason }
 	| { readonly type: 'scroll-into-view'; readonly key: Key }
 	| { readonly type: 'click-item'; readonly key: Key }
 	| { readonly type: 'focus-item'; readonly key: Key; readonly preventScroll: boolean }

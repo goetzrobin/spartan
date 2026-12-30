@@ -93,6 +93,8 @@ export const CONTEXT: Context = {
 	disabled: false,
 	readOnly: false,
 	filterable: false,
+	matching: { kind: 'off' },
+	controlledQuery: null,
 	highlightItemOnHover: true,
 	alignItemWithTrigger: true,
 	itemsMounted: 'on-focus',
@@ -389,6 +391,11 @@ function sent<Sending extends Event>(event: Sending, context: Partial<Context> =
 	return { event, context };
 }
 
+const FILTERABLE: Partial<Context> = {
+	filterable: true,
+	matching: { kind: 'test', test: (text, query) => text.toLowerCase().includes(query.toLowerCase()) },
+};
+
 export const columns = {
 	'item-added': sent(added(entry('e', 'Elderberry'))),
 	'item-added/first': sent(added(entry('0', 'Zero'))),
@@ -539,6 +546,13 @@ export const columns = {
 	'items-mounted-input/on-open': sent({ type: 'items-mounted-input' }, { itemsMounted: 'on-open' }),
 	'trigger-focused/on-open': sent({ type: 'trigger-focused' }, { itemsMounted: 'on-open' }),
 	'hidden-input-focused': sent({ type: 'hidden-input-focused' }),
+	'query-edited': sent({ type: 'query-edited', value: 'an' }),
+	'query-edited/filterable': sent({ type: 'query-edited', value: 'an' }, FILTERABLE),
+	'query-edited/unchanged': sent({ type: 'query-edited', value: '' }, FILTERABLE),
+	'query-written': sent({ type: 'query-written', value: 'an' }),
+	'query-written/filterable': sent({ type: 'query-written', value: 'an' }, FILTERABLE),
+	'clear-pressed': sent({ type: 'clear-pressed' }),
+	'clear-pressed/filterable': sent({ type: 'clear-pressed' }, FILTERABLE),
 	destroyed: sent({ type: 'destroyed' }),
 } satisfies Record<string, Sent>;
 
@@ -650,6 +664,9 @@ export const columnsByType = {
 	'popup-mounted': ['popup-mounted'],
 	'items-mounted-input': ['items-mounted-input', 'items-mounted-input/always', 'items-mounted-input/on-open'],
 	'hidden-input-focused': ['hidden-input-focused'],
+	'query-edited': ['query-edited', 'query-edited/filterable', 'query-edited/unchanged'],
+	'query-written': ['query-written', 'query-written/filterable'],
+	'clear-pressed': ['clear-pressed', 'clear-pressed/filterable'],
 	destroyed: ['destroyed'],
 } satisfies { readonly [Type in Event['type']]: readonly ColumnName[] };
 
@@ -757,6 +774,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 			],
 			[state.triggerPress === 'awaiting-click', 'trigger-pressed'],
 			[state.typeahead.text !== '', `typing="${state.typeahead.text}"`],
+			[state.query !== '', `query="${state.query}"`],
 			[state.initial.kind === 'unknown', 'initial=unknown'],
 			[
 				state.initial.kind === 'captured',
@@ -811,6 +829,9 @@ export function describeCommand(command: Command): string {
 		}
 		case 'report-highlight': {
 			return `lit ${command.key ?? 'none'}@${command.index} ${command.reason}`;
+		}
+		case 'propose-query': {
+			return `propose query "${command.value}" ${command.reason}`;
 		}
 		case 'scroll-into-view': {
 			return `reveal ${command.key}`;

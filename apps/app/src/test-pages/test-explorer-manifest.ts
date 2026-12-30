@@ -787,6 +787,7 @@ export const TEST_EXPLORER_MANIFEST: ExplorerManifest = {
 			stories: [
 				{ id: 'default', name: 'Default', args: [] },
 				{ id: 'anchored', name: 'Anchored', args: [] },
+				{ id: 'filterable', name: 'Filterable', args: [] },
 				{ id: 'groups', name: 'Groups', args: [] },
 				{ id: 'disabled-item', name: 'Disabled Item', args: [] },
 				{ id: 'multiple', name: 'Multiple', args: [] },
