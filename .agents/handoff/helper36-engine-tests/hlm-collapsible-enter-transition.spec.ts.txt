@@ -1,0 +1,34 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { HlmCollapsibleImports } from '../index';
+
+const STYLE = '.enters.enters { transition: opacity 50ms !important } .enters[data-starting-style] { opacity: 0 }';
+
+@Component({
+	imports: [HlmCollapsibleImports],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<hlm-collapsible>
+			<button hlmCollapsibleTrigger>Trigger</button>
+			<div *hlmCollapsiblePresence hlmCollapsibleContent class="enters">Panel</div>
+		</hlm-collapsible>
+	`,
+})
+class Host {}
+
+it('runs the enter transition of a panel that is created with classes()', async () => {
+	const style = document.createElement('style');
+	style.textContent = STYLE;
+	document.head.append(style);
+	const events: string[] = [];
+	const heard = (event: Event) => events.push(event.type);
+	document.addEventListener('transitionend', heard);
+	const fixture = TestBed.createComponent(Host);
+	fixture.autoDetectChanges();
+	await fixture.whenStable();
+	document.querySelector<HTMLElement>('button')?.click();
+	await new Promise((resolve) => setTimeout(resolve, 400));
+	style.remove();
+	document.removeEventListener('transitionend', heard);
+	expect(events).toEqual(['transitionend']);
+});

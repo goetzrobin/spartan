@@ -1,0 +1,126 @@
+import {
+	ChangeDetectionStrategy,
+	Component,
+	Directive,
+	ElementRef,
+	signal,
+	TemplateRef,
+	viewChild,
+	ViewContainerRef,
+} from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { brnClasses } from '@spartan-ng/brain/core';
+import { cn } from 'cn';
+import { BrnCollapsibleImports } from '../index';
+
+const STYLE = `
+	.fades.fades { transition: opacity 50ms !important }
+	.fades[data-starting-style] { opacity: 0 }
+	.served.served { transition: opacity 50ms !important; opacity: 1 }
+	.client.client { transition: opacity 50ms !important; opacity: 0.2 }
+`;
+
+@Directive({ selector: '[brnTestStyled]' })
+class Styled {
+	constructor() {
+		brnClasses(() => 'fades', { merge: cn });
+	}
+}
+
+@Component({
+	imports: [BrnCollapsibleImports, Styled],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<div brnCollapsible [open]="open()">
+			<div *brnCollapsiblePresence brnCollapsiblePanel brnTestStyled>Panel</div>
+		</div>
+	`,
+})
+class Host {
+	public readonly open = signal(false);
+}
+
+@Directive({ selector: '[brnTestDimmed]' })
+class Dimmed {
+	constructor() {
+		brnClasses(() => 'client', { merge: cn });
+	}
+}
+
+@Component({
+	imports: [Dimmed],
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `
+		<ng-template><div brnTestDimmed data-dimmed>Dimmed</div></ng-template>
+	`,
+})
+class Creates {
+	public readonly template = viewChild.required<TemplateRef<unknown>, ViewContainerRef>(TemplateRef, {
+		read: ViewContainerRef,
+	});
+	public readonly content = viewChild.required<TemplateRef<unknown>>(TemplateRef);
+}
+
+describe('the transitions of an element that classes() styles for the first time', () => {
+	const style = document.createElement('style');
+	const events: string[] = [];
+	const heard = (event: Event): void => {
+		events.push(event.type);
+	};
+
+	beforeEach(() => {
+		style.textContent = STYLE;
+		document.head.append(style);
+		events.length = 0;
+		document.addEventListener('transitionrun', heard);
+		document.addEventListener('transitionend', heard);
+	});
+
+	afterEach(() => {
+		style.remove();
+		document.removeEventListener('transitionrun', heard);
+		document.removeEventListener('transitionend', heard);
+	});
+
+	const passed = () => new Promise((resolve) => setTimeout(resolve, 300));
+
+	it('do not run for an element that is in the page already, as one from the server is', async () => {
+		const element = document.createElement('div');
+		element.className = 'served';
+		document.body.append(element);
+		expect(getComputedStyle(element).opacity).toBe('1');
+		TestBed.runInInjectionContext(() => {
+			brnClasses(() => 'client', {
+				merge: () => 'client',
+				elementRef: new ElementRef(element),
+			});
+		});
+		TestBed.tick();
+		expect(getComputedStyle(element).opacity).toBe('0.2');
+		await passed();
+		element.remove();
+		expect(events).toEqual([]);
+	});
+
+	it('run for a collapsible panel that is created when it opens', async () => {
+		const fixture = TestBed.createComponent(Host);
+		fixture.autoDetectChanges();
+		await fixture.whenStable();
+		fixture.componentInstance.open.set(true);
+		await fixture.whenStable();
+		await passed();
+		expect(events).toEqual(['transitionrun', 'transitionend']);
+	});
+
+	it('do not run for a new element whose styles are read before its first check', async () => {
+		const fixture = TestBed.createComponent(Creates);
+		await fixture.whenStable();
+		fixture.componentInstance.template().createEmbeddedView(fixture.componentInstance.content());
+		const element = document.querySelector<HTMLElement>('[data-dimmed]');
+		expect(element === null ? null : getComputedStyle(element).opacity).toBe('1');
+		fixture.detectChanges();
+		await passed();
+		expect(element === null ? null : getComputedStyle(element).opacity).toBe('0.2');
+		expect(events).toEqual([]);
+	});
+});

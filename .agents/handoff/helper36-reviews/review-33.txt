@@ -1,0 +1,161 @@
+explicit-state: changes needed
+
+Reviewed: `git diff 9256d279b a5ea06cce` (`36c2cb3f3`, `c1267bde3`, `d4e3f1799`, `a5ea06cce`). Line numbers are those of `a5ea06cce`. Everything below comes from reading the code and the installed Angular 21.2.26 source. No test was run.
+
+The idea of the fix is sound, and the normal click path works. Two regressions should be fixed before merge:
+- The new render call can tie an app's own `effect` to the state of the primitive (finding 1).
+- A new, selected tab panel is first rendered as `inert` (finding 2).
+
+## The question
+
+**Is rendering the new view's bindings inside the creation step hidden state or a hidden command channel?**
+
+**No, the technique itself is neither.**
+- It stores nothing. `view: 'created'` is set in the model before the command runs, and the call leaves no flag, field or timer behind.
+- It is not a channel. The model decides to mount (`mount-due`, then `mount-presence` / `mount-panel`), and the runner carries it out directly. No signal or effect is replayed as a send.
+- Events sent by the content while it renders (`panel-added`, `panel-attached`) are true. They wait in the `brnProgram` queue and are stepped afterwards.
+
+**But the call as written opens a hidden channel in one case:** when the caller is inside a reactive context. That is finding 1, and `untracked` closes it.
+
+## Findings
+
+### 1. The render subscribes the caller's effect to the machine. Severity: blocker (item 1)
+
+**Where:** `libs/brain/tabs-next/src/lib/brn-tabs-presence.ts:59`, `libs/brain/collapsible-next/src/lib/brn-collapsible-presence.ts:49`, `libs/brain/accordion-next/src/lib/brn-accordion-presence.ts:61`
+
+**Hidden state:** which reactive consumer is active when `send` is called.
+
+- Angular's `createEmbeddedView` clears the active consumer. `ViewRef.detectChanges()` does not.
+- For an embedded view, `refreshView` makes its own temporary consumer only when none is active. Otherwise every signal read by the template and by the panel's host bindings is recorded on the active one.
+- Neither `brnProgram.send` nor `mount()` clears it. `BrnTabs.select`, `BrnCollapsible.toggle` and `BrnAccordion.openAll` can all reach `mount()` synchronously.
+- Example: an app has `effect(() => tabs.select(wanted()))`. When that call creates the panel, the effect also depends on `root.machine()`. The user then clicks another tab, the machine changes, the effect runs again and selects the old tab.
+- `effect(() => { if (step() === 2) collapsible.toggle(); })` would open the panel and then close it again on the next machine change.
+- Before this change, nothing on this path was tracked. The repository already treats this as a requirement elsewhere: `toast-next/src/lib/brn-toast-ngp-effects.spec.ts` (`ngtoast-113`, `ngtoast-114`).
+
+**Fix:** run the render as `untracked(() => view.detectChanges())` in all three presences.
+
+**Test to add and run, per library:** an app effect that opens a not-yet-created panel. Expect the effect to run once, and the state to stay after the user changes it.
+
+### 2. A new, selected tab panel is first rendered as closed in every way except its slot. Severity: blocker (item 2)
+
+**Where:** `libs/brain/tabs-next/src/lib/brn-tabs-panel.ts:52-57`, `libs/brain/tabs-next/src/lib/model/brn-tabs-derived.ts:51-59,69-71,83`
+
+**Hidden state:** "the panel exists, but its registration still waits in the queue".
+
+- During the render inside `mount()`, `panel-added` is only queued. The fallback to the presence covers `brnTabsPanelSlot` and nothing else.
+- `brnTabsPanelOpen` returns false, `brnTabsPanelIndex` returns -1 and `brnTabsTabIdOfPanel` returns null.
+- The selected panel is therefore in the page, visible and starting, but with `inert=""`, `tabindex="-1"`, `data-index="-1"` and no `aria-labelledby`. This lasts until the next change detection.
+- Host bindings run before `ngAfterViewInit` of the content. A directive that focuses an input in `ngAfterViewInit` now calls `focus()` inside an inert subtree, and the browser ignores it. That hook runs once, so the focus is lost for good.
+- Before this change the panel registered directly in its `ngOnInit`, before its host bindings, so `open()` was already true.
+- This also affects the tab selected on the first render, because that panel is now rendered from the presence's `ngOnInit`.
+- App code that selects a tab and focuses inside the new panel in the same handler fails in the same way. `open()` is public, so content that reads it also sees false first.
+
+**Fix:** give all derived values one answer for a panel that has not registered. For example, one lookup returns the registered entry, or else an entry built from the presence (its value and slot). `brnTabsPanelOpen`, `brnTabsTabIdOfPanel` and `brnTabsPanelSlot` all use it, and `data-index` is left out until the index is known.
+
+**Tests to add and run:**
+- In `brn-tabs-created-panel.spec.ts`, after `pressed()`: no `inert`, `tabindex` is `0`, and `aria-labelledby` is the id of the tab.
+- An input that focuses itself in `ngAfterViewInit`, in a clicked panel and in the initial panel.
+
+### 3. A panel that is open on the first render now renders too early. Severity: should fix
+
+**Where:** the same three `mount()` methods, reached from `ngOnInit` of the presence.
+
+- The content used to render after the parent template had finished. It now renders in the middle of it, before later siblings have their inputs.
+- Example: `<div *brnTabsPresence="'a'" brnTabsPanel>{{ later.value() }}</div>` followed by a sibling `#later` with a required input. The read now throws NG0950 on the first render, and the error stops the parent's pass.
+- An initially open panel has no starting style, so it gains nothing from the early render.
+
+**Fix:** let the model say it. The mount command carries whether the view must be rendered now. Only a panel that enters needs it; a resting one can wait for its parent.
+
+**Test to add and run:** an initially open panel whose content reads a required input of a later sibling.
+
+### 4. An error in a binding now takes a different path. Severity: should fix (accordion), note (the rest)
+
+**What the model holds:** the selection or open state is committed and the view is `'created'`. That is true, because the view is attached.
+
+**Leaks and duplicates:** none found.
+- `createEmbeddedView` has finished before `detectChanges()` throws. The next close calls `clear()`, which removes the view.
+- A second mount needs `'absent'`, so no second view is created.
+
+**What is skipped:**
+- The mount is the only command of its step, so no other command is lost. Events that wait are still stepped, including another panel of `openAll()`.
+- `this._changes.markForCheck()` is skipped. A click has already marked the parent. A call from a timer has not, and a half-rendered view then depends on another signal to be checked again. Put `markForCheck()` before the render.
+- **Accordion, `brn-accordion.ts:139-151`:** `ngOnChanges` sends `value-input-changed` first and `defaults-input-changed` second. If both inputs change in one pass and the new panel's binding throws, the second event is never sent. Angular does not repeat the change, so the model keeps the old `keepMounted` / `hiddenUntilFound`. Until now only an error in creating the content could do this. Fix: send the defaults in a way that an error of the first send cannot skip, for example as one event for both inputs.
+
+**Whether the app sees the error:** yes.
+- From a click it goes through Angular's listener to the error handler.
+- `select()`, `toggle()` and `openAll()` now throw it to their caller. Before, it appeared in the next change detection.
+- If the binding keeps failing, the app gets it again from the next change detection.
+- The handoff mentions none of this.
+
+### 5. The two cases of the first test are the same case. Severity: should fix
+
+**Where:** `brn-tabs-created-panel.spec.ts:85`, `brn-accordion-created-panel.spec.ts:83`, `brn-collapsible-created-panel.spec.ts:79`
+
+- TestBed in Angular 21 is zoneless unless told otherwise, and a zoneless fixture always has automatic change detection. `detects: false` does not turn it off, so the test name is wrong.
+- No new test covers zone.js.
+- Fix: replace the parameter with one zoneless case and one with `provideZoneChangeDetection()`.
+
+### 6. Collapsible and accordion have a small form of finding 2. Severity: note
+
+**Where:** `libs/brain/collapsible-next/src/lib/model/brn-collapsible-derived.ts:89-91,110-113`
+
+- A closed panel with `keepMounted` and `hiddenUntilFound` first renders `hidden=""`, and `hidden="until-found"` only after it has registered. The next check corrects it.
+- Their open state comes from the root or item, so they do not have the `inert` problem.
+
+### 7. The handoff section says more than the code shows. Severity: should fix for the first point, notes for the rest
+
+**Where:** `.agents/handoff/claude-helper36-sweep.md:89-109`
+
+- "until then it reads the slot of the presence around it" leaves out that open, index and tab id are still wrong (finding 2).
+- "renders the new view one time" is not exact. `detectChanges()` repeats while the view is dirty, and the parent renders it again.
+- "With zone.js, change detection ran in the same task already" holds for an Angular listener inside the zone. It does not hold for a call from outside the zone.
+- "Who had it: ... tabs, accordion and collapsible" may be too short. `radio-group-next/src/lib/brn-radio-indicator-presence.ts:48`, `select-next/src/lib/brn-select-item-indicator-program.ts:67` and `core/src/time/brn-indicator-presence.ts:89` also create a view and leave the rendering for later, and radio and select indicators bind `data-starting-style`. I did not trace them further.
+- The `brnClasses` explanation fits the code. The inline `transition: none !important` is set at creation and removed in an animation frame, and the panel is measured after the next render. "Never" is a claim about timing that reading cannot prove.
+- The references into this repository point to the right code.
+
+## A view created while its parent is being checked
+
+- Nested `detectChanges()` is supported by Angular here. The hook clears the active consumer, so finding 1 does not apply on this path.
+- The parent checks its embedded views later in the same pass, so the panel ends up with current values.
+- During the early render the content can read parent values that are not updated yet. The later check corrects bindings, but not something read once in `ngOnInit`. On the first render this can throw (finding 3).
+
+## The fallback in `brnTabsPanelSlot`
+
+**The slot itself cannot disagree with the registered panel, as far as I can construct.**
+- Before registration it reads `presenceSlot(state, this._presence)`. After it, `presenceSlot(state, entry.link.presence)`. Both are the same presence, because `panel-added` sends `this._presence`.
+- A panel with its own `value` inside a presence is also linked to that presence, so the result is the same.
+- If the presence is not in the model, the fallback gives the closed slot, as before.
+- A panel that was removed while its presence stays now reads the presence's slot instead of closed. Its view is destroyed by then, so nothing shows it.
+
+**What does disagree is the slot and the other derived values** (finding 2).
+
+`brnTabsPanelSlot` is exported from the entry point and now has a required third parameter. No other caller exists in `libs`. The new branch has no model-level test.
+
+## Would each new test fail without the fix?
+
+The answers are the same for all three libraries.
+
+| Test | Fails without the fix? |
+|---|---|
+| has its starting style in the task that creates it (two cases) | Yes, both. They are the same case (finding 5). In tabs it also fails if only the slot fallback is removed. |
+| lets the error of its bindings out, and skips nothing else | Yes, at the check for exactly one error right after the click. "Skips nothing else" is hardly tested: `valueChange` / `openChange` is emitted before the mount anyway. |
+| shows what its parent shows when it is created while the parent is checked | No. It passes without the fix and only guards against a regression. |
+| comes after the change is emitted, once the controlled value is back | No. The same. |
+
+## Checklist
+
+1. Stored state outside the model: finding 1 (the caller's reactive context). No new field, container, timer or flag.
+2. Re-derived modes: finding 2 (`brn-tabs-derived.ts:83`, "not registered yet" is handled for the slot only).
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. No new state kind or event type, no `default:`, no optional field.
+6. Coordination outside a model: none found.
+7. Ratchet: none found. The diff changes nothing under `tools/` and adds no suppression.
+
+## Not verified
+
+- I ran no vitest, Playwright, typecheck, lint, format check, build or `pnpm ratchet`. I ran commitlint on the four commits and it reported nothing.
+- I have not seen findings 1 to 4 happen in a browser. The tests named there would settle them.
+- These handoff claims cannot be checked by reading: the failure rate of `tab-49`, the 2 to 11 ms, that the parked helm test is red, and that it turns green when the inline style is blocked.
+- `useTransitionStatus.ts:31` is Base UI source, which is not in this repository.
+- I did not check server rendering or hydration beyond reading `mount()`.

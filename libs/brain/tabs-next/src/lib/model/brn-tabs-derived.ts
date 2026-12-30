@@ -111,6 +111,14 @@ export function brnTabsSlotStatus(slot: BrnTabsSlot): BrnTabsPanelStatus {
 	}
 }
 
+export function brnTabsPresenceEnters<P extends BrnTabsParts>(
+	state: BrnTabsState<P>,
+	presence: P['presence'] | null,
+): boolean {
+	const entry = presence === null ? null : brnTabsSlotPresence(state, presence);
+	return entry !== null && brnTabsSlotStatus(entry.slot) === 'starting';
+}
+
 export function brnTabsTabDisabled<P extends BrnTabsParts>(state: BrnTabsState<P>, tab: P['tab']): boolean {
 	return brnTabsEntryOfTab(state.tabs, tab)?.disabled ?? false;
 }
