@@ -189,6 +189,7 @@ jobs:
       - name: Test
         if: steps.changes.outputs.needed == 'true'
         run: |
+          set -o pipefail
           pnpm exec vitest run --config libs/brain/vite.config.mts --shard=${{ matrix.shard }}/$SHARDS 2>&1 | tee "$RUNNER_TEMP/brain.log"
       - name: Show the failed brain tests
         if: ${{ failure() && steps.changes.outputs.needed == 'true' }}
