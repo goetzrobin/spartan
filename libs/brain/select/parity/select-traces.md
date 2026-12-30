@@ -278,8 +278,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 3. `sel-89` **preserves the kept-mounted element across selection changes** (browser; covered)
    No `keepMounted`: the content is destroyed when it closes.
    Changed upstream in v1.10.0: also asserts that the kept-mounted indicator never gets the `hidden` attribute (styles hide it, so they can animate it).
-4. `sel-554` **marks its exit transition while the item is deselected** (browser; gap)
-   New upstream since c89b313.
+4. `sel-554` **marks its exit transition while the item is deselected** (browser; covered)
+   rewrite brn-select-ported-gaps.spec.ts: "marks its exit transition while the item is deselected".
 
 ## SelectItemText.test.tsx
 
@@ -360,7 +360,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 1. `sel-124` **throws a descriptive error when rendered outside <Select.Positioner>** (browser; not applicable)
    Not applicable: there is no Positioner part; the CDK overlay places the content.
    Changed upstream in v1.10.0: the expected error message lost its `Base UI: ` prefix. The behaviour is the same.
-2. `sel-125` **keeps arrow keys inside the popup when the trigger lives in a toolbar** (browser; gap)
+2. `sel-125` **keeps arrow keys inside the popup when the trigger lives in a toolbar** (browser; covered)
+   rewrite brn-select-toolbar.spec.ts: "keeps arrow keys inside the popup when the trigger lives in a toolbar". The toolbar is a `composite-next` root. Fails when the popup does not stop the key.
 3. `sel-126` **moves focus into the items when the boundary item is already highlighted** (browser; not applicable)
    Not applicable: the select keeps DOM focus on the trigger and marks the active option with `aria-activedescendant`; items never take focus.
 4. `sel-127` **has aria attributes when no Select.List is present** (browser; covered)
@@ -440,8 +441,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 15. `sel-156` **closes the aligned popup when the window is resized** (browser; covered)
     `libs/brain/select-next/src/lib/brn-select-align-close.spec.ts`: "closes the aligned popup when the window is resized". The close reason is `window-resize`.
 
-16. `sel-157` **passes the keyboard close type of an item press to a finalFocus function** (browser; missing feature)
-    No `finalFocus` input.
+16. `sel-157` **passes the keyboard close type of an item press to a finalFocus function** (browser; gap)
+    Open: tried; the function gets `''`, because the engine's `item-press` event does not carry how the item was pressed (as sel-161, 521). Engine question.
 
 ### data-instant
 
@@ -479,7 +480,7 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 ### kept-mounted positioner
 
 1. `sel-168` **does not retain stale coordinates while closed** (browser; missing feature)
-   No `keepMounted`: the content is destroyed when it closes.
+   Open, engine: tried on 29 December. The rewrite has `keepMounted`, but the positioner of popover-next keeps its coordinates while closed: a port fails with `expected 'translate(50px, 120px)' to be ''`. Base UI `select/positioner/SelectPositioner.test.tsx:52`.
 
 ## SelectRoot.test.tsx
 
@@ -492,28 +493,28 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### manual unmount lifecycle
 
-1. `sel-172` **automatically unmounts with an actions ref and completes closing once** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-2. `sel-173` **keeps the popup mounted until the unmount action completes closing** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-3. `sel-174` **clears the opt-out when a controlled reopen interrupts a pending unmount** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-4. `sel-175` **ignores an opt-out on a canceled close** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
+1. `sel-172` **automatically unmounts with an actions ref and completes closing once** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "automatically unmounts with an actions ref and completes closing once". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+2. `sel-173` **keeps the popup mounted until the unmount action completes closing** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "keeps the popup mounted until the unmount action completes closing". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+3. `sel-174` **clears the opt-out when a controlled reopen interrupts a pending unmount** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "clears the opt-out when a controlled reopen interrupts a pending unmount". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+4. `sel-175` **ignores an opt-out on a canceled close** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "ignores an opt-out on a canceled close". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
 5. `sel-176` **keeps the opt-out when a controlled close is applied in a transition** (browser; missing feature)
    No `actionsRef` and no manual unmount.
-6. `sel-177` **closes through the `close` action so `onOpenChange` can opt out** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-7. `sel-178` **ignores `unmount` while the popup is open** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-8. `sel-179` **unmounts when `close` and `unmount` are called in one batch** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-9. `sel-180` **still unmounts on a later close after `unmount` was called while open** (browser; missing feature)
-   No `actionsRef` and no manual unmount.
-10. `sel-181` **still unmounts on a later close after `unmount` and a reopen in one batch** (browser; missing feature)
-    No `actionsRef` and no manual unmount.
-11. `sel-182` **completes closing once when `unmount` is called twice in one batch** (browser; missing feature)
-    No `actionsRef` and no manual unmount.
+6. `sel-177` **closes through the `close` action so `onOpenChange` can opt out** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "closes through the `close` action so `openChangeDetails` can opt out". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+7. `sel-178` **ignores `unmount` while the popup is open** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "ignores `unmount` while the popup is open". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+8. `sel-179` **unmounts when `close` and `unmount` are called in one batch** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "unmounts when `close` and `unmount` are called in one batch". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+9. `sel-180` **still unmounts on a later close after `unmount` was called while open** (browser; covered)
+   rewrite brn-select-unmount.spec.ts: "still unmounts on a later close after `unmount` was called while open". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+10. `sel-181` **still unmounts on a later close after `unmount` and a reopen in one batch** (browser; covered)
+    rewrite brn-select-unmount.spec.ts: "still unmounts on a later close after `unmount` and a reopen in one batch". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+11. `sel-182` **completes closing once when `unmount` is called twice in one batch** (browser; covered)
+    rewrite brn-select-unmount.spec.ts: "completes closing once when `unmount` is called twice in one batch". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
 
 ### server-side rendering
 
@@ -662,8 +663,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 1. `sel-240` **sets the disabled state** (browser)
 2. `sel-241` **updates the disabled state when the disabled prop changes** (browser)
-3. `sel-559` **enables the trigger before a parent $name runs** (browser; gap)
-   New upstream since c89b313.
+3. `sel-559` **enables the trigger before a parent $name runs** (browser; covered)
+   rewrite brn-select-ported-gaps.spec.ts: "enables the trigger before an afterRenderEffect of the parent runs". Upstream runs it with a layout effect and an effect. `afterRenderEffect` is the one Angular runs after rendering.
 
 ### prop: readOnly
 
@@ -932,10 +933,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### item-aligned popup interaction
 
-1. `sel-349` **does not move the popup or its list when hovering items at its edges** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
-2. `sel-350` **keeps the highlighted item visible while keyboard navigation grows the popup** (browser; missing feature)
-   No `alignItemWithTrigger`: the CDK overlay always places the content below or above the trigger.
+1. `sel-349` **does not move the popup or its list when hovering items at its edges** (browser; covered)
+   rewrite brn-select-align-edges.spec.ts: "does not move the popup or its list when hovering items at its edges". Fails when a hovered item is scrolled into view.
+2. `sel-350` **keeps the highlighted item visible while keyboard navigation grows the popup** (browser; covered)
+   rewrite brn-select-align-edges.spec.ts: "keeps the highlighted item visible while keyboard navigation grows the popup". Fails when the aligned popup never grows.
 
 ### opening
 
@@ -947,8 +948,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    rewrite brn-select-declined-open.spec.ts: "reports no close after the parent declined an open without canceling it, where Base UI reports one". Recorded difference: Base UI's store counts the last request as the state of a controlled popup until the `open` prop changes, so it reports the close (`packages/react/src/utils/popups/store.ts:393-396`); its test says the store cannot tell a declined open from a late one (`packages/react/src/select/root/SelectRoot.test.tsx:7948`). Our engine leaves the popup closed, so there is nothing to close. The same rule as menu-112. Fails when the engine reports a close from closed.
 2. `sel-353` **does not report a close after the parent canceled an open** (browser; covered)
    rewrite brn-select-canceled-open.spec.ts: "does not report a close after the parent canceled an open of a $kind select". It runs on a controlled select, as upstream, and on an uncontrolled one, where the cancel decides whether it opens. The report itself cannot fail on its own, because the engine reports no close from closed (sel-352). Fails when the open is not canceled.
-3. `sel-354` **does not notify the interactions of a close that onOpenChange cancels** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+3. `sel-354` **does not notify the interactions of a close that onOpenChange cancels** (browser; covered)
+   rewrite brn-select-ported-gaps.spec.ts: "does not notify openChange of a close that openChangeDetails cancels". Upstream listens on an internal store. Here it is the output `openChange`, the only one that hears of a close.
 4. `sel-355` **keeps the highlight on the item while the popup animates out** (browser; covered)
    rewrite brn-select-root-reports.spec.ts: "keeps the highlight on the item while the popup animates out". The closing state keeps its highlight and reports it cleared once the popup is hidden. Fails when closing has no highlighted item.
 
@@ -1000,8 +1001,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ## SelectTrigger.test.tsx
 
-1. `sel-369` **throws a descriptive error when rendered outside <Select.Root>** (browser; missing feature)
-   No descriptive error: a part used outside its parent fails with Angular's own injector error, or renders without one.
+1. `sel-369` **throws a descriptive error when rendered outside <Select.Root>** (browser; covered)
+   rewrite brn-select-outside-root.spec.ts: "throws a descriptive error when rendered outside <Select.Root>". Checked for the trigger and six more parts. Our text names the part and the fix. Fails when the missing root is not checked.
    Changed upstream in v1.10.0: the expected error message lost its `Base UI: ` prefix. The behaviour is the same.
 2. `sel-370` **closes an aligned popup when focus lands on the trigger so it is not obscured** (browser; covered)
    `libs/brain/select-next/src/lib/brn-select-align-close.spec.ts`: "closes an aligned popup when focus lands on the trigger so it is not obscured". The close reason is `none`. The focus the opening press gives the trigger arrives while the popup is still entering and does not close it; Base UI gets the same from its not yet rendered `open`.
@@ -1155,11 +1156,11 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 
 ### IME dismissal
 
-1. `sel-424` **dismisses after a composition is dropped without compositionend** (browser; gap)
-   Reading: the CDK overlay closes on any Escape keydown; nothing checks for a composition.
+1. `sel-424` **dismisses after a composition is dropped without compositionend** (browser; covered)
+   rewrite brn-select-dismiss-press.spec.ts: "dismisses after a composition is dropped without compositionend". Fails when an open composition stops Escape.
    Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition, which SelectRoot.test.tsx calls.
-2. `sel-425` **preserves the popup for an IME Escape identified by $name** (browser; gap)
-   Reading: the CDK overlay closes on any Escape keydown; nothing checks for a composition.
+2. `sel-425` **preserves the popup for an IME Escape identified by $name** (browser; covered)
+   rewrite brn-select-dismiss-press.spec.ts: "preserves the popup for an IME Escape identified by $name". Fails when Escape is not checked for a composition.
    Moved upstream in v1.10.0 (#6488) from popupConformanceTests › IME dismissal to popupDismissConformanceTests › IME composition, which SelectRoot.test.tsx calls.
 
 ### controlled mode
@@ -1202,8 +1203,8 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
     Not applicable: the suite runs this only for a hover trigger; the select opens on a click.
 11. `sel-441` **closes normally after a canceled close that asked to keep the popup mounted** (browser; covered)
     rewrite brn-select-open-change.spec.ts: "closes normally after a canceled close that asked to keep the popup mounted". Fails with `cancel()` made a no-op.
-12. `sel-442` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; missing feature)
-    `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+12. `sel-442` **keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name** (browser; covered)
+    rewrite brn-select-open-complete.spec.ts: "keeps a controlled popup from finishing its close when it prevents unmounting after an await, with $name".
 
 ### trigger DOM node
 
@@ -1230,25 +1231,25 @@ Called from SelectRoot.test.tsx with a click trigger, the role `listbox` and `al
 
 ### prop: onOpenChangeComplete
 
-1. `sel-451` **is not called on mount when closed** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-2. `sel-452` **is called on open when there is no enter animation** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-3. `sel-453` **is called on close when there is no exit animation** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-4. `sel-454` **is not called on close when onOpenChange prevents unmounting after an await** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-5. `sel-455` **is called on open once the enter animation finishes** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
-6. `sel-456` **is called on close once the exit animation finishes** (browser; missing feature)
-   `stateChanged` reports the new state only: no reason, no event, and the change cannot be canceled or kept from finishing.
+1. `sel-451` **is not called on mount when closed** (browser; covered)
+   rewrite brn-select-open-complete.spec.ts: "is not called on mount when closed".
+2. `sel-452` **is called on open when there is no enter animation** (browser; covered)
+   rewrite brn-select-open-complete.spec.ts: "is called on open when there is no enter animation".
+3. `sel-453` **is called on close when there is no exit animation** (browser; covered)
+   rewrite brn-select-open-complete.spec.ts: "is called on close when there is no exit animation". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
+4. `sel-454` **is not called on close when onOpenChange prevents unmounting after an await** (browser; covered)
+   rewrite brn-select-open-complete.spec.ts: "is not called on close when openChangeDetails prevents unmounting after an await".
+5. `sel-455` **is called on open once the enter animation finishes** (browser; covered)
+   rewrite brn-select-open-complete.spec.ts: "is called on open once the enter animation finishes".
+6. `sel-456` **is called on close once the exit animation finishes** (browser; covered)
+   rewrite brn-select-open-complete.spec.ts: "is called on close once the exit animation finishes". Runs with `itemsMounted="on-open"`, so a closed popup leaves the page as in Base UI.
 
 ### animations
 
 1. `sel-457` **removes the popup when there is no exit animation defined** (browser; covered)
    rewrite brn-select-touch-tap.spec.ts: "removes the popup when there is no exit animation defined". Fails with the positioner always shown (`display: grid`).
-2. `sel-458` **hides the kept-mounted popup once the exit animation finishes** (browser; missing feature)
-   No `keepMounted`: the content is destroyed when it closes.
+2. `sel-458` **hides the kept-mounted popup once the exit animation finishes** (browser; covered)
+   rewrite brn-select-open-complete.spec.ts: "hides the kept-mounted popup once the exit animation finishes".
 
 ### touch
 
@@ -1351,8 +1352,8 @@ Called from SelectRoot.test.tsx with DOM focus, `selectable`, Home and End, type
 3. `sel-501` **closes on Shift+Tab without committing, and moves focus to the element before the popup** (browser)
 4. `sel-502` **closes on an outside press without committing** (browser; covered)
    rewrite brn-select-popup-conformance.spec.ts: "closes on an outside press without committing".
-5. `sel-503` **closes on a real outside click that the page underneath does not receive** (browser; gap)
-   Open: tried; the ported test passes, but it also passes with the select made non-modal (`BRN_POPOVER_MODAL` false), where Base UI's page does receive the click, so no mutation shows it fails without the modal backdrop. Something in the engine keeps the click from the page either way; engine question, reported to the owner.
+5. `sel-503` **closes on a real outside click that the page underneath does not receive** (browser; covered)
+   rewrite brn-select-outside-click.spec.ts: "closes on a real outside click $name". A second case, not modal, shows that the page gets the click there. The modal case fails with `[modal]="false"`.
 6. `sel-504` **closes when the trigger is clicked again** (browser; covered)
    rewrite brn-select-popup-conformance.spec.ts: "closes when the trigger is clicked again".
 7. `sel-505` **closes only itself on Escape inside a dialog** (browser; covered)
@@ -1547,6 +1548,7 @@ Called from SelectRoot.test.tsx since v1.10.0 (#6488), with the popupConformance
 2. `sel-588` **$name** (browser; gap)
    New upstream since c89b313.
    Two cases: "preserves a reopened popup when the composition ends right before the Escape" and "dismisses a reopened popup when the composition ended while it was closed".
+   Open: the second case passes (brn-select-dismiss-press.spec.ts: "dismisses a reopened popup when the composition ended while it was closed"). The first does not: the engine does not keep a composition pending for the 5 ms after its end. Engine question.
 
 ### outside press
 
@@ -1556,28 +1558,28 @@ Called from SelectRoot.test.tsx since v1.10.0 (#6488), with the popupConformance
    rewrite brn-select-dismiss-conformance.spec.ts: "stays open on a click inside the popup". New upstream since c89b313. Fails when every click calls the outside press of every open overlay.
 3. `sel-591` **closes on an outside press that a listener on its target stops** (browser; covered)
    rewrite brn-select-dismiss-conformance.spec.ts: "closes on an outside press that a listener on its target stops". New upstream since c89b313. Fails with the overlay tree's click listener returning early.
-4. `sel-592` **$name on a press on $on of a scrolling outside element** (browser; gap)
-   New upstream since c89b313.
-5. `sel-593` **closes on a press on $name when rendered in a shadow root** (browser; gap)
-   New upstream since c89b313.
-6. `sel-594` **registers its document touch listeners as passive** (browser; gap)
-   New upstream since c89b313.
+4. `sel-592` **$name on a press on $on of a scrolling outside element** (browser; covered)
+   rewrite brn-select-dismiss-press.spec.ts: "closes $closes on a press on $on of a scrolling outside element". Fails when the scrollbar counts as outside content.
+5. `sel-593` **closes on a press on $name when rendered in a shadow root** (browser; covered)
+   rewrite brn-select-dismiss-press.spec.ts: "closes on a press on %s when rendered in a shadow root". Fails when outside presses do not close. It does not need the listeners on the shadow root: the document hears a composed press.
+6. `sel-594` **registers its document touch listeners as passive** (browser; covered)
+   rewrite brn-select-dismiss-press.spec.ts: "registers its document touch listeners as passive". Fails with the touch listeners registered non-passive.
 7. `sel-595` **does not cancel the default action of an outside touchmove** (browser; covered)
    rewrite brn-select-dismiss-conformance.spec.ts: "does not cancel the default action of an outside touchmove". New upstream since c89b313. Fails with the overlay tree's touchmove listener registered non-passive and calling preventDefault.
-8. `sel-596` **stays open on a click on an element added to the page while open** (browser; gap)
-   New upstream since c89b313. Open: tried; a click on an element added to the page while the popup is open closes it (with and without `modal`). Base UI ignores it: its modal select marks the outside elements when it opens, and an element added later is not marked. Engine (overlay tree) question, reported to the owner.
-9. `sel-597` **closes on the outside $pointerType press, before its click** (browser; gap)
-   New upstream since c89b313.
-10. `sel-598` **closes as soon as an outside touch moves more than 10px** (browser; gap)
-    New upstream since c89b313. Open: tried; the modal select does not close on an outside touch that moves more than 10px (it does with `[modal]="false"`). Base UI's select is modal and closes (`outsidePressEvent: { touch: 'sloppy' }`). Engine (overlay tree, modal press) question, reported to the owner.
-11. `sel-599` **$name when an outside touch that moved $distance px ends** (browser; gap)
-    New upstream since c89b313.
-12. `sel-600` **ignores a touch that began before the popup reopened and moves $distance px** (browser; gap)
-    New upstream since c89b313. Open: tried; as sel-598, the modal select never closes on the outside touch drag, so the second half fails (passes with `[modal]="false"`). Engine question, reported to the owner.
-13. `sel-601` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; gap)
-    New upstream since c89b313.
-14. `sel-602` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; gap)
-    New upstream since c89b313.
+8. `sel-596` **stays open on a click on an element added to the page while open** (browser; covered)
+   rewrite brn-select-dismiss-press.spec.ts: "stays open on a click on an element added to the page while open". Was red before the select ignored added elements (`ignoresAdded`).
+9. `sel-597` **closes on the outside $pointerType press, before its click** (browser; covered)
+   rewrite brn-select-dismiss-press.spec.ts: "closes on the outside %s press, before its click". Fails with the outside press policy of the other components (`brnDragOutsidePress`).
+10. `sel-598` **closes as soon as an outside touch moves more than 10px** (browser; covered)
+    rewrite brn-select-dismiss-press.spec.ts: "closes as soon as an outside touch moves more than 10px". Fails with the outside press policy of the other components (`brnDragOutsidePress`).
+11. `sel-599` **$name when an outside touch that moved $distance px ends** (browser; covered)
+    rewrite brn-select-dismiss-press.spec.ts: "$name when an outside touch that moved $distance px ends". Fails with the outside press policy of the other components (`brnDragOutsidePress`).
+12. `sel-600` **ignores a touch that began before the popup reopened and moves $distance px** (browser; covered)
+    rewrite brn-select-dismiss-press.spec.ts: "ignores a touch that began before the popup reopened and moves %s px". Fails with the outside press policy of the other components (`brnDragOutsidePress`).
+13. `sel-601` **closes on the mouse event that follows an outside tap, not on its pointerdown** (browser; covered)
+    rewrite brn-select-dismiss-press.spec.ts: "closes on the mouse event that follows an outside tap, not on its pointerdown". Fails with the outside press policy of the other components (`brnDragOutsidePress`).
+14. `sel-602` **$name on a mouse event $heldFor ms into an outside touch that has not ended** (browser; covered)
+    rewrite brn-select-dismiss-press.spec.ts: "$name on a mouse event $heldFor ms into an outside touch that has not ended". Fails with the outside press policy of the other components (`brnDragOutsidePress`).
 15. `sel-603` **stays open when a touch that starts inside the popup moves away** (browser; covered)
     rewrite brn-select-dismiss-conformance.spec.ts: "stays open when a touch that starts inside the popup moves away". New upstream since c89b313. Fails when a touch drag counts every open overlay as pressed outside.
 
@@ -1658,7 +1660,7 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 4. `ngsel-18` **toggles a checkbox and stays open, with focus still on the select** (browser; covered)
    rewrite brn-select-popup-content.ngp.spec.ts: "toggles a checkbox and stays open, with the focus on the checkbox". Recorded difference: the pressed control takes the focus, as the browser does by itself, where ng-primitives keeps it on the select. Fails when the popup prevents the default of a press.
 5. `ngsel-19` **lets a text field inside the dropdown take focus** (browser; covered)
-   rewrite brn-select-popup-content.ngp.spec.ts: "lets a text field inside the popup take focus". Focus only: a typed character still goes to the typeahead of the list, as in Base UI (`packages/react/src/utils/popups/interactions/useTypeahead.ts:112`), so a text field in the popup is not usable (ngsel-28). Fails when the popup prevents the default of a press.
+   rewrite brn-select-popup-content.ngp.spec.ts: "lets a text field inside the popup take focus". Fails when the popup prevents the default of a press.
 6. `ngsel-20` **still closes on an outside click** (browser; covered)
    rewrite brn-select-ng-select.spec.ts: "closes on an outside click and re-opens cleanly".
 
@@ -1677,12 +1679,12 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ### rendered inside the select
 
-1. `ngsel-26` **stays open when non-focusable content is pressed** (browser; gap)
-   The rewrite has the container input (`brnSelectPortalContainer`); the case with the container inside the select is not ported yet.
-2. `ngsel-27` **selects a pressed option and closes** (browser; gap)
-   The rewrite has the container input (`brnSelectPortalContainer`); the case with the container inside the select is not ported yet.
-3. `ngsel-28` **leaves the keys of a text field to the field** (browser; missing feature)
-   A key typed in a text field inside the popup goes to the typeahead of the list, as in Base UI (`packages/react/src/utils/popups/interactions/useTypeahead.ts:112`).
+1. `ngsel-26` **stays open when non-focusable content is pressed** (browser; covered)
+   rewrite brn-select-rendered-inside.spec.ts: "stays open when non-focusable content is pressed". Recorded difference: DOM focus is in the popup, as in Base UI, where ng-primitives keeps it on the select.
+2. `ngsel-27` **selects a pressed option and closes** (browser; covered)
+   rewrite brn-select-rendered-inside.spec.ts: "selects a pressed option and closes".
+3. `ngsel-28` **leaves the keys of a text field to the field** (browser; covered)
+   rewrite brn-select-popup-content.ngp.spec.ts: "leaves the keys of a text field to the field". Recorded difference from Base UI, where the list takes the letters (`packages/react/src/utils/popups/interactions/useTypeahead.ts:112`): the owner chose ng-primitives' behaviour, because a field nobody can type in is of no use. brn-select-text-field.spec.ts: "differs from Base UI (useTypeahead.ts:112), where the list takes the letters". Fails when the popup reports the key as pressed in the list.
 
 ## select-focus-restore.test.ts
 
@@ -1746,8 +1748,8 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
    No filterable select: the select has no search input inside its content.
 7. `ngsel-52` **moves on to the next field on Tab from a search input rendered inside the select** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
-8. `ngsel-53` **can be made modal from the config** (browser; missing feature)
-   A select has the `modal` input, but `provideBrnSelectConfig` has no default for it.
+8. `ngsel-53` **can be made modal from the config** (browser; covered)
+   rewrite brn-select-modal.spec.ts: "can be made modal from the config". `provideBrnSelectConfig({ modal })`; the default is `true` as Base UI (`select/root/SelectRoot.tsx:88`), where ng-primitives starts non-modal.
 
 ## select-primitive.test.ts
 
@@ -1801,8 +1803,8 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 1. `ngsel-74` **should allow multiple selections** (browser; covered)
    rewrite brn-select-ng-listbox.spec.ts: "should accumulate selected values and stay open".
-2. `ngsel-75` **should show data-multiple attribute when multiple is enabled** (browser; missing feature)
-   No `data-multiple` attribute.
+2. `ngsel-75` **should show data-multiple attribute when multiple is enabled** (browser; covered)
+   rewrite brn-select-ng-listbox.spec.ts: "should show data-multiple attribute when multiple is enabled". On the trigger; ng-primitives has it on the root, which is its trigger.
 
 ### Disabled state
 
@@ -1810,7 +1812,8 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
    rewrite brn-select-lifecycle.ngp.spec.ts: "disables the native button, where ng-primitives sets aria-disabled". Recorded difference: the trigger is always a `<button>`, so the native `disabled` says it. Fails with `aria-disabled` in its place.
 2. `ngsel-77` **should update aria-disabled when the disabled state changes** (browser; covered)
    rewrite brn-select-lifecycle.ngp.spec.ts: "follows the disabled state when it changes". Recorded difference as ngsel-76. Fails with `aria-disabled` in its place.
-3. `ngsel-78` **should expose a read-only view of the disabled state on the injected state** (browser; gap)
+3. `ngsel-78` **should expose a read-only view of the disabled state on the injected state** (browser; covered)
+   rewrite brn-select-injected-state.ngp.spec.ts: "should expose a read-only view of the disabled state on the injected state". The injected state is `BrnSelectStore`; `control.disabled` is a read-only signal.
 4. `ngsel-79` **should carry aria-disabled while closed and hand the disabled state over to ngpSelectInput while open** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
 5. `ngsel-80` **should set aria-disabled on a disabled option and follow its disabled input** (browser; covered)
@@ -1836,25 +1839,25 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ### Keyboard focus ring
 
-1. `ngsel-87` **should set data-focus-visible on the option the keyboard makes active** (browser; missing feature)
-   No `data-focus-visible` on options.
-2. `ngsel-88` **should clear data-focus-visible when the pointer makes another option active** (browser; missing feature)
-   No `data-focus-visible` on options.
-3. `ngsel-89` **should set data-focus-visible again on a keyboard move after the pointer** (browser; missing feature)
-   No `data-focus-visible` on options.
+1. `ngsel-87` **should set data-focus-visible on the option the keyboard makes active** (browser; covered)
+   rewrite brn-select-focus-visible.ngp.spec.ts: "should set data-focus-visible on the option the keyboard makes active".
+2. `ngsel-88` **should clear data-focus-visible when the pointer makes another option active** (browser; covered)
+   rewrite brn-select-focus-visible.ngp.spec.ts: "should clear data-focus-visible when the pointer makes another option active".
+3. `ngsel-89` **should set data-focus-visible again on a keyboard move after the pointer** (browser; covered)
+   rewrite brn-select-focus-visible.ngp.spec.ts: "should set data-focus-visible again on a keyboard move after the pointer".
 
 ### Activated output
 
-1. `ngsel-90` **should emit activated when option with value is clicked** (browser; missing feature)
-   No `activated` output.
-2. `ngsel-91` **should emit activated when option without value is clicked** (browser; missing feature)
-   No `activated` output.
-3. `ngsel-92` **should emit activated when Enter is pressed on option with value** (browser; missing feature)
-   No `activated` output.
-4. `ngsel-93` **should emit activated when Enter is pressed on option without value** (browser; missing feature)
-   No `activated` output.
-5. `ngsel-94` **should emit activated for each click on the same option** (browser; missing feature)
-   No `activated` output.
+1. `ngsel-90` **should emit activated when option with value is clicked** (browser; covered)
+   rewrite brn-select-activated.ngp.spec.ts: "should emit activated when option with value is clicked". No `activated` output: the app listens to the `click` of the item, which the select also sends for Enter (command `click-item`). Base UI has no such output either (`select/item/SelectItem.tsx:129`, `onClick`).
+2. `ngsel-91` **should emit activated when option without value is clicked** (browser; covered)
+   rewrite brn-select-activated.ngp.spec.ts: "should emit activated when option without value is clicked". No `activated` output: the app listens to the `click` of the item, which the select also sends for Enter (command `click-item`). Base UI has no such output either (`select/item/SelectItem.tsx:129`, `onClick`). The value becomes `null`, where ng-primitives sets `undefined`.
+3. `ngsel-92` **should emit activated when Enter is pressed on option with value** (browser; covered)
+   rewrite brn-select-activated.ngp.spec.ts: "should emit activated when Enter is pressed on option with value". No `activated` output: the app listens to the `click` of the item, which the select also sends for Enter (command `click-item`). Base UI has no such output either (`select/item/SelectItem.tsx:129`, `onClick`).
+4. `ngsel-93` **should emit activated when Enter is pressed on option without value** (browser; covered)
+   rewrite brn-select-activated.ngp.spec.ts: "should emit activated when Enter is pressed on option without value". No `activated` output: the app listens to the `click` of the item, which the select also sends for Enter (command `click-item`). Base UI has no such output either (`select/item/SelectItem.tsx:129`, `onClick`). The value becomes `null`, where ng-primitives sets `undefined`.
+5. `ngsel-94` **should emit activated for each click on the same option** (browser; covered)
+   rewrite brn-select-activated.ngp.spec.ts: "should emit activated for each click on the same option". No `activated` output: the app listens to the `click` of the item, which the select also sends for Enter (command `click-item`). Base UI has no such output either (`select/item/SelectItem.tsx:129`, `onClick`).
 
 ### ARIA attributes
 
@@ -2011,8 +2014,8 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 11. `ngsel-158` **should expose container on the injected state so it can be set programmatically** (browser; gap)
     The rewrite has the container input (`brnSelectPortalContainer`), not a settable injected state; not ported yet.
-12. `ngsel-159` **should render dropdown into updated container when [ngpSelectDropdownContainer] changes between opens** (browser; gap)
-    The rewrite has the container input (`brnSelectPortalContainer`); a container that changes between opens is not ported yet.
+12. `ngsel-159` **should render dropdown into updated container when [ngpSelectDropdownContainer] changes between opens** (browser; covered)
+    rewrite brn-select-rendered-inside.spec.ts: "renders the popup into the updated container when it changes between opens".
 
 ## select-signal-forms.test.ts
 
@@ -2068,8 +2071,8 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
    rewrite brn-select-ng-primitives-forms.spec.ts: "reflects disabled state from the form control".
 8. `nglb-15` **does not allow selection while the form control is disabled** (browser; covered)
    rewrite brn-select-ng-primitives-forms.spec.ts: "reflects disabled state from the form control".
-9. `nglb-16` **marks the control as touched on focusout** (browser; missing feature)
-   No standalone listbox: the list of a select is reached only through its trigger and never takes focus.
+9. `nglb-16` **marks the control as touched on focusout** (browser; covered)
+   rewrite brn-select-ported-gaps.spec.ts: "marks the control as touched when the focus leaves the list". With Tab, and not with a sent `focusout`.
 10. `nglb-17` **does not loop writeValue back through onChange (regression)** (browser; covered)
     rewrite brn-select-ng-primitives-forms.spec.ts: "does not loop writeValue back through onChange (regression)".
 
@@ -2206,14 +2209,14 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 
 ### keyboard focus ring
 
-1. `nglb-69` **should set data-focus-visible on the option the keyboard makes active** (browser; missing feature)
-   No `data-focus-visible` on options.
+1. `nglb-69` **should set data-focus-visible on the option the keyboard makes active** (browser; covered)
+   rewrite brn-select-focus-visible.ngp.spec.ts: "should set data-focus-visible on the option the keyboard makes active". The list never holds focus alone, so the mark goes when the select closes.
 2. `nglb-70` **should not set data-focus-visible again when the listbox is focused again** (browser; missing feature)
    No standalone listbox: the list of a select is reached only through its trigger and never takes focus.
-3. `nglb-71` **should clear data-focus-visible when the pointer makes another option active** (browser; missing feature)
-   No `data-focus-visible` on options.
-4. `nglb-72` **should set data-focus-visible again on a keyboard move after the pointer** (browser; missing feature)
-   No `data-focus-visible` on options.
+3. `nglb-71` **should clear data-focus-visible when the pointer makes another option active** (browser; covered)
+   rewrite brn-select-focus-visible.ngp.spec.ts: "should clear data-focus-visible when the pointer makes another option active".
+4. `nglb-72` **should set data-focus-visible again on a keyboard move after the pointer** (browser; covered)
+   rewrite brn-select-focus-visible.ngp.spec.ts: "should set data-focus-visible again on a keyboard move after the pointer".
 
 ### compareWith
 
@@ -2293,7 +2296,8 @@ ng-primitives' listbox is a focusable list on its own. Where a test is about the
 
 ## Angular forms, signals and the trigger
 
-1. `selng-1` **writes a value from the form control to the trigger** (browser; gap)
+1. `selng-1` **writes a value from the form control to the trigger** (browser; covered)
+   rewrite brn-select-ported-gaps.spec.ts: "writes a value from the form control to the trigger".
 2. `selng-2` **reports a selection to the form control** (browser; covered)
    e2e: "should not be able to select a disabled option". The story prints the value of the form control.
 3. `selng-3` **takes the disabled state from its input or from the form control, also while open** (browser; covered)

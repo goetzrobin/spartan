@@ -1,5 +1,6 @@
 import { Directive, ElementRef, type OnDestroy, computed, inject, input } from '@angular/core';
-import { brnFocusStaysInside } from '@spartan-ng/brain/core';
+import { brnCompositeRootReads } from '@spartan-ng/brain/composite-next';
+import { brnFocusStaysInside, brnIsTextField } from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverPopupBase,
@@ -10,8 +11,9 @@ import {
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
-import { BrnSelectStore } from './brn-select-store';
+import { injectBrnSelectStore } from './brn-select-parent';
 
+/** The popup of a select. Keys pressed in a text field inside it stay in the field, except Tab and Escape. */
 @Directive({
 	selector: '[brnSelectPopup]',
 	exportAs: 'brnSelectPopup',
@@ -39,7 +41,7 @@ export class BrnSelectPopup implements OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly positionerClass = input<string>(injectBrnPopoverPositionerClass());
 
-	protected readonly _select = inject(BrnSelectStore);
+	protected readonly _select = injectBrnSelectStore('brnSelectPopup');
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _rule = injectBrnPopoverInstantRule();
@@ -58,8 +60,10 @@ export class BrnSelectPopup implements OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
+		if (brnCompositeRootReads(event, this._element)) event.stopPropagation();
 		if (event.defaultPrevented) return;
-		const press = brnSelectKeyPress(event, { kind: 'popup' });
+		const [target = null] = event.composedPath();
+		const press = brnSelectKeyPress(event, { kind: brnIsTextField(target) ? 'text-field' : 'popup' });
 		const result = this._select.send({ type: 'key-pressed', press, cause: event });
 		brnSelectKeyHandled(result, event);
 		if (result.request === 'tab-forward' || result.request === 'tab-backward') {

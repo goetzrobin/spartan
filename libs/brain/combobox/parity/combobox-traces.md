@@ -1312,7 +1312,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 15. `cbx-482` **does not close popup when filtering with input inside popup in multiple mode** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-popup-input-multiple.spec.ts`: "does not close popup when filtering with input inside popup in multiple mode [cbx-482]".
     Proof: fails when a multiple pick while filtering with the input in the popup closes instead of clearing the query.
-16. `cbx-483` **keeps the popup input focused through keyboard selection and restores the last selection** (browser; gap)
+16. `cbx-483` **keeps the popup input focused through keyboard selection and restores the last selection** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-value-root.spec.ts`: "keeps the popup input focused through keyboard selection and restores the last selection [cbx-483]".
+    Upstream checks that the popup is unmounted after Escape; ours checks that it is hidden, the same difference as `cbx-484`. Proof: fails when the value part renders no text.
 17. `cbx-484` **keeps filtered popup content stable while closing with input inside popup** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-popup-input-multiple.spec.ts`: "keeps filtered popup content stable while closing with input inside popup [cbx-484]".
     Upstream checks that the popup is unmounted after the exit; ours checks that it is hidden, since a trigger mousedown keeps it mounted. Proof: fails when the closing state filters with an empty query instead of the frozen close query.
@@ -1705,7 +1707,9 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### prop: isItemEqualToValue
 
-1. `cbx-620` **matches object values using the provided comparator** (browser; gap)
+1. `cbx-620` **matches object values using the provided comparator** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value-root.spec.ts`: "matches object values using the provided comparator [cbx-620]".
+   Proof: fails when the value part renders no text.
 2. `cbx-859` **selects the highlighted item after a refresh when $name** (browser; covered)
    `libs/brain/combobox-next/src/lib/brn-combobox-comparator.spec.ts`: "selects the highlighted item after a refresh when $name [cbx-859]".
    Proof: fails when a changed item clears the highlight
@@ -1992,83 +1996,123 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ### prop: children
 
-1. `cbx-716` **renders current selected value via function child** (browser; gap)
-   Ours renders a template: `brnComboboxValueTemplate` (single) or `brnComboboxValues` (multiple).
-2. `cbx-717` **renders function child with null when no value selected** (browser; gap)
-   Ours renders a template: `brnComboboxValueTemplate` (single) or `brnComboboxValues` (multiple). A template is cleared while there is no value.
-3. `cbx-718` **renders function child with complex objects** (browser; gap)
-   Ours renders a template: `brnComboboxValueTemplate` (single) or `brnComboboxValues` (multiple). A template is cleared while there is no value.
-4. `cbx-719` **overrides the value display when children is a static ReactNode** (browser; gap)
-   Ours renders a template (`brnComboboxValueTemplate`) for rich content.
-5. `cbx-720` **renders complex ReactNode children** (browser; gap)
-   Ours renders a template (`brnComboboxValueTemplate`) for rich content.
+1. `cbx-716` **renders current selected value via function child** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value-content.spec.ts`: "renders current selected value via function child [cbx-716]".
+   Content of `brn-combobox-value` replaces the label and the placeholder, and reads the value through `#selected="brnComboboxValue"`. Proof: fails when the value part does not project its content.
+2. `cbx-717` **renders function child with null when no value selected** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value-content.spec.ts`: "renders function child with null when no value selected [cbx-717]".
+   Content of `brn-combobox-value` replaces the label and the placeholder, and reads the value through `#selected="brnComboboxValue"`. Proof: fails when the value part does not project its content.
+3. `cbx-718` **renders function child with complex objects** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value-content.spec.ts`: "renders function child with complex objects [cbx-718]".
+   Content of `brn-combobox-value` replaces the label and the placeholder, and reads the value through `#selected="brnComboboxValue"`. Proof: fails when the value part does not project its content.
+4. `cbx-719` **overrides the value display when children is a static ReactNode** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value-content.spec.ts`: "overrides the value display when children is a static ReactNode [cbx-719]".
+   Content of `brn-combobox-value` replaces the label and the placeholder, and reads the value through `#selected="brnComboboxValue"`. Proof: fails when the value part does not project its content.
+5. `cbx-720` **renders complex ReactNode children** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value-content.spec.ts`: "renders complex ReactNode children [cbx-720]".
+   Content of `brn-combobox-value` replaces the label and the placeholder, and reads the value through `#selected="brnComboboxValue"`. Proof: fails when the value part does not project its content.
 
 ### selected value with label property
 
-1. `cbx-721` **renders label from selected value object** (browser; gap)
-   Ours reads `label`, then `value`, from an object (`stringifyAsLabel`).
-2. `cbx-722` **renders ReactNode label from selected value object** (browser; gap)
-   Ours renders a template (`brnComboboxValueTemplate`) for rich content.
-3. `cbx-723` **handles selected value with null label** (browser; gap)
-   Ours reads `label`, then `value`, from an object (`stringifyAsLabel`).
+1. `cbx-721` **renders label from selected value object** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "renders label from selected value object [cbx-721]".
+   Proof: fails when the value part renders no text.
+2. `cbx-722` **renders ReactNode label from selected value object** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value-content.spec.ts`: "renders ReactNode label from selected value object [cbx-722]".
+   Recorded difference: Base UI takes a ReactNode here (`packages/react/src/combobox/value/ComboboxValue.test.tsx:144`); ours are strings, so markup is content of `brn-combobox-value`. Proof: fails when the value part does not project its content.
+3. `cbx-723` **handles selected value with null label** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "handles selected value with null label [cbx-723]".
+   Proof: fails when the value part renders no text.
 
 ### items array format
 
-1. `cbx-724` **renders null item label from items array when no value selected** (browser; missing feature)
-   A plain `[items]` array is data for `*brnComboboxCollection` only: its `{ value, label }` entries are not read for labels. Labels come from the rendered items, `itemToStringLabel`, or a `brnComboboxItems` collection.
-2. `cbx-725` **renders null item label when input is inside popup and no defaultValue** (browser; missing feature)
-   A plain `[items]` array is data for `*brnComboboxCollection` only: its `{ value, label }` entries are not read for labels. Labels come from the rendered items, `itemToStringLabel`, or a `brnComboboxItems` collection.
-3. `cbx-726` **displays the label from items array when value is selected** (browser; missing feature)
-   A plain `[items]` array is data for `*brnComboboxCollection` only: its `{ value, label }` entries are not read for labels. Labels come from the rendered items, `itemToStringLabel`, or a `brnComboboxItems` collection.
-4. `cbx-727` **updates the label when value changes with items array** (browser; missing feature)
-   A plain `[items]` array is data for `*brnComboboxCollection` only: its `{ value, label }` entries are not read for labels. Labels come from the rendered items, `itemToStringLabel`, or a `brnComboboxItems` collection.
-5. `cbx-728` **supports ReactNode labels in items array** (browser; missing feature)
-   A plain `[items]` array is data for `*brnComboboxCollection` only: its `{ value, label }` entries are not read for labels. Labels come from the rendered items, `itemToStringLabel`, or a `brnComboboxItems` collection.
-6. `cbx-729` **handles duplicate values in items array (uses first match)** (browser; missing feature)
-   A plain `[items]` array is data for `*brnComboboxCollection` only: its `{ value, label }` entries are not read for labels. Labels come from the rendered items, `itemToStringLabel`, or a `brnComboboxItems` collection.
-7. `cbx-730` **is not stale after items are updated** (browser; missing feature)
-   A plain `[items]` array is data for `*brnComboboxCollection` only: its `{ value, label }` entries are not read for labels. Labels come from the rendered items, `itemToStringLabel`, or a `brnComboboxItems` collection.
+1. `cbx-724` **renders null item label from items array when no value selected** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "renders null item label from items array when no value selected [cbx-724]".
+   The label comes from the root's `items`. Proof: fails when the value part does not read the root's `items`.
+2. `cbx-725` **renders null item label when input is inside popup and no defaultValue** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "renders null item label when input is inside popup and no defaultValue [cbx-725]".
+   The label comes from the root's `items`. Proof: fails when the value part does not read the root's `items`.
+3. `cbx-726` **displays the label from items array when value is selected** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "displays the label from items array when value is selected [cbx-726]".
+   Proof: fails when the value part renders no text.
+4. `cbx-727` **updates the label when value changes with items array** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "updates the label when value changes with items array [cbx-727]".
+   Proof: fails when the value part renders no text.
+5. `cbx-728` **supports ReactNode labels in items array** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value-content.spec.ts`: "supports ReactNode labels in items array [cbx-728]".
+   Recorded difference: Base UI takes a ReactNode here (`packages/react/src/combobox/value/ComboboxValue.test.tsx:331`); ours are strings, so markup is content of `brn-combobox-value`. Proof: fails when the value part does not project its content.
+6. `cbx-729` **handles duplicate values in items array (uses first match)** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "handles duplicate values in items array (uses first match) [cbx-729]".
+   Proof: fails when the value part renders no text.
+7. `cbx-730` **is not stale after items are updated** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "is not stale after items are updated [cbx-730]".
+   Proof: fails when the value part renders no text.
 
 ### grouped items
 
-1. `cbx-731` **handles grouped items correctly** (browser; missing feature)
-   A plain `[items]` array is data for `*brnComboboxCollection` only: its `{ value, label }` entries are not read for labels. Labels come from the rendered items, `itemToStringLabel`, or a `brnComboboxItems` collection.
-2. `cbx-732` **handles null items in grouped structure** (browser; missing feature)
-   A plain `[items]` array is data for `*brnComboboxCollection` only: its `{ value, label }` entries are not read for labels. Labels come from the rendered items, `itemToStringLabel`, or a `brnComboboxItems` collection.
+1. `cbx-731` **handles grouped items correctly** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "handles grouped items correctly [cbx-731]".
+   Proof: fails when the value part renders no text.
+2. `cbx-732` **handles null items in grouped structure** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "handles null items in grouped structure [cbx-732]".
+   The label comes from the root's `items`. Proof: fails when the value part does not read the root's `items`.
 
 ### multiple selection
 
-1. `cbx-733` **displays comma-separated labels from items array** (browser; missing feature)
-   A plain `[items]` array is data for `*brnComboboxCollection` only: its `{ value, label }` entries are not read for labels. Labels come from the rendered items, `itemToStringLabel`, or a `brnComboboxItems` collection.
-2. `cbx-734` **supports ReactNode labels for multiple selections** (browser; gap)
-   Ours renders a template (`brnComboboxValueTemplate`) for rich content.
-3. `cbx-735` **falls back to raw values when items are not provided** (browser; gap)
+1. `cbx-733` **displays comma-separated labels from items array** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "displays comma-separated labels from items array [cbx-733]".
+   Proof: fails with the labels joined by ' | '.
+2. `cbx-734` **supports ReactNode labels for multiple selections** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value-content.spec.ts`: "supports ReactNode labels for multiple selections [cbx-734]".
+   Recorded difference: Base UI takes a ReactNode here (`packages/react/src/combobox/value/ComboboxValue.test.tsx:559`); ours are strings, so markup is content of `brn-combobox-value`. Proof: fails when the value part does not project its content.
+3. `cbx-735` **falls back to raw values when items are not provided** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "falls back to raw values when items are not provided [cbx-735]".
+   Proof: fails with the labels joined by ' | '.
 
 ### primitive values
 
-1. `cbx-736` **handles string values correctly** (browser; gap)
-2. `cbx-737` **handles number values correctly** (browser; gap)
-3. `cbx-738` **handles boolean values correctly** (browser; gap)
+1. `cbx-736` **handles string values correctly** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "handles string values correctly [cbx-736]".
+   Proof: fails when the value part renders no text.
+2. `cbx-737` **handles number values correctly** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "handles number values correctly [cbx-737]".
+   Proof: fails when the value part renders no text.
+3. `cbx-738` **handles boolean values correctly** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "handles boolean values correctly [cbx-738]".
+   Proof: fails when the value part renders no text.
 
 ### prop: itemToStringLabel
 
-1. `cbx-739` **uses custom itemToStringLabel function** (browser; gap)
+1. `cbx-739` **uses custom itemToStringLabel function** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "uses custom itemToStringLabel function [cbx-739]".
+   Proof: fails when the value part ignores `itemToStringLabel`.
 
 ### prop: placeholder
 
-1. `cbx-740` **displays placeholder when no value is selected** (browser; gap)
-2. `cbx-741` **does not display placeholder when value is selected** (browser; gap)
-3. `cbx-742` **children prop takes precedence over placeholder** (browser; gap)
-   Ours renders a template (`brnComboboxValueTemplate`) in place of the text.
-4. `cbx-743` **children function takes precedence over placeholder** (browser; gap)
-   Ours renders a template (`brnComboboxValueTemplate`) in place of the text.
-5. `cbx-744` **null item label in items takes precedence over placeholder** (browser; missing feature)
-   A plain `[items]` array is data for `*brnComboboxCollection` only: its `{ value, label }` entries are not read for labels. Labels come from the rendered items, `itemToStringLabel`, or a `brnComboboxItems` collection.
-6. `cbx-745` **uses placeholder when items have null value without label** (browser; missing feature)
-   A plain `[items]` array is data for `*brnComboboxCollection` only: its `{ value, label }` entries are not read for labels. Labels come from the rendered items, `itemToStringLabel`, or a `brnComboboxItems` collection.
-7. `cbx-746` **supports ReactNode as placeholder** (browser; gap)
-   Ours renders a template (`brnComboboxValueTemplate`) for rich content.
-8. `cbx-747` **displays placeholder when multiple mode has empty array** (browser; gap)
+1. `cbx-740` **displays placeholder when no value is selected** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "displays placeholder when no value is selected [cbx-740]".
+   Proof: fails when the value part ignores `placeholder`.
+2. `cbx-741` **does not display placeholder when value is selected** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "does not display placeholder when value is selected [cbx-741]".
+   Proof: fails when the value part renders no text.
+3. `cbx-742` **children prop takes precedence over placeholder** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value-content.spec.ts`: "children prop takes precedence over placeholder [cbx-742]".
+   Content of `brn-combobox-value` replaces the label and the placeholder, and reads the value through `#selected="brnComboboxValue"`. Proof: fails when the value part does not project its content.
+4. `cbx-743` **children function takes precedence over placeholder** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value-content.spec.ts`: "children function takes precedence over placeholder [cbx-743]".
+   Content of `brn-combobox-value` replaces the label and the placeholder, and reads the value through `#selected="brnComboboxValue"`. Proof: fails when the value part does not project its content.
+5. `cbx-744` **null item label in items takes precedence over placeholder** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "null item label in items takes precedence over placeholder [cbx-744]".
+   Proof: fails when the value part does not look for the null item of `items`.
+6. `cbx-745` **uses placeholder when items have null value without label** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "uses placeholder when items have null value without label [cbx-745]".
+   Proof: fails when the value part ignores `placeholder`.
+7. `cbx-746` **supports ReactNode as placeholder** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value-content.spec.ts`: "supports ReactNode as placeholder [cbx-746]".
+   Recorded difference: Base UI takes a ReactNode here (`packages/react/src/combobox/value/ComboboxValue.test.tsx:858`); ours are strings, so markup is content of `brn-combobox-value`. Proof: fails when the value part does not project its content.
+8. `cbx-747` **displays placeholder when multiple mode has empty array** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-value.spec.ts`: "displays placeholder when multiple mode has empty array [cbx-747]".
+   Proof: fails when the value part ignores `placeholder`.
 
 ## Shared suite: popupConformanceTests
 

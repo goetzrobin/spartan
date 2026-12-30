@@ -1,4 +1,5 @@
 import {
+	type AfterViewChecked,
 	booleanAttribute,
 	ChangeDetectionStrategy,
 	Component,
@@ -6,13 +7,21 @@ import {
 	DestroyRef,
 	Directive,
 	ElementRef,
+	forwardRef,
 	inject,
 	input,
+	numberAttribute,
 	type OnDestroy,
 	type OnInit,
 } from '@angular/core';
 import { BrnComboboxAnchorRegistry, brnComboboxInputAreaTarget } from '@spartan-ng/brain/combobox-next';
-import { brnDefaultButtonType, type BrnOrientation } from '@spartan-ng/brain/core';
+import {
+	BRN_HOST_ATTRIBUTE_OWNER,
+	brnDefaultButtonType,
+	type BrnHostAttributes,
+	brnKeepAttributes,
+	type BrnOrientation,
+} from '@spartan-ng/brain/core';
 import {
 	BrnPopover,
 	BrnPopoverTriggerCell,
@@ -20,6 +29,8 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { BrnAutocompleteStore } from './brn-autocomplete-store';
+
+const NO_TAB_STOP = -1;
 
 @Directive({
 	selector: '[brnAutocompleteEmpty]',
@@ -38,8 +49,9 @@ export class BrnAutocompleteEmpty {
 @Directive({
 	selector: 'button[brnAutocompleteClear]',
 	exportAs: 'brnAutocompleteClear',
+	providers: [{ provide: BRN_HOST_ATTRIBUTE_OWNER, useExisting: forwardRef(() => BrnAutocompleteClear), multi: true }],
 	host: {
-		tabindex: '-1',
+		'[attr.tabindex]': 'tabindex()',
 		'[attr.hidden]': '_store.inputValue() === "" ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
@@ -48,14 +60,23 @@ export class BrnAutocompleteEmpty {
 		'(click)': 'onClick($event)',
 	},
 })
-export class BrnAutocompleteClear implements OnInit, OnDestroy {
+export class BrnAutocompleteClear implements OnInit, AfterViewChecked, OnDestroy {
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
+	public readonly tabindex = input<number, unknown>(NO_TAB_STOP, {
+		transform: (value) => numberAttribute(value, NO_TAB_STOP),
+	});
 
 	protected readonly _store = inject(BrnAutocompleteStore);
 	protected readonly _popover = inject(BrnPopover);
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
+	public readonly hostAttributes: BrnHostAttributes = {
+		role: null,
+		tabIndex: this.tabindex,
+		disabled: this._disabled,
+	};
+	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _cell = new BrnPopoverTriggerCell({
-		element: inject<ElementRef<HTMLElement>>(ElementRef).nativeElement,
+		element: this._element,
 		disabled: () => this._disabled(),
 		payload: () => undefined,
 		closeDelay: () => 0,
@@ -68,6 +89,11 @@ export class BrnAutocompleteClear implements OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		this._cell.register(this._popover.owner(), toBrnTriggerId(`${this._store.control.controlId()}-clear`));
+	}
+
+	ngAfterViewChecked(): void {
+		const disabled = this._disabled() ? '' : null;
+		brnKeepAttributes(this._element, { disabled, 'data-disabled': disabled, tabindex: `${this.tabindex()}` });
 	}
 
 	ngOnDestroy(): void {

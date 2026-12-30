@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, type Type } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { page, userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, get, settle, until } from './brn-menu-testing.test';
+import { BRN_SAFE_POLYGON_REST_MS } from './brn-menu-store';
+import { find, get, holdClock, pass, releaseClock, settle, until, untilPassed } from './brn-menu-testing.test';
 
 const ROW = 'display: block; width: 100px; height: 32px; padding: 0; margin: 0; border: 0';
 const POPUP = 'width: 140px; height: 80px; background: white';
@@ -57,6 +58,7 @@ describe('BrnMenu hover bridge from a root trigger', () => {
 	const open = (id: string) => find(id)?.hasAttribute('data-open') ?? false;
 
 	afterEach(() => {
+		releaseClock();
 		fixture.destroy();
 	});
 
@@ -86,9 +88,10 @@ describe('BrnMenu hover bridge from a root trigger', () => {
 		const menu = get('menu-a').getBoundingClientRect();
 		expect(menu.left - trigger.right).toBeGreaterThan(40);
 
+		holdClock();
 		await moveTo(trigger.right + 20, trigger.top + 16);
 		await moveTo(menu.left + 120, menu.top + 75);
-		await settle(fixture, 300);
+		await pass(fixture, 300);
 
 		expect(open('menu-a')).toBe(true);
 	});
@@ -104,15 +107,16 @@ describe('BrnMenu hover bridge from a root trigger', () => {
 		const a2 = get('nested-a2').getBoundingClientRect();
 		const submenu = get('submenu-a1').getBoundingClientRect();
 
+		holdClock();
 		await moveTo(a1.left + 10, a2.top + 2);
 		await moveTo(a1.left + 50, a2.top + a2.height / 2);
 		await moveTo(submenu.left + 10, submenu.bottom - 10);
-		await settle(fixture);
+		await pass(fixture, 300);
 		expect(open('submenu-a2')).toBe(false);
 		expect(open('submenu-a1')).toBe(true);
 
 		await onto('trigger-b');
-		await until(fixture, () => expect(open('menu-b')).toBe(true));
+		await untilPassed(fixture, () => expect(open('menu-b')).toBe(true));
 	});
 
 	it('leaves the crossed sibling row hit-testable but closed and unfocused while the corridor is active, unlike ng-primitives [ngmenu-72]', async () => {
@@ -126,8 +130,9 @@ describe('BrnMenu hover bridge from a root trigger', () => {
 		const a2 = get('nested-a2').getBoundingClientRect();
 		const crossing = { x: a1.left + 10, y: a2.top + 2 };
 
+		holdClock();
 		await moveTo(crossing.x, crossing.y);
-		fixture.detectChanges();
+		await pass(fixture, BRN_SAFE_POLYGON_REST_MS - 1);
 
 		expect(document.elementFromPoint(crossing.x, crossing.y)).toBe(get('nested-a2'));
 		expect(open('submenu-a2')).toBe(false);

@@ -159,6 +159,16 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'autocomplete-next/with-trigger': {
+		description:
+			'A trigger in the input group opens the list; the clear button takes its place while the input has text.',
+		notes: {
+			try: 'Press the arrow button, pick "Banana", then press the clear button.',
+			expect:
+				'The arrow button opens the list under the whole input group. With text in the input the clear button stands in its place, and after a clear the arrow button is back.',
+		},
+		args: [],
+	},
 	'avatar-next/broken-image': {
 		description: 'An avatar whose picture cannot be loaded.',
 		notes: {
@@ -284,6 +294,15 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 			{ key: 'variant', value: "'secondary'" },
 			{ key: 'size', value: "'default'" },
 		],
+	},
+	'calendar-next/animate': {
+		description: 'The old month slides out while the new one slides in.',
+		notes: {
+			try: 'Press the two month buttons, also twice in a row. Then click a day and press Page Down.',
+			expect:
+				'The weeks slide to the side of the button and the month name fades. The buttons stay in place and work during the slide. With the focus on a day, or with reduced motion, the month changes at once.',
+		},
+		args: [],
 	},
 	'calendar-next/default': {
 		description: 'One day can be selected.',
@@ -890,6 +909,16 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		notes: {
 			try: 'Press Edit document, which sits outside the menu, then pick an item or press Escape.',
 			expect: 'The menu opens below the detached trigger and Escape returns focus to it.',
+		},
+		args: [],
+	},
+	'dropdown-menu-next/filter': {
+		description:
+			'A menu whose items are filtered by what is typed. The input keeps the focus while the arrow keys move the highlight.',
+		notes: {
+			try: 'Press Actions and type "re". Use the arrow keys and Enter. Then type something that matches nothing, and press the clear button.',
+			expect:
+				'The focus stays in the input. Only matching items and groups are shown, the arrow keys highlight an item and Enter runs it. Without a match the menu says so. Closing the menu resets the query.',
 		},
 		args: [],
 	},

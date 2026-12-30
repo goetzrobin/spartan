@@ -4,6 +4,7 @@
 	"sourceRoot": "libs/cli/src",
 	"projectType": "library",
 	"tags": ["scope:cli"],
+	"implicitDependencies": ["brain", "helm"],
 	"targets": {
 		"build": {
 			"executor": "@nx/js:tsc",

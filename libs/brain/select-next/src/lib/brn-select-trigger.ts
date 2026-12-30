@@ -1,23 +1,28 @@
 import {
+	type AfterViewChecked,
+	booleanAttribute,
+	computed,
 	Directive,
 	ElementRef,
+	forwardRef,
+	inject,
+	input,
 	type OnChanges,
 	type OnDestroy,
 	type OnInit,
 	type SimpleChanges,
-	booleanAttribute,
-	computed,
-	inject,
-	input,
 	untracked,
 } from '@angular/core';
 import {
-	BrnIds,
-	type BrnUnset,
+	BRN_HOST_ATTRIBUTE_OWNER,
 	brnDefaultButtonType,
 	brnFocusStaysInside,
+	type BrnHostAttributes,
+	BrnIds,
+	brnKeepAttributes,
 	brnOptional,
 	brnOptionalBoolean,
+	type BrnUnset,
 } from '@spartan-ng/brain/core';
 import { BRN_LABELABLE } from '@spartan-ng/brain/field-next';
 import { brnLabelledBy, brnMergeDescribedBy } from '@spartan-ng/brain/form-control-next';
@@ -27,20 +32,22 @@ import {
 	BrnPopoverTriggerCell,
 	type BrnPressAction,
 	type BrnPressInput,
-	type BrnTriggerPress,
 	brnPressInput,
+	type BrnTriggerPress,
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
-import { BrnSelectStore } from './brn-select-store';
+import { injectBrnSelectStore } from './brn-select-parent';
 
 const SOURCE_PREFIX = 'brn-select-trigger';
+const ROLE = 'combobox';
 
 @Directive({
 	selector: 'button[brnSelectTrigger]',
 	exportAs: 'brnSelectTrigger',
+	providers: [{ provide: BRN_HOST_ATTRIBUTE_OWNER, useExisting: forwardRef(() => BrnSelectTrigger), multi: true }],
 	host: {
-		role: 'combobox',
+		role: ROLE,
 		'aria-haspopup': 'listbox',
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
@@ -55,6 +62,7 @@ const SOURCE_PREFIX = 'brn-select-trigger';
 		'[attr.data-pressed]': '_popover.isOpen() ? "" : null',
 		'[attr.data-popup-side]': '_popupSide()',
 		'[attr.data-placeholder]': '_select.placeholder() ? "" : null',
+		'[attr.data-multiple]': '_select.multiple() ? "" : null',
 		'[attr.data-readonly]': '_select.control.readonly() ? "" : null',
 		'[attr.data-required]': '_select.control.required() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
@@ -66,7 +74,7 @@ const SOURCE_PREFIX = 'brn-select-trigger';
 		'[attr.data-filled]': '_select.filled() ? "" : null',
 		'[attr.data-focused]': '_select.control.focused() ? "" : null',
 		'[attr.disabled]': '_disabled() ? "" : null',
-		'[attr.tabindex]': '_disabled() ? "-1" : "0"',
+		'[attr.tabindex]': '_tabindex()',
 		'(pointerdown)': 'onPointerDown($event)',
 		'(mousedown)': 'onMouseDown($event)',
 		'(click)': 'onClick($event)',
@@ -75,7 +83,7 @@ const SOURCE_PREFIX = 'brn-select-trigger';
 		'(blur)': 'onBlur($event)',
 	},
 })
-export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
+export class BrnSelectTrigger implements OnChanges, OnInit, AfterViewChecked, OnDestroy {
 	public readonly id = input<string | undefined>(undefined);
 	public readonly disabled = input<boolean, unknown>(false, { transform: booleanAttribute });
 	public readonly ariaLabel = input<string | undefined, BrnUnset<string>>(undefined, {
@@ -95,7 +103,7 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 		transform: (value) => (value === '' ? undefined : brnOptionalBoolean(value)),
 	});
 
-	protected readonly _select = inject(BrnSelectStore);
+	protected readonly _select = injectBrnSelectStore('brnSelectTrigger');
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _labelable = inject(BRN_LABELABLE, { optional: true });
@@ -109,6 +117,12 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 	});
 
 	protected readonly _disabled = computed(() => this.disabled() || this._select.control.disabled());
+	protected readonly _tabindex = computed(() => (this._disabled() ? -1 : 0));
+	public readonly hostAttributes: BrnHostAttributes = {
+		role: computed(() => ROLE),
+		tabIndex: this._tabindex,
+		disabled: this._disabled,
+	};
 	protected readonly _popupSide = computed(() =>
 		this._popover.isOpen() || this._popover.endingStyle() ? (this._popover.api.placement()?.side ?? null) : null,
 	);
@@ -141,6 +155,15 @@ export class BrnSelectTrigger implements OnChanges, OnInit, OnDestroy {
 	public renamed(): void {
 		this._cell.rename(toBrnTriggerId(untracked(this._ownId)));
 		this._labelTargetNamed();
+	}
+
+	ngAfterViewChecked(): void {
+		const disabled = this._disabled() ? '' : null;
+		brnKeepAttributes(this._element, {
+			disabled,
+			'data-disabled': disabled,
+			tabindex: `${this._tabindex()}`,
+		});
 	}
 
 	ngOnDestroy(): void {

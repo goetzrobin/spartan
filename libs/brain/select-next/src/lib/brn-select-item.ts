@@ -16,8 +16,8 @@ import { brnDefaultButtonType, type BrnPointerType, brnPointerTypeOf, brnPx } fr
 import { BrnPopover } from '@spartan-ng/brain/popover-next';
 import { brnSelectMeasuredPart } from './brn-select-align-dom';
 import { brnSelectKeyHandled, brnSelectKeyPress } from './brn-select-keys';
+import { injectBrnSelectStore } from './brn-select-parent';
 import type { BrnSelectItemRef } from './brn-select-runner';
-import { BrnSelectStore } from './brn-select-store';
 import type { BrnSelectClick } from './model/brn-select-model';
 
 function pointerTypeOf(event: MouseEvent): BrnPointerType {
@@ -33,6 +33,7 @@ function pointerTypeOf(event: MouseEvent): BrnPointerType {
 		'[attr.aria-disabled]': '_disabled() ? "true" : null',
 		'[attr.data-selected]': 'selected() ? "" : null',
 		'[attr.data-highlighted]': 'highlighted() ? "" : null',
+		'[attr.data-focus-visible]': '_focusVisible() ? "" : null',
 		'[attr.data-disabled]': '_disabled() ? "" : null',
 		'[attr.tabindex]': '_tabbable() ? "0" : "-1"',
 		'(focus)': 'onFocus()',
@@ -51,13 +52,14 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 	public readonly disabledInput = input<boolean, unknown>(false, { alias: 'disabled', transform: booleanAttribute });
 
 	public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-	private readonly _select = inject(BrnSelectStore);
+	private readonly _select = injectBrnSelectStore('brnSelectItem');
 	private readonly _popover = inject(BrnPopover);
 
 	protected readonly _disabled = computed(() => this._select.itemDisabled(this));
 	public readonly selected = computed(() => this._select.selected(this));
 	public readonly highlighted = computed(() => this._select.highlighted() === this);
 	protected readonly _tabbable = computed(() => this._select.tabbable() === this);
+	protected readonly _focusVisible = computed(() => this._select.focusVisible() === this);
 
 	constructor() {
 		brnDefaultButtonType();
@@ -160,7 +162,7 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 })
 export class BrnSelectItemText implements OnInit, OnDestroy {
 	public readonly item = brnRequiredSelectItem();
-	private readonly _select = inject(BrnSelectStore);
+	private readonly _select = injectBrnSelectStore('brnSelectItemText');
 	private readonly _part = brnSelectMeasuredPart(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement);
 
 	ngOnInit(): void {

@@ -1,0 +1,104 @@
+explicit-state: pass
+
+This verdict covers only the seven explicit-state items. **As a whole the commit needs changes before merge, because of finding 1.** I read the code only and ran nothing. "Verified" means traced through this commit's source and the installed Angular 21.2.26 source.
+
+## Findings
+
+### 1. HIGH · verified · incomplete fix · blocks the merge
+**A locked trigger still looks enabled: `data-disabled` is removed the same way as `disabled`, and only `disabled` is put back.**
+`libs/brain/date-picker-next/src/lib/brn-date-picker-disabled.ts:2`, called from `brn-date-picker-trigger.ts:140` and `brn-date-picker-parts.ts:173`
+
+- **Cause:** 1.x `BrnButton` binds `[attr.data-disabled]: disabled() || null` next to `[attr.disabled]`. On the first render that null removes the `""` the date picker part has just written. The part's own binding does not change afterwards, so nothing restores it.
+- **Why it shows:** the disabled look of `buttonVariants` depends only on `data-disabled` (`data-disabled:pointer-events-none data-disabled:opacity-50`, `libs/helm/button/src/lib/hlm-button.ts`). The `data-disabled` variant in `libs/brain/hlm-tailwind-preset.css:56` matches only that attribute, and the button styles have no `disabled:` rule.
+- **Cases:**
+  - `<hlm-date-picker [disabled]="true"><button hlmBtn hlmDatePickerTrigger>`, with the stories' import order, is really disabled but drawn at full opacity.
+  - The calendar button with `hlmInputGroupButton` does the same in vega, luma, mira and maia. In nova and lyra the whole group dims, which hides it.
+  - The old clear pair has the same fault.
+  - If the picker is unlocked and locked again, the button does dim. The look therefore depends on history.
+- **Effect:** the symptom in the commit message, "the button looked enabled", is still there for the trigger. The clear button without `hlmInputGroupButton` is fine.
+- **Tests:** the new spec asserts only `disabled`, so it cannot see this.
+
+**Fix:** restore both attributes, and assert both in the `it.each` test and the `hlmBtn` test.
+```ts
+const MARKS = ['disabled', 'data-disabled'] as const;
+export function brnMarkDatePickerDisabled(element: HTMLElement, disabled: boolean): void {
+	if (!disabled) return;
+	for (const mark of MARKS) if (!element.hasAttribute(mark)) element.setAttribute(mark, '');
+}
+```
+Both parts already bind both names, so an unlock removes them again.
+
+### 2. MEDIUM · verified · new · does not block, needs a decision
+**In a picker without a text field, the clear button is out of the tab order and the documented keyboard way does not exist.**
+`brn-date-picker-parts.ts:146`
+
+- **Case:** a clear button beside a trigger, with no input. `brn-date-picker-form.spec.ts:146` ("the clear button beside a trigger") tests this layout. The `-1` is static, but "delete the text and press Enter" needs a field.
+- **What is left for the keyboard:** opening the calendar and pressing the selected day again. That is refused when the picker is `required` (`brn-calendar-selection.ts:63`), or in `multiple` mode when it would go below `minSelected` (line 69). The clear button has neither limit.
+- **Counterpoint:** Base UI and this repo's `BrnComboboxClear` always use `-1`.
+
+**Fix:** either bind `'[attr.tabindex]': '_store.hasField() ? -1 : null'` with a test and record the difference from Base UI, or keep `-1` and say in the README that such a picker needs `tabindex="0"` on the clear button. A `tabindex` written in the template wins over the static host attribute.
+
+### 3. MEDIUM · verified · new · does not block
+**The old pair, `hlmInputGroupButton` + `hlmDatePickerClear`, is still a tab stop, and its size and variant now conflict.**
+`brn-date-picker-parts.ts:146`, `libs/helm/date-picker-next/src/lib/hlm-date-picker-parts.ts:92`
+
+- **Tab stop:** `BrnButton` binds `[attr.tabindex]: disabled() ? -1 : undefined`, which removes the static `-1` on the first render. The migration row says so, but anyone who copied the earlier story keeps the tab stop without a warning.
+- **Look, `size="icon-xs"` with the default variant:** the classes are the same as before, so nothing changes.
+- **Look, any other size or variant:** the element gets both sets. With the default size, or `size="xs"` and a text label, `...-size-icon-xs` comes later in the stylesheets, so the button becomes a 24px square with no padding and the text overflows. `variant="outline"` also gets the ghost classes.
+
+**Fix:** if the pair stays supported, restore `tabindex="-1"` in the same hook and add a Tab test for it. If not, say in the migration note that size and variant no longer apply.
+
+### 4. LOW · verified · older cause, newly reached by the pair · does not block
+**In the lyra style, a read-only date field with the pair now looks disabled.**
+`libs/registry/src/styles/style-lyra.css:1578`
+
+The group has `has-disabled:opacity-50 has-disabled:bg-input/50`. A read-only picker locks its clear button, and the restored `disabled` attribute now matches that rule, even while the clear button is hidden. The clear button alone already did this.
+
+**Fix:** key the rule on the field, as nova does: `has-[[data-slot=input-group-control]:disabled]`.
+
+### 5. LOW · verified · new · does not block
+**The commit message is wrong about import order.**
+
+It says the attribute could be lost "in whatever order the imports stood". Angular runs host bindings in match order, which follows the imports. `disabled` is lost only when the button directive comes after the date picker part. That is the order in every story and in the new spec. In the reverse order the date picker writes last and keeps it. `tabindex` is lost in both orders, because it is a static attribute. The code is right either way.
+
+**Fix:** correct the sentence.
+
+## Questions you asked
+
+- **Diagnosis:** right for the import order the stories use, but it misses `data-disabled` (finding 1).
+- **Timing of `ngAfterViewChecked`:** no gap found. Angular runs a view's host bindings and then its view hooks in the same refresh, so the hook follows every write by `BrnButton`.
+  - First render, `@if` views, OnPush parents and zoneless signal refreshes all take that path.
+  - A later lock is written by the normal binding.
+  - View hooks also run on the server. In hydration the attribute is removed and restored within one pass.
+- **Attribute staying too long:** no realistic case found. The part's own binding holds `""` while locked and removes the attribute on unlock.
+- **The app's own `[disabled]`:** no fight. It reaches both directives. If it goes to false while the picker is locked, `BrnButton` removes the attribute and the hook restores it in the same pass.
+- **Accessibility of `-1`:** fine with a text field. The button stays visible, named, clickable and reachable by a screen reader. The model does clear on Enter and on blur after the text is deleted.
+- **Migration row:** the same text in the JSON and the docs data, and `notice` is the right kind. It is accurate for pickers with a field.
+- **Stories and test pages:** all three stories and their three generated pages match. I found no other story, page or doc that shows the old pair.
+- **CLI:** it still generates only the 1.x date picker, so the new `helm/button` import needs no dependency entry yet.
+
+## Can each new test fail?
+
+- **Locked from the start and later:** yes, for all four rows, through the trigger or the clear pair. In the two `readOnly` rows only the pair row depends on the new hook; the row with the clear button alone would pass without it.
+- **Looks like a group button:** yes.
+- **Tab order and keyboard clear:** yes, the second Tab would land on the clear button.
+- **Trigger with `hlmBtn`:** yes, given its import order.
+- **Not covered:** `data-disabled`, the pair's tab stop, a picker without a field, server rendering.
+
+## Explicit-state checklist
+
+1. Stored state outside the model: none found. `hasAttribute` at `brn-date-picker-disabled.ts:2` reads the DOM only to skip a repeated write; no behaviour depends on it.
+2. Re-derived modes: none found.
+3. Untrue events: none found.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found; no state kind or event was added.
+6. Coordination outside a model: none found.
+7. Ratchet: none found; the commit touches no baseline, allowlist, lint rule or existing test.
+
+## Not checked
+
+- I ran no tests, builds, lint, type check, ratchet, format check, commitlint or page generator. The generated pages were compared by eye.
+- Nothing was viewed in a browser. The visual findings come from the class names and CSS.
+- Server rendering and hydration were read in Angular's source only. I found no server spec for this date picker.
+- The Base UI claim (`tabindex` -1 on `ComboboxClear`) was compared with this repo's combobox, not with Base UI's source.
+- Whether other `-next` parts combined with `hlmBtn` have the same fault is outside this commit.

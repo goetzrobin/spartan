@@ -11,7 +11,7 @@ import {
 	renderNg,
 	selected,
 } from './brn-select-ported-host.test';
-import { get, until } from './brn-select-testing.test';
+import { get, settle, until } from './brn-select-testing.test';
 
 describe('ng-primitives listbox-primitive.test.ts on the select popup', () => {
 	describe('roles & attributes', () => {
@@ -216,6 +216,16 @@ describe('ng-primitives listbox-primitive.test.ts on the select popup', () => {
 			await pick(fixture, 'Cherry');
 			expect(fixture.componentInstance.changes).toEqual([['Apple'], ['Apple', 'Cherry']]);
 			expect(expanded()).toBe('true');
+		});
+
+		it('should show data-multiple attribute when multiple is enabled [ngsel-75]', async () => {
+			const fixture = await renderNg((host) => host.multiple.set(true));
+			expect(get('trigger').getAttribute('data-multiple')).toBe('');
+
+			fixture.componentInstance.multiple.set(false);
+			await settle(fixture);
+
+			expect(get('trigger').hasAttribute('data-multiple')).toBe(false);
 		});
 
 		it('should deselect an already-selected value on click [nglb-48]', async () => {

@@ -1,6 +1,18 @@
-import { Directive, computed, contentChildren, inject, input } from '@angular/core';
+import {
+	Directive,
+	type OnChanges,
+	type OnDestroy,
+	type OnInit,
+	booleanAttribute,
+	computed,
+	contentChildren,
+	inject,
+	input,
+} from '@angular/core';
 import type { BrnOrientation } from '@spartan-ng/brain/core';
 import { BrnPopoverIds } from '@spartan-ng/brain/popover-next';
+import { BrnMenuStore } from './brn-menu-store';
+import type { BrnMenuFilterEvent } from './model/brn-menu-focus-state';
 
 @Directive({
 	selector: '[brnMenuGroupLabel]',
@@ -38,9 +50,17 @@ function brnRequiredGroup(): BrnMenuGroup {
 	host: {
 		role: 'group',
 		'[attr.aria-labelledby]': 'labelId()',
+		'[hidden]': '_hidden()',
 	},
 })
-export class BrnMenuGroup {
+export class BrnMenuGroup implements OnChanges, OnInit, OnDestroy {
+	public readonly hidden = input<boolean, unknown>(false, { transform: booleanAttribute });
+
+	public readonly menu = inject(BrnMenuStore, { optional: true });
+	public readonly filterKey = inject(BrnPopoverIds).next('menu-group');
+	protected readonly _hidden = computed(
+		() => this.hidden() || (this.menu?.filter?.groupHidden(this.filterKey) ?? false),
+	);
 	private readonly _labels = contentChildren(BrnMenuGroupLabel, { descendants: true });
 	public readonly labelId = computed(
 		() =>
@@ -49,6 +69,26 @@ export class BrnMenuGroup {
 				.at(-1)
 				?.labelId() ?? null,
 	);
+
+	ngOnChanges(): void {
+		this.itemsChanged();
+	}
+
+	ngOnInit(): void {
+		this._filtered({ type: 'group-registered', group: { key: this.filterKey, parent: null, retained: false } });
+	}
+
+	ngOnDestroy(): void {
+		this._filtered({ type: 'group-removed', key: this.filterKey });
+	}
+
+	public itemsChanged(): void {
+		if (this.menu !== null && this.menu.filter !== null) this.menu.send({ type: 'items-changed' });
+	}
+
+	private _filtered(event: Extract<BrnMenuFilterEvent<never>, { type: 'group-registered' | 'group-removed' }>): void {
+		if (this.menu !== null && this.menu.filter !== null) this.menu.send({ type: 'filter', event });
+	}
 }
 
 @Directive({

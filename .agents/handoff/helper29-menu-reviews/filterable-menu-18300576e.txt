@@ -1,0 +1,70 @@
+explicit-state: changes needed
+
+Nothing here is a blocker. There is one narrow regression and one dropped assertion, both "should fix", then three notes. The verdict is "changes needed" only because the skill allows "pass" when every item is "none found".
+
+## Findings
+
+**1. A real edit that empties the input can be swallowed. Should fix, does not block.**
+`libs/brain/menu-next/src/lib/model/brn-menu-virtual-input.ts:75-77` and `:93-95`, with `repeatsTheComposition` in `model/brn-menu-virtual-focus.ts` (checklist 2)
+
+- **Cause:** after the app empties the query, the draft is now `composed ''` instead of `committed`. It stays that way when the app later sets another value. The next non-composing edit to `''` equals `draft.text`, so it is treated as the browser's repeat.
+- **Sequence, with a controlled query:**
+  1. `composition-ended 'tag'`
+  2. The app sets `'tag'`, then `''`, then `'ren'` (a preset, for example).
+  3. The user presses in the input and empties it without a key, such as Cut or Delete from the context menu. This sends `input-pressed`, then `input-edited ''`.
+- **Result:** I stepped this through both bundled models.
+  - Old: reports `'tag'`, then `''`.
+  - New: reports only `'tag'`, and `items-settled` writes `ren` back into the field. The user's cut is lost once; a second try works.
+- **Reach:** it needs a controlled query and an edit with no non-composing keydown, because such a key forgets the draft.
+- **Already there before the diff:** a mouse paste of the same composed text is swallowed the same way when the app has replaced that text with another non-empty value. The diff extends this to `''`.
+- **Hidden state:** "whether the browser may still repeat the composition".
+- **Proposed form:** let `filter/input-pressed` also end `composed`. A new pointer press means the browser's repeat is over, and that event is already observed and sent. It changes one table cell (`browsing/none/open/composed` × `filter/input-pressed`). Add a test for the sequence.
+
+**2. An assertion was dropped. Should fix, does not block.**
+`libs/brain/menu-next/src/lib/brn-menu-filter-errors.spec.ts`, helper `failing` (checklist 7)
+
+- The old test asserted `expect(handleError.mock.calls).toEqual([[failure], [failure], [failure]])`. The refactor into `render`/`failing` removed it.
+- The describe title still says "and whose error handler throws again". That is now covered only indirectly, by the one captured window error.
+- That assertion was the direct proof that the emit inside the command list went through the `ErrorHandler` and threw there, which is the path that stops the later commands.
+- **Fix:** keep `handleError` in the describe scope and assert its calls inside `failing`.
+
+**3. The focus now moves before the app hears about the clear, which differs from Base UI. Note.**
+`model/brn-menu-virtual-focus.ts:197-204`
+
+- Base UI's `FilterDropdownClear.tsx` calls `onValueChange('')` first and focuses the input afterwards.
+- **Visible effect:** if a `valueChange` or `valueChangeDetails` handler moves the focus itself on `clear-press`, the app's focus now wins. Before, and in Base UI, the input took it back. An app's `(focus)` handler on the input also runs before the change is reported.
+- The new order is right under the AGENTS.md rule on commands that throw. The difference should be recorded where the repo records parity differences. I did not find it in the non-handoff part of the commit.
+
+**4. One new test proves less than its title. Note.**
+`brn-menu-filter-unreachable.spec.ts`, "reports nothing more when the app empties the query before the browser repeats the text"
+
+- `edit('')` writes `''` into the field itself. The test therefore does not show that the field was already empty when the browser repeated the text.
+- An `expect(field().value).toBe('')` before `edit('')` would close the gap.
+
+**5. The transition table has no row that starts from `composed ''`. Note.**
+
+- The outcome `composed=` appears only as a result, in `filter/value-changed/empty`. No table cell covers `input-edited ''` from that state; only a browser test does. It is a new value of an existing kind, so it is not an undecided pair.
+
+## Checklist
+
+1. Stored state outside the model: none found.
+2. Re-derived modes: finding 1. "The repeat may still come" is inferred from text equality.
+3. Untrue events: none found. `input-focus-returned` is still sent right after `focusInput()`, as before.
+4. Intercepted outputs: none found.
+5. Undecided pairs: none found. There is no new kind or event, no `default:` and no optional field (see note 5).
+6. Coordination outside a model: none found.
+7. Ratchet: no baseline, allowlist or `eslint-disable` change in the commit. One assertion was removed (finding 2).
+
+## What I tested and found sound
+
+- **Clear when the app throws:** the old model leaves the focus on the item and `inputFocus` stuck at `returning`. The new model focuses the input and settles. `returning` no longer waits for a command behind one that can throw, because `return-focus` now comes before `propose-value`.
+- **Focus and highlight after Clear:** I ran 36,000 random sequences of up to 10 events on both models. They covered `autoHighlight` false, true and `'always'`, and an uncontrolled, accepting or rejecting app. Events were edits, composing edits, clears (including during a composition), hover, moves, and focus on an item or elsewhere. There were no differences in highlight, query, draft, focus, ring or proposals.
+- **A composition that ends empty:** the new model reports `''` once where the old one reported it twice.
+- **Clear during a composition:** the draft still shows the composing text afterwards. That is unchanged by this diff.
+
+## Not checked
+
+- I ran no Vitest, Playwright, lint, typecheck or ratchet report, so I have not confirmed that the new tests pass or that they fail on the old code.
+- The model runs used my own simplified runner. It has no Angular change detection and no real browser events. The random runs did not include `composition-ended` or throwing apps; those I stepped only as single sequences.
+- I did not check real IME event order in Safari, Firefox or on Android.
+- I did not read the rest of the transition table row by row, or `.agents/handoff/`. The commit also changes two files there; I saw only their names.

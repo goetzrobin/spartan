@@ -4,8 +4,8 @@ import { BRN_FORM_CONTROL } from '@spartan-ng/brain/form-control-next';
 import {
 	BrnPopover,
 	type BrnPopoverAnnouncement,
-	brnDragOutsidePress,
 	brnPopoverPlacedBy,
+	brnSloppyOutsidePress,
 } from '@spartan-ng/brain/popover-next';
 import {
 	brnSelectSerializedFilled,
@@ -41,7 +41,7 @@ import {
 	brnSelectShowsPlaceholder,
 	brnSelectTriggerFocus,
 } from './model/brn-select-derived';
-import { brnSelectTabbableKey } from './model/brn-select-highlight';
+import { brnSelectFocusVisibleKey, brnSelectTabbableKey } from './model/brn-select-highlight';
 import {
 	type BrnSelectListSource,
 	brnSelectListId,
@@ -114,6 +114,7 @@ export class BrnSelectStore {
 	public readonly aligned = computed(() => brnSelectOwnsPlacement(this._program.state()));
 	public readonly highlighted = computed(() => brnSelectHighlightedKey(this._program.state()));
 	public readonly tabbable = computed(() => brnSelectTabbableKey(this._program.state()));
+	public readonly focusVisible = computed(() => brnSelectFocusVisibleKey(this._program.state()));
 	public readonly hidesListScrollbar = computed(() => brnSelectHidesListScrollbar(this._program.state()));
 	public readonly multiple = computed(() => {
 		const state = this._program.state();
@@ -135,7 +136,8 @@ export class BrnSelectStore {
 
 	constructor() {
 		this.popover.behavior.use({
-			outsidePress: brnDragOutsidePress,
+			outsidePress: brnSloppyOutsidePress,
+			ignoresAdded: () => true,
 			announces: () => true,
 			keepsMounted: () => brnSelectKeepsItemsMounted(untracked(this._program.state), this.context()),
 			announced: (announcement) => {

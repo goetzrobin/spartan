@@ -29,8 +29,12 @@ export type BrnSelectItemsMounted = 'on-focus' | 'on-open' | 'always';
 export type BrnSelectTimer = 'selection-guard' | 'scroll-tick';
 export type BrnSelectRequest = 'none' | 'open' | 'close' | 'toggle' | 'tab-forward' | 'tab-backward';
 
+/** Where a key was pressed. A text field is one inside the popup. */
 export type BrnSelectKeyTarget<Key> =
-	{ readonly kind: 'trigger' } | { readonly kind: 'popup' } | { readonly kind: 'item'; readonly key: Key };
+	| { readonly kind: 'trigger' }
+	| { readonly kind: 'popup' }
+	| { readonly kind: 'text-field' }
+	| { readonly kind: 'item'; readonly key: Key };
 
 export interface BrnSelectKeyPress<Key> {
 	readonly on: BrnSelectKeyTarget<Key>;

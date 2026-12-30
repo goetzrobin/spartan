@@ -6,6 +6,7 @@ import {
 	Directive,
 	ElementRef,
 	HOST_TAG_NAME,
+	HostAttributeToken,
 	inject,
 	input,
 	numberAttribute,
@@ -17,6 +18,7 @@ import {
 } from '@angular/core';
 import {
 	brnDefaultButtonType,
+	brnHostAttributeOwner,
 	BrnIds,
 	brnOptional,
 	brnOptionalBoolean,
@@ -52,12 +54,19 @@ import {
 	type BrnButtonState,
 } from './model/brn-button-model';
 import { nextBrnButtonState } from './model/brn-button-update';
-import { brnButtonHost, brnButtonMarks, brnButtonNativeByDefault } from './model/brn-button-views';
+import {
+	BRN_BUTTON_OWNS,
+	brnButtonHost,
+	brnButtonMarks,
+	brnButtonNativeByDefault,
+	type BrnButtonOwned,
+} from './model/brn-button-views';
 
 const ID_PREFIX = 'brn-button-';
 const ARIA_DISABLED_KINDS: readonly BrnButtonSourceKind[] = ['announced', 'announced-and-styled'];
 const DISABLED_KINDS: readonly BrnButtonSourceKind[] = ['disabled'];
 const INVALID_TAB_INDEX = 0;
+const ROLE = 'role';
 
 function tabIndexAttribute(value: unknown): number | undefined {
 	return value === null || value === undefined || value === '' ? undefined : numberAttribute(value, INVALID_TAB_INDEX);
@@ -85,6 +94,8 @@ export class BrnButton implements OnChanges, AfterViewChecked {
 	private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _tagName = inject(HOST_TAG_NAME);
 	private readonly _initialId = this._element.id || null;
+	private readonly _initialRole = inject(new HostAttributeToken(ROLE), { optional: true });
+	private readonly _part = brnHostAttributeOwner();
 	private readonly _generatedId = inject(BrnIds).next(ID_PREFIX);
 	private readonly _announcer = inject(BrnButtonAnnouncer);
 	private readonly _program = brnProgram<BrnButtonState, BrnButtonEvent, BrnButtonCommand, BrnButtonDecision>({
@@ -104,6 +115,7 @@ export class BrnButton implements OnChanges, AfterViewChecked {
 		transform: tabIndexAttribute,
 	});
 	public readonly id = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
+	public readonly role = input<string | undefined, BrnUnset<string>>(undefined, { transform: brnOptional });
 
 	public readonly state = this._program.state;
 	public readonly buttonId = computed(() => this.id() ?? this._initialId ?? this._generatedId);
@@ -117,12 +129,27 @@ export class BrnButton implements OnChanges, AfterViewChecked {
 	public readonly isPending = computed(() => brnButtonPending(this.state()));
 	public readonly availability = computed(() => this._context().availability);
 	private readonly _context: Signal<BrnButtonContext> = computed(() =>
-		brnButtonContext(this.disabled(), this.focusableWhenDisabled(), brnActiveSources(brnButtonSources(this.state()))),
+		brnButtonContext(
+			this.disabled(),
+			this.focusableWhenDisabled(),
+			brnActiveSources(brnButtonSources(this.state()), this._part?.disabled() ?? false),
+		),
 	);
+	private readonly _partRole = computed((): BrnButtonOwned<string | null> => {
+		const role = this._part?.role ?? null;
+		return role === null ? BRN_BUTTON_OWNS : { by: 'part', value: role() };
+	});
+	private readonly _partTabIndex = computed((): BrnButtonOwned<number> => {
+		const tabIndex = this._part?.tabIndex ?? null;
+		return tabIndex === null ? BRN_BUTTON_OWNS : { by: 'part', value: tabIndex() };
+	});
 	protected readonly _marks = computed(() =>
 		brnButtonMarks(this.state(), this._context(), {
 			host: this.host(),
 			tabIndex: this.tabIndex() ?? null,
+			role: this.role() ?? this._initialRole,
+			partRole: this._partRole(),
+			partTabIndex: this._partTabIndex(),
 		}),
 	);
 
