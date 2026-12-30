@@ -116,12 +116,15 @@ The traces file is `libs/brain/select/parity/select-traces.md`; the check is `pn
 - Breaks run for these four: key not stopped, hover scrolls, popup never grows, missing root not checked. Each fails its test.
 - All `brn-*` specs of select pass in one run after this (101 files, 771 tests).
 
+## Decided by the owner
+
+- 30 December, ngsel-90 to 94: the `click` of the item is kept for now; no `activated` output on `brnSelectItem`. Base UI
+  has none (`select/item/SelectItem.tsx:129` is `onClick`); ng-primitives has `ngpSelectOptionActivated`
+  (`select-option.ts:38`). The five traces stay covered by `brn-select-activated.ngp.spec.ts`. Only click and Enter are
+  tested; whether every other way of picking an option sends a click is not checked.
+
 ## Open questions for the lead
 
-- ngsel-90 to 94: is the `click` of the item enough, or do you want an `activated` output on `brnSelectItem`? Base UI
-  has none (`select/item/SelectItem.tsx:129` is `onClick`); ng-primitives has `ngpSelectOptionActivated`
-  (`select-option.ts:38`). An output would be a command that runs app code, with an event for its outcome and new table
-  columns. If the click is not enough, set the five notes back to open.
 - ngsel-158: ng-primitives sets the container through a method of the injected state (`setContainer`). The rewrite has
   the container as an input of the portal only. A setter would be mutable state outside the model. Leave it open, or
   record it as a difference?
