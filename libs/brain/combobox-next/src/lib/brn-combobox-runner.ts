@@ -5,6 +5,7 @@ import type {
 	BrnComboboxChangeReason,
 	BrnComboboxCommand,
 	BrnComboboxEntry,
+	BrnComboboxEntryRole,
 	BrnComboboxEvent,
 	BrnComboboxFocusTarget,
 	BrnComboboxValueReason,
@@ -16,6 +17,7 @@ export interface BrnComboboxItemRef {
 	label(): string;
 	disabled(): boolean;
 	group(): string | null;
+	role(): BrnComboboxEntryRole<unknown>;
 }
 
 type Item = BrnComboboxItemRef;
@@ -121,5 +123,12 @@ export function brnComboboxFollows(item: Item, other: Item): boolean {
 }
 
 export function brnComboboxEntryOf(item: Item): BrnComboboxEntry<Item, unknown> {
-	return { key: item, value: item.value(), label: item.label(), disabled: item.disabled(), group: item.group() };
+	return {
+		key: item,
+		value: item.value(),
+		label: item.label(),
+		disabled: item.disabled(),
+		group: item.group(),
+		role: item.role(),
+	};
 }

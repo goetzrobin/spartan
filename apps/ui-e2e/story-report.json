@@ -288,6 +288,7 @@
 			"pages": [
 				"combobox-next--default",
 				"combobox-next--multiple",
+				"combobox-next--select-all",
 				"combobox-next--input-group",
 				"combobox-next--invalid"
 			],
@@ -1159,5 +1160,5 @@
 			"skipped": []
 		}
 	},
-	"totals": { "files": 110, "pages": 539, "skippedStories": 0, "skippedFiles": 0 }
+	"totals": { "files": 110, "pages": 540, "skippedStories": 0, "skippedFiles": 0 }
 }

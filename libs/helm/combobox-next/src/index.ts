@@ -9,6 +9,7 @@ import { HlmComboboxItem, HlmComboboxItemIndicator } from './lib/hlm-combobox-it
 import { HlmComboboxList } from './lib/hlm-combobox-list';
 import { HlmComboboxClear, HlmComboboxEmpty } from './lib/hlm-combobox-parts';
 import { HlmComboboxPortal } from './lib/hlm-combobox-portal';
+import { HlmComboboxSelectAll, HlmComboboxSelectAllIndicator } from './lib/hlm-combobox-select-all';
 import { HlmComboboxTrigger } from './lib/hlm-combobox-trigger';
 import { HlmComboboxValue } from './lib/hlm-combobox-value';
 
@@ -22,6 +23,7 @@ export * from './lib/hlm-combobox-item';
 export * from './lib/hlm-combobox-list';
 export * from './lib/hlm-combobox-parts';
 export * from './lib/hlm-combobox-portal';
+export * from './lib/hlm-combobox-select-all';
 export * from './lib/hlm-combobox-trigger';
 export * from './lib/hlm-combobox-value';
 export * from './lib/hlm-combobox.token';
@@ -37,6 +39,8 @@ export const HlmComboboxImports = [
 	HlmComboboxList,
 	HlmComboboxItem,
 	HlmComboboxItemIndicator,
+	HlmComboboxSelectAll,
+	HlmComboboxSelectAllIndicator,
 	HlmComboboxEmpty,
 	HlmComboboxClear,
 	HlmComboboxGroup,

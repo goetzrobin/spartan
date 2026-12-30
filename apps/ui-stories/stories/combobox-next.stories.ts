@@ -60,6 +60,35 @@ export const Multiple: Story<BrnCombobox> = {
 	}),
 };
 
+/** A multiple combobox with a select-all row: it takes the items the filter text leaves. */
+export const SelectAll: Story<BrnCombobox> = {
+	notes: {
+		try: 'Press "Select all", pick Banana again, then type "an" and press "Select all".',
+		expect:
+			'The first press selects every fruit and marks the row ✓. Picking Banana leaves some selected and marks the row –. With "an" typed, the press selects only Banana and Mango.',
+	},
+	render: () => ({
+		template: `
+    <div hlmCombobox multiple class='w-80'>
+      <div hlmComboboxChips>
+        <input hlmComboboxInput id='select-all-fruits' aria-label='Fruits' placeholder='Add fruits' />
+      </div>
+      <div hlmComboboxContent *hlmComboboxPortal>
+        <div hlmComboboxEmpty>No fruit found.</div>
+        <div hlmComboboxList>
+          <div hlmComboboxSelectAll #all='hlmComboboxSelectAll'>
+            Select all<span hlmComboboxSelectAllIndicator>{{ all.state() === 'mixed' ? '–' : '✓' }}</span>
+          </div>
+          <div hlmComboboxItem value='Apple'>Apple<span hlmComboboxItemIndicator>✓</span></div>
+          <div hlmComboboxItem value='Banana'>Banana<span hlmComboboxItemIndicator>✓</span></div>
+          <div hlmComboboxItem value='Mango'>Mango<span hlmComboboxItemIndicator>✓</span></div>
+        </div>
+      </div>
+    </div>
+       `,
+	}),
+};
+
 /** The input and its buttons in one box, which draws the border and the focus ring. */
 export const InputGroup: Story<BrnCombobox> = {
 	imports: [HlmInputGroupImports],

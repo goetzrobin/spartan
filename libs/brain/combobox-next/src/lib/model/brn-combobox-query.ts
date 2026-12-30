@@ -96,7 +96,22 @@ export function brnComboboxMatched<Key, Value, Cause>(
 	context: BrnComboboxContext<Key, Value>,
 ): BrnFilterResult<Key> {
 	const query = brnComboboxFilterQuery(state, context);
-	return query === '' ? { kind: 'unfiltered' } : context.match(state.entries, query);
+	return query === '' ? { kind: 'unfiltered' } : context.match(state.entries.filter(brnComboboxIsItemEntry), query);
+}
+
+export function brnComboboxIsItemEntry<Key, Value>(entry: BrnComboboxEntry<Key, Value>): boolean {
+	return entry.role.kind === 'item';
+}
+
+export function brnComboboxSelectAllShown<Key>(result: BrnFilterResult<Key>): boolean {
+	switch (result.kind) {
+		case 'unfiltered': {
+			return true;
+		}
+		case 'matched': {
+			return result.keys.length > 0;
+		}
+	}
 }
 
 export function brnComboboxRendered<Key, Value>(
@@ -111,8 +126,12 @@ export function brnComboboxRendered<Key, Value>(
 			return capped(entries);
 		}
 		case 'matched': {
-			if (!result.sorted) return capped(entries.filter((entry) => result.keys.includes(entry.key)));
-			return capped(result.keys.flatMap((key) => entries.filter((entry) => entry.key === key)));
+			const shown = brnComboboxSelectAllShown(result);
+			const kept = (entry: BrnComboboxEntry<Key, Value>) =>
+				brnComboboxIsItemEntry(entry) ? result.keys.includes(entry.key) : shown;
+			if (!result.sorted) return capped(entries.filter(kept));
+			const sorted = result.keys.flatMap((key) => entries.filter((entry) => entry.key === key));
+			return capped([...entries.filter((entry) => !brnComboboxIsItemEntry(entry) && shown), ...sorted]);
 		}
 	}
 }
@@ -157,7 +176,10 @@ export function brnComboboxSelectedKeys<Key, Value, Cause>(
 ): readonly Key[] {
 	const chosen = brnComboboxValues(state.value);
 	return state.entries
-		.filter((entry) => chosen.some((value) => context.isItemEqualToValue(entry.value, value)))
+		.filter(
+			(entry) =>
+				brnComboboxIsItemEntry(entry) && chosen.some((value) => context.isItemEqualToValue(entry.value, value)),
+		)
 		.map((entry) => entry.key);
 }
 

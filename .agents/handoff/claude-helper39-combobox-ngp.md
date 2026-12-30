@@ -51,7 +51,7 @@ Parity after groups 1 and 2: 649 of 1,127 (ng-primitives 82/202). Trace file and
   `libs/brain/pnpm-lock.yaml` and `node_modules/.vitest/brain` if that happens.
 - The first vitest start in a new worktree needs about 5 minutes; later starts about 90 seconds.
 
-## Select all (30 December): source findings, stopped before code
+## Select all (30 December): source findings
 
 Main merged (`cec6bdc9`, merge commit). The baseline conflict was resolved by recounting: `pnpm parity combobox`
 gives 683 of 1,127 on the merged tree (Base UI 549/843, ng-primitives 82/202, 1.x 36/61, own 16/21).
@@ -70,7 +70,10 @@ Sources read in this session: ng-primitives at `9c4c57de`, Base UI at `37df60d92
 - In our combobox "visible" means `BrnComboboxStore.visible(item)` (filtered by the combobox's own filter or rendered
   by the app), the same rule.
 
-(b) Role and ARIA state of the row: NOT decided by source. Waiting for the owner.
+(b) Role and ARIA state of the row: NOT decided by source; the OWNER chose option 1 (30 December, relayed by the lead).
+The lead also cited Base UI `item/ComboboxItem.tsx:156-157` and ng-primitives `combobox-option/combobox-option.ts:24,27,
+112-122` on their main (the `all` option is `role="option"`, `aria-selected` only when all are selected, no mixed state).
+At the pins read here the Base UI lines are 163-164.
 
 - Base UI item: `role: 'option'`, `aria-selected` (`item/ComboboxItem.tsx:163-164`). Our item does the same.
 - ARIA `option` supports `aria-checked` and `aria-selected` (`index.html` 7201, list after line 7280).
@@ -87,15 +90,69 @@ Sources read in this session: ng-primitives at `9c4c57de`, Base UI at `37df60d92
   but mixes aria-checked on one option with aria-selected on the others (against 7236), and mixed on `option` is not
   named by the spec.
 
-## Seven select-all traces (labels unchanged)
+## What was built (select all)
 
-ngcbx-135 select all, 136 deselect all, 137 row selected when all are, 139 keyboard Enter, 140 filter scope,
-141 single mode does nothing, 142 empty list. Each is today a recorded difference (a `value="all"` item is a plain item).
-No part is built yet, so no label proposal changes yet. Proposal once `brnComboboxSelectAll` exists: 135, 136, 137, 139,
-140 and 142 become covered by tests of the new part (140 by (a)); 141 stays a recorded difference unless the part also
-does nothing in single mode (to decide with the part; the owner's shape says "multiple combobox").
+- Brain `brnComboboxSelectAll` (`brn-combobox-select-all.ts`): a row in the list, `role="option"`, `tabindex="-1"`,
+  `aria-selected="true"` only when every item in scope is selected; `data-state="checked|mixed|unchecked"`,
+  `data-selected` (checked), `data-indeterminate` (mixed), `data-highlighted`, `data-disabled`. Inputs `[of]`
+  (`(value) => boolean`, typed `(value: never) => boolean` like `isItemEqualToValue`), `label`, `disabled`, `id`.
+  Exported `state()` and `checked()`. `brnComboboxSelectAllIndicator`: `aria-hidden`, shown while mixed or checked
+  (or `keepMounted`), with the same data attributes.
+- Model: no new event, no new state kind. `BrnComboboxEntry` gets `role: { kind: 'item' } | { kind: 'select-all';
+includes }`. A press is the existing `item-pressed`; `brnComboboxItemPressed` asks `brnComboboxSelectAllToggled`
+  (`model/brn-combobox-select-all.ts`). Scope = rendered entries (after filter and limit) with role item, not disabled,
+  `includes(value)`. The state is derived (`brnComboboxSelectAllState`), never stored. Single mode and an empty scope:
+  the press changes nothing. Values outside the scope keep their place.
+- The row is never passed to the filter (`brnComboboxMatched` matches item entries only). While a filter text is
+  active it is shown only if some item matched; without a filter text it is always shown. It is not counted for
+  `data-empty`, for the selected keys (highlight on open) or for the hidden input autofill lookup.
+- `BrnComboboxItemRef` gets `role()`; `BrnComboboxItem` and `BrnAutocompleteItem` return `BRN_COMBOBOX_ITEM_ROLE`.
+- Helm `hlmComboboxSelectAll` (item classes, `data-slot="combobox-select-all"`, exposes `state`) and
+  `hlmComboboxSelectAllIndicator` (item indicator classes). Story `Combobox Next / Select All`; story report regenerated.
+- Part lists: `BrnComboboxSelectAll` in `PLACES` of `brn-default-button-type-parts.spec.ts`; its name pattern `PRESSED`
+  gained `SelectAll` (without it the spec does not see the part at all). CLI `TYPED_IN_2_ONLY` gained
+  `brnComboboxSelectAll` and `hlmComboboxSelectAll`.
+- Tests: `brn-combobox-select-all.spec.ts` (13, red first: 11 of 12 failed before the code), `hlm-combobox-select-all.spec.ts` (2).
+  They carry no trace ids, so the parity count is unchanged. Pure model rows: `model/brn-combobox-select-all.spec.ts`
+  (press on a select-all entry for single, multiple none/some/all, a disabled item chosen, `[of]`, a filter text, no
+  item, only disabled items; the derived state; the shown rows and `data-empty`).
+- Rule for the row (`brnComboboxSelectAllShown`, `model/brn-combobox-query.ts`): hidden only while a filter text leaves
+  no item; without a filter text it is shown, also with no item (ng-primitives `combobox-primitive.test.ts:1217`).
+
+## Explicit-state review (fresh agent, diff only, 30 December)
+
+Verdict: changes needed, no blockers. Ratchet: no count above its baseline.
+
+1. Should fix: no pure rows for `item-pressed` on a select-all entry. Fixed: `model/brn-combobox-select-all.spec.ts`.
+2. Should fix: the row's visibility was decided in the `matched` branch only. Fixed: one rule, `brnComboboxSelectAllShown`.
+3. Note: `[of]` is an app predicate called in the model, like `isItemEqualToValue`; the `(value: never)` input is cast
+   to `(value: unknown) => boolean`, the same as `brnComboboxEqualityOf`. Left as is: `[of]` must be pure in the value.
+4. Note: `'checked' | 'mixed' | 'unchecked'` is a second tri-state spelling beside checkbox-next's
+   `BrnCheckboxDataState` (`'indeterminate'`). Not changed; for the owner: share one union in `brain/core/pure`, or keep.
+5. Note: the label falls back to `textContent`, the same as `BrnComboboxItem`.
+
+## Seven select-all traces (labels unchanged, the owner decides)
+
+Each is today a recorded difference in `brn-combobox-ng-select-all.spec.ts` (a `value="all"` item stays a plain item;
+that stays true). Proposal: re-port each onto `brnComboboxSelectAll` and label it covered.
+
+| Trace     | Asks (ng-primitives `combobox-primitive.test.ts`)                  | New part                                                  | Proposed label |
+| --------- | ------------------------------------------------------------------ | --------------------------------------------------------- | -------------- |
+| ngcbx-135 | press selects every option (1052)                                  | selects every item in scope                               | covered        |
+| ngcbx-136 | press with all selected gives `[]`; row has `data-selected` (1065) | clears the scope, `data-selected` when checked            | covered        |
+| ngcbx-137 | row gets `data-selected` once all are picked one by one (1084)     | same (derived state)                                      | covered        |
+| ngcbx-139 | ArrowDown makes the row active, Enter selects all (1123)           | row is a list entry: `data-highlighted`, Enter presses it | covered        |
+| ngcbx-140 | after typing `Berr`, press gives `['Elderberry']` (1142)           | scope is the filtered items ((a))                         | covered        |
+| ngcbx-141 | single mode: press leaves the value `undefined` (1170)             | single mode: press does nothing                           | covered        |
+| ngcbx-142 | no options: press gives `[]` (1217)                                | empty scope: press does nothing, row shown                | covered        |
+
+Difference to keep in the notes: ng-primitives' press REPLACES the value with the visible options (`combobox.ts:440`) and
+the deselect sets `[]` (`combobox.ts:493`); ours keeps values outside the scope (owner's shape).
 
 ## Open
 
-- Answer (b), then: red test, model event, `brnComboboxSelectAll`, helm part, story, the two part lists
-  (`brn-default-button-type-parts.spec.ts`, CLI `TYPED_IN_2_ONLY`), `pnpm check:primitive combobox-next`.
+Combobox after the select-all work: `pnpm parity combobox` 683 of 1,127 (unchanged; the new tests carry no ids).
+`pnpm check:primitive combobox-next` passed (brain 4,790 tests, helm 91, ratchet ok).
+
+- The owner's decision on the seven labels; then move the seven tests onto the new part with their ids.
+- `limit`: the row counts as one of the rendered rows, so `limit` shows one item less. Not decided.

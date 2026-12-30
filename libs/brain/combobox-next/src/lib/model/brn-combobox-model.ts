@@ -8,7 +8,6 @@ import type {
 	BrnTextDirection,
 } from '@spartan-ng/brain/core';
 import type {
-	BrnFilterGroupKey,
 	BrnFilterKeyPress,
 	BrnFilterModality,
 	BrnFilterPointerExit,
@@ -21,6 +20,7 @@ import type {
 	BrnPopoverOwnerOpenReason,
 } from '@spartan-ng/brain/popover-next';
 import type { BrnSelectedValue } from '@spartan-ng/brain/select-next';
+import type { BrnComboboxEntry } from './brn-combobox-entry';
 
 export type BrnComboboxChangeReason = BrnPopoverChangeReason | 'clear-press' | 'chip-remove-press';
 
@@ -62,14 +62,6 @@ export interface BrnComboboxChipKeyPress<Cause> {
 	readonly modifiers: readonly BrnModifierKey[];
 	readonly direction: BrnTextDirection;
 	readonly cause: Cause;
-}
-
-export interface BrnComboboxEntry<Key, Value> {
-	readonly key: Key;
-	readonly value: Value;
-	readonly label: string;
-	readonly disabled: boolean;
-	readonly group: BrnFilterGroupKey | null;
 }
 
 export interface BrnComboboxContext<Key, Value> {
@@ -295,5 +287,6 @@ export type BrnComboboxCommand<Key, Value, Cause> =
 	| { readonly type: 'keep-mounted'; readonly keep: boolean }
 	| { readonly type: 'forward-focus'; readonly to: BrnComboboxFocusTarget };
 
+export * from './brn-combobox-entry';
 export * from './brn-combobox-key';
 export * from './brn-combobox-step';

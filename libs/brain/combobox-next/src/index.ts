@@ -9,6 +9,7 @@ import { BrnComboboxInputGroup } from './lib/brn-combobox-input-area';
 import { BrnComboboxItem, BrnComboboxItemIndicator } from './lib/brn-combobox-item';
 import { BrnComboboxClear } from './lib/brn-combobox-parts';
 import { BrnComboboxList, BrnComboboxPopup, BrnComboboxPortal } from './lib/brn-combobox-popup';
+import { BrnComboboxSelectAll, BrnComboboxSelectAllIndicator } from './lib/brn-combobox-select-all';
 import { BrnComboboxTrigger } from './lib/brn-combobox-trigger';
 import { BrnComboboxValue } from './lib/brn-combobox-value';
 
@@ -32,6 +33,7 @@ export * from './lib/brn-combobox-parts';
 export * from './lib/brn-combobox-popup';
 export * from './lib/brn-combobox-runner';
 export * from './lib/brn-combobox-scroller';
+export * from './lib/brn-combobox-select-all';
 export * from './lib/brn-combobox-trigger';
 export * from './lib/brn-combobox-value';
 export type { BrnComboboxAnchorRole } from './lib/model/brn-combobox-anchor-elements';
@@ -46,6 +48,7 @@ export * from './lib/model/brn-combobox-model';
 export * from './lib/model/brn-combobox-popup';
 export * from './lib/model/brn-combobox-query';
 export * from './lib/model/brn-combobox-removal';
+export * from './lib/model/brn-combobox-select-all';
 export * from './lib/model/brn-combobox-selection';
 export * from './lib/model/brn-combobox-steps';
 
@@ -61,6 +64,8 @@ export const BrnComboboxImports = [
 	BrnComboboxList,
 	BrnComboboxItem,
 	BrnComboboxItemIndicator,
+	BrnComboboxSelectAll,
+	BrnComboboxSelectAllIndicator,
 	BrnComboboxCollection,
 	BrnComboboxEmpty,
 	BrnComboboxClear,

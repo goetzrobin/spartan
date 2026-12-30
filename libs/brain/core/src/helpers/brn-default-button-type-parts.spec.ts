@@ -27,7 +27,7 @@ const definitionOf = (value: unknown): Definition | undefined =>
 
 /** The names of the parts a person presses. A part with another name counts when its `host` listens to a click. */
 const PRESSED =
-	/(?:Trigger|Close|Button|Clear|Remove|Action|Cancel|Next|Previous|First|Last|Skip|Submit|Paginator|Toggle|Item|Cell|Day|Month)$/;
+	/(?:Trigger|Close|Button|Clear|Remove|Action|Cancel|Next|Previous|First|Last|Skip|Submit|Paginator|Toggle|Item|SelectAll|Cell|Day|Month)$/;
 
 const popup = (family: string) => (part: string) =>
 	`<div brn${family} defaultOpen><button brn${family}Trigger>Open</button><div brn${family}Popup *brn${family}Portal><form>${part}</form></div></div>`;
@@ -85,6 +85,7 @@ const PLACES = new Map<string, Place>(
 		},
 		BrnComboboxClear: { around: root('Combobox') },
 		BrnComboboxItem: { around: listItem('Combobox'), attributes: 'value="a"' },
+		BrnComboboxSelectAll: { around: listItem('Combobox') },
 		BrnComboboxTrigger: { around: root('Combobox') },
 		BrnCommandItem: { around: (part) => `<form><div brnCommand><div brnCommandList>${part}</div></div></form>` },
 		BrnDatePickerClear: { around: root('DatePicker') },
