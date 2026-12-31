@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { BrnPopoverImports } from '../index';
 import { brnActiveFocus } from './brn-popover-active-focus';
+import { brnChangeDetectionModes } from './brn-popover-test-modes';
 
 @Component({
 	imports: [BrnPopoverImports],
@@ -27,8 +28,12 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
 	}
 }
 
-describe('the focus of a popup in a shadow root', () => {
+describe.each(brnChangeDetectionModes)('the focus of a popup in a shadow root (%s)', (_mode, providers) => {
 	const hosts: HTMLElement[] = [];
+
+	beforeEach(() => {
+		TestBed.configureTestingModule({ providers });
+	});
 
 	afterEach(() => {
 		for (const host of hosts.splice(0)) host.remove();
