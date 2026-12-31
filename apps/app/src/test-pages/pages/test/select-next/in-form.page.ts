@@ -2,8 +2,8 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
-import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmButton } from '@spartan-ng/helm/button-next';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { HlmSelectImports } from '@spartan-ng/helm/select-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import { SelectNextFormStory } from './select-next.cases';

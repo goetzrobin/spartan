@@ -1,5 +1,5 @@
 import { type BrnContextMenu } from '@spartan-ng/brain/context-menu-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmContextMenu, HlmContextMenuImports } from '@spartan-ng/helm/context-menu-next';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog-next';
 import { defineStories, type Story } from '../src/story';

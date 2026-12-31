@@ -4,7 +4,7 @@ import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmNavigationMenuImports } from '@spartan-ng/helm/navigation-menu-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 

@@ -2,7 +2,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCalendar, lucideChevronDown, lucideX } from '@ng-icons/lucide';
 import { type BrnDatePicker } from '@spartan-ng/brain/date-picker-next';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmButtonImports } from '@spartan-ng/helm/button-next';
 import { HlmCalendarImports } from '@spartan-ng/helm/calendar-next';
 import { HlmDatePicker, HlmDatePickerImports } from '@spartan-ng/helm/date-picker-next';
 import { HlmFieldImports } from '@spartan-ng/helm/field-next';

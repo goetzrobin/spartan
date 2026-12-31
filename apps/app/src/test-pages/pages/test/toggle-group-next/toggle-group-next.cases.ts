@@ -3,7 +3,7 @@
 // Components and helpers the test pages in this folder share.
 import { booleanAttribute, Component, input, signal } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group-next';
 import { hlmP } from '@spartan-ng/helm/typography';
 

@@ -1,8 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { type BrnAccordion } from '@spartan-ng/brain/accordion-next';
 import { HlmAccordion, HlmAccordionImports } from '@spartan-ng/helm/accordion-next';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmInput } from '@spartan-ng/helm/input';
+import { HlmButtonImports } from '@spartan-ng/helm/button-next';
+import { HlmInput } from '@spartan-ng/helm/input-next';
 import { defineStories, type Story } from '../src/story';
 
 export default defineStories<BrnAccordion>({

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePanelLeft, lucidePanelRight } from '@ng-icons/lucide';
-import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmTabsImports } from '@spartan-ng/helm/tabs';
+import { HlmButton } from '@spartan-ng/helm/button-next';
+import { HlmTabsImports } from '@spartan-ng/helm/tabs-next';
 import { ExplorerDocs } from './explorer-docs';
 import { ExplorerOverview } from './explorer-overview';
 import { ExplorerPreview } from './explorer-preview';
@@ -19,7 +19,7 @@ import { ExplorerTraces } from './explorer-traces';
 	host: { class: 'flex min-h-0 min-w-0 flex-1 flex-col' },
 	template: `
 		@let selection = _store.selection();
-		<hlm-tabs class="flex min-h-0 flex-1 flex-col gap-0" [tab]="_store.state().tab" (tabActivated)="_tab($event)">
+		<hlm-tabs class="flex min-h-0 flex-1 flex-col gap-0" [value]="_store.state().tab" (tabActivated)="_tab($event)">
 			<header class="flex h-12 shrink-0 items-center gap-2 border-b px-2 sm:px-3">
 				<!-- CSS picks the buttons for the width, as it picks the columns (see test-explorer.ts). -->
 				<button
@@ -52,11 +52,11 @@ import { ExplorerTraces } from './explorer-traces';
 				</div>
 				@if (selection.kind === 'story') {
 					<hlm-tabs-list aria-label="Story views" class="shrink-0">
-						<button hlmTabsTrigger="preview">Preview</button>
-						<button hlmTabsTrigger="docs" data-explorer="docs-tab" [disabled]="selection.component.docs === null">
+						<button hlmTabsTrigger value="preview">Preview</button>
+						<button hlmTabsTrigger value="docs" data-explorer="docs-tab" [disabled]="selection.component.docs === null">
 							Docs
 						</button>
-						<button hlmTabsTrigger="traces" [disabled]="selection.component.parity === null">Traces</button>
+						<button hlmTabsTrigger value="traces" [disabled]="selection.component.parity === null">Traces</button>
 					</hlm-tabs-list>
 				}
 				@if (selection.kind === 'story') {
@@ -88,7 +88,7 @@ import { ExplorerTraces } from './explorer-traces';
 
 			@switch (selection.kind) {
 				@case ('story') {
-					<div hlmTabsContent="preview" class="min-h-0 flex-1">
+					<div hlmTabsContent value="preview" class="min-h-0 flex-1">
 						<!-- The iframe starts a second app; it waits until the shell is idle, so it never delays it. -->
 						@defer (on idle) {
 							<spartan-explorer-preview class="h-full" />
@@ -96,7 +96,7 @@ import { ExplorerTraces } from './explorer-traces';
 							<div class="bg-muted/40 h-full" data-explorer="preview-placeholder"></div>
 						}
 					</div>
-					<div hlmTabsContent="docs" class="min-h-0 flex-1">
+					<div hlmTabsContent value="docs" class="min-h-0 flex-1">
 						@if (_store.state().tab === 'docs' && selection.component.docs; as docs) {
 							<spartan-explorer-docs class="h-full" [src]="docs" [title]="selection.component.title + ' docs'" />
 						} @else if (_store.state().tab === 'docs') {
@@ -105,7 +105,7 @@ import { ExplorerTraces } from './explorer-traces';
 							</div>
 						}
 					</div>
-					<div hlmTabsContent="traces" class="min-h-0 flex-1 overflow-hidden">
+					<div hlmTabsContent value="traces" class="min-h-0 flex-1 overflow-hidden">
 						@if (_store.state().tab === 'traces' && selection.component.parity; as inventory) {
 							@defer (on immediate) {
 								<spartan-explorer-traces class="h-full" [inventory]="inventory" />

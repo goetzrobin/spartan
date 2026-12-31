@@ -1,5 +1,5 @@
 import { BrnToastPortal, BrnToastProvider } from '@spartan-ng/brain/toast-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmToaster, HlmToastImports } from '@spartan-ng/helm/toast-next';
 import { defineStories, type Story } from '../src/story';
 

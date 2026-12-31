@@ -2,7 +2,7 @@
 // Do not edit. Change the story and re-run the tool.
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 import {

@@ -3,10 +3,10 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import type { BrnSide } from '@spartan-ng/brain/popover-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog-next';
-import { HlmInput } from '@spartan-ng/helm/input';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmInput } from '@spartan-ng/helm/input-next';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 

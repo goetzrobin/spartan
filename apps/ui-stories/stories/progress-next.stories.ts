@@ -1,5 +1,5 @@
 import { type BrnProgress } from '@spartan-ng/brain/progress-next';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { HlmMeterImports, HlmProgress, HlmProgressImports } from '@spartan-ng/helm/progress-next';
 import { defineStories, type Story } from '../src/story';
 
@@ -17,7 +17,7 @@ export const LoadingNotStarted: Story<BrnProgress> = {
 	},
 	render: () => ({
 		template: `
-    <h2 hlmLabel id='loading'>Loading (not started)</h2>
+    <h2 hlmLabel [nativeLabel]="false" id='loading'>Loading (not started)</h2>
     <hlm-progress class='mt-2 mb-8 w-80' aria-labelledby='loading' [value]='0'>
       <hlm-progress-track><hlm-progress-indicator /></hlm-progress-track>
     </hlm-progress>
@@ -32,7 +32,7 @@ export const LoadingStarted: Story<BrnProgress> = {
 	},
 	render: () => ({
 		template: `
-    <h2 hlmLabel id='loading'>Loading (started)</h2>
+    <h2 hlmLabel [nativeLabel]="false" id='loading'>Loading (started)</h2>
     <hlm-progress class='mt-2 mb-8 w-80' aria-labelledby='loading' [value]='30'>
       <hlm-progress-track><hlm-progress-indicator /></hlm-progress-track>
     </hlm-progress>
@@ -48,7 +48,7 @@ export const Indeterminate: Story<BrnProgress> = {
 	},
 	render: () => ({
 		template: `
-    <h2 hlmLabel id='indeterminate'>Indeterminate</h2>
+    <h2 hlmLabel [nativeLabel]="false" id='indeterminate'>Indeterminate</h2>
     <hlm-progress class='mt-2 mb-8 w-80' aria-labelledby='indeterminate' [value]='null'>
       <hlm-progress-track><hlm-progress-indicator /></hlm-progress-track>
     </hlm-progress>
@@ -63,7 +63,7 @@ export const Complete: Story<BrnProgress> = {
 	},
 	render: () => ({
 		template: `
-    <h2 hlmLabel id='complete'>Complete</h2>
+    <h2 hlmLabel [nativeLabel]="false" id='complete'>Complete</h2>
     <hlm-progress class='mt-2 mb-8 w-80' aria-labelledby='complete' [value]='100'>
       <hlm-progress-track><hlm-progress-indicator /></hlm-progress-track>
     </hlm-progress>

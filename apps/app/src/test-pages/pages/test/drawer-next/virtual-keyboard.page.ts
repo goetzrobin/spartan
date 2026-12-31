@@ -3,7 +3,7 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { BrnDrawerVirtualKeyboardProvider } from '@spartan-ng/brain/drawer-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmDrawerImports } from '@spartan-ng/helm/drawer-next';
 import { SpartanTestShell } from '../../../../app/shared/test/test-shell';
 

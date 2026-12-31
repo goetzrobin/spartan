@@ -3,9 +3,9 @@
 import type { RouteMeta } from '@analogjs/router';
 import { Component } from '@angular/core';
 import { BrnPopover, createBrnPopoverHandle } from '@spartan-ng/brain/popover-next';
-import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmInput } from '@spartan-ng/helm/input';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmButton } from '@spartan-ng/helm/button-next';
+import { HlmInput } from '@spartan-ng/helm/input-next';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover-next';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import type { StoryArgs } from '../../../../app/shared/test/story-args';

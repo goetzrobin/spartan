@@ -1,7 +1,7 @@
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
 import { type BrnNavigationMenu } from '@spartan-ng/brain/navigation-menu-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmNavigationMenu, HlmNavigationMenuImports } from '@spartan-ng/helm/navigation-menu-next';
 import { defineStories, type Story } from '../src/story';
 

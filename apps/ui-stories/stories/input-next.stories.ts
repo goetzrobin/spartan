@@ -1,5 +1,5 @@
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmFieldImports } from '@spartan-ng/helm/field-next';
 import { HlmInput } from '@spartan-ng/helm/input-next';
 import { HlmLabel } from '@spartan-ng/helm/label-next';

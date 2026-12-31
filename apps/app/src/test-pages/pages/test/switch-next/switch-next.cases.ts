@@ -4,9 +4,9 @@
 import { ChangeDetectionStrategy, Component, inject, Input, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { BrnFormControlChangeDetails } from '@spartan-ng/brain/form-control-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmFieldImports } from '@spartan-ng/helm/field-next';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { HlmSwitch } from '@spartan-ng/helm/switch-next';
 
 @Component({

@@ -1,5 +1,5 @@
 import { type BrnSliderRoot } from '@spartan-ng/brain/slider-next';
-import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmLabel } from '@spartan-ng/helm/label-next';
 import { HlmSlider, HlmSliderImports } from '@spartan-ng/helm/slider-next';
 import { defineStories, type Story } from '../src/story';
 
@@ -17,7 +17,7 @@ export const Default: Story<BrnSliderRoot> = {
 	},
 	render: () => ({
 		template: `
-    <h2 hlmLabel id='volume'>Volume</h2>
+    <h2 hlmLabel [nativeLabel]="false" id='volume'>Volume</h2>
     <hlm-slider class='mt-4 w-80' aria-labelledby='volume' [defaultValue]='50' />
     `,
 	}),
@@ -31,7 +31,7 @@ export const Range: Story<BrnSliderRoot> = {
 	},
 	render: () => ({
 		template: `
-    <h2 hlmLabel id='price'>Price range</h2>
+    <h2 hlmLabel [nativeLabel]="false" id='price'>Price range</h2>
     <hlm-slider class='mt-4 w-80' aria-labelledby='price' [defaultValue]='[25, 75]' [step]='5' />
     `,
 	}),
@@ -45,7 +45,7 @@ export const Vertical: Story<BrnSliderRoot> = {
 	},
 	render: () => ({
 		template: `
-    <h2 hlmLabel id='level'>Level</h2>
+    <h2 hlmLabel [nativeLabel]="false" id='level'>Level</h2>
     <div class='mt-4 h-48'>
       <hlm-slider aria-labelledby='level' orientation='vertical' [defaultValue]='30' />
     </div>
@@ -61,7 +61,7 @@ export const Disabled: Story<BrnSliderRoot> = {
 	},
 	render: () => ({
 		template: `
-    <h2 hlmLabel id='disabled'>Disabled</h2>
+    <h2 hlmLabel [nativeLabel]="false" id='disabled'>Disabled</h2>
     <hlm-slider class='mt-4 w-80' aria-labelledby='disabled' disabled [defaultValue]='40' />
     `,
 	}),

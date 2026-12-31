@@ -1,5 +1,5 @@
 import { BrnTooltip, createBrnTooltipHandle } from '@spartan-ng/brain/tooltip-next';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 import { HlmTooltip, HlmTooltipImports } from '@spartan-ng/helm/tooltip-next';
 import { defineStories, type Story } from '../src/story';
 

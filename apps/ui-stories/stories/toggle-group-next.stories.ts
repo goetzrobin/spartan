@@ -2,7 +2,7 @@ import { booleanAttribute, Component, input, signal } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBold, lucideItalic, lucideUnderline } from '@ng-icons/lucide';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmButton } from '@spartan-ng/helm/button-next';
 
 import { HlmToggleGroup, HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group-next';
 import { hlmP } from '@spartan-ng/helm/typography';
