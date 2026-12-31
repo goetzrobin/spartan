@@ -4,6 +4,7 @@ import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { injectBrnMenuFilter } from './brn-menu-filter-part';
 import type { BrnMenuInputRef } from './brn-menu-filter-types';
 import { brnMenuAndroid, brnMenuComposing } from './brn-menu-item-dom';
+import { BrnMenuPopup } from './brn-menu-popup';
 import { BrnMenuStore } from './brn-menu-store';
 
 function keyPressOf(event: KeyboardEvent, field: HTMLInputElement): BrnFilterKeyPress {
@@ -49,6 +50,7 @@ export class BrnMenuInput implements OnDestroy {
 
 	private readonly _menu = inject(BrnMenuStore);
 	private readonly _popover = inject(BrnPopover);
+	private readonly _popup = inject(BrnMenuPopup, { optional: true });
 	protected readonly _filter = injectBrnMenuFilter('brnMenuInput');
 	private readonly _element: HTMLInputElement = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
 	/** Some Android keyboards treat all typing as one composition, so there each edit counts at once. */
@@ -116,7 +118,9 @@ export class BrnMenuInput implements OnDestroy {
 		);
 		if (key.preventDefault) event.preventDefault();
 		if (key.stopPropagation) event.stopPropagation();
-		if (key.action === 'submenu') this._menu.highlighted()?.relay(event);
+		if (key.action === 'submenu' && this._menu.highlighted()?.submenuKeyPressed(event) !== true) {
+			this._popup?.listKeyPressed(event);
+		}
 		if (key.action === 'activate') this._menu.highlighted()?.press(event);
 		if (key.action === 'close') this._popover.send({ type: 'popup-tab', backward: true });
 	}

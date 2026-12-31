@@ -32,7 +32,7 @@ import { brnMenuComposing, brnMenuControlIn } from './brn-menu-item-dom';
 import { injectBrnMenuLabelledBy } from './brn-menu-label';
 import { BRN_MENU_KEY_RELAY, BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
 import { brnMenuTextEntryFocused } from './model/brn-menu-hover';
-import { brnMenuCloses, brnMenuKeyAction } from './model/brn-menu-navigation';
+import { type BrnMenuKeyAction, brnMenuCloses, brnMenuKeyAction } from './model/brn-menu-navigation';
 import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 
 const BRN_MENU_FILTER_WITHOUT_INPUT =
@@ -197,17 +197,31 @@ export class BrnMenuPopup implements OnDestroy {
 			this._menu.send({ type: 'focus-off-input', via: 'close-key' }, event);
 			return;
 		}
-		const action = brnMenuKeyAction(event.key, false, {
-			orientation: this._menu.orientation(),
-			parentOrientation: this._menu.parent?.orientation() ?? null,
-			rtl: this._menu.direction() === 'rtl',
-		});
+		const action = this._keyAction(event);
 		if (action === null) {
 			if (this._type(event)) return;
 			if (this._relay?.(event) === 'close') this._popover.send({ type: 'close-press', reason: 'close-press' }, event);
 			return;
 		}
 		event.preventDefault();
+		this._listKeyed(action, event);
+	}
+
+	public listKeyPressed(event: KeyboardEvent): void {
+		if (this._menu.disabled()) return;
+		const action = this._keyAction(event);
+		if (action !== null) this._listKeyed(action, event);
+	}
+
+	private _keyAction(event: KeyboardEvent): BrnMenuKeyAction | null {
+		return brnMenuKeyAction(event.key, false, {
+			orientation: this._menu.orientation(),
+			parentOrientation: this._menu.parent?.orientation() ?? null,
+			rtl: this._menu.direction() === 'rtl',
+		});
+	}
+
+	private _listKeyed(action: BrnMenuKeyAction, event: KeyboardEvent): void {
 		if (action === 'close-submenu') this._closeSubmenu(event);
 		else if (action !== 'open-submenu') {
 			this._menu.send({ type: 'key-moved', move: action, entries: this._menu.entries() }, event);

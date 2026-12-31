@@ -60,6 +60,7 @@ function submenuTriggerKind(): BrnMenuItemKind {
 		abandoned: () => {
 			injector.get(BrnSubmenuTrigger).pointerGone();
 		},
+		submenuKeyPressed: (cause) => injector.get(BrnSubmenuTrigger).keyPressedInInput(cause),
 	};
 }
 
@@ -232,8 +233,18 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate', release: 'consumed' }, event);
 	}
 
+	public keyPressedInInput(cause: KeyboardEvent): boolean {
+		this._cell.keyDown();
+		return this._keyed(cause);
+	}
+
 	protected onKeyDown(event: KeyboardEvent): void {
-		if (event.defaultPrevented || event.target !== this._element || this._item.isDisabled()) return;
+		if (event.defaultPrevented || event.target !== this._element) return;
+		if (this._keyed(event)) event.preventDefault();
+	}
+
+	private _keyed(event: KeyboardEvent): boolean {
+		if (this._item.isDisabled()) return false;
 		const parent = this._parent;
 		const orientation = parent.orientation();
 		const rtl = parent.direction() === 'rtl';
@@ -242,15 +253,14 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			this._submenu.filter !== null &&
 			brnMenuClosesFrom(event.key, this._submenu.orientation(), orientation, rtl)
 		) {
-			event.preventDefault();
 			this._popover.send({ type: 'close-press', reason: 'list-navigation' }, event);
-			return;
+			return true;
 		}
 		const parentOrientation = parent.parent?.orientation() ?? null;
 		const action = brnMenuKeyAction(event.key, true, { orientation, parentOrientation, rtl });
-		if (action !== 'open-submenu') return;
-		event.preventDefault();
+		if (action !== 'open-submenu') return false;
 		this._openWithKeyboard('list-navigation', event);
+		return true;
 	}
 
 	private _activateWithKeyboard(cause: Event): void {

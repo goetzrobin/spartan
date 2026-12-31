@@ -14,6 +14,7 @@ export interface BrnMenuItemKind {
 	rested(): void;
 	unhighlighted(cause: BrnUnhighlightCause): void;
 	abandoned(): void;
+	submenuKeyPressed(cause: KeyboardEvent): boolean;
 }
 
 export const BRN_MENU_ITEM_KIND = new InjectionToken<BrnMenuItemKind>('BrnMenuItemKind');
@@ -26,4 +27,5 @@ export const BRN_MENU_PLAIN_ITEM: BrnMenuItemKind = {
 	rested: () => undefined,
 	unhighlighted: () => undefined,
 	abandoned: () => undefined,
+	submenuKeyPressed: () => false,
 };

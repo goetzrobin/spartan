@@ -26,7 +26,7 @@ export interface BrnMenuItemRef {
 	/** Whether the app hides the item, or its group. */
 	hidden(): boolean;
 	press(cause: KeyboardEvent): void;
-	relay(cause: KeyboardEvent): void;
+	submenuKeyPressed(cause: KeyboardEvent): boolean;
 	focusability(): BrnMenuItemFocusability;
 	label(): string | null;
 	submenu(): BrnMenuStore | null;

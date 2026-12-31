@@ -100,9 +100,7 @@ export class BrnMenuItem implements OnChanges, OnInit, OnDestroy {
 		press: (cause) => {
 			this._press(cause);
 		},
-		relay: (cause) => {
-			this.element.dispatchEvent(new KeyboardEvent(cause.type, cause));
-		},
+		submenuKeyPressed: (cause) => this._kind.submenuKeyPressed(cause),
 		focusability: () => this._focusability(),
 		label: () => this.label() ?? brnMenuSpokenText(this.element),
 		submenu: () => this._kind.submenu,
