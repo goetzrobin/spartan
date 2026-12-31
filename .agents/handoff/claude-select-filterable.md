@@ -211,3 +211,18 @@ Explicit-state review of slice 1 (fresh agent, diff only): first verdict "change
   `focusOwnerRef`, used by `refocusOwner`) and the command carries it. Notes kept: the input-highlighted and scroll
   rules are compound checks on model fields; no table row has `inputFocused: true` and no column sends `composing`.
   Fixed: the relay reuses `brnSelectIsTypeaheadKey`.
+
+- Slice 3 done: 7 traces closed (sel-20, 21, 54, 70, 71, 72, ngsel-139). `pnpm parity select`: 742 of 885 (Base UI
+  469/558, ng-primitives 206/259). When the popup is hidden (`popup-hidden`, the end of `closing`), a filterable select
+  with a non-empty query emits `propose-query { value: '', reason: 'popup-close' }`, as Base UI's
+  `filter-dropdown/root/useFilterDropdownCloseQuery.ts:30-48`; an uncontrolled provider writes it back, a controlled one
+  may keep its query (sel-72). The options a press lands on do not take focus (`mousedown` default prevented in a
+  filterable select, Base UI `select/filter-root/SelectFilterItem.tsx:10-12,36`), so sel-54 moved here from slice 6.
+  sel-20 and sel-72 passed before any slice 3 code (slice 1 covers them); sel-72 now guards the reset.
+- Moved out of slice 3: sel-7 goes to slice 5 with sel-32 (the toggled-item highlight). It also needs a controlled
+  query changed from outside to reset the highlight (`FilterDropdownRoot.tsx:172-180`), which needs an event that no
+  directive observes today: the provider's `value` is another directive's input, and slice 1 dropped provider sends.
+- Not done: a reopen that interrupts the exit does not settle the reset yet (`useFilterDropdownCloseQuery.ts:43-46`);
+  that is slice 6 (sel-23, 24). In `brnSelectHidden` the `propose-query` follows the `report-highlight` of `unlit`, two
+  outputs in one list, the same open finding as slice 1.
+- Left to reach 797: 55 traces.

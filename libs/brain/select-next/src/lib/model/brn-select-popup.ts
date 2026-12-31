@@ -14,6 +14,7 @@ import {
 	brnSelectStepped,
 } from './brn-select-model';
 import { BRN_SELECT_GESTURE_AT_OPEN } from './brn-select-press';
+import { brnSelectQueryReset } from './brn-select-query';
 import { BRN_SELECT_NO_ARROWS } from './brn-select-scroll';
 import { brnSelectFirstSelected } from './brn-select-selection';
 import { brnSelectTypeaheadWithoutSelection } from './brn-select-typing';
@@ -167,6 +168,7 @@ export function brnSelectHidden<Key, Value, List, Mark, Part, Cause>(
 			return brnSelectStepped(closedOf(state), [
 				...brnSelectAlignmentCleared<Key, Value, List, Mark, Part, Cause>(state),
 				...unlit<Key, Value, List, Mark, Part, Cause>(state),
+				...brnSelectQueryReset<Key, Value, List, Mark, Part, Cause>(state, context),
 			]);
 		}
 		case 'open': {
@@ -174,6 +176,7 @@ export function brnSelectHidden<Key, Value, List, Mark, Part, Cause>(
 				...brnSelectAlignmentCleared<Key, Value, List, Mark, Part, Cause>(state),
 				...brnSelectTimersStopped<Key, Value, List, Mark, Part, Cause>(state),
 				...unlit<Key, Value, List, Mark, Part, Cause>(state),
+				...brnSelectQueryReset<Key, Value, List, Mark, Part, Cause>(state, context),
 			]);
 		}
 	}

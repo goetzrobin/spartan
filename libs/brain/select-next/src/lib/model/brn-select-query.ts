@@ -2,6 +2,7 @@ import type { BrnFilterEntry, BrnFilterResult } from '@spartan-ng/brain/core';
 import { brnFilterMatched, brnFilterMatches, brnFilterResultEmpty } from '@spartan-ng/brain/core/pure';
 import { brnSelectUnhighlighted } from './brn-select-highlight';
 import {
+	type BrnSelectCommand,
 	type BrnSelectContext,
 	type BrnSelectEntry,
 	type BrnSelectEvent,
@@ -63,6 +64,14 @@ export function brnSelectNothingMatches<Key, Value, List, Mark, Part>(
 ): boolean {
 	if (state.kind === 'destroyed' || !context.filterable) return false;
 	return brnFilterResultEmpty(state.entries.map(filterEntryOf), matchesOf(state, context));
+}
+
+export function brnSelectQueryReset<Key, Value, List, Mark, Part, Cause>(
+	state: Live<Key, Value, List, Mark, Part>,
+	context: BrnSelectContext<Value>,
+): readonly BrnSelectCommand<Key, Value, List, Mark, Part, Cause>[] {
+	if (!context.filterable || queryOf(state, context) === '') return [];
+	return [{ type: 'propose-query', value: '', reason: 'popup-close' }];
 }
 
 export function brnSelectQueryEdited<Key, Value, List, Mark, Part, Cause>(

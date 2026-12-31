@@ -41,6 +41,7 @@ function pointerTypeOf(event: MouseEvent): BrnPointerType {
 		'(focus)': 'onFocus()',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointerdown)': 'onPointerDown($event)',
+		'(mousedown)': 'onMouseDown($event)',
 		'(pointermove)': 'onPointerMove($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
 		'(mouseup)': 'onMouseUp($event)',
@@ -115,6 +116,10 @@ export class BrnSelectItem implements BrnSelectItemRef, OnInit, OnChanges, After
 
 	protected onPointerDown(event: PointerEvent): void {
 		this._select.send({ type: 'item-pointer-down', key: this, pointerType: pointerTypeOf(event) });
+	}
+
+	protected onMouseDown(event: MouseEvent): void {
+		if (this._select.filterable) event.preventDefault();
 	}
 
 	protected onPointerMove(event: PointerEvent): void {

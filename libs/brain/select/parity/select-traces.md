@@ -84,10 +84,10 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### value retention
 
-1. `sel-20` **keeps the selected label while the selected option is filtered out** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-2. `sel-21` **keeps every selected value while selected options are filtered out in multiple mode** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
+1. `sel-20` **keeps the selected label while the selected option is filtered out** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-query.spec.ts`: "keeps the selected label while the selected option is filtered out".
+2. `sel-21` **keeps every selected value while selected options are filtered out in multiple mode** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-query.spec.ts`: "keeps every selected value while selected options are filtered out in multiple mode".
 
 ### closing
 
@@ -175,8 +175,8 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
    No filterable select: the select has no search input inside its content.
 3. `sel-53` **keeps focus on the input when the Shift+Tab close is canceled** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
-4. `sel-54` **keeps focus on the input when an option is pressed in multiple mode** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
+4. `sel-54` **keeps focus on the input when an option is pressed in multiple mode** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-query.spec.ts`: "keeps focus on the input when an option is pressed in multiple mode".
 
 ### drag to select
 
@@ -222,12 +222,12 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### query lifecycle
 
-1. `sel-70` **keeps externally filtered options while the popup animates out** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-2. `sel-71` **clears the query when the popup closes** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-3. `sel-72` **keeps a controlled query across a close** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
+1. `sel-70` **keeps externally filtered options while the popup animates out** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-query.spec.ts`: "keeps externally filtered options while the popup animates out".
+2. `sel-71` **clears the query when the popup closes** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-query.spec.ts`: "clears the query when the popup closes".
+3. `sel-72` **keeps a controlled query across a close** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-query.spec.ts`: "keeps a controlled query across a close".
 
 ### forms
 
@@ -1967,8 +1967,9 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
    No filterable select: the select has no search input inside its content.
 5. `ngsel-138` **should keep focus in the input when clicking an option in a multiple select** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
-6. `ngsel-139` **should reset search when dropdown closes** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
+6. `ngsel-139` **should reset search when dropdown closes** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-query.spec.ts`: "should reset search when dropdown closes".
+   Recorded difference: the provider proposes the empty query with reason `popup-close` once the popup is hidden, as in Base UI (`packages/react/src/filter-dropdown/root/useFilterDropdownCloseQuery.ts:30-48`), so the app needs no handler; in ng-primitives the test app clears its search in its own open-change handler (`packages/ng-primitives/select/src/select/tests/select-primitive.test.ts:2344-2349`). Fails when closing leaves the query in place.
 7. `ngsel-140` **should have combobox role on select trigger when closed** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
 8. `ngsel-141` **should transfer combobox role to input when opened** (browser; missing feature)
