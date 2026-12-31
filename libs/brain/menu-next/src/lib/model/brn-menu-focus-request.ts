@@ -30,6 +30,7 @@ function requestAfter<Item, Input>(
 		}
 		case 'item-registered':
 		case 'key-moved':
+		case 'submenu-key-closed':
 		case 'typed':
 		case 'opening':
 		case 'popup-mounted':

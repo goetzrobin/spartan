@@ -70,6 +70,9 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'idle items=abc hl=- dir=ltr | ',
 		'submenu-closed/by-key': 'idle items=abc hl=- dir=ltr | ',
 		'focused-submenu-trigger-pointed': 'idle items=abc hl=- dir=ltr | ',
+		'submenu-key-closed': 'idle items=abc hl=- dir=ltr | focus-item(a,reveal)',
+		'submenu-key-closed/outside': 'idle items=abc hl=- dir=ltr | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'idle items=abc hl=- dir=ltr | ',
 		'popup-unmounted': 'idle items=abc hl=- dir=ltr | ',
 		'rest-elapsed': 'idle items=abc hl=- dir=ltr | ',
 		'rest-elapsed/other-item': 'idle items=abc hl=- dir=ltr | ',
@@ -160,6 +163,9 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'opening/first items=abc hl=- dir=ltr | ',
 		'submenu-closed/by-key': 'opening/first items=abc hl=- dir=ltr | ',
 		'focused-submenu-trigger-pointed': 'opening/first items=abc hl=- dir=ltr | ',
+		'submenu-key-closed': 'opening/first items=abc hl=- dir=ltr fx=a:keyboard | focus-item(a,reveal)',
+		'submenu-key-closed/outside': 'opening/first items=abc hl=- dir=ltr fx=a:keyboard | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'opening/first items=abc hl=- dir=ltr | ',
 		'popup-unmounted': 'opening/first items=abc hl=- dir=ltr | ',
 		'rest-elapsed': 'opening/first items=abc hl=- dir=ltr | ',
 		'rest-elapsed/other-item': 'opening/first items=abc hl=- dir=ltr | ',
@@ -250,6 +256,9 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'opening/last items=abc hl=- dir=ltr | ',
 		'submenu-closed/by-key': 'opening/last items=abc hl=- dir=ltr | ',
 		'focused-submenu-trigger-pointed': 'opening/last items=abc hl=- dir=ltr | ',
+		'submenu-key-closed': 'opening/last items=abc hl=- dir=ltr fx=a:keyboard | focus-item(a,reveal)',
+		'submenu-key-closed/outside': 'opening/last items=abc hl=- dir=ltr fx=a:keyboard | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'opening/last items=abc hl=- dir=ltr | ',
 		'popup-unmounted': 'opening/last items=abc hl=- dir=ltr | ',
 		'rest-elapsed': 'opening/last items=abc hl=- dir=ltr | ',
 		'rest-elapsed/other-item': 'opening/last items=abc hl=- dir=ltr | ',
@@ -340,6 +349,9 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'opening/none items=abc hl=- dir=ltr | ',
 		'submenu-closed/by-key': 'opening/none items=abc hl=- dir=ltr | ',
 		'focused-submenu-trigger-pointed': 'opening/none items=abc hl=- dir=ltr | ',
+		'submenu-key-closed': 'opening/none items=abc hl=- dir=ltr fx=a:keyboard | focus-item(a,reveal)',
+		'submenu-key-closed/outside': 'opening/none items=abc hl=- dir=ltr fx=a:keyboard | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'opening/none items=abc hl=- dir=ltr | ',
 		'popup-unmounted': 'opening/none items=abc hl=- dir=ltr | ',
 		'rest-elapsed': 'opening/none items=abc hl=- dir=ltr | ',
 		'rest-elapsed/other-item': 'opening/none items=abc hl=- dir=ltr | ',
@@ -430,6 +442,10 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'opening/none/highlighted items=abc hl=c dir=ltr | ',
 		'submenu-closed/by-key': 'opening/none/highlighted items=abc hl=c dir=ltr | ',
 		'focused-submenu-trigger-pointed': 'opening/none/highlighted items=abc hl=c dir=ltr | ',
+		'submenu-key-closed': 'opening/none/highlighted items=abc hl=c dir=ltr fx=a:keyboard | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'opening/none/highlighted items=abc hl=c dir=ltr fx=a:keyboard | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'opening/none/highlighted items=abc hl=c dir=ltr | ',
 		'popup-unmounted': 'opening/none/highlighted items=abc hl=c dir=ltr | ',
 		'rest-elapsed': 'opening/none/highlighted items=abc hl=c dir=ltr | ',
 		'rest-elapsed/other-item': 'opening/none/highlighted items=abc hl=c dir=ltr | ',
@@ -521,6 +537,10 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
 		'submenu-closed/by-key': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
 		'focused-submenu-trigger-pointed': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
+		'submenu-key-closed': 'browsing/none items=abc hl=- dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/none items=abc hl=- dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
 		'popup-unmounted': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
 		'rest-elapsed': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
 		'rest-elapsed/other-item': 'browsing/none items=abc hl=- dir=ltr ptr=unmoved | ',
@@ -612,6 +632,10 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | ',
 		'submenu-closed/by-key': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | ',
 		'focused-submenu-trigger-pointed': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | ',
+		'submenu-key-closed': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | ',
 		'rest-elapsed': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | ',
 		'rest-elapsed/other-item': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | ',
@@ -707,6 +731,10 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'submenu-closed/by-key': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'focused-submenu-trigger-pointed': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | ',
+		'submenu-key-closed': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'rest-elapsed': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'rest-elapsed/other-item': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | ',
@@ -800,6 +828,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
 		'submenu-closed/by-key': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
 		'focused-submenu-trigger-pointed': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
+		'submenu-key-closed':
+			'browsing/none items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/none items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
 		'rest-elapsed': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
 		'rest-elapsed/other-item': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
@@ -895,6 +928,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved(a) | ',
 		'submenu-closed/by-key': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved(a) | ',
 		'focused-submenu-trigger-pointed': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved(a) | ',
+		'submenu-key-closed':
+			'browsing/none items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/none items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved(a) | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved(a) | ',
 		'rest-elapsed': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved(a) | ',
 		'rest-elapsed/other-item': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved(a) | ',
@@ -993,6 +1031,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/none items=abc hl=c dir=ltr fx=b:pointer at=150,50 ptr=moved(b) | ',
 		'submenu-closed/by-key': 'browsing/none items=abc hl=c dir=ltr fx=b:pointer at=150,50 ptr=moved(b) | ',
 		'focused-submenu-trigger-pointed': 'browsing/none items=abc hl=c dir=ltr fx=b:pointer at=150,50 ptr=moved(b) | ',
+		'submenu-key-closed':
+			'browsing/none items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/none items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/none items=abc hl=c dir=ltr fx=b:pointer at=150,50 ptr=moved(b) | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr fx=b:pointer at=150,50 ptr=moved(b) | ',
 		'rest-elapsed': 'browsing/none items=abc hl=c dir=ltr fx=b:pointer at=150,50 ptr=moved(b) | ',
 		'rest-elapsed/other-item': 'browsing/none items=abc hl=c dir=ltr fx=b:pointer at=150,50 ptr=moved(b) | ',
@@ -1087,6 +1130,10 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | ',
 		'submenu-closed/by-key': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | ',
 		'focused-submenu-trigger-pointed': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | ',
+		'submenu-key-closed': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | ',
 		'rest-elapsed': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | ',
 		'rest-elapsed/other-item': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | ',
@@ -1180,6 +1227,10 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/none items=abc hl=c dir=ltr fx=popup:pointer ptr=unmoved | ',
 		'submenu-closed/by-key': 'browsing/none items=abc hl=c dir=ltr fx=popup:pointer ptr=unmoved | ',
 		'focused-submenu-trigger-pointed': 'browsing/none items=abc hl=c dir=ltr fx=popup:pointer ptr=unmoved | ',
+		'submenu-key-closed': 'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/none items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/none items=abc hl=c dir=ltr fx=popup:pointer ptr=unmoved | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr fx=popup:pointer ptr=unmoved | ',
 		'rest-elapsed': 'browsing/none items=abc hl=c dir=ltr fx=popup:pointer ptr=unmoved | ',
 		'rest-elapsed/other-item': 'browsing/none items=abc hl=c dir=ltr fx=popup:pointer ptr=unmoved | ',
@@ -1288,6 +1339,10 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved | ',
 		'submenu-closed/by-key': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved | ',
 		'focused-submenu-trigger-pointed': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved | ',
+		'submenu-key-closed': 'browsing/idling items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/idling items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | cancel-timer(grace-idle)',
 		'rest-elapsed': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved | ',
 		'rest-elapsed/other-item': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved | ',
@@ -1390,6 +1445,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved | ',
 		'submenu-closed/by-key': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved | ',
 		'focused-submenu-trigger-pointed': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved | ',
+		'submenu-key-closed':
+			'browsing/armed items=abc hl=c dir=ltr fx=a:keyboard at=104,50 ptr=moved | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/armed items=abc hl=c dir=ltr fx=a:keyboard at=104,50 ptr=moved | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr at=104,50 ptr=moved | ',
 		'rest-elapsed': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved | ',
 		'rest-elapsed/other-item': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved | ',
@@ -1499,6 +1559,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/resting items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
 		'submenu-closed/by-key': 'browsing/resting items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
 		'focused-submenu-trigger-pointed': 'browsing/resting items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
+		'submenu-key-closed':
+			'browsing/resting items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/resting items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/resting items=abc hl=c dir=ltr at=150,50 ptr=moved | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved | cancel-timer(grace-rest)',
 		'rest-elapsed':
 			'browsing/none items=abc hl=c dir=ltr fx=a:pointer at=150,50 ptr=moved | focus-item(a,none), item-rested(a)',
@@ -1610,6 +1675,10 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/idling items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'submenu-closed/by-key': 'browsing/idling items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'focused-submenu-trigger-pointed': 'browsing/idling items=abc hl=c dir=ltr ptr=deferred(b) | ',
+		'submenu-key-closed': 'browsing/idling items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/idling items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/idling items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | cancel-timer(grace-idle)',
 		'rest-elapsed': 'browsing/idling items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'rest-elapsed/other-item': 'browsing/idling items=abc hl=c dir=ltr ptr=deferred(b) | ',
@@ -1711,6 +1780,10 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/armed items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'submenu-closed/by-key': 'browsing/armed items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'focused-submenu-trigger-pointed': 'browsing/armed items=abc hl=c dir=ltr ptr=deferred(b) | ',
+		'submenu-key-closed': 'browsing/armed items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/armed items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/armed items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'rest-elapsed': 'browsing/armed items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'rest-elapsed/other-item': 'browsing/armed items=abc hl=c dir=ltr ptr=deferred(b) | ',
@@ -1821,6 +1894,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/resting items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'submenu-closed/by-key': 'browsing/resting items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'focused-submenu-trigger-pointed': 'browsing/resting items=abc hl=c dir=ltr ptr=deferred(b) | ',
+		'submenu-key-closed':
+			'browsing/resting items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/resting items=abc hl=c dir=ltr fx=a:keyboard ptr=deferred(b) | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/resting items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr ptr=deferred(b) | cancel-timer(grace-rest)',
 		'rest-elapsed': 'browsing/resting items=abc hl=c dir=ltr ptr=deferred(b) | ',
 		'rest-elapsed/other-item':
@@ -1934,6 +2012,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved rev=right@100,50 | ',
 		'submenu-closed/by-key': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved rev=right@100,50 | ',
 		'focused-submenu-trigger-pointed': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved rev=right@100,50 | ',
+		'submenu-key-closed':
+			'browsing/idling items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved rev=right@100,50 | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/idling items=abc hl=c dir=ltr fx=a:keyboard ptr=unmoved rev=right@100,50 | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved rev=right@100,50 | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr ptr=unmoved | cancel-timer(grace-idle)',
 		'rest-elapsed': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved rev=right@100,50 | ',
 		'rest-elapsed/other-item': 'browsing/idling items=abc hl=c dir=ltr ptr=unmoved rev=right@100,50 | ',
@@ -2045,6 +2128,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved rev=right@104,50 | ',
 		'submenu-closed/by-key': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved rev=right@104,50 | ',
 		'focused-submenu-trigger-pointed': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved rev=right@104,50 | ',
+		'submenu-key-closed':
+			'browsing/armed items=abc hl=c dir=ltr fx=a:keyboard at=104,50 ptr=moved rev=right@104,50 | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/armed items=abc hl=c dir=ltr fx=a:keyboard at=104,50 ptr=moved rev=right@104,50 | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved rev=right@104,50 | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr at=104,50 ptr=moved | ',
 		'rest-elapsed': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved rev=right@104,50 | ',
 		'rest-elapsed/other-item': 'browsing/armed items=abc hl=c dir=ltr at=104,50 ptr=moved rev=right@104,50 | ',
@@ -2166,6 +2254,11 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/by-key': 'browsing/resting items=abc hl=c dir=ltr at=150,50 ptr=moved rev=right@150,50 | ',
 		'focused-submenu-trigger-pointed':
 			'browsing/resting items=abc hl=c dir=ltr at=150,50 ptr=moved rev=right@150,50 | ',
+		'submenu-key-closed':
+			'browsing/resting items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved rev=right@150,50 | focus-item(a,reveal)',
+		'submenu-key-closed/outside':
+			'browsing/resting items=abc hl=c dir=ltr fx=a:keyboard at=150,50 ptr=moved rev=right@150,50 | focus-item(a,reveal)',
+		'submenu-key-closed/across': 'browsing/resting items=abc hl=c dir=ltr at=150,50 ptr=moved rev=right@150,50 | ',
 		'popup-unmounted': 'browsing/none items=abc hl=c dir=ltr at=150,50 ptr=moved | cancel-timer(grace-rest)',
 		'rest-elapsed':
 			'browsing/none items=abc hl=c dir=ltr fx=a:pointer at=150,50 ptr=moved | focus-item(a,none), item-rested(a)',
@@ -2258,6 +2351,9 @@ const table: { readonly [R in Row]: { readonly [C in Column]: string } } = {
 		'submenu-closed/without-focus': 'destroyed | ',
 		'submenu-closed/by-key': 'destroyed | ',
 		'focused-submenu-trigger-pointed': 'destroyed | ',
+		'submenu-key-closed': 'destroyed | ',
+		'submenu-key-closed/outside': 'destroyed | ',
+		'submenu-key-closed/across': 'destroyed | ',
 		'popup-unmounted': 'destroyed | ',
 		'rest-elapsed': 'destroyed | ',
 		'rest-elapsed/other-item': 'destroyed | ',
@@ -2332,7 +2428,7 @@ describe('menu transition table', () => {
 
 	it('has a column for every event type declared in BrnMenuEvent, and no other column', () => {
 		expect([...new Set(Object.keys(columns).map((column) => segment(column, 0)))].sort()).toEqual(eventTypes);
-		expect(eventTypes.length).toBe(42);
+		expect(eventTypes.length).toBe(43);
 	});
 
 	it('lists every row of the fixture and every column in every row', () => {

@@ -144,6 +144,13 @@ export type BrnMenuEvent<Item, Input = never> =
 			readonly focus: BrnMenuRenderedFocus;
 	  }
 	| { readonly type: 'focused-submenu-trigger-pointed'; readonly item: Item }
+	| {
+			readonly type: 'submenu-key-closed';
+			readonly item: Item;
+			readonly key: string;
+			readonly focus: BrnMenuRenderedFocus;
+			readonly entries: readonly BrnMenuEntry<Item>[];
+	  }
 	| { readonly type: 'popup-unmounted' }
 	| { readonly type: 'rest-elapsed'; readonly item: Item | null }
 	| { readonly type: 'idle-elapsed' }

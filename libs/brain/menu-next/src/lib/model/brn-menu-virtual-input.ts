@@ -1,6 +1,7 @@
-import { brnFilterHighlighted } from '@spartan-ng/brain/core/pure';
+import { type BrnFilterContext, brnFilterHighlighted } from '@spartan-ng/brain/core/pure';
 import type { BrnMenuFilterEvent, BrnMenuInputDraft, BrnMenuVirtualFocus } from './brn-menu-focus-state';
 import type { BrnMenuEvent, BrnMenuStepCommand } from './brn-menu-model';
+import { brnMenuMoveAfterClose } from './brn-menu-navigation';
 import { brnMenuClosedByHighlight } from './brn-menu-open-submenu';
 
 export interface BrnMenuVirtualStep<Item, Input> {
@@ -127,8 +128,15 @@ function focusReturned<Item, Input>(focus: BrnMenuVirtualFocus<Item, Input>): Br
 export function brnMenuInputStepped<Item, Input>(
 	focus: BrnMenuVirtualFocus<Item, Input>,
 	event: BrnMenuEvent<Item, Input>,
+	context: BrnFilterContext,
 ): BrnMenuVirtualStep<Item, Input> {
 	switch (event.type) {
+		case 'submenu-key-closed': {
+			const moves = brnMenuMoveAfterClose(event.key, context.orientation, context.direction === 'rtl') !== null;
+			return moves && event.focus === 'inside' && focus.filter.kind === 'open'
+				? focusReturned(focus)
+				: { focus, commands: [] };
+		}
 		case 'input-rendered': {
 			return { focus: { ...focus, input: event.input }, commands: [] };
 		}

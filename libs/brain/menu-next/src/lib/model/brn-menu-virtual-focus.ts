@@ -153,6 +153,7 @@ function filterEventOf<Item, Input>(
 		}
 		case 'rendered':
 		case 'key-moved':
+		case 'submenu-key-closed':
 		case 'typed':
 		case 'rest-elapsed': {
 			return highlightAsked(ask);
@@ -228,7 +229,7 @@ export function brnMenuVirtualStepped<Item, Input>(
 	const quiet = openSubmenu !== null && !brnMenuNewQuery(event);
 	const context = quiet ? { ...menuContext, autoHighlight: false } : menuContext;
 	const filterEvent = filterEventOf(before, event, step.focus, context);
-	const input = brnMenuInputStepped(before, event);
+	const input = brnMenuInputStepped(before, event, menuContext);
 	if (filterEvent === null) {
 		return withFocus(step, { ...input.focus, openSubmenu }, [...step.commands, ...input.commands]);
 	}

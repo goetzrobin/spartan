@@ -47,6 +47,7 @@ export function brnMenuHighlightReason<Item, Input>(
 ): BrnHighlightReason {
 	switch (event.type) {
 		case 'key-moved':
+		case 'submenu-key-closed':
 		case 'input-key-pressed':
 		case 'typed': {
 			return 'keyboard';

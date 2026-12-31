@@ -39,6 +39,7 @@ export function brnMenuOpenSubmenu<Item, Input>(
 		case 'submenu-entered':
 		case 'submenu-left':
 		case 'focused-submenu-trigger-pointed':
+		case 'submenu-key-closed':
 		case 'input-focused':
 		case 'input-key-pressed':
 		case 'opened':

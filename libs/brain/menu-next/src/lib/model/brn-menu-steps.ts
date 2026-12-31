@@ -31,7 +31,7 @@ import {
 	brnMenuUnregistered,
 	brnMenuGraced as graced,
 } from './brn-menu-motion';
-import { type BrnMenuMove, brnMenuNextFocusable, brnMenuReachable } from './brn-menu-navigation';
+import { type BrnMenuMove, brnMenuMoveAfterClose, brnMenuNextFocusable, brnMenuReachable } from './brn-menu-navigation';
 import { brnTypeahead } from './brn-menu-typeahead';
 
 function indexOf<Item>(entries: readonly BrnMenuEntry<Item>[], item: Item | null): number {
@@ -100,12 +100,13 @@ function moved<Item, Input>(
 	move: BrnMenuMove,
 	entries: readonly BrnMenuEntry<Item>[],
 	context: BrnMenuContext,
+	from: Item | null = brnMenuFocusHighlighted(state.focus),
 ): BrnMenuStepped<Item, Input> {
 	if (context.disabled) return stepOf(state);
 	const via = context.skipDisabled ? 'arrow-skipping-disabled' : 'arrow';
 	const index = brnMenuNextFocusable(
 		entries.map((entry) => brnMenuReachable(entry.focusability, via)),
-		indexOf(entries, brnMenuFocusHighlighted(state.focus)),
+		indexOf(entries, from),
 		move,
 		context.loop === 'wrap',
 	);
@@ -173,6 +174,12 @@ export function brnMenuStepped<Item, Input>(
 		}
 		case 'key-moved': {
 			return brnMenuPointerGone(moved(state, event.move, event.entries, context), null);
+		}
+		case 'submenu-key-closed': {
+			const move = brnMenuMoveAfterClose(event.key, context.orientation, state.direction === 'rtl');
+			if (move === null) return stepOf(state);
+			const from = event.focus === 'inside' ? event.item : brnMenuFocusHighlighted(state.focus);
+			return brnMenuPointerGone(moved(state, move, event.entries, context, from), null);
 		}
 		case 'typed': {
 			return brnMenuPointerGone(typed(state, event, context), null);

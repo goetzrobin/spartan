@@ -21,6 +21,7 @@ import {
 	BrnPopoverPopupBase,
 	BrnPopoverPortal,
 	type BrnPortalOwnerRole,
+	brnDecisionCloses,
 	brnPopoverInstant,
 	injectBrnPopoverInstantRule,
 	injectBrnPopoverPositionerClass,
@@ -31,7 +32,7 @@ import { brnMenuComposing, brnMenuControlIn } from './brn-menu-item-dom';
 import { injectBrnMenuLabelledBy } from './brn-menu-label';
 import { BRN_MENU_KEY_RELAY, BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
 import { brnMenuTextEntryFocused } from './model/brn-menu-hover';
-import { brnMenuCloses, brnMenuKeyAction, brnMenuMoveAfterClose } from './model/brn-menu-navigation';
+import { brnMenuCloses, brnMenuKeyAction } from './model/brn-menu-navigation';
 import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 
 const BRN_MENU_FILTER_WITHOUT_INPUT =
@@ -218,13 +219,12 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	private _closeSubmenu(event: KeyboardEvent): void {
-		this._popover.send({ type: 'close-press', reason: 'list-navigation' }, event);
+		const decision = this._popover.send({ type: 'close-press', reason: 'list-navigation' }, event);
 		const parent = this._menu.parent;
-		if (parent === null || this._popover.isOpen()) return;
-		const move = brnMenuMoveAfterClose(event.key, parent.orientation(), parent.direction() === 'rtl');
-		if (move === null) return;
-		if (brnMenuPopupFocused(this._element)) parent.itemOpening(this._menu)?.element.focus({ preventScroll: true });
-		parent.send({ type: 'key-moved', move, entries: parent.entries() }, event);
+		const item = parent?.itemOpening(this._menu) ?? null;
+		if (parent === null || item === null || !brnDecisionCloses(decision)) return;
+		const focus = brnMenuPopupFocused(this._element) ? 'inside' : 'outside';
+		parent.send({ type: 'submenu-key-closed', item, key: event.key, focus, entries: parent.entries() }, event);
 	}
 
 	private _returnsToInput(event: KeyboardEvent): boolean {
