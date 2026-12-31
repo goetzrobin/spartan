@@ -2895,38 +2895,33 @@ Called from ComboboxPortal.test.tsx without `exhaustive`; only the tests that ru
     Proof: fails when the portal mounts the popup inside the combobox root.
 12. `ngcbx-134` **should display "Select All" option** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should display "Select All" option [ngcbx-134]".
-    Proof: fails when the item no longer has the role `option`.
+    Proof: fails when the select-all row no longer has the role `option`.
 13. `ngcbx-135` **should select all options when "Select All" is clicked** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should select all options when "Select All" is clicked [ngcbx-135]".
-    Differs from ng-primitives, Base UI wins: an item with the value `all` is a plain item. Base UI toggles only the pressed item's value (`root/AriaCombobox.tsx:928-939`); ng-primitives selects or clears every visible option (`combobox/combobox.ts:428-441`). The test asserts the value `['all']`.
-    Proof: fails when a pick in multiple mode no longer adds the value.
+    Proof: fails when a press on the select-all row no longer adds the items in scope.
 14. `ngcbx-136` **should deselect all options when "Select All" is clicked while all are selected** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should deselect all options when "Select All" is clicked while all are selected [ngcbx-136]".
-    Differs from ng-primitives, Base UI wins: an item with the value `all` is a plain item. Base UI toggles only the pressed item's value (`root/AriaCombobox.tsx:928-939`); ng-primitives selects or clears every visible option (`combobox/combobox.ts:428-441`). The test asserts that the item is not selected, then that a press adds `all` and a second press removes it.
-    Proof: fails when a pick in multiple mode no longer adds the value.
+    ng-primitives sets `[]` (`combobox/combobox.ts:493`); our row clears only the items in scope. Here every value is in scope, so both give `[]`.
+    Proof: fails when a press with every item in scope selected no longer clears them, and when the row never shows checked.
 15. `ngcbx-137` **should show "Select All" as selected when all individual options are selected** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should show "Select All" as selected when all individual options are selected [ngcbx-137]".
-    Differs from ng-primitives, Base UI wins: an item with the value `all` is a plain item. Base UI toggles only the pressed item's value (`root/AriaCombobox.tsx:928-939`); ng-primitives selects or clears every visible option (`combobox/combobox.ts:428-441`). The test asserts that the item stays unselected.
-    Proof: fails when a pick in multiple mode no longer adds the value.
+    Proof: fails when the row never shows checked.
 16. `ngcbx-138` **should not show "Select All" as selected when only some options are selected** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should not show "Select All" as selected when only some options are selected [ngcbx-138]".
-    Proof: fails when a pick in multiple mode no longer adds the value.
+    Proof: fails when the row shows checked as soon as one item in scope is selected.
 17. `ngcbx-139` **should work with keyboard navigation** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should work with keyboard navigation [ngcbx-139]".
-    Differs from ng-primitives, Base UI wins: an item with the value `all` is a plain item. Base UI toggles only the pressed item's value (`root/AriaCombobox.tsx:928-939`); ng-primitives selects or clears every visible option (`combobox/combobox.ts:428-441`). The test asserts the value `['all']` after Enter.
-    Proof: fails when a pick in multiple mode no longer adds the value.
+    Proof: fails when a press on the select-all row no longer adds the items in scope.
 18. `ngcbx-140` **should handle filtering correctly with "Select All"** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should handle filtering correctly with "Select All" [ngcbx-140]".
-    Differs from ng-primitives, Base UI wins: an item with the value `all` is a plain item. Base UI toggles only the pressed item's value (`root/AriaCombobox.tsx:928-939`); ng-primitives selects or clears every visible option (`combobox/combobox.ts:428-441`). The test asserts the value `['all']`.
-    Proof: fails when a pick in multiple mode no longer adds the value.
+    ng-primitives replaces the value with the visible options (`combobox/combobox.ts:440`); our row adds the items in scope and keeps the rest. The value starts empty, so both give `['Elderberry']`.
+    Proof: fails when a press on the select-all row no longer adds the items in scope.
 19. `ngcbx-141` **should not allow "Select All" in single selection mode** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should not allow "Select All" in single selection mode [ngcbx-141]".
-    Differs from ng-primitives, Base UI wins: an item with the value `all` is a plain item. Base UI toggles only the pressed item's value (`root/AriaCombobox.tsx:928-939`); ng-primitives selects or clears every visible option (`combobox/combobox.ts:428-441`). In single mode the test asserts the value `all`.
-    Proof: fails when a pick in single mode proposes no value.
+    Proof: fails when a press on the select-all row in single mode proposes a value.
 20. `ngcbx-142` **should handle empty options list gracefully** (browser; covered)
     `libs/brain/combobox-next/src/lib/brn-combobox-ng-select-all.spec.ts`: "should handle empty options list gracefully [ngcbx-142]".
-    Differs from ng-primitives, Base UI wins: an item with the value `all` is a plain item. Base UI toggles only the pressed item's value (`root/AriaCombobox.tsx:928-939`); ng-primitives selects or clears every visible option (`combobox/combobox.ts:428-441`). The test asserts the value `['all']`, then `[]`.
-    Proof: fails when a pick in multiple mode no longer adds the value.
+    Proof: fails when an empty scope counts as checked.
 
 ### Virtual Scrolling Integration
 

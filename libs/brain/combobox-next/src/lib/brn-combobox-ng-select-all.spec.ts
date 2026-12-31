@@ -23,7 +23,7 @@ const FRUITS = ['Apple', 'Banana', 'Cherry', 'Dragon Fruit', 'Elderberry'];
 			<button brnComboboxTrigger data-testid="select-all-combobox-button">▼</button>
 			<div brnComboboxPopup *brnComboboxPortal>
 				<div brnComboboxList data-testid="list">
-					<div brnComboboxItem value="all" data-testid="all">Select All</div>
+					<div brnComboboxSelectAll [of]="isOption" data-testid="all">Select All</div>
 					@for (option of filtered(); track option) {
 						<div brnComboboxItem [value]="option" [attr.data-testid]="option">{{ option }}</div>
 					}
@@ -35,8 +35,9 @@ const FRUITS = ['Apple', 'Banana', 'Cherry', 'Dragon Fruit', 'Elderberry'];
 class NgSelectAllHost {
 	public readonly options = signal<readonly string[]>(FRUITS);
 	public readonly multiple = signal(true);
-	public readonly value = signal<unknown>(undefined);
+	public readonly value = signal<unknown>([]);
 	public readonly query = signal('');
+	public readonly isOption = (value: string): boolean => this.options().includes(value);
 	public readonly filtered = computed(() => {
 		const query = this.query().toLowerCase();
 		return this.options().filter((option) => option.toLowerCase().includes(query));
@@ -83,17 +84,14 @@ describe('BrnCombobox, ported from ng-primitives combobox-primitive.test.ts: Sel
 	it('should select all options when "Select All" is clicked [ngcbx-135]', async () => {
 		await mount();
 		await openedWithButton();
-		await pick('all', ['all']);
-		expect(get('all').getAttribute('aria-selected')).toBe('true');
-		expect(get('Apple').getAttribute('aria-selected')).toBe('false');
+		await pick('all', FRUITS);
 	});
 
 	it('should deselect all options when "Select All" is clicked while all are selected [ngcbx-136]', async () => {
 		await mount((setup) => setup.value.set(FRUITS));
 		await openedWithButton();
-		expect(get('all').getAttribute('aria-selected')).toBe('false');
-		await pick('all', [...FRUITS, 'all']);
-		await pick('all', FRUITS);
+		expect(get('all').hasAttribute('data-selected')).toBe(true);
+		await pick('all', []);
 	});
 
 	it('should show "Select All" as selected when all individual options are selected [ngcbx-137]', async () => {
@@ -104,9 +102,8 @@ describe('BrnCombobox, ported from ng-primitives combobox-primitive.test.ts: Sel
 		await pick('Cherry', ['Apple', 'Banana', 'Cherry']);
 		await pick('Dragon Fruit', ['Apple', 'Banana', 'Cherry', 'Dragon Fruit']);
 		await pick('Elderberry', FRUITS);
-		expect(get('Elderberry').getAttribute('aria-selected')).toBe('true');
-		expect(get('all').getAttribute('aria-selected')).toBe('false');
-		expect(get('all').hasAttribute('data-selected')).toBe(false);
+		expect(get('all').hasAttribute('data-selected')).toBe(true);
+		expect(get('all').getAttribute('aria-selected')).toBe('true');
 	});
 
 	it('should not show "Select All" as selected when only some options are selected [ngcbx-138]', async () => {
@@ -114,8 +111,8 @@ describe('BrnCombobox, ported from ng-primitives combobox-primitive.test.ts: Sel
 		await openedWithButton();
 		await pick('Apple', ['Apple']);
 		await pick('Banana', ['Apple', 'Banana']);
-		expect(get('Banana').hasAttribute('data-selected')).toBe(true);
 		expect(get('all').hasAttribute('data-selected')).toBe(false);
+		expect(get('all').getAttribute('aria-selected')).toBe('false');
 	});
 
 	it('should work with keyboard navigation [ngcbx-139]', async () => {
@@ -127,7 +124,7 @@ describe('BrnCombobox, ported from ng-primitives combobox-primitive.test.ts: Sel
 		});
 		await userEvent.keyboard('{Enter}');
 		await until(fixture, () => {
-			expect(host.value()).toEqual(['all']);
+			expect(host.value()).toEqual(FRUITS);
 		});
 	});
 
@@ -140,24 +137,28 @@ describe('BrnCombobox, ported from ng-primitives combobox-primitive.test.ts: Sel
 			expect(shownOnPage(find('Elderberry'))).toBe(true);
 			expect(find('Apple')).toBeNull();
 		});
-		await pick('all', ['all']);
+		await pick('all', ['Elderberry']);
 	});
 
 	it('should not allow "Select All" in single selection mode [ngcbx-141]', async () => {
-		const host = await mount((setup) => setup.multiple.set(false));
+		const host = await mount((setup) => {
+			setup.multiple.set(false);
+			setup.value.set(undefined);
+		});
 		await openedWithButton();
 		await userEvent.click(get('all'));
-		await until(fixture, () => {
-			expect(host.value()).toBe('all');
-		});
-		expect(input().value).toBe('all');
+		await settle(fixture);
+		expect(host.value()).toBeUndefined();
+		expect(get('all').hasAttribute('data-selected')).toBe(false);
 	});
 
 	it('should handle empty options list gracefully [ngcbx-142]', async () => {
 		await mount((setup) => setup.options.set([]));
 		await openedWithButton();
 		expect(document.querySelectorAll('[role="option"]').length).toBe(1);
-		await pick('all', ['all']);
-		await pick('all', []);
+		await userEvent.click(get('all'));
+		await settle(fixture);
+		expect(fixture.componentInstance.value()).toEqual([]);
+		expect(get('all').hasAttribute('data-selected')).toBe(false);
 	});
 });

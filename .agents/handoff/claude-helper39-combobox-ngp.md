@@ -131,28 +131,18 @@ Verdict: changes needed, no blockers. Ratchet: no count above its baseline.
    `BrnCheckboxDataState` (`'indeterminate'`). Not changed; for the owner: share one union in `brain/core/pure`, or keep.
 5. Note: the label falls back to `textContent`, the same as `BrnComboboxItem`.
 
-## Seven select-all traces (labels unchanged, the owner decides)
+## Select-all traces ngcbx-134 to 142 (owner: test `brnComboboxSelectAll` with `[of]`, 31 December)
 
-Each is today a recorded difference in `brn-combobox-ng-select-all.spec.ts` (a `value="all"` item stays a plain item;
-that stays true). Proposal: re-port each onto `brnComboboxSelectAll` and label it covered.
-
-| Trace     | Asks (ng-primitives `combobox-primitive.test.ts`)                  | New part                                                  | Proposed label |
-| --------- | ------------------------------------------------------------------ | --------------------------------------------------------- | -------------- |
-| ngcbx-135 | press selects every option (1052)                                  | selects every item in scope                               | covered        |
-| ngcbx-136 | press with all selected gives `[]`; row has `data-selected` (1065) | clears the scope, `data-selected` when checked            | covered        |
-| ngcbx-137 | row gets `data-selected` once all are picked one by one (1084)     | same (derived state)                                      | covered        |
-| ngcbx-139 | ArrowDown makes the row active, Enter selects all (1123)           | row is a list entry: `data-highlighted`, Enter presses it | covered        |
-| ngcbx-140 | after typing `Berr`, press gives `['Elderberry']` (1142)           | scope is the filtered items ((a))                         | covered        |
-| ngcbx-141 | single mode: press leaves the value `undefined` (1170)             | single mode: press does nothing                           | covered        |
-| ngcbx-142 | no options: press gives `[]` (1217)                                | empty scope: press does nothing, row shown                | covered        |
-
-Difference to keep in the notes: ng-primitives' press REPLACES the value with the visible options (`combobox.ts:440`) and
-the deselect sets `[]` (`combobox.ts:493`); ours keeps values outside the scope (owner's shape).
+`brn-combobox-ng-select-all.spec.ts` now ports each test onto `brnComboboxSelectAll [of]="isOption"` with the
+ng-primitives assertions. The "differs, Base UI wins" notes are gone. Two notes stay as plain text: 136 (ng-primitives
+sets `[]`, ours clears the scope) and 140 (ng-primitives replaces the value, ours keeps values outside the scope).
+Proof, one mutation each (31 December), failing tests in brackets: no add on a press [135 139 140]; no clear [136];
+never checked [136 137]; checked as soon as one is selected [138]; single-mode guard removed [141]; an empty scope
+counts as checked [142]; no `role="option"` on the row [134 142].
 
 ## Open
 
 Combobox after the select-all work: `pnpm parity combobox` 683 of 1,127 (unchanged; the new tests carry no ids).
 `pnpm check:primitive combobox-next` passed (brain 4,790 tests, helm 91, ratchet ok).
 
-- The owner's decision on the seven labels; then move the seven tests onto the new part with their ids.
 - `limit`: the row counts as one of the rendered rows, so `limit` shows one item less. Not decided.
