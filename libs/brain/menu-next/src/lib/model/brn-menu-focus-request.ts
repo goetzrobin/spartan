@@ -55,7 +55,7 @@ function requestAfter<Item, Input>(
 		case 'filter':
 		case 'input-rendered':
 		case 'input-removed':
-		case 'input-focus-asked':
+		case 'focus-off-input':
 		case 'input-key-pressed':
 		case 'input-focus-returned':
 		case 'input-return-rendered':

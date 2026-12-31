@@ -103,7 +103,10 @@ export const starts = {
 		input: 'box',
 	}),
 	'browsing/none/open/pending': virtually(...registered, ...opened, ...browsing, { type: 'items-changed' }),
-	'browsing/none/open/returning': virtually(...registered, ...opened, ...browsing, { type: 'input-focus-asked' }),
+	'browsing/none/open/returning': virtually(...registered, ...opened, ...browsing, {
+		type: 'focus-off-input',
+		via: 'list-key',
+	}),
 	'browsing/none/open/submenu-open': virtually(
 		...registered,
 		...opened,

@@ -166,7 +166,7 @@ export type BrnMenuEvent<Item, Input = never> =
 			/** The items no arrow key reaches now: the page does not show them, or they are natively disabled. */
 			readonly unreachable: readonly Item[];
 	  }
-	| { readonly type: 'input-focus-asked' }
+	| { readonly type: 'focus-off-input'; readonly via: BrnMenuFocusOffInput }
 	| { readonly type: 'input-focus-returned' }
 	| { readonly type: 'input-return-rendered'; readonly inputFocused: boolean }
 	| { readonly type: 'input-focused'; readonly from: BrnFilterFocusSource }
@@ -207,12 +207,17 @@ export interface BrnMenuContext {
 	readonly orientation: BrnMenuOrientation;
 	readonly loop: BrnMenuLoop;
 	readonly reannounce: BrnMenuReannounce;
+	readonly popupFocus: BrnMenuPopupFocus;
 	readonly skipDisabled: boolean;
 	readonly disabled: boolean;
 	readonly graceRestMs: BrnMs;
 	readonly graceIdleMs: BrnMs;
 	readonly graceRowReach: BrnPx;
 }
+
+export type BrnMenuFocusOffInput = 'popup-focused' | 'pointer-moved' | 'close-key' | 'list-key' | 'trigger-key';
+
+export type BrnMenuPopupFocus = 'to-input' | 'stay';
 
 export type BrnMenuReannounce = 'through-popup' | 'none';
 

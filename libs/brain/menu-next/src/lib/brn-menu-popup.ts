@@ -143,7 +143,9 @@ export class BrnMenuPopup implements OnDestroy {
 		if (parent !== null && item !== null && plain && !brnFocusStaysInside(this._element, event)) {
 			parent.send({ type: 'submenu-entered', item }, event);
 		}
-		if (event.target === this._element && this._passesFocusOn()) this._menu.send({ type: 'input-focus-asked' }, event);
+		if (event.target === this._element && this._menu.filter !== null) {
+			this._menu.send({ type: 'focus-off-input', via: 'popup-focused' }, event);
+		}
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
@@ -157,8 +159,9 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
-		if (event.pointerType === 'mouse' && this._focusIsElsewhere())
-			this._menu.send({ type: 'input-focus-asked' }, event);
+		if (event.pointerType === 'mouse' && this._focusIsElsewhere()) {
+			this._menu.send({ type: 'focus-off-input', via: 'pointer-moved' }, event);
+		}
 		if (event.pointerType === 'touch' || !this._menu.graceActive()) return;
 		if (this._menu.itemAt(event.target) !== null) return;
 		this._menu.send({
@@ -168,15 +171,8 @@ export class BrnMenuPopup implements OnDestroy {
 		});
 	}
 
-	private _passesFocusOn(): boolean {
-		if (this._menu.filter === null || !this._popover.isOpen()) return false;
-		const opened = this._menu.openedWith();
-		return this._list() !== null || (opened !== 'touch' && opened !== 'pen');
-	}
-
 	private _focusIsElsewhere(): boolean {
-		if (this._menu.filter === null || !this._popover.isOpen() || this._menu.disabled()) return false;
-		if (brnMenuPopupFocused(this._element)) return false;
+		if (this._menu.filter === null || brnMenuPopupFocused(this._element)) return false;
 		const focused = brnMenuFocusedElement(this._element.ownerDocument);
 		return focused === null || !this._tree.within(this._element, focused);
 	}
@@ -198,7 +194,7 @@ export class BrnMenuPopup implements OnDestroy {
 		if (this._menu.disabled()) return;
 		if (this._returnsToInput(event)) {
 			event.stopPropagation();
-			this._menu.send({ type: 'input-focus-asked' }, event);
+			this._menu.send({ type: 'focus-off-input', via: 'close-key' }, event);
 			return;
 		}
 		const action = brnMenuKeyAction(event.key, false, {

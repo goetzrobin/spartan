@@ -175,7 +175,7 @@ function filterEventOf<Item, Input>(
 		case 'focused-submenu-trigger-pointed':
 		case 'popup-unmounted':
 		case 'idle-elapsed':
-		case 'input-focus-asked':
+		case 'focus-off-input':
 		case 'input-focus-returned':
 		case 'input-return-rendered':
 		case 'items-changed':
@@ -222,14 +222,15 @@ export function brnMenuVirtualStepped<Item, Input>(
 	before: BrnMenuVirtualFocus<Item, Input>,
 	event: BrnMenuEvent<Item, Input>,
 	step: BrnMenuStepped<Item, Input>,
-	menuContext: BrnFilterContext,
-	reannounce: BrnMenuReannounce,
+	options: BrnMenuContext,
+	direction: BrnTextDirection,
 ): BrnMenuStep<Item, Input> {
+	const menuContext = brnMenuFilterContext(direction, options);
 	const openSubmenu = brnMenuOpenSubmenu(before, event);
 	const quiet = openSubmenu !== null && !brnMenuNewQuery(event);
 	const context = quiet ? { ...menuContext, autoHighlight: false } : menuContext;
 	const filterEvent = filterEventOf(before, event, step.focus, context);
-	const input = brnMenuInputStepped(before, event, menuContext);
+	const input = brnMenuInputStepped(before, event, options, menuContext);
 	if (filterEvent === null) {
 		return withFocus(step, { ...input.focus, openSubmenu }, [...step.commands, ...input.commands]);
 	}
@@ -244,7 +245,7 @@ export function brnMenuVirtualStepped<Item, Input>(
 		...step.commands,
 		...othersUnhighlighted(before, filtered.state, step.state),
 		...asked.filter((command) => command.type !== 'return-focus'),
-		...returnAwaited(before.filter, filtered.state, event, reannounce),
+		...returnAwaited(before.filter, filtered.state, event, options.reannounce),
 	];
 	const focus: BrnMenuVirtualFocus<Item, Input> = {
 		...input.focus,

@@ -271,7 +271,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		if (trigger === null || this._item.isDisabled()) return;
 		if (this._open()) {
 			this._entered(action, cause);
-			if (this._submenu.filter !== null) this._submenu.send({ type: 'input-focus-asked' });
+			if (this._submenu.filter !== null) this._submenu.send({ type: 'focus-off-input', via: 'trigger-key' });
 			else this._submenu.send({ type: 'key-moved', move: 'first', entries: this._submenu.entries() });
 			return;
 		}

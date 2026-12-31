@@ -6,19 +6,6 @@ export function brnMenuClosedByHighlight(closed: BrnPopoverChangeReason): boolea
 	return closed === 'none' || closed === 'trigger-hover' || closed === 'sibling-open';
 }
 
-const RETURNS_FOCUS: readonly BrnPopoverChangeReason[] = [
-	'escape-key',
-	'list-navigation',
-	'close-press',
-	'close-watcher',
-	'imperative-action',
-	'trigger-press',
-];
-
-export function brnMenuReturnsFocus(closed: BrnPopoverChangeReason): boolean {
-	return RETURNS_FOCUS.includes(closed);
-}
-
 export function brnMenuOpenSubmenu<Item, Input>(
 	focus: BrnMenuVirtualFocus<Item, Input>,
 	event: BrnMenuEvent<Item, Input>,
@@ -66,7 +53,7 @@ export function brnMenuOpenSubmenu<Item, Input>(
 		case 'idle-elapsed':
 		case 'input-rendered':
 		case 'input-removed':
-		case 'input-focus-asked':
+		case 'focus-off-input':
 		case 'input-focus-returned':
 		case 'input-return-rendered':
 		case 'auto-highlight-changed':

@@ -57,6 +57,7 @@ import {
 	type BrnMenuEntry,
 	type BrnMenuEvent,
 	type BrnMenuLoop,
+	type BrnMenuPopupFocus,
 	type BrnMenuReannounce,
 	type BrnMenuResult,
 	type BrnMenuState,
@@ -278,6 +279,11 @@ export class BrnMenuStore {
 		return this.filter !== null && untracked(this.filter.autoHighlight) === false ? 'wrap-in-filter' : 'wrap';
 	}
 
+	private _popupFocus(): BrnMenuPopupFocus {
+		const opened = untracked(this.openedWith);
+		return untracked(this.list) !== null || (opened !== 'touch' && opened !== 'pen') ? 'to-input' : 'stay';
+	}
+
 	private _context(): BrnMenuContext {
 		return {
 			autoHighlight: this.filter === null ? false : untracked(this.filter.autoHighlight),
@@ -285,6 +291,7 @@ export class BrnMenuStore {
 			orientation: this._options.orientation(),
 			loop: this._loop(),
 			reannounce: this._reannounce,
+			popupFocus: this._popupFocus(),
 			skipDisabled: this._options.skipDisabled(),
 			disabled: this._options.disabled(),
 			graceRestMs: BRN_SAFE_POLYGON_REST_MS,

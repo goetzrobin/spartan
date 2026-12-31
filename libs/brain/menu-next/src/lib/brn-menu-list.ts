@@ -35,7 +35,7 @@ export class BrnMenuList implements OnDestroy {
 	protected onKeyDown(event: KeyboardEvent): void {
 		const input = this._menu.input();
 		if (event.defaultPrevented || input === null || input.focused()) return;
-		this._menu.send({ type: 'input-focus-asked' }, event);
+		this._menu.send({ type: 'focus-off-input', via: 'list-key' }, event);
 		input.press(event);
 	}
 

@@ -10,7 +10,7 @@ import type {
 import { BRN_MENU_FREE } from './brn-menu-model';
 import { brnMenuPointerNoted, brnMenuStationary } from './brn-menu-pointer';
 import { brnMenuStepped } from './brn-menu-steps';
-import { brnMenuFilterContext, brnMenuVirtualStepped } from './brn-menu-virtual-focus';
+import { brnMenuVirtualStepped } from './brn-menu-virtual-focus';
 
 function focusSettled<Item, Input>(
 	state: BrnMenuLive<Item, Input>,
@@ -23,13 +23,7 @@ function focusSettled<Item, Input>(
 			return brnMenuFocusRecorded(state.focus, event, step);
 		}
 		case 'virtual': {
-			return brnMenuVirtualStepped(
-				state.focus,
-				event,
-				step,
-				brnMenuFilterContext(state.direction, context),
-				context.reannounce,
-			);
+			return brnMenuVirtualStepped(state.focus, event, step, context, state.direction);
 		}
 	}
 }

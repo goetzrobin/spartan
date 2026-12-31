@@ -1,6 +1,6 @@
 import { type BrnFilterContext, brnFilterHighlighted } from '@spartan-ng/brain/core/pure';
 import type { BrnMenuFilterEvent, BrnMenuInputDraft, BrnMenuVirtualFocus } from './brn-menu-focus-state';
-import type { BrnMenuEvent, BrnMenuStepCommand } from './brn-menu-model';
+import type { BrnMenuContext, BrnMenuEvent, BrnMenuFocusOffInput, BrnMenuStepCommand } from './brn-menu-model';
 import { brnMenuMoveAfterClose } from './brn-menu-navigation';
 import { brnMenuClosedByHighlight } from './brn-menu-open-submenu';
 
@@ -119,6 +119,26 @@ function filterEdited<Item, Input>(
 	}
 }
 
+function returnsToInput<Item, Input>(
+	via: BrnMenuFocusOffInput,
+	focus: BrnMenuVirtualFocus<Item, Input>,
+	options: BrnMenuContext,
+): boolean {
+	switch (via) {
+		case 'popup-focused': {
+			return focus.filter.kind === 'open' && options.popupFocus === 'to-input';
+		}
+		case 'pointer-moved': {
+			return focus.filter.kind === 'open' && !options.disabled;
+		}
+		case 'close-key':
+		case 'list-key':
+		case 'trigger-key': {
+			return true;
+		}
+	}
+}
+
 function focusReturned<Item, Input>(focus: BrnMenuVirtualFocus<Item, Input>): BrnMenuVirtualStep<Item, Input> {
 	if (focus.input === null) return { focus, commands: [] };
 	return { focus: { ...focus, inputFocus: 'returning' }, commands: [{ type: 'return-focus' }] };
@@ -128,6 +148,7 @@ function focusReturned<Item, Input>(focus: BrnMenuVirtualFocus<Item, Input>): Br
 export function brnMenuInputStepped<Item, Input>(
 	focus: BrnMenuVirtualFocus<Item, Input>,
 	event: BrnMenuEvent<Item, Input>,
+	options: BrnMenuContext,
 	context: BrnFilterContext,
 ): BrnMenuVirtualStep<Item, Input> {
 	switch (event.type) {
@@ -150,8 +171,8 @@ export function brnMenuInputStepped<Item, Input>(
 		case 'closed': {
 			return { focus: compositionForgotten(focus), commands: [] };
 		}
-		case 'input-focus-asked': {
-			return focusReturned(focus);
+		case 'focus-off-input': {
+			return returnsToInput(event.via, focus, options) ? focusReturned(focus) : { focus, commands: [] };
 		}
 		case 'submenu-closed': {
 			const returns = event.focus === 'inside' && brnMenuClosedByHighlight(event.by) && focus.filter.kind === 'open';

@@ -90,7 +90,7 @@ export function brnMenuHighlightReason<Item, Input>(
 		case 'hidden':
 		case 'input-rendered':
 		case 'input-removed':
-		case 'input-focus-asked':
+		case 'focus-off-input':
 		case 'input-focus-returned':
 		case 'input-return-rendered':
 		case 'input-focused':

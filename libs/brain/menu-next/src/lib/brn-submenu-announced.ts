@@ -1,7 +1,6 @@
 import type { BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
 import { brnMenuPopupFocused } from './brn-menu-dom';
 import type { BrnMenuStore } from './brn-menu-store';
-import { brnMenuClosedByHighlight, brnMenuReturnsFocus } from './model/brn-menu-open-submenu';
 
 function branchFocused(menu: BrnMenuStore): boolean {
 	return (
@@ -31,9 +30,6 @@ export function brnSubmenuAnnounced(submenu: BrnMenuStore, announcement: BrnPopo
 			const by = announcement.reason;
 			const focused = branchFocused(submenu);
 			parent.send({ type: 'submenu-closed', item, by, focus: focused ? 'inside' : 'outside' });
-			const returns = brnMenuReturnsFocus(by) || (parent.filter === null && brnMenuClosedByHighlight(by));
-			const inShadow = submenu.content()?.getRootNode() instanceof ShadowRoot;
-			if (focused && returns && inShadow) item.element.focus({ preventScroll: true });
 			return;
 		}
 		case 'announce-positioned': {
