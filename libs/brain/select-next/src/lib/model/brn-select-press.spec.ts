@@ -157,7 +157,7 @@ describe('select/item/SelectItem.tsx onClick', () => {
 describe('the click that a key activation echoes', () => {
 	const enter: Event = {
 		type: 'key-pressed',
-		press: { on: { kind: 'item', key: 'c' }, key: 'Enter', modifiers: [], at: 1000 },
+		press: { on: { kind: 'item', key: 'c' }, key: 'Enter', modifiers: [], composing: false, at: 1000 },
 		cause: 'keydown',
 	};
 	const virtualClick = (key: string): Event => ({
@@ -213,7 +213,7 @@ describe('whether an item is disabled', () => {
 	]);
 	const enterOn = (key: string): Event => ({
 		type: 'key-pressed',
-		press: { on: { kind: 'item', key }, key: 'Enter', modifiers: [], at: 1000 },
+		press: { on: { kind: 'item', key }, key: 'Enter', modifiers: [], composing: false, at: 1000 },
 		cause: 'keydown',
 	});
 

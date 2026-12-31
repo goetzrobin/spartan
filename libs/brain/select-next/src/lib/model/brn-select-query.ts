@@ -4,6 +4,7 @@ import { brnSelectUnhighlighted } from './brn-select-highlight';
 import {
 	type BrnSelectContext,
 	type BrnSelectEntry,
+	type BrnSelectEvent,
 	type BrnSelectLive,
 	type BrnSelectState,
 	type BrnSelectStep,
@@ -93,4 +94,66 @@ export function brnSelectQueryWritten<Key, Value, List, Mark, Part, Cause>(
 		context,
 	);
 	return brnSelectStepped(next, commands);
+}
+
+export function brnSelectShownEntries<Key, Value, List, Mark, Part>(
+	state: Live<Key, Value, List, Mark, Part>,
+	context: BrnSelectContext<Value>,
+): readonly BrnSelectEntry<Key, Value>[] {
+	const matches = matchesOf(state, context);
+	return state.entries.filter((entry) => brnFilterMatched(matches, entry.key));
+}
+
+export function brnSelectQueryOf<Key, Value, List, Mark, Part>(
+	state: Live<Key, Value, List, Mark, Part>,
+	context: BrnSelectContext<Value>,
+): string {
+	return queryOf(state, context);
+}
+
+export function brnSelectInputHighlighted<Key, Value, List, Mark, Part>(
+	state: BrnSelectState<Key, Value, List, Mark, Part>,
+): boolean {
+	switch (state.kind) {
+		case 'open': {
+			return state.inputFocused && (state.modality === 'pointer' || state.highlight.kind === 'none');
+		}
+		case 'closed':
+		case 'closing':
+		case 'destroyed': {
+			return false;
+		}
+	}
+}
+
+export function brnSelectInputFocusChanged<Key, Value, List, Mark, Part, Cause>(
+	state: Live<Key, Value, List, Mark, Part>,
+	focused: boolean,
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
+	if (state.kind !== 'open' || state.inputFocused === focused) return brnSelectIgnored(state);
+	return brnSelectStepped({ ...state, inputFocused: focused });
+}
+
+export function brnSelectFilterStep<Key, Value, List, Mark, Part, Cause>(
+	state: Live<Key, Value, List, Mark, Part>,
+	event: Extract<
+		BrnSelectEvent<Key, Value, List, Mark, Part, Cause>,
+		{ readonly type: 'query-edited' | 'query-written' | 'clear-pressed' | 'input-focus-changed' }
+	>,
+	context: BrnSelectContext<Value>,
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
+	switch (event.type) {
+		case 'query-edited': {
+			return brnSelectQueryEdited(state, event.value, context);
+		}
+		case 'query-written': {
+			return brnSelectQueryWritten(state, event.value, context);
+		}
+		case 'clear-pressed': {
+			return brnSelectClearPressed(state, context);
+		}
+		case 'input-focus-changed': {
+			return brnSelectInputFocusChanged(state, event.focused);
+		}
+	}
 }

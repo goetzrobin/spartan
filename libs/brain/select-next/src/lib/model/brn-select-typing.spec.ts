@@ -21,7 +21,7 @@ const hovered = (key: string): Event => ({ type: 'item-hovered', key, pointerTyp
 
 const typed = (key: string, at: number): Event => ({
 	type: 'key-pressed',
-	press: { on: { kind: 'trigger' }, key, modifiers: [], at },
+	press: { on: { kind: 'trigger' }, key, modifiers: [], composing: false, at },
 	cause: 'keydown',
 });
 
@@ -75,7 +75,7 @@ describe('select/root/SelectRoot.tsx useTypeahead enabled', () => {
 	});
 
 	it('is off in an open filterable popup, where the input owns typing', () => {
-		expect(commandsOf(opened(single(null)), typed('c', 0), { filterable: true })).toBe('-');
+		expect(commandsOf(opened(single(null)), typed('c', 0), { filterable: true })).toBe('focus input');
 	});
 });
 
@@ -181,7 +181,7 @@ describe('utils/popups/interactions/useTypeahead.ts reset by event', () => {
 describe('select/item/SelectItem.tsx onKeyDown and internals/use-button/useButton.ts', () => {
 	const onItem = (key: string, at: number): Event => ({
 		type: 'key-pressed',
-		press: { on: { kind: 'item', key: 'a' }, key, modifiers: [], at },
+		press: { on: { kind: 'item', key: 'a' }, key, modifiers: [], composing: false, at },
 		cause: 'keydown',
 	});
 

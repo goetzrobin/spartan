@@ -75,6 +75,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable': 'closed v=banana anchor=b [a b c d] opening=first | handled open | -',
+		'key-pressed/trigger-letter/filterable':
+			'closed v=banana anchor=b [a b c d] typing="c" | - | propose cherry none by=keydown',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -157,6 +163,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'query-written/filterable': 'closed v=banana anchor=b [a b c d] query="an" | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'closed/mounting': {
@@ -224,6 +232,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closed v=banana anchor=b [a b c d] mounting="Apple" opening=first | handled open | -',
+		'key-pressed/trigger-letter/filterable':
+			'closed v=banana anchor=b [a b c d] mounting="Apple" typing="c" | - | propose cherry none by=keydown',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -305,6 +320,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'query-written/filterable': 'closed v=banana anchor=b [a b c d] mounting="Apple" query="an" | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'closed/wanted': {
@@ -370,6 +387,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closed v=banana anchor=b [a b c d] wanted opening=first | handled open | -',
+		'key-pressed/trigger-letter/filterable':
+			'closed v=banana anchor=b [a b c d] wanted typing="c" | - | propose cherry none by=keydown',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -451,6 +475,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'query-written/filterable': 'closed v=banana anchor=b [a b c d] wanted query="an" | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	open: {
@@ -530,6 +556,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -619,6 +654,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'query-written/filterable': 'open v=banana anchor=b [a b c d] wanted query="an" aligned | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/ready': {
@@ -707,6 +744,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -805,6 +851,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted query="an" aligned selected-ok unselected-ok | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/listed': {
@@ -894,6 +943,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -991,6 +1049,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted list=list-1 query="an" aligned selected-ok unselected-ok | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] wanted list=list-1 aligned selected-ok unselected-ok lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/sizing': {
@@ -1080,6 +1141,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -1178,6 +1248,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted query="an" aligned sizing selected-ok unselected-ok | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] wanted aligned sizing selected-ok unselected-ok lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/placed': {
@@ -1267,6 +1340,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned placed=bottom+grows selected-ok unselected-ok lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned placed=bottom+grows selected-ok unselected-ok lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned placed=bottom+grows selected-ok unselected-ok lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned placed=bottom+grows selected-ok unselected-ok lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned placed=bottom+grows selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -1363,6 +1445,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted query="an" aligned placed=bottom+grows selected-ok unselected-ok | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] wanted aligned placed=bottom+grows selected-ok unselected-ok lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/touched': {
@@ -1451,6 +1536,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=touch lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=touch lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=touch lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=touch lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=touch lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -1548,6 +1642,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted query="an" aligned selected-ok unselected-ok pointer=touch | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=touch lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/scrolling': {
@@ -1636,6 +1733,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down lit=a keys | handled | lit a@0 keyboard, reveal a',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down keys | handled | -',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down lit=a keys | handled | focus input, lit a@0 keyboard, reveal a',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -1736,6 +1842,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted query="an" aligned selected-ok unselected-ok scrolling=down | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok scrolling=down input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard, cancel scroll-tick',
 	},
 	'open/multiple': {
@@ -1815,6 +1924,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned lit=b anchored keys activating=b echo=b | handled | propose [] item-press toggled=b by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=[banana] anchor=b [a b c d] wanted aligned lit=b anchored activating=a echo=a | handled | propose [banana apple] item-press toggled=a by=keydown, click a',
 		'key-pressed/item-space':
@@ -1904,6 +2022,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'query-written/filterable': 'open v=[banana] anchor=b [a b c d] wanted query="an" aligned | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'open v=[banana] anchor=b [a b c d] wanted aligned lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/echoing': {
@@ -1990,6 +2110,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=c keys activating=c echo=c | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored keys activating=c echo=c | handled | -',
+		'key-pressed/text-field-letter/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored keys activating=c echo=c | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=c keys activating=c echo=c | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter': 'same | handled | -',
 		'key-pressed/item-space': 'same | handled | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -2090,6 +2219,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=[banana] anchor=b [a b c d] wanted query="an" aligned selected-ok unselected-ok activating=c echo=c | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored input-focused activating=c echo=c | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/echoing-released': {
@@ -2176,6 +2308,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=c keys echo=c | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored keys activating=b echo=b | handled | propose [] item-press toggled=b by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored keys echo=c | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=c keys echo=c | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored activating=a echo=a | handled | propose [banana apple] item-press toggled=a by=keydown, click a',
 		'key-pressed/item-space':
@@ -2275,6 +2416,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=[banana] anchor=b [a b c d] wanted query="an" aligned selected-ok unselected-ok echo=c | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored input-focused echo=c | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/activating': {
@@ -2361,6 +2505,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=c keys activating=c | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored keys activating=c | handled | -',
+		'key-pressed/text-field-letter/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored keys activating=c | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=c keys activating=c | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter': 'same | handled | -',
 		'key-pressed/item-space': 'same | handled | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -2459,6 +2612,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=[banana] anchor=b [a b c d] wanted query="an" aligned selected-ok unselected-ok activating=c | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=[banana] anchor=b [a b c d] wanted aligned selected-ok unselected-ok lit=b anchored input-focused activating=c | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/settled': {
@@ -2541,6 +2697,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned lit=c settled keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored settled keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored settled keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned lit=c settled keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored settled activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -2634,6 +2799,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted query="an" aligned settled | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] wanted aligned lit=b anchored settled input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/reconciling': {
@@ -2716,6 +2884,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=- [a c d] wanted reconcile=items aligned lit=a keys | handled | lit a@0 keyboard, reveal a',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=- [a c d] wanted reconcile=items aligned anchored keys | handled | -',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=- [a c d] wanted reconcile=items aligned anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=- [a c d] wanted reconcile=items aligned lit=a keys | handled | focus input, lit a@0 keyboard, reveal a',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=- [a c d] wanted reconcile=items aligned anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -2808,6 +2985,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'query-written/filterable': 'open v=banana anchor=- [a c d] wanted query="an" reconcile=items aligned | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=- [a c d] wanted reconcile=items aligned anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/settled-reconciling': {
@@ -2896,6 +3076,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=- [a c d] wanted reconcile=items aligned lit=a settled keys | handled | lit a@0 keyboard, reveal a',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=- [a c d] wanted reconcile=items aligned anchored settled keys | handled | -',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=- [a c d] wanted reconcile=items aligned anchored settled keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=- [a c d] wanted reconcile=items aligned lit=a settled keys | handled | focus input, lit a@0 keyboard, reveal a',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=- [a c d] wanted reconcile=items aligned anchored settled activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -2992,6 +3181,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=- [a c d] wanted query="an" reconcile=items aligned settled | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=- [a c d] wanted reconcile=items aligned anchored settled input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'closed/reconciling': {
@@ -3057,6 +3249,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closed v=banana anchor=- [a c d] opening=first reconcile=items | handled open | -',
+		'key-pressed/trigger-letter/filterable':
+			'closed v=banana anchor=- [a c d] typing="c" reconcile=items | - | propose cherry none by=keydown',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -3139,6 +3338,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'query-written/filterable': 'closed v=banana anchor=- [a c d] query="an" reconcile=items | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'closing/reconciling': {
@@ -3207,6 +3408,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closing v=banana anchor=- [a c d] wanted opening=first reconcile=items | handled open | -',
+		'key-pressed/trigger-letter/filterable':
+			'closing v=banana anchor=- [a c d] wanted typing="c" reconcile=items | - | propose cherry none by=keydown',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -3288,6 +3496,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'query-written/filterable': 'closing v=banana anchor=- [a c d] wanted query="an" reconcile=items | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'closed/unknown-initial': {
@@ -3366,6 +3576,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none opening=first initial=unknown | handled open | -',
+		'key-pressed/trigger-letter/filterable':
+			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none typing="c" initial=unknown | - | propose cherry none by=keydown',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -3455,6 +3672,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none query="an" initial=unknown | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	closing: {
@@ -3521,6 +3740,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closing v=banana anchor=b [a b c d] wanted opening=first lit=b | handled open | -',
+		'key-pressed/trigger-letter/filterable':
+			'closing v=banana anchor=b [a b c d] wanted typing="c" lit=b | - | propose cherry none by=keydown',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -3602,6 +3828,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'query-written/filterable': 'closing v=banana anchor=b [a b c d] wanted query="an" lit=b | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	destroyed: {
@@ -3665,6 +3893,11 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | ignored | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/trigger-letter/filterable': 'same | ignored | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -3746,6 +3979,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'query-written/filterable': 'same | ignored | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'same | ignored | -',
 	},
 	'open/placed-fixed': {
@@ -3835,6 +4070,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned placed=fixed selected-ok unselected-ok lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned placed=fixed selected-ok unselected-ok lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned placed=fixed selected-ok unselected-ok lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned placed=fixed selected-ok unselected-ok lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned placed=fixed selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -3933,6 +4177,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted query="an" aligned placed=fixed selected-ok unselected-ok | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] wanted aligned placed=fixed selected-ok unselected-ok lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/refused': {
@@ -4021,6 +4268,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -4119,6 +4375,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted query="an" refused selected-ok unselected-ok | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] wanted refused selected-ok unselected-ok lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'closing/placed': {
@@ -4186,6 +4445,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closing v=banana anchor=b [a b c d] wanted opening=first lit=b | handled open | -',
+		'key-pressed/trigger-letter/filterable':
+			'closing v=banana anchor=b [a b c d] wanted typing="c" lit=b | - | propose cherry none by=keydown',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -4267,6 +4533,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'query-written/filterable': 'closing v=banana anchor=b [a b c d] wanted query="an" lit=b | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/anchored': {
@@ -4354,6 +4622,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted selected-ok unselected-ok lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] wanted selected-ok unselected-ok lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] wanted selected-ok unselected-ok lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted selected-ok unselected-ok lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -4450,6 +4727,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted query="an" selected-ok unselected-ok | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] wanted selected-ok unselected-ok lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/dragged': {
@@ -4538,6 +4818,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned unselected-ok lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned unselected-ok lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned unselected-ok lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned unselected-ok lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -4634,6 +4923,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted query="an" aligned unselected-ok | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] wanted aligned unselected-ok lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/unknown-initial': {
@@ -4725,6 +5017,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown aligned lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown aligned lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown aligned lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown aligned lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown aligned lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -4827,6 +5128,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted query="an" initial=unknown aligned | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=unknown aligned lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'open/reconciling-from-empty': {
@@ -4918,6 +5222,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted reconcile=empty aligned lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted reconcile=empty aligned lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted reconcile=empty aligned lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted reconcile=empty aligned lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted reconcile=empty aligned lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -5018,6 +5331,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted query="an" reconcile=empty aligned | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted reconcile=empty aligned lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'closed/written-initial': {
@@ -5101,6 +5417,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none opening=first initial=written:apple | handled open | -',
+		'key-pressed/trigger-letter/filterable':
+			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none typing="c" initial=written:apple | - | propose cherry none by=keydown',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -5190,6 +5513,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none query="an" initial=written:apple | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/written-initial': {
@@ -5281,6 +5606,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:apple aligned lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:apple aligned lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:apple aligned lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:apple aligned lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:apple aligned lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -5382,6 +5716,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted query="an" initial=written:apple aligned | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=written:apple aligned lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'closing/unknown-initial': {
@@ -5467,6 +5804,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closing v=banana anchor=b [a b c d] marks= texts= value-part=none wanted opening=first initial=unknown lit=b | handled open | -',
+		'key-pressed/trigger-letter/filterable':
+			'closing v=banana anchor=b [a b c d] marks= texts= value-part=none wanted typing="c" initial=unknown lit=b | - | propose cherry none by=keydown',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -5554,6 +5898,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closing v=banana anchor=b [a b c d] marks= texts= value-part=none wanted query="an" initial=unknown lit=b | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'closing/written-initial': {
@@ -5640,6 +5986,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closing v=banana anchor=b [a b c d] marks= texts= value-part=none wanted opening=first initial=written:apple lit=b | handled open | -',
+		'key-pressed/trigger-letter/filterable':
+			'closing v=banana anchor=b [a b c d] marks= texts= value-part=none wanted typing="c" initial=written:apple lit=b | - | propose cherry none by=keydown',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -5726,6 +6079,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closing v=banana anchor=b [a b c d] marks= texts= value-part=none wanted query="an" initial=written:apple lit=b | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'closed/captured-initial': {
@@ -5809,6 +6164,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none opening=first initial=captured:banana | handled open | -',
+		'key-pressed/trigger-letter/filterable':
+			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none typing="c" initial=captured:banana | - | propose cherry none by=keydown',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -5898,6 +6260,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closed v=banana anchor=b [a b c d] marks= texts= value-part=none query="an" initial=captured:banana | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/captured-initial': {
@@ -5989,6 +6353,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=captured:banana aligned lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=captured:banana aligned lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=captured:banana aligned lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=captured:banana aligned lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=captured:banana aligned lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -6090,6 +6463,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted query="an" initial=captured:banana aligned | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] marks= texts= value-part=none wanted initial=captured:banana aligned lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'closing/captured-initial': {
@@ -6176,6 +6552,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closing v=banana anchor=b [a b c d] marks= texts= value-part=none wanted opening=first initial=captured:banana lit=b | handled open | -',
+		'key-pressed/trigger-letter/filterable':
+			'closing v=banana anchor=b [a b c d] marks= texts= value-part=none wanted typing="c" initial=captured:banana lit=b | - | propose cherry none by=keydown',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -6262,6 +6645,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closing v=banana anchor=b [a b c d] marks= texts= value-part=none wanted query="an" initial=captured:banana lit=b | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'closed/multiple-captured-initial': {
@@ -6344,6 +6729,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closed v=[banana] anchor=b [a b c d] marks= texts= value-part=none opening=first initial=captured:[banana] | handled open | -',
+		'key-pressed/trigger-letter/filterable': 'same | ignored | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -6433,6 +6824,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closed v=[banana] anchor=b [a b c d] marks= texts= value-part=none query="an" initial=captured:[banana] | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'closed/multiple-written-initial': {
@@ -6515,6 +6908,12 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closed v=[banana] anchor=b [a b c d] marks= texts= value-part=none opening=first initial=written:[apple] | handled open | -',
+		'key-pressed/trigger-letter/filterable': 'same | ignored | -',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -6604,6 +7003,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'closed v=[banana] anchor=b [a b c d] marks= texts= value-part=none query="an" initial=written:[apple] | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/pen-over': {
@@ -6692,6 +7093,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=pen lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=pen lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=pen lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=pen lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=pen lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -6790,6 +7200,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted query="an" aligned selected-ok unselected-ok pointer=pen | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] wanted aligned selected-ok unselected-ok pointer=pen lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'closed/trigger-pressed': {
@@ -6855,6 +7268,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closed v=banana anchor=b [a b c d] opening=first trigger-pressed | handled open | -',
+		'key-pressed/trigger-letter/filterable':
+			'closed v=banana anchor=b [a b c d] trigger-pressed typing="c" | - | propose cherry none by=keydown',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -6938,6 +7358,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'query-written/filterable': 'closed v=banana anchor=b [a b c d] trigger-pressed query="an" | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 	'open/trigger-pressed': {
@@ -7028,6 +7450,15 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=c keys | handled | lit c@2 keyboard, reveal c',
+		'key-pressed/text-field-enter/filterable':
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=b anchored keys activating=b echo=b | handled closes | propose banana item-press by=keydown, click b',
+		'key-pressed/text-field-letter/filterable':
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=b anchored keys | - | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=c keys | handled | focus input, lit c@2 keyboard, reveal c',
+		'key-pressed/trigger-letter/filterable': 'same | - | focus input',
 		'key-pressed/item-enter':
 			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=b anchored activating=a echo=a | handled closes | propose apple item-press by=keydown, click a',
 		'key-pressed/item-space':
@@ -7126,6 +7557,9 @@ const table: Record<Row, Record<ColumnName, string>> = {
 			'open v=banana anchor=b [a b c d] wanted trigger-pressed query="an" aligned selected-ok unselected-ok | - | lit none@-1 none',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed':
+			'open v=banana anchor=b [a b c d] wanted trigger-pressed aligned selected-ok unselected-ok lit=b anchored input-focused | - | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | cancel selection-guard',
 	},
 	'closing/trigger-pressed': {
@@ -7199,6 +7633,13 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'key-pressed/text-field-letter': 'same | ignored | -',
 		'key-pressed/text-field-arrow-down': 'same | ignored | -',
 		'key-pressed/text-field-shift-tab': 'same | handled tab-backward | -',
+		'key-pressed/text-field-arrow-down/filterable': 'same | ignored | -',
+		'key-pressed/text-field-enter/filterable': 'same | ignored | -',
+		'key-pressed/text-field-letter/filterable': 'same | ignored | -',
+		'key-pressed/trigger-arrow-down/filterable':
+			'closing v=banana anchor=b [a b c d] wanted opening=first trigger-pressed lit=b | handled open | -',
+		'key-pressed/trigger-letter/filterable':
+			'closing v=banana anchor=b [a b c d] wanted trigger-pressed typing="c" lit=b | - | propose cherry none by=keydown',
 		'key-pressed/item-enter': 'same | ignored | -',
 		'key-pressed/item-space': 'same | ignored | -',
 		'key-pressed/disabled-item': 'same | ignored | -',
@@ -7280,6 +7721,8 @@ const table: Record<Row, Record<ColumnName, string>> = {
 		'query-written/filterable': 'closing v=banana anchor=b [a b c d] wanted trigger-pressed query="an" lit=b | - | -',
 		'clear-pressed': 'same | ignored | -',
 		'clear-pressed/filterable': 'same | ignored | -',
+		'input-focus-changed': 'same | ignored | -',
+		'input-focus-changed/blurred': 'same | ignored | -',
 		destroyed: 'destroyed | - | -',
 	},
 };

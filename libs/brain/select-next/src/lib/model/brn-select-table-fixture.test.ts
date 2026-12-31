@@ -317,7 +317,7 @@ const echoing = after(markedAndOpened(multiple('banana')), [
 	{ type: 'selection-guard-elapsed' },
 	{
 		type: 'key-pressed',
-		press: { on: { kind: 'item', key: 'c' }, key: 'Enter', modifiers: [], at: 1000 },
+		press: { on: { kind: 'item', key: 'c' }, key: 'Enter', modifiers: [], composing: false, at: 1000 },
 		cause: 'keydown',
 	},
 ]);
@@ -380,7 +380,7 @@ interface Sent<Sending extends Event = Event> {
 }
 
 function pressed(on: BrnSelectKeyTarget<Key>, key: string, modifiers: readonly BrnModifierKey[] = []): KeyPressed {
-	return { type: 'key-pressed', press: { on, key, modifiers, at: 1000 }, cause: 'keydown' };
+	return { type: 'key-pressed', press: { on, key, modifiers, composing: false, at: 1000 }, cause: 'keydown' };
 }
 
 function clicked(key: Key, click: BrnSelectClick): Clicked {
@@ -460,6 +460,11 @@ export const columns = {
 	'key-pressed/text-field-letter': sent(pressed({ kind: 'text-field' }, 'c')),
 	'key-pressed/text-field-arrow-down': sent(pressed({ kind: 'text-field' }, 'ArrowDown')),
 	'key-pressed/text-field-shift-tab': sent(pressed({ kind: 'text-field' }, 'Tab', ['Shift'])),
+	'key-pressed/text-field-arrow-down/filterable': sent(pressed({ kind: 'text-field' }, 'ArrowDown'), FILTERABLE),
+	'key-pressed/text-field-enter/filterable': sent(pressed({ kind: 'text-field' }, 'Enter'), FILTERABLE),
+	'key-pressed/text-field-letter/filterable': sent(pressed({ kind: 'text-field' }, 'c'), FILTERABLE),
+	'key-pressed/trigger-arrow-down/filterable': sent(pressed({ kind: 'trigger' }, 'ArrowDown'), FILTERABLE),
+	'key-pressed/trigger-letter/filterable': sent(pressed({ kind: 'trigger' }, 'c'), FILTERABLE),
 	'key-pressed/item-enter': sent(pressed({ kind: 'item', key: 'a' }, 'Enter')),
 	'key-pressed/item-space': sent(pressed({ kind: 'item', key: 'a' }, ' ')),
 	'key-pressed/disabled-item': sent(pressed({ kind: 'item', key: 'd' }, 'Enter')),
@@ -553,6 +558,8 @@ export const columns = {
 	'query-written/filterable': sent({ type: 'query-written', value: 'an' }, FILTERABLE),
 	'clear-pressed': sent({ type: 'clear-pressed' }),
 	'clear-pressed/filterable': sent({ type: 'clear-pressed' }, FILTERABLE),
+	'input-focus-changed': sent({ type: 'input-focus-changed', focused: true }, FILTERABLE),
+	'input-focus-changed/blurred': sent({ type: 'input-focus-changed', focused: false }, FILTERABLE),
 	destroyed: sent({ type: 'destroyed' }),
 } satisfies Record<string, Sent>;
 
@@ -608,6 +615,11 @@ export const columnsByType = {
 		'key-pressed/text-field-letter',
 		'key-pressed/text-field-arrow-down',
 		'key-pressed/text-field-shift-tab',
+		'key-pressed/text-field-arrow-down/filterable',
+		'key-pressed/text-field-enter/filterable',
+		'key-pressed/text-field-letter/filterable',
+		'key-pressed/trigger-arrow-down/filterable',
+		'key-pressed/trigger-letter/filterable',
 		'key-pressed/item-enter',
 		'key-pressed/item-space',
 		'key-pressed/disabled-item',
@@ -667,6 +679,7 @@ export const columnsByType = {
 	'query-edited': ['query-edited', 'query-edited/filterable', 'query-edited/unchanged'],
 	'query-written': ['query-written', 'query-written/filterable'],
 	'clear-pressed': ['clear-pressed', 'clear-pressed/filterable'],
+	'input-focus-changed': ['input-focus-changed', 'input-focus-changed/blurred'],
 	destroyed: ['destroyed'],
 } satisfies { readonly [Type in Event['type']]: readonly ColumnName[] };
 
@@ -811,6 +824,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 		[state.anchored, 'anchored'],
 		[state.phase.kind === 'settled', 'settled'],
 		[state.modality === 'keyboard', 'keys'],
+		[state.inputFocused, 'input-focused'],
 		[
 			state.activation.kind === 'echoing' || state.activation.kind === 'held',
 			`activating=${activationKey(state.activation)}`,
@@ -862,6 +876,9 @@ export function describeCommand(command: Command): string {
 		}
 		case 'focus-trigger': {
 			return 'focus trigger';
+		}
+		case 'focus-input': {
+			return 'focus input';
 		}
 		case 'measure-list': {
 			return `measure ${sourceName(command.source)}`;

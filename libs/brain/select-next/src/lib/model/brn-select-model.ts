@@ -48,6 +48,7 @@ export interface BrnSelectKeyPress<Key> {
 	readonly on: BrnSelectKeyTarget<Key>;
 	readonly key: string;
 	readonly modifiers: readonly BrnModifierKey[];
+	readonly composing: boolean;
 	readonly at: number;
 }
 
@@ -204,6 +205,7 @@ export type BrnSelectEvent<Key, Value, List, Mark, Part, Cause> =
 	| { readonly type: 'query-edited'; readonly value: string }
 	| { readonly type: 'query-written'; readonly value: string }
 	| { readonly type: 'clear-pressed' }
+	| { readonly type: 'input-focus-changed'; readonly focused: boolean }
 	| { readonly type: 'destroyed' };
 
 export type BrnSelectOutsideEvent = never;

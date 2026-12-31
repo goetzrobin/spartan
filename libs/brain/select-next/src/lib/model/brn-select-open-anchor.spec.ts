@@ -7,7 +7,11 @@ const ACTIVATE: Partial<Context> = { openInput: 'keyboard', openAction: 'activat
 const DISABLED_ENDS = [entry('a', 'Apple', true), entry('b', 'Banana'), entry('c', 'Cherry'), entry('d', 'Date', true)];
 
 function arrow(key: 'ArrowDown' | 'ArrowUp'): Event {
-	return { type: 'key-pressed', press: { on: { kind: 'trigger' }, key, modifiers: [], at: 1000 }, cause: 'keydown' };
+	return {
+		type: 'key-pressed',
+		press: { on: { kind: 'trigger' }, key, modifiers: [], composing: false, at: 1000 },
+		cause: 'keydown',
+	};
 }
 
 describe('select/root useListNavigation focusItemOnOpen: the opening highlight skips disabled items', () => {

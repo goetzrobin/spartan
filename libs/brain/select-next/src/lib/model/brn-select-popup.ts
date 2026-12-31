@@ -48,6 +48,7 @@ export function brnSelectOpened<Key, Value, List, Mark, Part, Cause>(
 				query: state.query,
 				heldAnchor: brnSelectFirstSelected(state.entries, state.value, context),
 				modality: context.openInput === 'keyboard' ? 'keyboard' : 'pointer',
+				inputFocused: false,
 				anchored: true,
 				highlight: BRN_LIST_NO_HIGHLIGHT,
 				activation: BRN_SELECT_NOT_ACTIVATING,

@@ -120,30 +120,30 @@ A family (`describe.for`, `it.each`) is one line. "Reading" means I read our cod
 
 ### keyboard
 
-1. `sel-33` **highlights the $position option when $key opens the popup** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-2. `sel-34` **highlights the first visible option when opened with the keyboard** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-3. `sel-35` **highlights the selected option when opened with the keyboard** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-4. `sel-36` **highlights the selected option when opened with a pointer** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-5. `sel-37` **keeps the input highlighted on a pointer open after keyboard interaction** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-6. `sel-38` **scrolls the selected option into view on open** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-7. `sel-39` **navigates from the first visible option after typing when a value is selected** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-8. `sel-40` **returns to the input from the first option on ArrowUp** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-9. `sel-41` **selects the highlighted option with Enter, closes, and returns focus to the trigger** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-10. `sel-42` **closes on Escape and returns focus to the trigger** (browser; missing feature)
-    No filterable select: the select has no search input inside its content.
+1. `sel-33` **highlights the $position option when $key opens the popup** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "highlights the $position option when $key opens the popup".
+2. `sel-34` **highlights the first visible option when opened with the keyboard** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "highlights the first visible option when opened with the keyboard".
+3. `sel-35` **highlights the selected option when opened with the keyboard** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "highlights the selected option when opened with the keyboard".
+4. `sel-36` **highlights the selected option when opened with a pointer** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "highlights the selected option when opened with a pointer".
+5. `sel-37` **keeps the input highlighted on a pointer open after keyboard interaction** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "keeps the input highlighted on a pointer open after keyboard interaction".
+6. `sel-38` **scrolls the selected option into view on open** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "scrolls the selected option into view on open".
+7. `sel-39` **navigates from the first visible option after typing when a value is selected** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "navigates from the first visible option after typing when a value is selected".
+8. `sel-40` **returns to the input from the first option on ArrowUp** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "returns to the input from the first option on ArrowUp".
+9. `sel-41` **selects the highlighted option with Enter, closes, and returns focus to the trigger** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "selects the highlighted option with Enter, closes, and returns focus to the trigger".
+10. `sel-42` **closes on Escape and returns focus to the trigger** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "closes on Escape and returns focus to the trigger".
 11. `sel-552` **selects the highlighted option with Enter when `open` is controlled and $name** (browser; gap)
     New upstream since c89b313.
-12. `sel-553` **relays ArrowDown on the open trigger to the input when `open` is $name** (browser; gap)
-    New upstream since c89b313.
+12. `sel-553` **relays ArrowDown on the open trigger to the input when `open` is $name** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "relays ArrowDown on the open trigger to the input when `open` is $name".
 
 ### prop: autoHighlight
 
@@ -1447,8 +1447,8 @@ Called from SelectFilterRoot.test.tsx.
 
 2. `sel-525` **does not highlight an item when a controlled open follows a keyboard open** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
-3. `sel-526` **does not submit a surrounding form with Enter while nothing is highlighted** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
+3. `sel-526` **does not submit a surrounding form with Enter while nothing is highlighted** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "does not submit a surrounding form with Enter while nothing is highlighted".
 4. `sel-527` **names the input "search" and leaves it out of a surrounding form** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
 5. `sel-528` **keeps the automatic highlight when typing moves it out from under the pointer** (browser; missing feature)
@@ -1456,12 +1456,12 @@ Called from SelectFilterRoot.test.tsx.
 
 ### Space in the input
 
-1. `sel-529` **activates the highlighted item while the input is empty** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-2. `sel-530` **does nothing while the input is empty and no item is highlighted** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-3. `sel-531` **types into a non-empty input with a highlighted item** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
+1. `sel-529` **activates the highlighted item while the input is empty** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "activates the highlighted item while the input is empty".
+2. `sel-530` **does nothing while the input is empty and no item is highlighted** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "does nothing while the input is empty and no item is highlighted".
+3. `sel-531` **types into a non-empty input with a highlighted item** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "types into a non-empty input with a highlighted item".
 
 4. `sel-532` **does not highlight an item when a controlled open follows an ignored keyboard open** (browser; missing feature)
    No filterable select: the select has no search input inside its content.
@@ -1486,10 +1486,10 @@ Called from SelectFilterRoot.test.tsx.
 
 ### trigger relay
 
-1. `sel-539` **moves focus to the input and highlights once for an arrow key on the trigger** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-2. `sel-540` **moves typing on the trigger into the input** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
+1. `sel-539` **moves focus to the input and highlights once for an arrow key on the trigger** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "moves focus to the input and highlights once for an arrow key on the trigger".
+2. `sel-540` **moves typing on the trigger into the input** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "moves typing on the trigger into the input".
 
 ## Shared suite: positionerConformanceTests
 
@@ -1744,10 +1744,10 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
    rewrite brn-select-lifecycle.ngp.spec.ts: "lets the click through when it is not modal". Fails in a modal select.
 5. `ngsel-50` **moves on to the next field on Tab** (browser; covered)
    rewrite brn-select-lifecycle.ngp.spec.ts: "moves on to the next field on Tab". Fails when the popup does not send the Tab to the popover.
-6. `ngsel-51` **moves on to the next field on Tab from the search input** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-7. `ngsel-52` **moves on to the next field on Tab from a search input rendered inside the select** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
+6. `ngsel-51` **moves on to the next field on Tab from the search input** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "moves on to the next field on Tab from the search input".
+7. `ngsel-52` **moves on to the next field on Tab from a search input rendered inside the select** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "moves on to the next field on Tab from a search input rendered inside the select".
 8. `ngsel-53` **can be made modal from the config** (browser; covered)
    rewrite brn-select-modal.spec.ts: "can be made modal from the config". `provideBrnSelectConfig({ modal })`; the default is `true` as Base UI (`select/root/SelectRoot.tsx:88`), where ng-primitives starts non-modal.
 
@@ -1991,26 +1991,32 @@ ng-primitives' select can hold a search input (`NgpSelectInput`) and supports vi
 
 ### NgpSelectInput › Keyboard navigation from the input
 
-1. `ngsel-148` **should navigate through options with arrow keys** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-2. `ngsel-149` **should keep aria-activedescendant in sync with the active option** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-3. `ngsel-150` **should select the active option when Enter is pressed** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-4. `ngsel-151` **should keep focus in the input when Enter is pressed with no option to select** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-5. `ngsel-152` **should keep focus in the input when Enter activates an option without a value** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-6. `ngsel-153` **should move focus to the element after the select when Tab is pressed** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-7. `ngsel-154` **should move focus to the element before the select when Shift+Tab is pressed** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-8. `ngsel-155` **should leave Home and End to the browser so the caret can move** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-9. `ngsel-156` **should close the dropdown and return focus to the trigger when Escape is pressed** (browser; missing feature)
-   No filterable select: the select has no search input inside its content.
-10. `ngsel-157` **should move the active option onto a rendered option when filtering removes the active one** (browser; missing feature)
-    No filterable select: the select has no search input inside its content.
+1. `ngsel-148` **should navigate through options with arrow keys** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "navigates through options with arrow keys".
+   Recorded difference: a pointer open highlights no option, as in Base UI (`packages/react/test/filterablePopupConformanceTests.tsx:249-261`), where ng-primitives makes the first option active; the test presses ArrowDown first. Fails when ArrowDown from the input does not move the highlight.
+2. `ngsel-149` **should keep aria-activedescendant in sync with the active option** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "keeps aria-activedescendant in sync with the active option".
+3. `ngsel-150` **should select the active option when Enter is pressed** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "selects the active option when Enter is pressed".
+4. `ngsel-151` **should keep focus in the input when Enter is pressed with no option to select** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "keeps focus in the input when Enter is pressed with no option to select".
+   Recorded difference: the input keeps `role="searchbox"` and has no `aria-expanded`, as in Base UI (`packages/react/src/select/filter-root/SelectFilterRoot.test.tsx:158`); ng-primitives makes it a combobox (see ngsel-140 to 142, open for the owner). Enter with nothing highlighted is blocked (`packages/react/src/filter-dropdown/utils/getFilterKeyAction.ts:57-59`).
+5. `ngsel-152` **should keep focus in the input when Enter activates an option without a value** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "selects an option without a value and closes on Enter, where ng-primitives keeps it open".
+   Recorded difference: an item without a value has the value `null` in Base UI (`packages/react/src/select/item/SelectItem.tsx:35`), so Enter selects it and the single select closes; ng-primitives keeps the dropdown open for an option without a value. Fails when Enter does not activate the item.
+6. `ngsel-153` **should move focus to the element after the select when Tab is pressed** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "moves focus to the element after the select when Tab is pressed".
+7. `ngsel-154` **should move focus to the element before the select when Shift+Tab is pressed** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "closes and returns focus to the trigger on Shift+Tab".
+   Recorded difference: Shift+Tab closes the popup and focuses the trigger, as in Base UI (`packages/react/src/select/filter-root/useSelectFilterKeyDown.ts:59-66`); ng-primitives moves focus to the element before the select. Fails when Shift+Tab leaves the popup open.
+8. `ngsel-155` **should leave Home and End to the browser so the caret can move** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "jumps to the ends of the list with Home and End only while the input is empty".
+   Recorded difference: Home and End jump to the ends of the list while the input is empty and an option is highlighted, and move the caret otherwise, as in Base UI (`packages/react/src/filter-dropdown/utils/getFilterKeyAction.ts:77-81`); ng-primitives always leaves them to the browser. Fails when End does not move the highlight from an empty input.
+9. `ngsel-156` **should close the dropdown and return focus to the trigger when Escape is pressed** (browser; covered)
+   `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "closes the dropdown and returns focus to the trigger when Escape is pressed".
+10. `ngsel-157` **should move the active option onto a rendered option when filtering removes the active one** (browser; covered)
+    `libs/brain/select-next/src/lib/brn-select-filter-keys.spec.ts`: "never points aria-activedescendant at a removed option when filtering removes the active one".
+    Recorded difference: a query change clears the highlight, as in Base UI (`packages/react/src/filter-dropdown/root/FilterDropdownRoot.tsx:109-113`), so `aria-activedescendant` is removed, never left on a hidden option; ng-primitives moves it onto a rendered option. Fails when the highlight survives the query change.
 
 11. `ngsel-158` **should expose container on the injected state so it can be set programmatically** (browser; gap)
     The rewrite has the container input (`brnSelectPortalContainer`), not a settable injected state; not ported yet.

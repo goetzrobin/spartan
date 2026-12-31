@@ -56,7 +56,12 @@ import {
 	type BrnSelectScrollDirection,
 	brnInitialSelectState,
 } from './model/brn-select-model';
-import { brnSelectItemShown, brnSelectNothingMatches, brnSelectQuery } from './model/brn-select-query';
+import {
+	brnSelectInputHighlighted,
+	brnSelectItemShown,
+	brnSelectNothingMatches,
+	brnSelectQuery,
+} from './model/brn-select-query';
 import { nextBrnSelectState } from './model/brn-select-steps';
 
 export { BRN_SELECT_OPTIONS, BRN_SELECT_TYPEAHEAD_RESET_MS, type BrnSelectOptions } from './brn-select-options';
@@ -86,6 +91,7 @@ export class BrnSelectStore {
 		positioner: () => this.popover.parts.positioner(),
 		popup: () => this.popover.parts.content(),
 		trigger: () => this.popover.parts.triggerElements()[0] ?? null,
+		input: () => this.popover.parts.content()?.querySelector<HTMLElement>('input[role="searchbox"]') ?? null,
 		items: () => this.items(),
 		keepMounted: (keep) => this.popover.behaviorKeepChanged(keep),
 		releasePlacement: () => this.popover.behaviorPlacementChanged(false),
@@ -140,6 +146,7 @@ export class BrnSelectStore {
 	});
 	public readonly openInput = computed<BrnPressInput | null>(() => this._openPress()?.input ?? null);
 	public readonly filterable = this.filter !== null;
+	public readonly inputHighlighted = computed(() => brnSelectInputHighlighted(this._program.state()));
 	public readonly query = computed(() => brnSelectQuery(this._program.state(), this.context()));
 	public readonly nothingMatches = computed(() => brnSelectNothingMatches(this._program.state(), this.context()));
 

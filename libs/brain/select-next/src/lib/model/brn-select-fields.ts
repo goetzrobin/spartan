@@ -44,6 +44,7 @@ export interface BrnSelectClosedFields<Key, Value, List, Mark, Part> extends Brn
 export interface BrnSelectOpenFields<Key, Value, List, Mark, Part> extends BrnSelectBase<Key, Value, List, Mark, Part> {
 	readonly heldAnchor: Key | null;
 	readonly modality: BrnFilterModality;
+	readonly inputFocused: boolean;
 	readonly anchored: boolean;
 	readonly highlight: BrnListHighlight<Key>;
 	readonly activation: BrnSelectActivation<Key>;

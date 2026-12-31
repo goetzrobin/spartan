@@ -85,6 +85,7 @@ export class BrnSelectPopup implements OnDestroy {
 		const press = brnSelectKeyPress(event, { kind: brnIsTextField(target) ? 'text-field' : 'popup' });
 		const result = this._select.send({ type: 'key-pressed', press, cause: event });
 		brnSelectKeyHandled(result, event);
+		if (result.request === 'close') this._popover.send({ type: 'item-press' }, event);
 		if (result.request === 'tab-forward' || result.request === 'tab-backward') {
 			this._popover.send({ type: 'popup-tab', backward: result.request === 'tab-backward' }, event);
 		}

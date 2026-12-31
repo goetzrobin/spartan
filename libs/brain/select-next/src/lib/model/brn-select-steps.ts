@@ -42,7 +42,7 @@ import {
 	brnSelectItemPointerDown,
 	brnSelectItemReleased,
 } from './brn-select-press';
-import { brnSelectClearPressed, brnSelectQueryEdited, brnSelectQueryWritten } from './brn-select-query';
+import { brnSelectFilterStep } from './brn-select-query';
 import {
 	brnSelectCreated,
 	brnSelectFormWritten,
@@ -261,14 +261,11 @@ function live<Key, Value, List, Mark, Part, Cause>(
 		case 'hidden-input-focused': {
 			return brnSelectStepped(state, [{ type: 'focus-trigger' }], true);
 		}
-		case 'query-edited': {
-			return brnSelectQueryEdited(state, event.value, context);
-		}
-		case 'query-written': {
-			return brnSelectQueryWritten(state, event.value, context);
-		}
-		case 'clear-pressed': {
-			return brnSelectClearPressed(state, context);
+		case 'query-edited':
+		case 'query-written':
+		case 'clear-pressed':
+		case 'input-focus-changed': {
+			return brnSelectFilterStep(state, event, context);
 		}
 		case 'destroyed': {
 			return brnSelectStepped({ kind: 'destroyed' }, brnSelectTimersStopped(state));

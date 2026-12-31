@@ -54,8 +54,10 @@ export function brnSelectHighlightCommands<Key, Value, List, Mark, Part, Cause>(
 				index: after.index,
 				reason: after.reason,
 			};
-			const scroll: Commands<Key, Value, List, Mark, Part, Cause> =
-				after.reason === 'keyboard' ? [{ type: 'scroll-into-view', key: after.key }] : [];
+			const scrolls = after.reason === 'keyboard' || (context.filterable && after.reason === 'none');
+			const scroll: Commands<Key, Value, List, Mark, Part, Cause> = scrolls
+				? [{ type: 'scroll-into-view', key: after.key }]
+				: [];
 			const focus: Commands<Key, Value, List, Mark, Part, Cause> = context.filterable
 				? []
 				: [{ type: 'focus-item', key: after.key, preventScroll: after.reason === 'pointer' }];

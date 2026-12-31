@@ -72,6 +72,7 @@ export interface BrnSelectRunTarget {
 	propose(value: BrnSelectedValue<unknown>, cause: Event | null): void;
 	highlighted(key: Item | null, index: number, reason: BrnHighlightReason): void;
 	proposeQuery(command: Extract<BrnSelectProgramCommand, { readonly type: 'propose-query' }>): void;
+	input(): HTMLElement | null;
 	send(event: BrnSelectProgramEvent): void;
 }
 
@@ -218,8 +219,10 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			target.popup()?.focus({ preventScroll: true });
 			return;
 		}
-		case 'focus-trigger': {
-			target.trigger()?.focus();
+		case 'focus-trigger':
+		case 'focus-input': {
+			const input = command.type === 'focus-input';
+			(input ? target.input() : target.trigger())?.focus({ preventScroll: input });
 			return;
 		}
 		case 'measure-list': {

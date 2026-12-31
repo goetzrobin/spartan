@@ -331,7 +331,7 @@ describe('select opening highlight', () => {
 	const anchorOf = (state: State) => (state.kind === 'destroyed' ? null : brnSelectOpenAnchor(state, CONTEXT));
 	const arrow = (key: 'ArrowUp' | 'ArrowDown'): Event => ({
 		type: 'key-pressed',
-		press: { on: { kind: 'trigger' }, key, modifiers: [], at: 1000 },
+		press: { on: { kind: 'trigger' }, key, modifiers: [], composing: false, at: 1000 },
 		cause: 'keydown',
 	});
 	const byArrow: Partial<Context> = { openInput: 'keyboard', openAction: 'list-navigation' };

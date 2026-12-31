@@ -5,7 +5,7 @@ import { after, type Event, listed, opened, single } from './brn-select-table-fi
 const open = opened(single('banana'));
 const down: Event = {
 	type: 'key-pressed',
-	press: { on: { kind: 'popup' }, key: 'ArrowDown', modifiers: [], at: 1000 },
+	press: { on: { kind: 'popup' }, key: 'ArrowDown', modifiers: [], composing: false, at: 1000 },
 	cause: 'keydown',
 };
 const hovered = (key: string): Event => ({ type: 'item-hovered', key, pointerType: 'mouse', moved: true });

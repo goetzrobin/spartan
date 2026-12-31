@@ -190,3 +190,24 @@ Explicit-state review of slice 1 (fresh agent, diff only): first verdict "change
   is the menu's pattern (`brn-menu-filter-provider.ts:118-135`), and the cancel flag is an `AbortController` there too.
 - Open for slice 2: whether a group is hidden is derived in the group directive, not from the model's entries
   (`group: null` in `filterEntryOf`); the menu uses `brnFilterGroupHidden` from the model.
+
+- Slice 2 done: 29 traces closed (sel-33 to 42, 526, 529 to 531, 539, 540, 553, ngsel-51, 52, 148 to 157).
+  `pnpm parity select`: 735 of 885 (Base UI 463/558, ng-primitives 205/259). Keys from the input go through the core
+  `brnFilterKeyAction`; the highlight moves over the shown items only, with the input between the last and the first
+  (`loopFocus` and `allowEscape`); the input carries `aria-activedescendant` and Base UI's `data-highlighted` rule
+  (`filter-dropdown/input/FilterDropdownInput.tsx:89`), which reads the model's `modality` and a new `inputFocused`.
+  The open trigger relays arrows and typing to the input (command `focus-input`).
+- Moved out of slice 2: sel-552 needs the provider's `autoHighlight: 'always'` (slice 4). sel-532 needs an engine
+  change: the popover keeps a declined keyboard request (`openRequested`, `brn-popover-closed.ts:162`) and a later
+  controlled open answers it with a keyboard highlight; Base UI drops the request one task later
+  (`filter-dropdown/root/useKeyboardOpenReset.ts:27-35`). Reported, not worked around.
+- Changed on main's test: `brn-select-typing.spec.ts` "is off in an open filterable popup" now expects `focus input`
+  (the trigger relay, `select/filter-root/useSelectFilterTriggerProps.ts:118-120`); still no typeahead highlight.
+- Left to reach 797: 62 traces. Slices 3 to 6 hold 74 (7, 8 + sel-552, 18 - sel-526, 41) plus sel-532 after the engine
+  change; slice 7 (8) waits for the owner.
+- Explicit-state review of slice 2 (fresh agent, diff only): "changes needed", no blocker. Open for slice 6: the runner
+  finds the input with `querySelector('input[role="searchbox"]')` in the popup (`brn-select-store.ts`), which can
+  pick an app's own searchbox; slice 6 registers the input as a focusable part of the model (Base UI's
+  `focusOwnerRef`, used by `refocusOwner`) and the command carries it. Notes kept: the input-highlighted and scroll
+  rules are compound checks on model fields; no table row has `inputFocused: true` and no column sends `composing`.
+  Fixed: the relay reuses `brnSelectIsTypeaheadKey`.

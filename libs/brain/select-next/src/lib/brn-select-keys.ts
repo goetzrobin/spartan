@@ -17,6 +17,7 @@ export function brnSelectKeyPress(
 		on,
 		key: event.key,
 		modifiers: MODIFIERS.filter(([, held]) => held(event)).map(([modifier]) => modifier),
+		composing: event.isComposing || event.keyCode === 229,
 		at: event.timeStamp,
 	};
 }

@@ -28,7 +28,11 @@ import { injectBrnSelectFilterPart } from './brn-select-filter-part';
 		'[value]': '_store.query()',
 		'[disabled]': '_disabled()',
 		'[attr.aria-controls]': '_store.controlsId()',
+		'[attr.aria-activedescendant]': '_activeDescendant()',
+		'[attr.data-highlighted]': '_store.inputHighlighted() ? "" : null',
 		'(input)': 'onInput()',
+		'(focus)': 'onFocusChange(true)',
+		'(blur)': 'onFocusChange(false)',
 	},
 })
 export class BrnSelectInput {
@@ -40,6 +44,12 @@ export class BrnSelectInput {
 	private readonly _generatedId = inject(BrnIds).next('brn-select-input-');
 	public readonly inputId = computed(() => this.id() ?? this._generatedId);
 	protected readonly _disabled = computed(() => this.disabled() || this._store.control.disabled());
+
+	protected readonly _activeDescendant = computed(() => this._store.highlighted()?.element.id || null);
+
+	protected onFocusChange(focused: boolean): void {
+		this._store.send({ type: 'input-focus-changed', focused });
+	}
 
 	protected onInput(): void {
 		this._store.send({ type: 'query-edited', value: this.element.value });
