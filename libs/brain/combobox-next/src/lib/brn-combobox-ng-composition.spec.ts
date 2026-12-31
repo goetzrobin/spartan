@@ -115,4 +115,47 @@ describe('BrnCombobox, ported from the ng-primitives combobox composition suite'
 		});
 		expect(document.activeElement).toBe(get('outside'));
 	});
+
+	it('marks an option selected when the value is an equal but distinct object [ngcbx-56]', async () => {
+		await mount((setup) => setup.value.set({ id: 2, label: 'Two' }));
+		await opened();
+		await until(fixture, () => {
+			expect(option('Two').getAttribute('aria-selected')).toBe('true');
+			expect(option('Two').hasAttribute('data-selected')).toBe(true);
+			expect(option('Two').hasAttribute('data-highlighted')).toBe(true);
+		});
+		expect(option('One').hasAttribute('data-selected')).toBe(false);
+	});
+
+	it('stops on a disabled option during keyboard navigation, unlike ng-primitives [ngcbx-59]', async () => {
+		await mount((setup) => setup.disabledId.set(2));
+		input().focus();
+		await userEvent.keyboard('{ArrowDown}');
+		await until(fixture, () => {
+			expect(option('One').hasAttribute('data-highlighted')).toBe(true);
+		});
+		await userEvent.keyboard('{ArrowDown}');
+		await until(fixture, () => {
+			expect(option('Two').hasAttribute('data-highlighted')).toBe(true);
+		});
+		expect(option('Two').getAttribute('aria-disabled')).toBe('true');
+		await userEvent.keyboard('{ArrowDown}');
+		await until(fixture, () => {
+			expect(option('Three').hasAttribute('data-highlighted')).toBe(true);
+		});
+	});
+
+	it('activates on pointerenter and clears the active option on pointerleave [ngcbx-64]', async () => {
+		await mount(() => undefined);
+		await opened();
+		await userEvent.hover(option('Two'));
+		await until(fixture, () => {
+			expect(option('Two').hasAttribute('data-highlighted')).toBe(true);
+		});
+		await userEvent.hover(get('outside'));
+		await until(fixture, () => {
+			expect(option('Two').hasAttribute('data-highlighted')).toBe(false);
+		});
+		expect(input().hasAttribute('aria-activedescendant')).toBe(false);
+	});
 });

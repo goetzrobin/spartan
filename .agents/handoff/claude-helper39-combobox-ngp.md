@@ -175,3 +175,22 @@ test of the Base UI behaviour and a recorded difference (as ngcbx-32 did).
 - Presses and keys on other content in the popup (21): 11 to 26, 75 to 82. Compatible: Base UI's popup prevents no
   mousedown and Escape closes from anywhere (`useDismiss`, `root/AriaCombobox.tsx:1402`). Tab (22, 23) depends on
   `FloatingFocusManager` with `modal = !inputInsidePopup || modal` (`popup/ComboboxPopup.tsx:114-123`): not checked yet.
+
+## Overlapping ng-primitives traces, first pass (31 December)
+
+Parity 683 to 713. Thirty ng-primitives traces now have a test of the rewrite: 56, 59, 60, 63, 64, 67, 68, 70, 72,
+102, 104, 106, 107, 113, 118, 177 to 184, 189 to 195. New spec files: `brn-combobox-ng-open-change`, `-ng-dialog`,
+`-ng-arrow-up`, `-ng-composition-input`, `-ng-state-api`, `-ng-reopen`, `-ng-filter-nav`; three tests added to
+`-ng-composition`.
+
+- Fix: the trigger now points `aria-controls` at the list while open with the input outside the popup, as Base UI's
+  `trigger/ComboboxTrigger.tsx:94-100` does (it was `null`). Red test: ngcbx-68.
+- Recorded differences, Base UI wins, each tested the Base UI way: 59 (arrows stop on disabled items, `cbx-809`),
+  60 and 104 (no imperative open; `[open]` changes emit nothing), 113 (typing drops the highlight), 118 (`loopFocus`
+  escapes to the input first), 181 (no emit on destroy, as popover `ngp-24` and select `ngsel-132`).
+- Not a bug, checked: after a mousedown on the trigger the popup stays mounted once closed. Base UI does the same
+  (sticky `forceMounted`, `root/AriaCombobox.tsx:626-632`, `portal/ComboboxPortal.tsx:24-27`).
+- Stale notes corrected: 64, 104 to 107, 189, 190, 193 described behaviour the rewrite no longer has; 113 and 118
+  cited Base UI lines that moved (`:1140-1160`, `:1387`).
+- Still open in these groups: 61, 62, 105 (imperative highlight and open, which Base UI does not have), 115
+  (drives `activeDescendantManager`), 65, 188, 1 to 5, 46, 185.
