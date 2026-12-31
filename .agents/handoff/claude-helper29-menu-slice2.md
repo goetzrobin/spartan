@@ -36,6 +36,13 @@
    Whether its new behaviours (focus to the list on a touch opening, `aria-selected` for VoiceOver, arrow keys kept from a toolbar)
    differ from the 1.x dropdown/context menu is **not checked**; no row was added to `dropdown-menu-1x.json`/`context-menu-1x.json`.
 
+### Explicit-state review of `f9308da0`
+
+`helper29-menu-reviews/explicit-state-f9308da0.txt`: **changes needed**, 3 blockers (the WebKit refocus in an
+`afterNextRender` of `brn-menu-input.ts`; `_closeSubmenu` of `brn-menu-popup.ts` reads `isOpen()` back and sends the parent
+`key-moved`; the focus return in a shadow root in `brn-submenu-announced.ts`, an engine change of `finalFocus`), 5 should fix,
+4 notes. Ratchet ok. None is handled yet: the blockers stand before a pull request.
+
 ### Open questions for the owner
 
 1. Answered: the doc comments are removed (item 4).

@@ -1,0 +1,52 @@
+Explicit-state review by a fresh agent, given only `git diff origin/main...HEAD` at f9308da0 (31 December 2026).
+Ratchet run by the reviewer: `pnpm ratchet --only explicitState --report` ok, no menu-next finding.
+
+explicit-state: changes needed
+
+1. brn-menu-input.ts:132,138-148 (items 1, 2, 3), blocker. Whether an arrow key just moved the highlight from the items to the
+   input on WebKit: the directive compares highlighted() before and after, defers with afterNextRender, re-reads DOM focus,
+   calls content().focus() and sends input-focus-asked, which no user did. Proposed: the model answers input-key-pressed (with a
+   platform context setting) with a command such as reannounce-input, run by the runner.
+2. brn-menu-popup.ts:220-228 _closeSubmenu (items 6, 3), blocker. Whether the submenu really closed is read back from
+   this._popover.isOpen() after send; then the parent item is focused directly and the parent is sent key-moved for a key it
+   never saw. Proposed: a parent event submenu-closed { by: 'list-navigation', key } (or a field of it); the parent's update
+   decides the move and the focus command.
+3. brn-submenu-announced.ts:32-36 (items 6, 2), blocker. Who gets focus back when a submenu in a shadow root closes, worked out
+   from a recursive DOM read, brnMenuReturnsFocus(by) || (parent.filter === null && brnMenuClosedByHighlight(by)) and
+   getRootNode() instanceof ShadowRoot, then item.element.focus() beside the engine's finalFocus. Proposed: engine change needed,
+   popover finalFocus restores focus across a shadow root; whether a close reason returns focus is one model function or field.
+4. brn-menu-item.ts:103-105, brn-menu-input.ts:133 (item 3), should fix. A synthetic KeyboardEvent dispatched on the item passes
+   the submenu key action to the submenu trigger: a hidden command channel. Proposed: a typed ref method or command such as
+   openSubmenu('keyboard') on BrnMenuItemRef, as the model's answer to input-key-pressed.
+5. input-focus-asked sent as an imperative (item 3), should fix: brn-menu-popup.ts:145, :160, :200; brn-menu-list.ts:38;
+   brn-menu-trigger.ts:210; brn-submenu-trigger.ts:274 (to the submenu's store, another instance). Proposed: true events
+   (popup-focused, pointer-moved-focus-outside, trigger-key-relayed, submenu-entered-by-key); the model decides return-focus.
+6. brn-menu-popup.ts:170-180 _passesFocusOn, _focusIsElsewhere (item 2), should fix. Whether the popup passes focus to the
+   input, from filter, isOpen(), list and openedWith, plus DOM focus and tree.within. Proposed: a field of the virtual focus or a
+   context setting popupFocus: 'to-input' | 'stay'; _focusIsElsewhere as an observed fact in an event.
+7. model/brn-menu-steps.ts:110 (item 2), should fix. "A filterable menu without auto-highlight does not loop" re-derived from
+   context.loopFocus && !(virtual && autoHighlight === false). Proposed: one context setting loop: 'wrap' | 'stop'.
+8. brn-menu-filter-items.ts:15-18,28 with brn-submenu-announced.ts:23,27 (items 1, 3), should fix. Whether an item's submenu is
+   shown is read from the child popover (isOpen() || endingStyle()), a second source beside the model's openSubmenu; the parent
+   is sent items-changed although its items did not change. Proposed: derive retained from openSubmenu with a phase,
+   { item, phase: 'open' | 'ending' } | null, and drop the items-changed sends.
+9. brn-menu-item.ts:171-173 (item 1), note. The close reason is read from the child engine's popover.api.reason() during a
+   focusin, though the parent already gets submenu-closed { by }. Proposed: keep the last by in openSubmenu.
+10. model/brn-menu-virtual-focus.ts:224 (item 2), note. Auto-highlight held off while a submenu is open, derived per step and
+    patched into the context. Inside the model, acceptable; a named field would show it in the table.
+11. brn-menu-filter-provider.ts:85-89 marksSelected, brn-submenu-trigger.ts:116-119 _keptQuiet (item 2), note. ARIA chosen by
+    WebKit/Apple sniffing in directives; the platform should be one context setting.
+12. brn-menu-popup.ts:139-144, brn-submenu-announced.ts:22 (item 3), note. The submenu sends submenu-entered and submenu-opened
+    to the parent's program, continuing the existing submenu-pointer-entered pattern.
+
+Checklist:
+1. Stored state outside the model: found (brn-menu-input.ts:140, brn-menu-filter-items.ts:15, brn-menu-item.ts:173). No mutable
+   fields or timers.
+2. Re-derived modes: found (brn-menu-steps.ts:110, brn-menu-popup.ts:170-180, brn-submenu-announced.ts:34, brn-menu-input.ts:132,
+   brn-menu-filter-provider.ts:86-88; brn-menu-virtual-focus.ts:224 as a note).
+3. Untrue events: found (input-focus-asked at 7 sites, synthetic keydown brn-menu-item.ts:104, key-moved brn-menu-popup.ts:227,
+   items-changed brn-submenu-announced.ts:23,27).
+4. Intercepted outputs: none found (.cancel() and openChange only in test host apps).
+5. Undecided pairs: none found (six new events have columns in both tables, no default:, openSubmenu is not optional).
+6. Coordination outside a model: found (brn-submenu-announced.ts:36, brn-menu-popup.ts:220-228).
+7. Ratchet: none found (nothing under tools/ changed, no new eslint-disable, ts-ignore or any; report ok).
