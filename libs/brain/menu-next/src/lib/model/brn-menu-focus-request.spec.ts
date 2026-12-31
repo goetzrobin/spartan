@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brnMenuHighlightReasonOf, type BrnMenuStep } from './brn-menu-model';
+import { brnMenuHighlightReasonOf, type BrnMenuLoop, type BrnMenuStep } from './brn-menu-model';
 import { after, context, ENTRIES, INSIDE, type TestEvent, type TestState } from './brn-menu-table-fixture.test';
 import { nextBrnMenuState } from './brn-menu-update';
 
@@ -9,8 +9,8 @@ const browsing: TestEvent[] = [
 	{ type: 'rendered', open: true, focus: 'outside', entries: ENTRIES },
 	{ type: 'item-focused', item: 'c' },
 ];
-const send = (state: TestState, event: TestEvent, loopFocus = true): BrnMenuStep<string, string> =>
-	nextBrnMenuState(state, event, { ...context, loopFocus });
+const send = (state: TestState, event: TestEvent, loop: BrnMenuLoop = 'wrap'): BrnMenuStep<string, string> =>
+	nextBrnMenuState(state, event, { ...context, loop });
 const keyNext: TestEvent = { type: 'key-moved', move: 'next', entries: ENTRIES };
 const pointTo = (item: string): TestEvent => ({ type: 'pointer-moved', point: INSIDE, item, focusable: true });
 const focusingOf = (state: TestState) =>
@@ -96,7 +96,7 @@ describe('the focus a menu asks for, and why the highlight moved', () => {
 	});
 
 	it('asks for nothing when the target already has the highlight', () => {
-		const atLast = send(after(...browsing), keyNext, false);
+		const atLast = send(after(...browsing), keyNext, 'stop');
 		expect(atLast.commands).toEqual([{ type: 'focus-item', item: 'c', scroll: 'reveal' }]);
 		expect(focusingOf(atLast.state)).toBeNull();
 		const onHighlighted = send(after(...browsing), pointTo('c'));

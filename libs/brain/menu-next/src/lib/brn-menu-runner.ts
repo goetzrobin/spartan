@@ -28,6 +28,7 @@ export interface BrnMenuRunTarget<Item extends BrnMenuRunItem> {
 	entries(): readonly BrnMenuEntry<Item>[];
 	filtered(command: BrnMenuFilterCommand<Item>): void;
 	focusInput(): void;
+	inputFocused(): boolean;
 	writeInput(): void;
 	readItems(): void;
 	send(event: BrnMenuEvent<Item>): void;
@@ -114,6 +115,24 @@ export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
 		}
 		case 'focus-popup': {
 			target.content()?.focus({ preventScroll: true });
+			return;
+		}
+		case 'await-input-return': {
+			if (target.destroyRef.destroyed) return;
+			afterNextRender(
+				{
+					read: () => {
+						target.send({ type: 'input-return-rendered', inputFocused: target.inputFocused() });
+					},
+				},
+				{ injector: target.injector },
+			);
+			return;
+		}
+		case 'reannounce-input': {
+			target.content()?.focus({ preventScroll: true });
+			target.focusInput();
+			target.send({ type: 'input-focus-returned' });
 			return;
 		}
 		case 'await-render': {

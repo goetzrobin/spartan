@@ -107,7 +107,7 @@ function moved<Item, Input>(
 		entries.map((entry) => brnMenuReachable(entry.focusability, via)),
 		indexOf(entries, brnMenuFocusHighlighted(state.focus)),
 		move,
-		context.loopFocus && !(state.focus.kind === 'virtual' && context.autoHighlight === false),
+		context.loop === 'wrap',
 	);
 	return stepOf(state, [], focusAt(entries, index));
 }
@@ -236,6 +236,7 @@ export function brnMenuStepped<Item, Input>(
 		case 'input-focus-asked':
 		case 'input-key-pressed':
 		case 'input-focus-returned':
+		case 'input-return-rendered':
 		case 'input-focused':
 		case 'item-hidden':
 		case 'auto-highlight-changed':

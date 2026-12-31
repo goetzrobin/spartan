@@ -1,19 +1,9 @@
-import {
-	Directive,
-	ElementRef,
-	Injector,
-	type OnDestroy,
-	afterNextRender,
-	booleanAttribute,
-	computed,
-	inject,
-	input,
-} from '@angular/core';
-import { type BrnFilterKeyPress, brnFilterIsArrowKey, brnModifiersOf } from '@spartan-ng/brain/core';
+import { Directive, ElementRef, type OnDestroy, booleanAttribute, computed, inject, input } from '@angular/core';
+import { type BrnFilterKeyPress, brnModifiersOf } from '@spartan-ng/brain/core';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { injectBrnMenuFilter } from './brn-menu-filter-part';
 import type { BrnMenuInputRef } from './brn-menu-filter-types';
-import { brnMenuAndroid, brnMenuComposing, brnMenuWebKit } from './brn-menu-item-dom';
+import { brnMenuAndroid, brnMenuComposing } from './brn-menu-item-dom';
 import { BrnMenuStore } from './brn-menu-store';
 
 function keyPressOf(event: KeyboardEvent, field: HTMLInputElement): BrnFilterKeyPress {
@@ -63,8 +53,6 @@ export class BrnMenuInput implements OnDestroy {
 	private readonly _element: HTMLInputElement = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
 	/** Some Android keyboards treat all typing as one composition, so there each edit counts at once. */
 	private readonly _android = brnMenuAndroid(this._element);
-	private readonly _webkit = brnMenuWebKit();
-	private readonly _injector = inject(Injector);
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-input');
 	public readonly inputId = computed(() => this.id() ?? this._generatedId);
 	protected readonly _disabled = computed(() => this.disabled() || this._menu.disabled());
@@ -122,29 +110,15 @@ export class BrnMenuInput implements OnDestroy {
 	protected onKeyDown(event: KeyboardEvent): void {
 		if (event.defaultPrevented) return;
 		const press = keyPressOf(event, this._element);
-		const before = this._menu.highlighted();
 		const { key } = this._menu.send(
 			{ type: 'input-key-pressed', press, unreachable: this._filter.unreachable() },
 			event,
 		);
 		if (key.preventDefault) event.preventDefault();
 		if (key.stopPropagation) event.stopPropagation();
-		if (this._webkit && before !== null && brnFilterIsArrowKey(event.key)) this._announceReturn();
 		if (key.action === 'submenu') this._menu.highlighted()?.relay(event);
 		if (key.action === 'activate') this._menu.highlighted()?.press(event);
 		if (key.action === 'close') this._popover.send({ type: 'popup-tab', backward: true });
-	}
-
-	private _announceReturn(): void {
-		if (this._menu.highlighted() !== null) return;
-		afterNextRender(
-			() => {
-				if (!this._ref.focused() || this._menu.highlighted() !== null) return;
-				this._menu.content()?.focus({ preventScroll: true });
-				this._menu.send({ type: 'input-focus-asked' });
-			},
-			{ injector: this._injector },
-		);
 	}
 }
 

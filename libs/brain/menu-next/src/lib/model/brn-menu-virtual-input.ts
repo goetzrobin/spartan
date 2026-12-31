@@ -1,3 +1,4 @@
+import { brnFilterHighlighted } from '@spartan-ng/brain/core/pure';
 import type { BrnMenuFilterEvent, BrnMenuInputDraft, BrnMenuVirtualFocus } from './brn-menu-focus-state';
 import type { BrnMenuEvent, BrnMenuStepCommand } from './brn-menu-model';
 import { brnMenuClosedByHighlight } from './brn-menu-open-submenu';
@@ -151,6 +152,11 @@ export function brnMenuInputStepped<Item, Input>(
 		case 'submenu-left':
 		case 'focused-submenu-trigger-pointed': {
 			return focus.filter.kind === 'open' ? focusReturned(focus) : { focus, commands: [] };
+		}
+		case 'input-return-rendered': {
+			const returns = event.inputFocused && brnFilterHighlighted(focus.filter) === null && focus.input !== null;
+			if (!returns) return { focus, commands: [] };
+			return { focus: { ...focus, inputFocus: 'returning' }, commands: [{ type: 'reannounce-input' }] };
 		}
 		case 'input-focus-returned': {
 			return { focus: { ...focus, inputFocus: 'settled' }, commands: [] };

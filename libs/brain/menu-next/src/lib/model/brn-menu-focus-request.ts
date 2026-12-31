@@ -57,6 +57,7 @@ function requestAfter<Item, Input>(
 		case 'input-focus-asked':
 		case 'input-key-pressed':
 		case 'input-focus-returned':
+		case 'input-return-rendered':
 		case 'input-focused':
 		case 'item-hidden':
 		case 'auto-highlight-changed':

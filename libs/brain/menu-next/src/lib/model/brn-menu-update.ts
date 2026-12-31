@@ -23,7 +23,13 @@ function focusSettled<Item, Input>(
 			return brnMenuFocusRecorded(state.focus, event, step);
 		}
 		case 'virtual': {
-			return brnMenuVirtualStepped(state.focus, event, step, brnMenuFilterContext(state.direction, context));
+			return brnMenuVirtualStepped(
+				state.focus,
+				event,
+				step,
+				brnMenuFilterContext(state.direction, context),
+				context.reannounce,
+			);
 		}
 	}
 }

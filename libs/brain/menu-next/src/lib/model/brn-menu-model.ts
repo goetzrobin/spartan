@@ -161,6 +161,7 @@ export type BrnMenuEvent<Item, Input = never> =
 	  }
 	| { readonly type: 'input-focus-asked' }
 	| { readonly type: 'input-focus-returned' }
+	| { readonly type: 'input-return-rendered'; readonly inputFocused: boolean }
 	| { readonly type: 'input-focused'; readonly from: BrnFilterFocusSource }
 	| { readonly type: 'item-hidden'; readonly item: Item }
 	| { readonly type: 'auto-highlight-changed' }
@@ -183,6 +184,8 @@ export type BrnMenuCommand<Item> =
 	| { readonly type: 'read-items' }
 	| { readonly type: 'await-items' }
 	| { readonly type: 'await-render' }
+	| { readonly type: 'await-input-return' }
+	| { readonly type: 'reannounce-input' }
 	| { readonly type: 'item-rested'; readonly item: Item }
 	| { readonly type: 'item-abandoned'; readonly item: Item }
 	| { readonly type: 'start-timer'; readonly timer: 'grace-rest'; readonly ms: BrnMs; readonly item: Item | null }
@@ -195,13 +198,18 @@ export interface BrnMenuContext {
 	readonly autoHighlight: BrnFilterContext['autoHighlight'];
 	readonly highlightItemOnHover: boolean;
 	readonly orientation: BrnMenuOrientation;
-	readonly loopFocus: boolean;
+	readonly loop: BrnMenuLoop;
+	readonly reannounce: BrnMenuReannounce;
 	readonly skipDisabled: boolean;
 	readonly disabled: boolean;
 	readonly graceRestMs: BrnMs;
 	readonly graceIdleMs: BrnMs;
 	readonly graceRowReach: BrnPx;
 }
+
+export type BrnMenuReannounce = 'through-popup' | 'none';
+
+export type BrnMenuLoop = 'wrap' | 'stop' | 'wrap-in-filter';
 
 export type BrnMenuHoverTiming = 'immediate' | 'delayed';
 

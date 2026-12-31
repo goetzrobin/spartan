@@ -178,6 +178,14 @@ export const columns = {
 	'filter/input-edited/composing': sent(filtered({ type: 'input-edited', value: 'pp', composing: true })),
 	'filter/composition-ended': sent(filtered({ type: 'composition-ended', value: 'pp' })),
 	'input-key-pressed/up': sent({ type: 'input-key-pressed', press: pressOf('ArrowUp'), unreachable: [] }),
+	'input-key-pressed/up-reannounced': sent(
+		{ type: 'input-key-pressed', press: pressOf('ArrowUp'), unreachable: [] },
+		{ reannounce: 'through-popup' },
+	),
+	'input-key-pressed/down-reannounced': sent(
+		{ type: 'input-key-pressed', press: pressOf('ArrowDown'), unreachable: [] },
+		{ reannounce: 'through-popup' },
+	),
 	'input-key-pressed/enter': sent({ type: 'input-key-pressed', press: pressOf('Enter'), unreachable: [] }),
 	'input-key-pressed/text': sent({ type: 'input-key-pressed', press: pressOf('x'), unreachable: [] }),
 	'input-key-pressed/composing': sent({
@@ -215,3 +223,8 @@ export const columns = {
 } as const satisfies Record<string, Sent>;
 
 export type VirtualColumn = keyof typeof columns;
+
+export const storedLoop = (column: Sent): Sent => {
+	const highlights = column.context.autoHighlight !== undefined && column.context.autoHighlight !== false;
+	return { ...column, context: { loop: highlights ? 'wrap' : 'wrap-in-filter', ...column.context } };
+};

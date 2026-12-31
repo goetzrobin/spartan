@@ -67,6 +67,7 @@ export function brnMenuOpenSubmenu<Item, Input>(
 		case 'input-removed':
 		case 'input-focus-asked':
 		case 'input-focus-returned':
+		case 'input-return-rendered':
 		case 'auto-highlight-changed':
 		case 'items-changed':
 		case 'content-mutated':

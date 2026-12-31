@@ -9,6 +9,7 @@ import {
 	brnFilterFirstHighlight,
 	brnFilterHighlighted,
 	brnFilterInputValue,
+	brnFilterIsArrowKey,
 	brnFilterTrimQuery,
 	brnFilterVisibleEntries,
 	nextBrnFilterState,
@@ -18,6 +19,7 @@ import type {
 	BrnMenuContext,
 	BrnMenuEvent,
 	BrnMenuFocusAsk,
+	BrnMenuReannounce,
 	BrnMenuState,
 	BrnMenuStep,
 	BrnMenuStepCommand,
@@ -32,7 +34,7 @@ export function brnMenuFilterContext(direction: BrnTextDirection, context: BrnMe
 		autoHighlight: context.autoHighlight,
 		keepHighlight: context.autoHighlight === 'always',
 		highlightItemOnHover: context.highlightItemOnHover,
-		loopFocus: context.loopFocus,
+		loopFocus: context.loop !== 'stop',
 		skipDisabled: context.skipDisabled,
 		orientation: context.orientation,
 		direction,
@@ -174,6 +176,7 @@ function filterEventOf<Item, Input>(
 		case 'idle-elapsed':
 		case 'input-focus-asked':
 		case 'input-focus-returned':
+		case 'input-return-rendered':
 		case 'items-changed':
 		case 'content-mutated':
 		case 'items-settled': {
@@ -219,6 +222,7 @@ export function brnMenuVirtualStepped<Item, Input>(
 	event: BrnMenuEvent<Item, Input>,
 	step: BrnMenuStepped<Item, Input>,
 	menuContext: BrnFilterContext,
+	reannounce: BrnMenuReannounce,
 ): BrnMenuStep<Item, Input> {
 	const openSubmenu = brnMenuOpenSubmenu(before, event);
 	const quiet = openSubmenu !== null && !brnMenuNewQuery(event);
@@ -239,6 +243,7 @@ export function brnMenuVirtualStepped<Item, Input>(
 		...step.commands,
 		...othersUnhighlighted(before, filtered.state, step.state),
 		...asked.filter((command) => command.type !== 'return-focus'),
+		...returnAwaited(before.filter, filtered.state, event, reannounce),
 	];
 	const focus: BrnMenuVirtualFocus<Item, Input> = {
 		...input.focus,
@@ -247,6 +252,17 @@ export function brnMenuVirtualStepped<Item, Input>(
 		openSubmenu,
 	};
 	return withFocus({ ...step, result: { ...step.result, key: filtered.result } }, focus, commands);
+}
+
+function returnAwaited<Item, Input>(
+	before: BrnFilterState<Item>,
+	after: BrnFilterState<Item>,
+	event: BrnMenuEvent<Item, Input>,
+	reannounce: BrnMenuReannounce,
+): readonly BrnMenuStepCommand<Item>[] {
+	if (reannounce === 'none' || event.type !== 'input-key-pressed' || !brnFilterIsArrowKey(event.press.key)) return [];
+	const returned = brnFilterHighlighted(before) !== null && brnFilterHighlighted(after) === null;
+	return returned ? [{ type: 'await-input-return' }] : [];
 }
 
 function withFocus<Item, Input>(

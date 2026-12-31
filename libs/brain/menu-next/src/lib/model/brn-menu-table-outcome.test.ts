@@ -67,7 +67,9 @@ function label(command: BrnMenuCommand<Item>): string {
 		case 'read-items':
 		case 'await-items':
 		case 'focus-popup':
-		case 'await-render': {
+		case 'await-render':
+		case 'await-input-return':
+		case 'reannounce-input': {
 			return command.type;
 		}
 	}

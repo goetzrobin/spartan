@@ -21,6 +21,7 @@ import { BrnPopover, type BrnPopoverAnnouncement, brnDragOutsidePress } from '@s
 import { brnMenuEntries, brnMenuItemHolding, brnMenuMountedDirection, brnMenuVisibleItems } from './brn-menu-dom';
 import { BRN_MENU_FILTER } from './brn-menu-filter-token';
 import type { BrnMenuInputRef } from './brn-menu-filter-types';
+import { brnMenuWebKit } from './brn-menu-item-dom';
 import { brnMenuListProgram } from './brn-menu-list-program';
 import {
 	type BrnMenuRunTarget,
@@ -55,6 +56,8 @@ import {
 	type BrnMenuContext,
 	type BrnMenuEntry,
 	type BrnMenuEvent,
+	type BrnMenuLoop,
+	type BrnMenuReannounce,
 	type BrnMenuResult,
 	type BrnMenuState,
 	brnInitialMenuState,
@@ -116,6 +119,7 @@ export class BrnMenuStore {
 		focusInput: () => {
 			untracked(this.input)?.focus();
 		},
+		inputFocused: () => untracked(this.input)?.focused() ?? false,
 		writeInput: () => {
 			untracked(this.input)?.write(untracked(this.inputValue));
 		},
@@ -147,6 +151,7 @@ export class BrnMenuStore {
 	public readonly controlledId = computed(() =>
 		this.filter === null ? (this.list()?.id() ?? this.popover.contentId()) : this.popover.contentId(),
 	);
+	private readonly _reannounce: BrnMenuReannounce = brnMenuWebKit() ? 'through-popup' : 'none';
 	public readonly focusModel: BrnMenuFocusModel = this.filter === null ? 'roving' : 'virtual';
 	public readonly filterState = computed(() => brnMenuFilterStateOf(this._program.state()));
 	public readonly input = computed(() => brnMenuInputOf(this._program.state()));
@@ -268,12 +273,18 @@ export class BrnMenuStore {
 		return brnMenuMountedDirection(this.popover.parts, this.parent?.content() ?? null, this._host);
 	}
 
+	private _loop(): BrnMenuLoop {
+		if (!this._options.loopFocus()) return 'stop';
+		return this.filter !== null && untracked(this.filter.autoHighlight) === false ? 'wrap-in-filter' : 'wrap';
+	}
+
 	private _context(): BrnMenuContext {
 		return {
 			autoHighlight: this.filter === null ? false : untracked(this.filter.autoHighlight),
 			highlightItemOnHover: this._options.highlightItemOnHover(),
 			orientation: this._options.orientation(),
-			loopFocus: this._options.loopFocus(),
+			loop: this._loop(),
+			reannounce: this._reannounce,
 			skipDisabled: this._options.skipDisabled(),
 			disabled: this._options.disabled(),
 			graceRestMs: BRN_SAFE_POLYGON_REST_MS,
