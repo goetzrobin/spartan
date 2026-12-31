@@ -144,6 +144,16 @@ export function brnMenuClosesFrom(
 	return brnMenuCloses(key, submenu, rtl) && brnMenuMoveAfterClose(key, parent, rtl) === null;
 }
 
+export interface BrnSubmenuTriggerKeyContext extends BrnMenuKeyContext {
+	readonly closesFilteredSubmenu: BrnMenuOrientation | null;
+}
+
+export function brnSubmenuTriggerKey(key: string, context: BrnSubmenuTriggerKeyContext): 'close' | 'open' | null {
+	const filtered = context.closesFilteredSubmenu;
+	if (filtered !== null && brnMenuClosesFrom(key, filtered, context.orientation, context.rtl)) return 'close';
+	return brnMenuKeyAction(key, true, context) === 'open-submenu' ? 'open' : null;
+}
+
 export function brnMenuRelayedKey(
 	key: string,
 	modifiers: readonly BrnModifierKey[],

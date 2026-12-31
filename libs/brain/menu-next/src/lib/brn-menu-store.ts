@@ -9,14 +9,7 @@ import {
 	inject,
 	untracked,
 } from '@angular/core';
-import {
-	type BrnPressInput,
-	type BrnTextDirection,
-	BrnTimeExecutor,
-	brnMs,
-	brnProgram,
-	brnPx,
-} from '@spartan-ng/brain/core';
+import { type BrnPressInput, type BrnTextDirection, BrnTimeExecutor, brnProgram } from '@spartan-ng/brain/core';
 import { BrnPopover, type BrnPopoverAnnouncement, brnDragOutsidePress } from '@spartan-ng/brain/popover-next';
 import { brnMenuEntries, brnMenuItemHolding, brnMenuMountedDirection, brnMenuVisibleItems } from './brn-menu-dom';
 import { BRN_MENU_FILTER } from './brn-menu-filter-token';
@@ -38,6 +31,7 @@ import {
 	type BrnMenuOptions,
 } from './brn-menu-store-types';
 import { brnSubmenuAnnounced } from './brn-submenu-announced';
+import { brnMenuContext, brnMenuLoop, brnMenuPopupFocus } from './model/brn-menu-context';
 import {
 	brnMenuFilterStateOf,
 	brnMenuHiddenItems,
@@ -56,8 +50,6 @@ import {
 	type BrnMenuContext,
 	type BrnMenuEntry,
 	type BrnMenuEvent,
-	type BrnMenuLoop,
-	type BrnMenuPopupFocus,
 	type BrnMenuReannounce,
 	type BrnMenuResult,
 	type BrnMenuState,
@@ -71,9 +63,7 @@ import {
 import type { BrnMenuOrientation } from './model/brn-menu-navigation';
 import { nextBrnMenuState } from './model/brn-menu-update';
 
-export const BRN_SAFE_POLYGON_REST_MS = brnMs(100);
-export const BRN_SAFE_POLYGON_IDLE_MS = brnMs(150);
-export const BRN_SAFE_POLYGON_ROW_REACH = brnPx(8);
+export { BRN_SAFE_POLYGON_IDLE_MS, BRN_SAFE_POLYGON_REST_MS } from './model/brn-menu-context';
 
 export {
 	BRN_MENU_HIGHLIGHT_REPORTER,
@@ -274,30 +264,17 @@ export class BrnMenuStore {
 		return brnMenuMountedDirection(this.popover.parts, this.parent?.content() ?? null, this._host);
 	}
 
-	private _loop(): BrnMenuLoop {
-		if (!this._options.loopFocus()) return 'stop';
-		return this.filter !== null && untracked(this.filter.autoHighlight) === false ? 'wrap-in-filter' : 'wrap';
-	}
-
-	private _popupFocus(): BrnMenuPopupFocus {
-		const opened = untracked(this.openedWith);
-		return untracked(this.list) !== null || (opened !== 'touch' && opened !== 'pen') ? 'to-input' : 'stay';
-	}
-
 	private _context(): BrnMenuContext {
-		return {
+		return brnMenuContext({
 			autoHighlight: this.filter === null ? false : untracked(this.filter.autoHighlight),
 			highlightItemOnHover: this._options.highlightItemOnHover(),
 			orientation: this._options.orientation(),
-			loop: this._loop(),
+			loop: brnMenuLoop(this._options.loopFocus(), this.filter === null ? null : untracked(this.filter.autoHighlight)),
 			reannounce: this._reannounce,
-			popupFocus: this._popupFocus(),
+			popupFocus: brnMenuPopupFocus(untracked(this.list) !== null, untracked(this.openedWith)),
 			skipDisabled: this._options.skipDisabled(),
 			disabled: this._options.disabled(),
-			graceRestMs: BRN_SAFE_POLYGON_REST_MS,
-			graceIdleMs: BRN_SAFE_POLYGON_IDLE_MS,
-			graceRowReach: BRN_SAFE_POLYGON_ROW_REACH,
-		};
+		});
 	}
 }
 

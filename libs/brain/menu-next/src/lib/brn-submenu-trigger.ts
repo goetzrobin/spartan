@@ -43,7 +43,7 @@ import {
 import { BrnMenuStore } from './brn-menu-store';
 import { brnSubmenuParent } from './brn-submenu-parent';
 import { brnMenuHoverTiming } from './model/brn-menu-derived';
-import { brnMenuClosesFrom, brnMenuKeyAction, brnMenuVirtualPress } from './model/brn-menu-navigation';
+import { brnMenuVirtualPress, brnSubmenuTriggerKey } from './model/brn-menu-navigation';
 
 function submenuTriggerKind(): BrnMenuItemKind {
 	const injector = inject(Injector);
@@ -246,21 +246,15 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	private _keyed(event: KeyboardEvent): boolean {
 		if (this._item.isDisabled()) return false;
 		const parent = this._parent;
-		const orientation = parent.orientation();
-		const rtl = parent.direction() === 'rtl';
-		if (
-			this._open() &&
-			this._submenu.filter !== null &&
-			brnMenuClosesFrom(event.key, this._submenu.orientation(), orientation, rtl)
-		) {
-			this._popover.send({ type: 'close-press', reason: 'list-navigation' }, event);
-			return true;
-		}
-		const parentOrientation = parent.parent?.orientation() ?? null;
-		const action = brnMenuKeyAction(event.key, true, { orientation, parentOrientation, rtl });
-		if (action !== 'open-submenu') return false;
-		this._openWithKeyboard('list-navigation', event);
-		return true;
+		const key = brnSubmenuTriggerKey(event.key, {
+			orientation: parent.orientation(),
+			parentOrientation: parent.parent?.orientation() ?? null,
+			rtl: parent.direction() === 'rtl',
+			closesFilteredSubmenu: this._open() && this._submenu.filter !== null ? this._submenu.orientation() : null,
+		});
+		if (key === 'close') this._popover.send({ type: 'close-press', reason: 'list-navigation' }, event);
+		if (key === 'open') this._openWithKeyboard('list-navigation', event);
+		return key !== null;
 	}
 
 	private _activateWithKeyboard(cause: Event): void {
