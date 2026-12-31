@@ -41,7 +41,41 @@
 `helper29-menu-reviews/explicit-state-f9308da0.txt`: **changes needed**, 3 blockers (the WebKit refocus in an
 `afterNextRender` of `brn-menu-input.ts`; `_closeSubmenu` of `brn-menu-popup.ts` reads `isOpen()` back and sends the parent
 `key-moved`; the focus return in a shadow root in `brn-submenu-announced.ts`, an engine change of `finalFocus`), 5 should fix,
-4 notes. Ratchet ok. None is handled yet: the blockers stand before a pull request.
+4 notes. Ratchet ok.
+
+### Fixes after that review (31 December 2026)
+
+| Finding                                                 | Commit                                                                                                                                       | Proof                                                                                                        |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| B1 WebKit refocus                                       | `91030cb7`: `await-input-return` and `reannounce-input` are model commands, `input-return-rendered` the runner's event                       | removing the popup focus of `reannounce-input` turns menu-777 red                                            |
+| B2 `_closeSubmenu`                                      | `b610000b`: the parent gets one true event, `submenu-key-closed`, and its model moves on                                                     | turning the virtual return off turns menu-382 red                                                            |
+| B3 shadow-root focus                                    | `5a1aac8b` engine: `brnActiveFocus` asks `brnComposedContains`; `bfbebe15` drops the menu workaround; `d1d2f5e8` runs the spec in both modes | `brn-popover-shadow-focus.spec.ts` red before the engine fix; the menu shadow spec has 6 failures without it |
+| S5 `input-focus-asked`                                  | `bfbebe15`: `focus-off-input` with `via`, the model decides                                                                                  | table columns per `via`                                                                                      |
+| S6 `_passesFocusOn` / `_focusIsElsewhere`               | `bfbebe15`: `popupFocus: 'to-input' \| 'stay'` in the context                                                                                | forcing `stay` turns menu-762 red                                                                            |
+| S7 loop                                                 | `91030cb7`: `loop: 'wrap' \| 'stop' \| 'wrap-in-filter'` in the context                                                                      | table cells unchanged                                                                                        |
+| S4 fake keydown (a blocker in the review of `d1d2f5e8`) | `ca9eb70c`: `submenuKeyPressed` on the item kind, then `listKeyPressed` on the popup                                                         | `brn-submenu-filter-key-source.spec.ts` red on the old code                                                  |
+
+Main `5ba5efae9` is merged in `90180984`.
+
+The commit after `ca9eb70c` keeps the three menu-next files this branch grew under 300 lines (`filesOver300Lines` of the
+ratchet went to 24): the context and its pure settings move to `model/brn-menu-context.ts`, the results to
+`model/brn-menu-result.ts`, and the key decision of the submenu trigger to `brnSubmenuTriggerKey` with its own spec.
+
+Review of `ca9eb70c` (`helper29-menu-reviews/explicit-state-ca9eb70c.txt`): **changes needed, no blocker**, 6 should fix
+(the trigger cell's `key-down` and `via: 'trigger-key'` for a key pressed in the parent's input; `input-key-pressed` for a
+key on the trigger; the shown submenu read from the child popover (S8); `_popupFocus` from `openedWith`; `marksSelected`
+reading the platform again) and 4 notes. S8 is still open, owner-requested, not started.
+
+Left for the owner, from the review of `d1d2f5e8` (`helper29-menu-reviews/explicit-state-d1d2f5e8.txt`), as should fix:
+S8 (the shown submenu read from the child popover), the model's own refocus read as a user's, and keys from the trigger or
+the list sent as `input-key-pressed`. The notes (DOM focus reads in directives, `marksSelected` and `_keptQuiet`, the focus
+reason from `api.reason()`, a child sending to its parent's model, the `popup` to `list` assertion change) stand recorded.
+
+Folders that import `@spartan-ng/brain/popover-next`, directly or not (checked for the engine change): alert-dialog,
+autocomplete, calendar, checkbox, combobox, context-menu, date-picker, dialog, drawer, dropdown-menu, field, form-control,
+hover-card, input, input-otp, label, menu, menubar, navigation-menu, pagination, radio-group, select, sheet, slider, switch,
+tabs, textarea, toast, toggle-group, toggle, tooltip (all `-next`). Their brain and helm specs run in vitest shards of at
+most 45 files, one at a time: all 181 popover files in one run exhausted the heap of this machine.
 
 ### Open questions for the owner
 
