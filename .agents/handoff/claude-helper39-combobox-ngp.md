@@ -146,3 +146,32 @@ Combobox after the select-all work: `pnpm parity combobox` 683 of 1,127 (unchang
 `pnpm check:primitive combobox-next` passed (brain 4,790 tests, helm 91, ratchet ok).
 
 - `limit`: the row counts as one of the rendered rows, so `limit` shows one item less. Not decided.
+
+## The 120 open ng-primitives traces against the Base UI direction (31 December)
+
+Read at Base UI `37df60d92`. Combobox needs 332 more traces for 1,015. Open: Base UI 294, 1.x 25, own 5 = 324, so
+at least 8 ng-primitives traces must close even if every other one does. A trace that conflicts still closes, with a
+test of the Base UI behaviour and a recorded difference (as ngcbx-32 did).
+
+- Conflicts with Base UI, record as a difference (29): ngcbx-6 to 10 (the dropdown becomes the listbox without a list;
+  Base UI's popup is `presentation` or `dialog`, `popup/ComboboxPopup.tsx:84`, the list is always the listbox,
+  `list/ComboboxList.tsx:70`); 97 (`aria-multiselectable="false"`; Base UI sets it only when multiple, `:71`); 61
+  (`activeDescendantManager` API; Base UI has `onItemHighlighted`); 161 to 171 and 186, 187 (a combobox without an
+  input, the root takes focus; Base UI focuses the trigger, with the input inside the popup); 172 to 176 (`activated`
+  output; Base UI has none); 69 (selects the input text on programmatic focus; `input/ComboboxInput.tsx` never calls
+  `select()`); 120 to 122 (`data-focus-visible` on options; no focus-visible in `packages/react/src/combobox`).
+- Virtualization, the API conflicts (20): 143 to 160, 196, 197 use `allOptions` and a custom scroll function. Base UI
+  has `virtualized` (`root/AriaCombobox.tsx:133`, `:1915`) and an item `index`. Build Base UI's form first (its open
+  traces `prop: index`, `virtualized with/without explicit index`), then port the ng-primitives traces whose behaviour
+  maps, and record the rest as differences.
+- Same behaviour as an open Base UI trace, close together (42): 102, 104 to 107 (reopening during the close
+  animation); 177 to 182 (`popupConformanceTests › prop: onOpenChange`); 183, 184 (`dialog pattern`); 113, 115, 118;
+  56, 59, 60, 62, 63, 64, 67, 68, 70, 72; 65 (CSS variables: Base UI's names `--available-height` etc.); 188
+  (Base UI `portal/ComboboxPortal.tsx:49` has `container`); 189 to 195 (ArrowUp); 1 to 5 and 46 (the list is the
+  listbox already); 185 (`data-invalid`, with the Field traces).
+- Angular only, no conflict (8): 198 to 204 (Signal Forms; `select-next` ports the same suite,
+  `brn-select-ng-primitives-signal-forms.spec.ts`); 71 (a `readonly` input; Base UI `readOnly`,
+  `input/ComboboxInput.tsx:161`).
+- Presses and keys on other content in the popup (21): 11 to 26, 75 to 82. Compatible: Base UI's popup prevents no
+  mousedown and Escape closes from anywhere (`useDismiss`, `root/AriaCombobox.tsx:1402`). Tab (22, 23) depends on
+  `FloatingFocusManager` with `modal = !inputInsidePopup || modal` (`popup/ComboboxPopup.tsx:114-123`): not checked yet.
