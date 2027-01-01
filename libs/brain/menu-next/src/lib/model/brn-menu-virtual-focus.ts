@@ -26,7 +26,8 @@ import type {
 	BrnMenuStepped,
 } from './brn-menu-model';
 import { brnMenuUnhighlighted } from './brn-menu-motion';
-import { brnMenuNewQuery, brnMenuOpenSubmenu } from './brn-menu-open-submenu';
+import { brnMenuNewQuery, brnMenuOpenSubmenu, brnMenuShownSubmenus } from './brn-menu-open-submenu';
+import { brnMenuKeptEntries, brnMenuRetainedChanged } from './brn-menu-retained';
 import { brnMenuInputStepped } from './brn-menu-virtual-input';
 
 export function brnMenuFilterContext(direction: BrnTextDirection, context: BrnMenuContext): BrnFilterContext {
@@ -101,10 +102,15 @@ function filterEventOf<Item, Input>(
 	event: BrnMenuEvent<Item, Input>,
 	ask: BrnMenuFocusAsk<Item> | null,
 	context: BrnFilterContext,
+	shown: readonly Item[],
 ): BrnFilterEvent<Item> | null {
 	switch (event.type) {
 		case 'filter': {
-			return repeatsTheComposition(focus, event.event) ? null : event.event;
+			return repeatsTheComposition(focus, event.event) ? null : brnMenuKeptEntries(event.event, shown);
+		}
+		case 'submenu-opened':
+		case 'submenu-hidden': {
+			return brnMenuRetainedChanged(focus.filter, event.item, shown);
 		}
 		case 'input-key-pressed': {
 			return { type: 'key-pressed', press: event.press };
@@ -170,7 +176,6 @@ function filterEventOf<Item, Input>(
 		case 'popup-pointer-moved':
 		case 'popup-pointer-left':
 		case 'submenu-pointer-entered':
-		case 'submenu-opened':
 		case 'submenu-closed':
 		case 'focused-submenu-trigger-pointed':
 		case 'popup-unmounted':
@@ -227,12 +232,13 @@ export function brnMenuVirtualStepped<Item, Input>(
 ): BrnMenuStep<Item, Input> {
 	const menuContext = brnMenuFilterContext(direction, options);
 	const openSubmenu = brnMenuOpenSubmenu(before, event);
+	const shownSubmenus = brnMenuShownSubmenus(before, event);
 	const quiet = openSubmenu !== null && !brnMenuNewQuery(event);
 	const context = quiet ? { ...menuContext, autoHighlight: false } : menuContext;
-	const filterEvent = filterEventOf(before, event, step.focus, context);
+	const filterEvent = filterEventOf(before, event, step.focus, context, shownSubmenus);
 	const input = brnMenuInputStepped(before, event, options, menuContext);
 	if (filterEvent === null) {
-		return withFocus(step, { ...input.focus, openSubmenu }, [...step.commands, ...input.commands]);
+		return withFocus(step, { ...input.focus, openSubmenu, shownSubmenus }, [...step.commands, ...input.commands]);
 	}
 	const unreachable = event.type === 'input-key-pressed' ? event.unreachable : [];
 	const filtered = keyStepped(before.filter, filterEvent, unreachable, context);
@@ -252,6 +258,7 @@ export function brnMenuVirtualStepped<Item, Input>(
 		filter: filtered.state,
 		inputFocus: returns.length > 0 ? 'returning' : input.focus.inputFocus,
 		openSubmenu,
+		shownSubmenus,
 	};
 	return withFocus({ ...step, result: { ...step.result, key: filtered.result } }, focus, commands);
 }

@@ -12,11 +12,6 @@ export interface BrnMenuFilterReading {
 	readonly order: readonly BrnMenuItemRef[] | null;
 }
 
-function submenuShown(item: BrnMenuItemRef): boolean {
-	const popover = item.submenu()?.popover;
-	return popover !== undefined && (popover.isOpen() || popover.endingStyle());
-}
-
 export function brnMenuFilterEntryOf(item: BrnMenuItemRef): BrnFilterEntry<BrnMenuItemRef> {
 	const text = item.label()?.trim() ?? '';
 	return {
@@ -25,13 +20,13 @@ export function brnMenuFilterEntryOf(item: BrnMenuItemRef): BrnFilterEntry<BrnMe
 		keywords: [],
 		group: item.group(),
 		disabled: item.focusability() !== 'enabled',
-		retained: submenuShown(item),
+		retained: false,
 		opensSubmenu: item.submenu() !== null,
 	};
 }
 
 function sameEntry(a: BrnFilterEntry<BrnMenuItemRef>, b: BrnFilterEntry<BrnMenuItemRef>): boolean {
-	return a.text === b.text && a.group === b.group && a.disabled === b.disabled && a.retained === b.retained;
+	return a.text === b.text && a.group === b.group && a.disabled === b.disabled;
 }
 
 export function brnMenuFilterRead(

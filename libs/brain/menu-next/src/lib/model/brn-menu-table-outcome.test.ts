@@ -133,9 +133,17 @@ function focusOf(state: Exclude<TestState, { kind: 'destroyed' }>): string {
 					: ` ${focus.draft.kind === 'composing' ? 'draft' : 'composed'}=${focus.draft.text}`;
 			const hidden = focus.hidden.length === 0 ? '' : ` hidden=${focus.hidden.join('')}`;
 			const submenu = focus.openSubmenu === null ? '' : ` sub=${focus.openSubmenu}`;
-			return ` filter=${filterOf(focus.filter)} in=${input}${submenu}${draft}${hidden}${focus.rendering === 'pending' ? ' pending' : ''}`;
+			const shown = focus.shownSubmenus.length === 0 ? '' : ` shown=${focus.shownSubmenus.join('')}`;
+			const kept = keptOf(focus.filter);
+			return ` filter=${filterOf(focus.filter)} in=${input}${submenu}${shown}${kept}${draft}${hidden}${focus.rendering === 'pending' ? ' pending' : ''}`;
 		}
 	}
+}
+
+function keptOf(filter: BrnFilterState<Item>): string {
+	if (filter.kind === 'destroyed') return '';
+	const kept = filter.entries.flatMap((entry) => (entry.retained ? [entry.key] : []));
+	return kept.length === 0 ? '' : ` kept=${kept.join('')}`;
 }
 
 function describeState(state: TestState): string {

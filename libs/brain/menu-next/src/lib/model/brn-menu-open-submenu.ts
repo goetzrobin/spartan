@@ -15,6 +15,7 @@ export function brnMenuOpenSubmenu<Item, Input>(
 			return event.item;
 		}
 		case 'submenu-closed':
+		case 'submenu-hidden':
 		case 'item-unregistered': {
 			return focus.openSubmenu === event.item ? null : focus.openSubmenu;
 		}
@@ -69,4 +70,15 @@ export function brnMenuNewQuery<Item, Input>(event: BrnMenuEvent<Item, Input>): 
 	if (event.type !== 'filter') return false;
 	const { type } = event.event;
 	return type === 'input-edited' || type === 'composition-ended' || type === 'value-changed';
+}
+
+export function brnMenuShownSubmenus<Item, Input>(
+	focus: BrnMenuVirtualFocus<Item, Input>,
+	event: BrnMenuEvent<Item, Input>,
+): readonly Item[] {
+	const shown = focus.shownSubmenus;
+	if (event.type === 'destroyed') return [];
+	if (event.type === 'submenu-opened') return shown.includes(event.item) ? shown : [...shown, event.item];
+	if (event.type !== 'submenu-hidden' && event.type !== 'item-unregistered') return shown;
+	return shown.filter((item) => item !== event.item);
 }

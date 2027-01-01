@@ -236,6 +236,7 @@ export function brnMenuInputStepped<Item, Input>(
 		case 'submenu-pointer-entered':
 		case 'submenu-activated':
 		case 'submenu-opened':
+		case 'submenu-hidden':
 		case 'submenu-entered':
 		case 'popup-unmounted':
 		case 'rest-elapsed':

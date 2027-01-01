@@ -240,6 +240,8 @@ export const columns = {
 	'submenu-entered': sent({ type: 'submenu-entered', item: 'c' }),
 	'submenu-opened': sent({ type: 'submenu-opened', item: 'c' }),
 	'submenu-opened/other-item': sent({ type: 'submenu-opened', item: 'a' }),
+	'submenu-hidden': sent({ type: 'submenu-hidden', item: 'c' }),
+	'submenu-hidden/other-item': sent({ type: 'submenu-hidden', item: 'a' }),
 	'submenu-left': sent({ type: 'submenu-left', item: 'c', reason: 'none' }),
 	'submenu-left/by-key': sent({ type: 'submenu-left', item: 'c', reason: 'keyboard' }),
 	'submenu-closed': sent({ type: 'submenu-closed', item: 'c', by: 'none', focus: 'inside' }),

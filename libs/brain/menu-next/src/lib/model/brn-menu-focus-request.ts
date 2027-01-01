@@ -45,6 +45,7 @@ function requestAfter<Item, Input>(
 		case 'submenu-entered':
 		case 'submenu-left':
 		case 'submenu-opened':
+		case 'submenu-hidden':
 		case 'submenu-closed':
 		case 'focused-submenu-trigger-pointed':
 		case 'rest-elapsed':

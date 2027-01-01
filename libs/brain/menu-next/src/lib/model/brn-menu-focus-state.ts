@@ -58,6 +58,7 @@ export interface BrnMenuVirtualFocus<Item, Input> {
 	readonly rendering: BrnMenuFilterRendering;
 	readonly inputFocus: BrnMenuInputFocus;
 	readonly openSubmenu: Item | null;
+	readonly shownSubmenus: readonly Item[];
 	readonly openedWith: BrnPressInput | null;
 }
 
@@ -100,6 +101,7 @@ export function brnMenuVirtualFocus<Item, Input>(matching: BrnFilterMatching): B
 		rendering: 'settled',
 		inputFocus: 'settled',
 		openSubmenu: null,
+		shownSubmenus: [],
 		openedWith: null,
 	};
 }

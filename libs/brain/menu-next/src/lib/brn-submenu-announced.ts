@@ -19,11 +19,10 @@ export function brnSubmenuAnnounced(submenu: BrnMenuStore, announcement: BrnPopo
 	switch (announcement.type) {
 		case 'announce-opened': {
 			parent.send({ type: 'submenu-opened', item });
-			if (parent.filter !== null) parent.send({ type: 'items-changed' });
 			return;
 		}
 		case 'announce-hidden': {
-			if (parent.filter !== null) parent.send({ type: 'items-changed' });
+			parent.send({ type: 'submenu-hidden', item });
 			return;
 		}
 		case 'announce-closed': {

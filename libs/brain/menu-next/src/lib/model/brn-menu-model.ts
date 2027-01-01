@@ -130,6 +130,7 @@ export type BrnMenuEvent<Item, Input = never> =
 	| { readonly type: 'submenu-entered'; readonly item: Item }
 	| { readonly type: 'submenu-left'; readonly item: Item; readonly reason: BrnMenuSubmenuReason }
 	| { readonly type: 'submenu-opened'; readonly item: Item }
+	| { readonly type: 'submenu-hidden'; readonly item: Item }
 	| {
 			readonly type: 'submenu-closed';
 			readonly item: Item;
