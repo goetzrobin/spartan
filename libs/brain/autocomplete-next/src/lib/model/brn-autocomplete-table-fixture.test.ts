@@ -77,7 +77,7 @@ export const CONTEXT: Context = {
 export const BOTH: Partial<Context> = { mode: 'both' };
 
 export function entry(key: Key, label: string, disabled = false): Entry {
-	return { key, value: label, label, disabled, group: null };
+	return { key, value: label, label, disabled, group: null, role: { kind: 'item' } };
 }
 
 export const ENTRIES: readonly Entry[] = [

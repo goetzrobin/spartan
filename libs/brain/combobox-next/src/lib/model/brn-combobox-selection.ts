@@ -21,6 +21,7 @@ import {
 	brnComboboxUnchanged,
 } from './brn-combobox-model';
 import { brnComboboxFilterQuery, brnComboboxLabelOf, brnComboboxValues } from './brn-combobox-query';
+import { brnComboboxSelectAllRoleOf, brnComboboxToggledValues } from './brn-combobox-select-all';
 
 type Live<Key, Value, Cause> = BrnComboboxLive<Key, Value, Cause>;
 type Commands<Key, Value, Cause> = readonly BrnComboboxCommand<Key, Value, Cause>[];
@@ -238,15 +239,15 @@ export function brnComboboxItemPressed<Key, Value, Cause>(
 	const request = requestAfter<Key, Cause>(outcome, cause);
 	switch (state.value.kind) {
 		case 'single': {
+			if (brnComboboxSelectAllRoleOf(entry) !== null) return brnComboboxUnchanged(state);
 			const step = brnComboboxProposed(state, { kind: 'single', value: entry.value }, proposal, cause);
 			return brnComboboxRequesting(step, request);
 		}
 		case 'multiple': {
 			const values = state.value.values;
-			const chosen = values.some((value) => context.isItemEqualToValue(entry.value, value));
-			const next = chosen
-				? values.filter((value) => !context.isItemEqualToValue(entry.value, value))
-				: [...values, entry.value];
+			const next = brnComboboxToggledValues(state, entry, values, context);
+			if (next.length === values.length && next.every((value, at) => value === values[at]))
+				return brnComboboxUnchanged(state);
 			const step = brnComboboxProposed(state, { kind: 'multiple', values: next }, proposal, cause);
 			return brnComboboxRequesting(step, request);
 		}

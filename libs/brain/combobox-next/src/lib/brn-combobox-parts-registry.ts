@@ -2,6 +2,10 @@ import { Injectable, untracked } from '@angular/core';
 import { brnProgram } from '@spartan-ng/brain/core';
 import { type BrnComboboxPartListEvent, nextBrnComboboxPartList } from './model/brn-combobox-part-list';
 
+export function brnComboboxListId(contentId: string): string {
+	return `${contentId}-list`;
+}
+
 export interface BrnComboboxPart {
 	readonly element: HTMLElement;
 }
@@ -43,4 +47,8 @@ export class BrnComboboxPartsRegistry {
 	public readonly triggers = partList<BrnComboboxTriggerPart>();
 	public readonly chips = partList<BrnComboboxPart>();
 	public readonly lists = partList<BrnComboboxListPart>();
+
+	public listIdIn(contentId: string): string {
+		return this.lists.latest()?.listId() ?? brnComboboxListId(contentId);
+	}
 }

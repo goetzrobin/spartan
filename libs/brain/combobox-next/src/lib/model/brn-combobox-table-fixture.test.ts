@@ -55,7 +55,7 @@ export const IN_POPUP: Event = { type: 'input-registered', placement: 'in-popup'
 export const BESIDE: Event = { type: 'input-registered', placement: 'beside-trigger' };
 
 export function entry(key: Key, label: string, disabled = false, group: string | null = null): Entry {
-	return { key, value: label, label, disabled, group };
+	return { key, value: label, label, disabled, group, role: { kind: 'item' } };
 }
 
 export function single(value: Value | null): BrnSelectedValue<Value> {

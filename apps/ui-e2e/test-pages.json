@@ -961,6 +961,13 @@
 			"args": []
 		},
 		{
+			"id": "combobox-next--select-all",
+			"route": "/test/combobox-next/select-all",
+			"source": "apps/ui-stories/stories/combobox-next.stories.ts",
+			"story": "SelectAll",
+			"args": []
+		},
+		{
 			"id": "command--bound-value",
 			"route": "/test/command/bound-value",
 			"source": "apps/ui-stories/stories/command.stories.ts",

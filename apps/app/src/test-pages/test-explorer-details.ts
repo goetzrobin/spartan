@@ -589,6 +589,15 @@ export const TEST_EXPLORER_DETAILS: ExplorerDetails = {
 		},
 		args: [],
 	},
+	'combobox-next/select-all': {
+		description: 'A multiple combobox with a select-all row: it takes the items the filter text leaves.',
+		notes: {
+			try: 'Press "Select all", pick Banana again, then type "an" and press "Select all".',
+			expect:
+				'The first press selects every fruit and marks the row ✓. Picking Banana leaves some selected and marks the row –. With "an" typed, the press selects only Banana and Mango.',
+		},
+		args: [],
+	},
 	'command-next/bound-search': {
 		description: 'The search set from outside: only the items that match "S" show.',
 		notes: {

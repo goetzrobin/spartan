@@ -20,6 +20,7 @@ import { BRN_COMBOBOX_OPTIONS, brnComboboxEqualityOf } from './brn-combobox-opti
 import type { BrnComboboxItemRef } from './brn-combobox-runner';
 import { BrnComboboxStore } from './brn-combobox-store';
 import { brnComboboxCollectionLabel } from './model/brn-combobox-items';
+import { BRN_COMBOBOX_ITEM_ROLE, type BrnComboboxEntryRole } from './model/brn-combobox-model';
 
 function linkOf(target: EventTarget | null): string | null {
 	const href = target instanceof Element ? (target.closest('a')?.getAttribute('href') ?? null) : null;
@@ -100,6 +101,10 @@ export class BrnComboboxItem implements BrnComboboxItemRef, OnInit, OnChanges, A
 
 	public group(): string | null {
 		return this._group?.key ?? null;
+	}
+
+	public role(): BrnComboboxEntryRole<unknown> {
+		return BRN_COMBOBOX_ITEM_ROLE;
 	}
 
 	ngOnInit(): void {

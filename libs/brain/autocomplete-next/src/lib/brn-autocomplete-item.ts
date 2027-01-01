@@ -12,7 +12,11 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import type { BrnComboboxItemRef } from '@spartan-ng/brain/combobox-next';
+import {
+	BRN_COMBOBOX_ITEM_ROLE,
+	type BrnComboboxEntryRole,
+	type BrnComboboxItemRef,
+} from '@spartan-ng/brain/combobox-next';
 import { brnClosestLinkHref, brnDefaultButtonType, brnPointerTypeOf } from '@spartan-ng/brain/core';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { BrnAutocompleteGroup } from './brn-autocomplete-group';
@@ -81,6 +85,10 @@ export class BrnAutocompleteItem implements BrnComboboxItemRef, OnInit, OnChange
 
 	public group(): string | null {
 		return this._group?.key ?? null;
+	}
+
+	public role(): BrnComboboxEntryRole<unknown> {
+		return BRN_COMBOBOX_ITEM_ROLE;
 	}
 
 	ngOnInit(): void {

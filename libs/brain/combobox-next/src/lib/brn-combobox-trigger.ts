@@ -40,7 +40,7 @@ import { BrnComboboxStore } from './brn-combobox-store';
 		'[attr.aria-haspopup]': '_store.inputInsidePopup() ? "dialog" : "listbox"',
 		'[id]': 'triggerId()',
 		'[attr.aria-expanded]': '_popover.isOpen()',
-		'[attr.aria-controls]': '_store.inputInsidePopup() && _popover.isOpen() ? _popover.contentId() : null',
+		'[attr.aria-controls]': '_controls()',
 		'[attr.aria-invalid]': '_invalid() ? "true" : null',
 		'[attr.aria-required]': '_store.inputInsidePopup() && _store.control.required() ? "true" : null',
 		'[attr.aria-readonly]': '_store.inputInsidePopup() && _store.control.readonly() ? "true" : null',
@@ -102,6 +102,12 @@ export class BrnComboboxTrigger implements OnInit, AfterViewChecked, OnDestroy {
 		return this.id() ?? (this._store.inputInsidePopup() ? controlId : `${controlId}-trigger`);
 	});
 	public readonly triggerId = computed(() => this._cell.id() ?? this._ownId());
+	private readonly _parts = inject(BrnComboboxPartsRegistry);
+	protected readonly _controls = computed(() => {
+		if (!this._popover.isOpen()) return null;
+		if (this._store.inputInsidePopup()) return this._popover.contentId();
+		return this._parts.listIdIn(this._popover.contentId());
+	});
 
 	constructor() {
 		brnDefaultButtonType();

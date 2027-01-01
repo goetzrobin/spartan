@@ -8,6 +8,7 @@ import type {
 	BrnComboboxState,
 	BrnComboboxStep,
 } from './brn-combobox-model';
+import { brnComboboxIsItemEntry } from './brn-combobox-query';
 import { brnComboboxStepped, brnComboboxUnchanged } from './brn-combobox-step';
 
 type Live<Key, Value, Cause> = BrnComboboxLive<Key, Value, Cause>;
@@ -27,9 +28,10 @@ function listedEntry<Key, Value>(
 	match: BrnComboboxAutofillMatch,
 ): BrnComboboxEntry<Key, Value> | null {
 	const wanted = value.toLowerCase();
-	const byValue = entries.find((entry) => context.itemToStringValue(entry.value).toLowerCase() === wanted);
-	const byLabel = entries.find((entry) => context.itemToStringLabel(entry.value).toLowerCase() === wanted);
-	const byText = entries.find((entry) => entry.label.toLowerCase() === wanted);
+	const items = entries.filter(brnComboboxIsItemEntry);
+	const byValue = items.find((entry) => context.itemToStringValue(entry.value).toLowerCase() === wanted);
+	const byLabel = items.find((entry) => context.itemToStringLabel(entry.value).toLowerCase() === wanted);
+	const byText = items.find((entry) => entry.label.toLowerCase() === wanted);
 	switch (match) {
 		case 'value': {
 			return byValue ?? null;

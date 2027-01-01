@@ -1,7 +1,7 @@
 import type { BrnFilterGroupKey } from '@spartan-ng/brain/filter-next';
 import { brnComboboxHighlightOf } from './brn-combobox-list';
 import type { BrnComboboxContext, BrnComboboxState } from './brn-combobox-model';
-import { brnComboboxSelectedKeys, brnComboboxVisibleEntries } from './brn-combobox-query';
+import { brnComboboxIsItemEntry, brnComboboxSelectedKeys, brnComboboxVisibleEntries } from './brn-combobox-query';
 import { brnComboboxValueIsEmpty } from './brn-combobox-selection';
 
 export function brnComboboxHighlighted<Key, Value, Cause>(state: BrnComboboxState<Key, Value, Cause>): Key | null {
@@ -35,7 +35,7 @@ export function brnComboboxListEmpty<Key, Value, Cause>(
 ): boolean {
 	if (state.kind === 'destroyed') return false;
 	const registered = state.list === 'rendered' || state.entries.length > 0;
-	if (registered) return brnComboboxVisibleEntries(state, context).length === 0;
+	if (registered) return !brnComboboxVisibleEntries(state, context).some(brnComboboxIsItemEntry);
 	return context.collection === null ? state.kind === 'open' : context.collection.length === 0;
 }
 
