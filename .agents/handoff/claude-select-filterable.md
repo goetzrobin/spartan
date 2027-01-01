@@ -223,6 +223,23 @@ Explicit-state review of slice 1 (fresh agent, diff only): first verdict "change
   query changed from outside to reset the highlight (`FilterDropdownRoot.tsx:172-180`), which needs an event that no
   directive observes today: the provider's `value` is another directive's input, and slice 1 dropped provider sends.
 - Not done: a reopen that interrupts the exit does not settle the reset yet (`useFilterDropdownCloseQuery.ts:43-46`);
-  that is slice 6 (sel-23, 24). In `brnSelectHidden` the `propose-query` follows the `report-highlight` of `unlit`, two
-  outputs in one list, the same open finding as slice 1.
+  that is slice 6 (sel-23, 24). The review's blocker (the reset shared a command list with
+  `report-highlight`) is fixed, see the next entry.
 - Left to reach 797: 55 traces.
+- Outcome events (after the slice 3 review, at the owner's go-ahead): the runner reports `report-highlight` and
+  `propose-query` as `highlight-reported` and `query-proposed { outcome: 'emitted' | 'failed' }`, also when the app
+  code throws, and then rethrows (`brn-select-reported.ts`, the pattern of `brn-form-control-runner.ts:123-131`). The
+  closed state has a required `queryReset: 'none' | 'after-highlight'`: when the popup is hidden with a highlight to
+  report and a query to reset, step 1 reports the highlight only, and the model answers `highlight-reported` (either
+  outcome) with the `propose-query`. The model ignores `query-proposed` in every state. Table: rows
+  `closing/queried`, `closing/queried-lit`, `closed/reset-pending`; columns `popup-hidden/filterable`,
+  `highlight-reported(/failed)`, `query-proposed(/failed)`. Still open: `propose-change` and the other app outputs of
+  the select report no outcome; slice 1's `propose-query` note is settled by this change.
+- Review of the outcome events (fresh agent, diff only): the hide step is fixed; verdict "changes needed" for an
+  older shape that the new `closing/queried-lit` x `popup-opened` row shows: a reopen emits two `report-highlight`
+  (un-highlight, then the new highlight) in one list, with the selection-guard timer and a focus behind them; the same
+  shape is in `brn-select-highlight.ts:48,63` (`report-highlight` then `focus-popup` / `focus-item`). Not changed here:
+  it touches every highlight path of the select and needs its own change (report first, answer `highlight-reported`
+  with the rest). Note kept: from `closed/reset-pending`, a `popup-opened` queued by the app's own `itemHighlighted`
+  handler drops the waiting reset (Base UI settles a pending reset on a reopen, `useFilterDropdownCloseQuery.ts:43-46`);
+  to settle with the reopen work of slice 6.

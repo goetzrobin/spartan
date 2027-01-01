@@ -87,7 +87,10 @@ export type Row =
 	| 'closing/captured-initial'
 	| 'closed/multiple-captured-initial'
 	| 'closed/multiple-written-initial'
-	| 'open/reconciling-from-empty';
+	| 'open/reconciling-from-empty'
+	| 'closing/queried'
+	| 'closing/queried-lit'
+	| 'closed/reset-pending';
 
 export const CONTEXT: Context = {
 	disabled: false,
@@ -324,6 +327,15 @@ const echoing = after(markedAndOpened(multiple('banana')), [
 
 const CLOSING: readonly Event[] = [{ type: 'popup-opened' }, { type: 'popup-closed' }];
 
+const FILTERABLE: Partial<Context> = {
+	filterable: true,
+	matching: { kind: 'test', test: (text, query) => text.toLowerCase().includes(query.toLowerCase()) },
+};
+
+const QUERIED = after(ready, [{ type: 'query-written', value: 'an' }], FILTERABLE);
+const QUERIED_LIT = after(QUERIED, [pressed({ kind: 'text-field' }, 'ArrowDown')], FILTERABLE);
+const QUERIED_LIT_CLOSING = after(QUERIED_LIT, [{ type: 'popup-closed' }], FILTERABLE);
+
 export const starts: Record<Row, State> = {
 	closed,
 	'closed/mounting': after(closed, [{ type: 'autofilled', text: 'Apple', cause: 'change' }]),
@@ -368,6 +380,9 @@ export const starts: Record<Row, State> = {
 	]),
 	'open/reconciling-from-empty': fromEmpty(),
 	closing: after(open, [{ type: 'popup-closed' }]),
+	'closing/queried': after(QUERIED, [{ type: 'popup-closed' }], FILTERABLE),
+	'closing/queried-lit': QUERIED_LIT_CLOSING,
+	'closed/reset-pending': after(QUERIED_LIT_CLOSING, [{ type: 'popup-hidden' }], FILTERABLE),
 	destroyed: { kind: 'destroyed' },
 };
 
@@ -390,11 +405,6 @@ function clicked(key: Key, click: BrnSelectClick): Clicked {
 function sent<Sending extends Event>(event: Sending, context: Partial<Context> = {}): Sent<Sending> {
 	return { event, context };
 }
-
-const FILTERABLE: Partial<Context> = {
-	filterable: true,
-	matching: { kind: 'test', test: (text, query) => text.toLowerCase().includes(query.toLowerCase()) },
-};
 
 export const columns = {
 	'item-added': sent(added(entry('e', 'Elderberry'))),
@@ -560,6 +570,11 @@ export const columns = {
 	'clear-pressed/filterable': sent({ type: 'clear-pressed' }, FILTERABLE),
 	'input-focus-changed': sent({ type: 'input-focus-changed', focused: true }, FILTERABLE),
 	'input-focus-changed/blurred': sent({ type: 'input-focus-changed', focused: false }, FILTERABLE),
+	'popup-hidden/filterable': sent({ type: 'popup-hidden' }, FILTERABLE),
+	'highlight-reported': sent({ type: 'highlight-reported', outcome: 'emitted' }, FILTERABLE),
+	'highlight-reported/failed': sent({ type: 'highlight-reported', outcome: 'failed' }, FILTERABLE),
+	'query-proposed': sent({ type: 'query-proposed', outcome: 'emitted' }, FILTERABLE),
+	'query-proposed/failed': sent({ type: 'query-proposed', outcome: 'failed' }, FILTERABLE),
 	destroyed: sent({ type: 'destroyed' }),
 } satisfies Record<string, Sent>;
 
@@ -592,7 +607,7 @@ export const columnsByType = {
 	'mode-changed': ['mode-changed', 'mode-changed/same-kind'],
 	'popup-opened': ['popup-opened', 'popup-opened/touch'],
 	'popup-closed': ['popup-closed'],
-	'popup-hidden': ['popup-hidden'],
+	'popup-hidden': ['popup-hidden', 'popup-hidden/filterable'],
 	'selection-guard-elapsed': ['selection-guard-elapsed'],
 	'trigger-focused': ['trigger-focused', 'trigger-focused/on-open'],
 	'trigger-pressed': ['trigger-pressed'],
@@ -680,6 +695,8 @@ export const columnsByType = {
 	'query-written': ['query-written', 'query-written/filterable'],
 	'clear-pressed': ['clear-pressed', 'clear-pressed/filterable'],
 	'input-focus-changed': ['input-focus-changed', 'input-focus-changed/blurred'],
+	'highlight-reported': ['highlight-reported', 'highlight-reported/failed'],
+	'query-proposed': ['query-proposed', 'query-proposed/failed'],
 	destroyed: ['destroyed'],
 } satisfies { readonly [Type in Event['type']]: readonly ColumnName[] };
 
@@ -788,6 +805,7 @@ export function describeState(state: State, context: Context = CONTEXT): string 
 			[state.triggerPress === 'awaiting-click', 'trigger-pressed'],
 			[state.typeahead.text !== '', `typing="${state.typeahead.text}"`],
 			[state.query !== '', `query="${state.query}"`],
+			[state.kind === 'closed' && state.queryReset === 'after-highlight', 'reset-after-highlight'],
 			[state.initial.kind === 'unknown', 'initial=unknown'],
 			[
 				state.initial.kind === 'captured',
@@ -936,6 +954,7 @@ export function describeCommands(commands: readonly Command[]): string {
 export function rowOf(state: State): Row {
 	if (state.kind !== 'destroyed' && state.triggerPress === 'awaiting-click') return `${state.kind}/trigger-pressed`;
 	if (state.kind === 'closed') {
+		if (state.queryReset === 'after-highlight') return 'closed/reset-pending';
 		if (state.initial.kind === 'unknown') return 'closed/unknown-initial';
 		const multiple = state.value.kind === 'multiple' ? 'multiple-' : '';
 		if (state.initial.kind === 'captured') return `closed/${multiple}captured-initial`;
@@ -948,6 +967,7 @@ export function rowOf(state: State): Row {
 		if (state.initial.kind === 'captured') return 'closing/captured-initial';
 		if (state.initial.kind === 'written') return 'closing/written-initial';
 		if (state.reconcile.kind === 'pending') return 'closing/reconciling';
+		if (state.query !== '') return state.highlight.kind === 'none' ? 'closing/queried' : 'closing/queried-lit';
 		return state.alignment.kind === 'placed' ? 'closing/placed' : 'closing';
 	}
 	if (state.kind !== 'open') return state.kind;

@@ -264,7 +264,9 @@ function live<Key, Value, List, Mark, Part, Cause>(
 		case 'query-edited':
 		case 'query-written':
 		case 'clear-pressed':
-		case 'input-focus-changed': {
+		case 'input-focus-changed':
+		case 'highlight-reported':
+		case 'query-proposed': {
 			return brnSelectFilterStep(state, event, context);
 		}
 		case 'destroyed': {

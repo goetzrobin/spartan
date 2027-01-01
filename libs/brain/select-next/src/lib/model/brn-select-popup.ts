@@ -9,6 +9,7 @@ import {
 	type BrnSelectContext,
 	type BrnSelectLive,
 	type BrnSelectOpen,
+	type BrnSelectQueryReset,
 	type BrnSelectStep,
 	brnSelectIgnored,
 	brnSelectStepped,
@@ -125,8 +126,26 @@ function baseOf<Key, Value, List, Mark, Part>(
 
 function closedOf<Key, Value, List, Mark, Part>(
 	state: Live<Key, Value, List, Mark, Part>,
+	queryReset: BrnSelectQueryReset,
 ): Closed<Key, Value, List, Mark, Part> {
-	return { ...baseOf(state), kind: 'closed', items: { kind: 'wanted' } };
+	return { ...baseOf(state), kind: 'closed', items: { kind: 'wanted' }, queryReset };
+}
+
+function hiddenFrom<Key, Value, List, Mark, Part, Cause>(
+	state: Live<Key, Value, List, Mark, Part>,
+	context: BrnSelectContext<Value>,
+	cleanup: Commands<Key, Value, List, Mark, Part, Cause>,
+	typed: boolean,
+): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
+	const lit = unlit<Key, Value, List, Mark, Part, Cause>(state);
+	const reset = brnSelectQueryReset<Key, Value, List, Mark, Part, Cause>(state, context);
+	const waits = lit.length > 0 && reset.length > 0;
+	const closed = closedOf(state, waits ? 'after-highlight' : 'none');
+	return brnSelectStepped(typed ? brnSelectTypeaheadWithoutSelection(closed, context) : closed, [
+		...cleanup,
+		...lit,
+		...(waits ? [] : reset),
+	]);
 }
 
 export function brnSelectClosed<Key, Value, List, Mark, Part, Cause>(
@@ -165,19 +184,18 @@ export function brnSelectHidden<Key, Value, List, Mark, Part, Cause>(
 			return brnSelectIgnored(state);
 		}
 		case 'closing': {
-			return brnSelectStepped(closedOf(state), [
-				...brnSelectAlignmentCleared<Key, Value, List, Mark, Part, Cause>(state),
-				...unlit<Key, Value, List, Mark, Part, Cause>(state),
-				...brnSelectQueryReset<Key, Value, List, Mark, Part, Cause>(state, context),
-			]);
+			return hiddenFrom(state, context, brnSelectAlignmentCleared<Key, Value, List, Mark, Part, Cause>(state), false);
 		}
 		case 'open': {
-			return brnSelectStepped(brnSelectTypeaheadWithoutSelection(closedOf(state), context), [
-				...brnSelectAlignmentCleared<Key, Value, List, Mark, Part, Cause>(state),
-				...brnSelectTimersStopped<Key, Value, List, Mark, Part, Cause>(state),
-				...unlit<Key, Value, List, Mark, Part, Cause>(state),
-				...brnSelectQueryReset<Key, Value, List, Mark, Part, Cause>(state, context),
-			]);
+			return hiddenFrom(
+				state,
+				context,
+				[
+					...brnSelectAlignmentCleared<Key, Value, List, Mark, Part, Cause>(state),
+					...brnSelectTimersStopped<Key, Value, List, Mark, Part, Cause>(state),
+				],
+				true,
+			);
 		}
 	}
 }

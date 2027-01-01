@@ -31,6 +31,8 @@ export type BrnSelectItemsPhase =
 	| { readonly kind: 'mounting'; readonly autofill: string }
 	| { readonly kind: 'wanted' };
 
+export type BrnSelectQueryReset = 'none' | 'after-highlight';
+
 export interface BrnSelectClosedFields<Key, Value, List, Mark, Part> extends BrnSelectBase<
 	Key,
 	Value,
@@ -39,6 +41,7 @@ export interface BrnSelectClosedFields<Key, Value, List, Mark, Part> extends Brn
 	Part
 > {
 	readonly items: BrnSelectItemsPhase;
+	readonly queryReset: BrnSelectQueryReset;
 }
 
 export interface BrnSelectOpenFields<Key, Value, List, Mark, Part> extends BrnSelectBase<Key, Value, List, Mark, Part> {

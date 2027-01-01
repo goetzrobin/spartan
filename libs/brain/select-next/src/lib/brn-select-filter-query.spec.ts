@@ -267,6 +267,22 @@ describe('the query of a filterable select', () => {
 			expect(shown()).toEqual(['Australia', 'France', 'Germany', 'Japan']);
 		});
 
+		it('clears the query after the highlight is reported when an option was highlighted at the close', async () => {
+			const fixture = await render(UncontrolledHost);
+			await openWithClick(fixture);
+			await userEvent.keyboard('jap');
+			await userEvent.keyboard('{ArrowDown}');
+			await until(fixture, () => expect(field().getAttribute('aria-activedescendant')).toBe(get('jp').id));
+			fixture.componentInstance.proposals.length = 0;
+
+			await userEvent.keyboard('{Escape}');
+			await until(fixture, () => expect(hidden()).toBe(true));
+			expect(fixture.componentInstance.proposals).toEqual([['', 'popup-close']]);
+
+			await openWithClick(fixture);
+			expect(field().value).toBe('');
+		});
+
 		it('keeps a controlled query across a close [sel-72]', async () => {
 			const fixture = await render(KeepingHost);
 			await openWithClick(fixture);

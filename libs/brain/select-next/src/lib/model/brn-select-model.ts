@@ -206,9 +206,13 @@ export type BrnSelectEvent<Key, Value, List, Mark, Part, Cause> =
 	| { readonly type: 'query-written'; readonly value: string }
 	| { readonly type: 'clear-pressed' }
 	| { readonly type: 'input-focus-changed'; readonly focused: boolean }
+	| { readonly type: 'highlight-reported'; readonly outcome: BrnSelectOutputOutcome }
+	| { readonly type: 'query-proposed'; readonly outcome: BrnSelectOutputOutcome }
 	| { readonly type: 'destroyed' };
 
 export type BrnSelectOutsideEvent = never;
+
+export type BrnSelectOutputOutcome = 'emitted' | 'failed';
 
 export interface BrnSelectResult {
 	readonly handled: boolean;
@@ -238,6 +242,7 @@ export function brnInitialSelectState<Key, Value, List, Mark, Part>(
 		typeahead: BRN_TYPEAHEAD_IDLE,
 		triggerPress: 'none',
 		items: { kind: 'unwanted' },
+		queryReset: 'none',
 		opening: 'none',
 		reconcile: { kind: 'idle' },
 		openings: 0,

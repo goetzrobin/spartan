@@ -13,6 +13,7 @@ import {
 	brnResizeAlignedSelect,
 	brnSizeAlignedSelect,
 } from './brn-select-align-dom';
+import { brnSelectReported } from './brn-select-reported';
 import { brnSelectAwaitNextPress, brnSelectScroller } from './brn-select-run-dom';
 import type { BrnSelectListSource } from './model/brn-select-list-part';
 import type {
@@ -188,12 +189,9 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			target.time.cancel(command.timer);
 			return;
 		}
-		case 'report-highlight': {
-			target.highlighted(command.key, command.index, command.reason);
-			return;
-		}
+		case 'report-highlight':
 		case 'propose-query': {
-			target.proposeQuery(command);
+			brnSelectReported(command, target);
 			return;
 		}
 		case 'await-next-press': {
