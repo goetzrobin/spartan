@@ -32,7 +32,7 @@ describe('select/trigger/SelectTrigger.tsx SELECTED_DELAY', () => {
 	it('starts the 400 ms guard when the popup opens', () => {
 		const result = step(after(open, [{ type: 'popup-closed' }]), { type: 'popup-opened' });
 		expect(describeCommands(result.commands)).toBe(
-			'lit none@-1 none, start selection-guard 400, settle opening 2, lit b@1 none, focus b',
+			'start selection-guard 400, settle opening 2, focus b, lit b@1 none',
 		);
 	});
 
@@ -170,7 +170,7 @@ describe('the click that a key activation echoes', () => {
 
 	it('a key activation commits, clicks the item and expects that one click back', () => {
 		const pressed = step(ready, enter);
-		expect(describeCommands(pressed.commands)).toBe('propose [banana cherry] item-press toggled=c by=keydown, click c');
+		expect(describeCommands(pressed.commands)).toBe('click c, propose [banana cherry] item-press toggled=c by=keydown');
 		expect(pressed.state).toMatchObject({ activation: { kind: 'echoing', key: 'c' } });
 	});
 

@@ -176,10 +176,6 @@ export function brnSelectTimeEnded(ended: BrnTimeEnded<BrnSelectTimeCommand>, ta
 
 export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: BrnSelectRunTarget): void {
 	switch (command.type) {
-		case 'propose-change': {
-			target.propose(command.value, command.cause);
-			return;
-		}
 		case 'start-timer': {
 			target.time.cancel(command.timer);
 			target.time.run({ type: 'after-delay', delay: command.ms, token: command.timer });
@@ -190,6 +186,7 @@ export function brnRunSelectCommand(command: BrnSelectProgramCommand, target: Br
 			return;
 		}
 		case 'report-highlight':
+		case 'propose-change':
 		case 'propose-query': {
 			brnSelectReported(command, target);
 			return;

@@ -573,6 +573,8 @@ export const columns = {
 	'popup-hidden/filterable': sent({ type: 'popup-hidden' }, FILTERABLE),
 	'highlight-reported': sent({ type: 'highlight-reported', outcome: 'emitted' }, FILTERABLE),
 	'highlight-reported/failed': sent({ type: 'highlight-reported', outcome: 'failed' }, FILTERABLE),
+	'change-proposed': sent({ type: 'change-proposed', outcome: 'emitted' }),
+	'change-proposed/failed': sent({ type: 'change-proposed', outcome: 'failed' }),
 	'query-proposed': sent({ type: 'query-proposed', outcome: 'emitted' }, FILTERABLE),
 	'query-proposed/failed': sent({ type: 'query-proposed', outcome: 'failed' }, FILTERABLE),
 	destroyed: sent({ type: 'destroyed' }),
@@ -696,6 +698,7 @@ export const columnsByType = {
 	'clear-pressed': ['clear-pressed', 'clear-pressed/filterable'],
 	'input-focus-changed': ['input-focus-changed', 'input-focus-changed/blurred'],
 	'highlight-reported': ['highlight-reported', 'highlight-reported/failed'],
+	'change-proposed': ['change-proposed', 'change-proposed/failed'],
 	'query-proposed': ['query-proposed', 'query-proposed/failed'],
 	destroyed: ['destroyed'],
 } satisfies { readonly [Type in Event['type']]: readonly ColumnName[] };

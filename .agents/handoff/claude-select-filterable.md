@@ -243,3 +243,20 @@ Explicit-state review of slice 1 (fresh agent, diff only): first verdict "change
   with the rest). Note kept: from `closed/reset-pending`, a `popup-opened` queued by the app's own `itemHighlighted`
   handler drops the waiting reset (Base UI settles a pending reset on a reopen, `useFilterDropdownCloseQuery.ts:43-46`);
   to settle with the reopen work of slice 6.
+- Highlight pattern fixed (owner's go-ahead): every step passes `brnSelectOutputsLast` (`model/brn-select-outputs.ts`)
+  in `nextBrnSelectState`. It keeps only the last `report-highlight` of a step, as Base UI reports the committed
+  highlight once (`select/root/SelectRoot.tsx:344-370`), and runs the commands that run app code (`report-highlight`,
+  `propose-change`, `propose-query`) after the step's other commands. The runner reports all three
+  (`highlight-reported`, `change-proposed`, `query-proposed`). The table spec checks every pair for at most one such
+  command, placed last. 467 table entries changed: the same state and result, commands reordered; 14 reopen entries
+  lost their first `lit none`. 16 older model specs had their expected command order updated the same way; no
+  assertion removed. Behaviour seen by an app: a key activation now clicks the item before it proposes the value
+  (Base UI commits inside the item's click, `select/item/SelectItem.tsx:129-155`); scroll and focus now come before
+  `itemHighlighted`. Angular's `output().emit` already catches a listener's error and hands it to the `ErrorHandler`
+  (`@angular/core/fesm2022/_resource-chunk.mjs:47-52`), so a throw reaches the runner only when that handler rethrows.
+- Review of the highlight-pattern change (fresh agent, diff only): "pass". Its should-fix is done:
+  `brnSelectOutputsLast` now throws when one step would end with two different app outputs (only repeated highlight
+  reports are merged), with a spec in `brn-select-outputs.spec.ts`. Notes kept for parity: the app no longer sees the
+  clear to none before a reopen's new highlight (Base UI reports once per commit, `SelectRoot.tsx:344-370`); on a key
+  activation the app's own click listener on the item now runs before the value changes (Base UI's order between the
+  app's listener and its commit: not checked).

@@ -36,14 +36,14 @@ describe('select/positioner/SelectPositioner.tsx onMapChange', () => {
 	it('resets a single value whose item left to null when the initial value has no item either', () => {
 		const result = step(opened(single('banana')), left[0]);
 		expect(describeCommands(result.commands)).toBe(
-			'reconcile items, lit none@-1 none, focus popup, reset aligned height',
+			'reconcile items, focus popup, reset aligned height, lit none@-1 none',
 		);
 		expect(describeCommands(step(result.state, { type: 'items-settled' }).commands)).toBe('propose null none');
 	});
 
 	it('drops the values of a multiple select whose items left', () => {
 		const result = step(opened(multiple('banana', 'cherry')), left[0]);
-		expect(describeCommands(result.commands)).toBe('reconcile items, lit c@1 none, focus c, reset aligned height');
+		expect(describeCommands(result.commands)).toBe('reconcile items, focus c, reset aligned height, lit c@1 none');
 		expect(describeCommands(step(result.state, { type: 'items-settled' }).commands)).toBe('propose [cherry] none');
 	});
 

@@ -74,17 +74,6 @@ export function brnSelectQueryReset<Key, Value, List, Mark, Part, Cause>(
 	return [{ type: 'propose-query', value: '', reason: 'popup-close' }];
 }
 
-function resetAfterHighlight<Key, Value, List, Mark, Part, Cause>(
-	state: Live<Key, Value, List, Mark, Part>,
-	context: BrnSelectContext<Value>,
-): BrnSelectStep<Key, Value, List, Mark, Part, Cause> {
-	if (state.kind !== 'closed' || state.queryReset === 'none') return brnSelectIgnored(state);
-	return brnSelectStepped(
-		{ ...state, queryReset: 'none' },
-		brnSelectQueryReset<Key, Value, List, Mark, Part, Cause>(state, context),
-	);
-}
-
 export function brnSelectQueryEdited<Key, Value, List, Mark, Part, Cause>(
 	state: Live<Key, Value, List, Mark, Part>,
 	value: string,
@@ -159,13 +148,7 @@ export function brnSelectFilterStep<Key, Value, List, Mark, Part, Cause>(
 	event: Extract<
 		BrnSelectEvent<Key, Value, List, Mark, Part, Cause>,
 		{
-			readonly type:
-				| 'query-edited'
-				| 'query-written'
-				| 'clear-pressed'
-				| 'input-focus-changed'
-				| 'highlight-reported'
-				| 'query-proposed';
+			readonly type: 'query-edited' | 'query-written' | 'clear-pressed' | 'input-focus-changed';
 		}
 	>,
 	context: BrnSelectContext<Value>,
@@ -182,12 +165,6 @@ export function brnSelectFilterStep<Key, Value, List, Mark, Part, Cause>(
 		}
 		case 'input-focus-changed': {
 			return brnSelectInputFocusChanged(state, event.focused);
-		}
-		case 'highlight-reported': {
-			return resetAfterHighlight(state, context);
-		}
-		case 'query-proposed': {
-			return brnSelectIgnored(state);
 		}
 	}
 }

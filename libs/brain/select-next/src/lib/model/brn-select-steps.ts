@@ -33,6 +33,7 @@ import {
 	brnSelectTriggerFocused,
 } from './brn-select-mounting';
 import { brnSelectOpeningSettled, brnSelectValueWhileOpen } from './brn-select-opening-steps';
+import { brnSelectOutputReported, brnSelectOutputsLast } from './brn-select-outputs';
 import { brnSelectPartRegistered } from './brn-select-parts';
 import { brnSelectClosed, brnSelectHidden, brnSelectOpened, brnSelectTimersStopped } from './brn-select-popup';
 import {
@@ -264,10 +265,13 @@ function live<Key, Value, List, Mark, Part, Cause>(
 		case 'query-edited':
 		case 'query-written':
 		case 'clear-pressed':
-		case 'input-focus-changed':
-		case 'highlight-reported':
-		case 'query-proposed': {
+		case 'input-focus-changed': {
 			return brnSelectFilterStep(state, event, context);
+		}
+		case 'highlight-reported':
+		case 'change-proposed':
+		case 'query-proposed': {
+			return brnSelectOutputReported(state, event.type, context);
 		}
 		case 'destroyed': {
 			return brnSelectStepped({ kind: 'destroyed' }, brnSelectTimersStopped(state));
@@ -287,7 +291,7 @@ export function nextBrnSelectState<Key, Value, List, Mark, Part, Cause>(
 		case 'closed':
 		case 'open':
 		case 'closing': {
-			return brnSelectSelectionNoticed(state, live(state, event, context), context);
+			return brnSelectOutputsLast(brnSelectSelectionNoticed(state, live(state, event, context), context));
 		}
 	}
 }

@@ -207,6 +207,7 @@ export type BrnSelectEvent<Key, Value, List, Mark, Part, Cause> =
 	| { readonly type: 'clear-pressed' }
 	| { readonly type: 'input-focus-changed'; readonly focused: boolean }
 	| { readonly type: 'highlight-reported'; readonly outcome: BrnSelectOutputOutcome }
+	| { readonly type: 'change-proposed'; readonly outcome: BrnSelectOutputOutcome }
 	| { readonly type: 'query-proposed'; readonly outcome: BrnSelectOutputOutcome }
 	| { readonly type: 'destroyed' };
 

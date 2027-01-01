@@ -126,7 +126,7 @@ describe('select/popup/SelectPopup.tsx', () => {
 
 	it('highlights the first item once aligned when nothing is selected or highlighted', () => {
 		const result = step(measuring(opened(single(null))), sized);
-		expect(describeCommands(result.commands)).toBe(`${PLACED}, lit a@0 none, focus a, ${MEASURED}`);
+		expect(describeCommands(result.commands)).toBe(`${PLACED}, focus a, ${MEASURED}, lit a@0 none`);
 	});
 
 	it.each([
