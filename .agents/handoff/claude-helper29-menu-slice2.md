@@ -66,6 +66,31 @@ Review of `ca9eb70c` (`helper29-menu-reviews/explicit-state-ca9eb70c.txt`): **ch
 key on the trigger; the shown submenu read from the child popover (S8); `_popupFocus` from `openedWith`; `marksSelected`
 reading the platform again) and 4 notes. S8 is still open, owner-requested, not started.
 
+### Should-fix round after the review of `ca9eb70c` (1 January 2027)
+
+| Finding                                                   | Commit                                                                                                                            | Proof                                                                                                                 |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1 trigger cell `key-down` from the parent's input         | not done: needs a new popover-next trigger-cell event, reported to the owner, waits for a go                                      | -                                                                                                                     |
+| 2 `via: 'trigger-key'` for a key from the parent's input  | `c74397ba`: `parent-input-key`, read from the key's target                                                                        | `brn-submenu-filter-key-source.spec.ts` red with `trigger-key` before                                                 |
+| 3 `input-key-pressed` for keys on the trigger or the list | `935ca572`: `from: 'input' \| 'list' \| 'trigger'`                                                                                | `brn-menu-filter-key-from.spec.ts` red before; table cells equal for every source                                     |
+| 4 (S8) the shown submenu read from the child popover      | `b1d9b439`: `shownSubmenus` in the virtual focus, `submenu-hidden` event, `retained` set by the model; `items-changed` sends gone | `brn-menu-shown-submenus.spec.ts` red before; turning the model's retained update off turns menu-264 and menu-265 red |
+| 5 `_popupFocus` from `openedWith`                         | `fceb5829`: `opened` carries the press input, the virtual focus keeps it, context gives `hasList`                                 | new table row `browsing/none/open/by-touch`; forcing `to-input` turns the touch spec red                              |
+| 6 `marksSelected` reading the platform again              | `48d9ff57`: `brnMenuMarksSelected` reads `reannounce`                                                                             | forcing `'none'` turns menu-339 to menu-343 red                                                                       |
+
+Table changes in `b1d9b439`: the outcome label shows `shown=` and `kept=`. Six virtual cells changed beyond those labels:
+the `submenu-opened/other-item` cells of the four `closing` rows, and `filter/value-changed` plus its auto-highlight variant
+in `browsing/none/open/submenu-open`. The old table never sent the `item-changed` that the directive's re-read used to send
+right after `submenu-opened`, so those rows never had a kept trigger; the app did the same, one send later.
+
+Fresh explicit-state review of `7c0fbce6` (`helper29-menu-reviews/explicit-state-7c0fbce6.txt`): changes needed, no
+blocker, 4 should-fix and 4 notes, not started, for the owner to decide. Its finding 4 is the held finding 1 above. The
+others: DOM focus of the input read as a mode (no blur event in the model), `submenu-entered` sent only for plain
+submenus, the order of `submenu-closed` and `submenu-key-closed` on an arrow-key close.
+
+`pnpm check:primitive` passes for context-menu-next and menubar-next. For menu-next the script's one vitest run of 167 files
+exhausts the heap of this machine (three runs, also with an 8 GB heap). The same files pass in four shards (8,264 tests),
+and the script's other steps (types, lint, parity, format, ratchet) pass when run on their own. CI splits brain in 12 shards.
+
 Left for the owner, from the review of `d1d2f5e8` (`helper29-menu-reviews/explicit-state-d1d2f5e8.txt`), as should fix:
 S8 (the shown submenu read from the child popover), the model's own refocus read as a user's, and keys from the trigger or
 the list sent as `input-key-pressed`. The notes (DOM focus reads in directives, `marksSelected` and `_keptQuiet`, the focus
