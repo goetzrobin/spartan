@@ -68,14 +68,14 @@ reading the platform again) and 4 notes. S8 is still open, owner-requested, not 
 
 ### Should-fix round after the review of `ca9eb70c` (1 January 2027)
 
-| Finding                                                   | Commit                                                                                                                            | Proof                                                                                                                 |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| 1 trigger cell `key-down` from the parent's input         | not done: needs a new popover-next trigger-cell event, reported to the owner, waits for a go                                      | -                                                                                                                     |
-| 2 `via: 'trigger-key'` for a key from the parent's input  | `c74397ba`: `parent-input-key`, read from the key's target                                                                        | `brn-submenu-filter-key-source.spec.ts` red with `trigger-key` before                                                 |
-| 3 `input-key-pressed` for keys on the trigger or the list | `935ca572`: `from: 'input' \| 'list' \| 'trigger'`                                                                                | `brn-menu-filter-key-from.spec.ts` red before; table cells equal for every source                                     |
-| 4 (S8) the shown submenu read from the child popover      | `b1d9b439`: `shownSubmenus` in the virtual focus, `submenu-hidden` event, `retained` set by the model; `items-changed` sends gone | `brn-menu-shown-submenus.spec.ts` red before; turning the model's retained update off turns menu-264 and menu-265 red |
-| 5 `_popupFocus` from `openedWith`                         | `fceb5829`: `opened` carries the press input, the virtual focus keeps it, context gives `hasList`                                 | new table row `browsing/none/open/by-touch`; forcing `to-input` turns the touch spec red                              |
-| 6 `marksSelected` reading the platform again              | `48d9ff57`: `brnMenuMarksSelected` reads `reannounce`                                                                             | forcing `'none'` turns menu-339 to menu-343 red                                                                       |
+| Finding                                                   | Commit                                                                                                                                                     | Proof                                                                                                                 |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1 trigger cell `key-down` from the parent's input         | `e66068f9` (owner's go): popover-next `key-down` carries `at: 'trigger' \| 'active-descendant'`, one column each in the trigger cell's table, same outcome | `brn-submenu-trigger-key-at.spec.ts` red before (`keyDown()` without `at`)                                            |
+| 2 `via: 'trigger-key'` for a key from the parent's input  | `c74397ba`: `parent-input-key`, read from the key's target                                                                                                 | `brn-submenu-filter-key-source.spec.ts` red with `trigger-key` before                                                 |
+| 3 `input-key-pressed` for keys on the trigger or the list | `935ca572`: `from: 'input' \| 'list' \| 'trigger'`                                                                                                         | `brn-menu-filter-key-from.spec.ts` red before; table cells equal for every source                                     |
+| 4 (S8) the shown submenu read from the child popover      | `b1d9b439`: `shownSubmenus` in the virtual focus, `submenu-hidden` event, `retained` set by the model; `items-changed` sends gone                          | `brn-menu-shown-submenus.spec.ts` red before; turning the model's retained update off turns menu-264 and menu-265 red |
+| 5 `_popupFocus` from `openedWith`                         | `fceb5829`: `opened` carries the press input, the virtual focus keeps it, context gives `hasList`                                                          | new table row `browsing/none/open/by-touch`; forcing `to-input` turns the touch spec red                              |
+| 6 `marksSelected` reading the platform again              | `48d9ff57`: `brnMenuMarksSelected` reads `reannounce`                                                                                                      | forcing `'none'` turns menu-339 to menu-343 red                                                                       |
 
 Table changes in `b1d9b439`: the outcome label shows `shown=` and `kept=`. Six virtual cells changed beyond those labels:
 the `submenu-opened/other-item` cells of the four `closing` rows, and `filter/value-changed` plus its auto-highlight variant
@@ -83,9 +83,15 @@ in `browsing/none/open/submenu-open`. The old table never sent the `item-changed
 right after `submenu-opened`, so those rows never had a kept trigger; the app did the same, one send later.
 
 Fresh explicit-state review of `7c0fbce6` (`helper29-menu-reviews/explicit-state-7c0fbce6.txt`): changes needed, no
-blocker, 4 should-fix and 4 notes, not started, for the owner to decide. Its finding 4 is the held finding 1 above. The
+blocker, 4 should-fix and 4 notes, not started, for the owner to decide. Its finding 4 is finding 1 above, now done. The
 others: DOM focus of the input read as a mode (no blur event in the model), `submenu-entered` sent only for plain
 submenus, the order of `submenu-closed` and `submenu-key-closed` on an arrow-key close.
+
+Finding 1 changed popover-next, so the specs of every trigger-cell user were run again at `e66068f9`, brain and helm:
+autocomplete, combobox, date-picker, drawer, menu, menubar, popover, select, tooltip (`-next`), 31 shard runs, 63,238 tests,
+all passed. Shards: brain popover 5, combobox 4, menu 4, select 3, autocomplete 2, drawer 2, the rest 1. `pnpm check:primitive
+menu-next` passed in full (168 files in one run). `pnpm check:primitive popover-next` runs out of heap on its one run of 181
+files; its files passed in the 5 shards above, and its other steps are the repo-wide ones of the menu-next run.
 
 `pnpm check:primitive` passes for context-menu-next and menubar-next. For menu-next the script's one vitest run of 167 files
 exhausts the heap of this machine (three runs, also with an 8 GB heap). The same files pass in four shards (8,264 tests),
