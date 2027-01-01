@@ -10,7 +10,7 @@ import type {
 } from '@spartan-ng/brain/core';
 import { type BrnFilterFocusSource, type BrnFilterKeyPress } from '@spartan-ng/brain/core/pure';
 import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
-import type { BrnMenuFocusOffInput } from './brn-menu-context';
+import type { BrnMenuFocusOffInput, BrnMenuKeyFrom } from './brn-menu-context';
 import {
 	type BrnMenuFilterCommand,
 	type BrnMenuFilterEvent,
@@ -157,6 +157,7 @@ export type BrnMenuEvent<Item, Input = never> =
 	| { readonly type: 'input-removed'; readonly input: Input }
 	| {
 			readonly type: 'input-key-pressed';
+			readonly from: BrnMenuKeyFrom;
 			readonly press: BrnFilterKeyPress;
 			/** The items no arrow key reaches now: the page does not show them, or they are natively disabled. */
 			readonly unreachable: readonly Item[];
@@ -197,6 +198,7 @@ export type BrnMenuCommand<Item> =
 export type {
 	BrnMenuContext,
 	BrnMenuFocusOffInput,
+	BrnMenuKeyFrom,
 	BrnMenuLoop,
 	BrnMenuPopupFocus,
 	BrnMenuReannounce,

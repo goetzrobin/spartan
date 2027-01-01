@@ -25,6 +25,8 @@ export interface BrnMenuContext {
 export type BrnMenuFocusOffInput =
 	'popup-focused' | 'pointer-moved' | 'close-key' | 'list-key' | 'trigger-key' | 'parent-input-key';
 
+export type BrnMenuKeyFrom = 'input' | 'list' | 'trigger';
+
 export type BrnMenuPopupFocus = 'to-input' | 'stay';
 
 export type BrnMenuReannounce = 'through-popup' | 'none';

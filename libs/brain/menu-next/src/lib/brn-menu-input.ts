@@ -6,6 +6,7 @@ import type { BrnMenuInputRef } from './brn-menu-filter-types';
 import { brnMenuAndroid, brnMenuComposing } from './brn-menu-item-dom';
 import { BrnMenuPopup } from './brn-menu-popup';
 import { BrnMenuStore } from './brn-menu-store';
+import type { BrnMenuKeyFrom } from './model/brn-menu-context';
 
 function keyPressOf(event: KeyboardEvent, field: HTMLInputElement): BrnFilterKeyPress {
 	return {
@@ -66,8 +67,8 @@ export class BrnMenuInput implements OnDestroy {
 			this._element.focus({ preventScroll: true });
 		},
 		focused: () => this._element.matches(':focus'),
-		press: (event) => {
-			this.onKeyDown(event);
+		press: (event, from) => {
+			this._keyed(event, from);
 		},
 		write: (value) => {
 			if (this._element.value !== value) this._element.value = value;
@@ -110,10 +111,14 @@ export class BrnMenuInput implements OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
+		this._keyed(event, 'input');
+	}
+
+	private _keyed(event: KeyboardEvent, from: BrnMenuKeyFrom): void {
 		if (event.defaultPrevented) return;
 		const press = keyPressOf(event, this._element);
 		const { key } = this._menu.send(
-			{ type: 'input-key-pressed', press, unreachable: this._filter.unreachable() },
+			{ type: 'input-key-pressed', from, press, unreachable: this._filter.unreachable() },
 			event,
 		);
 		if (key.preventDefault) event.preventDefault();

@@ -287,6 +287,19 @@ export const columns = {
 	'focus-off-input/parent-input-key': sent({ type: 'focus-off-input', via: 'parent-input-key' }),
 	'input-key-pressed': sent({
 		type: 'input-key-pressed',
+		from: 'input',
+		press: { key: 'ArrowDown', modifiers: [], composing: false, caret: { kind: 'none' } },
+		unreachable: [],
+	}),
+	'input-key-pressed/from-list': sent({
+		type: 'input-key-pressed',
+		from: 'list',
+		press: { key: 'ArrowDown', modifiers: [], composing: false, caret: { kind: 'none' } },
+		unreachable: [],
+	}),
+	'input-key-pressed/from-trigger': sent({
+		type: 'input-key-pressed',
+		from: 'trigger',
 		press: { key: 'ArrowDown', modifiers: [], composing: false, caret: { kind: 'none' } },
 		unreachable: [],
 	}),

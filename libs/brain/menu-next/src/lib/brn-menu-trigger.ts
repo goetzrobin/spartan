@@ -208,7 +208,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		if (relayed === null || event.defaultPrevented) return event.defaultPrevented;
 		if (relayed === 'nowhere') return true;
 		menu.send({ type: 'focus-off-input', via: 'trigger-key' }, event);
-		if (relayed === 'to-input') input.press(event);
+		if (relayed === 'to-input') input.press(event, 'trigger');
 		return true;
 	}
 
