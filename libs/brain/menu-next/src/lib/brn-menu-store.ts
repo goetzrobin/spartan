@@ -38,6 +38,7 @@ import {
 	brnMenuInputOf,
 	brnMenuInputValue,
 	brnMenuItemsPending,
+	brnMenuMarksSelected,
 	brnMenuOpenedBy,
 	brnMenuOpeningInput,
 	brnMenuReportedReason,
@@ -166,6 +167,10 @@ export class BrnMenuStore {
 		this._target.destroyRef.onDestroy(() => {
 			this.send({ type: 'destroyed' });
 		});
+	}
+
+	public marksSelected(item: Item): boolean {
+		return brnMenuMarksSelected(this._program.state(), item, this._reannounce);
 	}
 
 	public send(event: MenuEvent, cause: Event | null = null): BrnMenuResult {

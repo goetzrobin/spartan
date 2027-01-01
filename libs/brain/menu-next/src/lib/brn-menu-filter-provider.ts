@@ -30,7 +30,6 @@ import {
 	type BrnMenuFilterFn,
 	brnMenuAutoHighlightInput,
 } from './brn-menu-filter-types';
-import { brnMenuWebKit } from './brn-menu-item-dom';
 import { type BrnMenuItemRef, BrnMenuStore } from './brn-menu-store';
 import type { BrnMenuFilterCommand } from './model/brn-menu-focus-state';
 
@@ -49,7 +48,6 @@ export class BrnMenuFilterProvider implements OnChanges, OnInit {
 	public readonly valueChangeDetails = output<BrnMenuFilterChangeDetails>();
 
 	private readonly _injector = inject(Injector);
-	private readonly _webkit = brnMenuWebKit();
 	private readonly _contains = computed(() =>
 		brnFilterContains(new Intl.Collator(this.locale(), { usage: 'search', sensitivity: 'base' })),
 	);
@@ -83,9 +81,7 @@ export class BrnMenuFilterProvider implements OnChanges, OnInit {
 	}
 
 	public marksSelected(item: BrnMenuItemRef): boolean {
-		if (!this._webkit || this._menu().input() === null || this._menu().highlighted() !== item) return false;
-		const state = this._state();
-		return state.kind === 'open' && state.inputFocusVisible;
+		return this._menu().marksSelected(item);
 	}
 
 	public groupHidden(key: string): boolean {

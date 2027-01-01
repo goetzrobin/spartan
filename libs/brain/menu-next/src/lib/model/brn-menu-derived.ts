@@ -7,6 +7,7 @@ import {
 	type BrnMenuEvent,
 	type BrnMenuHoverTiming,
 	type BrnMenuOpenedBy,
+	type BrnMenuReannounce,
 	type BrnMenuState,
 	brnMenuHighlightReasonOf,
 	brnMenuHighlighted,
@@ -22,6 +23,16 @@ export function brnMenuFilterStateOf<Item, Input>(state: BrnMenuState<Item, Inpu
 export function brnMenuInputOf<Item, Input>(state: BrnMenuState<Item, Input>): Input | null {
 	if (state.kind === 'destroyed' || state.focus.kind === 'roving') return null;
 	return state.focus.input;
+}
+
+export function brnMenuMarksSelected<Item, Input>(
+	state: BrnMenuState<Item, Input>,
+	item: Item,
+	reannounce: BrnMenuReannounce,
+): boolean {
+	if (reannounce === 'none' || brnMenuInputOf(state) === null || brnMenuHighlighted(state) !== item) return false;
+	const filter = brnMenuFilterStateOf(state);
+	return filter.kind === 'open' && filter.inputFocusVisible;
 }
 
 export function brnMenuInputValue<Item, Input>(state: BrnMenuState<Item, Input>): string {
