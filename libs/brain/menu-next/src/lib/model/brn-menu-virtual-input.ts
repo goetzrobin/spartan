@@ -1,4 +1,5 @@
 import { type BrnFilterContext, brnFilterHighlighted } from '@spartan-ng/brain/core/pure';
+import { brnMenuPopupFocus } from './brn-menu-context';
 import type { BrnMenuFilterEvent, BrnMenuInputDraft, BrnMenuVirtualFocus } from './brn-menu-focus-state';
 import type { BrnMenuContext, BrnMenuEvent, BrnMenuFocusOffInput, BrnMenuStepCommand } from './brn-menu-model';
 import { brnMenuMoveAfterClose } from './brn-menu-navigation';
@@ -126,7 +127,7 @@ function returnsToInput<Item, Input>(
 ): boolean {
 	switch (via) {
 		case 'popup-focused': {
-			return focus.filter.kind === 'open' && options.popupFocus === 'to-input';
+			return focus.filter.kind === 'open' && brnMenuPopupFocus(options.hasList, focus.openedWith) === 'to-input';
 		}
 		case 'pointer-moved': {
 			return focus.filter.kind === 'open' && !options.disabled;
@@ -169,8 +170,11 @@ export function brnMenuInputStepped<Item, Input>(
 		case 'input-key-pressed': {
 			return { focus: event.press.composing ? focus : compositionForgotten(focus), commands: [] };
 		}
+		case 'opened': {
+			return { focus: { ...focus, openedWith: event.input }, commands: [] };
+		}
 		case 'closed': {
-			return { focus: compositionForgotten(focus), commands: [] };
+			return { focus: { ...compositionForgotten(focus), openedWith: null }, commands: [] };
 		}
 		case 'focus-off-input': {
 			return returnsToInput(event.via, focus, options) ? focusReturned(focus) : { focus, commands: [] };
@@ -236,7 +240,6 @@ export function brnMenuInputStepped<Item, Input>(
 		case 'popup-unmounted':
 		case 'rest-elapsed':
 		case 'idle-elapsed':
-		case 'opened':
 		case 'destroyed': {
 			return { focus, commands: [] };
 		}

@@ -31,6 +31,7 @@ import { brnMenuFocusedElement, brnMenuPopupFocused, brnMenuPressFocuses } from 
 import { brnMenuComposing, brnMenuControlIn } from './brn-menu-item-dom';
 import { injectBrnMenuLabelledBy } from './brn-menu-label';
 import { BRN_MENU_KEY_RELAY, BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
+import { brnMenuOpenedByHand } from './model/brn-menu-context';
 import { brnMenuTextEntryFocused } from './model/brn-menu-hover';
 import { type BrnMenuKeyAction, brnMenuCloses, brnMenuKeyAction } from './model/brn-menu-navigation';
 import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
@@ -94,7 +95,7 @@ export class BrnMenuPopup implements OnDestroy {
 			initialFocus: () =>
 				this._menu.filter === null
 					? this._plainInitialFocus()
-					: (input) => this._filterInitialFocus(input === 'touch' || input === 'pen'),
+					: (input) => this._filterInitialFocus(brnMenuOpenedByHand(input)),
 		});
 		this._menu.send({ type: 'popup-mounted', direction: this._menu.mountedDirection() });
 		this._readChangedText();

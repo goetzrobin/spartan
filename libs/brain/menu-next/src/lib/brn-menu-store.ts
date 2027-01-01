@@ -31,7 +31,7 @@ import {
 	type BrnMenuOptions,
 } from './brn-menu-store-types';
 import { brnSubmenuAnnounced } from './brn-submenu-announced';
-import { brnMenuContext, brnMenuLoop, brnMenuPopupFocus } from './model/brn-menu-context';
+import { brnMenuContext, brnMenuLoop } from './model/brn-menu-context';
 import {
 	brnMenuFilterStateOf,
 	brnMenuHiddenItems,
@@ -39,7 +39,6 @@ import {
 	brnMenuInputValue,
 	brnMenuItemsPending,
 	brnMenuMarksSelected,
-	brnMenuOpenedBy,
 	brnMenuOpeningInput,
 	brnMenuReportedReason,
 } from './model/brn-menu-derived';
@@ -189,7 +188,7 @@ export class BrnMenuStore {
 	}
 
 	private _opened(input: BrnPressInput | null): void {
-		this.send({ type: 'opened', by: brnMenuOpenedBy(input) });
+		this.send({ type: 'opened', input });
 	}
 
 	private _announced(announcement: BrnPopoverAnnouncement): void {
@@ -276,7 +275,7 @@ export class BrnMenuStore {
 			orientation: this._options.orientation(),
 			loop: brnMenuLoop(this._options.loopFocus(), this.filter === null ? null : untracked(this.filter.autoHighlight)),
 			reannounce: this._reannounce,
-			popupFocus: brnMenuPopupFocus(untracked(this.list) !== null, untracked(this.openedWith)),
+			hasList: untracked(this.list) !== null,
 			skipDisabled: this._options.skipDisabled(),
 			disabled: this._options.disabled(),
 		});

@@ -138,7 +138,7 @@ function filterEventOf<Item, Input>(
 		case 'opened': {
 			return {
 				type: 'popup-opened',
-				modality: event.by === 'keyboard' ? 'keyboard' : 'pointer',
+				modality: event.input === 'keyboard' ? 'keyboard' : 'pointer',
 				anchor: { kind: 'none' },
 			};
 		}

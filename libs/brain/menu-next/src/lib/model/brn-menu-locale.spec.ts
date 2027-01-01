@@ -14,7 +14,7 @@ describe('the locale of a filterable menu', () => {
 		const english = virtually(
 			matchingFor('en'),
 			filtered({ type: 'item-registered', entry: entryOf('a', 'Räume') }),
-			{ type: 'opened', by: 'keyboard' },
+			{ type: 'opened', input: 'keyboard' },
 			filtered({ type: 'value-changed', value: 'raum' }),
 			{ type: 'items-settled' },
 		);

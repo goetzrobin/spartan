@@ -6,6 +6,7 @@ import {
 	brnMs,
 	brnPx,
 } from '@spartan-ng/brain/core/pure';
+import type { BrnHoverVia } from '@spartan-ng/brain/popover-next';
 import type { BrnMenuOrientation } from './brn-menu-navigation';
 
 export interface BrnMenuContext {
@@ -14,7 +15,7 @@ export interface BrnMenuContext {
 	readonly orientation: BrnMenuOrientation;
 	readonly loop: BrnMenuLoop;
 	readonly reannounce: BrnMenuReannounce;
-	readonly popupFocus: BrnMenuPopupFocus;
+	readonly hasList: boolean;
 	readonly skipDisabled: boolean;
 	readonly disabled: boolean;
 	readonly graceRestMs: BrnMs;
@@ -38,8 +39,12 @@ export function brnMenuLoop(loopFocus: boolean, filterAutoHighlight: boolean | '
 	return filterAutoHighlight === false ? 'wrap-in-filter' : 'wrap';
 }
 
+export function brnMenuOpenedByHand(openedWith: BrnPressInput | BrnHoverVia | null): boolean {
+	return openedWith === 'touch' || openedWith === 'pen';
+}
+
 export function brnMenuPopupFocus(hasList: boolean, openedWith: BrnPressInput | null): BrnMenuPopupFocus {
-	return hasList || (openedWith !== 'touch' && openedWith !== 'pen') ? 'to-input' : 'stay';
+	return hasList || !brnMenuOpenedByHand(openedWith) ? 'to-input' : 'stay';
 }
 
 export const BRN_SAFE_POLYGON_REST_MS = brnMs(100);

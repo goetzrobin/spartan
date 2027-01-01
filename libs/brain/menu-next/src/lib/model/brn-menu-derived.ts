@@ -6,7 +6,6 @@ import { brnMenuHighlightReason } from './brn-menu-highlight';
 import {
 	type BrnMenuEvent,
 	type BrnMenuHoverTiming,
-	type BrnMenuOpenedBy,
 	type BrnMenuReannounce,
 	type BrnMenuState,
 	brnMenuHighlightReasonOf,
@@ -77,9 +76,4 @@ export function brnMenuHoverTiming(delay: BrnMs): BrnMenuHoverTiming {
 export function brnMenuOpeningInput(owner: BrnPopoverOwner): BrnPressInput | null {
 	if (owner.kind === 'area') return owner.input;
 	return owner.kind === 'trigger' && owner.gesture.kind === 'press' ? owner.gesture.input : null;
-}
-
-export function brnMenuOpenedBy(input: BrnPressInput | null): BrnMenuOpenedBy {
-	if (input === null) return 'program';
-	return input === 'keyboard' ? 'keyboard' : 'pointer';
 }

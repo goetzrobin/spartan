@@ -55,11 +55,11 @@ const registered: TestEvent[] = [
 	{ type: 'items-settled' },
 ];
 const opened: TestEvent[] = [
-	{ type: 'opened', by: 'keyboard' },
+	{ type: 'opened', input: 'keyboard' },
 	filtered({ type: 'highlight-requested', key: 'c', reason: 'keyboard' }),
 ];
 const closing: TestEvent[] = [
-	{ type: 'opened', by: 'keyboard' },
+	{ type: 'opened', input: 'keyboard' },
 	filtered({ type: 'value-changed', value: 'an' }),
 	{ type: 'items-settled' },
 	filtered({ type: 'highlight-requested', key: 'b', reason: 'keyboard' }),
@@ -114,7 +114,13 @@ export const starts = {
 		{ type: 'submenu-activated', item: 'c', reason: 'keyboard' },
 		{ type: 'submenu-opened', item: 'c' },
 	),
-	'browsing/none/open/unhighlighted': virtually(...registered, { type: 'opened', by: 'program' }, ...browsing),
+	'browsing/none/open/unhighlighted': virtually(...registered, { type: 'opened', input: null }, ...browsing),
+	'browsing/none/open/by-touch': virtually(
+		...registered,
+		{ type: 'opened', input: 'touch' },
+		filtered({ type: 'highlight-requested', key: 'c', reason: 'keyboard' }),
+		...browsing,
+	),
 	'browsing/none/open/composing': virtually(
 		...registered,
 		...opened,
@@ -160,9 +166,10 @@ export const columns = {
 		autoHighlight: 'always',
 	}),
 	'item-unregistered/auto-highlight': sent({ type: 'item-unregistered', item: 'b' }, { autoHighlight: 'always' }),
-	'opened/pointer': sent({ type: 'opened', by: 'pointer' }),
-	'opened/program': sent({ type: 'opened', by: 'program' }),
-	'opened/auto-highlight': sent({ type: 'opened', by: 'keyboard' }, { autoHighlight: 'always' }),
+	'opened/pointer': sent({ type: 'opened', input: 'mouse' }),
+	'opened/program': sent({ type: 'opened', input: null }),
+	'opened/touch': sent({ type: 'opened', input: 'touch' }),
+	'opened/auto-highlight': sent({ type: 'opened', input: 'keyboard' }, { autoHighlight: 'always' }),
 	'filter/item-registered': sent(filtered({ type: 'item-registered', entry: entryOf('d', 'Date') })),
 	'filter/item-changed': sent(filtered({ type: 'item-changed', entry: entryOf('a', 'Avocado') })),
 	'filter/items-ordered': sent(filtered({ type: 'items-ordered', keys: ['c', 'b', 'a'] })),

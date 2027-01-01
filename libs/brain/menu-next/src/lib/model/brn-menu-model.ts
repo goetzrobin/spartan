@@ -8,7 +8,7 @@ import type {
 	BrnTextDirection,
 	BrnUnhighlightCause,
 } from '@spartan-ng/brain/core';
-import { type BrnFilterFocusSource, type BrnFilterKeyPress } from '@spartan-ng/brain/core/pure';
+import { type BrnFilterFocusSource, type BrnFilterKeyPress, type BrnPressInput } from '@spartan-ng/brain/core/pure';
 import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
 import type { BrnMenuFocusOffInput, BrnMenuKeyFrom } from './brn-menu-context';
 import {
@@ -80,8 +80,6 @@ export type BrnMenuLive<Item, Input = never> = Exclude<BrnMenuState<Item, Input>
 
 export type BrnMenuBrowsing<Item, Input = never> = Extract<BrnMenuState<Item, Input>, { readonly kind: 'browsing' }>;
 
-export type BrnMenuOpenedBy = 'keyboard' | 'pointer' | 'program';
-
 export type BrnMenuEvent<Item, Input = never> =
 	| { readonly type: 'item-registered'; readonly item: Item }
 	| { readonly type: 'item-unregistered'; readonly item: Item }
@@ -149,7 +147,7 @@ export type BrnMenuEvent<Item, Input = never> =
 	| { readonly type: 'popup-unmounted' }
 	| { readonly type: 'rest-elapsed'; readonly item: Item | null }
 	| { readonly type: 'idle-elapsed' }
-	| { readonly type: 'opened'; readonly by: BrnMenuOpenedBy }
+	| { readonly type: 'opened'; readonly input: BrnPressInput | null }
 	| { readonly type: 'closed' }
 	| { readonly type: 'hidden' }
 	| { readonly type: 'filter'; readonly event: BrnMenuFilterEvent<Item> }
