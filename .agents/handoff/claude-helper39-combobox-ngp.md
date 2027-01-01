@@ -201,8 +201,10 @@ Parity 683 to 713. Thirty ng-primitives traces now have a test of the rewrite: 5
   Base UI's combobox uses `{ mouse: 'sloppy', touch: 'intentional' }` (`root/AriaCombobox.tsx:1402-1410`). New
   policy `brnSloppyMouseOutsidePress` in `popover-next/src/lib/model/brn-overlay-press-policy.ts`, used by the
   combobox store. Red tests: cbx-879, cbx-892 (`scrolls`). Closed: 874, 879, 892.
-- Base UI's autocomplete is built on the same `AriaCombobox` and so has the same policy; `autocomplete-next` still
-  passes `brnDragOutsidePress` (`brn-autocomplete-store.ts:141`). Not changed here: it is the autocomplete's parity.
+- Base UI's autocomplete is built on the same `AriaCombobox` (`autocomplete/root/AutocompleteRoot.tsx:3`, `:107`)
+  and so has the same policy. At the owner's word, `autocomplete-next` now passes `brnSloppyMouseOutsidePress` too
+  (`brn-autocomplete-store.ts:141`). Red test first: `brn-autocomplete-outside-press.spec.ts` (3 tests, no trace:
+  autocomplete's parity file has no dismiss-suite traces).
 - cbx-869 stays open: one of its two cases needs the engine to keep a composition pending after its end (the same
   engine question as select's).
 - cbx-880 to cbx-890 are still the owner's decision (`combobox-traces.md`, the note above cbx-864's section): Base UI
