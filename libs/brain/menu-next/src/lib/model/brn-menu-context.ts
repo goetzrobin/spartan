@@ -22,7 +22,8 @@ export interface BrnMenuContext {
 	readonly graceRowReach: BrnPx;
 }
 
-export type BrnMenuFocusOffInput = 'popup-focused' | 'pointer-moved' | 'close-key' | 'list-key' | 'trigger-key';
+export type BrnMenuFocusOffInput =
+	'popup-focused' | 'pointer-moved' | 'close-key' | 'list-key' | 'trigger-key' | 'parent-input-key';
 
 export type BrnMenuPopupFocus = 'to-input' | 'stay';
 

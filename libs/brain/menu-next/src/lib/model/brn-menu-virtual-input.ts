@@ -133,7 +133,8 @@ function returnsToInput<Item, Input>(
 		}
 		case 'close-key':
 		case 'list-key':
-		case 'trigger-key': {
+		case 'trigger-key':
+		case 'parent-input-key': {
 			return true;
 		}
 	}

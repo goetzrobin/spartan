@@ -284,6 +284,7 @@ export const columns = {
 	'focus-off-input/popup-focused-stay': sent({ type: 'focus-off-input', via: 'popup-focused' }, { popupFocus: 'stay' }),
 	'focus-off-input/pointer-moved': sent({ type: 'focus-off-input', via: 'pointer-moved' }),
 	'focus-off-input/pointer-moved-disabled': sent({ type: 'focus-off-input', via: 'pointer-moved' }, { disabled: true }),
+	'focus-off-input/parent-input-key': sent({ type: 'focus-off-input', via: 'parent-input-key' }),
 	'input-key-pressed': sent({
 		type: 'input-key-pressed',
 		press: { key: 'ArrowDown', modifiers: [], composing: false, caret: { kind: 'none' } },
