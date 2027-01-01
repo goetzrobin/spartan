@@ -126,7 +126,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		this._element.addEventListener(
 			'keydown',
 			() => {
-				this._cell.keyDown();
+				this._cell.keyDown('trigger');
 			},
 			true,
 		);
@@ -234,7 +234,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 	}
 
 	public keyPressedInInput(cause: KeyboardEvent): boolean {
-		this._cell.keyDown();
+		this._cell.keyDown('active-descendant');
 		return this._keyed(cause);
 	}
 

@@ -41,7 +41,8 @@ const events = {
 	unregister: { type: 'unregister' },
 	'pointer-down': { type: 'pointer-down', input: 'pen' },
 	'virtual-press': { type: 'virtual-press' },
-	'key-down': { type: 'key-down' },
+	'key-down/trigger': { type: 'key-down', at: 'trigger' },
+	'key-down/active-descendant': { type: 'key-down', at: 'active-descendant' },
 	clicked: { type: 'clicked' },
 } satisfies Record<string, Event>;
 
@@ -71,7 +72,8 @@ const table: Record<keyof typeof states, Record<Column, Outcome>> = {
 		unregister: [unregistered, []],
 		'pointer-down': [pen(unregistered), []],
 		'virtual-press': [virtual(unregistered), []],
-		'key-down': [unregistered, []],
+		'key-down/trigger': [unregistered, []],
+		'key-down/active-descendant': [unregistered, []],
 		clicked: [unregistered, [], 'free'],
 	},
 	registering: {
@@ -84,7 +86,8 @@ const table: Record<keyof typeof states, Record<Column, Outcome>> = {
 		unregister: [unregistered, []],
 		'pointer-down': [pen(registeringA), []],
 		'virtual-press': [virtual(registeringA), []],
-		'key-down': [registeringA, []],
+		'key-down/trigger': [registeringA, []],
+		'key-down/active-descendant': [registeringA, []],
 		clicked: [registeringA, [], 'free'],
 	},
 	registered: {
@@ -97,7 +100,8 @@ const table: Record<keyof typeof states, Record<Column, Outcome>> = {
 		unregister: [unregistered, [{ type: 'unlink', link: linkA }]],
 		'pointer-down': [pen(registeredA), []],
 		'virtual-press': [virtual(registeredA), []],
-		'key-down': [registeredA, []],
+		'key-down/trigger': [registeredA, []],
+		'key-down/active-descendant': [registeredA, []],
 		clicked: [registeredA, [], 'free'],
 	},
 	'registered/virtual': {
@@ -110,7 +114,8 @@ const table: Record<keyof typeof states, Record<Column, Outcome>> = {
 		unregister: [virtual(unregistered), [{ type: 'unlink', link: linkA }]],
 		'pointer-down': [pen(registeredA), []],
 		'virtual-press': [registeredVirtual, []],
-		'key-down': [{ ...registeredVirtual, press: 'none' }, []],
+		'key-down/trigger': [{ ...registeredVirtual, press: 'none' }, []],
+		'key-down/active-descendant': [{ ...registeredVirtual, press: 'none' }, []],
 		clicked: [{ ...registeredVirtual, press: 'none' }, [], 'consumed'],
 	},
 };

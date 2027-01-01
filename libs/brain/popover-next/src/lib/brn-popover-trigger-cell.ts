@@ -8,6 +8,7 @@ import {
 	type BrnTriggerCellCommand,
 	type BrnTriggerCellEvent,
 	type BrnTriggerCellState,
+	type BrnTriggerKeyAt,
 	brnInitialTriggerCell,
 	brnTriggerCellId,
 	brnTriggerCellOwner,
@@ -68,9 +69,9 @@ export class BrnPopoverTriggerCell<Payload = unknown> {
 		this._program.send({ type: 'virtual-press' });
 	}
 
-	/** A key went down on the trigger: a virtual press it held is over. */
-	public keyDown(): void {
-		this._program.send({ type: 'key-down' });
+	/** A key went down on the trigger, or on it as the active descendant: a virtual press it held is over. */
+	public keyDown(at: BrnTriggerKeyAt): void {
+		this._program.send({ type: 'key-down', at });
 	}
 
 	/** Reports a click; `consumed` when it trails a virtual press the trigger already handled. */
