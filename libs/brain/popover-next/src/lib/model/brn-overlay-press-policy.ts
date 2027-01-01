@@ -57,6 +57,11 @@ export function brnSloppyOutsidePress(): BrnOverlayPressPolicy {
 	return { mouse: 'sloppy', touch: 'sloppy' };
 }
 
+/** Closes on the press of a mouse, and on the click of a tap but not on a scroll: the combobox of Base UI. */
+export function brnSloppyMouseOutsidePress(): BrnOverlayPressPolicy {
+	return { mouse: 'sloppy', touch: 'intentional' };
+}
+
 export const brnPopoverOutsidePress = brnDragOutsidePress;
 
 export function brnRegisteredPressPolicy(

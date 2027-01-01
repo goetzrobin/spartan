@@ -2411,6 +2411,7 @@ Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', to
    `brn-combobox-dismiss-conformance.spec.ts`. Fails when the Escape listener ignores `isComposing` and key code 229.
    Moved in v1.10.0 from popupConformanceTests › IME dismissal to this suite.
 4. `cbx-869` **$name** (browser; gap)
+   Two cases: "preserves a reopened popup when the composition ends right before the Escape" and "dismisses a reopened popup when the composition ended while it was closed" (`popupDismissConformanceTests.tsx:235-267`). Open: the second case passes (`brn-combobox-dismiss-presses.spec.ts`: "dismisses a reopened popup when the composition ended while it was closed"). The first does not: the engine does not keep a composition pending for the moment after its end. Engine question, the same as select's (`select-traces.md`, the same trace).
 
 ### outside press
 
@@ -2422,7 +2423,9 @@ Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', to
    `brn-combobox-dismiss-conformance.spec.ts`. Fails when the press listeners of the document run in the bubble phase.
 4. `cbx-873` **$name on a press on $on of a scrolling outside element** (browser; covered)
    `brn-combobox-dismiss-conformance.spec.ts`. The staying cases fail when no press is read as one on a scrollbar, the closing cases when the overlay tree finds no overlay outside of a press.
-5. `cbx-874` **closes on a press on $name when rendered in a shadow root** (browser; gap)
+5. `cbx-874` **closes on a press on $name when rendered in a shadow root** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-dismiss-presses.spec.ts`: "closes on a press on %s when rendered in a shadow root [cbx-874]".
+   The portal renders into the shadow root with `brnComboboxPortalContainer`, as select's `sel-593`.
 6. `cbx-875` **registers its document touch listeners as passive** (browser; covered)
    `brn-combobox-dismiss-conformance.spec.ts`. Fails when the touch listeners are registered as not passive.
 7. `cbx-876` **does not cancel the default action of an outside touchmove** (browser; covered)
@@ -2431,7 +2434,10 @@ Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', to
    `brn-combobox-dismiss-conformance.spec.ts`. Fails when the store does not set `ignoresAdded`. Only a new child of `<body>` counts, and a press that moves focus to it still closes with `focus-out`; the two tests after it hold both limits, which Base UI 1.10.0 has too (run in Chromium).
 9. `cbx-878` **$name on a press inside the $pressed of two instances opened in $order** (browser; covered)
    `brn-combobox-dismiss-conformance-layers.spec.ts`. Fails when the tree reads every press as outside and `ignoresAdded` is off.
-10. `cbx-879` **closes on the outside $pointerType press, before its click** (browser; gap)
+10. `cbx-879` **closes on the outside $pointerType press, before its click** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-dismiss-presses.spec.ts`: "closes on the outside %s press, before its click [cbx-879]".
+    Base UI's combobox closes on the outside mouse press (`outsidePressEvent: { mouse: 'sloppy', touch: 'intentional' }`, `root/AriaCombobox.tsx:1402-1410`). The store now passes that policy, `brnSloppyMouseOutsidePress`, where it passed the popover's drag policy (`mouse: 'intentional'`).
+    Proof: failed before that change (no close on the press).
 11. `cbx-880` **closes on the click of an outside $pointerType press, not on the press** (browser; gap)
 12. `cbx-881` **stays open when a press starts inside and is released outside** (browser; gap)
 13. `cbx-882` **stays open when a press starts outside and is released inside** (browser; gap)
@@ -2445,7 +2451,10 @@ Called from ComboboxRoot.test.tsx with `outsidePressEvent: { mouse: 'sloppy', to
 21. `cbx-890` **stays open on an outside click after $name while open** (browser; gap)
 22. `cbx-891` **closes on the click after an outside tap, not on its touch or compatibility mouse events** (browser; covered)
     `brn-combobox-dismiss-conformance.spec.ts`. Fails when the policy for touch is `sloppy`.
-23. `cbx-892` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; gap)
+23. `cbx-892` **stays open when an outside touch $name, then dismisses on a fresh tap** (browser; covered)
+    `libs/brain/combobox-next/src/lib/brn-combobox-dismiss-presses.spec.ts`: "stays open when an outside touch $name, then dismisses on a fresh tap [cbx-892]".
+    `touch: 'intentional'`, as `cbx-879`.
+    Proof: the `scrolls` case failed with the drag policy, which closes once a touch moves.
 
 ## Shared suite: popupFocusConformanceTests
 
