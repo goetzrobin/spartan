@@ -42,7 +42,6 @@ import {
 } from './brn-menu-item-kind';
 import { BrnMenuStore } from './brn-menu-store';
 import { brnSubmenuParent } from './brn-submenu-parent';
-import type { BrnMenuFocusOffInput } from './model/brn-menu-context';
 import { brnMenuHoverTiming } from './model/brn-menu-derived';
 import { brnMenuVirtualPress, brnSubmenuTriggerKey } from './model/brn-menu-navigation';
 
@@ -271,16 +270,13 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		);
 	}
 
-	private _keyFrom(cause: Event): BrnMenuFocusOffInput {
-		return cause.target === this._element ? 'trigger-key' : 'parent-input-key';
-	}
-
 	private _openWithKeyboard(action: BrnPressAction, cause: Event): void {
 		const trigger = this._cell.id();
 		if (trigger === null || this._item.isDisabled()) return;
 		if (this._open()) {
 			this._entered(action, cause);
-			if (this._submenu.filter !== null) this._submenu.send({ type: 'focus-off-input', via: this._keyFrom(cause) });
+			const via = cause.target === this._element ? 'trigger-key' : 'parent-input-key';
+			if (this._submenu.filter !== null) this._submenu.send({ type: 'focus-off-input', via });
 			else this._submenu.send({ type: 'key-moved', move: 'first', entries: this._submenu.entries() });
 			return;
 		}
