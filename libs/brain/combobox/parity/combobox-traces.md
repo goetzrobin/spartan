@@ -1809,12 +1809,15 @@ Engine gaps found: popover-next has no way to open or close with the combobox re
 
 ## useFilter.test.tsx
 
-1. `cbx-654` **uses default options when called without arguments** (browser; gap)
-   Ours ships `comboboxContainsFilter`, `comboboxStartsWithFilter` and `comboboxEndsWithFilter` with an `Intl.Collator`.
-2. `cbx-655` **matches the start and end of an item label** (browser; gap)
-   Ours ships `comboboxContainsFilter`, `comboboxStartsWithFilter` and `comboboxEndsWithFilter` with an `Intl.Collator`.
-3. `cbx-656` **filters selected and unselected items in single and multiple modes** (browser; gap)
-   Ours ships `comboboxContainsFilter`, `comboboxStartsWithFilter` and `comboboxEndsWithFilter` with an `Intl.Collator`.
+1. `cbx-654` **uses default options when called without arguments** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-text-filter.spec.ts`: "uses default options when called without arguments [cbx-654]".
+   Base UI's `useComboboxFilter` (`combobox/root/utils/useFilter.ts`) is a React hook; the rewrite has the plain function `brnComboboxFilter` (`brn-combobox-text-filter.ts`), with no `use` prefix, built on `brnFilterContains` / `brnFilterStartsWith` / `brnFilterEndsWith` of `core/pure` and Base UI's collator defaults (`internals/filter.ts`: `usage: 'search'`, `sensitivity: 'base'`, `ignorePunctuation: true`).
+2. `cbx-655` **matches the start and end of an item label** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-text-filter.spec.ts`: "matches the start and end of an item label [cbx-655]".
+   `brnComboboxFilter`, as `cbx-654`.
+3. `cbx-656` **filters selected and unselected items in single and multiple modes** (browser; covered)
+   `libs/brain/combobox-next/src/lib/brn-combobox-text-filter.spec.ts`: "filters selected and unselected items in single and multiple modes [cbx-656]".
+   In single mode a query that matches the selected label keeps every item, as Base UI's `createSingleSelectionCollatorFilter` (`combobox/root/utils/index.ts:36-81`).
 
 ## ComboboxStatus.iOS.test.tsx
 

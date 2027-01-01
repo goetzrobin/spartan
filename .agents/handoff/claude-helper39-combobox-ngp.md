@@ -209,3 +209,14 @@ Parity 683 to 713. Thirty ng-primitives traces now have a test of the rewrite: 5
   engine question as select's).
 - cbx-880 to cbx-890 are still the owner's decision (`combobox-traces.md`, the note above cbx-864's section): Base UI
   runs them only when `mouse` is not `sloppy`, so never for the combobox.
+
+## Base UI traces, useFilter (1 January)
+
+- New public function `brnComboboxFilter(options)` (`combobox-next/src/lib/brn-combobox-text-filter.ts`), Base UI's
+  `useComboboxFilter` without the hook: no `use*` names in Angular (the owner's call). Closed: cbx-654 to 656.
+- Audit of `use*` names across `libs/brain/*-next`, `libs/helm/*-next` and `libs/brain/core`: no hook-style export.
+  The only `use*` identifiers are Angular provider keys (`useExisting`, `useFactory`, `useValue`), the tooltip setting
+  `useTextContent` (a boolean), `Intl`'s `useGrouping` and a `useListNavigation` in a reference to Base UI.
+- Open, not changed: the combobox's built-in filter (`BRN_COMBOBOX_COLLATOR`, `brn-combobox-matching.ts:14`) has no
+  `ignorePunctuation`, while Base UI's default filter does (`root/AriaCombobox.tsx:160` calls `useCoreFilter`, which
+  is `getFilter` with `ignorePunctuation: true`). A query "dr who" matches "Dr. Who" in Base UI, not in ours.

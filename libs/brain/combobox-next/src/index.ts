@@ -34,6 +34,7 @@ export * from './lib/brn-combobox-popup';
 export * from './lib/brn-combobox-runner';
 export * from './lib/brn-combobox-scroller';
 export * from './lib/brn-combobox-select-all';
+export * from './lib/brn-combobox-text-filter';
 export * from './lib/brn-combobox-trigger';
 export * from './lib/brn-combobox-value';
 export type { BrnComboboxAnchorRole } from './lib/model/brn-combobox-anchor-elements';
