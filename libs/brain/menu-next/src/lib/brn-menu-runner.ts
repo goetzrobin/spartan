@@ -28,7 +28,6 @@ export interface BrnMenuRunTarget<Item extends BrnMenuRunItem> {
 	entries(): readonly BrnMenuEntry<Item>[];
 	filtered(command: BrnMenuFilterCommand<Item>): void;
 	focusInput(): void;
-	inputFocused(): boolean;
 	writeInput(): void;
 	readItems(): void;
 	send(event: BrnMenuEvent<Item>): void;
@@ -122,7 +121,7 @@ export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
 			afterNextRender(
 				{
 					read: () => {
-						target.send({ type: 'input-return-rendered', inputFocused: target.inputFocused() });
+						target.send({ type: 'input-return-rendered' });
 					},
 				},
 				{ injector: target.injector },

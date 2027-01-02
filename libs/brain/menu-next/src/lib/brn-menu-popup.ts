@@ -240,7 +240,7 @@ export class BrnMenuPopup implements OnDestroy {
 
 	private _returnsToInput(event: KeyboardEvent): boolean {
 		const input = this._menu.input();
-		if (input === null || input.focused()) return false;
+		if (input === null || this._menu.inputHeld()) return false;
 		if (brnMenuTextEntryFocused(brnMenuControlIn(this._element, event.target))) return false;
 		return brnMenuCloses(event.key, this._menu.orientation(), this._menu.direction() === 'rtl');
 	}

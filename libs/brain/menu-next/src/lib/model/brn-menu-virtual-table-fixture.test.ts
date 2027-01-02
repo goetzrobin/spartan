@@ -143,6 +143,10 @@ export const starts = {
 		filtered({ type: 'value-changed', value: '' }),
 		{ type: 'items-settled' },
 	),
+	'browsing/none/open/input-held': virtually(...registered, ...opened, ...browsing, {
+		type: 'input-focused',
+		from: 'elsewhere',
+	}),
 	'browsing/none/open/hidden-item': virtually(...registered, ...opened, ...browsing, {
 		type: 'item-hidden',
 		item: 'c',

@@ -141,6 +141,13 @@ function returnsToInput<Item, Input>(
 	}
 }
 
+function brnMenuInputBlurred<Item, Input>(
+	focus: BrnMenuVirtualFocus<Item, Input>,
+	event: BrnMenuFilterEvent<Item>,
+): BrnMenuVirtualFocus<Item, Input> {
+	return event.type === 'input-blurred' && focus.inputHolds ? { ...focus, inputHolds: false } : focus;
+}
+
 function focusReturned<Item, Input>(focus: BrnMenuVirtualFocus<Item, Input>): BrnMenuVirtualStep<Item, Input> {
 	if (focus.input === null) return { focus, commands: [] };
 	return { focus: { ...focus, inputFocus: 'returning' }, commands: [{ type: 'return-focus' }] };
@@ -165,7 +172,7 @@ export function brnMenuInputStepped<Item, Input>(
 		}
 		case 'input-removed': {
 			const removed = focus.input === event.input;
-			return { focus: removed ? { ...focus, input: null, draft: COMMITTED } : focus, commands: [] };
+			return { focus: removed ? { ...focus, input: null, draft: COMMITTED, inputHolds: false } : focus, commands: [] };
 		}
 		case 'input-key-pressed': {
 			return { focus: event.press.composing ? focus : compositionForgotten(focus), commands: [] };
@@ -188,7 +195,7 @@ export function brnMenuInputStepped<Item, Input>(
 			return focus.filter.kind === 'open' ? focusReturned(focus) : { focus, commands: [] };
 		}
 		case 'input-return-rendered': {
-			const returns = event.inputFocused && brnFilterHighlighted(focus.filter) === null && focus.input !== null;
+			const returns = focus.inputHolds && brnFilterHighlighted(focus.filter) === null && focus.input !== null;
 			if (!returns) return { focus, commands: [] };
 			return { focus: { ...focus, inputFocus: 'returning' }, commands: [{ type: 'reannounce-input' }] };
 		}
@@ -213,12 +220,14 @@ export function brnMenuInputStepped<Item, Input>(
 		case 'items-settled': {
 			return itemsSettled(focus);
 		}
+		case 'input-focused': {
+			return { focus: focus.inputHolds ? focus : { ...focus, inputHolds: true }, commands: [] };
+		}
 		case 'filter': {
-			const edited = filterEdited(focus, event.event);
+			const edited = brnMenuInputBlurred(filterEdited(focus, event.event), event.event);
 			return changesItems(event.event) ? itemsAwaited(edited) : { focus: edited, commands: [] };
 		}
 		case 'item-registered':
-		case 'input-focused':
 		case 'auto-highlight-changed':
 		case 'opening':
 		case 'popup-mounted':

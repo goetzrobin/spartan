@@ -126,7 +126,7 @@ function focusOf(state: Exclude<TestState, { kind: 'destroyed' }>): string {
 			return focus.focusing === null ? '' : ` fx=${focus.focusing.item ?? 'popup'}:${focus.focusing.reason}`;
 		}
 		case 'virtual': {
-			const input = `${focus.input ?? '-'}${focus.inputFocus === 'returning' ? ':returning' : ''}`;
+			const input = `${focus.input ?? '-'}${focus.inputHolds ? ':held' : ''}${focus.inputFocus === 'returning' ? ':returning' : ''}`;
 			const draft =
 				focus.draft.kind === 'committed'
 					? ''

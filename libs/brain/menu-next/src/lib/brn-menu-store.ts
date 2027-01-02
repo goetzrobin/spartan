@@ -35,6 +35,7 @@ import { brnMenuContext, brnMenuLoop } from './model/brn-menu-context';
 import {
 	brnMenuFilterStateOf,
 	brnMenuHiddenItems,
+	brnMenuInputHeld,
 	brnMenuInputOf,
 	brnMenuInputValue,
 	brnMenuItemsPending,
@@ -107,10 +108,7 @@ export class BrnMenuStore {
 		filtered: (command) => {
 			this.filter?.run(command);
 		},
-		focusInput: () => {
-			untracked(this.input)?.focus();
-		},
-		inputFocused: () => untracked(this.input)?.focused() ?? false,
+		focusInput: () => untracked(this.input)?.focus(),
 		writeInput: () => {
 			untracked(this.input)?.write(untracked(this.inputValue));
 		},
@@ -146,6 +144,7 @@ export class BrnMenuStore {
 	public readonly focusModel: BrnMenuFocusModel = this.filter === null ? 'roving' : 'virtual';
 	public readonly filterState = computed(() => brnMenuFilterStateOf(this._program.state()));
 	public readonly input = computed(() => brnMenuInputOf(this._program.state()));
+	public readonly inputHeld = computed(() => brnMenuInputHeld(this._program.state()));
 	public readonly inputValue = computed(() => brnMenuInputValue(this._program.state()));
 	public readonly hiddenItems = computed(() => brnMenuHiddenItems(this._program.state()));
 	public readonly itemsPending = computed(() => brnMenuItemsPending(this._program.state()));

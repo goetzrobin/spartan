@@ -66,7 +66,6 @@ export class BrnMenuInput implements OnDestroy {
 		focus: () => {
 			this._element.focus({ preventScroll: true });
 		},
-		focused: () => this._element.matches(':focus'),
 		press: (event, from) => {
 			this._keyed(event, from);
 		},

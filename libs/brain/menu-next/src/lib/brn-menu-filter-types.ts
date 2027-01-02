@@ -14,7 +14,6 @@ export interface BrnMenuFilterChangeDetails {
 export interface BrnMenuInputRef {
 	readonly element: HTMLElement;
 	focus(): void;
-	focused(): boolean;
 	press(event: KeyboardEvent, from: Exclude<BrnMenuKeyFrom, 'input'>): void;
 	write(value: string): void;
 }

@@ -24,6 +24,10 @@ export function brnMenuInputOf<Item, Input>(state: BrnMenuState<Item, Input>): I
 	return state.focus.input;
 }
 
+export function brnMenuInputHeld<Item, Input>(state: BrnMenuState<Item, Input>): boolean {
+	return state.kind !== 'destroyed' && state.focus.kind === 'virtual' && state.focus.inputHolds;
+}
+
 export function brnMenuMarksSelected<Item, Input>(
 	state: BrnMenuState<Item, Input>,
 	item: Item,

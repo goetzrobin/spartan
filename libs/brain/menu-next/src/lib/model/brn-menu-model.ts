@@ -163,7 +163,7 @@ export type BrnMenuEvent<Item, Input = never> =
 	  }
 	| { readonly type: 'focus-off-input'; readonly via: BrnMenuFocusOffInput }
 	| { readonly type: 'input-focus-returned' }
-	| { readonly type: 'input-return-rendered'; readonly inputFocused: boolean }
+	| { readonly type: 'input-return-rendered' }
 	| { readonly type: 'input-focused'; readonly from: BrnFilterFocusSource }
 	| { readonly type: 'item-hidden'; readonly item: Item }
 	| { readonly type: 'auto-highlight-changed' }
