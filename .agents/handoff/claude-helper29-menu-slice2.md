@@ -93,6 +93,22 @@ all passed. Shards: brain popover 5, combobox 4, menu 4, select 3, autocomplete 
 menu-next` passed in full (168 files in one run). `pnpm check:primitive popover-next` runs out of heap on its one run of 181
 files; its files passed in the 5 shards above, and its other steps are the repo-wide ones of the menu-next run.
 
+### Round of 2 January 2027
+
+Fresh explicit-state review of `20989e3a` (`helper29-menu-reviews/explicit-state-20989e3a.txt`): changes needed, no blocker,
+3 should-fix and 4 notes, for the owner. Its finding 1: `_openWithKeyboard` still reads the key's origin from
+`cause.target`, so an activation path (virtual press, click on a child of the trigger) reports `parent-input-key`; and the new
+`at` of the trigger cell and `from` of `input-key-pressed` decide nothing yet.
+
+`0a00f067`, should-fix 1 of the review of `7c0fbce6` (the input's DOM focus read as a mode): the virtual focus has
+`inputHolds`, set by `input-focused`, cleared by the input's blur and by `input-removed`; `input-return-rendered` has no
+payload, and the list, the popup and the runner read the model. Table: the `input-return-rendered/input-blurred` column is
+gone with the payload; every old row now gives what that column gave, and a new row `browsing/none/open/input-held` holds the
+focused case. Proofs: `model/brn-menu-input-held.spec.ts`; with `input-focused` not setting the field, menu-777 fails. Neither
+guard had a test: `brn-menu-filter-input-in-list.spec.ts` (an input inside the list, a key the input ignores) fails when the
+list's guard is `false`. The popup's guard in `_returnsToInput` found no failing test: a key in the focused input has the
+input as its target, which the next line already rejects, so the guard looks unreachable; kept as it was.
+
 `pnpm check:primitive` passes for context-menu-next and menubar-next. For menu-next the script's one vitest run of 167 files
 exhausts the heap of this machine (three runs, also with an 8 GB heap). The same files pass in four shards (8,264 tests),
 and the script's other steps (types, lint, parity, format, ratchet) pass when run on their own. CI splits brain in 12 shards.
