@@ -1,4 +1,4 @@
-import type { BrnOrientation, BrnSequenceMove } from '@spartan-ng/brain/core';
+import type { BrnModifierKey, BrnOrientation, BrnSequenceMove } from '@spartan-ng/brain/core';
 import { brnNextIndex } from '@spartan-ng/brain/core/pure';
 import type { BrnSide } from '@spartan-ng/brain/popover-next';
 
@@ -100,6 +100,10 @@ function submenuKeys(orientation: BrnMenuOrientation, rtl: boolean): { open: str
 	return rtl ? { open: 'ArrowLeft', close: 'ArrowRight' } : { open: 'ArrowRight', close: 'ArrowLeft' };
 }
 
+export function brnMenuCloses(key: string, orientation: BrnMenuOrientation, rtl: boolean): boolean {
+	return key === submenuKeys(orientation, rtl).close;
+}
+
 function inlineKeys(rtl: boolean): { next: string; previous: string } {
 	return rtl ? { next: 'ArrowLeft', previous: 'ArrowRight' } : { next: 'ArrowRight', previous: 'ArrowLeft' };
 }
@@ -119,10 +123,45 @@ export function brnMenuKeyAction(
 	if (key === move.next) return 'next';
 	if (key === move.previous) return 'previous';
 	if (onSubmenuTrigger && key === submenuKeys(context.orientation, context.rtl).open) return 'open-submenu';
-	if (context.parentOrientation !== null && key === submenuKeys(context.parentOrientation, context.rtl).close) {
+	if (context.parentOrientation !== null && brnMenuCloses(key, context.orientation, context.rtl)) {
 		return 'close-submenu';
 	}
 	return null;
+}
+
+export function brnMenuMoveAfterClose(key: string, parent: BrnMenuOrientation, rtl: boolean): BrnMenuMove | null {
+	const move = moveKeys(parent, rtl);
+	if (key === move.next) return 'next';
+	return key === move.previous ? 'previous' : null;
+}
+
+export function brnMenuClosesFrom(
+	key: string,
+	submenu: BrnMenuOrientation,
+	parent: BrnMenuOrientation,
+	rtl: boolean,
+): boolean {
+	return brnMenuCloses(key, submenu, rtl) && brnMenuMoveAfterClose(key, parent, rtl) === null;
+}
+
+export interface BrnSubmenuTriggerKeyContext extends BrnMenuKeyContext {
+	readonly closesFilteredSubmenu: BrnMenuOrientation | null;
+}
+
+export function brnSubmenuTriggerKey(key: string, context: BrnSubmenuTriggerKeyContext): 'close' | 'open' | null {
+	const filtered = context.closesFilteredSubmenu;
+	if (filtered !== null && brnMenuClosesFrom(key, filtered, context.orientation, context.rtl)) return 'close';
+	return brnMenuKeyAction(key, true, context) === 'open-submenu' ? 'open' : null;
+}
+
+export function brnMenuRelayedKey(
+	key: string,
+	modifiers: readonly BrnModifierKey[],
+): 'to-input' | 'typed-there' | 'nowhere' | null {
+	if (key === 'ArrowUp' || key === 'ArrowDown') return 'to-input';
+	if (key === 'ArrowLeft' || key === 'ArrowRight') return 'nowhere';
+	const types = key.length === 1 && key !== ' ' && modifiers.every((modifier) => modifier === 'Shift');
+	return types ? 'typed-there' : null;
 }
 
 export function brnMenuTriggerOpenEdge(key: string, context: BrnMenuTriggerKeyContext): BrnMenuEdge | null {

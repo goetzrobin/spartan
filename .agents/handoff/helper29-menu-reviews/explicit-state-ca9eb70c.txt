@@ -1,0 +1,118 @@
+explicit-state: changes needed
+
+Review of git diff origin/main...HEAD (HEAD ca9eb70c), libs/brain + libs/helm + tools/ratchet.
+No libs/helm or tools/ratchet files changed. `pnpm ratchet --only explicitState --report`: "ratchet: ok,
+no count is above its baseline"; menu-next has 0 in every rule. No blockers found. The findings below are
+should-fix items and notes. The verdict is "changes needed" only because not every checklist item is
+"none found".
+
+Findings (most severe first)
+
+1. libs/brain/menu-next/src/lib/brn-submenu-trigger.ts:236-237 (item 3, untrue event). should fix.
+   `keyPressedInInput` sends `key-down` to the trigger cell (`this._cell.keyDown()`, documented in
+   popover-next/brn-popover-trigger-cell.ts as "A key went down on the trigger"). In this path the key
+   went down in the parent menu's filter input. The trigger is only the active descendant there; its
+   element saw no keydown. Hidden state: whether the key reached the trigger directly or through the
+   input's active descendant. The effect (ending a held virtual press) is defensible, but the event
+   should say what happened. Explicit form: a trigger-cell event of its own, such as
+   `{ type: 'key-down', at: 'trigger' | 'active-descendant' }` or `active-descendant-key`. That needs an
+   engine (popover-next trigger-cell) vocabulary change and a row in its table.
+
+2. libs/brain/menu-next/src/lib/brn-submenu-trigger.ts:284 (item 3). should fix.
+   In the same input path, `_openWithKeyboard` sends `{ type: 'focus-off-input', via: 'trigger-key' }` to
+   the submenu even when the key was pressed in the parent's input (reached through
+   `keyPressedInInput` -> `_keyed`). The model treats every `via` except two the same way, so behaviour is
+   unchanged today. But the event records the wrong source. Explicit form: pass the real source down
+   (`via: 'parent-input-key'`, a new `BrnMenuFocusOffInput` member with its own table rows), or carry the
+   key's origin as a parameter of `_openWithKeyboard`.
+
+3. libs/brain/menu-next/src/lib/brn-menu-trigger.ts:210-211 (item 3). should fix (new use of an existing
+   pattern; brn-menu-list.ts:38-39 does the same, and only its guard is new here).
+   `_relayed` handles ArrowUp/ArrowDown pressed on the menu trigger by calling `input.press(event)`, which
+   sends `input-key-pressed` to the model. That event means "a key pressed in the filter input", and this
+   key was pressed on the trigger. Hidden state: where the key was pressed. Explicit form: give
+   `input-key-pressed` a `from: 'input' | 'list' | 'trigger'` field, or add a `key-relayed` event with
+   its own table rows. Then the model, not the relay, decides that a trigger key acts like an input key.
+
+4. libs/brain/menu-next/src/lib/brn-menu-filter-items.ts:15-18,28 together with
+   brn-submenu-announced.ts:22,26 (items 1 and 6, a mirror refreshed by hand). should fix.
+   `retained` in each filter entry reads the child popover's `isOpen() || endingStyle()` when the entries
+   are read. That reading is refreshed only because the child store sends `items-changed` to the parent
+   on announce-opened and announce-hidden. Meanwhile the parent model already keeps
+   `BrnMenuVirtualFocus.openSubmenu` from `submenu-opened` / `submenu-closed`. So whether a submenu is
+   shown lives in two places: one in the model, and one copied from another program and kept current by
+   hand. Hidden state: "the item's submenu is open or still animating closed". Explicit form: make
+   `openSubmenu` a tagged union (`{ kind: 'none' } | { kind: 'open', item } | { kind: 'closing', item }`)
+   driven by `submenu-opened` / `submenu-closed` / a new `submenu-hidden` event, derive `retained` in the
+   model from it, and drop the extra `items-changed` sends.
+
+5. libs/brain/menu-next/src/lib/brn-menu-store.ts:282-285,294 (item 2, re-derived mode). should fix.
+   `_popupFocus()` decides `'to-input' | 'stay'` from the popover's opening input
+   (`openedWith`: touch/pen) and whether a list exists. It is recomputed as context on every send. It
+   repeats the initial-focus rule in brn-menu-popup.ts:124-126 (`_filterInitialFocus(byHand)`). Hidden
+   state: "this open session started with touch or pen, so the popup itself holds focus". This is state
+   of the open session, not configuration. The model's `opened` event narrows the opener to
+   `keyboard | pointer | program`, which loses touch/pen. Explicit form: carry the press input
+   (`BrnPressInput | null`) in `opened`, keep it in the live state, and derive both the popup-focus
+   decision and the initial-focus target from it in the model.
+
+6. libs/brain/menu-next/src/lib/brn-menu-filter-provider.ts:52,85-88 together with brn-menu-store.ts:155
+   (item 2, one concept defined twice). should fix.
+   `marksSelected` decides the WebKit `aria-selected` announcement from `brnMenuWebKit()` read again in the
+   provider, plus `input() !== null && highlighted() === item && state.inputFocusVisible`. The store
+   already turns the same platform fact into context (`reannounce: 'through-popup' | 'none'`). Explicit
+   form: a pure derived selector in model/ (for example `brnMenuMarksSelected(state, item, reannounce)`)
+   that reads the one `reannounce` setting.
+
+7. libs/brain/menu-next/src/lib/model/brn-menu-virtual-focus.ts:230-231 (item 2). note.
+   `quiet = openSubmenu !== null && !brnMenuNewQuery(event)` turns off `autoHighlight` for one step. It is
+   pure and comes from explicit fields, but it is a mode worked out per event. If finding 4 is done,
+   `openSubmenu.kind` can drive this directly.
+
+8. libs/brain/menu-next/src/lib/brn-menu-popup.ts:230-238 with brn-submenu-announced.ts:29-33 (item 6).
+   note. One submenu close by ArrowLeft reaches the parent model twice: as `submenu-closed { by:
+   'list-navigation' }` from the announcement, and as `submenu-key-closed` from the directive (gated on
+   `brnDecisionCloses`). The model handles the two consistently (`brnMenuClosedByHighlight` leaves
+   `list-navigation` out). Still, one fact goes through two channels whose order depends on when the
+   engine announces. Consider carrying the key in the closed event instead.
+
+9. libs/brain/menu-next/src/lib/brn-menu-runner.ts:132-136 (item 1, order of callbacks). note.
+   `reannounce-input` calls `content().focus()`. That synchronously fires BrnMenuPopup.onFocusIn
+   (brn-menu-popup.ts:458-460), which sends `focus-off-input { via: 'popup-focused' }`. So the model
+   receives, as if it had observed it, a focus move its own command caused. The queue order
+   (focus-off-input, input-focused, input-focus-returned) ends in `settled`, but the result depends on the
+   order in which the focus listeners run. Explicit form: let the reannounce step expect the popup focus
+   (for example `inputFocus: 'reannouncing'`), so the `popup-focused` that follows has a defined outcome.
+
+10. libs/brain/menu-next/src/lib/brn-menu-item.ts:169-171 (item 2). note. The `submenu-left` reason
+    comes from the child popover's `api.reason()` when focus moves. That is `null` while the popover is
+    open, so it is not stale. It is a read of another program's state, mapped by
+    `brnMenuReturnReason`. This is acceptable, and it could come from the parent model's own record of
+    the close if finding 4 is done.
+
+Checklist
+1. Stored state outside the model: no new mutable fields, timers or module state (ratchet 0 for
+   menu-next). One mirror refreshed by hand: the `retained` filter entry fed by `items-changed`
+   (brn-menu-filter-items.ts:15-28, brn-submenu-announced.ts:22,26). A focus-callback order dependency in
+   `reannounce-input` (brn-menu-runner.ts:132-136).
+2. Re-derived modes: `_popupFocus` (brn-menu-store.ts:282-285); `marksSelected`
+   (brn-menu-filter-provider.ts:85-88); `quiet` (model/brn-menu-virtual-focus.ts:230-231);
+   `_keptQuiet` (brn-submenu-trigger.ts:118, platform plus opener, acceptable as a derived value).
+3. Untrue events: cell `key-down` from the input path (brn-submenu-trigger.ts:237);
+   `focus-off-input via 'trigger-key'` from the input path (brn-submenu-trigger.ts:284);
+   `input-key-pressed` for a key on the trigger (brn-menu-trigger.ts:211). Each is should fix, not a
+   blocker: virtual focus makes the trigger the active descendant, and today's outcomes are right. No
+   event is sent to another component's popover. Child-to-parent sends go to the parent menu model.
+4. Intercepted outputs: none found. `details.cancel()` appears only in specs that play an app
+   (brn-submenu-filter-query.spec.ts, brn-submenu-filter-testing.test.ts).
+5. Undecided pairs: none found. All nine new event types (submenu-activated, submenu-entered,
+   submenu-left, submenu-opened, submenu-closed, focused-submenu-trigger-pointed, submenu-key-closed,
+   focus-off-input, input-return-rendered) have rows in brn-menu-transition-table.spec.ts and
+   brn-menu-virtual-transition-table.spec.ts. Switches list every case with no `default:`. New state
+   fields (`openSubmenu: Item | null`) and context fields are not optional.
+6. Coordination outside a model: parent and submenu coordinate through events into the parent model
+   (good). The double channel for a key close (brn-menu-popup.ts:230-238 plus
+   brn-submenu-announced.ts:29-33) is a note.
+7. Ratchet: none found. tools/ratchet is unchanged. The explicitState report is ok and not above
+   baseline. No new eslint-disable, @ts-ignore or `as unknown as`. parity/baseline.json "done" went from
+   858 to 985 (an improvement, not a raised limit).

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import { BrnMenuImports } from '../index';
-import { find, focused, get, hover, settle, until } from './brn-menu-testing.test';
+import { find, focused, get, hover, pointer, settle, until } from './brn-menu-testing.test';
 
 const SETTLE_MS = 50;
 
@@ -114,6 +114,16 @@ describe('BrnSubmenuTrigger click activation', () => {
 		press(trigger, 'mouse');
 		await settle(fixture, SETTLE_MS);
 		expect(find('submenu')).toBeNull();
+	});
+
+	it('stays open once the pointer reports it is over the submenu, however long it rests [ngmenu-273]', async () => {
+		const trigger = await hoverOpenSubmenu();
+		const submenu = get('submenu');
+		const { right, top, height } = trigger.getBoundingClientRect();
+		pointer('pointerleave', trigger, { x: right, y: top + height / 2 }, submenu);
+		pointer('pointerenter', submenu);
+		await settle(fixture, 400);
+		expect(find('submenu')).toBe(submenu);
 	});
 
 	it('should open the submenu on a touch tap and close it on a second tap [ngmenu-287]', async () => {

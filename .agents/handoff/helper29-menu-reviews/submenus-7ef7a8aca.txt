@@ -1,0 +1,127 @@
+explicit-state: changes needed
+
+Reviewed `git diff 109440be3..7ef7a8aca -- libs`, by reading only. Nothing was run, so every scenario below is traced through the code, not reproduced. Paths are relative to `libs/brain/menu-next/src/lib/` unless they start with `libs/`. Severity follows the skill: an untrue event is a blocker by its definition, even where the user impact is narrow.
+
+## Findings
+
+**1. An app that closes a submenu is reported as "a new highlight closed it", and a plain parent then loses the focus (shadow root)**
+- Where: `model/brn-menu-derived.ts:61-64`, used at `brn-submenu-announced.ts:21-26`. Checklist 3 and 2.
+- Hidden state: whether the app, or a highlight, closed the submenu. Reason `'none'` stands for both. The engine uses it for a highlight that moved away (`libs/brain/popover-next/src/lib/model/brn-popover-nested.ts:76-78`). It also uses it for a close through the `open` input that nobody requested (`BRN_UNASKED_CLOSE`, `model/brn-popover-close-exit.ts:14-20`), and that close asks for `focus: 'final'`.
+- Scenario:
+  1. A plain (roving) menu has a `<div brnSubmenu [open]="open()">` whose popup is portaled into a shadow root. The focus is on an item in it.
+  2. The app sets `open` to false, for example after a save. The reason is `'none'`, so `left` is `'by-highlight'`.
+  3. The parent is roving, so `submenu-closed` does nothing there. The shadow branch needs `left === 'otherwise'`, so it is skipped too.
+  4. The engine's own return is `when: 'lost'`. It sees the shadow host as the active element (`brn-popover-active-focus.ts:13`), answers `elsewhere`, and does not move the focus.
+  5. The popup unmounts and the focus drops to the body.
+- In the light DOM the engine returns the focus. `submenu.api.close()` also works, because its reason is `imperative-action`; that is the only app close the new test covers, and only for a filterable parent. A filterable parent does get its input back.
+- Not a regression: before the diff only key closes were returned.
+- Proposal: carry the real cause in `submenu-closed`, from `announcement.cause` or a new engine cause that separates a prop close from a lost highlight.
+- Sure: about 85%. **Severity: blocker** (untrue event).
+
+**2. `submenu-activated` is sent for a submenu that did not open, so `awaited` can stay for good**
+- Where: `brn-submenu-trigger.ts:280-286`, `model/brn-menu-submenu-focus.ts:16-18`. Checklist 3.
+- Hidden state: whether the submenu opened, or only asked to.
+- `brnDecisionOpens` is true for any granted request, and a controlled popover grants the request while it stays closed (`libs/brain/popover-next/src/lib/model/brn-popover-closed.ts`, `requestOpen`).
+- Scenario:
+  1. The parent has `autoHighlight="always"` and the submenu has `[open]="false"`, which the app keeps.
+  2. ArrowRight on the trigger clears the parent's highlight and sets `submenuFocus` to `awaited(item)`.
+  3. The submenu never opens, so no `submenu-closed` or `submenu-entered` follows.
+  4. An item is added or its text changes. The automatic highlight stays off and nothing is highlighted, until the user presses a key, edits, or refocuses the input.
+- The new test for this case (`brn-submenu-filter-auto-highlight.spec.ts:59-67`) types `ren` before it asserts. `input-key-pressed` resets the state, so the test shows only that typing recovers. Its title, "does not stop the automatic highlight when the app keeps it closed", claims more.
+- Proposal: send the event when the submenu announces that it opened with a key (`announce-opened` with `openedWith() === 'keyboard'`), or add a "request not answered" outcome.
+- Sure: 85%. **Severity: blocker** (untrue event). Narrow impact; the event itself is older than this diff, but the new `awaited` state now rests on it.
+
+**3. A submenu whose own child has the focus is reported as closed "without focus" (three levels)**
+- Where: `brn-submenu-announced.ts:21`, `brn-menu-dom.ts:59-63`. Checklist 3 and 6.
+- Hidden state: whether the focus is in the submenu or in something opened from it. `brnMenuPopupFocused` looks only inside the popup's own element, and a third level is portaled beside it, not into it.
+- Scenario:
+  1. Filterable menu A, plain submenu B, plain submenu C, with the focus on an item in C.
+  2. The app changes A's `value` so that B's trigger is filtered out, or a pen hovers a sibling in A. B closes and releases C.
+  3. C's `submenu-closed` does nothing in the roving B.
+  4. B's popup does not contain the focus, so A receives `left: 'without-focus'` and does not refocus its input.
+  5. These closes carry `focus: null`, so the engine moves nothing either. The focus falls to the body when C unmounts.
+- With two levels the same close returns the focus to A's input. With a mouse the next `pointermove` over A repairs it through `_focusIsElsewhere`; a pen does not reach that branch (`brn-menu-popup.ts:158`).
+- Proposal: ask the overlay branch (`BrnOverlayTree.within`) before the children are released, or let `submenuFocus` record a descendant.
+- Sure: 75%. Older gap, but the new event now states it as a fact. **Severity: should fix.**
+
+**4. A context menu opened by a long press, with a filter and no list, now focuses the input and opens the on-screen keyboard**
+- Where: `brn-menu-popup.ts:170-174`, `brn-menu-store.ts:138-142`. Checklist 2.
+- Hidden state: "a finger opened this". `openedWith` is null for an `area` owner, although that owner has an `input` field.
+- Scenario:
+  1. `brnContextMenu` with `brnMenuFilterProvider` and a `brnMenuInput`, without `brnMenuList`, is opened by a long press.
+  2. `_filterInitialFocus('touch')` correctly picks the popup.
+  3. `focusin` runs `_passesFocusOn()`, which sees `openedWith() === null` and passes the focus to the input.
+- Before the diff a popup without a list never passed the focus on, so this is a regression, in the very case the new comment describes.
+- Proposal: let `openedWith` return `owner.input` for an area owner. The `opened` event would then also report `pointer` or `keyboard` instead of `program` for context menus, so check that change.
+- Sure: 75%. I found no test or helm wrapper that combines a context menu with the filter, so it may not be a supported combination. **Severity: should fix.**
+
+**5. `submenuFocus` stays `inside` when the focus leaves a submenu that stays open**
+- Where: `model/brn-menu-submenu-focus.ts:25-34`, `brn-menu-popup.ts:138-145`. Checklist 3.
+- Hidden state: "the focus left the submenu for somewhere other than the input". There is an event for entering, but none for leaving to another place.
+- Scenario: the submenu is held open (`[open]="true"`, as in the `AllInShadow` fixture). The focus goes from it to a second field or button in the parent popup, or outside. No `submenu-closed`, `submenu-left` or `input-focused` comes, so the parent's automatic highlight stays off until its input is used again.
+- Proposal: a `submenu-focus-left` event from the submenu popup's `focusout`, sent when the new target is outside its branch.
+- Sure: 80% on the state being wrong; the effect is small. **Severity: should fix.**
+
+**6. Who gets the focus back in a shadow root is decided outside the engine**
+- Where: `brn-submenu-announced.ts:23-26`, `model/brn-menu-derived.ts:66-78`. Checklist 6.
+- Hidden state: the engine's own rule for which closes return the focus. `RETURNS_FOCUS` is a second, hand-kept copy of it and already differs: `'none'` by prop is missing (finding 1), as is `swipe`.
+- The cause looks like one line in the engine. `brnActiveFocus` computes the deep active element, but then tests `popup.contains(document.activeElement)`, which is only the shadow host.
+- Proposal: "engine change needed": test the deep active element there, then remove this branch and the list. AGENTS.md asks for that report rather than a workaround.
+- Sure: 80% that this fixes it; other callers of `brnActiveFocus` need checking. **Severity: should fix.**
+
+**7. A new test cannot fail for what it claims**
+- Where: `brn-submenu-filter-auto-highlight.spec.ts:46-57`, "stays open while the mouse has the focus in it and an item of the menu goes away".
+- `folder-trigger` is the first item and is already highlighted. The removed item is the last one. Under `always`, `brnFilterSettled` keeps a highlight that still holds its position, so the submenu stays open whether `submenuFocus` is `none` or `inside`. By my reading it also passes on the code before this diff.
+- So no browser test I read proves the new `submenu-entered` from a filterable submenu.
+- Proposal: put the hovered trigger after another item, and remove or insert an item before it.
+- Sure: 85%. **Severity: should fix.**
+
+**8. A new highlight clears `submenuFocus` although the focus has not moved**
+- Where: `model/brn-menu-virtual-focus.ts:250`. Checklist 2.
+- With `closeDelay > 0` on the submenu trigger, hovering a sibling sets `none` at once while the focus is still in the submenu. If the pointer returns in time and the submenu stays, the focus never left, so no `submenu-entered` follows and the state stays `none`. A later list change under `always` could then highlight an item and close the submenu.
+- Sure: certain that the state is cleared early; about 50% on the rest, because I did not trace whether the pointer's return cancels the delayed close. **Severity: note.**
+
+**9. `awaited` and `inside` never behave differently**
+- Where: `model/brn-menu-focus-state.ts:35-36`. The only reader tests `kind === 'none'` (`brn-menu-virtual-focus.ts:228`).
+- `awaited` can also be wrong: activating a trigger while the submenu's input already has the focus gives `awaited`, and no `focusin` follows to correct it.
+- **Severity: note.**
+
+**10. The arrow keys of a menu in a shadow root inside a toolbar still reach the toolbar**
+- Where: `brn-menu-popup.ts:190`. `closest('[data-composite-root]')` stops at the shadow root, but `keydown` is composed and goes on to the toolbar. Base UI uses context (`useToolbarRootContext`), so it has no such gap.
+- Sure: 80%. **Severity: note.**
+
+**11. Smaller points on tests and duplication**
+- `brn-menu-trigger-toolbar.spec.ts`, "outside" case: the popup is in the body, so no key can reach the toolbar through the DOM, with or without the fix. Upstream also expects F1 to reach the parent there; the test expects no key at all, and the parity row for `menu-798` does not record that difference. The "inside" case is a real test.
+- `brn-menu-trigger-destroyed.spec.ts:27-30`: the overlay tree also adds a `mouseup` listener to the document, so `listening.length > 0` does not show that the trigger's listener was there. Its spies are restored only when the assertions pass.
+- `brn-menu-item-dom.ts:27`: `brnMenuApple` is a second platform check beside `brnPlatformOf` / `brnIsMacPlatform` in `context-menu-next`. A shared helper in `libs/brain/core` would fit "one concept, one definition".
+- **Severity: note.**
+
+## Checklist
+
+1. **Stored state outside the model:** none found. `openedWith`, `_keptQuiet` and `_expanded` are computed.
+2. **Re-derived modes:** `_passesFocusOn` (finding 4), `brnMenuSubmenuLeft` (finding 1), the highlight clearing `submenuFocus` (finding 8).
+3. **Untrue events:** findings 1, 2, 3 and 5.
+4. **Intercepted outputs:** none found. `brnSubmenuAnnounced` uses the engine's announcements and cancels nothing.
+5. **Undecided pairs:** none found. `submenu-closed`, `submenu-entered/filterable` and the `submenu-awaited` row are in the tables, and there is no new `default:` or optional state field. I read the plain table's diff and the `in-submenu` row, not every new cell of the virtual table.
+6. **Coordination outside a model:** findings 6 and 3.
+7. **Ratchet:** nothing under `tools/ratchet` changed in this range, and I saw no new `eslint-disable` or grown allowlist. `parity/baseline.json` went from 974 to 985 done, which matches the 11 rows newly marked covered. I cannot tell how that file was edited.
+
+## Looked at and found no problem
+
+- The order of close and focus return for ArrowLeft and Escape with two levels.
+- Hovering a closing submenu: its positioner has `pointer-events: none`.
+- `aria-expanded` for hover-opened, pointer-opened and closing submenus, compared with Base UI's condition.
+- Plain parents: the new events are no-ops in the roving model.
+- Touch opening of a filterable menu from a normal trigger, with and without a list.
+- The container-change tests against the ng-primitives originals I opened (`ngmenu-246`, `ngmenu-247`).
+
+## Not checked
+
+- Nothing was run: no vitest, playwright, tsc, lint, build or ratchet, and no real VoiceOver, touch or pen.
+- `pnpm ratchet --only explicitState --report`, which the skill asks for, was not run because of the read-only limits.
+- The virtual transition table was not checked cell by cell.
+- Menubar and radio group: only a search. It showed no `BrnCompositeRoot` use in `brn-menubar.ts`; I did not trace their key handling with a menu inside.
+- Base UI's `FloatingFocusManager` and `MenuFilterSubmenuRoot` were not read, so I make no parity claim for findings 2 and 3.
+- Closed shadow roots, nested shadow roots, server rendering, and the helm packages.
+- Not every parity row was compared with its upstream test.
+- `.agents/handoff` was not opened. A `git log --oneline` of the range and the commits before it did show commit subjects, some of which mention the handoff and earlier reviews.

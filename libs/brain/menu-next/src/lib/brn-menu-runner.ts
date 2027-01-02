@@ -116,6 +116,24 @@ export function brnRunMenuCommand<Item extends BrnMenuRunItem>(
 			target.content()?.focus({ preventScroll: true });
 			return;
 		}
+		case 'await-input-return': {
+			if (target.destroyRef.destroyed) return;
+			afterNextRender(
+				{
+					read: () => {
+						target.send({ type: 'input-return-rendered' });
+					},
+				},
+				{ injector: target.injector },
+			);
+			return;
+		}
+		case 'reannounce-input': {
+			target.content()?.focus({ preventScroll: true });
+			target.focusInput();
+			target.send({ type: 'input-focus-returned' });
+			return;
+		}
 		case 'await-render': {
 			if (target.destroyRef.destroyed) return;
 			afterNextRender(

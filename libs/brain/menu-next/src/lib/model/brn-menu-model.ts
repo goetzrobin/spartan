@@ -4,28 +4,25 @@ import type {
 	BrnMs,
 	BrnOpenHighlight,
 	BrnPoint,
-	BrnPx,
 	BrnSide,
 	BrnTextDirection,
 	BrnUnhighlightCause,
 } from '@spartan-ng/brain/core';
-import {
-	BRN_FILTER_NO_KEY_RESULT,
-	type BrnFilterContext,
-	type BrnFilterFocusSource,
-	type BrnFilterKeyPress,
-	type BrnFilterKeyResult,
-} from '@spartan-ng/brain/core/pure';
+import { type BrnFilterFocusSource, type BrnFilterKeyPress, type BrnPressInput } from '@spartan-ng/brain/core/pure';
+import type { BrnPopoverChangeReason } from '@spartan-ng/brain/popover-next';
+import type { BrnMenuFocusOffInput, BrnMenuKeyFrom } from './brn-menu-context';
 import {
 	type BrnMenuFilterCommand,
 	type BrnMenuFilterEvent,
 	type BrnMenuFocus,
+	type BrnMenuSubmenuReason,
 	brnMenuFocusHighlighted,
 	brnMenuFocusItems,
 	brnMenuFocusReason,
 	brnMenuRovingFocus,
 } from './brn-menu-focus-state';
-import type { BrnMenuItemFocusability, BrnMenuMove, BrnMenuOrientation } from './brn-menu-navigation';
+import type { BrnMenuItemFocusability, BrnMenuMove } from './brn-menu-navigation';
+import type { BrnMenuResult } from './brn-menu-result';
 import type { BrnBox } from './brn-menu-safe-polygon';
 import { BRN_TYPEAHEAD_IDLE, type BrnTypeaheadState, brnIsTyping } from './brn-menu-typeahead';
 
@@ -83,8 +80,6 @@ export type BrnMenuLive<Item, Input = never> = Exclude<BrnMenuState<Item, Input>
 
 export type BrnMenuBrowsing<Item, Input = never> = Extract<BrnMenuState<Item, Input>, { readonly kind: 'browsing' }>;
 
-export type BrnMenuOpenedBy = 'keyboard' | 'pointer' | 'program';
-
 export type BrnMenuEvent<Item, Input = never> =
 	| { readonly type: 'item-registered'; readonly item: Item }
 	| { readonly type: 'item-unregistered'; readonly item: Item }
@@ -131,10 +126,29 @@ export type BrnMenuEvent<Item, Input = never> =
 	| { readonly type: 'popup-pointer-moved'; readonly point: BrnPoint; readonly rows: readonly BrnBox[] }
 	| { readonly type: 'popup-pointer-left' }
 	| { readonly type: 'submenu-pointer-entered'; readonly item: Item | null }
+	| { readonly type: 'submenu-activated'; readonly item: Item; readonly reason: BrnMenuSubmenuReason }
+	| { readonly type: 'submenu-entered'; readonly item: Item }
+	| { readonly type: 'submenu-left'; readonly item: Item; readonly reason: BrnMenuSubmenuReason }
+	| { readonly type: 'submenu-opened'; readonly item: Item }
+	| { readonly type: 'submenu-hidden'; readonly item: Item }
+	| {
+			readonly type: 'submenu-closed';
+			readonly item: Item;
+			readonly by: BrnPopoverChangeReason;
+			readonly focus: BrnMenuRenderedFocus;
+	  }
+	| { readonly type: 'focused-submenu-trigger-pointed'; readonly item: Item }
+	| {
+			readonly type: 'submenu-key-closed';
+			readonly item: Item;
+			readonly key: string;
+			readonly focus: BrnMenuRenderedFocus;
+			readonly entries: readonly BrnMenuEntry<Item>[];
+	  }
 	| { readonly type: 'popup-unmounted' }
 	| { readonly type: 'rest-elapsed'; readonly item: Item | null }
 	| { readonly type: 'idle-elapsed' }
-	| { readonly type: 'opened'; readonly by: BrnMenuOpenedBy }
+	| { readonly type: 'opened'; readonly input: BrnPressInput | null }
 	| { readonly type: 'closed' }
 	| { readonly type: 'hidden' }
 	| { readonly type: 'filter'; readonly event: BrnMenuFilterEvent<Item> }
@@ -142,12 +156,14 @@ export type BrnMenuEvent<Item, Input = never> =
 	| { readonly type: 'input-removed'; readonly input: Input }
 	| {
 			readonly type: 'input-key-pressed';
+			readonly from: BrnMenuKeyFrom;
 			readonly press: BrnFilterKeyPress;
 			/** The items no arrow key reaches now: the page does not show them, or they are natively disabled. */
 			readonly unreachable: readonly Item[];
 	  }
-	| { readonly type: 'input-focus-asked' }
+	| { readonly type: 'focus-off-input'; readonly via: BrnMenuFocusOffInput }
 	| { readonly type: 'input-focus-returned' }
+	| { readonly type: 'input-return-rendered' }
 	| { readonly type: 'input-focused'; readonly from: BrnFilterFocusSource }
 	| { readonly type: 'item-hidden'; readonly item: Item }
 	| { readonly type: 'auto-highlight-changed' }
@@ -170,35 +186,35 @@ export type BrnMenuCommand<Item> =
 	| { readonly type: 'read-items' }
 	| { readonly type: 'await-items' }
 	| { readonly type: 'await-render' }
+	| { readonly type: 'await-input-return' }
+	| { readonly type: 'reannounce-input' }
 	| { readonly type: 'item-rested'; readonly item: Item }
 	| { readonly type: 'item-abandoned'; readonly item: Item }
 	| { readonly type: 'start-timer'; readonly timer: 'grace-rest'; readonly ms: BrnMs; readonly item: Item | null }
 	| { readonly type: 'start-timer'; readonly timer: 'grace-idle'; readonly ms: BrnMs; readonly item: Item }
 	| { readonly type: 'cancel-timer'; readonly timer: BrnMenuTimer };
 
+export type {
+	BrnMenuContext,
+	BrnMenuFocusOffInput,
+	BrnMenuKeyFrom,
+	BrnMenuLoop,
+	BrnMenuPopupFocus,
+	BrnMenuReannounce,
+} from './brn-menu-context';
+export {
+	BRN_MENU_BLOCKED,
+	BRN_MENU_DEFERRED,
+	BRN_MENU_FOCUS,
+	BRN_MENU_FREE,
+	BRN_MENU_HIGHLIGHT,
+	type BrnMenuPointerResult,
+	type BrnMenuResult,
+} from './brn-menu-result';
+
 export type BrnMenuTimer = 'grace-rest' | 'grace-idle';
 
-export interface BrnMenuContext {
-	readonly autoHighlight: BrnFilterContext['autoHighlight'];
-	readonly highlightItemOnHover: boolean;
-	readonly orientation: BrnMenuOrientation;
-	readonly loopFocus: boolean;
-	readonly skipDisabled: boolean;
-	readonly disabled: boolean;
-	readonly graceRestMs: BrnMs;
-	readonly graceIdleMs: BrnMs;
-	readonly graceRowReach: BrnPx;
-}
-
 export type BrnMenuHoverTiming = 'immediate' | 'delayed';
-
-export type BrnMenuPointerResult = 'free' | 'blocked' | 'deferred' | 'focus' | 'highlight';
-
-export interface BrnMenuResult {
-	readonly pointer: BrnMenuPointerResult;
-	/** What a key pressed in the filter input did. */
-	readonly key: BrnFilterKeyResult;
-}
 
 export interface BrnMenuStep<Item, Input = never> {
 	readonly state: BrnMenuState<Item, Input>;
@@ -211,7 +227,6 @@ export type BrnMenuFocusCommand<Item> = Extract<BrnMenuCommand<Item>, { readonly
 /** A command a step sends besides its one focus. */
 export type BrnMenuStepCommand<Item> = Exclude<BrnMenuCommand<Item>, { readonly type: 'focus-item' | 'focus-popup' }>;
 
-/** The focus a step asks for, and why. */
 export interface BrnMenuFocusAsk<Item> {
 	readonly command: BrnMenuFocusCommand<Item>;
 	readonly reason: BrnHighlightReason;
@@ -226,20 +241,6 @@ export interface BrnMenuStepped<Item, Input = never> {
 	readonly commands: readonly BrnMenuStepCommand<Item>[];
 	readonly focus: BrnMenuFocusAsk<Item> | null;
 	readonly result: BrnMenuResult;
-}
-
-export const BRN_MENU_FREE: BrnMenuResult = { pointer: 'free', key: BRN_FILTER_NO_KEY_RESULT };
-
-export const BRN_MENU_BLOCKED: BrnMenuResult = { pointer: 'blocked', key: BRN_FILTER_NO_KEY_RESULT };
-
-export const BRN_MENU_DEFERRED: BrnMenuResult = { pointer: 'deferred', key: BRN_FILTER_NO_KEY_RESULT };
-
-export const BRN_MENU_FOCUS: BrnMenuResult = { pointer: 'focus', key: BRN_FILTER_NO_KEY_RESULT };
-
-export const BRN_MENU_HIGHLIGHT: BrnMenuResult = { pointer: 'highlight', key: BRN_FILTER_NO_KEY_RESULT };
-
-export function brnMenuHoverTiming(delay: BrnMs): BrnMenuHoverTiming {
-	return delay > 0 ? 'delayed' : 'immediate';
 }
 
 export function brnInitialMenuState<Item, Input = never>(

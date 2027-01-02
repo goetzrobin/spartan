@@ -67,7 +67,9 @@ function label(command: BrnMenuCommand<Item>): string {
 		case 'read-items':
 		case 'await-items':
 		case 'focus-popup':
-		case 'await-render': {
+		case 'await-render':
+		case 'await-input-return':
+		case 'reannounce-input': {
 			return command.type;
 		}
 	}
@@ -124,15 +126,24 @@ function focusOf(state: Exclude<TestState, { kind: 'destroyed' }>): string {
 			return focus.focusing === null ? '' : ` fx=${focus.focusing.item ?? 'popup'}:${focus.focusing.reason}`;
 		}
 		case 'virtual': {
-			const input = `${focus.input ?? '-'}${focus.inputFocus === 'returning' ? ':returning' : ''}`;
+			const input = `${focus.input ?? '-'}${focus.inputHolds ? ':held' : ''}${focus.inputFocus === 'returning' ? ':returning' : ''}`;
 			const draft =
 				focus.draft.kind === 'committed'
 					? ''
 					: ` ${focus.draft.kind === 'composing' ? 'draft' : 'composed'}=${focus.draft.text}`;
 			const hidden = focus.hidden.length === 0 ? '' : ` hidden=${focus.hidden.join('')}`;
-			return ` filter=${filterOf(focus.filter)} in=${input}${draft}${hidden}${focus.rendering === 'pending' ? ' pending' : ''}`;
+			const submenu = focus.openSubmenu === null ? '' : ` sub=${focus.openSubmenu}`;
+			const shown = focus.shownSubmenus.length === 0 ? '' : ` shown=${focus.shownSubmenus.join('')}`;
+			const kept = keptOf(focus.filter);
+			return ` filter=${filterOf(focus.filter)} in=${input}${submenu}${shown}${kept}${draft}${hidden}${focus.rendering === 'pending' ? ' pending' : ''}`;
 		}
 	}
+}
+
+function keptOf(filter: BrnFilterState<Item>): string {
+	if (filter.kind === 'destroyed') return '';
+	const kept = filter.entries.flatMap((entry) => (entry.retained ? [entry.key] : []));
+	return kept.length === 0 ? '' : ` kept=${kept.join('')}`;
 }
 
 function describeState(state: TestState): string {

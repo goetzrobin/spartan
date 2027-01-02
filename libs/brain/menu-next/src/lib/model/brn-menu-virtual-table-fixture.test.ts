@@ -55,11 +55,11 @@ const registered: TestEvent[] = [
 	{ type: 'items-settled' },
 ];
 const opened: TestEvent[] = [
-	{ type: 'opened', by: 'keyboard' },
+	{ type: 'opened', input: 'keyboard' },
 	filtered({ type: 'highlight-requested', key: 'c', reason: 'keyboard' }),
 ];
 const closing: TestEvent[] = [
-	{ type: 'opened', by: 'keyboard' },
+	{ type: 'opened', input: 'keyboard' },
 	filtered({ type: 'value-changed', value: 'an' }),
 	{ type: 'items-settled' },
 	filtered({ type: 'highlight-requested', key: 'b', reason: 'keyboard' }),
@@ -103,8 +103,24 @@ export const starts = {
 		input: 'box',
 	}),
 	'browsing/none/open/pending': virtually(...registered, ...opened, ...browsing, { type: 'items-changed' }),
-	'browsing/none/open/returning': virtually(...registered, ...opened, ...browsing, { type: 'input-focus-asked' }),
-	'browsing/none/open/unhighlighted': virtually(...registered, { type: 'opened', by: 'program' }, ...browsing),
+	'browsing/none/open/returning': virtually(...registered, ...opened, ...browsing, {
+		type: 'focus-off-input',
+		via: 'list-key',
+	}),
+	'browsing/none/open/submenu-open': virtually(
+		...registered,
+		...opened,
+		...browsing,
+		{ type: 'submenu-activated', item: 'c', reason: 'keyboard' },
+		{ type: 'submenu-opened', item: 'c' },
+	),
+	'browsing/none/open/unhighlighted': virtually(...registered, { type: 'opened', input: null }, ...browsing),
+	'browsing/none/open/by-touch': virtually(
+		...registered,
+		{ type: 'opened', input: 'touch' },
+		filtered({ type: 'highlight-requested', key: 'c', reason: 'keyboard' }),
+		...browsing,
+	),
 	'browsing/none/open/composing': virtually(
 		...registered,
 		...opened,
@@ -127,6 +143,10 @@ export const starts = {
 		filtered({ type: 'value-changed', value: '' }),
 		{ type: 'items-settled' },
 	),
+	'browsing/none/open/input-held': virtually(...registered, ...opened, ...browsing, {
+		type: 'input-focused',
+		from: 'elsewhere',
+	}),
 	'browsing/none/open/hidden-item': virtually(...registered, ...opened, ...browsing, {
 		type: 'item-hidden',
 		item: 'c',
@@ -139,9 +159,21 @@ export type VirtualRow = keyof typeof starts;
 export const columns = {
 	...menuColumns,
 	'rendered/auto-highlight': sent(rendered, { autoHighlight: 'always' }),
-	'opened/pointer': sent({ type: 'opened', by: 'pointer' }),
-	'opened/program': sent({ type: 'opened', by: 'program' }),
-	'opened/auto-highlight': sent({ type: 'opened', by: 'keyboard' }, { autoHighlight: 'always' }),
+	'items-settled/auto-highlight': sent({ type: 'items-settled' }, { autoHighlight: 'always' }),
+	'filter/item-changed/auto-highlight': sent(filtered({ type: 'item-changed', entry: entryOf('c', 'Cherries') }), {
+		autoHighlight: 'always',
+	}),
+	'filter/value-changed/auto-highlight': sent(filtered({ type: 'value-changed', value: 'pp' }), {
+		autoHighlight: 'always',
+	}),
+	'filter/input-edited/auto-highlight': sent(filtered({ type: 'input-edited', value: 'pp', composing: false }), {
+		autoHighlight: 'always',
+	}),
+	'item-unregistered/auto-highlight': sent({ type: 'item-unregistered', item: 'b' }, { autoHighlight: 'always' }),
+	'opened/pointer': sent({ type: 'opened', input: 'mouse' }),
+	'opened/program': sent({ type: 'opened', input: null }),
+	'opened/touch': sent({ type: 'opened', input: 'touch' }),
+	'opened/auto-highlight': sent({ type: 'opened', input: 'keyboard' }, { autoHighlight: 'always' }),
 	'filter/item-registered': sent(filtered({ type: 'item-registered', entry: entryOf('d', 'Date') })),
 	'filter/item-changed': sent(filtered({ type: 'item-changed', entry: entryOf('a', 'Avocado') })),
 	'filter/items-ordered': sent(filtered({ type: 'items-ordered', keys: ['c', 'b', 'a'] })),
@@ -159,21 +191,42 @@ export const columns = {
 	'filter/input-edited': sent(filtered({ type: 'input-edited', value: 'pp', composing: false })),
 	'filter/input-edited/composing': sent(filtered({ type: 'input-edited', value: 'pp', composing: true })),
 	'filter/composition-ended': sent(filtered({ type: 'composition-ended', value: 'pp' })),
-	'input-key-pressed/up': sent({ type: 'input-key-pressed', press: pressOf('ArrowUp'), unreachable: [] }),
-	'input-key-pressed/enter': sent({ type: 'input-key-pressed', press: pressOf('Enter'), unreachable: [] }),
-	'input-key-pressed/text': sent({ type: 'input-key-pressed', press: pressOf('x'), unreachable: [] }),
+	'input-key-pressed/up': sent({
+		type: 'input-key-pressed',
+		from: 'input',
+		press: pressOf('ArrowUp'),
+		unreachable: [],
+	}),
+	'input-key-pressed/up-reannounced': sent(
+		{ type: 'input-key-pressed', from: 'input', press: pressOf('ArrowUp'), unreachable: [] },
+		{ reannounce: 'through-popup' },
+	),
+	'input-key-pressed/down-reannounced': sent(
+		{ type: 'input-key-pressed', from: 'input', press: pressOf('ArrowDown'), unreachable: [] },
+		{ reannounce: 'through-popup' },
+	),
+	'input-key-pressed/enter': sent({
+		type: 'input-key-pressed',
+		from: 'input',
+		press: pressOf('Enter'),
+		unreachable: [],
+	}),
+	'input-key-pressed/text': sent({ type: 'input-key-pressed', from: 'input', press: pressOf('x'), unreachable: [] }),
 	'input-key-pressed/composing': sent({
 		type: 'input-key-pressed',
+		from: 'input',
 		press: { ...pressOf('ArrowUp'), composing: true },
 		unreachable: [],
 	}),
 	'input-key-pressed/unreachable': sent({
 		type: 'input-key-pressed',
+		from: 'input',
 		press: pressOf('ArrowUp'),
 		unreachable: ['b'],
 	}),
 	'input-key-pressed/none-reachable': sent({
 		type: 'input-key-pressed',
+		from: 'input',
 		press: pressOf('ArrowUp'),
 		unreachable: ['a', 'b', 'c', 'd'],
 	}),
@@ -197,3 +250,8 @@ export const columns = {
 } as const satisfies Record<string, Sent>;
 
 export type VirtualColumn = keyof typeof columns;
+
+export const storedLoop = (column: Sent): Sent => {
+	const highlights = column.context.autoHighlight !== undefined && column.context.autoHighlight !== false;
+	return { ...column, context: { loop: highlights ? 'wrap' : 'wrap-in-filter', ...column.context } };
+};

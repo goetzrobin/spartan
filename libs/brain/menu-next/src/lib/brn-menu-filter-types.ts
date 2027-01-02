@@ -1,4 +1,5 @@
 import type { BrnFilterValueChangeReason } from '@spartan-ng/brain/core';
+import type { BrnMenuKeyFrom } from './model/brn-menu-context';
 
 export type BrnMenuFilterFn = (itemText: string, query: string) => boolean;
 
@@ -13,7 +14,7 @@ export interface BrnMenuFilterChangeDetails {
 export interface BrnMenuInputRef {
 	readonly element: HTMLElement;
 	focus(): void;
-	press(event: KeyboardEvent): void;
+	press(event: KeyboardEvent, from: Exclude<BrnMenuKeyFrom, 'input'>): void;
 	write(value: string): void;
 }
 

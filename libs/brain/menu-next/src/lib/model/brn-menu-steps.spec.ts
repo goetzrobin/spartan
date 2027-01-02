@@ -114,7 +114,7 @@ describe('move with loop and skip-disabled', () => {
 
 	it('wraps at the end when loopFocus is on, and stays when it is off', () => {
 		expect(move(at('c'), 'next')).toEqual([{ type: 'focus-item', item: 'a', scroll: 'reveal' }]);
-		expect(move(at('c'), 'next', { loopFocus: false })).toEqual([{ type: 'focus-item', item: 'c', scroll: 'reveal' }]);
+		expect(move(at('c'), 'next', { loop: 'stop' })).toEqual([{ type: 'focus-item', item: 'c', scroll: 'reveal' }]);
 	});
 
 	it('goes to the first and last items', () => {
@@ -128,7 +128,7 @@ describe('move with loop and skip-disabled', () => {
 
 	it('never moves to a natively disabled item', () => {
 		const entries = [entry('a', 'enabled', 'A'), entry('b', 'native-disabled', 'B')];
-		const step = send(at('a'), { type: 'key-moved', move: 'next', entries }, { loopFocus: false });
+		const step = send(at('a'), { type: 'key-moved', move: 'next', entries }, { loop: 'stop' });
 		expect(step.commands).toEqual([{ type: 'focus-item', item: 'a', scroll: 'reveal' }]);
 	});
 

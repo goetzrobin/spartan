@@ -209,6 +209,7 @@ export class BrnSubmenu {
 			bubbles: () => ({ escapeKey: this.closeParentOnEsc(), itemPress: true, popupTab: true }),
 			initialEntry: () => (parent.startingStyle() ? 'with-parent' : 'still'),
 			inheritedInstant: () => parent.instant(),
+			finalFocus: () => ({ kind: 'trigger', when: 'lost', blockedBy: [] }),
 		});
 		injectBrnPopoverWithPosition(
 			{

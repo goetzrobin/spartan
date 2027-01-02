@@ -30,6 +30,7 @@ function requestAfter<Item, Input>(
 		}
 		case 'item-registered':
 		case 'key-moved':
+		case 'submenu-key-closed':
 		case 'typed':
 		case 'opening':
 		case 'popup-mounted':
@@ -40,6 +41,13 @@ function requestAfter<Item, Input>(
 		case 'pointer-moved':
 		case 'popup-pointer-moved':
 		case 'submenu-pointer-entered':
+		case 'submenu-activated':
+		case 'submenu-entered':
+		case 'submenu-left':
+		case 'submenu-opened':
+		case 'submenu-hidden':
+		case 'submenu-closed':
+		case 'focused-submenu-trigger-pointed':
 		case 'rest-elapsed':
 		case 'idle-elapsed':
 		case 'popup-unmounted':
@@ -48,9 +56,10 @@ function requestAfter<Item, Input>(
 		case 'filter':
 		case 'input-rendered':
 		case 'input-removed':
-		case 'input-focus-asked':
+		case 'focus-off-input':
 		case 'input-key-pressed':
 		case 'input-focus-returned':
+		case 'input-return-rendered':
 		case 'input-focused':
 		case 'item-hidden':
 		case 'auto-highlight-changed':

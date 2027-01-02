@@ -10,24 +10,30 @@ import {
 	input,
 	isDevMode,
 } from '@angular/core';
+import { brnCompositeRootReads } from '@spartan-ng/brain/composite-next';
+import { brnFocusStaysInside } from '@spartan-ng/brain/core';
 import {
 	BRN_POPOVER_PORTAL_OWNER,
 	type BrnInitialFocus,
+	BrnOverlayTree,
 	BrnPopover,
 	BrnPopoverArrow,
 	BrnPopoverPopupBase,
 	BrnPopoverPortal,
 	type BrnPortalOwnerRole,
+	brnDecisionCloses,
 	brnPopoverInstant,
 	injectBrnPopoverInstantRule,
 	injectBrnPopoverPositionerClass,
 	provideBrnPopoverFamily,
 } from '@spartan-ng/brain/popover-next';
+import { brnMenuFocusedElement, brnMenuPopupFocused, brnMenuPressFocuses } from './brn-menu-dom';
 import { brnMenuComposing, brnMenuControlIn } from './brn-menu-item-dom';
 import { injectBrnMenuLabelledBy } from './brn-menu-label';
 import { BRN_MENU_KEY_RELAY, BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
+import { brnMenuOpenedByHand } from './model/brn-menu-context';
 import { brnMenuTextEntryFocused } from './model/brn-menu-hover';
-import { brnMenuKeyAction } from './model/brn-menu-navigation';
+import { type BrnMenuKeyAction, brnMenuCloses, brnMenuKeyAction } from './model/brn-menu-navigation';
 import { brnIsTypeaheadKey } from './model/brn-menu-typeahead';
 
 const BRN_MENU_FILTER_WITHOUT_INPUT =
@@ -51,6 +57,8 @@ const BRN_MENU_FILTER_WITHOUT_INPUT =
 		'[attr.data-nested]': '_menu.parent === null ? null : ""',
 		'[attr.data-instant]': '_instant()',
 		'(keydown)': 'onKeyDown($event)',
+		'(focusin)': 'onFocusIn($event)',
+		'(mousedown)': 'onMouseDown($event)',
 		'(pointerenter)': 'onPointerEnter($event)',
 		'(pointermove)': 'onPointerMove($event)',
 		'(pointerleave)': 'onPointerLeave($event)',
@@ -64,6 +72,7 @@ export class BrnMenuPopup implements OnDestroy {
 	protected readonly _menu = inject(BrnMenuStore);
 	protected readonly _popover = inject(BrnPopover);
 	private readonly _relay = inject(BRN_MENU_KEY_RELAY, { optional: true });
+	private readonly _tree = inject(BrnOverlayTree);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _rule = injectBrnPopoverInstantRule();
 	protected readonly _instant = computed(() => brnPopoverInstant(this._popover.api.state(), this._rule));
@@ -86,7 +95,7 @@ export class BrnMenuPopup implements OnDestroy {
 			initialFocus: () =>
 				this._menu.filter === null
 					? this._plainInitialFocus()
-					: (input) => this._filterInitialFocus(input === 'touch' || input === 'pen'),
+					: (input) => this._filterInitialFocus(brnMenuOpenedByHand(input)),
 		});
 		this._menu.send({ type: 'popup-mounted', direction: this._menu.mountedDirection() });
 		this._readChangedText();
@@ -114,12 +123,30 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	private _filterInitialFocus(byHand: boolean): HTMLElement {
-		return (byHand ? null : this._menu.input()?.element) ?? this._element;
+		return (byHand ? this._list()?.element : this._menu.input()?.element) ?? this._element;
 	}
 
 	ngOnDestroy(): void {
 		this._unregister();
 		this._menu.send({ type: 'popup-unmounted' });
+	}
+
+	protected onMouseDown(event: MouseEvent): void {
+		if (this._menu.filter === null) return;
+		const takesFocus = brnMenuPressFocuses(event.target);
+		if (takesFocus === this._element || takesFocus === this._list()?.element) event.preventDefault();
+	}
+
+	protected onFocusIn(event: FocusEvent): void {
+		const parent = this._menu.parent;
+		const item = parent?.itemOpening(this._menu) ?? null;
+		const plain = this._menu.filter === null;
+		if (parent !== null && item !== null && plain && !brnFocusStaysInside(this._element, event)) {
+			parent.send({ type: 'submenu-entered', item }, event);
+		}
+		if (event.target === this._element && this._menu.filter !== null) {
+			this._menu.send({ type: 'focus-off-input', via: 'popup-focused' }, event);
+		}
 	}
 
 	protected onPointerEnter(event: PointerEvent): void {
@@ -133,6 +160,9 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	protected onPointerMove(event: PointerEvent): void {
+		if (event.pointerType === 'mouse' && this._focusIsElsewhere()) {
+			this._menu.send({ type: 'focus-off-input', via: 'pointer-moved' }, event);
+		}
 		if (event.pointerType === 'touch' || !this._menu.graceActive()) return;
 		if (this._menu.itemAt(event.target) !== null) return;
 		this._menu.send({
@@ -142,6 +172,12 @@ export class BrnMenuPopup implements OnDestroy {
 		});
 	}
 
+	private _focusIsElsewhere(): boolean {
+		if (this._menu.filter === null || brnMenuPopupFocused(this._element)) return false;
+		const focused = brnMenuFocusedElement(this._element.ownerDocument);
+		return focused === null || !this._tree.within(this._element, focused);
+	}
+
 	protected onPointerLeave(event: PointerEvent): void {
 		this._menu.send({ type: 'popup-pointer-left' }, event);
 		if (this._menu.parent !== null || event.pointerType === 'touch') return;
@@ -149,6 +185,7 @@ export class BrnMenuPopup implements OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
+		if (brnCompositeRootReads(event, this._element)) event.stopPropagation();
 		if (event.defaultPrevented || brnMenuComposing(event)) return;
 		if (event.key === 'Tab') {
 			event.preventDefault();
@@ -156,21 +193,56 @@ export class BrnMenuPopup implements OnDestroy {
 			return;
 		}
 		if (this._menu.disabled()) return;
-		const action = brnMenuKeyAction(event.key, false, {
-			orientation: this._menu.orientation(),
-			parentOrientation: this._menu.parent?.orientation() ?? null,
-			rtl: this._menu.direction() === 'rtl',
-		});
+		if (this._returnsToInput(event)) {
+			event.stopPropagation();
+			this._menu.send({ type: 'focus-off-input', via: 'close-key' }, event);
+			return;
+		}
+		const action = this._keyAction(event);
 		if (action === null) {
 			if (this._type(event)) return;
 			if (this._relay?.(event) === 'close') this._popover.send({ type: 'close-press', reason: 'close-press' }, event);
 			return;
 		}
 		event.preventDefault();
-		if (action === 'close-submenu') this._popover.send({ type: 'close-press', reason: 'list-navigation' }, event);
+		this._listKeyed(action, event);
+	}
+
+	public listKeyPressed(event: KeyboardEvent): void {
+		if (this._menu.disabled()) return;
+		const action = this._keyAction(event);
+		if (action !== null) this._listKeyed(action, event);
+	}
+
+	private _keyAction(event: KeyboardEvent): BrnMenuKeyAction | null {
+		return brnMenuKeyAction(event.key, false, {
+			orientation: this._menu.orientation(),
+			parentOrientation: this._menu.parent?.orientation() ?? null,
+			rtl: this._menu.direction() === 'rtl',
+		});
+	}
+
+	private _listKeyed(action: BrnMenuKeyAction, event: KeyboardEvent): void {
+		if (action === 'close-submenu') this._closeSubmenu(event);
 		else if (action !== 'open-submenu') {
 			this._menu.send({ type: 'key-moved', move: action, entries: this._menu.entries() }, event);
 		}
+	}
+
+	private _closeSubmenu(event: KeyboardEvent): void {
+		const decision = this._popover.send({ type: 'close-press', reason: 'list-navigation' }, event);
+		const parent = this._menu.parent;
+		const item = parent?.itemOpening(this._menu) ?? null;
+		if (parent === null || item === null || !brnDecisionCloses(decision)) return;
+		const focus = brnMenuPopupFocused(this._element) ? 'inside' : 'outside';
+		parent.send({ type: 'submenu-key-closed', item, key: event.key, focus, entries: parent.entries() }, event);
+	}
+
+	private _returnsToInput(event: KeyboardEvent): boolean {
+		const input = this._menu.input();
+		if (input === null || this._menu.inputHeld()) return false;
+		if (brnMenuTextEntryFocused(brnMenuControlIn(this._element, event.target))) return false;
+		return brnMenuCloses(event.key, this._menu.orientation(), this._menu.direction() === 'rtl');
 	}
 
 	private _type(event: KeyboardEvent): boolean {

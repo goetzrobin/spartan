@@ -9,18 +9,12 @@ import {
 	inject,
 	untracked,
 } from '@angular/core';
-import {
-	type BrnPressInput,
-	type BrnTextDirection,
-	BrnTimeExecutor,
-	brnMs,
-	brnProgram,
-	brnPx,
-} from '@spartan-ng/brain/core';
+import { type BrnPressInput, type BrnTextDirection, BrnTimeExecutor, brnProgram } from '@spartan-ng/brain/core';
 import { BrnPopover, type BrnPopoverAnnouncement, brnDragOutsidePress } from '@spartan-ng/brain/popover-next';
 import { brnMenuEntries, brnMenuItemHolding, brnMenuMountedDirection, brnMenuVisibleItems } from './brn-menu-dom';
 import { BRN_MENU_FILTER } from './brn-menu-filter-token';
 import type { BrnMenuInputRef } from './brn-menu-filter-types';
+import { brnMenuWebKit } from './brn-menu-item-dom';
 import { brnMenuListProgram } from './brn-menu-list-program';
 import {
 	type BrnMenuRunTarget,
@@ -36,13 +30,17 @@ import {
 	type BrnMenuListRef,
 	type BrnMenuOptions,
 } from './brn-menu-store-types';
+import { brnSubmenuAnnounced } from './brn-submenu-announced';
+import { brnMenuContext, brnMenuLoop } from './model/brn-menu-context';
 import {
 	brnMenuFilterStateOf,
 	brnMenuHiddenItems,
+	brnMenuInputHeld,
 	brnMenuInputOf,
 	brnMenuInputValue,
 	brnMenuItemsPending,
-	brnMenuOpenedBy,
+	brnMenuMarksSelected,
+	brnMenuOpeningInput,
 	brnMenuReportedReason,
 } from './model/brn-menu-derived';
 import { type BrnMenuFocusModel, brnMenuRovingFocus, brnMenuVirtualFocus } from './model/brn-menu-focus-state';
@@ -53,6 +51,7 @@ import {
 	type BrnMenuContext,
 	type BrnMenuEntry,
 	type BrnMenuEvent,
+	type BrnMenuReannounce,
 	type BrnMenuResult,
 	type BrnMenuState,
 	brnInitialMenuState,
@@ -62,14 +61,10 @@ import {
 	brnMenuIsTyping,
 	brnMenuItems,
 } from './model/brn-menu-model';
-import type { BrnMenuItemFocusability, BrnMenuOrientation } from './model/brn-menu-navigation';
+import type { BrnMenuOrientation } from './model/brn-menu-navigation';
 import { nextBrnMenuState } from './model/brn-menu-update';
 
-export const BRN_SAFE_POLYGON_REST_MS = brnMs(100);
-export const BRN_SAFE_POLYGON_IDLE_MS = brnMs(150);
-export const BRN_SAFE_POLYGON_ROW_REACH = brnPx(8);
-
-export type { BrnMenuItemFocusability };
+export { BRN_SAFE_POLYGON_IDLE_MS, BRN_SAFE_POLYGON_REST_MS } from './model/brn-menu-context';
 
 export {
 	BRN_MENU_HIGHLIGHT_REPORTER,
@@ -113,9 +108,7 @@ export class BrnMenuStore {
 		filtered: (command) => {
 			this.filter?.run(command);
 		},
-		focusInput: () => {
-			untracked(this.input)?.focus();
-		},
+		focusInput: () => untracked(this.input)?.focus(),
 		writeInput: () => {
 			untracked(this.input)?.write(untracked(this.inputValue));
 		},
@@ -136,10 +129,9 @@ export class BrnMenuStore {
 		},
 	});
 
-	private readonly _openInput = computed<BrnPressInput | null>(() => {
+	public readonly openedWith = computed<BrnPressInput | null>(() => {
 		const state = this.popover.api.state();
-		if (state.kind !== 'open' || state.owner.kind !== 'trigger') return null;
-		return state.owner.gesture.kind === 'press' ? state.owner.gesture.input : null;
+		return state.kind === 'open' ? brnMenuOpeningInput(state.owner) : null;
 	});
 	private readonly _listProgram = brnMenuListProgram<BrnMenuListRef>(this._target.injector);
 
@@ -148,9 +140,11 @@ export class BrnMenuStore {
 	public readonly controlledId = computed(() =>
 		this.filter === null ? (this.list()?.id() ?? this.popover.contentId()) : this.popover.contentId(),
 	);
+	private readonly _reannounce: BrnMenuReannounce = brnMenuWebKit() ? 'through-popup' : 'none';
 	public readonly focusModel: BrnMenuFocusModel = this.filter === null ? 'roving' : 'virtual';
 	public readonly filterState = computed(() => brnMenuFilterStateOf(this._program.state()));
 	public readonly input = computed(() => brnMenuInputOf(this._program.state()));
+	public readonly inputHeld = computed(() => brnMenuInputHeld(this._program.state()));
 	public readonly inputValue = computed(() => brnMenuInputValue(this._program.state()));
 	public readonly hiddenItems = computed(() => brnMenuHiddenItems(this._program.state()));
 	public readonly itemsPending = computed(() => brnMenuItemsPending(this._program.state()));
@@ -167,10 +161,14 @@ export class BrnMenuStore {
 				this._announced(announcement);
 			},
 		});
-		if (untracked(this.popover.isOpen)) this._opened(untracked(this._openInput));
+		if (untracked(this.popover.isOpen)) this._opened(untracked(this.openedWith));
 		this._target.destroyRef.onDestroy(() => {
 			this.send({ type: 'destroyed' });
 		});
+	}
+
+	public marksSelected(item: Item): boolean {
+		return brnMenuMarksSelected(this._program.state(), item, this._reannounce);
 	}
 
 	public send(event: MenuEvent, cause: Event | null = null): BrnMenuResult {
@@ -189,7 +187,7 @@ export class BrnMenuStore {
 	}
 
 	private _opened(input: BrnPressInput | null): void {
-		this.send({ type: 'opened', by: brnMenuOpenedBy(input) });
+		this.send({ type: 'opened', input });
 	}
 
 	private _announced(announcement: BrnPopoverAnnouncement): void {
@@ -197,9 +195,10 @@ export class BrnMenuStore {
 			this.send({ type: 'destroyed' });
 			return;
 		}
+		brnSubmenuAnnounced(this, announcement);
 		switch (announcement.type) {
 			case 'announce-opened': {
-				this._opened(announcement.by === 'hover' ? 'mouse' : untracked(this._openInput));
+				this._opened(announcement.by === 'hover' ? 'mouse' : untracked(this.openedWith));
 				return;
 			}
 			case 'announce-closed': {
@@ -269,17 +268,16 @@ export class BrnMenuStore {
 	}
 
 	private _context(): BrnMenuContext {
-		return {
+		return brnMenuContext({
 			autoHighlight: this.filter === null ? false : untracked(this.filter.autoHighlight),
 			highlightItemOnHover: this._options.highlightItemOnHover(),
 			orientation: this._options.orientation(),
-			loopFocus: this._options.loopFocus(),
+			loop: brnMenuLoop(this._options.loopFocus(), this.filter === null ? null : untracked(this.filter.autoHighlight)),
+			reannounce: this._reannounce,
+			hasList: untracked(this.list) !== null,
 			skipDisabled: this._options.skipDisabled(),
 			disabled: this._options.disabled(),
-			graceRestMs: BRN_SAFE_POLYGON_REST_MS,
-			graceIdleMs: BRN_SAFE_POLYGON_IDLE_MS,
-			graceRowReach: BRN_SAFE_POLYGON_ROW_REACH,
-		};
+		});
 	}
 }
 

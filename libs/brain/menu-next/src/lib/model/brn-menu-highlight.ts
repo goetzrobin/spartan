@@ -47,6 +47,7 @@ export function brnMenuHighlightReason<Item, Input>(
 ): BrnHighlightReason {
 	switch (event.type) {
 		case 'key-moved':
+		case 'submenu-key-closed':
 		case 'input-key-pressed':
 		case 'typed': {
 			return 'keyboard';
@@ -71,6 +72,15 @@ export function brnMenuHighlightReason<Item, Input>(
 		case 'filter': {
 			return brnMenuFilterHighlightReason(event.event);
 		}
+		case 'submenu-activated':
+		case 'submenu-left': {
+			return event.reason;
+		}
+		case 'submenu-entered':
+		case 'submenu-opened':
+		case 'submenu-hidden':
+		case 'submenu-closed':
+		case 'focused-submenu-trigger-pointed':
 		case 'item-registered':
 		case 'item-unregistered':
 		case 'opening':
@@ -81,8 +91,9 @@ export function brnMenuHighlightReason<Item, Input>(
 		case 'hidden':
 		case 'input-rendered':
 		case 'input-removed':
-		case 'input-focus-asked':
+		case 'focus-off-input':
 		case 'input-focus-returned':
+		case 'input-return-rendered':
 		case 'input-focused':
 		case 'item-hidden':
 		case 'auto-highlight-changed':

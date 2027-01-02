@@ -40,18 +40,14 @@ export type { BrnMenuAutoHighlight, BrnMenuFilterChangeDetails, BrnMenuFilterFn 
 export { BrnMenuGroup, BrnMenuGroupLabel, BrnMenuSeparator } from './lib/brn-menu-group';
 export { BrnMenuHandle, createBrnMenuHandle } from './lib/brn-menu-handle';
 export { BrnMenuClear, BrnMenuInput } from './lib/brn-menu-input';
-export {
-	BrnMenuItem,
-	type BrnMenuChangeReason,
-	type BrnMenuItemActivateDetails,
-	type BrnMenuItemRole,
-} from './lib/brn-menu-item';
+export { BrnMenuItem, type BrnMenuChangeReason, type BrnMenuItemActivateDetails } from './lib/brn-menu-item';
 export {
 	BrnMenuCheckboxItemIndicator,
 	BrnMenuCheckboxItemIndicatorPresence,
 	BrnMenuRadioItemIndicator,
 	BrnMenuRadioItemIndicatorPresence,
 } from './lib/brn-menu-item-indicators';
+export { type BrnMenuItemRole } from './lib/brn-menu-item-kind';
 export { BrnMenuItemShortcut } from './lib/brn-menu-item-shortcut';
 export { BrnMenuList } from './lib/brn-menu-list';
 export { BrnMenuArrow, BrnMenuPopup, BrnMenuPortal, provideBrnMenuPortalOwner } from './lib/brn-menu-popup';

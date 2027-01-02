@@ -4,6 +4,7 @@ import {
 	type BrnFilterMatching,
 	type BrnFilterState,
 	type BrnHighlightReason,
+	type BrnPressInput,
 	brnFilterHighlightOfState,
 	brnFilterHighlighted,
 	brnInitialFilterState,
@@ -21,6 +22,8 @@ export interface BrnMenuFocusRequest<Item> {
 export type BrnMenuFilterRendering = 'settled' | 'pending';
 
 export type BrnMenuInputFocus = 'settled' | 'returning';
+
+export type BrnMenuSubmenuReason = Exclude<BrnHighlightReason, 'pointer'>;
 
 /**
  * What the input shows: the query, or the text of an IME composition in progress. After a composition,
@@ -54,6 +57,10 @@ export interface BrnMenuVirtualFocus<Item, Input> {
 	readonly draft: BrnMenuInputDraft;
 	readonly rendering: BrnMenuFilterRendering;
 	readonly inputFocus: BrnMenuInputFocus;
+	readonly inputHolds: boolean;
+	readonly openSubmenu: Item | null;
+	readonly shownSubmenus: readonly Item[];
+	readonly openedWith: BrnPressInput | null;
 }
 
 export type BrnMenuFocus<Item, Input> = BrnMenuRovingFocus<Item> | BrnMenuVirtualFocus<Item, Input>;
@@ -94,6 +101,10 @@ export function brnMenuVirtualFocus<Item, Input>(matching: BrnFilterMatching): B
 		draft: { kind: 'committed' },
 		rendering: 'settled',
 		inputFocus: 'settled',
+		inputHolds: false,
+		openSubmenu: null,
+		shownSubmenus: [],
+		openedWith: null,
 	};
 }
 

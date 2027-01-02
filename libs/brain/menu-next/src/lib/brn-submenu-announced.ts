@@ -1,0 +1,38 @@
+import type { BrnPopoverAnnouncement } from '@spartan-ng/brain/popover-next';
+import { brnMenuPopupFocused } from './brn-menu-dom';
+import type { BrnMenuStore } from './brn-menu-store';
+
+function branchFocused(menu: BrnMenuStore): boolean {
+	return (
+		brnMenuPopupFocused(menu.content()) ||
+		menu.items().some((item) => {
+			const submenu = item.submenu();
+			return submenu !== null && branchFocused(submenu);
+		})
+	);
+}
+
+export function brnSubmenuAnnounced(submenu: BrnMenuStore, announcement: BrnPopoverAnnouncement): void {
+	const parent = submenu.parent;
+	const item = parent?.itemOpening(submenu) ?? null;
+	if (parent === null || item === null) return;
+	switch (announcement.type) {
+		case 'announce-opened': {
+			parent.send({ type: 'submenu-opened', item });
+			return;
+		}
+		case 'announce-hidden': {
+			parent.send({ type: 'submenu-hidden', item });
+			return;
+		}
+		case 'announce-closed': {
+			const by = announcement.reason;
+			const focused = branchFocused(submenu);
+			parent.send({ type: 'submenu-closed', item, by, focus: focused ? 'inside' : 'outside' });
+			return;
+		}
+		case 'announce-positioned': {
+			return;
+		}
+	}
+}

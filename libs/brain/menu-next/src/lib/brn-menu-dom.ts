@@ -48,6 +48,30 @@ export function brnMenuItemHolding<Item extends BrnMenuEntrySource>(
 	return items.find((item) => item.element.contains(node)) ?? null;
 }
 
+export function brnMenuPressFocuses(target: EventTarget | null): Element | null {
+	if (!(target instanceof Element)) return null;
+	const focusable = target instanceof HTMLElement && (target.tabIndex >= 0 || target.hasAttribute('tabindex'));
+	return focusable ? target : brnMenuPressFocuses(target.parentElement);
+}
+
+export function brnMenuPopupFocused(popup: HTMLElement | null): boolean {
+	const root = popup?.getRootNode();
+	const active = root instanceof Document || root instanceof ShadowRoot ? root.activeElement : null;
+	return active !== null && popup?.contains(active) === true;
+}
+
+export function brnMenuFocusedElement(root: DocumentOrShadowRoot): Element | null {
+	const active = root.activeElement;
+	const inside = active?.shadowRoot ?? null;
+	return inside?.activeElement ? brnMenuFocusedElement(inside) : active;
+}
+
+export function brnMenuPopupHolds(popup: HTMLElement | null, focus: EventTarget | null): boolean {
+	if (popup === null || !(focus instanceof Node)) return false;
+	const root = popup.getRootNode();
+	return popup.contains(focus) || (root instanceof ShadowRoot && root.host === focus);
+}
+
 /** The direction where the menu belongs: at its trigger, its anchor, the menu it is in, or its host. */
 export function brnMenuMountedDirection(
 	parts: BrnPopover['parts'],

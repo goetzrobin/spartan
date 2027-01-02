@@ -1,6 +1,7 @@
 import {
 	Directive,
 	ElementRef,
+	HostAttributeToken,
 	Injector,
 	type OnChanges,
 	type OnDestroy,
@@ -30,28 +31,19 @@ import {
 	toBrnTriggerId,
 } from '@spartan-ng/brain/popover-next';
 import { injectBrnMenuSettings } from './brn-menu-config';
+import { brnMenuPopupFocused, brnMenuPopupHolds } from './brn-menu-dom';
+import { BrnMenuItem } from './brn-menu-item';
+import { brnMenuApple } from './brn-menu-item-dom';
 import {
 	BRN_MENU_ITEM_KIND,
 	BRN_MENU_ITEM_LIST,
 	BRN_MENU_PLAIN_ITEM,
-	BrnMenuItem,
 	type BrnMenuItemKind,
-} from './brn-menu-item';
-import { BRN_MENU_PARENT, BrnMenuStore } from './brn-menu-store';
-import { brnMenuHoverTiming } from './model/brn-menu-model';
-import { brnMenuKeyAction, brnMenuVirtualPress } from './model/brn-menu-navigation';
-
-function parentMenu(): BrnMenuStore {
-	const parent = inject(BRN_MENU_PARENT);
-	if (parent === null) {
-		throw new Error(
-			'BrnMenu: brnSubmenuTrigger must be placed inside an element with brnSubmenu. ' +
-				'It opens the submenu it is placed in. ' +
-				'Fix: wrap it in an element with `brnSubmenu`.',
-		);
-	}
-	return parent;
-}
+} from './brn-menu-item-kind';
+import { BrnMenuStore } from './brn-menu-store';
+import { brnSubmenuParent } from './brn-submenu-parent';
+import { brnMenuHoverTiming } from './model/brn-menu-derived';
+import { brnMenuVirtualPress, brnSubmenuTriggerKey } from './model/brn-menu-navigation';
 
 function submenuTriggerKind(): BrnMenuItemKind {
 	const injector = inject(Injector);
@@ -68,6 +60,7 @@ function submenuTriggerKind(): BrnMenuItemKind {
 		abandoned: () => {
 			injector.get(BrnSubmenuTrigger).pointerGone();
 		},
+		submenuKeyPressed: (cause) => injector.get(BrnSubmenuTrigger).keyPressedInInput(cause),
 	};
 }
 
@@ -75,7 +68,7 @@ function submenuTriggerKind(): BrnMenuItemKind {
 	selector: '[brnSubmenuTrigger]',
 	exportAs: 'brnSubmenuTrigger',
 	providers: [
-		{ provide: BRN_MENU_ITEM_LIST, useFactory: parentMenu },
+		{ provide: BRN_MENU_ITEM_LIST, useFactory: brnSubmenuParent },
 		{ provide: BRN_MENU_ITEM_KIND, useFactory: submenuTriggerKind },
 	],
 	hostDirectives: [
@@ -83,8 +76,8 @@ function submenuTriggerKind(): BrnMenuItemKind {
 	],
 	host: {
 		'[id]': 'triggerId()',
-		'aria-haspopup': 'menu',
-		'[attr.aria-expanded]': '_open()',
+		'[attr.aria-haspopup]': '_hasPopup',
+		'[attr.aria-expanded]': '_expanded()',
 		'[attr.aria-controls]': '_open() ? _submenu.controlledId() : null',
 		'[attr.data-popup-open]': '_open() ? "" : null',
 		'(pointerdown)': 'onPointerDown($event)',
@@ -121,12 +114,19 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 
 	public readonly triggerId = computed(() => this._cell.id() ?? this._requestedId());
 	protected readonly _open = computed(() => this._popover.isOpen());
+	protected readonly _expanded = computed(() => (this._keptQuiet() ? null : this._open()));
+	private readonly _keptQuiet = computed(
+		() => this._submenu.openedWith() === 'keyboard' && brnMenuApple(this._element),
+	);
+	protected readonly _hasPopup =
+		inject(new HostAttributeToken('aria-haspopup'), { optional: true }) ??
+		(this._submenu.filter === null ? 'menu' : 'dialog');
 
 	constructor() {
 		this._element.addEventListener(
 			'keydown',
 			() => {
-				this._cell.keyDown();
+				this._cell.keyDown('trigger');
 			},
 			true,
 		);
@@ -158,10 +158,6 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		this._popover.send({ type: 'trigger-abandoned', trigger, closeDelay: this.closeDelay() });
 	}
 
-	private _inSubmenu(node: EventTarget | null): boolean {
-		return node instanceof Node && this._submenu.content()?.contains(node) === true;
-	}
-
 	public pointerRested(): void {
 		const trigger = this._cell.id();
 		if (trigger === null || !this.openOnHover() || this._item.isDisabled()) return;
@@ -190,6 +186,9 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			},
 			event,
 		);
+		if (this._parent.filter === null || event.pointerType !== 'mouse') return;
+		if (!brnMenuPopupFocused(this._submenu.content())) return;
+		this._parent.send({ type: 'focused-submenu-trigger-pointed', item: this._item.ref }, event);
 	}
 
 	protected onPointerLeave(event: PointerEvent): void {
@@ -210,7 +209,7 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			{
 				type: 'trigger-pointer-left',
 				item: this._item.ref,
-				toSubmenu: this._inSubmenu(event.relatedTarget),
+				toSubmenu: brnMenuPopupHolds(this._submenu.content(), event.relatedTarget),
 				exit: { x: event.clientX, y: event.clientY },
 				from: this._element.getBoundingClientRect(),
 				to: this._submenu.content()?.getBoundingClientRect() ?? null,
@@ -234,17 +233,28 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		this._popover.send({ type: 'trigger-press', trigger, input, action: 'activate', release: 'consumed' }, event);
 	}
 
+	public keyPressedInInput(cause: KeyboardEvent): boolean {
+		this._cell.keyDown('active-descendant');
+		return this._keyed(cause);
+	}
+
 	protected onKeyDown(event: KeyboardEvent): void {
-		if (event.defaultPrevented || event.target !== this._element || this._item.isDisabled()) return;
+		if (event.defaultPrevented || event.target !== this._element) return;
+		if (this._keyed(event)) event.preventDefault();
+	}
+
+	private _keyed(event: KeyboardEvent): boolean {
+		if (this._item.isDisabled()) return false;
 		const parent = this._parent;
-		const action = brnMenuKeyAction(event.key, true, {
+		const key = brnSubmenuTriggerKey(event.key, {
 			orientation: parent.orientation(),
 			parentOrientation: parent.parent?.orientation() ?? null,
 			rtl: parent.direction() === 'rtl',
+			closesFilteredSubmenu: this._open() && this._submenu.filter !== null ? this._submenu.orientation() : null,
 		});
-		if (action !== 'open-submenu') return;
-		event.preventDefault();
-		this._openWithKeyboard('list-navigation', event);
+		if (key === 'close') this._popover.send({ type: 'close-press', reason: 'list-navigation' }, event);
+		if (key === 'open') this._openWithKeyboard('list-navigation', event);
+		return key !== null;
 	}
 
 	private _activateWithKeyboard(cause: Event): void {
@@ -264,7 +274,10 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 		const trigger = this._cell.id();
 		if (trigger === null || this._item.isDisabled()) return;
 		if (this._open()) {
-			this._submenu.send({ type: 'key-moved', move: 'first', entries: this._submenu.entries() });
+			this._entered(action, cause);
+			const via = cause.target === this._element ? 'trigger-key' : 'parent-input-key';
+			if (this._submenu.filter !== null) this._submenu.send({ type: 'focus-off-input', via });
+			else this._submenu.send({ type: 'key-moved', move: 'first', entries: this._submenu.entries() });
 			return;
 		}
 		const before = this._popover.api.state();
@@ -273,6 +286,12 @@ export class BrnSubmenuTrigger implements OnChanges, OnInit, OnDestroy {
 			cause,
 		);
 		if (!brnDecisionOpens(before, decision)) return;
+		this._entered(action, cause);
 		this._submenu.send({ type: 'opening', highlight: 'first' });
+	}
+
+	private _entered(action: BrnPressAction, cause: Event): void {
+		const reason = action === 'list-navigation' ? 'keyboard' : 'none';
+		this._parent.send({ type: 'submenu-activated', item: this._item.ref, reason }, cause);
 	}
 }

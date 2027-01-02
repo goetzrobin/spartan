@@ -8,6 +8,8 @@ export type BrnTriggerLink<Owner, Link> =
 /** A screen reader press that opened at its pointerdown, until the click that follows it. */
 export type BrnTriggerCellPress = 'none' | 'virtual';
 
+export type BrnTriggerKeyAt = 'trigger' | 'active-descendant';
+
 /** Whether a click was the trailing click of a virtual press, already handled at its pointerdown. */
 export type BrnTriggerCellClick = 'free' | 'consumed';
 
@@ -25,7 +27,7 @@ export type BrnTriggerCellEvent<Owner, Link> =
 	| { readonly type: 'unregister' }
 	| { readonly type: 'pointer-down'; readonly input: BrnPressInput }
 	| { readonly type: 'virtual-press' }
-	| { readonly type: 'key-down' }
+	| { readonly type: 'key-down'; readonly at: BrnTriggerKeyAt }
 	| { readonly type: 'clicked' };
 
 export type BrnTriggerCellOutsideEvent = never;

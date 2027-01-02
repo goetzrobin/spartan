@@ -93,10 +93,11 @@ export function pointer(
 	target: Element,
 	at = centre(target),
 	relatedTarget: Element | null = null,
+	pointerType: 'mouse' | 'touch' | 'pen' = 'mouse',
 ): void {
 	target.dispatchEvent(
 		new PointerEvent(type, {
-			pointerType: 'mouse',
+			pointerType,
 			clientX: at.x,
 			clientY: at.y,
 			relatedTarget,

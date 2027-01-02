@@ -1,5 +1,5 @@
 import type { BrnUnhighlightCause } from '@spartan-ng/brain/core/pure';
-import { brnMenuFocusWithout } from './brn-menu-focus-state';
+import { brnMenuFocusItems, brnMenuFocusWithout } from './brn-menu-focus-state';
 import { type BrnMenuGraceStep, brnMenuGracePointer } from './brn-menu-grace';
 import {
 	BRN_MENU_BLOCKED,
@@ -13,6 +13,7 @@ import {
 	type BrnMenuHoverTiming,
 	type BrnMenuLive,
 	type BrnMenuPointerMotion,
+	type BrnMenuStepCommand,
 	type BrnMenuStepped,
 } from './brn-menu-model';
 
@@ -126,7 +127,7 @@ export function brnMenuPointerGone<Item, Input>(
 	return { ...step, state: { ...state, motion: { kind: 'moved', over: null } } };
 }
 
-export function brnMenuUnhighlightCause<Item, Input>(state: BrnMenuLive<Item, Input>, item: Item): BrnUnhighlightCause {
+function brnMenuUnhighlightCause<Item, Input>(state: BrnMenuLive<Item, Input>, item: Item): BrnUnhighlightCause {
 	if (state.kind !== 'browsing') return 'moved-away';
 	const motion = state.motion;
 	switch (motion.kind) {
@@ -138,6 +139,15 @@ export function brnMenuUnhighlightCause<Item, Input>(state: BrnMenuLive<Item, In
 			return 'moved-away';
 		}
 	}
+}
+
+export function brnMenuUnhighlighted<Item, Input>(
+	state: BrnMenuLive<Item, Input>,
+	item: Item,
+): readonly BrnMenuStepCommand<Item>[] {
+	const items = brnMenuFocusItems(state.focus).filter((other) => other !== item);
+	if (items.length === 0) return [];
+	return [{ type: 'items-unhighlighted', items, cause: brnMenuUnhighlightCause(state, item) }];
 }
 
 /**

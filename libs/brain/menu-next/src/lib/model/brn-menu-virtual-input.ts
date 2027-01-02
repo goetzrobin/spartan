@@ -1,5 +1,9 @@
+import { type BrnFilterContext, brnFilterHighlighted } from '@spartan-ng/brain/core/pure';
+import { brnMenuPopupFocus } from './brn-menu-context';
 import type { BrnMenuFilterEvent, BrnMenuInputDraft, BrnMenuVirtualFocus } from './brn-menu-focus-state';
-import type { BrnMenuEvent, BrnMenuStepCommand } from './brn-menu-model';
+import type { BrnMenuContext, BrnMenuEvent, BrnMenuFocusOffInput, BrnMenuStepCommand } from './brn-menu-model';
+import { brnMenuMoveAfterClose } from './brn-menu-navigation';
+import { brnMenuClosedByHighlight } from './brn-menu-open-submenu';
 
 export interface BrnMenuVirtualStep<Item, Input> {
 	readonly focus: BrnMenuVirtualFocus<Item, Input>;
@@ -116,28 +120,84 @@ function filterEdited<Item, Input>(
 	}
 }
 
+function returnsToInput<Item, Input>(
+	via: BrnMenuFocusOffInput,
+	focus: BrnMenuVirtualFocus<Item, Input>,
+	options: BrnMenuContext,
+): boolean {
+	switch (via) {
+		case 'popup-focused': {
+			return focus.filter.kind === 'open' && brnMenuPopupFocus(options.hasList, focus.openedWith) === 'to-input';
+		}
+		case 'pointer-moved': {
+			return focus.filter.kind === 'open' && !options.disabled;
+		}
+		case 'close-key':
+		case 'list-key':
+		case 'trigger-key':
+		case 'parent-input-key': {
+			return true;
+		}
+	}
+}
+
+function brnMenuInputBlurred<Item, Input>(
+	focus: BrnMenuVirtualFocus<Item, Input>,
+	event: BrnMenuFilterEvent<Item>,
+): BrnMenuVirtualFocus<Item, Input> {
+	return event.type === 'input-blurred' && focus.inputHolds ? { ...focus, inputHolds: false } : focus;
+}
+
+function focusReturned<Item, Input>(focus: BrnMenuVirtualFocus<Item, Input>): BrnMenuVirtualStep<Item, Input> {
+	if (focus.input === null) return { focus, commands: [] };
+	return { focus: { ...focus, inputFocus: 'returning' }, commands: [{ type: 'return-focus' }] };
+}
+
 /** What an event does to the input of a filterable menu, its draft, and the reading of the items. */
 export function brnMenuInputStepped<Item, Input>(
 	focus: BrnMenuVirtualFocus<Item, Input>,
 	event: BrnMenuEvent<Item, Input>,
+	options: BrnMenuContext,
+	context: BrnFilterContext,
 ): BrnMenuVirtualStep<Item, Input> {
 	switch (event.type) {
+		case 'submenu-key-closed': {
+			const moves = brnMenuMoveAfterClose(event.key, context.orientation, context.direction === 'rtl') !== null;
+			return moves && event.focus === 'inside' && focus.filter.kind === 'open'
+				? focusReturned(focus)
+				: { focus, commands: [] };
+		}
 		case 'input-rendered': {
 			return { focus: { ...focus, input: event.input }, commands: [] };
 		}
 		case 'input-removed': {
 			const removed = focus.input === event.input;
-			return { focus: removed ? { ...focus, input: null, draft: COMMITTED } : focus, commands: [] };
+			return { focus: removed ? { ...focus, input: null, draft: COMMITTED, inputHolds: false } : focus, commands: [] };
 		}
 		case 'input-key-pressed': {
 			return { focus: event.press.composing ? focus : compositionForgotten(focus), commands: [] };
 		}
-		case 'closed': {
-			return { focus: compositionForgotten(focus), commands: [] };
+		case 'opened': {
+			return { focus: { ...focus, openedWith: event.input }, commands: [] };
 		}
-		case 'input-focus-asked': {
-			if (focus.input === null) return { focus, commands: [] };
-			return { focus: { ...focus, inputFocus: 'returning' }, commands: [{ type: 'return-focus' }] };
+		case 'closed': {
+			return { focus: { ...compositionForgotten(focus), openedWith: null }, commands: [] };
+		}
+		case 'focus-off-input': {
+			return returnsToInput(event.via, focus, options) ? focusReturned(focus) : { focus, commands: [] };
+		}
+		case 'submenu-closed': {
+			const returns = event.focus === 'inside' && brnMenuClosedByHighlight(event.by) && focus.filter.kind === 'open';
+			return returns ? focusReturned(focus) : { focus, commands: [] };
+		}
+		case 'submenu-left':
+		case 'focused-submenu-trigger-pointed': {
+			return focus.filter.kind === 'open' ? focusReturned(focus) : { focus, commands: [] };
+		}
+		case 'input-return-rendered': {
+			const returns = focus.inputHolds && brnFilterHighlighted(focus.filter) === null && focus.input !== null;
+			if (!returns) return { focus, commands: [] };
+			return { focus: { ...focus, inputFocus: 'returning' }, commands: [{ type: 'reannounce-input' }] };
 		}
 		case 'input-focus-returned': {
 			return { focus: { ...focus, inputFocus: 'settled' }, commands: [] };
@@ -160,12 +220,14 @@ export function brnMenuInputStepped<Item, Input>(
 		case 'items-settled': {
 			return itemsSettled(focus);
 		}
+		case 'input-focused': {
+			return { focus: focus.inputHolds ? focus : { ...focus, inputHolds: true }, commands: [] };
+		}
 		case 'filter': {
-			const edited = filterEdited(focus, event.event);
+			const edited = brnMenuInputBlurred(filterEdited(focus, event.event), event.event);
 			return changesItems(event.event) ? itemsAwaited(edited) : { focus: edited, commands: [] };
 		}
 		case 'item-registered':
-		case 'input-focused':
 		case 'auto-highlight-changed':
 		case 'opening':
 		case 'popup-mounted':
@@ -181,10 +243,13 @@ export function brnMenuInputStepped<Item, Input>(
 		case 'popup-pointer-moved':
 		case 'popup-pointer-left':
 		case 'submenu-pointer-entered':
+		case 'submenu-activated':
+		case 'submenu-opened':
+		case 'submenu-hidden':
+		case 'submenu-entered':
 		case 'popup-unmounted':
 		case 'rest-elapsed':
 		case 'idle-elapsed':
-		case 'opened':
 		case 'destroyed': {
 			return { focus, commands: [] };
 		}

@@ -11,13 +11,8 @@ import {
 import { brnOptionalBoolean, brnProgram } from '@spartan-ng/brain/core';
 import { BrnMenuGroup } from './brn-menu-group';
 import { BrnMenuIndicatorOwner } from './brn-menu-indicator-owner';
-import {
-	BRN_MENU_ITEM_KIND,
-	BRN_MENU_PLAIN_ITEM,
-	type BrnMenuChangeReason,
-	BrnMenuItem,
-	type BrnMenuItemKind,
-} from './brn-menu-item';
+import { type BrnMenuChangeReason, BrnMenuItem } from './brn-menu-item';
+import { BRN_MENU_ITEM_KIND, BRN_MENU_PLAIN_ITEM, type BrnMenuItemKind } from './brn-menu-item-kind';
 import {
 	type BrnMenuCheckEvent,
 	type BrnMenuCheckState,

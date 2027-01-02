@@ -1,6 +1,7 @@
 import {
 	Directive,
 	ElementRef,
+	HostAttributeToken,
 	type OnChanges,
 	type OnDestroy,
 	type OnInit,
@@ -10,7 +11,14 @@ import {
 	inject,
 	input,
 } from '@angular/core';
-import { type BrnMs, brnDefaultButtonType, brnMs, brnPx, brnTextDirectionOf } from '@spartan-ng/brain/core';
+import {
+	type BrnMs,
+	brnDefaultButtonType,
+	brnModifiersOf,
+	brnMs,
+	brnPx,
+	brnTextDirectionOf,
+} from '@spartan-ng/brain/core';
 import {
 	BrnOverlayTree,
 	BrnPopoverIds,
@@ -28,7 +36,7 @@ import {
 import type { BrnMenuHandle } from './brn-menu-handle';
 import { BrnMenuStore } from './brn-menu-store';
 import type { BrnMenuPending } from './model/brn-menu-model';
-import { brnMenuTriggerOpenEdge, brnMenuVirtualPress } from './model/brn-menu-navigation';
+import { brnMenuRelayedKey, brnMenuTriggerOpenEdge, brnMenuVirtualPress } from './model/brn-menu-navigation';
 import { brnPointNearBox } from './model/brn-menu-safe-polygon';
 
 const ORPHAN_TRIGGER =
@@ -84,7 +92,10 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		return handle === undefined ? this._parent : handle.store();
 	});
 	private readonly _popover = computed(() => this._menu()?.popover ?? null);
-	protected readonly _hasPopup = computed(() => ((this._menu()?.filter ?? null) === null ? 'menu' : 'dialog'));
+	private readonly _ownHasPopup = inject(new HostAttributeToken('aria-haspopup'), { optional: true });
+	protected readonly _hasPopup = computed(
+		() => this._ownHasPopup ?? ((this._menu()?.filter ?? null) === null ? 'menu' : 'dialog'),
+	);
 	protected readonly _controls = computed(() => this._menu()?.controlledId() ?? null);
 	private readonly _element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 	private readonly _generatedId = inject(BrnPopoverIds).next('menu-trigger');
@@ -172,7 +183,7 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 
 	protected onKeyDown(event: KeyboardEvent): void {
 		const menu = this._menu();
-		if (this._disabled() || menu === null) return;
+		if (this._disabled() || menu === null || this._relayed(menu, event)) return;
 		const rtl = brnTextDirectionOf(this._element) === 'rtl';
 		const edge = brnMenuTriggerOpenEdge(event.key, {
 			orientation: menu.filter === null || menu.popover.isOpen() ? menu.orientation() : 'vertical',
@@ -188,6 +199,17 @@ export class BrnMenuTrigger<Payload = unknown> implements OnChanges, OnInit, OnD
 		if (this._native || (event.key !== 'Enter' && event.key !== ' ')) return;
 		event.preventDefault();
 		this._press('keyboard', 'first', 'activate', event);
+	}
+
+	private _relayed(menu: BrnMenuStore, event: KeyboardEvent): boolean {
+		const input = menu.input();
+		if (input === null || !menu.popover.isOpen()) return false;
+		const relayed = brnMenuRelayedKey(event.key, brnModifiersOf(event));
+		if (relayed === null || event.defaultPrevented) return event.defaultPrevented;
+		if (relayed === 'nowhere') return true;
+		menu.send({ type: 'focus-off-input', via: 'trigger-key' }, event);
+		if (relayed === 'to-input') input.press(event, 'trigger');
+		return true;
 	}
 
 	private _press(input: BrnPressInput, highlight: BrnMenuPending, action: BrnPressAction, cause: Event): void {

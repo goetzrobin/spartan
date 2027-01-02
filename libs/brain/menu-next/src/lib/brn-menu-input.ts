@@ -1,11 +1,12 @@
 import { Directive, ElementRef, type OnDestroy, booleanAttribute, computed, inject, input } from '@angular/core';
-import type { BrnFilterKeyPress } from '@spartan-ng/brain/core';
-import { brnModifiersOf } from '@spartan-ng/brain/core';
+import { type BrnFilterKeyPress, brnModifiersOf } from '@spartan-ng/brain/core';
 import { BrnPopover, BrnPopoverIds } from '@spartan-ng/brain/popover-next';
 import { injectBrnMenuFilter } from './brn-menu-filter-part';
 import type { BrnMenuInputRef } from './brn-menu-filter-types';
 import { brnMenuAndroid, brnMenuComposing } from './brn-menu-item-dom';
+import { BrnMenuPopup } from './brn-menu-popup';
 import { BrnMenuStore } from './brn-menu-store';
+import type { BrnMenuKeyFrom } from './model/brn-menu-context';
 
 function keyPressOf(event: KeyboardEvent, field: HTMLInputElement): BrnFilterKeyPress {
 	return {
@@ -50,6 +51,7 @@ export class BrnMenuInput implements OnDestroy {
 
 	private readonly _menu = inject(BrnMenuStore);
 	private readonly _popover = inject(BrnPopover);
+	private readonly _popup = inject(BrnMenuPopup, { optional: true });
 	protected readonly _filter = injectBrnMenuFilter('brnMenuInput');
 	private readonly _element: HTMLInputElement = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
 	/** Some Android keyboards treat all typing as one composition, so there each edit counts at once. */
@@ -64,8 +66,8 @@ export class BrnMenuInput implements OnDestroy {
 		focus: () => {
 			this._element.focus({ preventScroll: true });
 		},
-		press: (event) => {
-			this.onKeyDown(event);
+		press: (event, from) => {
+			this._keyed(event, from);
 		},
 		write: (value) => {
 			if (this._element.value !== value) this._element.value = value;
@@ -108,14 +110,21 @@ export class BrnMenuInput implements OnDestroy {
 	}
 
 	protected onKeyDown(event: KeyboardEvent): void {
+		this._keyed(event, 'input');
+	}
+
+	private _keyed(event: KeyboardEvent, from: BrnMenuKeyFrom): void {
 		if (event.defaultPrevented) return;
 		const press = keyPressOf(event, this._element);
 		const { key } = this._menu.send(
-			{ type: 'input-key-pressed', press, unreachable: this._filter.unreachable() },
+			{ type: 'input-key-pressed', from, press, unreachable: this._filter.unreachable() },
 			event,
 		);
 		if (key.preventDefault) event.preventDefault();
 		if (key.stopPropagation) event.stopPropagation();
+		if (key.action === 'submenu' && this._menu.highlighted()?.submenuKeyPressed(event) !== true) {
+			this._popup?.listKeyPressed(event);
+		}
 		if (key.action === 'activate') this._menu.highlighted()?.press(event);
 		if (key.action === 'close') this._popover.send({ type: 'popup-tab', backward: true });
 	}

@@ -1,4 +1,4 @@
-import { brnMenuFocusHighlighted, brnMenuFocusItems } from './brn-menu-focus-state';
+import { brnMenuFocusHighlighted } from './brn-menu-focus-state';
 import {
 	type BrnMenuRest,
 	brnMenuGraceEnded,
@@ -19,7 +19,6 @@ import {
 	type BrnMenuFocusAsk,
 	type BrnMenuGrace,
 	type BrnMenuLive,
-	type BrnMenuStepCommand,
 	type BrnMenuStepped,
 } from './brn-menu-model';
 import {
@@ -28,11 +27,11 @@ import {
 	brnMenuMovedFocus,
 	brnMenuPointed,
 	brnMenuPointerGone,
-	brnMenuUnhighlightCause,
+	brnMenuUnhighlighted,
 	brnMenuUnregistered,
 	brnMenuGraced as graced,
 } from './brn-menu-motion';
-import { type BrnMenuMove, brnMenuNextFocusable, brnMenuReachable } from './brn-menu-navigation';
+import { type BrnMenuMove, brnMenuMoveAfterClose, brnMenuNextFocusable, brnMenuReachable } from './brn-menu-navigation';
 import { brnTypeahead } from './brn-menu-typeahead';
 
 function indexOf<Item>(entries: readonly BrnMenuEntry<Item>[], item: Item | null): number {
@@ -64,17 +63,11 @@ function registered<Item, Input>(state: BrnMenuLive<Item, Input>, item: Item): B
 	}
 }
 
-function unhighlighted<Item, Input>(state: BrnMenuLive<Item, Input>, item: Item): readonly BrnMenuStepCommand<Item>[] {
-	const items = brnMenuFocusItems(state.focus).filter((other) => other !== item);
-	if (items.length === 0) return [];
-	return [{ type: 'items-unhighlighted', items, cause: brnMenuUnhighlightCause(state, item) }];
-}
-
 function focused<Item, Input>(state: BrnMenuLive<Item, Input>, item: Item): BrnMenuStepped<Item, Input> {
 	const focus = state.focus;
 	switch (focus.kind) {
 		case 'virtual': {
-			return stepOf(state, unhighlighted(state, item));
+			return stepOf(state, brnMenuUnhighlighted(state, item));
 		}
 		case 'roving': {
 			const answered = { ...focus, focusing: null };
@@ -84,7 +77,7 @@ function focused<Item, Input>(state: BrnMenuLive<Item, Input>, item: Item): BrnM
 			if (focus.highlightedBy === 'move' && focus.highlighted === item) return stepOf({ ...state, focus: answered });
 			return stepOf(
 				{ ...state, focus: { ...answered, highlighted: item, highlightedBy: 'move' } },
-				unhighlighted(state, item),
+				brnMenuUnhighlighted(state, item),
 			);
 		}
 	}
@@ -107,14 +100,15 @@ function moved<Item, Input>(
 	move: BrnMenuMove,
 	entries: readonly BrnMenuEntry<Item>[],
 	context: BrnMenuContext,
+	from: Item | null = brnMenuFocusHighlighted(state.focus),
 ): BrnMenuStepped<Item, Input> {
 	if (context.disabled) return stepOf(state);
 	const via = context.skipDisabled ? 'arrow-skipping-disabled' : 'arrow';
 	const index = brnMenuNextFocusable(
 		entries.map((entry) => brnMenuReachable(entry.focusability, via)),
-		indexOf(entries, brnMenuFocusHighlighted(state.focus)),
+		indexOf(entries, from),
 		move,
-		context.loopFocus,
+		context.loop === 'wrap',
 	);
 	return stepOf(state, [], focusAt(entries, index));
 }
@@ -181,6 +175,12 @@ export function brnMenuStepped<Item, Input>(
 		case 'key-moved': {
 			return brnMenuPointerGone(moved(state, event.move, event.entries, context), null);
 		}
+		case 'submenu-key-closed': {
+			const move = brnMenuMoveAfterClose(event.key, context.orientation, state.direction === 'rtl');
+			if (move === null) return stepOf(state);
+			const from = event.focus === 'inside' ? event.item : brnMenuFocusHighlighted(state.focus);
+			return brnMenuPointerGone(moved(state, move, event.entries, context, from), null);
+		}
 		case 'typed': {
 			return brnMenuPointerGone(typed(state, event, context), null);
 		}
@@ -229,14 +229,22 @@ export function brnMenuStepped<Item, Input>(
 		case 'idle-elapsed': {
 			return timed(state, brnMenuGraceIdled);
 		}
+		case 'submenu-activated':
+		case 'submenu-entered':
+		case 'submenu-left':
+		case 'submenu-opened':
+		case 'submenu-hidden':
+		case 'submenu-closed':
+		case 'focused-submenu-trigger-pointed':
 		case 'opened':
 		case 'hidden':
 		case 'filter':
 		case 'input-rendered':
 		case 'input-removed':
-		case 'input-focus-asked':
+		case 'focus-off-input':
 		case 'input-key-pressed':
 		case 'input-focus-returned':
+		case 'input-return-rendered':
 		case 'input-focused':
 		case 'item-hidden':
 		case 'auto-highlight-changed':
